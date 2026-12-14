@@ -1,16 +1,16 @@
 {
   "global": {
-    "heroScale": 0.9,
-    "enemyScale": 1.15,
-    "eliteScale": 1.24,
-    "eliteRadiusMul": 1.22,
-    "bossScale": 1.14,
+    "heroScale": 0.85,
+    "enemyScale": 0.95,
+    "eliteScale": 1.18,
+    "eliteRadiusMul": 1.08,
+    "bossScale": 1.04,
     "showAllEnemyHp": true,
     "showEliteHp": true,
     "showBossOverheadHp": true,
     "showBossTopHud": true,
-    "cameraZoomMul": 1,
-    "tablePitch": 0.76,
+    "cameraZoomMul": 1.6,
+    "tablePitch": 0.69,
     "shakeMul": 1,
     "particleMul": 1,
     "decalLimit": 36,
@@ -54,32 +54,32 @@
   "heroes": {
     "warden": {
       "hp": 100,
-      "speed": 204,
-      "dash": 2.4,
+      "speed": 190,
+      "dash": 5,
       "color": "#d9afff"
     },
     "hunter": {
-      "hp": 82,
-      "speed": 232,
-      "dash": 2.12,
+      "hp": 90,
+      "speed": 175,
+      "dash": 5,
       "color": "#b7f0ff"
     },
     "ember": {
-      "hp": 118,
-      "speed": 189,
-      "dash": 2.57,
+      "hp": 90,
+      "speed": 175,
+      "dash": 5,
       "color": "#ffd294"
     }
   },
   "weapons": {
     "crescent": {
       "damageMul": 1,
-      "cooldownMul": 1.2,
+      "cooldownMul": 1,
       "areaMul": 1,
       "extraCount": 0,
       "color": "#d9afff",
       "damages": [
-        33,
+        30,
         42,
         49,
         63,
@@ -88,7 +88,7 @@
     },
     "spark": {
       "damageMul": 1,
-      "cooldownMul": 2,
+      "cooldownMul": 1.25,
       "areaMul": 1,
       "extraCount": 0,
       "color": "#b7f0ff",
@@ -102,29 +102,24 @@
     },
     "halo": {
       "damageMul": 1,
-      "cooldownMul": 1.5,
+      "cooldownMul": 1.25,
       "areaMul": 1,
       "extraCount": 0,
       "color": "#ffd294",
       "damages": [
-        21,
+        30,
         24,
         33,
         41,
         53
       ],
       "fireball": {
-        "spawnInterval": 1.5,
-        "lifetime": 5,
-        "startRadius": 30,
-        "radiusMultiplier": 4,
-        "startDamage": 10,
-        "maxDamage": 40,
-        "maxTargets": 5,
-        "hitRadius": 15,
-        "angularSpeed": 3.36,
-        "blastRadius": 64,
-        "blastDamageMul": 1
+        "spawnInterval": 1,
+        "speed": 540,
+        "range": 520,
+        "bounceRange": 280,
+        "hitRadius": 20,
+        "blastRadius": 64
       }
     },
     "storm": {
@@ -350,5 +345,6 @@
       "rate": 0,
       "wavesText": ""
     }
-  }
+  },
+  "primaryBalanceVersion": 1
 }
