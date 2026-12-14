@@ -1,0 +1,47 @@
+name: Publish game to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'rougework/ashen-vigil.html'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6.0.0
+
+      - name: Publish Shattered Solstice
+        run: |
+          mkdir -p "$RUNNER_TEMP/pages"
+          cp rougework/ashen-vigil.html "$RUNNER_TEMP/pages/index.html"
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: ${{ runner.temp }}/pages
+
+      - name: Deploy the site
+        id: deploy
+        uses: actions/deploy-pages@v5.0.1
