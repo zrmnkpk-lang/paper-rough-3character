@@ -187,27 +187,27 @@
       "sprites": {
         "portrait": {
           "path": "assets/heroes/frostmage-portrait.webp",
-          "width": 269,
+          "width": 271,
           "height": 454,
-          "bytes": 35910
+          "bytes": 35402
         },
         "idle": {
           "path": "assets/heroes/frostmage-idle.webp",
-          "width": 361,
+          "width": 367,
           "height": 454,
-          "bytes": 41376
+          "bytes": 43632
         },
         "attack": {
           "path": "assets/heroes/frostmage-attack.webp",
           "width": 564,
-          "height": 386,
-          "bytes": 47692
+          "height": 385,
+          "bytes": 48542
         },
         "ult": {
           "path": "assets/heroes/frostmage-ult.webp",
           "width": 564,
-          "height": 402,
-          "bytes": 62760
+          "height": 403,
+          "bytes": 63870
         }
       }
     },
@@ -245,27 +245,27 @@
       "sprites": {
         "portrait": {
           "path": "assets/heroes/swordsman-portrait.webp",
-          "width": 269,
+          "width": 270,
           "height": 454,
-          "bytes": 33268
+          "bytes": 32986
         },
         "idle": {
           "path": "assets/heroes/swordsman-idle.webp",
-          "width": 334,
+          "width": 335,
           "height": 454,
-          "bytes": 32754
+          "bytes": 33286
         },
         "attack": {
           "path": "assets/heroes/swordsman-attack.webp",
           "width": 564,
-          "height": 355,
-          "bytes": 35414
+          "height": 351,
+          "bytes": 35192
         },
         "ult": {
           "path": "assets/heroes/swordsman-ult.webp",
           "width": 564,
-          "height": 419,
-          "bytes": 54696
+          "height": 414,
+          "bytes": 55628
         }
       }
     },
