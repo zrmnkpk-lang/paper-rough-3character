@@ -1,7 +1,7 @@
 {
   "states": {
     "portrait": "拱顶书签",
-    "idle": "轻微仰视常态立绘；普通约六头、修长约七头",
+    "idle": "轻微仰视、朝右半侧的待机立绘；体型按圣骑士为 1 单位统一",
     "attack": "普攻",
     "ult": "怒气施法",
     "motion": "三列两行，普攻起手、普攻出手、待机、大招起手、大招释放、大招收尾"
@@ -47,7 +47,9 @@
             458
           ]
         }
-      }
+      },
+      "heightUnit": 0.9,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "hunter": {
       "sources": "旧版 ashen-vigil.html · PAPER_ATLAS / HERO_ATTACK（attack=f2，ult=f1 蓄势）",
@@ -87,7 +89,9 @@
             458
           ]
         }
-      }
+      },
+      "heightUnit": 1,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "ember": {
       "sources": "旧版 ashen-vigil.html · PAPER_ATLAS / HERO_ATTACK（attack=f2，ult=f1 蓄势）",
@@ -127,7 +131,9 @@
             458
           ]
         }
-      }
+      },
+      "heightUnit": 0.8,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "paladin": {
       "sources": "原四态设定 · 圣骑士洛岑",
@@ -167,7 +173,9 @@
             458
           ]
         }
-      }
+      },
+      "heightUnit": 1,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "gunslinger": {
       "sources": "原四态设定 · 火枪手伊凡",
@@ -207,7 +215,9 @@
             458
           ]
         }
-      }
+      },
+      "heightUnit": 1,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "axeman": {
       "sources": "本期原创设定 · axeman.png",
@@ -247,7 +257,9 @@
             458
           ]
         }
-      }
+      },
+      "heightUnit": 1.1,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "frostmage": {
       "sources": "本期原创设定 · frostmage.png",
@@ -287,7 +299,9 @@
             458
           ]
         }
-      }
+      },
+      "heightUnit": 0.9,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "cleric": {
       "sources": "本期原创设定 · cleric.png",
@@ -327,7 +341,9 @@
             458
           ]
         }
-      }
+      },
+      "heightUnit": 0.9,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "swordsman": {
       "sources": "本期原创设定 · swordsman.png",
@@ -367,7 +383,9 @@
             458
           ]
         }
-      }
+      },
+      "heightUnit": 1,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "druid": {
       "sources": "本期原创设定 · druid.png",
@@ -407,7 +425,9 @@
             458
           ]
         }
-      }
+      },
+      "heightUnit": 1,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "bard": {
       "sources": "本项目新同行者生成纸艺原画",
@@ -435,7 +455,9 @@
             412
           ]
         }
-      }
+      },
+      "heightUnit": 0.9,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "nightwatch": {
       "sources": "本项目新同行者生成纸艺原画",
@@ -448,22 +470,24 @@
         },
         "idle": {
           "path": "assets/heroes/nightwatch-idle.webp",
-          "width": 314,
+          "width": 295,
           "height": 430,
-          "bytes": 60760,
-          "note": "轻微仰视；约六头身"
+          "bytes": 58476,
+          "note": "轻微仰视、朝右三分之四视角；提灯与月盾保留"
         },
         "motion": {
           "path": "assets/heroes/nightwatch-motion.webp",
           "width": 1440,
           "height": 880,
-          "bytes": 232518,
+          "bytes": 759366,
           "footPivot": [
             240,
             412
           ]
         }
-      }
+      },
+      "heightUnit": 1,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "captain": {
       "sources": "本项目新同行者生成纸艺原画",
@@ -491,7 +515,9 @@
             412
           ]
         }
-      }
+      },
+      "heightUnit": 1,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "alchemist": {
       "sources": "本项目新同行者生成纸艺原画",
@@ -519,7 +545,9 @@
             412
           ]
         }
-      }
+      },
+      "heightUnit": 0.8,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "blossom": {
       "sources": "本项目新同行者生成纸艺原画",
@@ -534,20 +562,22 @@
           "path": "assets/heroes/blossom-idle.webp",
           "width": 427,
           "height": 489,
-          "bytes": 78924,
-          "note": "轻微仰视，修长七头身；空中姿势、轻短花瓣衣摆；显示体型 66%"
+          "bytes": 92742,
+          "note": "轻微仰视、朝右三分之四视角；保持飞行和短花瓣衣摆"
         },
         "motion": {
           "path": "assets/heroes/blossom-motion.webp",
           "width": 1440,
           "height": 880,
-          "bytes": 267854,
+          "bytes": 766162,
           "footPivot": [
             240,
             412
           ]
         }
-      }
+      },
+      "heightUnit": 0.8,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "witchdoctor": {
       "sources": "本项目新同行者生成纸艺原画",
@@ -575,7 +605,9 @@
             412
           ]
         }
-      }
+      },
+      "heightUnit": 1,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "tinkerer": {
       "sources": "本项目新同行者生成纸艺原画",
@@ -603,7 +635,9 @@
             412
           ]
         }
-      }
+      },
+      "heightUnit": 1,
+      "neutralPose": "朝向右方半侧（四分之三）"
     },
     "stormcaller": {
       "sources": "本项目新同行者生成纸艺原画",
@@ -631,7 +665,9 @@
             412
           ]
         }
-      }
+      },
+      "heightUnit": 0.9,
+      "neutralPose": "朝向右方半侧（四分之三）"
     }
   }
 }

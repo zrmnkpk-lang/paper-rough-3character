@@ -1,7 +1,9 @@
 'use strict';
 const P=Paper,A=document.querySelector('#app'),D=document.querySelector('#help');
 const key='paper-dawn/party-v1',H=P.heroes;
-const bodySize=Object.freeze({warden:.97,hunter:1,ember:.92,paladin:1.13,gunslinger:1.02,axeman:1.11,frostmage:.95,cleric:.92,swordsman:1.03,druid:1.05,bard:.95,nightwatch:1.08,captain:1.06,alchemist:.88,blossom:.66,witchdoctor:.98,tinkerer:1,stormcaller:1.01});
+const bodySize=Object.freeze({warden:.9,hunter:1,ember:.8,paladin:1,gunslinger:1,frostmage:.9,cleric:.9,axeman:1.1,swordsman:1,druid:1,bard:.9,nightwatch:1,captain:1,alchemist:.8,blossom:.8,witchdoctor:1,tinkerer:1,stormcaller:.9});
+const skillNames=(u,k)=>u.ally?H[u.id].moves[k==='ult'?2:1][0]:P.names[u.id]+' · 狂怒';
+
 const figureStyle=id=>'--hero-size:'+(bodySize[id]||1)+(id==='blossom'?';--hover-lift:6cqh':'');
 
 let r=null,b=null,selected='warden',speed=1,paused=false,tick=0,last=0,carry=0,drag=null,visited=false;
@@ -26,14 +28,14 @@ function book(){
 }
 function cards(){
  const recruit=r.phase==='recruit',late=P.isLate?P.isLate(r):r.wins===16,st=P.stages[r.stage];
- A.innerHTML='<section class="cards">'+header(recruit?'招募同行者':'拾取残页',recruit?'队 伍　'+r.party.length+' / 5':'胜 利　·　'+st.name+' '+(st.boss?'首领':st.n))+'<p>'+(recruit?(late?'新伙伴的三条专属成长均从 Lv.2 起步':'从三位英雄中选择一位加入队伍'):'全队恢复最大生命的 20%　·　选择一份赐福')+'</p><div class="picks">'+r.offer.map((o,i)=>{
+ A.innerHTML='<section class="cards">'+header(recruit?'招募同行者':'拾取残页',recruit?'队 伍　'+r.party.length+' / 5':'胜 利　·　'+st.name+' '+(st.boss?'首领':st.n))+'<p>'+(recruit?(late?'新伙伴的三条专属成长均从 Lv.2 起步':'从三位英雄中选择一位加入队伍'):'全队恢复最大生命的 20%　·　选择一份赐福')+'</p>'+(!recruit?reportStrip():'')+'<div class="picks">'+r.offer.map((o,i)=>{
   if(recruit){const h=H[o];return btn('join:'+o,img(o)+'<aside><small>'+h.role+'</small><h2>'+h.title+'</h2><p>'+h.name+'</p><b>'+h.moves[2][0]+'</b></aside>','pick')}
   const {id,i:j,lv}=o,team=id==='team',m=team?null:H[id].moves[j];
   return btn('choose:'+i,(team?'<img alt="" src="assets/'+['lantern','sunpillar','moth'][j]+'.webp">':img(id))+'<aside><small>'+(team?'全队 · '+P.team[j]:H[id].title+' · '+P.tracks[j])+'</small><h2>'+(team?['长明灯','日之锋','蝶之舞'][j]:m[0])+'</h2><b>Lv.'+lv+' / '+(team?5:3)+'</b><p>'+(team?['最大生命','伤害','攻击和受伤获得的怒气'][j]+' +10%（累计 +'+lv*10+'%）':lv===3?'质变 · '+m[2]:m[1])+'</p></aside>','pick'+(!team&&lv===3?' rare':''));
  }).join('')+'</div><footer>'+(recruit?'已同行　'+r.party.map(p=>H[p.id].title).join(' · '):'已过 '+r.wins+' / '+P.stages.length+' 关')+'</footer></section>';
 }
-// Rotate the display projection, not the rule-engine coordinates or saved slots.
-const xy=u=>[89.5-(u.y-P.arena.y0)*(79/(P.arena.y1-P.arena.y0)),29+u.x*11.8];
+// Pointed hexagons: one tile per column, three quarters of a tile per row.
+const xy=u=>[50+(2.5-u.y)*11.4,31+u.x*(12/.87)];
 const depth=u=>Math.round(10+u.x*10);
 const unitLoc=u=>{const [x]=xy(u);return loc(u)+';z-index:'+depth(u)+';--sprite-safe:'+Math.max(12,2*Math.min(x,100-x)-1)+'cqw'+(u.ally?';'+figureStyle(u.id):'')};
 const loc=u=>{let [x,y]=xy(u);return 'left:'+x+'%;top:'+y+'%'};
@@ -46,7 +48,7 @@ function field(fight=false){
  A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(st.name,'第'+['一','二','三'][st.ch]+'章　·　'+(st.boss?'首领战':'第 '+st.n+' 关'))+
  '<div class="world"><div class="plate"></div><div class="board">'+(fight?'':cells+'<div class="line"></div><div class="side-label ally-label">我方</div><div class="side-label foe-label">敌方</div>')+
  b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'" style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):'assets/'+u.id+'.webp')+'"></div>'+meter('life',u.hp/u.max*100)+'<em></em></div>').join('')+
- '</div></div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+btn('fight','开始战斗','gold'))+'</div><nav class="roster">'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+Array.from({length:5-r.party.length},()=>'<div class="empty">◇</div>').join('')+'</nav></div></section>';
+ '</div></div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report','战报','plain'):'')+btn('fight','开始战斗','gold'))+'</div><nav class="roster">'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+Array.from({length:5-r.party.length},()=>'<div class="empty">◇</div>').join('')+'</nav></div></section>';
  if(fight){last=performance.now();carry=0;tick=requestAnimationFrame(loop)}
  else highlight();
 }
@@ -59,15 +61,38 @@ function highlight(){
 function render(){
  cancelAnimationFrame(tick);b=null;paused=false;save();
  if(!r)book();else if(r.phase==='deploy')field();
- else if(r.phase==='end')A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+btn('reset','重写旅程','gold')+'</section>';
+ else if(r.phase==='end')A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+reportStrip()+btn('reset','重写旅程','gold')+'</section>';
  else cards();
 }
 function popup(markup){
  visited=paused;paused=true;D.innerHTML=markup+btn('close','返回','gold');D.showModal();
 }
 D.onclose=()=>{paused=visited;last=performance.now()};
+function reports(){return Array.isArray(r?.reports)?r.reports:[]}
+const stat=n=>new Intl.NumberFormat('zh-CN',{maximumFractionDigits:1}).format(Number(n)||0);
+function reportStrip(){
+ const z=reports().at(-1);if(!z)return '';
+ const rows=z.rows.filter(u=>u.ally), sum=key=>rows.reduce((a,u)=>a+(Number(u[key])||0),0);
+ return '<div class="report-strip"><span>我方伤害 <b>'+stat(sum('damage'))+'</b></span><span>治疗 <b>'+stat(sum('healing'))+'</b></span><span>承伤 <b>'+stat(sum('hpLost')+sum('shieldLost'))+'</b></span>'+btn('report','查看战报','plain')+'</div>';
+}
+function reportView(index=reports().length-1){
+ const list=reports(),z=list[index];if(!z||!P.stages[z.stage])return;
+ const title=(st,i)=>'第 '+(st.ch+1)+' 章 · '+(st.boss?'首领':('第 '+st.n+' 关'))+' · '+(i.result==='win'?'胜':'败');
+ const stage=P.stages[z.stage];
+ const options=list.map((q,i)=>'<option value="'+i+'"'+(i===index?' selected':'')+'>第 '+(i+1)+' 场　'+title(P.stages[q.stage]||stage,q)+'</option>').reverse().join('');
+ const cell=(a,b='')=>'<td><b>'+stat(a)+'</b>'+b+'</td>';
+ const rows=(ally)=>z.rows.filter(q=>q.ally===ally).map(q=>{
+  const name=(ally?H[q.id]?.title:P.names[q.id])||'未知';
+  return '<tr><th scope="row">'+name+(q.alive?'':'<small>倒地</small>')+'</th>'+cell(q.damage)+cell(q.healing)+cell(q.hpLost+q.shieldLost,'<small>生命 '+stat(q.hpLost)+' · 护盾 '+stat(q.shieldLost)+'</small>')+'</tr>';
+ }).join('');
+ const render=(i)=>{
+  const table=(side,ally)=>'<h3>'+side+'</h3><div class="report-scroll"><table class="report-table"><thead><tr><th scope="col">角色</th><th scope="col">造成伤害</th><th scope="col">有效治疗</th><th scope="col">承受伤害</th></tr></thead><tbody>'+rows(ally)+'</tbody></table></div>';
+  return '<section class="report"><h2>战斗数据</h2><label>选择战斗 <select id="report-index">'+options+'</select></label><p>'+title(stage,i)+' · '+stat(i.time)+' 秒</p>'+table('我方',true)+table('敌方',false)+'<p class="report-note">造成伤害计入打掉的护盾，不计过量伤害。治疗只计实际恢复（含复起），不计战后 20% 回复。</p></section>';
+ };
+ if(D.open)D.innerHTML=render(z)+btn('close','返回','gold');else popup(render(z));
+}
 function guide(){
- const intro='<h2>同行之书</h2><p>选择主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 12 个小关与 1 场首领战。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。左右各 24 格；左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.5 秒、小技能 0.7 秒、大招 1 秒，演出时长不改攻击间隔。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
+ const intro='<h2>同行之书</h2><p>选择主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 12 个小关与 1 场首领战。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。左右各 24 格；左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.7 秒、小技能 1 秒、大招 1.5 秒；小技能和大招的名称在出手时显示。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){
@@ -77,14 +102,25 @@ function feedback(e){
  let startAt=at+(action?off:0);
  if(['basic','skill','ult'].includes(kind)){
   if(a.ally)acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
-  if(kind==='ult')scheduled.push({at:startAt,draw:t=>label(board,e,a,t)});
+  if(kind==='skill'||kind==='ult')scheduled.push({at:startAt,draw:t=>castName(board,a,kind,t)});
   return;
  }
  if(kind==='hit'&&action==='ult'&&['gunslinger','hunter'].includes(a.id)){
   const key=e.cast+':'+q.key, n=strikes.get(key)||0;strikes.set(key,n+1);startAt+=Math.min(n,3)*.075;
  }
- if(kind==='hit'&&travel)scheduled.push({at:startAt,draw:t=>PM.shoot(board,a.id,action,chest(xy(e.src),a),chest(where,q),t)});
- const arrival=startAt+(travel&&kind==='hit'?PM.flight(action):0);
+ const from=chest(xy(e.src),a),toward=chest(where,q);
+ if(kind==='hit'&&travel)scheduled.push({at:startAt,draw:t=>{
+  const shot=PM.shoot(board,a.id,action,from,toward,t);
+  if(shot){shot.node.dataset.source=a.key;shot.node.dataset.target=q.key}
+  return shot;
+ }});
+ if(kind==='hit'&&action&&a.reach<2){
+  const slashKey='blade:'+e.cast+':'+e.v;
+  if(!scheduled.some(task=>task.key===slashKey))scheduled.push({at:startAt,key:slashKey,draw:t=>PM.slash(board,a.id,action,from,toward,t)});
+ }
+ const arrival=startAt+(travel&&kind==='hit'&&!lessMotion.matches?PM.flight(action):0);
+ if(e.delta)scheduled.push({at:arrival,draw:()=>{shown[e.v].hp+=e.delta}});
+ if(kind==='vitals')return;
  const lowFX=PM.isGround(a.id,action||'pulse',kind);
  // Hit events can share a target in a multi-shot. Keep the damage labels,
  // but only one target effect per matching cast and target on a tick.
@@ -93,13 +129,31 @@ function feedback(e){
   draw:t=>PM.burst(board,a.id,action||'pulse',kind,lowFX?feet(where):chest(where,q),t)});
  if(['heal','hit','revive'].includes(kind))scheduled.push({at:arrival,draw:t=>label(board,e,q,t)});
 }
+function castName(board,u,kind,at){
+ const n=document.createElement('span'),actor=document.getElementById('u'+u.key);
+ if(!actor)return null;
+ n.className='cast-name '+kind;
+ n.dataset.actor=String(u.key);n.textContent=skillNames(u,kind);board.appendChild(n);
+ const dur=kind==='ult'?1.05:.82;
+ const follow=()=>{
+  // Read after units have been positioned and the paper scale for this frame is final.
+  const bounds=board.getBoundingClientRect(),body=actor.querySelector('.meter').getBoundingClientRect();
+  const growing=PM.ultScale(kind,visual-at+PM.release(kind))-1;
+  n.style.left=(body.left-bounds.left+body.width*.5)+'px';
+  n.style.top=(body.top-bounds.top-7-(lessMotion.matches?0:growing*board.clientHeight*.26))+'px';
+ };
+ follow();
+ const a=n.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:1,transform:'translate(-50%,-100%)',offset:.74},{opacity:0,transform:'translate(-50%,-100%)'}],{duration:dur*1000,fill:'both'});
+ a.pause();a.currentTime=0;
+ return {node:n,a,t:at,end:at+dur,follow};
+}
 function label(board,e,w,at){
- const a=b.units[e.u],ult=e.kind==='ult',heal=e.kind==='heal'||e.kind==='revive',n=document.createElement('span');
- n.className='float '+(ult?'ult':heal?'heal':'hit');n.style.cssText=loc(ult?e.src:e.dst);
+ const heal=e.kind==='heal'||e.kind==='revive',n=document.createElement('span');
+ n.className='float '+(heal?'heal':'hit');n.style.cssText=loc(e.dst);
  n.style.marginLeft=((e.u%3)-1)*12+'px';
- n.textContent=ult?(a.ally?H[a.id].moves[2][0]:P.names[a.id]+' · 狂怒'):heal?'+'+e.amount:e.amount||'格挡';
+ n.textContent=heal?'+'+e.amount:e.amount||'格挡';
  board.appendChild(n);
- const frames=matchMedia('(prefers-reduced-motion: reduce)').matches?[{opacity:1},{opacity:0}]:[
+ const frames=lessMotion.matches?[{opacity:1},{opacity:0}]:[
  {transform:'translate(-50%,-17cqh)',opacity:1},{transform:'translate(-50%,-30cqh)',opacity:0}];
  const a0=n.animate(frames,{duration:640,fill:'both'});a0.pause();a0.currentTime=0;
  return {node:n,a:a0,t:at,end:at+.64};
@@ -123,8 +177,9 @@ function frame(u,el,pic){
   layer.style.backgroundImage='url("'+atlas(u.id)+'")';
   layer.style.setProperty('--actor-aspect',PaperAnchors[u.id]);
   if(['bard','nightwatch','captain','alchemist','blossom','witchdoctor','tinkerer','stormcaller'].includes(u.id)){
-   layer.style.setProperty('--atlas-ratio','12 / 11');layer.style.setProperty('--atlas-scale',1.2375);layer.style.setProperty('--atlas-empty',-.06364);
+   layer.style.setProperty('--atlas-ratio','12 / 11');layer.style.setProperty('--atlas-empty',-.06364);
   }
+  layer.style.setProperty('--atlas-scale',PaperNeutralRatio[u.id]);
   pic.classList.add('static-frame');pic.parentNode.appendChild(layer);
  }
  const dir=pose==='idle'?Number(layer.dataset.facing||1):seq.dir;
@@ -148,15 +203,15 @@ function sync(){
   const el=document.getElementById('u'+u.key),pic=el.querySelector('img');
   el.style.cssText=unitLoc(u);
   const visible=shown[u.key];
-  if(u.hp||!scheduled.some(e=>e.at>visual&&e.key?.startsWith('hit:')&&e.key.split(':')[2]===String(u.key)))visible.hp=u.hp;
-  el.classList.toggle('dead',!visible.hp);el.classList.toggle('moving',u.walk&&!!visible.hp);
+  const live=visible.hp>.001;
+  el.classList.toggle('dead',!live);el.classList.toggle('moving',u.walk&&live);
   if(u.ally)frame(u,el,pic);
-  const hp=100*visible.hp/u.max+'%';
+  const hp=100*Math.max(0,Math.min(1,visible.hp/u.max))+'%';
   el.querySelector('.life i').style.width=hp;
   el.querySelector('em').textContent=u.stun>b.time?'眩晕':u.immune>b.time?'无敌':u.taunt>b.time?'挑衅':u.brace>b.time?'减伤':u.shield>0?'盾 '+Math.ceil(u.shield):u.marked>b.time?'易伤':u.anthem>b.time?'鼓舞':'';
   if(u.ally){
    const s=document.querySelectorAll('.slot')[u.key];s.querySelector('.life i').style.width=hp;
-   s.querySelector('.rage i').style.width=u.rage+'%';s.querySelector('small').textContent=Math.floor(u.rage);s.classList.toggle('down',!u.hp);
+   s.querySelector('.rage i').style.width=u.rage+'%';s.querySelector('small').textContent=Math.floor(u.rage);s.classList.toggle('down',!live);
   }
  }
  document.getElementById('time').textContent=Math.floor(b.time/60)+':'+String(Math.floor(b.time%60)).padStart(2,'0')+(b.time>=45?' · 决战':'');
@@ -170,16 +225,18 @@ function loop(now){
    carry+=dt;
    while(carry>=.05&&!b.result){b.step();b.events.forEach(feedback);carry-=.05}
    visual=b.time+carry;
-   if(b.result)endAt=Math.max(visual+.63,...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
+   if(b.result)endAt=Math.max(visual+.63,...scheduled.map(x=>x.at+.38),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
   }else visual+=dt;
-  paint();sync();
+  paint();sync();for(const prop of present)prop.follow?.();
  }
  last=now;
  if(endAt===null||visual<endAt){tick=requestAnimationFrame(loop);return}
+ const result=P.summarizeFight(b);if(result){r.reports=[...reports(),result];save()}
  if(P.win(r,b)){if(D.open)D.close();render()}
- else{A.querySelector('.scene').insertAdjacentHTML('beforeend','<div class="loss"><h1>此页未竟</h1><p>本关进度已保留，试试调整前排站位。</p>'+btn('retry','重新布阵','gold')+'</div>')}
+ else{A.querySelector('.scene').insertAdjacentHTML('beforeend','<div class="loss"><h1>此页未竟</h1><p>本关进度已保留，试试调整前排站位。</p>'+reportStrip()+btn('retry','重新布阵','gold')+'</div>')}
 }
 function put(cell){if(P.place(r,selected,cell))render()}
+D.addEventListener('change',e=>{if(e.target.id==='report-index'){reportView(+e.target.value);D.querySelector('#report-index')?.focus()}});
 document.addEventListener('click',e=>{
  const cmd=e.target.closest('[data-cmd]')?.dataset.cmd;if(!cmd)return;
  const [action,id]=cmd.split(':');
@@ -196,6 +253,7 @@ document.addEventListener('click',e=>{
   case 'speed':speed=speed===1?2:speed===2?3:1;e.target.textContent='×'+speed;break;
   case 'retry':render();break;
   case 'guide':guide();break;
+  case 'report':reportView();break;
   case 'reset':if(r)popup('<h2>重写旅程？</h2><p>当前冒险记录将被替换。</p>'+btn('erase','确认重开','plain'));else{selected='warden';book()}break;
   case 'erase':D.close();r=null;selected='warden';render();break;
   case 'close':D.close();break;

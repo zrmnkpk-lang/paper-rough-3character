@@ -82,7 +82,7 @@ const Paper = (() => {
  const cells=[];
  const addCell=(row,depth)=>cells.push(Object.freeze({
   id:cells.length,row,depth,ally:depth>=3,col:7-(depth+1),
-  x:row+((depth&1)*.5),y:depth*.87
+  x:row*.87,y:depth+.25-(row&1)*.5
  }));
  for(let depth=0;depth<6;depth++)for(let row=0;row<5;row++)addCell(row,depth);
  for(const depth of [-1,6])for(let row=0;row<5;row++)addCell(row,depth);
@@ -90,7 +90,7 @@ const Paper = (() => {
  Object.freeze(cells);
  const isAllyCell=i=>Number.isInteger(i)&&cells[i]?.ally===true;
  const pos=i=>({x:cells[i].x,y:cells[i].y});
- const arena=Object.freeze({x0:0,x1:5.5,y0:-.87,y1:6*.87});
+ const arena=Object.freeze({x0:0,x1:5*.87,y0:-1.25,y1:6.25});
  // Preserve completed chapters, active reward choices and already recruited allies.
  function migrate(r){
   if(!r||r.campaign===2||!Number.isInteger(r.stage)||!Array.isArray(r.party))return r;
@@ -136,11 +136,18 @@ const Paper = (() => {
  }
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),by=f=>(a,b)=>f(a)-f(b),low=by(a=>a.hp/a.max);
  const names={knight:'铁卫',archer:'巡弓',hound:'暗犬',wraith:'幽影',lancer:'长卫',seer:'缄默者',boss:'暮月主教',regent:'辉日摄政王',bastion:'城门卫长',moth:'夜蛾'};
+ const attackIntervalScale=1.3,castTime=Object.freeze({basic:.7,skill:1,ult:1.5});
+ function summarizeFight(b){
+  if(!b?.result)return null;
+  return {stage:b.stage,result:b.result,time:Math.round(b.time*10)/10,
+   rows:b.units.map(u=>({id:u.id,ally:u.ally,alive:u.hp>0,
+    damage:u.stats.damage,healing:u.stats.healing,hpLost:u.stats.hpLost,shieldLost:u.stats.shieldLost}))};
+ }
  function battle(r){
   const {ch,n,boss}=stages[r.stage],s=r.stage;
   let t=0,result='',units=[],events=[],later=[],action='',cast=0;
   function spawn(id,ally,cell,hp,power,delay,reach,big=false){
-   const u={id,ally,cell,...pos(cell),key:units.length,max:hp,hp,power,delay,reach,big,anthem:0,brace:0,taunt:0,forced:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0]};
+   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,power,delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,taunt:0,forced:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0]};
    units.push(u);return u;
   }
   for(const p of r.party){
@@ -158,7 +165,7 @@ const Paper = (() => {
    spawn(id,false,cell,(255+12*s)*(big?2.7:far?.83:1),(14+.60*s)*(big?1.55:1),id==='hound'?.95:1.25,far?3.55:1.15,big);
   }
   const alive=side=>units.filter(q=>q.ally===side&&q.hp>0);
-  function emit(kind,u,v,amount=0){events.push({kind,u:u.key,v:v.key,amount:Math.round(amount),action,cast,at:t,src:{x:u.x,y:u.y},dst:{x:v.x,y:v.y}})}
+  function emit(kind,u,v,amount=0){events.push({kind,u:u.key,v:v.key,amount:Math.round(amount),delta:kind==='hit'?-amount:['heal','revive','vitals'].includes(kind)?amount:0,action,cast,at:t,src:{x:u.x,y:u.y},dst:{x:v.x,y:v.y}})}
   function boon(kind,u,v,seconds){v[kind]=Math.max(v[kind],t+seconds);emit(kind,u,v)}
   function taunt(u,v){v.forced=u.key;boon('taunt',u,v,3)}
   function gift(u,v,x){rage(v,x);emit('gift',u,v,x)}
@@ -166,7 +173,7 @@ const Paper = (() => {
   function stun(u,v,until){v.stun=until;emit('stun',u,v)}
   function immune(u,v,until){v.immune=until;emit('ward',u,v)}
   function shield(u,v,x){if(r.lead==='tinkerer'&&v.ally)x*=1.25;v.shield+=x;emit('shield',u,v,x)}
-  function heal(u,v,x){if(!v||!v.hp)return;let d=Math.min(v.max-v.hp,x*(r.lead==="bard"&&v.ally?1.2:r.lead==="witchdoctor"&&v.ally&&v.hp<v.max*.5?1.35:1));v.hp+=d;if(d>=1)emit('heal',u,v,d);else if(action==='ult'||!action)emit('blessing',u,v)}
+  function heal(u,v,x){if(!v||!v.hp)return;let d=Math.min(v.max-v.hp,x*(r.lead==="bard"&&v.ally?1.2:r.lead==="witchdoctor"&&v.ally&&v.hp<v.max*.5?1.35:1));v.hp+=d;u.stats.healing+=d;if(d>=1)emit('heal',u,v,d);else{if(d>0)emit('vitals',u,v,d);if(action==='ult'||!action)emit('blessing',u,v)}}
   function rage(u,a){if(u&&u.hp>0)u.rage=Math.min(100,u.rage+a*(u.ally?1+.1*r.boost[2]:1))}
   function damage(u,v,x,split=false){
    if(!v||!v.hp||v.immune>t)return;
@@ -183,6 +190,7 @@ const Paper = (() => {
    if(t>45)x*=1+(t-45)*.2;
    const absorb=Math.min(x,v.shield);v.shield-=absorb;
    const actual=Math.min(x-absorb,v.hp);v.hp-=actual;
+   v.stats.hpLost+=actual;v.stats.shieldLost+=absorb;u.stats.damage+=actual+absorb;
    rage(v,9);emit('hit',u,v,actual);
    if(u.id==='warden'&&u.hp>0){
     const leech=actual*(.08+.03*u.skills[0]);heal(u,u,leech);
@@ -207,7 +215,7 @@ const Paper = (() => {
     return before-q.hp;
    }
    const area=(a,k)=>foes().filter(q=>gap(q,a)<1.6).forEach(q=>hit(q,k));
-   u.pose=kind==='ult'?'ult':'attack';u.until=t+(kind==='ult'?.72:.32);u.cd=u.delay;
+   u.pose=kind==='ult'?'ult':'attack';u.until=t+castTime[kind];u.cd=Math.max(u.delay,castTime[kind]);
    action=kind;cast++;emit(kind,u,v);
    if(kind==='basic'){
     u.hits++;const crit=id==='hunter'&&u.hits%3===0;
@@ -271,7 +279,7 @@ const Paper = (() => {
      case 'paladin':team().forEach(q=>{shield(u,q,q.max*(.18+.04*z));if(z===3)immune(u,q,t+2)});break;
      case 'gunslinger':for(let i=3;i>0;i--){const w=v.hp?v:foes()[0];if(!w)break;hit(w,1.45+.2*z);if(z===3&&!w.hp)i++}break;
      case 'frostmage':foes().forEach(q=>{hit(q,1.3+.25*z);stun(u,q,t+1.5);if(z===3){q.rage=0;emit('drain',u,q)}});break;
-     case 'cleric':{team().forEach(q=>heal(u,q,power*(1.85+.35*z)));const dead=units.find(q=>q.ally&&!q.hp);if(z===3&&dead){dead.hp=.4*dead.max;emit('revive',u,dead,dead.hp)}break}
+     case 'cleric':{team().forEach(q=>heal(u,q,power*(1.85+.35*z)));const dead=units.find(q=>q.ally&&!q.hp);if(z===3&&dead){dead.hp=.4*dead.max;u.stats.healing+=dead.hp;emit('revive',u,dead,dead.hp)}break}
     }
    }
   }
@@ -301,6 +309,6 @@ const Paper = (() => {
   }
   return {stage:s,units,step,events,get time(){return t},get result(){return result}};
  }
- return {migrate,isLate,heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,arena};
+ return {attackIntervalScale,castTime,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,arena};
 })();
 if(typeof module!=='undefined')module.exports=Paper;

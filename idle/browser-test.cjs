@@ -17,6 +17,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.equal(await page.locator('.bookmark').count(),18);
    await shot('book');await command('start');await shot('pick');await act('.pick');await act('.pick');
    await shot('field');assert.equal(await page.locator('.cell:not(.enemy)').count(),24);
+   const offsets=await page.evaluate(()=>Paper.cells.map(c=>{
+     const tile=document.querySelector('[data-cell="'+c.id+'"]').getBoundingClientRect();
+     const board=document.querySelector('.board').getBoundingClientRect();
+     const cx=tile.x+tile.width/2,cy=tile.y+tile.height/2;
+     return [Math.abs(cx-board.left-board.width*(.5+(c.col-3.75+.5*(c.row%2))*.114))<1,
+       Math.abs(cy-board.top-board.height*(.31+c.row*.12))<1,
+       tile.left>=board.left&&tile.right<=board.right&&tile.top>=board.top&&tile.bottom<=board.bottom,
+       !c.ally||document.elementFromPoint(cx,cy)?.dataset.cell===String(c.id)];
+   }));
+   assert.ok(offsets.flat().every(Boolean),JSON.stringify(offsets));
    const split=await page.locator('.board').evaluate(board=>{
      const middle=board.getBoundingClientRect().left+board.clientWidth/2;
      const x=e=>e.getBoundingClientRect().left+e.getBoundingClientRect().width/2;
@@ -36,7 +46,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    await page.reload();assert.equal((await state()).party[1].cell,47);
    await command('fight');await command('pause');await command('speed');await command('speed');
    await command('pause');await page.waitForTimeout(550);await shot('battle');
-   await page.waitForSelector('[data-cmd="choose:0"]',{timeout:14000});await shot('reward');await command('choose:0');
+   await page.waitForSelector('[data-cmd="choose:0"]',{timeout:18000});await shot('reward');
+   const logged=(await state()).reports;
+   assert.equal(logged.length,1);assert.equal(logged[0].stage,0);assert.equal(logged[0].result,'win');
+   assert.ok(logged[0].rows.some(row=>row.ally&&row.damage>0));
+   await command('report');await page.waitForSelector('dialog .report-table');
+   assert.equal(await page.locator('dialog .report-table').count(),2);
+   const labels=await page.locator('dialog .report-table th[scope="col"]').allTextContents();
+   for(const heading of ['造成伤害','有效治疗','承受伤害'])assert.ok(labels.includes(heading));
+   const numbers=await page.locator('dialog .report-table td small').allTextContents();assert.ok(numbers.every(s=>s.includes('生命')&&s.includes('护盾')));
+   await shot('report');await command('close');await command('choose:0');
+   await page.reload();assert.equal((await state()).reports.length,1);
+   await command('report');await page.waitForSelector('dialog .report-table');await command('close');
    assert.equal((await state()).stage,1);assert.equal((await state()).phase,'deploy');
    assert.deepEqual(errors,[]);console.log(width,'entry → roster → formation → reload → battle → reward → next stage OK');await page.close();
   }

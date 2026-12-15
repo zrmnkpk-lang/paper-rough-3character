@@ -4,14 +4,15 @@ const PaperMotion=(()=>{
  const colors={warden:'#d994ba',hunter:'#c7e6ac',ember:'#ffac67',paladin:'#ffd790',gunslinger:'#e8b988',axeman:'#fda77d',frostmage:'#a9e9ff',cleric:'#ffe5a6',swordsman:'#dce9ff',druid:'#bae28b',bard:'#dfc6ff',nightwatch:'#e5b18b',captain:'#96dddb',alchemist:'#dfd286',blossom:'#f1b0c8',witchdoctor:'#a6ead5',tinkerer:'#e9bf8f',stormcaller:'#b9d5ed'};
  const ranges=new Set(['hunter','ember','frostmage','cleric','gunslinger','druid','bard','alchemist','blossom','witchdoctor','tinkerer','stormcaller','archer','moth','seer','boss','regent']);
  const travel=(id,action)=>ranges.has(id)&&action&&!(action==='ult'&&['ember','frostmage','cleric','druid','stormcaller'].includes(id))&&!(action==='skill'&&['cleric','druid','frostmage','witchdoctor','stormcaller'].includes(id));
+ const times=Paper.castTime;
  const beats=Object.freeze({
-  basic:Object.freeze({release:.115,settle:.31,end:.5}),
-  skill:Object.freeze({release:.18,settle:.47,end:.7}),
-  ult:Object.freeze({release:.30,settle:.64,end:1})
+  basic:Object.freeze({release:.16,settle:.43,end:times.basic}),
+  skill:Object.freeze({release:.25,settle:.66,end:times.skill}),
+  ult:Object.freeze({release:.42,settle:.97,end:times.ult})
  });
  const duration=kind=>beats[kind]?.end??0;
  const release=kind=>beats[kind]?.release??0;
- const flight=kind=>kind==='ult'?.18:.15;
+ const flight=kind=>kind==='ult'?.36:.30;
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
  function pose(kind,t){
   const plan=beats[kind];
@@ -88,12 +89,28 @@ const PaperMotion=(()=>{
   node.dataset.fx=kind;node.style.cssText='left:'+at[0]+'%;top:'+at[1]+'%;--ink:'+(colors[id]||'#e6aa82')+';--size:'+size;
   node.innerHTML=body;board.appendChild(node);return node;
  }
+ const streak=()=>s('M2 51L43 45 94 43 109 50 89 57 43 54Z','var(--ink)','opacity=".65"')+
+ s('M23 54L72 51 98 50 104 52 81 56Z','var(--cream)','opacity=".9"')+
+ line('M7 59L48 57 M26 42L58 43',1.4)+chips([[25,64,2.7],[33,37,3.2]]);
  const tween=(node,frames,dur,at)=>{const a=node.animate(frames,{duration:dur*1000,fill:'both'});a.pause();a.currentTime=0;return {node,a,t:at,end:at+dur}};
  function shoot(board,id,k,p,q,at){
   if(reduced())return null;
   const deg=Math.atan2((q[1]-p[1])*board.clientHeight,(q[0]-p[0])*board.clientWidth)*180/Math.PI;
-  const n=svg(board,'projectile',id,trail(id,k),p,'clamp(41px,12cqh,99px)');
+  const n=svg(board,'projectile',id,streak()+trail(id,k),p,'clamp(54px,17cqh,130px)');
   return tween(n,[{left:p[0]+'%',top:p[1]+'%',transform:`translate(-78%,-50%) rotate(${deg}deg)`},{left:q[0]+'%',top:q[1]+'%',transform:`translate(-77%,-50%) rotate(${deg}deg)`}],flight(k),at);
+ }
+ function slash(board,id,k,p,q,at){
+  const deg=Math.atan2((q[1]-p[1])*board.clientHeight,(q[0]-p[0])*board.clientWidth)*180/Math.PI;
+  const start=[p[0]+(q[0]-p[0])*.32,p[1]+(q[1]-p[1])*.32];
+  const end=[p[0]+(q[0]-p[0])*.88,p[1]+(q[1]-p[1])*.88];
+  const art=s('M11 80Q66 68 110 16Q101 60 52 84Q32 94 10 89Z','var(--ink)','stroke="#573d35" stroke-width="1.3"')+
+   line('M14 83Q66 78 107 22',2.7)+s('M29 88Q68 82 107 39Q92 80 56 93Z','var(--cream)','opacity=".55"')+chips([[98,24,4],[109,38,5],[70,68,3]]);
+  const n=svg(board,'blade',id,art,start,k==='ult'?'clamp(78px,27cqh,170px)':'clamp(58px,19cqh,138px)');
+  const angle='translate(-50%,-50%) rotate('+deg+'deg)';
+  if(reduced())return tween(n,[{left:end[0]+'%',top:end[1]+'%',transform:angle,opacity:.95},{left:end[0]+'%',top:end[1]+'%',transform:angle,opacity:0}],.27,at);
+  return tween(n,[{transform:angle+' scale(.75)',opacity:.45},
+   {left:end[0]+'%',top:end[1]+'%',transform:angle+' scale(1.08)',opacity:1,offset:.35},
+   {left:end[0]+'%',top:end[1]+'%',transform:angle+' scale(1.14)',opacity:0}],k==='ult'?.41:.33,at);
  }
  const isGround=(id,k,type)=>
   (type==='hit'&&((id==='frostmage'&&k!=='basic')||(id==='axeman'&&k!=='basic')||(id==='druid'&&k==='skill')||
@@ -102,7 +119,7 @@ const PaperMotion=(()=>{
  function burst(board,id,k,type,p,at){
   const ground=isGround(id,k,type);
   const big=k==='ult'||(id==='frostmage'&&k==='skill');
-  const body=type==='hit'?cut(id,k):type==='anthem'?(id==='alchemist'?vial():notes()):type==='taunt'?lantern():type==='shield'||type==='ward'||type==='brace'?(id==='druid'?roots():id==='tinkerer'?gear():guard()):
+  const body=type==='hit'?(k==='basic'&&['warden','swordsman','paladin','nightwatch','captain','axeman'].includes(id)?sparks():cut(id,k)):type==='anthem'?(id==='alchemist'?vial():notes()):type==='taunt'?lantern():type==='shield'||type==='ward'||type==='brace'?(id==='druid'?roots():id==='tinkerer'?gear():guard()):
    ['heal','blessing','revive','bloom','gift'].includes(type)?(id==='druid'?roots():id==='bard'?notes():id==='blossom'?blossom():id==='witchdoctor'?totem():id==='alchemist'?vial():light()):type==='mark'?(id==='blossom'?blossom()+mark():mark()):type==='drain'?chips([[38,64,5],[60,49,8],[83,66,5]]):sparks();
   const n=svg(board,type,id,body,p,big?'clamp(70px,26cqh,185px)':'clamp(47px,15cqh,122px)',ground?'ground':'air');
   const base=ground?'translate(-50%,-84%)':'translate(-50%,-50%)';
@@ -114,5 +131,5 @@ const PaperMotion=(()=>{
    {transform:base+' scale(1.04)',opacity:0}
   ],big?.68:.40,at);
  }
- return {colors,duration,beats,release,flight,travel,pose,ultScale,isGround,shoot,burst};
+ return {colors,duration,beats,release,flight,travel,pose,ultScale,isGround,shoot,slash,burst};
 })();

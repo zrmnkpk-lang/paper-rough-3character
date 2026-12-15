@@ -3,8 +3,42 @@ const P=require('./engine.js'),assert=require('node:assert/strict');
 assert.deepEqual(P.stages.map((s,i)=>s.boss?i+1:null).filter(Boolean),[13,26,39]);
 assert.equal(P.cells.length,48);
 assert.equal(P.cells.filter(c=>c.ally).length,24);
+{
+ const r=P.run('paladin');P.join(r,'paladin');P.join(r,r.offer[0]);P.join(r,r.offer[0]);
+ const b=P.battle(r);
+ assert.equal(P.attackIntervalScale,1.3);
+ assert.equal(b.units[0].delay,P.heroes.paladin.delay*1.3);
+ assert.equal(b.units.find(u=>!u.ally).delay,(b.units.find(u=>!u.ally).id==='hound'?.95:1.25)*1.3);
+ assert.deepEqual(P.castTime,{basic:.7,skill:1,ult:1.5});
+ const caster=b.units[0],target=b.units.find(u=>!u.ally);
+ target.x=caster.x;target.y=caster.y-1;caster.rage=100;caster.cd=0;b.step();
+ assert.equal(caster.cd,1.5);
+}
+{
+ const r=P.run('cleric');P.join(r,'cleric');P.join(r,r.offer[0]);P.join(r,r.offer[0]);const b=P.battle(r);
+ const u=b.units[0],q=b.units.find(q=>!q.ally);
+ u.x=q.x;u.y=q.y+1;u.cd=0;u.rage=0;u.skill=9;u.hp=u.max-.45;q.shield=17;q.hp=10;
+ b.units.forEach(v=>{if(v!==u)v.cd=9});b.step();
+ assert.equal(u.stats.damage,27,'actual dealt includes shield but excludes overkill');
+ assert.equal(q.stats.shieldLost,17);assert.equal(q.stats.hpLost,10);
+ assert.ok(Math.abs(u.stats.healing-.45)<1e-7,'only actual restored health');
+ assert.equal(P.summarizeFight(b),null,'ongoing battle is not recorded');
+ b.units.filter(z=>!z.ally).forEach(z=>z.hp=0);b.step();
+ const report=P.summarizeFight(b);
+ assert.equal(report.result,'win');assert.equal(report.rows[0].damage,27);assert.equal(report.rows.find(z=>!z.ally).shieldLost,17);
+ assert.equal(JSON.parse(JSON.stringify(report)).rows.length,b.units.length);
+ const defeat=P.battle(r);defeat.units.filter(z=>z.ally).forEach(z=>z.hp=0);defeat.step();
+ assert.equal(P.summarizeFight(defeat).result,'loss');
+}
 assert.equal(new Set(P.cells.map(c=>c.x+','+c.y)).size,48);
-for(let i=0;i<30;i++)assert.deepEqual(P.pos(i),{x:i%5+(.5*(Math.floor(i/5)%2)),y:Math.floor(i/5)*.87});
+for(const c of P.cells){
+ const depth=c.id<30?Math.floor(c.id/5):c.id<35?-1:c.id<40?6:c.id-41;
+ assert.equal(c.depth,depth);assert.equal(c.row,c.id<40?c.id%5:5);
+ assert.equal(c.ally,c.y>2.5);assert.equal(c.ally,depth>=3);
+ assert.deepEqual(P.pos(c.id),{x:c.row*.87,y:depth+.25-(c.row&1)*.5});
+ if(c.col>0&&c.col<7&&c.row>0&&c.row<5)
+   assert.equal(P.cells.filter(q=>q!==c&&Math.hypot(q.x-c.x,q.y-c.y)<1.01).length,6);
+}
 {
  const r=P.run('warden');
  P.join(r,'warden',()=>0);P.join(r,r.offer[0],()=>0);P.join(r,r.offer[0],()=>0);

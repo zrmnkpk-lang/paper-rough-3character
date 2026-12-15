@@ -1,2 +1,3 @@
 'use strict';
 const PaperAnchors=Object.freeze({"warden":1.11,"hunter":1.5,"ember":1.5363,"paladin":1.3198,"gunslinger":1.4598,"axeman":0.9742,"frostmage":1.2371,"cleric":1.6331,"swordsman":1.3552,"druid":1.1322,"bard":1.7739,"nightwatch":1.413,"captain":1.6822,"alchemist":1.8035,"blossom":1.2594,"witchdoctor":1.4735,"tinkerer":1.4371,"stormcaller":1.3295});
+const PaperNeutralRatio=Object.freeze({"warden":1.35977,"hunter":1.35977,"ember":1.35977,"paladin":1.35977,"gunslinger":1.35977,"axeman":1.35593,"frostmage":1.35977,"cleric":1.35593,"swordsman":1.35977,"druid":1.35593,"bard":1.25,"nightwatch":1.27907,"captain":1.29032,"alchemist":1.25356,"blossom":1.24294,"witchdoctor":1.25,"tinkerer":1.25356,"stormcaller":1.25});
