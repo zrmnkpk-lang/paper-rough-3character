@@ -1,19 +1,20 @@
 'use strict';
 const P=Paper,A=document.querySelector('#app'),D=document.querySelector('#help');
 const key='paper-dawn/party-v1',H=P.heroes;
-const bodySize=Object.freeze({warden:.9,hunter:1,ember:.8,paladin:1,gunslinger:1,frostmage:.9,cleric:.9,axeman:1.1,swordsman:1,druid:1,bard:.9,nightwatch:1,captain:1,alchemist:.8,blossom:.8,witchdoctor:1,tinkerer:1,stormcaller:.9});
+const bodySize=PaperSize;
 const skillNames=(u,k)=>u.ally?H[u.id].moves[k==='ult'?2:1][0]:P.names[u.id]+' · 狂怒';
 
 const figureStyle=id=>'--hero-size:'+(bodySize[id]||1)+(id==='blossom'?';--hover-lift:6cqh':'');
 
 let r=null,b=null,selected='warden',speed=1,paused=false,tick=0,last=0,carry=0,drag=null,visited=false;
-const art=(id,pose='idle')=>'assets/heroes/'+id+'-'+pose+'.webp';
+const art=(id,pose='idle')=>'assets/heroes/'+id+'-'+pose+'.webp?e1';
 const PM=PaperMotion;
 const lessMotion=matchMedia('(prefers-reduced-motion: reduce)');
-const skillCastArt=new Set(['frostmage','cleric','druid','bard','blossom','witchdoctor','tinkerer','stormcaller','paladin']);
+// E atlas, four columns and two rows. Last cell is a transparent gutter.
+const artSlots=Object.freeze({ready:0,strike:1,idle:2,'skill-cast':3,charge:4,cast:5,settle:6,'skill-ready':4,'skill-settle':6});
 let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map;
-const atlas=id=>'assets/heroes/'+id+'-motion.webp';
-const preloaded=Object.keys(PaperAnchors).map(id=>{const img=new Image;img.src=atlas(id);return img});
+const atlas=id=>'assets/heroes/'+id+'-motion.webp?e1';
+const preloaded=Object.keys(PaperSize).map(id=>{const img=new Image;img.src=atlas(id);return img});
 const img=(id,pose='idle')=>'<img alt="" draggable="false" '+(pose==='idle'?'class="hero-art'+(id==='blossom'?' flying':'')+'" style="'+figureStyle(id)+'" ':'')+'src="'+art(id,pose)+'">';
 const btn=(cmd,text,c='')=>'<button type="button" class="'+c+'" data-cmd="'+cmd+'">'+text+'</button>';
 function save(){try{if(r)localStorage.setItem(key,JSON.stringify(r));else localStorage.removeItem(key)}catch{}}
@@ -175,19 +176,18 @@ function frame(u,el,pic){
  if(!layer){
   layer=document.createElement('span');layer.className='motion-frame';layer.setAttribute('aria-hidden','true');
   layer.style.backgroundImage='url("'+atlas(u.id)+'")';
-  layer.style.setProperty('--actor-aspect',PaperAnchors[u.id]);
-  if(['bard','nightwatch','captain','alchemist','blossom','witchdoctor','tinkerer','stormcaller'].includes(u.id)){
-   layer.style.setProperty('--atlas-ratio','12 / 11');layer.style.setProperty('--atlas-empty',-.06364);
-  }
-  layer.style.setProperty('--atlas-scale',PaperNeutralRatio[u.id]);
+  layer.style.setProperty('--atlas-ratio',PaperGrid.aspect);
+  layer.style.setProperty('--atlas-empty',PaperGrid.empty);
+  layer.style.setProperty('--atlas-scale',PaperGrid.factor);
+  layer.style.backgroundSize=(100*PaperGrid.cols)+'% '+(100*PaperGrid.rows)+'%';
   pic.classList.add('static-frame');pic.parentNode.appendChild(layer);
  }
  const dir=pose==='idle'?Number(layer.dataset.facing||1):seq.dir;
  if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==(seq?.type||'')){
-  const n=pose==='skill-ready'?3:pose==='skill-cast'?(skillCastArt.has(u.id)?4:1):pose==='skill-settle'?5:
-   pose==='settle'&&seq?.type!=='ult'?2:['ready','strike','idle','charge','cast','settle'].indexOf(pose);
+  const n=pose==='settle'&&seq?.type==='basic'?artSlots.idle:artSlots[pose];
   layer.dataset.motion=pose;layer.dataset.facing=dir;layer.dataset.action=seq?.type||'';
-  layer.style.backgroundPosition=(n%3)*50+'% '+Math.floor(n/3)*100+'%';
+  layer.dataset.cell=String(n);
+  layer.style.backgroundPosition=(n%PaperGrid.cols)*100/(PaperGrid.cols-1)+'% '+Math.floor(n/PaperGrid.cols)*100/(PaperGrid.rows-1)+'%';
   layer.style.setProperty('--facing',dir);
  }
  if(pose==='settle'&&seq.type==='basic'&&!lessMotion.matches){
@@ -278,7 +278,6 @@ function release(e){
 document.addEventListener('pointerup',release);document.addEventListener('pointercancel',release);
 document.addEventListener('error',e=>{
  const el=e.target;if(el.tagName!=='IMG'||!el.src.includes('/heroes/'))return;
- if(/-(attack|ult)\.webp$/.test(el.src))el.src=el.src.replace(/-(attack|ult)\.webp$/,'-idle.webp');
- else{el.alt=H[el.src.split('/').pop().split('-')[0]]?.title||'';el.classList.add('draft')}
+ el.alt=H[el.src.split('/').pop().split('-')[0]]?.title||'';el.classList.add('draft')
 },true);
 render();

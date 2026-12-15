@@ -36,10 +36,9 @@
 .friend .static-frame{opacity:0}
 .friend .motion-frame{
  position:absolute;display:block;
- --atlas-factor:var(--atlas-scale,1.348315);
- --atlas-h:calc(min(calc(36cqh*var(--atlas-factor)),calc(var(--combat-w)*var(--actor-aspect)*var(--atlas-factor)))*var(--hero-size,1));
+ --atlas-factor:var(--atlas-scale);
  height:var(--atlas-h);aspect-ratio:var(--atlas-ratio,4 / 3);left:50%;bottom:calc(var(--atlas-h)*var(--atlas-empty,-.045833) + var(--hover-lift,0px));
- transform:translateX(-50%) rotate(var(--recover-lean,0deg)) scale(var(--ult-scale,1)) scaleX(var(--facing,1));transform-origin:50% calc((1 + var(--atlas-empty,-.045833))*100%);background-size:300% 200%;background-repeat:no-repeat;
+ transform:translateX(-50%) rotate(var(--recover-lean,0deg)) scale(var(--ult-scale,1)) scaleX(var(--facing,1));transform-origin:50% calc((1 + var(--atlas-empty,-.045833))*100%);background-repeat:no-repeat;
  filter:drop-shadow(1px 3px 1px #23160f6b)
 }
 .battle .float{animation:none}
@@ -87,7 +86,7 @@
 /* Paladin's neutral body is one common visual unit. Image width does not set its height. */
 .board{--standee-height:min(36cqh,30cqw)}
 .friend .motion-frame{--atlas-h:calc(var(--standee-height)*var(--atlas-factor)*var(--hero-size,1))}
-.friend .actor>img:not(.static-frame){position:absolute;left:50%;width:100%;height:var(--standee-height);bottom:0;translate:-50% 0}
+.friend .actor>img:not(.static-frame){position:absolute;left:50%;width:auto;max-width:none;height:var(--standee-height);bottom:0;translate:-50% 0}
 .friend.airborne .actor>img:not(.static-frame){animation:none}
 .cast-name{
  position:absolute;z-index:114;pointer-events:none;text-align:center;line-height:1.2;white-space:nowrap;
@@ -120,3 +119,12 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .report .report-note{margin:.85em 0 0}
 .report-table small{letter-spacing:.03em}
 @media(max-width:470px){.report-table{font-size:12px}.report-table th,.report-table td{padding:6px 4px}.report-table small{font-size:9px}}
+
+/* E roster: leave room for the confirmation button below eighteen bookmarks. */
+.book{gap:clamp(10px,1.5dvh,18px);padding-block:12px max(12px,env(safe-area-inset-bottom))}
+@media(min-aspect-ratio:1/1) and (min-height:561px){
+ .book .spread{width:min(97vw,1100px,max(480px,calc(134dvh - 298px)))}
+}
+@media(max-aspect-ratio:1/1){
+ .book .spread{max-height:max(260px,calc(67dvh - 166px));height:min(110vw,max(260px,calc(67dvh - 166px)))}
+}

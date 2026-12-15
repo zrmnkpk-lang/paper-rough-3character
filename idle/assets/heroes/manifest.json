@@ -1,673 +1,1459 @@
 {
+  "edition": "E",
   "states": {
-    "portrait": "拱顶书签",
-    "idle": "轻微仰视、朝右半侧的待机立绘；体型按圣骑士为 1 单位统一",
-    "attack": "普攻",
-    "ult": "怒气施法",
-    "motion": "三列两行，普攻起手、普攻出手、待机、大招起手、大招释放、大招收尾"
+    "portrait": "E 轮廓与原书签框",
+    "idle": "平视待机",
+    "motion": [
+      "ready",
+      "strike",
+      "idle",
+      "skill",
+      "charge",
+      "cast",
+      "settle"
+    ]
   },
-  "facing": "right",
-  "anchor": "bottom-center",
+  "cell": [
+    512,
+    320
+  ],
+  "grid": [
+    4,
+    2
+  ],
+  "pin": [
+    256,
+    300
+  ],
+  "neutral": 244,
   "heroes": {
     "warden": {
-      "sources": "旧版 ashen-vigil.html · PAPER_ATLAS / HERO_ATTACK（attack=f2，ult=f1 蓄势）",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/warden-portrait.webp",
-          "width": 135,
-          "height": 284,
-          "bytes": 12096
+      "calibration": {
+        "reference": 502,
+        "ready": {
+          "anchor": 0.45
         },
-        "idle": {
-          "path": "assets/heroes/warden-idle.webp",
-          "width": 330,
-          "height": 356,
-          "bytes": 33524,
-          "note": "轻微仰视；约六头身"
+        "strike": {
+          "anchor": 0.43
         },
-        "attack": {
-          "path": "assets/heroes/warden-attack.webp",
-          "width": 363,
-          "height": 324,
-          "bytes": 26368
+        "skill": {
+          "anchor": 0.42
         },
-        "ult": {
-          "path": "assets/heroes/warden-ult.webp",
-          "width": 311,
-          "height": 324,
-          "bytes": 28836
+        "charge": {
+          "anchor": 0.48,
+          "rise": 0.025
         },
-        "motion": {
-          "path": "assets/heroes/warden-motion.webp",
-          "width": 1920,
-          "height": 960,
-          "bytes": 228258,
-          "footPivot": [
-            320,
-            458
-          ]
+        "cast": {
+          "anchor": 0.5
+        },
+        "settle": {
+          "anchor": 0.5
         }
       },
-      "heightUnit": 0.9,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 502,
+      "height": 0.9,
+      "width": 1,
+      "frames": {
+        "ready": [
+          173,
+          89,
+          184,
+          211
+        ],
+        "strike": [
+          167,
+          89,
+          206,
+          211
+        ],
+        "idle": [
+          176,
+          56,
+          161,
+          244
+        ],
+        "skill": [
+          163,
+          96,
+          222,
+          204
+        ],
+        "charge": [
+          172,
+          48,
+          176,
+          246
+        ],
+        "cast": [
+          146,
+          53,
+          220,
+          247
+        ],
+        "settle": [
+          177,
+          52,
+          158,
+          248
+        ]
+      },
+      "sha256": {
+        "ready": "0fca38b2165a6a9fe3549ee2e57ff357f556d21368706e13864d3a3b94dee163",
+        "strike": "6b08f3008c9807c2b3d4eba46d663446ddc1cad615d1b16c4d8b4bdba023cb10",
+        "idle": "f865c115fe9c93839212e17d13777f41f05fa80c9de40cd6cf793e688acdf313",
+        "skill": "29f424e62eef39370364293f62a15c9519ecd370a42c28bd8e6b71b336a3d7ee",
+        "charge": "20b8484a60c0492249127f6236c64fa915bf8a6d806bc93f1fc0028b7571760c",
+        "cast": "b119eeda34ec4d3d25180cbf1c57e8d4969d1eb0b60ba4e51a41563ea32dfb6e",
+        "settle": "7c7fe85c6b4a512c9f08a773a31d0cf2266bccef557358aec850e46620c15e12"
+      }
     },
     "hunter": {
-      "sources": "旧版 ashen-vigil.html · PAPER_ATLAS / HERO_ATTACK（attack=f2，ult=f1 蓄势）",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/hunter-portrait.webp",
-          "width": 133,
-          "height": 284,
-          "bytes": 12602
+      "calibration": {
+        "reference": 457,
+        "ready": {
+          "anchor": 0.43
         },
-        "idle": {
-          "path": "assets/heroes/hunter-idle.webp",
-          "width": 266,
-          "height": 356,
-          "bytes": 35562,
-          "note": "轻微仰视；约七头身"
+        "strike": {
+          "anchor": 0.37
         },
-        "attack": {
-          "path": "assets/heroes/hunter-attack.webp",
-          "width": 271,
-          "height": 324,
-          "bytes": 25608
+        "skill": {
+          "anchor": 0.39
         },
-        "ult": {
-          "path": "assets/heroes/hunter-ult.webp",
-          "width": 248,
-          "height": 324,
-          "bytes": 21440
+        "charge": {
+          "anchor": 0.36
         },
-        "motion": {
-          "path": "assets/heroes/hunter-motion.webp",
-          "width": 1920,
-          "height": 960,
-          "bytes": 230944,
-          "footPivot": [
-            320,
-            458
-          ]
+        "cast": {
+          "anchor": 0.4
+        },
+        "settle": {
+          "anchor": 0.43
         }
       },
-      "heightUnit": 1,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 457,
+      "height": 0.9,
+      "width": 1,
+      "frames": {
+        "ready": [
+          197,
+          58,
+          138,
+          242
+        ],
+        "strike": [
+          187,
+          61,
+          186,
+          239
+        ],
+        "idle": [
+          182,
+          56,
+          149,
+          244
+        ],
+        "skill": [
+          190,
+          55,
+          168,
+          245
+        ],
+        "charge": [
+          197,
+          24,
+          163,
+          276
+        ],
+        "cast": [
+          179,
+          37,
+          192,
+          263
+        ],
+        "settle": [
+          198,
+          61,
+          135,
+          239
+        ]
+      },
+      "sha256": {
+        "ready": "dc2f38d66e6d5611e804933083af1ee836067ebd460c51adbe53f0563f63d97c",
+        "strike": "406e50be8fe9ba3f329f2301d8feb15f30e609158ffc7b193e02fd1ca3cfe53d",
+        "idle": "a087d7dbafc5c18e7c6b1fcca03957b581ce89ad3b85d8524ad2bbe069205cfc",
+        "skill": "2f0d01e3112f3b9f0eebe3b6047e103b036563655572cdd40a3a0f6cebed0012",
+        "charge": "eff7532f8735e7926aadd6456a55b86900daa7cd44de30811990aaae17b88788",
+        "cast": "9686d3b68bbed5add9ac7ce9054e3857eb584ccce73694932e8edbeb50d17164",
+        "settle": "374dd97402bea28479391b44cbeb2939b6ff5c4233d9dcb66dbcc8c2527ad140"
+      }
     },
     "ember": {
-      "sources": "旧版 ashen-vigil.html · PAPER_ATLAS / HERO_ATTACK（attack=f2，ult=f1 蓄势）",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/ember-portrait.webp",
-          "width": 134,
-          "height": 284,
-          "bytes": 12220
+      "calibration": {
+        "reference": 467,
+        "ready": {
+          "anchor": 0.5
         },
-        "idle": {
-          "path": "assets/heroes/ember-idle.webp",
-          "width": 260,
-          "height": 356,
-          "bytes": 32820,
-          "note": "轻微仰视；约六头身"
+        "strike": {
+          "anchor": 0.41
         },
-        "attack": {
-          "path": "assets/heroes/ember-attack.webp",
-          "width": 355,
-          "height": 324,
-          "bytes": 29110
+        "skill": {
+          "anchor": 0.39
         },
-        "ult": {
-          "path": "assets/heroes/ember-ult.webp",
-          "width": 255,
-          "height": 324,
-          "bytes": 23852
+        "charge": {
+          "anchor": 0.5
         },
-        "motion": {
-          "path": "assets/heroes/ember-motion.webp",
-          "width": 1920,
-          "height": 960,
-          "bytes": 206492,
-          "footPivot": [
-            320,
-            458
-          ]
+        "cast": {
+          "anchor": 0.53
+        },
+        "settle": {
+          "anchor": 0.53
         }
       },
-      "heightUnit": 0.8,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 467,
+      "height": 0.8,
+      "width": 1,
+      "frames": {
+        "ready": [
+          182,
+          60,
+          148,
+          240
+        ],
+        "strike": [
+          170,
+          73,
+          210,
+          227
+        ],
+        "idle": [
+          182,
+          56,
+          149,
+          244
+        ],
+        "skill": [
+          161,
+          71,
+          243,
+          229
+        ],
+        "charge": [
+          175,
+          85,
+          162,
+          215
+        ],
+        "cast": [
+          146,
+          24,
+          208,
+          276
+        ],
+        "settle": [
+          180,
+          44,
+          143,
+          256
+        ]
+      },
+      "sha256": {
+        "ready": "d63af4d9758814e1ac4560024996744c9e766965150c4452bbfb3b27902684d8",
+        "strike": "4591bfff94a45f44ec2806215b63485f7270966d1a2c07bc0a592be244b735a2",
+        "idle": "657dbbdc7ab501af9c0c3903a38121511fdafaa1d93277c9db90a56715d85adf",
+        "skill": "957b1769feddc08ca66f1ef60ae7a7ab251928a18f2f8ff81538ef7473e59334",
+        "charge": "1a2bf57054a04a6042c8150e001c3a2b8ef01a26550e4f455adbb6bc058990a0",
+        "cast": "1e165af8e9ae8dd844a17bd9d79a98da0e69f376a31b46e42a06ee1b882cd974",
+        "settle": "e353952668213fa8fdb1e19c9c9070e0e9344098bfe696a46ca79e52f229b171"
+      }
     },
     "paladin": {
-      "sources": "原四态设定 · 圣骑士洛岑",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/paladin-portrait.webp",
-          "width": 265,
-          "height": 454,
-          "bytes": 33112
+      "calibration": {
+        "reference": 448,
+        "ready": {
+          "anchor": 0.5
         },
-        "idle": {
-          "path": "assets/heroes/paladin-idle.webp",
-          "width": 300,
-          "height": 356,
-          "bytes": 34672,
-          "note": "轻微仰视；约六头身"
+        "strike": {
+          "anchor": 0.39
         },
-        "attack": {
-          "path": "assets/heroes/paladin-attack.webp",
-          "width": 564,
-          "height": 408,
-          "bytes": 48858
+        "skill": {
+          "anchor": 0.43
         },
-        "ult": {
-          "path": "assets/heroes/paladin-ult.webp",
-          "width": 564,
-          "height": 403,
-          "bytes": 48554
+        "charge": {
+          "anchor": 0.5
         },
-        "motion": {
-          "path": "assets/heroes/paladin-motion.webp",
-          "width": 1920,
-          "height": 960,
-          "bytes": 219722,
-          "footPivot": [
-            320,
-            458
-          ]
+        "cast": {
+          "anchor": 0.56
+        },
+        "settle": {
+          "anchor": 0.48
         }
       },
-      "heightUnit": 1,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 448,
+      "height": 1,
+      "width": 1,
+      "frames": {
+        "ready": [
+          162,
+          53,
+          189,
+          247
+        ],
+        "strike": [
+          154,
+          81,
+          261,
+          219
+        ],
+        "idle": [
+          174,
+          56,
+          163,
+          244
+        ],
+        "skill": [
+          162,
+          84,
+          219,
+          216
+        ],
+        "charge": [
+          146,
+          74,
+          221,
+          226
+        ],
+        "cast": [
+          132,
+          26,
+          221,
+          274
+        ],
+        "settle": [
+          173,
+          54,
+          173,
+          246
+        ]
+      },
+      "sha256": {
+        "ready": "1f1ab4c07304022ce327d63a223e7b2f7b4b8a70a334002d47a081a11012f43a",
+        "strike": "e37dc686ccc8313564323ab62a41a1aca059c396d68ff56225c0e062aa4ec715",
+        "idle": "0f687629e2e9e275d77f0058552bc39ec9245c258d733ee88da97d5101e63927",
+        "skill": "834bb24efb7488016218a1e3d012dac6a6203f6b2fe575b3704b65a78a9cd36f",
+        "charge": "79ad98d9aee6340bd37c99ab9e4e175103995e6aea90618c346d7764dd2d58c9",
+        "cast": "35cfe43a3bf25d107300ba2c93f3f88ba5d07abe5b8bf6a49cea867ba8f6f887",
+        "settle": "c739ff4cd8f75127d3261e650a1b94a22c37f9ce0173458016255f781e64cb79"
+      }
     },
     "gunslinger": {
-      "sources": "原四态设定 · 火枪手伊凡",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/gunslinger-portrait.webp",
-          "width": 239,
-          "height": 454,
-          "bytes": 30392
+      "calibration": {
+        "reference": 480,
+        "ready": {
+          "anchor": 0.44
         },
-        "idle": {
-          "path": "assets/heroes/gunslinger-idle.webp",
-          "width": 260,
-          "height": 356,
-          "bytes": 27050,
-          "note": "轻微仰视；约六头身"
+        "strike": {
+          "anchor": 0.37
         },
-        "attack": {
-          "path": "assets/heroes/gunslinger-attack.webp",
-          "width": 564,
-          "height": 447,
-          "bytes": 43656
+        "skill": {
+          "anchor": 0.39
         },
-        "ult": {
-          "path": "assets/heroes/gunslinger-ult.webp",
-          "width": 564,
-          "height": 381,
-          "bytes": 47348
+        "charge": {
+          "anchor": 0.45
         },
-        "motion": {
-          "path": "assets/heroes/gunslinger-motion.webp",
-          "width": 1920,
-          "height": 960,
-          "bytes": 190380,
-          "footPivot": [
-            320,
-            458
-          ]
+        "cast": {
+          "anchor": 0.38
+        },
+        "settle": {
+          "anchor": 0.45
         }
       },
-      "heightUnit": 1,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 480,
+      "height": 1,
+      "width": 1,
+      "frames": {
+        "ready": [
+          186,
+          61,
+          158,
+          239
+        ],
+        "strike": [
+          176,
+          70,
+          216,
+          230
+        ],
+        "idle": [
+          184,
+          56,
+          144,
+          244
+        ],
+        "skill": [
+          164,
+          99,
+          236,
+          201
+        ],
+        "charge": [
+          172,
+          36,
+          187,
+          264
+        ],
+        "cast": [
+          165,
+          64,
+          239,
+          236
+        ],
+        "settle": [
+          180,
+          46,
+          169,
+          254
+        ]
+      },
+      "sha256": {
+        "ready": "ebc3f91e82d2745125a25fefcbb28f54fdd590a2a9e46824bdb421fcb50ddba9",
+        "strike": "b137951563b9d9150c91f42490a4075b49921f02ed2618b8f575415c26b2557f",
+        "idle": "99126dea295af94510a0fb0dcf1b78858dea829d91ab7f4bd5c955a46b126a9f",
+        "skill": "260d6474d31882fe0948afd480fccc9a53cea5dad6689d368d693737f7fcb5f6",
+        "charge": "445bf3a8c974868826c724a79be13a82ecddba90c4839065fd78a8712cf402f5",
+        "cast": "a3e5db705646fb54d8e2cfd87479e871594858310e877636c3034209a6f3a1ee",
+        "settle": "297e1509af1d3c2611ec440622cfcc7767883cdb85a3af293241cfceeb4005d8"
+      }
     },
     "axeman": {
-      "sources": "本期原创设定 · axeman.png",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/axeman-portrait.webp",
-          "width": 270,
-          "height": 454,
-          "bytes": 35166
+      "calibration": {
+        "reference": 465,
+        "ready": {
+          "anchor": 0.5
         },
-        "idle": {
-          "path": "assets/heroes/axeman-idle.webp",
-          "width": 400,
-          "height": 356,
-          "bytes": 45664,
-          "note": "轻微仰视；约六头身"
+        "strike": {
+          "anchor": 0.36
         },
-        "attack": {
-          "path": "assets/heroes/axeman-attack.webp",
-          "width": 564,
-          "height": 367,
-          "bytes": 52582
+        "skill": {
+          "anchor": 0.32
         },
-        "ult": {
-          "path": "assets/heroes/axeman-ult.webp",
-          "width": 564,
-          "height": 372,
-          "bytes": 60462
+        "charge": {
+          "anchor": 0.52,
+          "rise": 0.025
         },
-        "motion": {
-          "path": "assets/heroes/axeman-motion.webp",
-          "width": 1920,
-          "height": 960,
-          "bytes": 270662,
-          "footPivot": [
-            320,
-            458
-          ]
+        "cast": {
+          "anchor": 0.56
+        },
+        "settle": {
+          "anchor": 0.46
         }
       },
-      "heightUnit": 1.1,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 465,
+      "height": 1.1,
+      "width": 1,
+      "frames": {
+        "ready": [
+          151,
+          55,
+          210,
+          245
+        ],
+        "strike": [
+          164,
+          82,
+          255,
+          218
+        ],
+        "idle": [
+          142,
+          56,
+          228,
+          244
+        ],
+        "skill": [
+          170,
+          89,
+          269,
+          211
+        ],
+        "charge": [
+          135,
+          16,
+          232,
+          278
+        ],
+        "cast": [
+          123,
+          20,
+          238,
+          280
+        ],
+        "settle": [
+          147,
+          58,
+          237,
+          242
+        ]
+      },
+      "sha256": {
+        "ready": "2830a9f0d3abc8a6b85eee1656cf82339bf82a6a0c585f3639c967afa1c37622",
+        "strike": "186b4bc655158a633b92db77a4c96ef2fbd81fe64683e5be1767d4eac9fab007",
+        "idle": "247727aad49e49973c2166f716dcb33c87197d8810395123b5614d1c13307ceb",
+        "skill": "6d16e2d3ccef850a12ff7b27683461266aefd1c56d978980e0806d7578a902e5",
+        "charge": "986fec566e21c012ce65fa389378d4687eb6cd63c54934e5dda4aec42c3a67a3",
+        "cast": "c5f060a4b5085f09d516cc19b8fb42d58fdf9d3c912329b9c6887659de5d63bc",
+        "settle": "efe7e358b971b3d7fb68cc94e79e4d0820bf043c38a031dd5eaf94a170aa75b5"
+      }
     },
     "frostmage": {
-      "sources": "本期原创设定 · frostmage.png",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/frostmage-portrait.webp",
-          "width": 271,
-          "height": 454,
-          "bytes": 35402
+      "calibration": {
+        "reference": 460,
+        "ready": {
+          "anchor": 0.5
         },
-        "idle": {
-          "path": "assets/heroes/frostmage-idle.webp",
-          "width": 342,
-          "height": 356,
-          "bytes": 38306,
-          "note": "轻微仰视；约七头身"
+        "strike": {
+          "anchor": 0.39
         },
-        "attack": {
-          "path": "assets/heroes/frostmage-attack.webp",
-          "width": 564,
-          "height": 385,
-          "bytes": 48542
+        "skill": {
+          "anchor": 0.37
         },
-        "ult": {
-          "path": "assets/heroes/frostmage-ult.webp",
-          "width": 564,
-          "height": 403,
-          "bytes": 63870
+        "charge": {
+          "anchor": 0.5
         },
-        "motion": {
-          "path": "assets/heroes/frostmage-motion.webp",
-          "width": 1920,
-          "height": 960,
-          "bytes": 226128,
-          "footPivot": [
-            320,
-            458
-          ]
+        "cast": {
+          "anchor": 0.41
+        },
+        "settle": {
+          "anchor": 0.5
         }
       },
-      "heightUnit": 0.9,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 460,
+      "height": 0.9,
+      "width": 1,
+      "frames": {
+        "ready": [
+          179,
+          63,
+          154,
+          237
+        ],
+        "strike": [
+          158,
+          61,
+          252,
+          239
+        ],
+        "idle": [
+          178,
+          56,
+          156,
+          244
+        ],
+        "skill": [
+          173,
+          64,
+          223,
+          236
+        ],
+        "charge": [
+          175,
+          31,
+          162,
+          269
+        ],
+        "cast": [
+          166,
+          18,
+          219,
+          282
+        ],
+        "settle": [
+          174,
+          49,
+          164,
+          251
+        ]
+      },
+      "sha256": {
+        "ready": "2d513ef405c4f04d5027bada6f509fb07de6efc98024249faf52314388e7ae5f",
+        "strike": "e793e756c2b7959c79b734665f96e7901c095f20e4821447971541e4787c494a",
+        "idle": "905aef83f5c83abe7be2127df6901bbcb630293cd23308072fff6ac2744eccc6",
+        "skill": "c8d13070bd8278a213cb6741b1459de8696df30ef01653e1a7ffb7b1e8b28c12",
+        "charge": "b682ff62097a4558f7c55c2d9ca028ca837a06561354a3e25488afe56dbc3d78",
+        "cast": "f87ccf7c39aa58aef110681d8ec334c0128b024bd4b96df0bb7e4555af586416",
+        "settle": "d4c346b9b284e01f1c50ecb78825778428a7e9a23241dca0504a31c8bc0e6923"
+      }
     },
     "cleric": {
-      "sources": "本期原创设定 · cleric.png",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/cleric-portrait.webp",
-          "width": 269,
-          "height": 454,
-          "bytes": 33016
+      "calibration": {
+        "reference": 474,
+        "ready": {
+          "anchor": 0.5
         },
-        "idle": {
-          "path": "assets/heroes/cleric-idle.webp",
-          "width": 236,
-          "height": 356,
-          "bytes": 27708,
-          "note": "轻微仰视；约六头身"
+        "strike": {
+          "anchor": 0.43
         },
-        "attack": {
-          "path": "assets/heroes/cleric-attack.webp",
-          "width": 564,
-          "height": 408,
-          "bytes": 45108
+        "skill": {
+          "anchor": 0.4
         },
-        "ult": {
-          "path": "assets/heroes/cleric-ult.webp",
-          "width": 564,
-          "height": 407,
-          "bytes": 55872
+        "charge": {
+          "anchor": 0.5
         },
-        "motion": {
-          "path": "assets/heroes/cleric-motion.webp",
-          "width": 1920,
-          "height": 960,
-          "bytes": 191468,
-          "footPivot": [
-            320,
-            458
-          ]
+        "cast": {
+          "anchor": 0.38
+        },
+        "settle": {
+          "anchor": 0.5
         }
       },
-      "heightUnit": 0.9,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 474,
+      "height": 0.9,
+      "width": 1,
+      "frames": {
+        "ready": [
+          196,
+          59,
+          119,
+          241
+        ],
+        "strike": [
+          192,
+          59,
+          148,
+          241
+        ],
+        "idle": [
+          197,
+          56,
+          118,
+          244
+        ],
+        "skill": [
+          190,
+          59,
+          166,
+          241
+        ],
+        "charge": [
+          194,
+          52,
+          125,
+          248
+        ],
+        "cast": [
+          190,
+          52,
+          174,
+          248
+        ],
+        "settle": [
+          194,
+          52,
+          123,
+          248
+        ]
+      },
+      "sha256": {
+        "ready": "c2113e5f5468ef1dd39cfc3d459aa4191f1a1b939543afa99c005858c4e46ab3",
+        "strike": "baf625a5a8fa02c1140fdd0da4822b44fc11d2b2261ca76fc61a8ca4724f14ef",
+        "idle": "812455cc9cee17824b4e4fc8eb50fac94a1635906a6aea0aae92856547e06734",
+        "skill": "55790ca9411e420c65edd5724942c2afeb69a8327fe041d310f9b5cc304c96fb",
+        "charge": "e35bdefa56e5ba11c09e8fad879f5461604068715a0138578005828204436745",
+        "cast": "8d82ca72d91e66cdf0eb2173a138fd2f371415ef5821001183c6a328acf1944d",
+        "settle": "e536d0c2a178c06ec2e8cff7870b004b98ecd16d29c86c78775e5f819afc3a65"
+      }
     },
     "swordsman": {
-      "sources": "本期原创设定 · swordsman.png",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/swordsman-portrait.webp",
-          "width": 270,
-          "height": 454,
-          "bytes": 32986
+      "calibration": {
+        "reference": 468,
+        "ready": {
+          "anchor": 0.53
         },
-        "idle": {
-          "path": "assets/heroes/swordsman-idle.webp",
-          "width": 342,
-          "height": 356,
-          "bytes": 29622,
-          "note": "轻微仰视；约七头身"
+        "strike": {
+          "anchor": 0.39
         },
-        "attack": {
-          "path": "assets/heroes/swordsman-attack.webp",
-          "width": 564,
-          "height": 351,
-          "bytes": 35192
+        "skill": {
+          "anchor": 0.38
         },
-        "ult": {
-          "path": "assets/heroes/swordsman-ult.webp",
-          "width": 564,
-          "height": 414,
-          "bytes": 55628
+        "charge": {
+          "anchor": 0.52
         },
-        "motion": {
-          "path": "assets/heroes/swordsman-motion.webp",
-          "width": 1920,
-          "height": 960,
-          "bytes": 219610,
-          "footPivot": [
-            320,
-            458
-          ]
+        "cast": {
+          "anchor": 0.41
+        },
+        "settle": {
+          "anchor": 0.54
         }
       },
-      "heightUnit": 1,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 468,
+      "height": 1,
+      "width": 1,
+      "frames": {
+        "ready": [
+          165,
+          71,
+          171,
+          229
+        ],
+        "strike": [
+          163,
+          78,
+          238,
+          222
+        ],
+        "idle": [
+          178,
+          56,
+          156,
+          244
+        ],
+        "skill": [
+          139,
+          108,
+          308,
+          192
+        ],
+        "charge": [
+          153,
+          49,
+          198,
+          251
+        ],
+        "cast": [
+          116,
+          52,
+          342,
+          248
+        ],
+        "settle": [
+          158,
+          49,
+          182,
+          251
+        ]
+      },
+      "sha256": {
+        "ready": "e26646bddc0ddd116f9e2b0dfe1db07fa24ba3089921552b4113a40cf12fc044",
+        "strike": "a3a575824ff13eae53943cac6691a9729ec025fa6e6b80b1f54cf39896318e86",
+        "idle": "88e2ffdf6195c17e4299f381ab45a794b945846b82ec3470f3be681dddfcc760",
+        "skill": "1841074b43b3282d2de720f10662bcf1dd0615009f6a8072e3d330e01b9ef0db",
+        "charge": "3916029f007b345ed4ad589200950652a66e371ec72f7022d6cff9dd41d55750",
+        "cast": "babb6955506a051684d2d99c6f04f758471cf5ce2d162be38544dfd8a5dd606e",
+        "settle": "241df4d268d8f20b032540d2bf1f2fe52045866fc3e6455561943f7cede1c0cf"
+      }
     },
     "druid": {
-      "sources": "本期原创设定 · druid.png",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/druid-portrait.webp",
-          "width": 269,
-          "height": 454,
-          "bytes": 35932
+      "calibration": {
+        "reference": 467,
+        "ready": {
+          "anchor": 0.46
         },
-        "idle": {
-          "path": "assets/heroes/druid-idle.webp",
-          "width": 342,
-          "height": 356,
-          "bytes": 41942,
-          "note": "轻微仰视；约六头身"
+        "strike": {
+          "anchor": 0.34
         },
-        "attack": {
-          "path": "assets/heroes/druid-attack.webp",
-          "width": 564,
-          "height": 401,
-          "bytes": 52922
+        "skill": {
+          "anchor": 0.43
         },
-        "ult": {
-          "path": "assets/heroes/druid-ult.webp",
-          "width": 564,
-          "height": 448,
-          "bytes": 76612
+        "charge": {
+          "anchor": 0.45
         },
-        "motion": {
-          "path": "assets/heroes/druid-motion.webp",
-          "width": 1920,
-          "height": 960,
-          "bytes": 262688,
-          "footPivot": [
-            320,
-            458
-          ]
+        "cast": {
+          "anchor": 0.46
+        },
+        "settle": {
+          "anchor": 0.45
         }
       },
-      "heightUnit": 1,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 467,
+      "height": 1,
+      "width": 1,
+      "frames": {
+        "ready": [
+          188,
+          65,
+          148,
+          235
+        ],
+        "strike": [
+          163,
+          84,
+          273,
+          216
+        ],
+        "idle": [
+          182,
+          56,
+          149,
+          244
+        ],
+        "skill": [
+          168,
+          70,
+          205,
+          230
+        ],
+        "charge": [
+          163,
+          26,
+          206,
+          274
+        ],
+        "cast": [
+          159,
+          47,
+          211,
+          253
+        ],
+        "settle": [
+          182,
+          48,
+          164,
+          252
+        ]
+      },
+      "sha256": {
+        "ready": "26e3429798bfadef19191e4d827750681bf8e0e35aa10212656c4bee6bcf9985",
+        "strike": "e89d605d642849c4eebd42d8e4d099b4908f371e3a6a4953f119d4d743696593",
+        "idle": "746a97c3dd10b36d42b4ef2364e65f3fc84e1dda90d2257d3bb39bcd21d4afa8",
+        "skill": "3daed93533e113d42e69e8daaf41fb0035c73dfef2a2b99a7674059959eb6c21",
+        "charge": "bcc4cac69549d67a3574e6d2216aa8254b2b51a52d5483c42c6733b0f616b3c7",
+        "cast": "1cfed73eeff1771eac0c9af85cb58759fa629c493e49a5e403e9ab37ad65cc39",
+        "settle": "4292563fc7cacab43b4e2f26fbc8d6e0e9906857d58aa2aa16e36ab28eb35ef6"
+      }
     },
     "bard": {
-      "sources": "本项目新同行者生成纸艺原画",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/bard-portrait.webp",
-          "width": 211,
-          "height": 450,
-          "bytes": 48276
+      "calibration": {
+        "reference": 493,
+        "ready": {
+          "anchor": 0.51
         },
-        "idle": {
-          "path": "assets/heroes/bard-idle.webp",
-          "width": 223,
-          "height": 437,
-          "bytes": 48896,
-          "note": "轻微仰视；约七头身"
+        "strike": {
+          "anchor": 0.5
         },
-        "motion": {
-          "path": "assets/heroes/bard-motion.webp",
-          "width": 1440,
-          "height": 880,
-          "bytes": 199156,
-          "footPivot": [
-            240,
-            412
-          ]
+        "skill": {
+          "anchor": 0.5
+        },
+        "charge": {
+          "anchor": 0.5
+        },
+        "cast": {
+          "anchor": 0.56
+        },
+        "settle": {
+          "anchor": 0.51
         }
       },
-      "heightUnit": 0.9,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 493,
+      "height": 0.9,
+      "width": 1,
+      "frames": {
+        "ready": [
+          192,
+          56,
+          125,
+          244
+        ],
+        "strike": [
+          193,
+          56,
+          126,
+          244
+        ],
+        "idle": [
+          196,
+          56,
+          119,
+          244
+        ],
+        "skill": [
+          192,
+          56,
+          128,
+          244
+        ],
+        "charge": [
+          194,
+          56,
+          123,
+          244
+        ],
+        "cast": [
+          161,
+          56,
+          170,
+          244
+        ],
+        "settle": [
+          192,
+          56,
+          125,
+          244
+        ]
+      },
+      "sha256": {
+        "ready": "d4e0591f46ea28887333b585637b1c812147d9644071d8cced99664f9868357f",
+        "strike": "b2109ed42d9fcf5520e61873daeeef7c90f2c6984ed5e23f44ac11f27df02dc0",
+        "idle": "23e2c78e8a4d52f0a6db1104a00ff60440acb8a36c18765cabbe3ecdef2f4f88",
+        "skill": "954fe2f8bd0870bc218414ca97b0d4d624f89adb4cb66894ea557bf34d2ca704",
+        "charge": "65ed2d1c3dc1064eee6607f655010d553a7d3677d88e3980eceaa80a301708ce",
+        "cast": "a84a9cb3d56a1a8d86cf8d37931712a6726cfb284767bbe65fee1d4d16ce6e1a",
+        "settle": "5aecd0f0508ee931f419fcff04a1659018a97d98d6bd8bf6981005f07af677d9"
+      }
     },
     "nightwatch": {
-      "sources": "本项目新同行者生成纸艺原画",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/nightwatch-portrait.webp",
-          "width": 211,
-          "height": 450,
-          "bytes": 45210
+      "calibration": {
+        "reference": 488,
+        "ready": {
+          "anchor": 0.51
         },
-        "idle": {
-          "path": "assets/heroes/nightwatch-idle.webp",
-          "width": 295,
-          "height": 430,
-          "bytes": 58476,
-          "note": "轻微仰视、朝右三分之四视角；提灯与月盾保留"
+        "strike": {
+          "anchor": 0.41
         },
-        "motion": {
-          "path": "assets/heroes/nightwatch-motion.webp",
-          "width": 1440,
-          "height": 880,
-          "bytes": 759366,
-          "footPivot": [
-            240,
-            412
-          ]
+        "skill": {
+          "anchor": 0.47,
+          "rise": -0.038
+        },
+        "charge": {
+          "anchor": 0.52,
+          "rise": 0.038
+        },
+        "cast": {
+          "anchor": 0.38
+        },
+        "settle": {
+          "anchor": 0.54
         }
       },
-      "heightUnit": 1,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 488,
+      "height": 1,
+      "width": 1,
+      "frames": {
+        "ready": [
+          155,
+          68,
+          198,
+          232
+        ],
+        "strike": [
+          147,
+          70,
+          267,
+          230
+        ],
+        "idle": [
+          184,
+          56,
+          144,
+          244
+        ],
+        "skill": [
+          165,
+          81,
+          194,
+          228
+        ],
+        "charge": [
+          145,
+          39,
+          214,
+          252
+        ],
+        "cast": [
+          139,
+          56,
+          309,
+          244
+        ],
+        "settle": [
+          160,
+          44,
+          178,
+          256
+        ]
+      },
+      "sha256": {
+        "ready": "810db70aba8420856bb5cb90b3706c2dd0fc6a09e504028cce8ae511db45061b",
+        "strike": "78cca6b7ff1bb3af2b92cdbec8109e1e81a89a5b6d487578e89a709f184562f9",
+        "idle": "b14480845cc80f5426ddb264e63ccff897137b5ba618f250cd3f7e80b42b41d7",
+        "skill": "46fddbb2533b0e371cd6e6644237925d4e690b3605b4b10f972b8a9686a12f30",
+        "charge": "1abe82780a19d5f9c5ac1b18724280922273facffc0b4a481f0468bfc2d70d74",
+        "cast": "fcbceac48e94aa1a438c1ad452bff2ca7f023b57a5013978744d908c8e7f1640",
+        "settle": "62fefce12b186e22af0b5c04032cc217d638f94dc688a9d08833f47cba4f273d"
+      }
     },
     "captain": {
-      "sources": "本项目新同行者生成纸艺原画",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/captain-portrait.webp",
-          "width": 211,
-          "height": 450,
-          "bytes": 49090
+      "calibration": {
+        "reference": 468,
+        "ready": {
+          "anchor": 0.46
         },
-        "idle": {
-          "path": "assets/heroes/captain-idle.webp",
-          "width": 272,
-          "height": 426,
-          "bytes": 55332,
-          "note": "轻微仰视；约六头身"
+        "strike": {
+          "anchor": 0.48
         },
-        "motion": {
-          "path": "assets/heroes/captain-motion.webp",
-          "width": 1440,
-          "height": 880,
-          "bytes": 245066,
-          "footPivot": [
-            240,
-            412
-          ]
+        "skill": {
+          "anchor": 0.41
+        },
+        "charge": {
+          "anchor": 0.48
+        },
+        "cast": {
+          "anchor": 0.42
+        },
+        "settle": {
+          "anchor": 0.45
         }
       },
-      "heightUnit": 1,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 468,
+      "height": 1,
+      "width": 1,
+      "frames": {
+        "ready": [
+          189,
+          60,
+          145,
+          240
+        ],
+        "strike": [
+          159,
+          58,
+          203,
+          242
+        ],
+        "idle": [
+          186,
+          56,
+          141,
+          244
+        ],
+        "skill": [
+          163,
+          89,
+          227,
+          211
+        ],
+        "charge": [
+          160,
+          34,
+          199,
+          266
+        ],
+        "cast": [
+          136,
+          63,
+          285,
+          237
+        ],
+        "settle": [
+          187,
+          52,
+          154,
+          248
+        ]
+      },
+      "sha256": {
+        "ready": "d971e8c6a327ff21498112ed97181d8a759287685cafa5e0c2781919fb84fe66",
+        "strike": "a569ebc759d86fdcfc5456f773328b7468c99329852702a1a3643659c2c1154a",
+        "idle": "37199e471001e2efc88f20d11911c74464d5476dade0ac54b50d8ebcbe3b2e45",
+        "skill": "cff55fe2fb1e9845194760d88fdedda9feb3386235b2d8500872dd95c272695c",
+        "charge": "73205d77266361ba32259685106a406134341196d54814a683a05c68117c74f0",
+        "cast": "7ebcee6e499ebd4f62c858d4636ecfd8a382757f5fdafe72e8fbcd7d99c0ab53",
+        "settle": "17de683626445cb79d104609d6a80156e1359d37f872c59100bd943a3fee81d9"
+      }
     },
     "alchemist": {
-      "sources": "本项目新同行者生成纸艺原画",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/alchemist-portrait.webp",
-          "width": 212,
-          "height": 450,
-          "bytes": 24728
+      "calibration": {
+        "reference": 489,
+        "ready": {
+          "anchor": 0.48
         },
-        "idle": {
-          "path": "assets/heroes/alchemist-idle.webp",
-          "width": 229,
-          "height": 512,
-          "bytes": 51682,
-          "note": "轻微仰视；约六头身"
+        "strike": {
+          "anchor": 0.42
         },
-        "motion": {
-          "path": "assets/heroes/alchemist-motion.webp",
-          "width": 1440,
-          "height": 880,
-          "bytes": 190208,
-          "footPivot": [
-            240,
-            412
-          ]
+        "skill": {
+          "anchor": 0.44
+        },
+        "charge": {
+          "anchor": 0.51
+        },
+        "cast": {
+          "anchor": 0.47
+        },
+        "settle": {
+          "anchor": 0.5
         }
       },
-      "heightUnit": 0.8,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 489,
+      "height": 0.8,
+      "width": 1,
+      "frames": {
+        "ready": [
+          204,
+          62,
+          108,
+          238
+        ],
+        "strike": [
+          182,
+          68,
+          176,
+          232
+        ],
+        "idle": [
+          202,
+          56,
+          107,
+          244
+        ],
+        "skill": [
+          199,
+          62,
+          130,
+          238
+        ],
+        "charge": [
+          182,
+          54,
+          145,
+          246
+        ],
+        "cast": [
+          173,
+          51,
+          177,
+          249
+        ],
+        "settle": [
+          204,
+          51,
+          105,
+          249
+        ]
+      },
+      "sha256": {
+        "ready": "bfcb84b01ba8f29c25c531c42e6618c8adfa15ca3b200edfbcdc7b5842ec8712",
+        "strike": "ccfb3ffa3031981556685e5fd0fd0847efd821ce160bfa3b639c30bbcb734e27",
+        "idle": "a0378ed075df35cdcf24ffed071d49cb8d3990a9b24fd54ca87df20ee300d8d6",
+        "skill": "dc975fd7bd48b6f1244c16017d6de58985ca349e5de4e376eaab03cadade385b",
+        "charge": "872ae73e739bef7fe2c3a478ef2a99eccb45436d32afe5e1bd7af7259f59578b",
+        "cast": "498af1e7ba68b4d05277f1b8f0e36d1f3210c48110657116a7e09748516519c9",
+        "settle": "8dbec425dc576fd7839f642dfb23d3d58846f86721f004397f0e10a8b209d8b1"
+      }
     },
     "blossom": {
-      "sources": "本项目新同行者生成纸艺原画",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/blossom-portrait.webp",
-          "width": 212,
-          "height": 450,
-          "bytes": 25586
+      "calibration": {
+        "reference": 474,
+        "ready": {
+          "anchor": 0.5
         },
-        "idle": {
-          "path": "assets/heroes/blossom-idle.webp",
-          "width": 427,
-          "height": 489,
-          "bytes": 92742,
-          "note": "轻微仰视、朝右三分之四视角；保持飞行和短花瓣衣摆"
+        "strike": {
+          "anchor": 0.44
         },
-        "motion": {
-          "path": "assets/heroes/blossom-motion.webp",
-          "width": 1440,
-          "height": 880,
-          "bytes": 766162,
-          "footPivot": [
-            240,
-            412
-          ]
+        "skill": {
+          "anchor": 0.5
+        },
+        "charge": {
+          "anchor": 0.5,
+          "rise": 0.02
+        },
+        "cast": {
+          "anchor": 0.47,
+          "rise": 0.025
+        },
+        "settle": {
+          "anchor": 0.5
         }
       },
-      "heightUnit": 0.8,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 474,
+      "height": 0.8,
+      "width": 1,
+      "frames": {
+        "ready": [
+          168,
+          57,
+          175,
+          243
+        ],
+        "strike": [
+          150,
+          57,
+          242,
+          243
+        ],
+        "idle": [
+          156,
+          56,
+          201,
+          244
+        ],
+        "skill": [
+          164,
+          57,
+          185,
+          243
+        ],
+        "charge": [
+          173,
+          68,
+          166,
+          227
+        ],
+        "cast": [
+          122,
+          43,
+          285,
+          251
+        ],
+        "settle": [
+          172,
+          54,
+          169,
+          246
+        ]
+      },
+      "sha256": {
+        "ready": "86525c72f7203ddb2722730f2041822fbbc8b09f37c32b086d64e7be617ab26a",
+        "strike": "f339dc206251cd64a42db08676642ba64e20c95d684f4a155779a2c4dbb698d3",
+        "idle": "5a059174731294304319a2eb7dabc4989d6b67f4d128ca2a876a0572b08b87b7",
+        "skill": "40ff185695aaf212fc39c7fe109b082506af63c0981d94a0ffe7116e8f97d7e9",
+        "charge": "7c4494b6ea6f663c92adc0e45a3dc322fbc8185b9edb93b625b9526010d3e108",
+        "cast": "1a8252042c3df8312aa090fccfd97e5a60b05069deb1ccaf5e8437822d72fa3f",
+        "settle": "3b9458c2e67e4531c0ef278edfaaeded65384f22ba350f492e5cd89fde2bd2a4"
+      }
     },
     "witchdoctor": {
-      "sources": "本项目新同行者生成纸艺原画",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/witchdoctor-portrait.webp",
-          "width": 212,
-          "height": 450,
-          "bytes": 24076
+      "calibration": {
+        "reference": 467,
+        "ready": {
+          "anchor": 0.49
         },
-        "idle": {
-          "path": "assets/heroes/witchdoctor-idle.webp",
-          "width": 245,
-          "height": 448,
-          "bytes": 53548,
-          "note": "轻微仰视；约六头身"
+        "strike": {
+          "anchor": 0.39
         },
-        "motion": {
-          "path": "assets/heroes/witchdoctor-motion.webp",
-          "width": 1440,
-          "height": 880,
-          "bytes": 258490,
-          "footPivot": [
-            240,
-            412
-          ]
+        "skill": {
+          "anchor": 0.44
+        },
+        "charge": {
+          "anchor": 0.44
+        },
+        "cast": {
+          "anchor": 0.42
+        },
+        "settle": {
+          "anchor": 0.47
         }
       },
-      "heightUnit": 1,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 467,
+      "height": 0.95,
+      "width": 1,
+      "frames": {
+        "ready": [
+          184,
+          66,
+          146,
+          234
+        ],
+        "strike": [
+          155,
+          75,
+          258,
+          225
+        ],
+        "idle": [
+          182,
+          56,
+          147,
+          244
+        ],
+        "skill": [
+          169,
+          65,
+          198,
+          235
+        ],
+        "charge": [
+          164,
+          29,
+          208,
+          271
+        ],
+        "cast": [
+          158,
+          41,
+          233,
+          259
+        ],
+        "settle": [
+          180,
+          49,
+          162,
+          251
+        ]
+      },
+      "sha256": {
+        "ready": "35d164479070dabed06500bee78af692ede6bdb02ac87a5b559bea4180966377",
+        "strike": "9ab29dc8c228fecacd21184ceba4349ff8580b9ec1a776f81bfeff8b8fd51852",
+        "idle": "e1fc86ba7e4ac3019b93f19a9c68a3f5944335ab9a1b7aefc786cea608c29c19",
+        "skill": "aa590cc9fcadf8ad0f90c71a924120dbc00f4c86699f6e8c8f8c97a218ea2e38",
+        "charge": "da2f557da528988cb061808a684962e45001c27c1a919c2323062263d2adc152",
+        "cast": "cadd5d69a5aa53344404d31562fa45856c880a43b3806896d919cc5575b65c47",
+        "settle": "42d387b299b02f9b396c9d986d417b408eb74f4cd185e59fbf295e9347a3a7cd"
+      }
     },
     "tinkerer": {
-      "sources": "本项目新同行者生成纸艺原画",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/tinkerer-portrait.webp",
-          "width": 212,
-          "height": 450,
-          "bytes": 26472
+      "calibration": {
+        "reference": 476,
+        "ready": {
+          "anchor": 0.49
         },
-        "idle": {
-          "path": "assets/heroes/tinkerer-idle.webp",
-          "width": 302,
-          "height": 467,
-          "bytes": 58116,
-          "note": "轻微仰视；约六头身"
+        "strike": {
+          "anchor": 0.38
         },
-        "motion": {
-          "path": "assets/heroes/tinkerer-motion.webp",
-          "width": 1440,
-          "height": 880,
-          "bytes": 235802,
-          "footPivot": [
-            240,
-            412
-          ]
+        "skill": {
+          "anchor": 0.44
+        },
+        "charge": {
+          "anchor": 0.46
+        },
+        "cast": {
+          "anchor": 0.43
+        },
+        "settle": {
+          "anchor": 0.48
         }
       },
-      "heightUnit": 1,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 476,
+      "height": 0.9,
+      "width": 1.2,
+      "frames": {
+        "ready": [
+          159,
+          65,
+          197,
+          235
+        ],
+        "strike": [
+          144,
+          80,
+          295,
+          220
+        ],
+        "idle": [
+          172,
+          56,
+          169,
+          244
+        ],
+        "skill": [
+          132,
+          62,
+          281,
+          238
+        ],
+        "charge": [
+          148,
+          76,
+          235,
+          224
+        ],
+        "cast": [
+          123,
+          21,
+          309,
+          279
+        ],
+        "settle": [
+          165,
+          52,
+          189,
+          248
+        ]
+      },
+      "sha256": {
+        "ready": "224a1dd09bd07492aeaacd40e355707654c15f560138b146ecf0e7f17dd4fe5e",
+        "strike": "93845595dd1d3b78181ec1bfa5ea11fd8701d1ca8bd0ebc57a7393769693695f",
+        "idle": "ec9942c41c8f5a297237fda6be395ebebe774c6086620924e49de10500e49a08",
+        "skill": "cfefbc8092ee9e387a56121f1a5ee5e5e6ad1d73d2f87148093672b4abc6166c",
+        "charge": "0d0656653b8b5cbed50c948f65b304bfe5bedddab062d74f5358eca83d981bb4",
+        "cast": "7e849494a6213755be89df855ca83f39fa6a18cadf6220dedb082f0c5235cd0a",
+        "settle": "ff1d5121e7b087059c2e883e7dc6776cdf6d7234e4da4ed28a2843c87c24d539"
+      }
     },
     "stormcaller": {
-      "sources": "本项目新同行者生成纸艺原画",
-      "sprites": {
-        "portrait": {
-          "path": "assets/heroes/stormcaller-portrait.webp",
-          "width": 212,
-          "height": 450,
-          "bytes": 24874
+      "calibration": {
+        "reference": 452,
+        "ready": {
+          "anchor": 0.5
         },
-        "idle": {
-          "path": "assets/heroes/stormcaller-idle.webp",
-          "width": 258,
-          "height": 436,
-          "bytes": 56588,
-          "note": "轻微仰视；约七头身"
+        "strike": {
+          "anchor": 0.39
         },
-        "motion": {
-          "path": "assets/heroes/stormcaller-motion.webp",
-          "width": 1440,
-          "height": 880,
-          "bytes": 288982,
-          "footPivot": [
-            240,
-            412
-          ]
+        "skill": {
+          "anchor": 0.42
+        },
+        "charge": {
+          "anchor": 0.5
+        },
+        "cast": {
+          "anchor": 0.48
+        },
+        "settle": {
+          "anchor": 0.5
         }
       },
-      "heightUnit": 0.9,
-      "neutralPose": "朝向右方半侧（四分之三）"
+      "reference": 452,
+      "height": 0.9,
+      "width": 1,
+      "frames": {
+        "ready": [
+          181,
+          64,
+          150,
+          236
+        ],
+        "strike": [
+          149,
+          82,
+          275,
+          218
+        ],
+        "idle": [
+          183,
+          56,
+          146,
+          244
+        ],
+        "skill": [
+          157,
+          96,
+          236,
+          204
+        ],
+        "charge": [
+          166,
+          32,
+          180,
+          268
+        ],
+        "cast": [
+          159,
+          5,
+          202,
+          295
+        ],
+        "settle": [
+          179,
+          55,
+          154,
+          245
+        ]
+      },
+      "sha256": {
+        "ready": "c783b3af0937107668fd7a1c40cd76414a31cbe980f47fae47fe94f3d9fe2ddf",
+        "strike": "808aa4e4fff0dddcb4bd0bef1eb7dc9df80b6c7eee609f78a52109133b73cecc",
+        "idle": "a820f3c57d7d279e507773228ba5812e31a4dc6e5b73caaebaa8089ee61f62b9",
+        "skill": "374798a4f34bdff568527f236ead6d36504be244c994bc424f8d6f5396720bf6",
+        "charge": "1b6d0dc8b0254725d8c6835e97d59c90b373042ada79adc635f6198da6ef79b7",
+        "cast": "557cc95177ed5d08022d45dd6a24874bf016661157e5842475f28c8421f9efae",
+        "settle": "1b725f20ae6f5ced0e11d634339b516c8fe13b8361cabedb0c95c59c5d081274"
+      }
     }
   }
 }

@@ -1,3 +1,4 @@
 'use strict';
-const PaperAnchors=Object.freeze({"warden":1.11,"hunter":1.5,"ember":1.5363,"paladin":1.3198,"gunslinger":1.4598,"axeman":0.9742,"frostmage":1.2371,"cleric":1.6331,"swordsman":1.3552,"druid":1.1322,"bard":1.7739,"nightwatch":1.413,"captain":1.6822,"alchemist":1.8035,"blossom":1.2594,"witchdoctor":1.4735,"tinkerer":1.4371,"stormcaller":1.3295});
-const PaperNeutralRatio=Object.freeze({"warden":1.35977,"hunter":1.35977,"ember":1.35977,"paladin":1.35977,"gunslinger":1.35977,"axeman":1.35593,"frostmage":1.35977,"cleric":1.35593,"swordsman":1.35977,"druid":1.35593,"bard":1.25,"nightwatch":1.27907,"captain":1.29032,"alchemist":1.25356,"blossom":1.24294,"witchdoctor":1.25,"tinkerer":1.25356,"stormcaller":1.25});
+const PaperSize=Object.freeze({"warden":0.9,"hunter":0.9,"ember":0.8,"paladin":1,"gunslinger":1,"axeman":1.1,"frostmage":0.9,"cleric":0.9,"swordsman":1,"druid":1,"bard":0.9,"nightwatch":1,"captain":1,"alchemist":0.8,"blossom":0.8,"witchdoctor":0.95,"tinkerer":0.9,"stormcaller":0.9});
+const PaperGrid=Object.freeze({"aspect":"512 / 320","empty":-0.0625,"factor":1.3114754098360655,"cols":4,"rows":2});
+const PaperNeutralRatio=Object.freeze(Object.fromEntries(Object.keys(PaperSize).map(id=>[id,PaperGrid.factor])));
