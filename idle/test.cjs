@@ -1,6 +1,12 @@
 // node test.cjs: reproducible simulation, no DOM or dependencies.
 const P=require('./engine.js'),assert=require('node:assert/strict');
 assert.deepEqual(P.stages.map((s,i)=>s.boss?i+1:null).filter(Boolean),[13,26,39]);
+for(const ch of [0,1,2]){
+ const chapter=P.stages.filter(s=>s.ch===ch);
+ assert.equal(chapter.length,13);
+ assert.deepEqual(chapter.map(s=>s.n),Array.from({length:13},(_,i)=>i+1));
+ assert.ok(chapter.slice(0,12).every(s=>!s.boss)&&chapter[12].boss);
+}
 assert.equal(P.cells.length,32);
 assert.equal(P.cells.filter(c=>c.ally).length,15);
 {

@@ -319,6 +319,9 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  height:calc(.375*var(--unit-reference-compact)*var(--enemy-zoom));
  width:calc(var(--unit-reference-width)*var(--unit-width-ratio)*var(--enemy-zoom));
 }
+/* Human-shaped regular enemies use the original standee scale.
+   Beasts keep the compact scale; bosses use their own unchanged rule. */
+.scene .unit.foe:not(.giant):is([data-hero="knight"],[data-hero="archer"],[data-hero="lancer"],[data-hero="wraith"],[data-hero="seer"]){--enemy-zoom:1}
 .scene .unit.giant{
  height:calc(.465*var(--unit-reference-compact)*var(--boss-zoom));
  width:calc(var(--unit-reference-width)*var(--boss-width-ratio)*var(--boss-zoom));

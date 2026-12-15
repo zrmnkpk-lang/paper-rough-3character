@@ -86,10 +86,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
      const middle=board.getBoundingClientRect().left+board.clientWidth/2;
      const x=e=>e.getBoundingClientRect().left+e.getBoundingClientRect().width/2;
      const size=s=>{const r=board.querySelector(s).getBoundingClientRect();return [r.width,r.height]};
-     return {left:[...board.querySelectorAll('.cell.ally,.unit.friend')].every(e=>x(e)<middle),right:[...board.querySelectorAll('.cell.enemy,.unit.foe')].every(e=>x(e)>middle),enemyLocked:[...board.querySelectorAll('.cell.enemy')].every(e=>e.disabled),ally:size('.unit.friend'),foe:size('.unit.foe')};
+     return {left:[...board.querySelectorAll('.cell.ally,.unit.friend')].every(e=>x(e)<middle),right:[...board.querySelectorAll('.cell.enemy,.unit.foe')].every(e=>x(e)>middle),enemyLocked:[...board.querySelectorAll('.cell.enemy')].every(e=>e.disabled),ally:size('.unit.friend'),foes:[...board.querySelectorAll('.unit.foe:not(.giant)')].map(e=>{const r=e.getBoundingClientRect();return {id:e.dataset.hero,size:[r.width,r.height]}})};
    });
    assert.ok(split.left&&split.right&&split.enemyLocked, JSON.stringify(split));
-   for(let axis=0;axis<2;axis++)assert.ok(Math.abs(split.foe[axis]-split.ally[axis]*(.75/1.3))<1, JSON.stringify(split));
+   for(const foe of split.foes){
+    const expected=['hound','moth'].includes(foe.id)?.75:1;
+    for(let axis=0;axis<2;axis++)assert.ok(Math.abs(foe.size[axis]-split.ally[axis]*(expected/1.3))<1,JSON.stringify({foe,expected}));
+   }
+   assert.match(await page.locator('.scene header small').innerText(),/第 1 \/ 13 关/);
    const id=(await state()).party[1].id;
    if(touch){await command('slot:'+id);await command('cell:29')}
    else{
