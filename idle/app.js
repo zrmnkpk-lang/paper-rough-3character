@@ -47,7 +47,7 @@ function book(){
 }
 function cards(){
  const recruit=r.phase==='recruit',late=P.isLate?P.isLate(r):r.wins===16,st=P.stages[r.stage];
- A.innerHTML='<section class="cards">'+header(recruit?'招募同行者':'拾取残页',recruit?'队 伍　'+r.party.length+' / 5':'胜 利　·　'+st.name+' '+(st.boss?'首领':st.n))+'<p>'+(recruit?(late?'新伙伴的三条专属成长均从 Lv.2 起步':'从三位英雄中选择一位加入队伍'):'全队恢复最大生命的 20%　·　选择一份赐福')+'</p>'+(!recruit?reportStrip():'')+'<div class="picks">'+r.offer.map((o,i)=>{
+ A.innerHTML='<section class="cards">'+header(recruit?'招募同行者':'拾取残页',recruit?'队 伍　'+r.party.length+' / 5':'胜 利　·　'+st.name+' '+(st.boss?'首领':st.n))+'<p>'+(recruit?(late?'新伙伴的三条专属成长均从 Lv.1 起步':'从三位英雄中选择一位加入队伍'):'全队恢复最大生命的 20%　·　选择一份赐福')+'</p>'+(!recruit?reportStrip():'')+'<div class="picks">'+r.offer.map((o,i)=>{
   if(recruit){const h=H[o];return btn('join:'+o,img(o)+'<aside><small>'+h.role+'</small><h2>'+h.title+'</h2><p>'+h.name+'</p><b>'+h.moves[2][0]+'</b></aside>','pick')}
   const {id,i:j,lv}=o,team=id==='team',m=team?null:H[id].moves[j];
   return btn('choose:'+i,(team?'<img alt="" src="assets/'+['lantern','sunpillar','moth'][j]+'.webp">':img(id))+'<aside><small>'+(team?'全队 · '+P.team[j]:H[id].title+' · '+P.tracks[j])+'</small><h2>'+(team?['长明灯','日之锋','蝶之舞'][j]:m[0])+'</h2><b>Lv.'+lv+' / '+(team?5:3)+'</b><p>'+(team?['最大生命','伤害','攻击和受伤获得的怒气'][j]+' +10%（累计 +'+lv*10+'%）':lv===3?'质变 · '+m[2]:m[1])+'</p></aside>','pick'+(!team&&lv===3?' rare':''));
@@ -64,7 +64,7 @@ function field(fight=false){
  const st=P.stages[r.stage];b=P.battle(r,{preview:!fight});paused=false;
  visual=0;acting.clear();strikes.clear();ultCards.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(!r.party.some(p=>p.id===selected))selected=r.lead;
- const cells=P.cells.map(c=>'<button class="cell '+(c.ally?'':'enemy')+'" data-cmd="cell:'+c.id+'" data-cell="'+c.id+'" aria-label="'+(c.ally?'我方':'敌方')+'第'+(1+c.row)+'排第'+(1+c.col%4)+'列" style="'+loc(c)+'" '+(c.ally?'':'disabled')+'></button>').join('');
+ const cells=P.cells.map(c=>'<button class="cell '+(c.ally?'':'enemy')+'" data-cmd="cell:'+c.id+'" data-cell="'+c.id+'" aria-label="'+(c.ally?'我方':'敌方')+'第'+c.row+'排第'+(1+c.col%4)+'列" style="'+loc(c)+'" '+(c.ally?'':'disabled')+'></button>').join('');
  A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(st.name,'第'+['一','二','三'][st.ch]+'章　·　'+(st.boss?'首领战':'第 '+st.n+' 关'))+
  '<div class="world"><div class="plate"></div><div class="board">'+(fight?'':cells+'<div class="line"></div><div class="side-label ally-label">我方</div><div class="side-label foe-label">敌方</div>')+
  b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'" style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):'assets/'+u.id+'.webp')+'"></div>'+meter('life',u.hp/u.max*100)+shieldMeter(u)+'<em></em></div>').join('')+
@@ -112,7 +112,7 @@ function reportView(index=reports().length-1){
  if(D.open)D.innerHTML=render(z)+btn('close','返回','gold');else popup(render(z));
 }
 function guide(){
- const intro='<h2>同行之书</h2><p>从随机抽出的五位英雄中选一位主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 12 个小关与 1 场首领战。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。左右各 24 格；左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻三帧：0–0.25 秒起手，0.25–0.50 秒前摇，0.50–0.80 秒出手；待机不计入。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
+ const intro='<h2>同行之书</h2><p>从随机抽出的五位英雄中选一位主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 12 个小关与 1 场首领战。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 34 格，左右各 17 格；左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻三帧：0–0.25 秒起手，0.25–0.50 秒前摇，0.50–0.80 秒出手；待机不计入。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){

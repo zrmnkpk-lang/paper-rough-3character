@@ -36,7 +36,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     assert.match(front,new RegExp(id+(['hunter','warden','ember'].includes(id)?'-battle-card':'-portrait')+'\\.webp'));
     assert.ok(back.endsWith('/ult-'+id+'.webp'));
    }
-   await shot('field');assert.equal(await page.locator('.cell:not(.enemy)').count(),24);
+   await shot('field');assert.equal(await page.locator('.cell:not(.enemy)').count(),17);
+   assert.equal(await page.locator('.cell').count(),34);
+   assert.deepEqual(await page.evaluate(()=>[1,2,3,4,5].map(row=>Paper.cells.filter(c=>c.row===row).length)),[6,8,6,8,6]);
    const offsets=await page.evaluate(()=>Paper.cells.map(c=>{
      const tile=document.querySelector('[data-cell="'+c.id+'"]').getBoundingClientRect();
      const board=document.querySelector('.board').getBoundingClientRect();
@@ -56,14 +58,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.ok(split.left&&split.right&&split.enemyLocked, JSON.stringify(split));
    for(let axis=0;axis<2;axis++)assert.ok(Math.abs(split.ally[axis]-split.foe[axis])<1, JSON.stringify(split));
    const id=(await state()).party[1].id;
-   if(touch){await command('slot:'+id);await command('cell:47')}
+   if(touch){await command('slot:'+id);await command('cell:39')}
    else{
-    const s=await page.locator('[data-cmd="slot:'+id+'"]').boundingBox(),d=await page.locator('[data-cell="47"]').boundingBox();
+    const s=await page.locator('[data-cmd="slot:'+id+'"]').boundingBox(),d=await page.locator('[data-cell="39"]').boundingBox();
     await page.mouse.move(s.x+s.width/2,s.y+s.height/2);await page.mouse.down();
     await page.mouse.move(d.x+d.width/2,d.y+d.height/2,{steps:12});await page.mouse.up();
    }
-   assert.equal((await state()).party[1].cell,47);
-   await page.reload();assert.equal((await state()).party[1].cell,47);
+   assert.equal((await state()).party[1].cell,39);
+   await page.reload();assert.equal((await state()).party[1].cell,39);
    await command('fight');await command('pause');await command('speed');await command('speed');
    await command('pause');await page.waitForTimeout(550);await shot('battle');
    await page.waitForSelector('[data-cmd="choose:0"]',{timeout:18000});await shot('reward');

@@ -1,8 +1,8 @@
 // node test.cjs: reproducible simulation, no DOM or dependencies.
 const P=require('./engine.js'),assert=require('node:assert/strict');
 assert.deepEqual(P.stages.map((s,i)=>s.boss?i+1:null).filter(Boolean),[13,26,39]);
-assert.equal(P.cells.length,48);
-assert.equal(P.cells.filter(c=>c.ally).length,24);
+assert.equal(P.cells.length,34);
+assert.equal(P.cells.filter(c=>c.ally).length,17);
 {
  const r=P.run('paladin');P.join(r,'paladin');P.join(r,r.offer[0]);P.join(r,r.offer[0]);
  const b=P.battle(r);
@@ -30,26 +30,39 @@ assert.equal(P.cells.filter(c=>c.ally).length,24);
  const defeat=P.battle(r);defeat.units.filter(z=>z.ally).forEach(z=>z.hp=0);defeat.step();
  assert.equal(P.summarizeFight(defeat).result,'loss');
 }
-assert.equal(new Set(P.cells.map(c=>c.x+','+c.y)).size,48);
+assert.equal(new Set(P.cells.map(c=>c.x+','+c.y)).size,34);
 for(const c of P.cells){
  const depth=c.id<30?Math.floor(c.id/5):c.id<35?-1:c.id<40?6:c.id-41;
  assert.equal(c.depth,depth);assert.equal(c.row,c.id<40?c.id%5:5);
  assert.equal(c.ally,c.y>2.5);assert.equal(c.ally,depth>=3);
  assert.deepEqual(P.pos(c.id),{x:c.row*.87,y:depth+.25-(c.row&1)*.5});
- if(c.col>0&&c.col<7&&c.row>0&&c.row<5)
-   assert.equal(P.cells.filter(q=>q!==c&&Math.hypot(q.x-c.x,q.y-c.y)<1.01).length,6);
+ assert.ok(c.row>0&&(!(c.row&1)||(c.col>0&&c.col<7)));
+ assert.ok(P.insideArena(c.x,c.y));
 }
 {
  const r=P.run('warden');
  P.join(r,'warden',()=>0);P.join(r,r.offer[0],()=>0);P.join(r,r.offer[0],()=>0);
  assert.equal(P.place(r,'warden',40),false);
- assert.equal(P.place(r,'warden',47),true);
+ assert.equal(P.place(r,'warden',47),false);
+ assert.equal(P.place(r,'warden',39),true);
  const b=P.battle(r);
- assert.deepEqual({x:b.units[0].x,y:b.units[0].y},P.pos(47));
+ assert.deepEqual({x:b.units[0].x,y:b.units[0].y},P.pos(39));
  b.step();
  assert.ok(b.units[0].y>4.35,'playable expanded area must not snap to the old board rails');
 }
 
+assert.deepEqual([1,2,3,4,5].map(row=>P.cells.filter(c=>c.row===row).length),[6,8,6,8,6]);
+const removed=[0,5,10,15,20,25,30,35,31,33,40,36,38,47];
+for(const id of removed){const {x,y}=P.pos(id);assert.equal(P.insideArena(x,y),false);}
+{
+ const r=P.run('hunter');for(const id of ['hunter','warden','ember','druid','frostmage']){r.phase='recruit';r.offer=[id];P.join(r,id,()=>0)}
+ r.party.forEach((p,j)=>p.cell=[47,25,38,15,39][j]);r.stage=22;r.wins=22;
+ P.migrate(r);
+ assert.equal(new Set(r.party.map(p=>p.cell)).size,5);
+ assert.ok(r.party.every(p=>P.isAllyCell(p.cell)));
+ assert.equal(r.party[4].cell,39);
+ assert.deepEqual(r.party[4].skills,[1,1,1]);
+}
 let seed=1,success=0,fights=0,casts=0;
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 for(let j=0;j<70;j++){
@@ -59,7 +72,7 @@ for(let j=0;j<70;j++){
    assert.equal(new Set(r.offer).size,3);assert(r.offer.every(id=>!r.party.some(p=>p.id===id)));
    assert(P.join(r,r.offer[0],rand));
    const p=r.party.at(-1);assert.equal(p.hp,P.maxHP(r,p));
-   assert.deepEqual(p.skills,Array(3).fill(r.wins===19?2:0));
+   assert.deepEqual(p.skills,Array(3).fill(r.wins===19?1:0));
   }else if(r.phase==='reward'){
    assert.equal(new Set(r.offer.map(x=>x.id+x.i)).size,3);
    assert(r.offer.every(x=>x.id==='team'?x.lv<=5:x.lv<=3&&r.party.some(p=>p.id===x.id)));
@@ -70,7 +83,7 @@ for(let j=0;j<70;j++){
    assert(!P.place(r,p.id,14));assert(P.place(r,p.id,q.cell));assert.equal(q.cell,c);assert(P.place(r,p.id,c));
    const b=P.battle(r);assert.equal(new Set(b.units.map(u=>u.cell)).size,b.units.length);
    for(const u of b.units)assert.equal(u.ally,P.isAllyCell(u.cell));
-   while(!b.result){b.step();casts+=b.events.filter(e=>e.kind==='ult').length}
+   while(!b.result){b.step();assert(b.units.every(u=>P.insideArena(u.x,u.y)));casts+=b.events.filter(e=>e.kind==='ult').length}
    fights++;assert(b.time<90.1);
    if(!P.win(r,b,rand))break;
    assert(!P.win(r,b,rand));r.party.forEach((p,i)=>assert.equal(p.hp,Math.min(P.maxHP(r,p),Math.ceil(b.units[i].hp+.2*P.maxHP(r,p)))));

@@ -141,7 +141,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   if(process.env.SHOTS){
    await p.evaluate(()=>{
     cancelAnimationFrame(tick);r=P.run('paladin');r.phase='deploy';r.stage=18;r.wins=18;
-    r.party=[['paladin',3,2],['nightwatch',3,4],['alchemist',6,0],['blossom',6,3],['axeman',5,5]].map(([id,dep,row])=>{
+    r.party=[['paladin',3,2],['nightwatch',3,4],['alchemist',6,2],['blossom',6,4],['axeman',5,5]].map(([id,dep,row])=>{
      const p={id,skills:[2,2,2],cell:P.cells.find(c=>c.depth===dep&&c.row===row).id};p.hp=P.maxHP(r,p);return p
     });field();
    });

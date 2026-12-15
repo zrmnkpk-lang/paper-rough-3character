@@ -78,22 +78,53 @@ const Paper = (() => {
  ['暴风之眼','全体敌人受到 170% 伤害，每级 +35%，眩晕 1 秒','对仍存活的攻击最高者追加 180% 伤害']);
  const ids=Object.keys(heroes),chapters=['宫外林地','宫城石板广场','烬冠王庭'],team=['生命','伤害','回怒'],tracks=['被动','小技能','大招'];
  const stages=chapters.flatMap((name,ch)=>Array.from({length:13},(_,i)=>({name,ch,n:i+1,boss:i===12})));
- // Keep existing indices 0–29 stable for saved runs. Extra cells extend the actual movement bounds.
- const cells=[];
- const addCell=(row,depth)=>cells.push(Object.freeze({
-  id:cells.length,row,depth,ally:depth>=3,col:7-(depth+1),
+ // Retain original tile IDs and world centers; only the playable mask changes.
+ const legacyCells=[];
+ const addCell=(row,depth)=>legacyCells.push(Object.freeze({
+  id:legacyCells.length,row,depth,ally:depth>=3,col:7-(depth+1),
   x:row*.87,y:depth+.25-(row&1)*.5
  }));
  for(let depth=0;depth<6;depth++)for(let row=0;row<5;row++)addCell(row,depth);
  for(const depth of [-1,6])for(let row=0;row<5;row++)addCell(row,depth);
  for(let depth=-1;depth<=6;depth++)addCell(5,depth);
- Object.freeze(cells);
- const isAllyCell=i=>Number.isInteger(i)&&cells[i]?.ally===true;
- const pos=i=>({x:cells[i].x,y:cells[i].y});
- const arena=Object.freeze({x0:0,x1:5*.87,y0:-1.25,y1:6.25});
+ const cells=Object.freeze(legacyCells.filter(c=>c.row>0&&!((c.row&1)&&(c.depth===-1||c.depth===6))));
+ const legalIds=new Set(cells.map(c=>c.id));
+ const isAllyCell=i=>legalIds.has(i)&&legacyCells[i].ally;
+ const pos=i=>({x:legacyCells[i].x,y:legacyCells[i].y});
+ const arena=Object.freeze({x0:.87,x1:5*.87,y0:-.75,y1:6.25});
+ function nearestFree(original,ally,taken){
+  if(legalIds.has(original)&&legacyCells[original].ally===ally&&!taken.has(original))return original;
+  const from=legacyCells[original]||{x:2.61,y:ally?4:1};
+  return cells.filter(c=>c.ally===ally&&!taken.has(c.id))
+   .sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y)||a.id-b.id)[0].id;
+ }
+ function repairPartyCells(r){
+  if(!Array.isArray(r?.party))return;
+  const taken=new Set(),fix=[];
+  for(const q of r.party)if(isAllyCell(q.cell)&&!taken.has(q.cell))taken.add(q.cell);else fix.push(q);
+  for(const q of fix){q.cell=nearestFree(q.cell,true,taken);taken.add(q.cell)}
+ }
+ const HEX_X=.58;
+ const outline=[[-HEX_X,0],[-HEX_X*.5,.5],[HEX_X*.5,.5],[HEX_X,0],[HEX_X*.5,-.5],[-HEX_X*.5,-.5]];
+ function insideArena(x,y){
+  return cells.some(c=>{const v=Math.abs(y-c.y),u=Math.abs(x-c.x);return v<=.500001&&u+HEX_X*v<=HEX_X+.000001});
+ }
+ function constrainArena(u){
+  if(insideArena(u.x,u.y))return;
+  let best=Infinity,px=u.x,py=u.y;
+  for(const c of cells)for(let i=0;i<outline.length;i++){
+   const [ax,ay]=outline[i],[bx,by]=outline[(i+1)%outline.length],dx=bx-ax,dy=by-ay;
+   const t=Math.max(0,Math.min(1,((u.x-c.x-ax)*dx+(u.y-c.y-ay)*dy)/(dx*dx+dy*dy)));
+   const x=c.x+ax+t*dx,y=c.y+ay+t*dy,d=(x-u.x)**2+(y-u.y)**2;
+   if(d<best){best=d;px=x+(c.x-x)*.00001;py=y+(c.y-y)*.00001}
+  }
+  u.x=px;u.y=py;
+ }
  // Preserve completed chapters, active reward choices and already recruited allies.
  function migrate(r){
-  if(!r||r.campaign===2||!Number.isInteger(r.stage)||!Array.isArray(r.party))return r;
+  if(!r||!Number.isInteger(r.stage)||!Array.isArray(r.party))return r;
+  repairPartyCells(r);
+  if(r.campaign===2)return r;
   const n=r.stage;
   if(n<0||n>=29)return r;
   const ch=n<11?0:n<20?1:2;
@@ -110,8 +141,10 @@ const Paper = (() => {
  const drawLeads=rng=>pick(ids,rng,5);
  function join(r,id,rng){
   if(!heroes[id]||r.party.length>=5||r.party.some(p=>p.id===id)||r.phase!=='recruit'||(r.party.length?r.offer.indexOf(id)<0:id!==r.lead))return false;
-  const p={id,skills:Array(3).fill(isLate(r)?2:0)};
-  p.cell=(heroes[id].reach<2?[17,16,18,15,19]:[26,28,22,25,29]).find(c=>!r.party.some(q=>q.cell===c));
+  const p={id,skills:Array(3).fill(isLate(r)?1:0)};
+  repairPartyCells(r);
+  p.cell=(heroes[id].reach<2?[17,16,18,15,19]:[26,28,22,25,29]).find(c=>isAllyCell(c)&&!r.party.some(q=>q.cell===c))
+   ??nearestFree(heroes[id].reach<2?17:26,true,new Set(r.party.map(q=>q.cell)));
   p.hp=maxHP(r,p);r.party.push(p);
   if(r.party.length<3)r.offer=pick(ids.filter(x=>!r.party.some(q=>q.id===x)),rng);
   else{r.phase='deploy';r.offer=[]}return true;
@@ -146,6 +179,7 @@ const Paper = (() => {
     damage:u.stats.damage,healing:u.stats.healing,hpLost:u.stats.hpLost,shieldLost:u.stats.shieldLost}))};
  }
  function battle(r,{preview=false}={}){
+  repairPartyCells(r);
   const {ch,n,boss}=stages[r.stage],s=r.stage;
   let t=0,result='',units=[],events=[],later=[],action='',cast=0;
   function spawn(id,ally,cell,hp,power,delay,reach,big=false){
@@ -164,10 +198,11 @@ const Paper = (() => {
   }
   const count=boss?3+ch:s<2?2:s<8?3:s<19?4:5;
   const waves=['hound','knight','archer','lancer','wraith','seer','moth'];
+  const occupiedEnemy=new Set();
   for(let i=0;i<count;i++){
    const big=boss&&i===0,id=big?['boss','bastion','regent'][ch]:waves[(s*3+i*2+ch)%Math.min(3+ch*2,7)];
    const far=['archer','seer','moth','boss','regent'].includes(id);
-   const cell=[[11,13,2,5,9],[12,6,8,1,3],[7,11,13,0,4]][(s+1)%3][i];
+   const cell=nearestFree([[11,13,2,5,9],[12,6,8,1,3],[7,11,13,0,4]][(s+1)%3][i],false,occupiedEnemy);occupiedEnemy.add(cell);
    spawn(id,false,cell,(255+12*s)*(big?2.7:far?.83:1),(14+.60*s)*(big?1.55:1),id==='hound'?.95:1.25,far?3.55:1.15,big);
   }
   const alive=side=>units.filter(q=>q.ally===side&&q.hp>0);
@@ -309,12 +344,12 @@ const Paper = (() => {
       const k=(.74-a)*.3/(a||1);u.x+=(a?u.x-q.x:u.key>q.key?1:-1)*k;u.y+=(u.y-q.y)*k;
      }
     }
-    u.x=Math.max(arena.x0,Math.min(arena.x1,u.x));u.y=Math.max(arena.y0,Math.min(arena.y1,u.y));
+    constrainArena(u);
    }
    if(!alive(false).length)result='win';else if(!alive(true).length||t>=90)result='loss';
   }
   return {stage:s,units,step,events,get time(){return t},get result(){return result}};
  }
- return {attackIntervalScale,castTime,drawLeads,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,arena};
+ return {attackIntervalScale,castTime,drawLeads,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
 })();
 if(typeof module!=='undefined')module.exports=Paper;
