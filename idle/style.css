@@ -138,7 +138,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .scene header{z-index:7}
 .scene .world{position:absolute;inset:0;width:100%;display:block}
 .scene .plate{background:url(assets/vista-woods.webp) center center/100% 100% no-repeat;filter:none}
-.scene.ch1 .plate{background-image:url(assets/vista-city.webp?balance2)}
+.scene.ch1 .plate{background-image:url(assets/vista-city.webp?citylift1)}
 .scene.ch2 .plate{background-image:url(assets/vista-throne.webp?balance2)}
 .scene.ch0 .plate{filter:saturate(.88) brightness(.95)}
 .scene.ch2 .world:before{content:none}
@@ -276,4 +276,12 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 @media(prefers-reduced-motion:no-preference){
  .friend[data-hero="warden"] .motion-frame[data-sheet="basic"][data-motion="windup"]{translate:calc(1.1cqh * var(--facing,1)) 0}
  .friend[data-hero="warden"] .motion-frame[data-sheet="basic"][data-motion="strike"]{translate:calc(3.6cqh * var(--facing,1)) 0}
+}
+
+
+/* Chapter 2 only: lift the plane as a unit, without changing its height or grid spacing. */
+.scene.ch1 .board{
+ --city-lift:clamp(14px,4dvh,42px);
+ top:calc(var(--board-top) - var(--city-lift));
+ bottom:calc(var(--board-floor) + var(--city-lift));
 }
