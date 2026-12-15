@@ -1,0 +1,302 @@
+{
+  "states": {
+    "portrait": "拱顶书签",
+    "idle": "站立",
+    "attack": "普攻",
+    "ult": "怒气施法"
+  },
+  "facing": "right",
+  "anchor": "bottom-center",
+  "heroes": {
+    "warden": {
+      "sources": "旧版 ashen-vigil.html · PAPER_ATLAS / HERO_ATTACK（attack=f2，ult=f1 蓄势）",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/warden-portrait.webp",
+          "width": 135,
+          "height": 284,
+          "bytes": 12096
+        },
+        "idle": {
+          "path": "assets/heroes/warden-idle.webp",
+          "width": 400,
+          "height": 444,
+          "bytes": 36184
+        },
+        "attack": {
+          "path": "assets/heroes/warden-attack.webp",
+          "width": 363,
+          "height": 324,
+          "bytes": 26368
+        },
+        "ult": {
+          "path": "assets/heroes/warden-ult.webp",
+          "width": 311,
+          "height": 324,
+          "bytes": 28836
+        }
+      }
+    },
+    "hunter": {
+      "sources": "旧版 ashen-vigil.html · PAPER_ATLAS / HERO_ATTACK（attack=f2，ult=f1 蓄势）",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/hunter-portrait.webp",
+          "width": 133,
+          "height": 284,
+          "bytes": 12602
+        },
+        "idle": {
+          "path": "assets/heroes/hunter-idle.webp",
+          "width": 296,
+          "height": 444,
+          "bytes": 37562
+        },
+        "attack": {
+          "path": "assets/heroes/hunter-attack.webp",
+          "width": 271,
+          "height": 324,
+          "bytes": 25608
+        },
+        "ult": {
+          "path": "assets/heroes/hunter-ult.webp",
+          "width": 248,
+          "height": 324,
+          "bytes": 21440
+        }
+      }
+    },
+    "ember": {
+      "sources": "旧版 ashen-vigil.html · PAPER_ATLAS / HERO_ATTACK（attack=f2，ult=f1 蓄势）",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/ember-portrait.webp",
+          "width": 134,
+          "height": 284,
+          "bytes": 12220
+        },
+        "idle": {
+          "path": "assets/heroes/ember-idle.webp",
+          "width": 289,
+          "height": 444,
+          "bytes": 34270
+        },
+        "attack": {
+          "path": "assets/heroes/ember-attack.webp",
+          "width": 355,
+          "height": 324,
+          "bytes": 29110
+        },
+        "ult": {
+          "path": "assets/heroes/ember-ult.webp",
+          "width": 255,
+          "height": 324,
+          "bytes": 23852
+        }
+      }
+    },
+    "paladin": {
+      "sources": "原四态设定 · 圣骑士洛岑",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/paladin-portrait.webp",
+          "width": 265,
+          "height": 454,
+          "bytes": 33112
+        },
+        "idle": {
+          "path": "assets/heroes/paladin-idle.webp",
+          "width": 344,
+          "height": 454,
+          "bytes": 39852
+        },
+        "attack": {
+          "path": "assets/heroes/paladin-attack.webp",
+          "width": 564,
+          "height": 408,
+          "bytes": 48858
+        },
+        "ult": {
+          "path": "assets/heroes/paladin-ult.webp",
+          "width": 564,
+          "height": 403,
+          "bytes": 48554
+        }
+      }
+    },
+    "gunslinger": {
+      "sources": "原四态设定 · 火枪手伊凡",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/gunslinger-portrait.webp",
+          "width": 239,
+          "height": 454,
+          "bytes": 30392
+        },
+        "idle": {
+          "path": "assets/heroes/gunslinger-idle.webp",
+          "width": 311,
+          "height": 454,
+          "bytes": 30888
+        },
+        "attack": {
+          "path": "assets/heroes/gunslinger-attack.webp",
+          "width": 564,
+          "height": 447,
+          "bytes": 43656
+        },
+        "ult": {
+          "path": "assets/heroes/gunslinger-ult.webp",
+          "width": 564,
+          "height": 381,
+          "bytes": 47348
+        }
+      }
+    },
+    "axeman": {
+      "sources": "本期原创设定 · axeman.png",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/axeman-portrait.webp",
+          "width": 270,
+          "height": 454,
+          "bytes": 35166
+        },
+        "idle": {
+          "path": "assets/heroes/axeman-idle.webp",
+          "width": 466,
+          "height": 454,
+          "bytes": 53928
+        },
+        "attack": {
+          "path": "assets/heroes/axeman-attack.webp",
+          "width": 564,
+          "height": 367,
+          "bytes": 52582
+        },
+        "ult": {
+          "path": "assets/heroes/axeman-ult.webp",
+          "width": 564,
+          "height": 372,
+          "bytes": 60462
+        }
+      }
+    },
+    "frostmage": {
+      "sources": "本期原创设定 · frostmage.png",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/frostmage-portrait.webp",
+          "width": 269,
+          "height": 454,
+          "bytes": 35910
+        },
+        "idle": {
+          "path": "assets/heroes/frostmage-idle.webp",
+          "width": 361,
+          "height": 454,
+          "bytes": 41376
+        },
+        "attack": {
+          "path": "assets/heroes/frostmage-attack.webp",
+          "width": 564,
+          "height": 386,
+          "bytes": 47692
+        },
+        "ult": {
+          "path": "assets/heroes/frostmage-ult.webp",
+          "width": 564,
+          "height": 402,
+          "bytes": 62760
+        }
+      }
+    },
+    "cleric": {
+      "sources": "本期原创设定 · cleric.png",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/cleric-portrait.webp",
+          "width": 269,
+          "height": 454,
+          "bytes": 33016
+        },
+        "idle": {
+          "path": "assets/heroes/cleric-idle.webp",
+          "width": 278,
+          "height": 454,
+          "bytes": 32528
+        },
+        "attack": {
+          "path": "assets/heroes/cleric-attack.webp",
+          "width": 564,
+          "height": 408,
+          "bytes": 45108
+        },
+        "ult": {
+          "path": "assets/heroes/cleric-ult.webp",
+          "width": 564,
+          "height": 407,
+          "bytes": 55872
+        }
+      }
+    },
+    "swordsman": {
+      "sources": "本期原创设定 · swordsman.png",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/swordsman-portrait.webp",
+          "width": 269,
+          "height": 454,
+          "bytes": 33268
+        },
+        "idle": {
+          "path": "assets/heroes/swordsman-idle.webp",
+          "width": 334,
+          "height": 454,
+          "bytes": 32754
+        },
+        "attack": {
+          "path": "assets/heroes/swordsman-attack.webp",
+          "width": 564,
+          "height": 355,
+          "bytes": 35414
+        },
+        "ult": {
+          "path": "assets/heroes/swordsman-ult.webp",
+          "width": 564,
+          "height": 419,
+          "bytes": 54696
+        }
+      }
+    },
+    "druid": {
+      "sources": "本期原创设定 · druid.png",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/druid-portrait.webp",
+          "width": 269,
+          "height": 454,
+          "bytes": 35932
+        },
+        "idle": {
+          "path": "assets/heroes/druid-idle.webp",
+          "width": 401,
+          "height": 454,
+          "bytes": 49122
+        },
+        "attack": {
+          "path": "assets/heroes/druid-attack.webp",
+          "width": 564,
+          "height": 401,
+          "bytes": 52922
+        },
+        "ult": {
+          "path": "assets/heroes/druid-ult.webp",
+          "width": 564,
+          "height": 448,
+          "bytes": 76612
+        }
+      }
+    }
+  }
+}

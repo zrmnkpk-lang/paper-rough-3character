@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/pages.yml'
       - 'rougework/ashen-vigil.html'
+      - 'idle/**'
+      - 'PAPERTRAILS-LICENSE.txt'
   workflow_dispatch:
 
 permissions:
@@ -28,20 +30,20 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-
       - name: Configure Pages
         uses: actions/configure-pages@v6.0.0
-
-      - name: Publish Shattered Solstice
+      - name: Stage old and new games separately
+        env:
+          BUILD_DIR: ${{ runner.temp }}/pages
         run: |
-          mkdir -p "$RUNNER_TEMP/pages"
-          cp rougework/ashen-vigil.html "$RUNNER_TEMP/pages/index.html"
-
-      - name: Upload the site
-        uses: actions/upload-pages-artifact@v5.0.0
+          mkdir -p "$BUILD_DIR/idle"
+          cp rougework/ashen-vigil.html "$BUILD_DIR/index.html"
+          cp idle/index.html idle/*.css idle/*.js "$BUILD_DIR/idle/"
+          cp -R idle/assets "$BUILD_DIR/idle/"
+          cp PAPERTRAILS-LICENSE.txt "$BUILD_DIR/"
+      - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: ${{ runner.temp }}/pages
-
       - name: Deploy the site
         id: deploy
         uses: actions/deploy-pages@v5.0.1

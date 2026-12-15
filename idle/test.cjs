@@ -1,0 +1,44 @@
+// node test.cjs: reproducible simulation, no DOM or dependencies.
+const P=require('./engine.js'),assert=require('node:assert/strict');
+assert.deepEqual(P.stages.map((s,i)=>s.boss?i+1:null).filter(Boolean),[11,20,29]);
+let seed=1,success=0,fights=0,casts=0;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+for(let j=0;j<70;j++){
+ const r=P.run(P.ids[j%P.ids.length]);assert(P.join(r,r.lead,rand));
+ while(r.phase!=='end'){
+  if(r.phase==='recruit'){
+   assert.equal(new Set(r.offer).size,3);assert(r.offer.every(id=>!r.party.some(p=>p.id===id)));
+   assert(P.join(r,r.offer[0],rand));
+   const p=r.party.at(-1);assert.equal(p.hp,P.maxHP(r,p));
+   assert.deepEqual(p.skills,Array(3).fill(r.wins===16?2:0));
+  }else if(r.phase==='reward'){
+   assert.equal(new Set(r.offer.map(x=>x.id+x.i)).size,3);
+   assert(r.offer.every(x=>x.id==='team'?x.lv<=5:x.lv<=3&&r.party.some(p=>p.id===x.id)));
+   assert(P.choose(r,0,rand));assert(!P.choose(r,0,rand));
+  }else{
+   assert.equal(r.party.length,r.stage<6?3:r.stage<16?4:5);
+   const [p,q]=r.party,c=p.cell;
+   assert(!P.place(r,p.id,14));assert(P.place(r,p.id,q.cell));assert.equal(q.cell,c);assert(P.place(r,p.id,c));
+   const b=P.battle(r);assert.equal(new Set(b.units.map(u=>u.cell)).size,b.units.length);
+   for(const u of b.units)assert.equal(u.ally,u.cell>=15);
+   while(!b.result){b.step();casts+=b.events.filter(e=>e.kind==='ult').length}
+   fights++;assert(b.time<90.1);
+   if(!P.win(r,b,rand))break;
+   assert(!P.win(r,b,rand));r.party.forEach((p,i)=>assert.equal(p.hp,Math.min(P.maxHP(r,p),Math.ceil(b.units[i].hp+.2*P.maxHP(r,p)))));
+  }
+ }
+ if(r.phase==='end'){assert.equal(r.wins,29);assert.equal(r.stage,28);success++}
+}
+assert(success>0&&casts>0);
+for(const id of P.ids){
+ const r=P.run(id);P.join(r,id,rand);P.join(r,r.offer[0],rand);P.join(r,r.offer[0],rand);
+ r.boost=[5,5,5];r.party[0].skills=[3,3,3];
+ assert(!P.pool(r).some(x=>x.id==='team'||x.id===id));
+ for(const kind of ['basic','skill','ult']){
+  const b=P.battle(r),u=b.units[0],enemy=b.units.find(x=>!x.ally);
+  u.x=enemy.x;u.y=enemy.y+.5;u.cd=0;u.skill=kind==='skill'?0:5;u.rage=kind==='ult'?100:0;
+  b.step();assert(b.events.some(e=>e.kind===kind&&e.u===0),id+' '+kind);
+  if(kind==='basic')assert.equal(b.events.filter(e=>e.kind==='hit'&&e.u===0).length,1);
+ }
+}
+console.log({success,fights,casts});
