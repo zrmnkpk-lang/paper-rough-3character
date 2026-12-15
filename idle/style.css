@@ -139,7 +139,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .scene .world{position:absolute;inset:0;width:100%;display:block}
 .scene .plate{background:url(assets/vista-woods.webp) center center/100% 100% no-repeat;filter:none}
 .scene.ch1 .plate{background-image:url(assets/vista-city-nocturne.webp?grid2)}
-.scene.ch2 .plate{background-image:url(assets/vista-throne-setback.webp?v=1)}
+.scene.ch2 .plate{background-image:url(assets/vista-throne-enclosure.webp?v=1)}
 .scene.ch0 .plate{filter:saturate(.88) brightness(.95)}
 .scene.ch2 .world:before{content:none}
 .scene .plate:after{background:linear-gradient(180deg,#12152367 0,transparent 22%,transparent 90%,#1e161629)}
