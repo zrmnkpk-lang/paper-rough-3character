@@ -17,6 +17,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.equal(await page.locator('.bookmark').count(),10);
    await shot('book');await command('start');await shot('pick');await act('.pick');await act('.pick');
    await shot('field');assert.equal(await page.locator('.cell:not(.enemy)').count(),15);
+   const split=await page.locator('.board').evaluate(board=>{
+     const middle=board.getBoundingClientRect().left+board.clientWidth/2;
+     const x=e=>e.getBoundingClientRect().left+e.getBoundingClientRect().width/2;
+     const size=s=>{const r=board.querySelector(s).getBoundingClientRect();return [r.width,r.height]};
+     return {left:[...board.querySelectorAll('.cell:not(.enemy),.unit.friend')].every(e=>x(e)<middle),right:[...board.querySelectorAll('.cell.enemy,.unit.foe')].every(e=>x(e)>middle),enemyLocked:[...board.querySelectorAll('.cell.enemy')].every(e=>e.disabled),ally:size('.unit.friend'),foe:size('.unit.foe')};
+   });
+   assert.ok(split.left&&split.right&&split.enemyLocked, JSON.stringify(split));
+   for(let axis=0;axis<2;axis++)assert.ok(Math.abs(split.ally[axis]-2*split.foe[axis])<1, JSON.stringify(split));
    const id=(await state()).party[1].id;
    if(touch){await command('slot:'+id);await command('cell:20')}
    else{

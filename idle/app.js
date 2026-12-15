@@ -23,7 +23,10 @@ function cards(){
   return btn('choose:'+i,(team?'<img alt="" src="assets/'+['lantern','sunpillar','moth'][j]+'.webp">':img(id))+'<aside><small>'+(team?'全队 · '+P.team[j]:H[id].title+' · '+P.tracks[j])+'</small><h2>'+(team?['长明灯','日之锋','蝶之舞'][j]:m[0])+'</h2><b>Lv.'+lv+' / '+(team?5:3)+'</b><p>'+(team?['最大生命','伤害','攻击和受伤获得的怒气'][j]+' +10%（累计 +'+lv*10+'%）':lv===3?'质变 · '+m[2]:m[1])+'</p></aside>','pick'+(!team&&lv===3?' rare':''));
  }).join('')+'</div><footer>'+(recruit?'已同行　'+r.party.map(p=>H[p.id].title).join(' · '):'已过 '+r.wins+' / 29 关')+'</footer></section>';
 }
-const xy=u=>[9+u.x*18,13+u.y*16.8];
+// Rotate the display projection, not the rule-engine coordinates or saved slots.
+const xy=u=>[82.5-u.y*(65/4.35),38+u.x*12.1];
+const depth=u=>Math.round(10+u.x*10);
+const unitLoc=u=>loc(u)+';z-index:'+depth(u);
 const loc=u=>{let [x,y]=xy(u);return 'left:'+x+'%;top:'+y+'%'};
 const meter=(cls,value)=>'<span class="meter '+cls+'"><i style="width:'+value+'%"></i></span>';
 function field(fight=false){
@@ -31,8 +34,8 @@ function field(fight=false){
  if(!r.party.some(p=>p.id===selected))selected=r.lead;
  const cells=Array.from({length:30},(_,i)=>'<button class="cell '+(i<15?'enemy':'')+'" data-cmd="cell:'+i+'" data-cell="'+i+'" aria-label="'+(i<15?'敌方':'我方')+'第'+(1+Math.floor(i/5)%3)+'排第'+(1+i%5)+'列" style="'+loc(P.pos(i))+'" '+(i<15?'disabled':'')+'></button>').join('');
  A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(st.name,'第'+['一','二','三'][st.ch]+'章　·　'+(st.boss?'首领战':'第 '+st.n+' 关'))+
- '<div class="world"><div class="plate"></div><div class="board">'+(fight?'':cells+'<div class="line"></div>')+
- b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+'" style="'+loc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):'assets/'+u.id+'.webp')+'"></div>'+meter('life',u.hp/u.max*100)+'<em></em></div>').join('')+
+ '<div class="world"><div class="plate"></div><div class="board">'+(fight?'':cells+'<div class="line"></div><div class="side-label ally-label">我方</div><div class="side-label foe-label">敌方</div>')+
+ b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+'" style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):'assets/'+u.id+'.webp')+'"></div>'+meter('life',u.hp/u.max*100)+'<em></em></div>').join('')+
  '</div></div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+btn('fight','开始战斗','gold'))+'</div><nav class="roster">'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+Array.from({length:5-r.party.length},()=>'<div class="empty">◇</div>').join('')+'</nav></div></section>';
  if(fight){last=performance.now();carry=0;tick=requestAnimationFrame(loop)}
  else highlight();
@@ -41,7 +44,7 @@ function highlight(){
  const p=r.party.find(q=>q.id===selected);
  document.querySelectorAll('.slot').forEach(el=>el.classList.toggle('chosen',el.dataset.hero===selected));
  document.querySelectorAll('.cell').forEach(el=>el.classList.toggle('here',+el.dataset.cell===p.cell));
- document.getElementById('hint').textContent=H[selected].title+' · 拖动书签或点选绿格';
+ document.getElementById('hint').textContent=H[selected].title+' · 拖动书签或点选左侧绿格';
 }
 function render(){
  cancelAnimationFrame(tick);b=null;paused=false;save();
@@ -54,14 +57,14 @@ function popup(markup){
 }
 D.onclose=()=>{paused=visited;last=performance.now()};
 function guide(){
- const intro='<h2>同行之书</h2><p>选择主将，再招募两人。仅主将的主将技能生效。首章第六关、次章第五关获胜后再各招一人。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。上方红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
+ const intro='<h2>同行之书</h2><p>选择主将，再招募两人。仅主将的主将技能生效。首章第六关、次章第五关获胜后再各招一人。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){
  const a=b.units[e.u],q=b.units[e.v],el=document.getElementById('u'+q.key),board=el.parentNode;
  if(e.kind==='hit'||e.kind==='heal'||e.kind==='ult'){
   const ult=e.kind==='ult',w=ult?a:q,label=document.createElement('span');
-  label.className='float '+e.kind;label.style.cssText=loc(w);label.style.marginLeft=((e.u%3)-1)*9+'px';
+  label.className='float '+e.kind;label.style.cssText=loc(w)+(w.ally?';--float-start:-27cqh;--float-end:-47cqh':'');label.style.marginLeft=((e.u%3)-1)*9+'px';
   label.textContent=ult?(a.ally?H[a.id].moves[2][0]:P.names[a.id]+' · 狂怒'):e.kind==='heal'?'+'+e.amount:e.amount||'格挡';
   board.appendChild(label);setTimeout(()=>label.remove(),780);
   if(e.kind==='hit')el.querySelector('.actor').animate([{transform:'translateY(-4%) rotate(-5deg)'},{transform:'none'}],160);
@@ -74,7 +77,7 @@ function feedback(e){
 function sync(){
  for(const u of b.units){
   const el=document.getElementById('u'+u.key),pic=el.querySelector('img'),hp=100*u.hp/u.max+'%';
-  el.style.cssText=loc(u)+';z-index:'+Math.round(10+u.y*10);
+  el.style.cssText=unitLoc(u);
   el.classList.toggle('dead',!u.hp);el.classList.toggle('moving',u.walk);el.classList.toggle('cast',u.pose==='ult');
   if(u.ally&&pic.dataset.pose!==u.pose){pic.dataset.pose=u.pose;pic.src=art(u.id,u.pose)}
   el.querySelector('.life i').style.width=hp;
