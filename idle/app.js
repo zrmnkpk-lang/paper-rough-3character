@@ -314,7 +314,8 @@ A.addEventListener('pointerdown',e=>{
  selected=s.dataset.hero;highlight();s.setPointerCapture(e.pointerId);
  drag={x:e.clientX,y:e.clientY,p:e.pointerId};
 });
-function target(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell.ally')}
+// During a drag, the friendly tile can be reached beneath the floating card artwork.
+function target(e){return document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.matches('.cell.ally'))}
 document.addEventListener('pointermove',e=>{
  if(!drag||drag.p!==e.pointerId)return;
  if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){

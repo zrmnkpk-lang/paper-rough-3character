@@ -293,23 +293,49 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  content:'';position:absolute;inset:0;background:center/100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 1L99 25V75L50 99L1 75V25Z' fill='none' stroke='%23e3deca' stroke-opacity='.52' stroke-dasharray='4 2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 
-/* Single-screen HUD anchors. Scenery fills the canvas; the HUD and arena have independent footprints.
-   The reference is a design span, never a live card/tile rectangle. Projecting from the
-   new anchor shifts the arena center half a *rendered* tile without moving the dock.
-   Use the compact span if needed: the five-row board cannot enter the floating-card zone. */
+/* Arena follows the marked ground footprint. The floating HUD is drawn over it,
+   but has no say in arena placement or actor magnification. */
 .scene{
- --dock-inset:max(8px,env(safe-area-inset-bottom));--dock-top-from-bottom:calc(var(--card-h) + var(--dock-inset));
- --arena-bottom:calc(var(--dock-top-from-bottom) + 12px);
- --arena-reference-span:calc(100% - var(--board-top) - var(--board-floor));
- --arena-reference-center:calc(var(--dock-top-from-bottom) + 24px + .416*var(--arena-reference-span));
- --arena-span:max(24px,min(var(--arena-reference-span),calc((var(--arena-reference-center) - var(--arena-bottom))/.52)));
- --arena-center-from-bottom:calc(var(--arena-reference-center) - .104*var(--arena-span));
+ --dock-inset:max(8px,env(safe-area-inset-bottom));
+ --arena-top:39%;--arena-footprint-height:44.5%;--arena-projection:calc(var(--arena-footprint-height)/.832);
+ --actor-zoom:1.3;--enemy-zoom:.75;--boss-zoom:1.5;
+ /* Freeze the visual baseline from the previous build independently of the new footprint. */
+ --unit-reference-top:22dvh;--unit-reference-width:min(86dvw,157dvh);
+ --unit-reference-height:calc(100dvh - var(--unit-reference-top) - var(--board-floor));
+ --unit-reference-compact:max(24px,min(var(--unit-reference-height),calc((12px + .416*var(--unit-reference-height))/.52)));
+ --unit-width-ratio:.201875;--boss-width-ratio:.255;
  height:100dvh;min-height:0;
 }
 .scene .board,.scene.ch1 .board{
- top:auto;bottom:calc(var(--arena-center-from-bottom) - .122*var(--arena-span));height:var(--arena-span);
+ left:48%;width:min(86.5%,180dvh);top:calc(var(--arena-top) - .462*var(--arena-projection));
+ bottom:auto;height:var(--arena-projection);
+ --standee-height:calc(var(--actor-zoom)*min(.36*var(--unit-reference-compact),.3*var(--unit-reference-width)));
+}
+.scene .unit,.scene .unit.friend{
+ height:calc(.375*var(--unit-reference-compact)*var(--actor-zoom));
+ width:calc(var(--unit-reference-width)*var(--unit-width-ratio)*var(--actor-zoom));
+}
+.scene .unit.foe:not(.giant){
+ height:calc(.375*var(--unit-reference-compact)*var(--enemy-zoom));
+ width:calc(var(--unit-reference-width)*var(--unit-width-ratio)*var(--enemy-zoom));
+}
+.scene .unit.giant{
+ height:calc(.465*var(--unit-reference-compact)*var(--boss-zoom));
+ width:calc(var(--unit-reference-width)*var(--boss-width-ratio)*var(--boss-zoom));
+}
+.scene .unit.friend :is(.meter,em){
+ --head-shift:calc(.25*var(--unit-reference-compact)*var(--actor-zoom)*(var(--hero-size,1) - 1) + var(--hover-lift,0px));
 }
 .scene .roster{bottom:var(--dock-inset);transform:translateX(-50%);transform-origin:50% 100%}
+@media(max-aspect-ratio:1/1){
+ .scene{--unit-reference-top:24dvh;--unit-reference-width:98dvw;--unit-width-ratio:.285;--boss-width-ratio:.36}
+ .scene .board,.scene.ch1 .board{left:47%;width:104%}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .scene{--unit-reference-width:min(89dvw,155dvh);--unit-width-ratio:.21671875;--boss-width-ratio:.27375}
+ .scene .board,.scene.ch1 .board{width:min(86.5%,180dvh)}
+}
+.scene .empty{pointer-events:none}
 .scene .slot :is(.card-front,.card-back) img{object-position:center;object-fit:cover}
 
 /* Crop only within the two openings; keep the gilt moulding, flip plane and dock at full size. */

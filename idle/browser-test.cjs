@@ -28,7 +28,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.ok(presentation.boardTop>.25,JSON.stringify(presentation));
    assert.equal(presentation.tray,'rgba(0, 0, 0, 0)');
    assert.equal(presentation.oneScreen,true);
-   assert.ok(presentation.clearance>=4,JSON.stringify(presentation));
+   assert.ok(presentation.clearance<0,JSON.stringify(presentation));
    assert.match(presentation.scale,/^matrix\(1, 0, 0, 1,/);
    const oldRoster=touch?Math.min(157,Math.max(90,height*.15)):Math.min(162,Math.max(86,height*.16));
    assert.ok(presentation.card[0]>30&&Math.abs(presentation.card[1]-(oldRoster-22)*1.3*1.22*1.10)<1,JSON.stringify(presentation));
@@ -52,18 +52,25 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
      return portraits.length===36&&portraits.every(Boolean);
    }));
    const anchoring=await page.evaluate(()=>{
-     const scene=document.querySelector('.scene'),board=scene.querySelector('.board'),card=scene.querySelector('.roster');
-     const bounds=board.getBoundingClientRect(),q=board.querySelector('.cell'),tile=q.getBoundingClientRect();
-     const center=bounds.top+bounds.height*.878;
-     const topOfDock=card.getBoundingClientRect().top;
-     const probe=document.createElement('div');
-     probe.style.cssText='position:absolute;bottom:var(--arena-reference-center);height:0;pointer-events:none';
-     scene.append(probe);const priorCenter=probe.getBoundingClientRect().top;probe.remove();
-     const lowEdge=bounds.top+bounds.height*1.294;
-     // The scene anchor, rendered cell height, card dock and canvas are independent invariants.
-     return [Math.abs(center-priorCenter-tile.height/2)<1,lowEdge<topOfDock,Math.abs(document.documentElement.scrollHeight-innerHeight)<2];
+     const scene=document.querySelector('.scene'),bounds=scene.getBoundingClientRect();
+     const tiles=[...scene.querySelectorAll('.cell')].map(el=>el.getBoundingClientRect());
+     const x0=Math.min(...tiles.map(r=>r.left))/bounds.width,x1=Math.max(...tiles.map(r=>r.right))/bounds.width;
+     const y0=Math.min(...tiles.map(r=>r.top))/bounds.height,y1=Math.max(...tiles.map(r=>r.bottom))/bounds.height;
+     const standees=[...scene.querySelectorAll('.unit')];
+     const zoom=parseFloat(getComputedStyle(scene).getPropertyValue('--actor-zoom'));
+     const used=standees.every(el=>el.getBoundingClientRect().width>0);
+     const covered=scene.querySelectorAll('.cell.ally');
+     const canDropBehindCards=[...covered].some(el=>{
+       const q=el.getBoundingClientRect();
+       return [.60,.70,.80,.88].some(v=>{
+         const x=q.left+q.width/2,y=q.top+q.height*v,stack=document.elementsFromPoint(x,y);
+         return stack[0]?.closest('.slot')&&target({clientX:x,clientY:y})===el;
+       });
+     });
+     return {y0,y1,x0,x1,zoom,used,canDropBehindCards};
    });
-   assert.ok(anchoring.every(Boolean),JSON.stringify(anchoring));
+   assert.ok(Math.abs(anchoring.y0-.39)<.002&&Math.abs(anchoring.y1-.835)<.002&&anchoring.zoom===1.3&&anchoring.used,JSON.stringify(anchoring));
+   if(!touch)assert.ok(Math.abs(anchoring.x0-.16)<.003&&Math.abs(anchoring.x1-.85)<.003&&anchoring.canDropBehindCards,JSON.stringify(anchoring));
    const offsets=await page.evaluate(()=>Paper.cells.map(c=>{
      const tile=document.querySelector('[data-cell="'+c.id+'"]').getBoundingClientRect();
      const board=document.querySelector('.board').getBoundingClientRect();
@@ -71,7 +78,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
      return [Math.abs(cx-board.left-board.width*(.5+(c.col-3.75+.5*(c.row%2))*.114))<1,
        Math.abs(cy-board.top-board.height*(.878+(c.row-3)*.156))<1,
        tile.left>=board.left&&tile.right<=board.right&&tile.top>=board.top&&Math.abs(tile.height-board.height*.208)<1,
-       !c.ally||cy>=window.innerHeight||cy<0||document.elementFromPoint(cx,cy)?.dataset.cell===String(c.id)];
+       !c.ally||cy>=window.innerHeight||cy<0||document.elementsFromPoint(cx,cy).some(el=>el.dataset.cell===String(c.id))];
    }));
    assert.ok(offsets.flat().every(Boolean),JSON.stringify(offsets));
    assert.equal(await page.locator('.cell:enabled').count(),15);
@@ -82,7 +89,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
      return {left:[...board.querySelectorAll('.cell.ally,.unit.friend')].every(e=>x(e)<middle),right:[...board.querySelectorAll('.cell.enemy,.unit.foe')].every(e=>x(e)>middle),enemyLocked:[...board.querySelectorAll('.cell.enemy')].every(e=>e.disabled),ally:size('.unit.friend'),foe:size('.unit.foe')};
    });
    assert.ok(split.left&&split.right&&split.enemyLocked, JSON.stringify(split));
-   for(let axis=0;axis<2;axis++)assert.ok(Math.abs(split.ally[axis]-split.foe[axis])<1, JSON.stringify(split));
+   for(let axis=0;axis<2;axis++)assert.ok(Math.abs(split.foe[axis]-split.ally[axis]*(.75/1.3))<1, JSON.stringify(split));
    const id=(await state()).party[1].id;
    if(touch){await command('slot:'+id);await command('cell:29')}
    else{
