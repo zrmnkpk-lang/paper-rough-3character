@@ -36,36 +36,39 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     assert.match(front,new RegExp(id+(['hunter','warden','ember'].includes(id)?'-battle-card':'-portrait')+'\\.webp'));
     assert.ok(back.endsWith('/ult-'+id+'.webp'));
    }
-   await shot('field');assert.equal(await page.locator('.cell:not(.enemy)').count(),17);
-   assert.equal(await page.locator('.cell').count(),34);
-   assert.deepEqual(await page.evaluate(()=>[1,2,3,4,5].map(row=>Paper.cells.filter(c=>c.row===row).length)),[6,8,6,8,6]);
+   await shot('field');assert.equal(await page.locator('.cell.ally').count(),15);
+   assert.equal(await page.locator('.cell').count(),32);
+   assert.deepEqual(await page.evaluate(()=>[1,2,3,4,5].map(row=>Paper.cells.filter(c=>c.row===row).length)),[6,7,6,7,6]);
+   assert.deepEqual(await page.locator('.cell.neutral').evaluateAll(els=>els.map(x=>[+x.dataset.cell,x.disabled,getComputedStyle(x).backgroundColor])),[[12,true,'rgba(0, 0, 0, 0)'],[14,true,'rgba(0, 0, 0, 0)']]);
+   assert.equal(await page.locator('[data-cell="37"],[data-cell="39"]').count(),0);
    const offsets=await page.evaluate(()=>Paper.cells.map(c=>{
      const tile=document.querySelector('[data-cell="'+c.id+'"]').getBoundingClientRect();
      const board=document.querySelector('.board').getBoundingClientRect();
      const cx=tile.x+tile.width/2,cy=tile.y+tile.height/2;
      return [Math.abs(cx-board.left-board.width*(.5+(c.col-3.75+.5*(c.row%2))*.114))<1,
-       Math.abs(cy-board.top-board.height*(.31+c.row*.12))<1,
-       tile.left>=board.left&&tile.right<=board.right&&tile.top>=board.top&&tile.bottom<=board.bottom,
+       Math.abs(cy-board.top-board.height*(.774+(c.row-3)*.156))<1,
+       tile.left>=board.left&&tile.right<=board.right&&tile.top>=board.top&&Math.abs(tile.height-board.height*.208)<1,
        !c.ally||document.elementFromPoint(cx,cy)?.dataset.cell===String(c.id)];
    }));
    assert.ok(offsets.flat().every(Boolean),JSON.stringify(offsets));
+   assert.equal(await page.locator('.cell:enabled').count(),15);
    const split=await page.locator('.board').evaluate(board=>{
      const middle=board.getBoundingClientRect().left+board.clientWidth/2;
      const x=e=>e.getBoundingClientRect().left+e.getBoundingClientRect().width/2;
      const size=s=>{const r=board.querySelector(s).getBoundingClientRect();return [r.width,r.height]};
-     return {left:[...board.querySelectorAll('.cell:not(.enemy),.unit.friend')].every(e=>x(e)<middle),right:[...board.querySelectorAll('.cell.enemy,.unit.foe')].every(e=>x(e)>middle),enemyLocked:[...board.querySelectorAll('.cell.enemy')].every(e=>e.disabled),ally:size('.unit.friend'),foe:size('.unit.foe')};
+     return {left:[...board.querySelectorAll('.cell.ally,.unit.friend')].every(e=>x(e)<middle),right:[...board.querySelectorAll('.cell.enemy,.unit.foe')].every(e=>x(e)>middle),enemyLocked:[...board.querySelectorAll('.cell.enemy')].every(e=>e.disabled),ally:size('.unit.friend'),foe:size('.unit.foe')};
    });
    assert.ok(split.left&&split.right&&split.enemyLocked, JSON.stringify(split));
    for(let axis=0;axis<2;axis++)assert.ok(Math.abs(split.ally[axis]-split.foe[axis])<1, JSON.stringify(split));
    const id=(await state()).party[1].id;
-   if(touch){await command('slot:'+id);await command('cell:39')}
+   if(touch){await command('slot:'+id);await command('cell:29')}
    else{
-    const s=await page.locator('[data-cmd="slot:'+id+'"]').boundingBox(),d=await page.locator('[data-cell="39"]').boundingBox();
+    const s=await page.locator('[data-cmd="slot:'+id+'"]').boundingBox(),d=await page.locator('[data-cell="29"]').boundingBox();
     await page.mouse.move(s.x+s.width/2,s.y+s.height/2);await page.mouse.down();
     await page.mouse.move(d.x+d.width/2,d.y+d.height/2,{steps:12});await page.mouse.up();
    }
-   assert.equal((await state()).party[1].cell,39);
-   await page.reload();assert.equal((await state()).party[1].cell,39);
+   assert.equal((await state()).party[1].cell,29);
+   await page.reload();assert.equal((await state()).party[1].cell,29);
    await command('fight');await command('pause');await command('speed');await command('speed');
    await command('pause');await page.waitForTimeout(550);await shot('battle');
    await page.waitForSelector('[data-cmd="choose:0"]',{timeout:18000});await shot('reward');

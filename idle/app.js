@@ -54,7 +54,19 @@ function cards(){
  }).join('')+'</div><footer>'+(recruit?'已同行　'+r.party.map(p=>H[p.id].title).join(' · '):'已过 '+r.wins+' / '+P.stages.length+' 关')+'</footer></section>';
 }
 // Pointed hexagons: one tile per column, three quarters of a tile per row.
-const xy=u=>[50+(2.5-u.y)*11.4,31+u.x*(12/.87)];
+const TILE_HEIGHT=20.8,ROW_STEP=TILE_HEIGHT*.75,FIELD_BOTTOM=67+TILE_HEIGHT+2*ROW_STEP;
+let fieldObserver;
+function fitField(){
+ const scene=A.querySelector('.scene'),board=scene?.querySelector('.board'),roster=scene?.querySelector('.roster');
+ if(!board||!roster)return;
+ // Keep the enlarged tiles and their hit targets above the floating row without stretching artwork.
+ const pane=board.getBoundingClientRect(),cards=roster.getBoundingClientRect();
+ const clearance=cards.bottom-(pane.top+pane.height*FIELD_BOTTOM/100);
+ const fit=Math.max(.48,Math.min(1,(clearance-15)/Math.max(1,roster.offsetHeight)));
+ scene.style.setProperty('--grid-roster-fit',fit);
+}
+
+const xy=u=>[50+(2.5-u.y)*11.4,67+TILE_HEIGHT/2+(u.x/.87-3)*ROW_STEP];
 const depth=u=>Math.round(10+u.x*10);
 const unitLoc=u=>{const [x]=xy(u);return loc(u)+';z-index:'+depth(u)+';--sprite-safe:'+Math.max(12,2*Math.min(x,100-x)-1)+'cqw'+(u.ally?';'+figureStyle(u.id):'')};
 const loc=u=>{let [x,y]=xy(u);return 'left:'+x+'%;top:'+y+'%'};
@@ -64,11 +76,18 @@ function field(fight=false){
  const st=P.stages[r.stage];b=P.battle(r,{preview:!fight});paused=false;
  visual=0;acting.clear();strikes.clear();ultCards.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(!r.party.some(p=>p.id===selected))selected=r.lead;
- const cells=P.cells.map(c=>'<button class="cell '+(c.ally?'':'enemy')+'" data-cmd="cell:'+c.id+'" data-cell="'+c.id+'" aria-label="'+(c.ally?'我方':'敌方')+'第'+c.row+'排第'+(1+c.col%4)+'列" style="'+loc(c)+'" '+(c.ally?'':'disabled')+'></button>').join('');
+ const cells=P.cells.map(c=>{
+  const side=c.neutral?'neutral':c.ally?'ally':'enemy';
+  const name=c.neutral?'中立地块，不可布阵':(c.ally?'我方':'敌方')+'第'+c.row+'排第'+(1+c.col%4)+'列';
+  return '<button class="cell '+side+'" data-cmd="cell:'+c.id+'" data-cell="'+c.id+'" aria-label="'+name+'" style="'+loc(c)+';height:'+TILE_HEIGHT+'%" '+(side==='ally'?'':'disabled')+'></button>';
+ }).join('');
  A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(st.name,'第'+['一','二','三'][st.ch]+'章　·　'+(st.boss?'首领战':'第 '+st.n+' 关'))+
  '<div class="world"><div class="plate"></div><div class="board">'+(fight?'':cells+'<div class="line"></div><div class="side-label ally-label">我方</div><div class="side-label foe-label">敌方</div>')+
  b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'" style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):'assets/'+u.id+'.webp')+'"></div>'+meter('life',u.hp/u.max*100)+shieldMeter(u)+'<em></em></div>').join('')+
  '</div></div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report','战报','plain'):'')+btn('fight','开始战斗','gold'))+'</div><nav class="roster">'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+Array.from({length:5-r.party.length},()=>'<div class="empty">◇</div>').join('')+'</nav></div></section>';
+ fieldObserver?.disconnect();
+ fieldObserver=new ResizeObserver(fitField);fieldObserver.observe(A.querySelector('.scene'));
+ fitField();
  if(fight){last=performance.now();carry=0;tick=requestAnimationFrame(loop)}
  else highlight();
 }
@@ -79,7 +98,7 @@ function highlight(){
  document.getElementById('hint').textContent=H[selected].title+' · 拖动书签或点选左侧绿格';
 }
 function render(){
- cancelAnimationFrame(tick);b=null;paused=false;save();
+ cancelAnimationFrame(tick);fieldObserver?.disconnect();b=null;paused=false;save();
  if(!r)book();else if(r.phase==='deploy')field();
  else if(r.phase==='end')A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+reportStrip()+btn('reset','重写旅程','gold')+'</section>';
  else cards();
@@ -112,7 +131,7 @@ function reportView(index=reports().length-1){
  if(D.open)D.innerHTML=render(z)+btn('close','返回','gold');else popup(render(z));
 }
 function guide(){
- const intro='<h2>同行之书</h2><p>从随机抽出的五位英雄中选一位主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 12 个小关与 1 场首领战。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 34 格，左右各 17 格；左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻三帧：0–0.25 秒起手，0.25–0.50 秒前摇，0.50–0.80 秒出手；待机不计入。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
+ const intro='<h2>同行之书</h2><p>从随机抽出的五位英雄中选一位主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 12 个小关与 1 场首领战。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻三帧：0–0.25 秒起手，0.25–0.50 秒前摇，0.50–0.80 秒出手；待机不计入。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){
@@ -306,7 +325,7 @@ A.addEventListener('pointerdown',e=>{
  selected=s.dataset.hero;highlight();s.setPointerCapture(e.pointerId);
  drag={x:e.clientX,y:e.clientY,p:e.pointerId};
 });
-function target(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell:not(.enemy)')}
+function target(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell.ally')}
 document.addEventListener('pointermove',e=>{
  if(!drag||drag.p!==e.pointerId)return;
  if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){

@@ -13,7 +13,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   });
   assert.deepEqual(good,[18,18,39]);
   const stage=async (party,mode='ult',spacing=1.03)=>p.evaluate(({ids,mode,spacing})=>{
-   r=P.run(ids[0]); r.party=ids.map((id,i)=>{const u={id,skills:[3,3,3],cell:P.cells.filter(c=>c.ally)[i*4].id};u.hp=P.maxHP(r,u)-30;return u});
+   r=P.run(ids[0]); r.party=ids.map((id,i)=>{const u={id,skills:[3,3,3],cell:P.cells.filter(c=>c.ally)[i*3].id};u.hp=P.maxHP(r,u)-30;return u});
    r.phase='deploy';r.stage=18; r.wins=18; field(true);
    // Fixture: bring a foe into range so the real auto-combat step emits a cast.
    const u=b.units[0],v=b.units.find(q=>!q.ally);v.x=u.x;v.y=u.y-spacing;
@@ -38,7 +38,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
    return {u:u.key,v:v.key};
   },{ids:party,mode,spacing});
   const sameCards=await p.evaluate(()=>{
-   r=P.run('warden');r.party=['warden','hunter','ember','frostmage'].map((id,i)=>{const p={id,skills:[0,0,0],cell:P.cells.filter(c=>c.ally)[i*4].id};p.hp=P.maxHP(r,p);return p});
+   r=P.run('warden');r.party=['warden','hunter','ember','frostmage'].map((id,i)=>{const p={id,skills:[0,0,0],cell:P.cells.filter(c=>c.ally)[i*3].id};p.hp=P.maxHP(r,p);return p});
    r.phase='deploy';field(false);
    return [...document.querySelectorAll('.slot')].map(s=>['.card-front','.card-back'].map(sel=>{const q=s.querySelector(sel);return [q.offsetWidth,q.offsetHeight]}));
   });
@@ -60,7 +60,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   const cardSides=await ultSlot.evaluate(e=>['.card-front','.card-back'].map(cls=>{const b=e.querySelector(cls);return [b.offsetWidth,b.offsetHeight]}));
   assert.deepEqual(cardSides[0],cardSides[1]);
   assert.ok(Math.abs(cardSides[0][1]-((900*.16-22)*1.3*1.22*1.10))<1);
-  await p.waitForFunction(()=>Math.abs(document.querySelector('.slot[data-hero="frostmage"]').getBoundingClientRect().height/document.querySelector('.slot[data-hero="frostmage"]').offsetHeight-1.5)<.01);
+  await p.waitForFunction(()=>Math.abs(document.querySelector('.slot[data-hero="frostmage"]').getBoundingClientRect().height/document.querySelector('.slot[data-hero="frostmage"]').offsetHeight/+getComputedStyle(document.querySelector('.scene')).getPropertyValue('--grid-roster-fit')-1.5)<.01);
   assert.equal(await p.locator('.cast-name.ult').count(),0);
   await p.waitForSelector('#u0 [data-motion="cast"]');
   const c=await measure();

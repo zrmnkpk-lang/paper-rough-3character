@@ -87,15 +87,17 @@ const Paper = (() => {
  for(let depth=0;depth<6;depth++)for(let row=0;row<5;row++)addCell(row,depth);
  for(const depth of [-1,6])for(let row=0;row<5;row++)addCell(row,depth);
  for(let depth=-1;depth<=6;depth++)addCell(5,depth);
- const cells=Object.freeze(legacyCells.filter(c=>c.row>0&&!((c.row&1)&&(c.depth===-1||c.depth===6))));
- const legalIds=new Set(cells.map(c=>c.id));
+ // Neutral border tiles are traversable in combat, but no unit can deploy on them.
+ const cells=Object.freeze(legacyCells.filter(c=>c.row>0&&c.depth!==6&&!((c.row&1)&&c.depth===-1))
+  .map(c=>(c.row===2||c.row===4)&&c.depth===2?Object.freeze({...c,neutral:true}):c));
+ const deployCells=cells.filter(c=>!c.neutral),legalIds=new Set(deployCells.map(c=>c.id));
  const isAllyCell=i=>legalIds.has(i)&&legacyCells[i].ally;
  const pos=i=>({x:legacyCells[i].x,y:legacyCells[i].y});
  const arena=Object.freeze({x0:.87,x1:5*.87,y0:-.75,y1:6.25});
  function nearestFree(original,ally,taken){
   if(legalIds.has(original)&&legacyCells[original].ally===ally&&!taken.has(original))return original;
   const from=legacyCells[original]||{x:2.61,y:ally?4:1};
-  return cells.filter(c=>c.ally===ally&&!taken.has(c.id))
+  return deployCells.filter(c=>c.ally===ally&&!taken.has(c.id))
    .sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y)||a.id-b.id)[0].id;
  }
  function repairPartyCells(r){
