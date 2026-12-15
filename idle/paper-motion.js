@@ -4,12 +4,27 @@ const PaperMotion=(()=>{
  const colors={warden:'#d994ba',hunter:'#c7e6ac',ember:'#ffac67',paladin:'#ffd790',gunslinger:'#e8b988',axeman:'#fda77d',frostmage:'#a9e9ff',cleric:'#ffe5a6',swordsman:'#dce9ff',druid:'#bae28b',bard:'#dfc6ff',nightwatch:'#e5b18b',captain:'#96dddb',alchemist:'#dfd286',blossom:'#f1b0c8',witchdoctor:'#a6ead5',tinkerer:'#e9bf8f',stormcaller:'#b9d5ed'};
  const ranges=new Set(['hunter','ember','frostmage','cleric','gunslinger','druid','bard','alchemist','blossom','witchdoctor','tinkerer','stormcaller','archer','moth','seer','boss','regent']);
  const travel=(id,action)=>ranges.has(id)&&action&&!(action==='ult'&&['ember','frostmage','cleric','druid','stormcaller'].includes(id))&&!(action==='skill'&&['cleric','druid','frostmage','witchdoctor','stormcaller'].includes(id));
- const release=kind=>kind==='ult'?.22:kind==='skill'?.14:.105;
+ const beats=Object.freeze({
+  basic:Object.freeze({release:.115,settle:.31,end:.5}),
+  skill:Object.freeze({release:.18,settle:.47,end:.7}),
+  ult:Object.freeze({release:.30,settle:.64,end:1})
+ });
+ const duration=kind=>beats[kind]?.end??0;
+ const release=kind=>beats[kind]?.release??0;
  const flight=kind=>kind==='ult'?.18:.15;
+ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
  function pose(kind,t){
-  if(t<release(kind))return kind==='ult'?'charge':'ready';
-  if(kind==='ult')return t<.46?'cast':t<.71?'settle':'idle';
-  return t<(kind==='skill'?.41:.32)?'strike':'idle';
+  const plan=beats[kind];
+  if(!plan||t>=plan.end-1e-7)return 'idle';
+  if(t<plan.release)return kind==='ult'?'charge':kind==='skill'?'skill-ready':'ready';
+  if(t>=plan.settle)return kind==='skill'?'skill-settle':'settle';
+  return kind==='ult'?'cast':kind==='skill'?'skill-cast':'strike';
+ }
+ function ultScale(kind,t){
+  if(kind!=='ult')return 1;
+  const {release,settle}=beats.ult;
+  const swell=t<release?smooth((t-(release-.055))/.055):t<settle?1:1-smooth((t-settle)/.23);
+  return 1+.15*swell;
  }
  const s=(d,fill='var(--ink)',ex='')=>'<path d="'+d+'" fill="'+fill+'" '+ex+'/>';
  const line=(d,w=2)=>s(d,'none','stroke="var(--cream)" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"');
@@ -99,5 +114,5 @@ const PaperMotion=(()=>{
    {transform:base+' scale(1.04)',opacity:0}
   ],big?.68:.40,at);
  }
- return {colors,release,flight,travel,pose,isGround,shoot,burst};
+ return {colors,duration,beats,release,flight,travel,pose,ultScale,isGround,shoot,burst};
 })();

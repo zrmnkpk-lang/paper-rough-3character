@@ -1,7 +1,7 @@
 {
   "states": {
     "portrait": "拱顶书签",
-    "idle": "平视常态立绘，约五头身",
+    "idle": "轻微仰视常态立绘；普通约六头、修长约七头",
     "attack": "普攻",
     "ult": "怒气施法",
     "motion": "三列两行，普攻起手、普攻出手、待机、大招起手、大招释放、大招收尾"
@@ -20,10 +20,10 @@
         },
         "idle": {
           "path": "assets/heroes/warden-idle.webp",
-          "width": 248,
+          "width": 330,
           "height": 356,
-          "bytes": 37250,
-          "note": "平视比例修订"
+          "bytes": 33524,
+          "note": "轻微仰视；约六头身"
         },
         "attack": {
           "path": "assets/heroes/warden-attack.webp",
@@ -41,7 +41,7 @@
           "path": "assets/heroes/warden-motion.webp",
           "width": 1920,
           "height": 960,
-          "bytes": 228862,
+          "bytes": 228258,
           "footPivot": [
             320,
             458
@@ -60,10 +60,10 @@
         },
         "idle": {
           "path": "assets/heroes/hunter-idle.webp",
-          "width": 260,
+          "width": 266,
           "height": 356,
-          "bytes": 48998,
-          "note": "平视比例修订"
+          "bytes": 35562,
+          "note": "轻微仰视；约七头身"
         },
         "attack": {
           "path": "assets/heroes/hunter-attack.webp",
@@ -81,7 +81,7 @@
           "path": "assets/heroes/hunter-motion.webp",
           "width": 1920,
           "height": 960,
-          "bytes": 237624,
+          "bytes": 230944,
           "footPivot": [
             320,
             458
@@ -100,10 +100,10 @@
         },
         "idle": {
           "path": "assets/heroes/ember-idle.webp",
-          "width": 284,
+          "width": 260,
           "height": 356,
-          "bytes": 44032,
-          "note": "平视比例修订"
+          "bytes": 32820,
+          "note": "轻微仰视；约六头身"
         },
         "attack": {
           "path": "assets/heroes/ember-attack.webp",
@@ -121,7 +121,7 @@
           "path": "assets/heroes/ember-motion.webp",
           "width": 1920,
           "height": 960,
-          "bytes": 214746,
+          "bytes": 206492,
           "footPivot": [
             320,
             458
@@ -142,8 +142,8 @@
           "path": "assets/heroes/paladin-idle.webp",
           "width": 300,
           "height": 356,
-          "bytes": 45724,
-          "note": "平视比例修订"
+          "bytes": 34672,
+          "note": "轻微仰视；约六头身"
         },
         "attack": {
           "path": "assets/heroes/paladin-attack.webp",
@@ -161,7 +161,7 @@
           "path": "assets/heroes/paladin-motion.webp",
           "width": 1920,
           "height": 960,
-          "bytes": 218502,
+          "bytes": 219722,
           "footPivot": [
             320,
             458
@@ -180,10 +180,10 @@
         },
         "idle": {
           "path": "assets/heroes/gunslinger-idle.webp",
-          "width": 266,
+          "width": 260,
           "height": 356,
-          "bytes": 38828,
-          "note": "平视比例修订"
+          "bytes": 27050,
+          "note": "轻微仰视；约六头身"
         },
         "attack": {
           "path": "assets/heroes/gunslinger-attack.webp",
@@ -201,7 +201,7 @@
           "path": "assets/heroes/gunslinger-motion.webp",
           "width": 1920,
           "height": 960,
-          "bytes": 201086,
+          "bytes": 190380,
           "footPivot": [
             320,
             458
@@ -220,10 +220,10 @@
         },
         "idle": {
           "path": "assets/heroes/axeman-idle.webp",
-          "width": 358,
+          "width": 400,
           "height": 356,
-          "bytes": 54530,
-          "note": "平视比例修订"
+          "bytes": 45664,
+          "note": "轻微仰视；约六头身"
         },
         "attack": {
           "path": "assets/heroes/axeman-attack.webp",
@@ -241,7 +241,7 @@
           "path": "assets/heroes/axeman-motion.webp",
           "width": 1920,
           "height": 960,
-          "bytes": 269706,
+          "bytes": 270662,
           "footPivot": [
             320,
             458
@@ -260,10 +260,10 @@
         },
         "idle": {
           "path": "assets/heroes/frostmage-idle.webp",
-          "width": 292,
+          "width": 342,
           "height": 356,
-          "bytes": 44974,
-          "note": "平视比例修订"
+          "bytes": 38306,
+          "note": "轻微仰视；约七头身"
         },
         "attack": {
           "path": "assets/heroes/frostmage-attack.webp",
@@ -281,7 +281,7 @@
           "path": "assets/heroes/frostmage-motion.webp",
           "width": 1920,
           "height": 960,
-          "bytes": 231620,
+          "bytes": 226128,
           "footPivot": [
             320,
             458
@@ -300,10 +300,10 @@
         },
         "idle": {
           "path": "assets/heroes/cleric-idle.webp",
-          "width": 256,
+          "width": 236,
           "height": 356,
-          "bytes": 38288,
-          "note": "平视比例修订"
+          "bytes": 27708,
+          "note": "轻微仰视；约六头身"
         },
         "attack": {
           "path": "assets/heroes/cleric-attack.webp",
@@ -321,7 +321,7 @@
           "path": "assets/heroes/cleric-motion.webp",
           "width": 1920,
           "height": 960,
-          "bytes": 195668,
+          "bytes": 191468,
           "footPivot": [
             320,
             458
@@ -340,10 +340,10 @@
         },
         "idle": {
           "path": "assets/heroes/swordsman-idle.webp",
-          "width": 298,
+          "width": 342,
           "height": 356,
-          "bytes": 41050,
-          "note": "平视比例修订"
+          "bytes": 29622,
+          "note": "轻微仰视；约七头身"
         },
         "attack": {
           "path": "assets/heroes/swordsman-attack.webp",
@@ -361,7 +361,7 @@
           "path": "assets/heroes/swordsman-motion.webp",
           "width": 1920,
           "height": 960,
-          "bytes": 233150,
+          "bytes": 219610,
           "footPivot": [
             320,
             458
@@ -380,10 +380,10 @@
         },
         "idle": {
           "path": "assets/heroes/druid-idle.webp",
-          "width": 280,
+          "width": 342,
           "height": 356,
-          "bytes": 55452,
-          "note": "平视比例修订"
+          "bytes": 41942,
+          "note": "轻微仰视；约六头身"
         },
         "attack": {
           "path": "assets/heroes/druid-attack.webp",
@@ -401,7 +401,7 @@
           "path": "assets/heroes/druid-motion.webp",
           "width": 1920,
           "height": 960,
-          "bytes": 273030,
+          "bytes": 262688,
           "footPivot": [
             320,
             458
@@ -420,16 +420,16 @@
         },
         "idle": {
           "path": "assets/heroes/bard-idle.webp",
-          "width": 261,
-          "height": 463,
-          "bytes": 55706,
-          "note": "平视比例修订"
+          "width": 223,
+          "height": 437,
+          "bytes": 48896,
+          "note": "轻微仰视；约七头身"
         },
         "motion": {
           "path": "assets/heroes/bard-motion.webp",
           "width": 1440,
           "height": 880,
-          "bytes": 203290,
+          "bytes": 199156,
           "footPivot": [
             240,
             412
@@ -448,16 +448,16 @@
         },
         "idle": {
           "path": "assets/heroes/nightwatch-idle.webp",
-          "width": 322,
-          "height": 455,
-          "bytes": 64320,
-          "note": "平视比例修订"
+          "width": 314,
+          "height": 430,
+          "bytes": 60760,
+          "note": "轻微仰视；约六头身"
         },
         "motion": {
           "path": "assets/heroes/nightwatch-motion.webp",
           "width": 1440,
           "height": 880,
-          "bytes": 221008,
+          "bytes": 232518,
           "footPivot": [
             240,
             412
@@ -476,16 +476,16 @@
         },
         "idle": {
           "path": "assets/heroes/captain-idle.webp",
-          "width": 258,
-          "height": 434,
-          "bytes": 54198,
-          "note": "平视比例修订"
+          "width": 272,
+          "height": 426,
+          "bytes": 55332,
+          "note": "轻微仰视；约六头身"
         },
         "motion": {
           "path": "assets/heroes/captain-motion.webp",
           "width": 1440,
           "height": 880,
-          "bytes": 225208,
+          "bytes": 245066,
           "footPivot": [
             240,
             412
@@ -505,15 +505,15 @@
         "idle": {
           "path": "assets/heroes/alchemist-idle.webp",
           "width": 229,
-          "height": 413,
-          "bytes": 43978,
-          "note": "平视比例修订"
+          "height": 512,
+          "bytes": 51682,
+          "note": "轻微仰视；约六头身"
         },
         "motion": {
           "path": "assets/heroes/alchemist-motion.webp",
           "width": 1440,
           "height": 880,
-          "bytes": 227990,
+          "bytes": 190208,
           "footPivot": [
             240,
             412
@@ -532,16 +532,16 @@
         },
         "idle": {
           "path": "assets/heroes/blossom-idle.webp",
-          "width": 293,
-          "height": 369,
-          "bytes": 52332,
-          "note": "平视比例修订"
+          "width": 427,
+          "height": 489,
+          "bytes": 78924,
+          "note": "轻微仰视，修长七头身；空中姿势、轻短花瓣衣摆；显示体型 66%"
         },
         "motion": {
           "path": "assets/heroes/blossom-motion.webp",
           "width": 1440,
           "height": 880,
-          "bytes": 319208,
+          "bytes": 267854,
           "footPivot": [
             240,
             412
@@ -561,15 +561,15 @@
         "idle": {
           "path": "assets/heroes/witchdoctor-idle.webp",
           "width": 245,
-          "height": 361,
-          "bytes": 45388,
-          "note": "平视比例修订"
+          "height": 448,
+          "bytes": 53548,
+          "note": "轻微仰视；约六头身"
         },
         "motion": {
           "path": "assets/heroes/witchdoctor-motion.webp",
           "width": 1440,
           "height": 880,
-          "bytes": 306810,
+          "bytes": 258490,
           "footPivot": [
             240,
             412
@@ -589,15 +589,15 @@
         "idle": {
           "path": "assets/heroes/tinkerer-idle.webp",
           "width": 302,
-          "height": 434,
-          "bytes": 55108,
-          "note": "平视比例修订"
+          "height": 467,
+          "bytes": 58116,
+          "note": "轻微仰视；约六头身"
         },
         "motion": {
           "path": "assets/heroes/tinkerer-motion.webp",
           "width": 1440,
           "height": 880,
-          "bytes": 258444,
+          "bytes": 235802,
           "footPivot": [
             240,
             412
@@ -617,15 +617,15 @@
         "idle": {
           "path": "assets/heroes/stormcaller-idle.webp",
           "width": 258,
-          "height": 343,
-          "bytes": 49068,
-          "note": "平视比例修订"
+          "height": 436,
+          "bytes": 56588,
+          "note": "轻微仰视；约七头身"
         },
         "motion": {
           "path": "assets/heroes/stormcaller-motion.webp",
           "width": 1440,
           "height": 880,
-          "bytes": 342504,
+          "bytes": 288982,
           "footPivot": [
             240,
             412

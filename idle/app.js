@@ -1,13 +1,18 @@
 'use strict';
 const P=Paper,A=document.querySelector('#app'),D=document.querySelector('#help');
 const key='paper-dawn/party-v1',H=P.heroes;
+const bodySize=Object.freeze({warden:.97,hunter:1,ember:.92,paladin:1.13,gunslinger:1.02,axeman:1.11,frostmage:.95,cleric:.92,swordsman:1.03,druid:1.05,bard:.95,nightwatch:1.08,captain:1.06,alchemist:.88,blossom:.66,witchdoctor:.98,tinkerer:1,stormcaller:1.01});
+const figureStyle=id=>'--hero-size:'+(bodySize[id]||1)+(id==='blossom'?';--hover-lift:6cqh':'');
+
 let r=null,b=null,selected='warden',speed=1,paused=false,tick=0,last=0,carry=0,drag=null,visited=false;
 const art=(id,pose='idle')=>'assets/heroes/'+id+'-'+pose+'.webp';
 const PM=PaperMotion;
+const lessMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const skillCastArt=new Set(['frostmage','cleric','druid','bard','blossom','witchdoctor','tinkerer','stormcaller','paladin']);
 let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map;
 const atlas=id=>'assets/heroes/'+id+'-motion.webp';
 const preloaded=Object.keys(PaperAnchors).map(id=>{const img=new Image;img.src=atlas(id);return img});
-const img=(id,pose='idle')=>'<img alt="" draggable="false" src="'+art(id,pose)+'">';
+const img=(id,pose='idle')=>'<img alt="" draggable="false" '+(pose==='idle'?'class="hero-art'+(id==='blossom'?' flying':'')+'" style="'+figureStyle(id)+'" ':'')+'src="'+art(id,pose)+'">';
 const btn=(cmd,text,c='')=>'<button type="button" class="'+c+'" data-cmd="'+cmd+'">'+text+'</button>';
 function save(){try{if(r)localStorage.setItem(key,JSON.stringify(r));else localStorage.removeItem(key)}catch{}}
 try{let a=JSON.parse(localStorage.getItem(key));if(a&&P.migrate)a=P.migrate(a);if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=r.lead}}catch{}
@@ -30,7 +35,7 @@ function cards(){
 // Rotate the display projection, not the rule-engine coordinates or saved slots.
 const xy=u=>[89.5-(u.y-P.arena.y0)*(79/(P.arena.y1-P.arena.y0)),29+u.x*11.8];
 const depth=u=>Math.round(10+u.x*10);
-const unitLoc=u=>{const [x]=xy(u);return loc(u)+';z-index:'+depth(u)+';--sprite-safe:'+Math.max(12,2*Math.min(x,100-x)-1)+'cqw'};
+const unitLoc=u=>{const [x]=xy(u);return loc(u)+';z-index:'+depth(u)+';--sprite-safe:'+Math.max(12,2*Math.min(x,100-x)-1)+'cqw'+(u.ally?';'+figureStyle(u.id):'')};
 const loc=u=>{let [x,y]=xy(u);return 'left:'+x+'%;top:'+y+'%'};
 const meter=(cls,value)=>'<span class="meter '+cls+'"><i style="width:'+value+'%"></i></span>';
 function field(fight=false){
@@ -40,7 +45,7 @@ function field(fight=false){
  const cells=P.cells.map(c=>'<button class="cell '+(c.ally?'':'enemy')+'" data-cmd="cell:'+c.id+'" data-cell="'+c.id+'" aria-label="'+(c.ally?'我方':'敌方')+'第'+(1+c.row)+'排第'+(1+c.col%4)+'列" style="'+loc(c)+'" '+(c.ally?'':'disabled')+'></button>').join('');
  A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(st.name,'第'+['一','二','三'][st.ch]+'章　·　'+(st.boss?'首领战':'第 '+st.n+' 关'))+
  '<div class="world"><div class="plate"></div><div class="board">'+(fight?'':cells+'<div class="line"></div><div class="side-label ally-label">我方</div><div class="side-label foe-label">敌方</div>')+
- b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+'" style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):'assets/'+u.id+'.webp')+'"></div>'+meter('life',u.hp/u.max*100)+'<em></em></div>').join('')+
+ b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'" style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):'assets/'+u.id+'.webp')+'"></div>'+meter('life',u.hp/u.max*100)+'<em></em></div>').join('')+
  '</div></div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+btn('fight','开始战斗','gold'))+'</div><nav class="roster">'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+Array.from({length:5-r.party.length},()=>'<div class="empty">◇</div>').join('')+'</nav></div></section>';
  if(fight){last=performance.now();carry=0;tick=requestAnimationFrame(loop)}
  else highlight();
@@ -62,13 +67,13 @@ function popup(markup){
 }
 D.onclose=()=>{paused=visited;last=performance.now()};
 function guide(){
- const intro='<h2>同行之书</h2><p>选择主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 12 个小关与 1 场首领战。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。左右各 24 格；左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
+ const intro='<h2>同行之书</h2><p>选择主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 12 个小关与 1 场首领战。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。左右各 24 格；左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.5 秒、小技能 0.7 秒、大招 1 秒，演出时长不改攻击间隔。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){
  const a=b.units[e.u],q=b.units[e.v],el=document.getElementById('u'+q.key),board=el.parentNode;
  const {at,action,kind}=e,off=PM.release(action),travel=PM.travel(a.id,action),where=xy(e.dst);
- const chest=([x,y])=>[x,y-13],feet=([x,y])=>[x,y-.4];
+ const chest=([x,y],u)=>[x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)],feet=([x,y])=>[x,y-.4];
  let startAt=at+(action?off:0);
  if(['basic','skill','ult'].includes(kind)){
   if(a.ally)acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
@@ -78,14 +83,14 @@ function feedback(e){
  if(kind==='hit'&&action==='ult'&&['gunslinger','hunter'].includes(a.id)){
   const key=e.cast+':'+q.key, n=strikes.get(key)||0;strikes.set(key,n+1);startAt+=Math.min(n,3)*.075;
  }
- if(kind==='hit'&&travel)scheduled.push({at:startAt,draw:t=>PM.shoot(board,a.id,action,chest(xy(e.src)),chest(where),t)});
+ if(kind==='hit'&&travel)scheduled.push({at:startAt,draw:t=>PM.shoot(board,a.id,action,chest(xy(e.src),a),chest(where,q),t)});
  const arrival=startAt+(travel&&kind==='hit'?PM.flight(action):0);
  const lowFX=PM.isGround(a.id,action||'pulse',kind);
  // Hit events can share a target in a multi-shot. Keep the damage labels,
  // but only one target effect per matching cast and target on a tick.
  const signature=kind+':'+e.cast+':'+e.v+':'+startAt;
  if(!(kind==='stun'&&a.id==='frostmage')&&!scheduled.some(task=>task.key===signature))scheduled.push({at:arrival,key:signature,
-  draw:t=>PM.burst(board,a.id,action||'pulse',kind,lowFX?feet(where):chest(where),t)});
+  draw:t=>PM.burst(board,a.id,action||'pulse',kind,lowFX?feet(where):chest(where,q),t)});
  if(['heal','hit','revive'].includes(kind))scheduled.push({at:arrival,draw:t=>label(board,e,q,t)});
 }
 function label(board,e,w,at){
@@ -123,12 +128,20 @@ function frame(u,el,pic){
   pic.classList.add('static-frame');pic.parentNode.appendChild(layer);
  }
  const dir=pose==='idle'?Number(layer.dataset.facing||1):seq.dir;
- if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)){
-  const n=['ready','strike','idle','charge','cast','settle'].indexOf(pose);
-  layer.dataset.motion=pose;layer.dataset.facing=dir;
+ if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==(seq?.type||'')){
+  const n=pose==='skill-ready'?3:pose==='skill-cast'?(skillCastArt.has(u.id)?4:1):pose==='skill-settle'?5:
+   pose==='settle'&&seq?.type!=='ult'?2:['ready','strike','idle','charge','cast','settle'].indexOf(pose);
+  layer.dataset.motion=pose;layer.dataset.facing=dir;layer.dataset.action=seq?.type||'';
   layer.style.backgroundPosition=(n%3)*50+'% '+Math.floor(n/3)*100+'%';
   layer.style.setProperty('--facing',dir);
  }
+ if(pose==='settle'&&seq.type==='basic'&&!lessMotion.matches){
+  const p0=Math.max(0,1-(visual-seq.at-PM.beats[seq.type].settle)/(PM.duration(seq.type)-PM.beats[seq.type].settle));
+  layer.style.setProperty('--recover-lean',(dir*2.8*p0*p0)+'deg');
+ }else layer.style.removeProperty('--recover-lean');
+ const scale=seq&&!lessMotion.matches?PM.ultScale(seq.type,visual-seq.at):1;
+ if(scale!==1)layer.style.setProperty('--ult-scale',scale);else layer.style.removeProperty('--ult-scale');
+
 }
 function sync(){
  for(const u of b.units){
@@ -150,13 +163,14 @@ function sync(){
 }
 function loop(now){
  if(!b)return;
+ A.querySelector('.battle')?.classList.toggle('is-paused',paused);
  if(!paused){
   const dt=Math.min(.15,(now-last)/1000)*speed;
   if(endAt===null){
    carry+=dt;
    while(carry>=.05&&!b.result){b.step();b.events.forEach(feedback);carry-=.05}
    visual=b.time+carry;
-   if(b.result)endAt=visual+.77;
+   if(b.result)endAt=Math.max(visual+.63,...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
   }else visual+=dt;
   paint();sync();
  }

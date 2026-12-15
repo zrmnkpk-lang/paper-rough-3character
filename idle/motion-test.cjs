@@ -12,21 +12,30 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
    return [P.ids.length,preloaded.length,P.stages.length];
   });
   assert.deepEqual(good,[18,18,39]);
-  const stage=async party=>p.evaluate(ids=>{
+  const stage=async (party,mode='ult')=>p.evaluate(({ids,mode})=>{
    r=P.run(ids[0]); r.party=ids.map((id,i)=>{const u={id,skills:[3,3,3],cell:P.cells.filter(c=>c.ally)[i*4].id};u.hp=P.maxHP(r,u)-30;return u});
    r.phase='deploy';r.stage=18; r.wins=18; field(true);
    // Fixture: bring a foe into range so the real auto-combat step emits a cast.
    const u=b.units[0],v=b.units.find(q=>!q.ally);v.x=u.x;v.y=u.y-1.03;
    b.units.forEach(z=>{z.cd=z===u?.05:5;z.walk=false});
-   u.rage=100;return {u:u.key,v:v.key};
-  },party);
+   u.rage=mode==='ult'?100:0;u.delay=5;u.skill=mode==='skill'?0:9;
+   globalThis.poseTrace=[];
+   const actor=document.querySelector('#u0 .actor');
+   new MutationObserver(()=>{
+    const pose=actor.querySelector('.motion-frame')?.dataset.motion;
+    if(pose&&pose!==poseTrace.at(-1)?.pose)poseTrace.push({pose,t:visual});
+   }).observe(actor,{attributes:true,attributeFilter:['data-motion'],subtree:true,childList:true});
+   return {u:u.key,v:v.key};
+  },{ids:party,mode});
   // Real battle and renderer: same box throughout phases; ice grows on enemy side, not mage.
   await stage(['frostmage','swordsman','hunter','paladin','cleric']);
   await p.waitForSelector('#u0 [data-motion="charge"]');const art=p.locator('#u0 .motion-frame');
-  const a=await art.boundingBox();
+  const measure=()=>art.evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el),anchor=parseFloat(s.transformOrigin.split(' ')[1])/el.offsetHeight;return {height:r.height,width:r.width,base:el.offsetHeight,foot:r.top+r.height*anchor}});
+  const a=await measure();
   await p.waitForSelector('#u0 [data-motion="cast"]');
-  const c=await art.boundingBox();
-  assert.ok(Math.abs(a.width-c.width)<.3&&Math.abs(a.height-c.height)<.3);
+  const c=await measure();
+  assert.ok(Math.abs(c.height/a.base-1.15)<.015&&Math.abs(a.base-c.base)<1,c);
+  assert.ok(Math.abs(c.foot-a.foot)<2,JSON.stringify({c,a}));
   const ice=p.locator('.paper-fx.ground[data-fx="hit"]');await ice.first().waitFor();
   assert.ok(await ice.count()>=2);
   const actual=await p.evaluate(()=>[...document.querySelectorAll('.paper-fx.ground[data-fx=hit]')].every(n=>[...b.units.filter(q=>!q.ally)].some(q=>Math.abs(parseFloat(n.style.left)-xy(q)[0])<2)));
@@ -37,12 +46,12 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   await p.waitForTimeout(160);assert.equal(await ice.first().evaluate(e=>e.getAnimations()[0].currentTime),t);
   await p.locator('[data-cmd=pause]').click();
   await p.waitForSelector('#u0 [data-motion="settle"]');
-  const q=await art.boundingBox();assert.ok(Math.abs(q.width-a.width)<.3&&Math.abs(q.height-a.height)<.3);
+  await p.waitForSelector('#u0 [data-motion="idle"]');
+  const q=await measure();assert.ok(Math.abs(1-q.height/q.base)<.012);
   // New allies: buff is independently drawn on every member.
   await p.evaluate(()=>cancelAnimationFrame(tick));
   await stage(['bard','nightwatch','captain']);
-  await p.waitForSelector('#u0 [data-motion="cast"]');
-  await p.waitForFunction(()=>document.querySelectorAll('.paper-fx[data-fx=anthem]').length===3);
+  await p.waitForFunction(()=>poseTrace.some(p=>p.pose==='cast')&&document.querySelectorAll('.paper-fx[data-fx=anthem]').length===3, null,{timeout:3000});
   if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,'bard-cast.png')});
   await p.evaluate(()=>cancelAnimationFrame(tick));
   await stage(['stormcaller','blossom','witchdoctor','alchemist','tinkerer']);
@@ -50,7 +59,32 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   await p.evaluate(()=>cancelAnimationFrame(tick));
   await stage(['tinkerer','blossom','witchdoctor','alchemist','stormcaller']);
   await p.waitForFunction(()=>document.querySelectorAll('.paper-fx.ground[data-fx=shield]').length===5);
+  const times=await p.evaluate(()=>Object.fromEntries(['basic','skill','ult'].map(k=>[k,[PaperMotion.duration(k),PaperMotion.pose(k,PaperMotion.duration(k)-.00001),PaperMotion.pose(k,PaperMotion.duration(k))]])));
+  assert.deepEqual(times,{basic:[.5,'settle','idle'],skill:[.7,'skill-settle','idle'],ult:[1,'settle','idle']});
+  for(const [mode,start,release,recovery] of [['basic','ready','strike','settle'],['skill','skill-ready','skill-cast','skill-settle']]){
+   await p.evaluate(()=>cancelAnimationFrame(tick));await stage(['frostmage','tinkerer','cleric'],mode);
+   await p.waitForFunction(()=>poseTrace.at(-1)?.pose==='idle'&&poseTrace.length>=4,null,{timeout:3000});
+   const trace=await p.evaluate(()=>poseTrace);
+   assert.deepEqual(trace.map(p=>p.pose).filter((p,i)=>i||p!=='idle'),[start,release,recovery,'idle']);
+   const elapsed=trace.at(-1).t-trace.find(p=>p.pose===start).t;
+   assert.ok(Math.abs(elapsed-times[mode][0])<.07,JSON.stringify(trace));
+  }
+  await p.evaluate(()=>{
+   cancelAnimationFrame(tick);r=P.run('paladin');r.phase='reward';
+   r.offer=[{id:'blossom',i:2,lv:1},{id:'paladin',i:2,lv:2},{id:'alchemist',i:0,lv:1}];render();
+  });
+  await p.waitForSelector('.pick img.hero-art.flying');
+  const boxes=await p.locator('.pick img.hero-art').evaluateAll(imgs=>imgs.map(i=>i.getBoundingClientRect().height));
+  assert.ok(boxes[1]>boxes[2]*1.2&&boxes[0]<boxes[2]*.85,JSON.stringify(boxes));
+  if(process.env.SHOTS){await p.waitForTimeout(360);await p.screenshot({path:path.join(process.env.SHOTS,'card-scale.png')})}
+  await stage(['paladin','blossom','alchemist'],'basic');
+  await p.waitForSelector('.battle .airborne .motion-frame');
+  const wind=await p.evaluate(()=>{
+   const pal=document.querySelector('[data-hero=paladin] .motion-frame'), fair=document.querySelector('.airborne .motion-frame');
+   return [pal.offsetHeight,fair.offsetHeight,parseFloat(getComputedStyle(fair).bottom),parseFloat(getComputedStyle(pal).bottom)];
+  });
+  assert.ok(wind[0]>wind[1]*1.4&&wind[2]>wind[3]+10,JSON.stringify(wind));
   assert.deepEqual(errors,[]);
-  console.log('18 atlases, 39 stages; synced charge/cast/settle; invariant hero sizing; real enemy ice; pause; bard team FX, storm area, mechanist shields OK');
+  console.log('18 atlases, 39 stages; basic .5s, skill .7s, ult 1s across live phases; +15% on release, foot fixed; real enemy ice, pause, team FX OK');
  } finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
