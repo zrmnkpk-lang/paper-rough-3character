@@ -32,11 +32,14 @@ function save(){try{if(r)localStorage.setItem(key,JSON.stringify(r));else localS
 try{let a=JSON.parse(localStorage.getItem(key));if(a&&P.migrate)a=P.migrate(a);if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=r.lead}}catch{}
 if(!r){try{leadOffer=JSON.parse(localStorage.getItem(drawKey))||[]}catch{}if(!Array.isArray(leadOffer)||new Set(leadOffer).size!==5||leadOffer.length!==5||!leadOffer.every(id=>H[id]))rollLeads();else selected=leadOffer[0]}
 const header=(title,subtitle)=>'<header>'+btn('guide','玩法','plain')+'<div><small>'+subtitle+'</small><h2>'+title+'</h2></div>'+btn('reset','重开','plain')+'</header>';
-// Borderless paint layers inherit the common outer frame rather than a baked-in sticker border.
-const borderlessBattleArt=new Set(['hunter','warden','ember']);
-const battleFront=id=>borderlessBattleArt.has(id)?img(id,'battle-card'):img(id,'portrait');
+// The common gilt frame crops two different illustrations, not the recruitment faces.
+const battlePortrait=(id,face)=>'<img alt="" draggable="false" decoding="async" src="assets/battle-portraits/'+id+'-'+face+'.webp" data-fallback="'+(face==='normal'?art(id,'portrait'):'assets/glass/ult-'+id+'.webp')+'">';
+A.addEventListener('error',e=>{
+ const el=e.target,src=el.dataset?.fallback;if(!src)return;
+ delete el.dataset.fallback;el.src=src;
+},true);
 const paperCard=(id,turn=false)=>'<span class="card-face">'+(turn?
- '<span class="card-turn"><span class="card-front">'+battleFront(id)+'</span><span class="card-back" aria-hidden="true"><img alt="" draggable="false" src="assets/glass/ult-'+id+'.webp"></span></span>':
+ '<span class="card-turn"><span class="card-front">'+battlePortrait(id,'normal')+'</span><span class="card-back" aria-hidden="true">'+battlePortrait(id,'ultimate')+'</span></span>':
  img(id,'portrait'))+'</span>';
 const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+paperCard(id,cmd==='slot')+meta+'</button>';
 function info(id,skills=[0,0,0]){
@@ -54,19 +57,19 @@ function cards(){
  }).join('')+'</div><footer>'+(recruit?'已同行　'+r.party.map(p=>H[p.id].title).join(' · '):'已过 '+r.wins+' / '+P.stages.length+' 关')+'</footer></section>';
 }
 // Pointed hexagons: one tile per column, three quarters of a tile per row.
-const TILE_HEIGHT=20.8,ROW_STEP=TILE_HEIGHT*.75,FIELD_BOTTOM=67+TILE_HEIGHT+2*ROW_STEP;
+const TILE_HEIGHT=20.8,ROW_STEP=TILE_HEIGHT*.75,FIELD_CENTER=67+TILE_HEIGHT,FIELD_BOTTOM=FIELD_CENTER+2*ROW_STEP+TILE_HEIGHT/2;
 let fieldObserver;
 function fitField(){
  const scene=A.querySelector('.scene'),board=scene?.querySelector('.board'),roster=scene?.querySelector('.roster');
  if(!board||!roster)return;
- // Keep the enlarged tiles and their hit targets above the floating row without stretching artwork.
+ // The original-sized dock occupies its own space. A short viewport scrolls instead of shrinking cards.
+ const previous=parseFloat(scene.style.getPropertyValue('--field-extra'))||0;
  const pane=board.getBoundingClientRect(),cards=roster.getBoundingClientRect();
- const clearance=cards.bottom-(pane.top+pane.height*FIELD_BOTTOM/100);
- const fit=Math.max(.48,Math.min(1,(clearance-15)/Math.max(1,roster.offsetHeight)));
- scene.style.setProperty('--grid-roster-fit',fit);
+ const extra=Math.max(0,Math.ceil(pane.top+pane.height*FIELD_BOTTOM/100+24-cards.top+previous-.02));
+ if(extra!==previous)scene.style.setProperty('--field-extra',extra+'px');
 }
 
-const xy=u=>[50+(2.5-u.y)*11.4,67+TILE_HEIGHT/2+(u.x/.87-3)*ROW_STEP];
+const xy=u=>[50+(2.5-u.y)*11.4,FIELD_CENTER+(u.x/.87-3)*ROW_STEP];
 const depth=u=>Math.round(10+u.x*10);
 const unitLoc=u=>{const [x]=xy(u);return loc(u)+';z-index:'+depth(u)+';--sprite-safe:'+Math.max(12,2*Math.min(x,100-x)-1)+'cqw'+(u.ally?';'+figureStyle(u.id):'')};
 const loc=u=>{let [x,y]=xy(u);return 'left:'+x+'%;top:'+y+'%'};

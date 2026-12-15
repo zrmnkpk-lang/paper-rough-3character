@@ -52,15 +52,15 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   const ultSlot=p.locator('.slot[data-hero="frostmage"]');
   await ultSlot.waitFor();assert.equal(await ultSlot.evaluate(e=>e.classList.contains('ulting')),true);
   const startGlow=await p.evaluate(()=>ultCards.get(0));
-  assert.match(await ultSlot.locator('.card-front img').getAttribute('src'),/-portrait\.webp/);
-  assert.equal(await ultSlot.locator('.card-back img').getAttribute('src'),'assets/glass/ult-frostmage.webp');
+  assert.match(await ultSlot.locator('.card-front img').getAttribute('src'),/-normal\.webp/);
+  assert.equal(await ultSlot.locator('.card-back img').getAttribute('src'),'assets/battle-portraits/frostmage-ultimate.webp');
   await ultSlot.locator('.card-back img').evaluate(img=>img.decode());
   await p.waitForFunction(()=>document.querySelector('.slot[data-hero="frostmage"]').style.getPropertyValue('--card-flip')==='180deg');
   assert.ok(await ultSlot.evaluate(e=>e.classList.contains('glass-up')));
   const cardSides=await ultSlot.evaluate(e=>['.card-front','.card-back'].map(cls=>{const b=e.querySelector(cls);return [b.offsetWidth,b.offsetHeight]}));
   assert.deepEqual(cardSides[0],cardSides[1]);
   assert.ok(Math.abs(cardSides[0][1]-((900*.16-22)*1.3*1.22*1.10))<1);
-  await p.waitForFunction(()=>Math.abs(document.querySelector('.slot[data-hero="frostmage"]').getBoundingClientRect().height/document.querySelector('.slot[data-hero="frostmage"]').offsetHeight/+getComputedStyle(document.querySelector('.scene')).getPropertyValue('--grid-roster-fit')-1.5)<.01);
+  await p.waitForFunction(()=>Math.abs(document.querySelector('.slot[data-hero="frostmage"]').getBoundingClientRect().height/document.querySelector('.slot[data-hero="frostmage"]').offsetHeight-1.5)<.01);
   assert.equal(await p.locator('.cast-name.ult').count(),0);
   await p.waitForSelector('#u0 [data-motion="cast"]');
   const c=await measure();
