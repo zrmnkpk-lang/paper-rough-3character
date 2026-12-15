@@ -389,3 +389,40 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  .scene:is(.ch1,.ch2) .world::before{content:none}
  .scene .stage-props .prop{width:22vw;max-height:26%}
 }
+
+
+/* Miniature frames are separate from the stencil, flat color and shared hero art. */
+.paper-mini{position:relative;display:block;isolation:isolate;overflow:hidden;background:var(--portrait-bg);pointer-events:none}
+.paper-mini::after{position:absolute;inset:0;content:'';pointer-events:none;background:center/100% 100% no-repeat}
+.paper-mini-avatar{width:100%;aspect-ratio:1;border-radius:20%}
+.paper-mini-avatar::after{background-image:url(assets/frames/portrait-avatar.svg)}
+.paper-mini-bookmark{width:100%;height:100%;border-radius:48% 48% 5% 5%/30% 30% 3% 3%}
+.paper-mini-bookmark::after{background-image:url(assets/frames/portrait-bookmark.svg)}
+.paper-mini img,.card-face .paper-mini img,.shelf .paper-mini img{
+ position:absolute;inset:auto;left:50%;top:var(--source-top);transform:translateX(calc(0% - var(--head-x)));
+ width:auto!important;height:var(--source-scale)!important;max-width:none!important;max-height:none;object-fit:fill;filter:none
+}
+.shelf .paper-mini-bookmark{margin:auto;width:100%}
+/* Shared arch and footprint, distinct frame art on each half of the flip. */
+.scene .slot :is(.card-front,.card-back)::after{
+ content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:center/100% 100% no-repeat
+}
+.scene .slot .card-front::after{background-image:url(assets/battle-gilt-frame.svg?v=1)}
+.scene .slot .card-back::after{background-image:url(assets/frames/battle-glass-frame.svg)}
+
+/* The asset-review entry uses exactly the game frame and portrait components. */
+.portrait-review .review{max-width:1250px;margin:0 auto;padding:24px 20px 44px}
+.portrait-review h1{margin:12px 0 8px}
+.portrait-review a{color:#f1ce86}
+#portrait-review{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:12px}
+#portrait-review article{background:#252229;border:1px solid #aa91694a;border-radius:9px;padding:12px}
+#portrait-review article h2{font-size:19px;display:inline-block;padding-right:8px}
+#portrait-review .swatch{font:12px system-ui;color:#f3e4c9}
+#portrait-review .swatch::before{content:'';display:inline-block;width:13px;height:13px;margin-right:5px;vertical-align:-2px;border:1px solid #c7b697;background:var(--swatch)}
+.scene.review-frames{width:100%;height:auto;min-height:0;overflow:visible;background:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:7px 0 0;padding:0;align-items:end;--portrait-h:108px}
+.review-frames figure{height:130px;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;min-width:0}
+.review-frames figcaption{font-size:10px;line-height:20px;white-space:nowrap}
+.review-frames .paper-mini-avatar{max-width:52px;margin-inline:auto}
+.review-frames .paper-mini-bookmark{width:min(100%,64px);height:108px;margin-inline:auto}
+.review-frames .slot{height:108px;width:100%}

@@ -22,7 +22,8 @@ add('纸偶清单与锚点',['heroes/manifest.json','heroes/motion-anchors.js'])
 add('常态战斗卡',per('battle-portraits/','-normal.webp'));
 add('大招玻璃态战斗卡',per('battle-portraits/','-ultimate.webp'));
 add('大招图出错时的备用图',per('glass/ult-','.webp'));
-add('界面与敌方资产',['battle-gilt-frame.svg','lantern.webp','sunpillar.webp',...Object.keys(P.names).sort().map(id=>id+'.webp')]);
+add('头像、书签、普通及玻璃战斗边框',['frames/portrait-avatar.svg','frames/portrait-bookmark.svg','battle-gilt-frame.svg','frames/battle-glass-frame.svg']);
+add('界面与敌方资产',['lantern.webp','sunpillar.webp',...Object.keys(P.names).sort().map(id=>id+'.webp')]);
 const expected=[...groups.values()].flat();
 assert.equal(new Set(expected).size,expected.length,'duplicate asset registration');
 const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.relative(assets,path.join(dir,e.name)).split(path.sep).join('/')]);
@@ -46,7 +47,7 @@ let catalog='# 现役资产清单\n\n';
 catalog+='当前 `idle/assets/` 共 **'+expected.length+' 个文件（'+(expected.reduce((sum,f)=>sum+size(f),0)/1048576).toFixed(2)+' MiB）**，由 [同步脚本](../tools/sync-inventory.cjs) 逐文件校验。源 PNG、评估图和历史变体不被发布；见 [旧稿归档索引](旧稿归档索引.md)。素材基线见 [角色规范](角色美术规范.md) 与 [场景卡牌规范](场景与卡牌美术规范.md)。\n\n';
 catalog+='## 用途索引\n\n| 分组 | 文件数 | 体积（KiB） |\n| --- | ---: | ---: |\n';
 for(const [label,files] of groups)catalog+='| '+label+' | '+files.length+' | '+kib(files.reduce((sum,f)=>sum+size(f),0))+' |\n';
-catalog+='\n- 背景与透明贴片分开。第三章底图保留前部门廊；巨型城堡通过渐变叠加，只出现在上方。角落修补与左右贴片也分别维护。\n- 36 张战斗正背图不含共用金框；当前为 324×540 WebP，显示窗口为半身。大招图片异常时才使用 `glass/ult-*.webp`；常态图片异常时回退到选角头像。\n- E 版待机、普攻 1536×320、通用 2048×640、锚点与清单一起验收。更换素材时检查缓存版本，回看角色原稿底边与透明留白。\n- 纸艺来源许可保留在 [PAPERTRAILS-LICENSE.txt](../PAPERTRAILS-LICENSE.txt)。旧动作版独立单文件内嵌素材，不在此统计。\n';
+catalog+='\n- 小头像与胸像书签用同一透明待机剪纸与独立纯色底，共用角色配色表；详见 [角色立绘与边框验收](角色立绘与边框验收.md)。\n- 背景与透明贴片分开。第三章底图保留前部门廊；巨型城堡通过渐变叠加，只出现在上方。角落修补与左右贴片也分别维护。\n- 36 张战斗正背图不含共用金框；当前为 324×540 WebP，显示窗口为半身。大招图片异常时才使用 `glass/ult-*.webp`；常态图片异常时回退到选角头像。\n- E 版待机、普攻 1536×320、通用 2048×640、锚点与清单一起验收。更换素材时检查缓存版本，回看角色原稿底边与透明留白。\n- 纸艺来源许可保留在 [PAPERTRAILS-LICENSE.txt](../PAPERTRAILS-LICENSE.txt)。旧动作版独立单文件内嵌素材，不在此统计。\n';
 for(const [label,files] of groups){
  catalog+='\n## '+label+'\n\n| 文件 | KiB |\n| --- | ---: |\n';
  for(const f of files)catalog+='| ['+f+'](../idle/assets/'+f+') | '+kib(size(f))+' |\n';
@@ -56,4 +57,12 @@ for(const [file,out] of [['英雄与强化.md',refs],['资产清单.md',catalog]
  if(process.argv.includes('--check'))assert.equal(fs.readFileSync(p,'utf8'),out,file+' out of date: run node tools/sync-inventory.cjs');
  else fs.writeFileSync(p,out);
 }
+const colors=require('../idle/portrait-ui').palette;
+assert.deepEqual(Object.keys(colors).sort(),P.ids.slice().sort(),'missing or stale paper portrait palette rows');
+const palette=p=>['<!-- palette:start -->','| 角色 | 色值 |','| --- | --- |',...P.ids.map(id=>'| '+P.heroes[id].title+' | `'+p[id][0]+'` |'),'<!-- palette:end -->'].join('\n');
+const review=path.join(root,'docs','角色立绘与边框验收.md'),prior=fs.readFileSync(review,'utf8');
+const marker=/<!-- palette:start -->[\s\S]*?<!-- palette:end -->/;
+assert(marker.test(prior),'cannot find portrait palette table');
+const next=prior.replace(marker,palette(colors));
+if(process.argv.includes('--check'))assert.equal(prior,next,'portrait palette documentation out of date');else if(prior!==next)fs.writeFileSync(review,next);
 console.log(P.ids.length+' heroes, '+expected.length+' runtime asset files verified');

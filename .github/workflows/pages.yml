@@ -38,7 +38,7 @@ jobs:
         run: |
           mkdir -p "$BUILD_DIR/idle"
           cp rougework/ashen-vigil.html "$BUILD_DIR/index.html"
-          cp idle/index.html idle/*.css idle/*.js "$BUILD_DIR/idle/"
+          cp idle/*.html idle/*.css idle/*.js "$BUILD_DIR/idle/"
           cp -R idle/assets "$BUILD_DIR/idle/"
           cp PAPERTRAILS-LICENSE.txt "$BUILD_DIR/"
       - uses: actions/upload-pages-artifact@v5.0.0
