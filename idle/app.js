@@ -1,6 +1,8 @@
 'use strict';
 const P=Paper,A=document.querySelector('#app'),D=document.querySelector('#help');
-const key='paper-dawn/party-v1',H=P.heroes;
+const key='paper-dawn/party-v1',drawKey=key+'/lead-offer',H=P.heroes;
+let leadOffer=[];
+function rollLeads(){leadOffer=P.drawLeads();selected=leadOffer[0];try{localStorage.setItem(drawKey,JSON.stringify(leadOffer))}catch{}}
 const bodySize=PaperSize;
 const skillNames=(u,k)=>u.ally?H[u.id].moves[k==='ult'?2:1][0]:P.names[u.id]+' · 狂怒';
 
@@ -11,21 +13,31 @@ const art=(id,pose='idle')=>'assets/heroes/'+id+'-'+pose+'.webp?e1';
 const PM=PaperMotion;
 const lessMotion=matchMedia('(prefers-reduced-motion: reduce)');
 // E atlas, four columns and two rows. Last cell is a transparent gutter.
-const artSlots=Object.freeze({ready:0,strike:1,idle:2,'skill-cast':3,charge:4,cast:5,settle:6,'skill-ready':4,'skill-settle':6});
-let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map;
+const artSlots=Object.freeze({ready:0,strike:1,idle:2,'skill-cast':3,charge:4,cast:5,settle:6,'skill-ready':0,'skill-settle':6});
+const windupSlots={hunter:3,ember:5,gunslinger:4};
+function poseSlot(id,pose,type){
+ if(pose==='windup')return windupSlots[id]??4;
+ if(pose==='skill-windup')return id==='ember'?5:4;
+ if(pose==='strike'&&id==='hunter')return 5;
+ if(pose==='settle'&&type==='basic')return artSlots.idle;
+ return artSlots[pose];
+}
+let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map,ultCards=new Map;
 const atlas=id=>'assets/heroes/'+id+'-motion.webp?e1';
 const preloaded=Object.keys(PaperSize).map(id=>{const img=new Image;img.src=atlas(id);return img});
 const img=(id,pose='idle')=>'<img alt="" draggable="false" '+(pose==='idle'?'class="hero-art'+(id==='blossom'?' flying':'')+'" style="'+figureStyle(id)+'" ':'')+'src="'+art(id,pose)+'">';
 const btn=(cmd,text,c='')=>'<button type="button" class="'+c+'" data-cmd="'+cmd+'">'+text+'</button>';
 function save(){try{if(r)localStorage.setItem(key,JSON.stringify(r));else localStorage.removeItem(key)}catch{}}
 try{let a=JSON.parse(localStorage.getItem(key));if(a&&P.migrate)a=P.migrate(a);if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=r.lead}}catch{}
+if(!r){try{leadOffer=JSON.parse(localStorage.getItem(drawKey))||[]}catch{}if(!Array.isArray(leadOffer)||new Set(leadOffer).size!==5||leadOffer.length!==5||!leadOffer.every(id=>H[id]))rollLeads();else selected=leadOffer[0]}
 const header=(title,subtitle)=>'<header>'+btn('guide','玩法','plain')+'<div><small>'+subtitle+'</small><h2>'+title+'</h2></div>'+btn('reset','重开','plain')+'</header>';
-const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+img(id,'portrait')+meta+'</button>';
+const glass=id=>'<span class="glass-card"><img alt="" draggable="false" src="assets/glass/'+id+'.webp"><i class="glass-shimmer" aria-hidden="true"></i></span>';
+const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+glass(id)+meta+'</button>';
 function info(id,skills=[0,0,0]){
  const h=H[id];return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3><p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　单体伤害</p>'+h.moves.map(([title,desc,final],i)=>'<details><summary>'+P.tracks[i]+' · '+title+(skills[i]?'　Lv.'+skills[i]:'')+'</summary><p>'+desc+'。<br>Ⅲ · '+final+'</p></details>').join('');
 }
 function book(){
- A.innerHTML='<section class="book">'+header('折昼残章','同 行 之 书　 /　选 择 主 将')+'<div class="spread"><article>'+info(selected)+'</article><figure>'+img(selected)+'</figure></div><nav class="shelf">'+P.ids.map(id=>bookmark(id,'select','<span class="hero-tag">'+H[id].title+'</span>',selected===id?'chosen':'')).join('')+'</nav>'+btn('start','以'+H[selected].title+'为主将　›','gold')+'</section>';
+ A.innerHTML='<section class="book">'+header('折昼残章','同 行 之 书　 /　五 选 一　·　选 择 主 将')+'<div class="spread"><article>'+info(selected)+'</article><figure>'+img(selected)+'</figure></div><nav class="shelf">'+leadOffer.map(id=>bookmark(id,'select','<span class="hero-tag">'+H[id].title+'</span>',selected===id?'chosen':'')).join('')+'</nav>'+btn('start','以'+H[selected].title+'为主将　›','gold')+'</section>';
 }
 function cards(){
  const recruit=r.phase==='recruit',late=P.isLate?P.isLate(r):r.wins===16,st=P.stages[r.stage];
@@ -40,15 +52,16 @@ const xy=u=>[50+(2.5-u.y)*11.4,31+u.x*(12/.87)];
 const depth=u=>Math.round(10+u.x*10);
 const unitLoc=u=>{const [x]=xy(u);return loc(u)+';z-index:'+depth(u)+';--sprite-safe:'+Math.max(12,2*Math.min(x,100-x)-1)+'cqw'+(u.ally?';'+figureStyle(u.id):'')};
 const loc=u=>{let [x,y]=xy(u);return 'left:'+x+'%;top:'+y+'%'};
+const shieldMeter=u=>'<span class="meter shield-meter" '+(u.shield>0?'':'hidden ')+'role="meter" aria-label="护盾" aria-valuemin="0" aria-valuemax="'+Math.max(1,Math.ceil(u.shield))+'" aria-valuenow="'+Math.ceil(u.shield)+'"><i style="width:'+(u.shield>0?100:0)+'%"></i></span>';
 const meter=(cls,value)=>'<span class="meter '+cls+'"><i style="width:'+value+'%"></i></span>';
 function field(fight=false){
  const st=P.stages[r.stage];b=P.battle(r);paused=false;
- visual=0;acting.clear();strikes.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u}));endAt=null;
+ visual=0;acting.clear();strikes.clear();ultCards.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(!r.party.some(p=>p.id===selected))selected=r.lead;
  const cells=P.cells.map(c=>'<button class="cell '+(c.ally?'':'enemy')+'" data-cmd="cell:'+c.id+'" data-cell="'+c.id+'" aria-label="'+(c.ally?'我方':'敌方')+'第'+(1+c.row)+'排第'+(1+c.col%4)+'列" style="'+loc(c)+'" '+(c.ally?'':'disabled')+'></button>').join('');
  A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(st.name,'第'+['一','二','三'][st.ch]+'章　·　'+(st.boss?'首领战':'第 '+st.n+' 关'))+
  '<div class="world"><div class="plate"></div><div class="board">'+(fight?'':cells+'<div class="line"></div><div class="side-label ally-label">我方</div><div class="side-label foe-label">敌方</div>')+
- b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'" style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):'assets/'+u.id+'.webp')+'"></div>'+meter('life',u.hp/u.max*100)+'<em></em></div>').join('')+
+ b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'" style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):'assets/'+u.id+'.webp')+'"></div>'+meter('life',u.hp/u.max*100)+shieldMeter(u)+'<em></em></div>').join('')+
  '</div></div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report','战报','plain'):'')+btn('fight','开始战斗','gold'))+'</div><nav class="roster">'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+Array.from({length:5-r.party.length},()=>'<div class="empty">◇</div>').join('')+'</nav></div></section>';
  if(fight){last=performance.now();carry=0;tick=requestAnimationFrame(loop)}
  else highlight();
@@ -93,7 +106,7 @@ function reportView(index=reports().length-1){
  if(D.open)D.innerHTML=render(z)+btn('close','返回','gold');else popup(render(z));
 }
 function guide(){
- const intro='<h2>同行之书</h2><p>选择主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 12 个小关与 1 场首领战。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。左右各 24 格；左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.7 秒、小技能 1 秒、大招 1.5 秒；小技能和大招的名称在出手时显示。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
+ const intro='<h2>同行之书</h2><p>从随机抽出的五位英雄中选一位主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 12 个小关与 1 场首领战。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。左右各 24 格；左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻和小技能有独立蓄势帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){
@@ -102,7 +115,7 @@ function feedback(e){
  const chest=([x,y],u)=>[x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)],feet=([x,y])=>[x,y-.4];
  let startAt=at+(action?off:0);
  if(['basic','skill','ult'].includes(kind)){
-  if(a.ally)acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
+  if(a.ally){acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});if(kind==='ult')ultCards.set(a.key,at)}
   if(kind==='skill'||kind==='ult')scheduled.push({at:startAt,draw:t=>castName(board,a,kind,t)});
   return;
  }
@@ -120,7 +133,10 @@ function feedback(e){
   if(!scheduled.some(task=>task.key===slashKey))scheduled.push({at:startAt,key:slashKey,draw:t=>PM.slash(board,a.id,action,from,toward,t)});
  }
  const arrival=startAt+(travel&&kind==='hit'&&!lessMotion.matches?PM.flight(action):0);
- if(e.delta)scheduled.push({at:arrival,draw:()=>{shown[e.v].hp+=e.delta}});
+ if(e.delta||e.shieldDelta)scheduled.push({at:arrival,draw:()=>{
+  const visible=shown[e.v];visible.hp+=e.delta;
+  if(e.shieldDelta){visible.shield=Math.max(0,visible.shield+e.shieldDelta);if(e.shieldDelta>0)visible.shieldPeak=visible.shield}
+ }});
  if(kind==='vitals')return;
  const lowFX=PM.isGround(a.id,action||'pulse',kind);
  // Hit events can share a target in a multi-shot. Keep the damage labels,
@@ -138,10 +154,10 @@ function castName(board,u,kind,at){
  const dur=kind==='ult'?1.05:.82;
  const follow=()=>{
   // Read after units have been positioned and the paper scale for this frame is final.
-  const bounds=board.getBoundingClientRect(),body=actor.querySelector('.meter').getBoundingClientRect();
+  const bounds=board.getBoundingClientRect(),body=actor.querySelector('.life').getBoundingClientRect();
   const growing=PM.ultScale(kind,visual-at+PM.release(kind))-1;
   n.style.left=(body.left-bounds.left+body.width*.5)+'px';
-  n.style.top=(body.top-bounds.top-7-(lessMotion.matches?0:growing*board.clientHeight*.26))+'px';
+  n.style.top=(body.top-bounds.top-(actor.classList.contains('has-shield')?16:7)-(lessMotion.matches?0:growing*board.clientHeight*.26))+'px';
  };
  follow();
  const a=n.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:1,transform:'translate(-50%,-100%)',offset:.74},{opacity:0,transform:'translate(-50%,-100%)'}],{duration:dur*1000,fill:'both'});
@@ -161,7 +177,7 @@ function label(board,e,w,at){
 }
 function paint(){
  const pending=[];
- for(const task of scheduled){
+ for(const task of scheduled.sort((a,b)=>a.at-b.at)){
   if(task.at>visual){pending.push(task);continue}
   const p=task.draw(task.at);if(p)present.push(p);
  }
@@ -184,7 +200,8 @@ function frame(u,el,pic){
  }
  const dir=pose==='idle'?Number(layer.dataset.facing||1):seq.dir;
  if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==(seq?.type||'')){
-  const n=pose==='settle'&&seq?.type==='basic'?artSlots.idle:artSlots[pose];
+  const n=poseSlot(u.id,pose,seq?.type);
+  layer.dataset.attackMode=u.reach<2?'melee':'ranged';
   layer.dataset.motion=pose;layer.dataset.facing=dir;layer.dataset.action=seq?.type||'';
   layer.dataset.cell=String(n);
   layer.style.backgroundPosition=(n%PaperGrid.cols)*100/(PaperGrid.cols-1)+'% '+Math.floor(n/PaperGrid.cols)*100/(PaperGrid.rows-1)+'%';
@@ -208,10 +225,23 @@ function sync(){
   if(u.ally)frame(u,el,pic);
   const hp=100*Math.max(0,Math.min(1,visible.hp/u.max))+'%';
   el.querySelector('.life i').style.width=hp;
-  el.querySelector('em').textContent=u.stun>b.time?'眩晕':u.immune>b.time?'无敌':u.taunt>b.time?'挑衅':u.brace>b.time?'减伤':u.shield>0?'盾 '+Math.ceil(u.shield):u.marked>b.time?'易伤':u.anthem>b.time?'鼓舞':'';
+  const shieldBar=el.querySelector('.shield-meter'),hasShield=visible.shield>.001;
+  shieldBar.hidden=!hasShield;
+  shieldBar.querySelector('i').style.width=hasShield?Math.min(100,100*visible.shield/Math.max(.001,visible.shieldPeak))+'%':'0%';
+  shieldBar.setAttribute('aria-valuemax',Math.max(1,Math.ceil(visible.shieldPeak)));
+  shieldBar.setAttribute('aria-valuenow',hasShield?Math.ceil(visible.shield):0);
+  shieldBar.title='护盾 '+Math.ceil(visible.shield)+' / '+Math.ceil(visible.shieldPeak);
+  el.classList.toggle('has-shield',hasShield);
+  el.querySelector('em').textContent=u.stun>b.time?'眩晕':u.immune>b.time?'无敌':u.taunt>b.time?'挑衅':u.brace>b.time?'减伤':u.marked>b.time?'易伤':u.anthem>b.time?'鼓舞':'';
   if(u.ally){
    const s=document.querySelectorAll('.slot')[u.key];s.querySelector('.life i').style.width=hp;
    s.querySelector('.rage i').style.width=u.rage+'%';s.querySelector('small').textContent=Math.floor(u.rage);s.classList.toggle('down',!live);
+   const start=ultCards.get(u.key),elapsed=visual-start,shine=elapsed>=0&&elapsed<2;
+   s.classList.toggle('ulting',shine);
+   if(shine){
+    const flicker=.63+.37*(.5+.5*Math.cos(elapsed*Math.PI*6));
+    s.style.setProperty('--cast-shine',String(flicker));
+   }else{s.style.removeProperty('--cast-shine');ultCards.delete(u.key)}
   }
  }
  document.getElementById('time').textContent=Math.floor(b.time/60)+':'+String(Math.floor(b.time%60)).padStart(2,'0')+(b.time>=45?' · 决战':'');
@@ -225,7 +255,7 @@ function loop(now){
    carry+=dt;
    while(carry>=.05&&!b.result){b.step();b.events.forEach(feedback);carry-=.05}
    visual=b.time+carry;
-   if(b.result)endAt=Math.max(visual+.63,...scheduled.map(x=>x.at+.38),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
+   if(b.result)endAt=Math.max(visual+.63,...scheduled.map(x=>x.at+.38),...[...ultCards.values()].map(at=>at+2),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
   }else visual+=dt;
   paint();sync();for(const prop of present)prop.follow?.();
  }
@@ -241,8 +271,8 @@ document.addEventListener('click',e=>{
  const cmd=e.target.closest('[data-cmd]')?.dataset.cmd;if(!cmd)return;
  const [action,id]=cmd.split(':');
  switch(action){
-  case 'select':selected=id;book();break;
-  case 'start':r=P.run(selected);P.join(r,selected);render();break;
+  case 'select':if(!r&&leadOffer.includes(id)){selected=id;book()}break;
+  case 'start':if(!r&&leadOffer.includes(selected)){r=P.run(selected);P.join(r,selected);render()}break;
   case 'join':if(P.join(r,id))render();break;
   case 'choose':if(P.choose(r,+id))render();break;
   case 'cell':put(+id);break;
@@ -254,8 +284,8 @@ document.addEventListener('click',e=>{
   case 'retry':render();break;
   case 'guide':guide();break;
   case 'report':reportView();break;
-  case 'reset':if(r)popup('<h2>重写旅程？</h2><p>当前冒险记录将被替换。</p>'+btn('erase','确认重开','plain'));else{selected='warden';book()}break;
-  case 'erase':D.close();r=null;selected='warden';render();break;
+  case 'reset':if(r)popup('<h2>重写旅程？</h2><p>当前冒险记录将被替换。</p>'+btn('erase','确认重开','plain'));else{rollLeads();book()}break;
+  case 'erase':D.close();r=null;rollLeads();render();break;
   case 'close':D.close();break;
  }
 });

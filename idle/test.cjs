@@ -9,10 +9,10 @@ assert.equal(P.cells.filter(c=>c.ally).length,24);
  assert.equal(P.attackIntervalScale,1.3);
  assert.equal(b.units[0].delay,P.heroes.paladin.delay*1.3);
  assert.equal(b.units.find(u=>!u.ally).delay,(b.units.find(u=>!u.ally).id==='hound'?.95:1.25)*1.3);
- assert.deepEqual(P.castTime,{basic:.7,skill:1,ult:1.5});
+ assert.deepEqual(P.castTime,{basic:.8,skill:1.2,ult:1.8});
  const caster=b.units[0],target=b.units.find(u=>!u.ally);
  target.x=caster.x;target.y=caster.y-1;caster.rage=100;caster.cd=0;b.step();
- assert.equal(caster.cd,1.5);
+ assert.equal(caster.cd,1.8);
 }
 {
  const r=P.run('cleric');P.join(r,'cleric');P.join(r,r.offer[0]);P.join(r,r.offer[0]);const b=P.battle(r);

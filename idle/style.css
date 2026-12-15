@@ -128,3 +128,126 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 @media(max-aspect-ratio:1/1){
  .book .spread{max-height:max(260px,calc(67dvh - 166px));height:min(110vw,max(260px,calc(67dvh - 166px)))}
 }
+
+/* Full-bleed layered paper plates and floating cathedral-glass battle cards. */
+.scene{
+ --card-w:clamp(86px,8.35vw,126px);--card-h:clamp(114px,19.2dvh,190px);
+ width:100%;height:100dvh;min-height:495px;max-width:none;isolation:isolate;
+}
+.scene header{z-index:7}
+.scene .world{position:absolute;inset:0;width:100%;display:block}
+.scene .plate{background:url(assets/vista-woods.webp) center center/100% 100% no-repeat;filter:none}
+.scene.ch1 .plate{background-image:url(assets/vista-city.webp)}
+.scene.ch2 .plate{background-image:url(assets/vista-throne.webp)}
+.scene.ch2 .world:before{content:none}
+.scene .plate:after{background:linear-gradient(180deg,#12152367 0,transparent 22%,transparent 90%,#1e161629)}
+.scene .board{
+ position:absolute;left:50%;top:auto;bottom:18%;transform:translateX(-50%);
+ width:min(86%,157dvh);height:61%;margin:0;
+}
+.scene .side-label{top:19%;text-shadow:0 1px 2px #211717}
+.scene .cell:not(.here):not(.over):not(:hover){opacity:.49}
+.scene .tray{
+ position:absolute;inset:0;z-index:9;display:block;
+ background:none;border:0;padding:0;pointer-events:none;
+}
+.scene .controls{
+ position:absolute;bottom:calc(var(--card-h) + 19px);left:50%;transform:translateX(-50%);
+ width:min(92vw,720px);height:auto;min-height:30px;margin:0;pointer-events:none;
+ justify-content:flex-end;
+}
+.scene .controls button,.scene .slot{pointer-events:auto}
+.scene .controls .gold{margin-left:auto}
+.scene .controls #hint,.scene .controls #time{
+ padding:4px 9px;border:1px solid #bc9a586e;border-radius:3px;background:#252326df;
+ color:#ffedc4;text-shadow:0 1px 2px #000;
+}
+.scene .controls #hint{position:absolute;bottom:100%;right:0;margin-bottom:4px;font-size:11px;pointer-events:none}
+.scene .controls #time{min-width:54px;text-align:center}
+.scene .controls{
+ bottom:max(10px,env(safe-area-inset-bottom));left:auto;right:2%;transform:none;
+ width:auto;align-items:center;
+}
+.scene .roster{
+ position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:auto;max-width:98vw;height:var(--card-h);
+ gap:clamp(5px,1.25vw,19px);isolation:isolate;align-items:stretch;
+}
+.scene .roster .slot,.scene .roster .empty{flex:0 0 var(--card-w);width:var(--card-w)}
+.scene .roster .empty{border-color:#d0ab7254;background:#241e2445;color:#e3c38777;border-radius:45% 45% 6% 6%/22% 22% 6% 6%}
+.scene .slot{isolation:isolate;transform-origin:50% 100%}
+.glass-card{
+ display:block;position:relative;overflow:hidden;isolation:isolate;
+ width:100%;height:100%;border:2px solid #bc9354;border-radius:47% 47% 5% 5%/29% 29% 5% 5%;
+ background:#443c4b url(assets/glass-window.webp) center/cover;
+ box-shadow:0 4px 7px #110b09a1,0 0 0 1px #2e241d,inset 0 0 0 1px #fff0b369;
+}
+.glass-card img{
+ position:absolute!important;inset:0!important;width:100%;height:100%!important;max-width:none!important;
+ object-fit:cover;object-position:center 36%;filter:none!important;pointer-events:none;
+}
+.glass-card:after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 0 0 1px #f1d5908c,inset 0 -15px 16px #1b131a91;pointer-events:none}
+.glass-shimmer{position:absolute;z-index:2;inset:0;background:linear-gradient(117deg,transparent 24%,#ffe7b755 46%,#fff3d32b 52%,transparent 74%);mix-blend-mode:screen;opacity:.5;pointer-events:none}
+.scene .slot .glass-card{height:calc(100% - 19px)}
+.scene .slot .meter{width:94%;height:7px;position:relative;background:#241b29df;border-color:#d1ab755c}
+.scene .slot b,.battle .slot small{
+ z-index:3;inset:auto 4px 19px;padding:3px 2px;text-align:center;line-height:1.1;
+ background:linear-gradient(90deg,#211924e8,#412d31ed,#211924e8);
+ letter-spacing:.05em;border:1px solid #d3ac716e;border-radius:0 0 4px 4px;
+}
+.battle .slot small{inset:auto 4px 20px auto;font-size:10px;padding:2px 3px}
+.scene .lead:after{left:2px;z-index:4}
+.scene .slot.ulting{z-index:20;transform:translateY(-4px) scale(1.22);filter:none}
+.scene .slot.ulting .glass-card{
+ border-color:#ffebaf;box-shadow:0 0 0 1px #ffdc80,0 0 12px 3px rgb(255 196 78 / var(--cast-shine)),0 0 30px 5px rgb(255 174 55 / calc(var(--cast-shine) * .6));
+}
+.scene .slot.ulting:before{position:absolute;content:'✦';z-index:5;color:#fff5c9;text-shadow:0 0 9px #ffb835;left:48%;top:-13px;opacity:var(--cast-shine);font-size:20px}
+.book .shelf{
+ grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,1fr);
+ width:min(94vw,540px);height:clamp(92px,17dvh,159px);min-height:0;gap:clamp(4px,1.5vw,13px);
+}
+.shelf .glass-card{height:calc(100% - 13px)}
+.finale .glass-card{height:100%}
+.friend .motion-frame:is([data-motion="windup"],[data-motion="skill-windup"]){
+ filter:drop-shadow(1px 3px 1px #23160f6b) drop-shadow(0 0 3px #ffd48c68);
+ --recover-lean:-2deg;
+}
+@media (max-aspect-ratio:1/1){
+ .scene{--card-w:clamp(42px,16.8vw,86px);--card-h:clamp(90px,16dvh,140px)}
+ .scene .plate{background-size:auto 100%;background-position:center}
+ .scene .board{bottom:20%;width:98%;height:56%}
+ .scene .controls{left:auto;right:3%;bottom:calc(var(--card-h) + 11px)}
+ .scene .controls #hint{display:none}
+ .scene .roster{gap:clamp(4px,1.5vw,8px)}
+ .scene .slot b{font-size:10px}
+ .scene .glass-card img{object-position:center 33%}
+ .book .shelf{width:min(96vw,450px);height:clamp(86px,15dvh,135px)}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .scene{--card-w:clamp(42px,10vw,90px);--card-h:clamp(68px,20dvh,110px);min-height:350px}
+ .scene .board{bottom:20%;width:min(89%,155dvh);height:61%}
+ .scene .controls #hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .scene .slot.ulting{transform:translateY(-2px) scale(1.12);transition:none}
+ .scene .slot.ulting .glass-card{box-shadow:0 0 0 2px #ffe6ab,0 0 10px #e6ac52}
+ .scene .slot.ulting:before{opacity:1}
+}
+
+/* Shield is a separate meter at the exact health-bar width. */
+.unit .shield-meter{translate:0 -8px;background:#152844e8;border-color:#8ecde5b3;box-shadow:0 1px 2px #121724b0}
+.unit .shield-meter[hidden]{display:none}
+.unit .shield-meter i,.foe .shield-meter i{background:linear-gradient(90deg,#5cb2e9,#b9f0fb)}
+.unit.has-shield em{translate:0 -8px}
+
+/* Double visual emphasis: a separate soft echo and brighter core, not a larger hitbox. */
+.paper-fx[data-intensity="2"] .fx-main{filter:brightness(1.21) saturate(1.18)}
+.paper-fx.air[data-intensity="2"]{filter:drop-shadow(0 0 3px var(--ink)) drop-shadow(0 2px 1px #21141c9c)}
+.paper-fx.ground[data-intensity="2"]{filter:drop-shadow(0 0 4px var(--ink))}
+.scene .slot.ulting .glass-card{box-shadow:0 0 0 1px #ffdf83,0 0 16px 4px rgb(255 209 105 / var(--cast-shine)),0 0 36px 7px rgb(255 174 55 / calc(var(--cast-shine) * .6))}
+@media(prefers-reduced-motion:reduce){
+ .friend .motion-frame:is([data-motion="windup"],[data-motion="skill-windup"]){--recover-lean:0deg}
+ .scene .slot.ulting .glass-card{box-shadow:0 0 0 2px #ffe6ab,0 0 10px #e6ac52}
+}
+.scene .controls #hint{white-space:nowrap;max-width:70vw}
+@media(max-aspect-ratio:1/1){.scene.ch0 .plate{background-position:26% center}}

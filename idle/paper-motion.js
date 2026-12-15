@@ -4,11 +4,11 @@ const PaperMotion=(()=>{
  const colors={warden:'#d994ba',hunter:'#c7e6ac',ember:'#ffac67',paladin:'#ffd790',gunslinger:'#e8b988',axeman:'#fda77d',frostmage:'#a9e9ff',cleric:'#ffe5a6',swordsman:'#dce9ff',druid:'#bae28b',bard:'#dfc6ff',nightwatch:'#e5b18b',captain:'#96dddb',alchemist:'#dfd286',blossom:'#f1b0c8',witchdoctor:'#a6ead5',tinkerer:'#e9bf8f',stormcaller:'#b9d5ed'};
  const ranges=new Set(['hunter','ember','frostmage','cleric','gunslinger','druid','bard','alchemist','blossom','witchdoctor','tinkerer','stormcaller','archer','moth','seer','boss','regent']);
  const travel=(id,action)=>ranges.has(id)&&action&&!(action==='ult'&&['ember','frostmage','cleric','druid','stormcaller'].includes(id))&&!(action==='skill'&&['cleric','druid','frostmage','witchdoctor','stormcaller'].includes(id));
- const times=Paper.castTime;
+ const times=Paper.castTime, vfxIntensity=2;
  const beats=Object.freeze({
-  basic:Object.freeze({release:.16,settle:.43,end:times.basic}),
-  skill:Object.freeze({release:.25,settle:.66,end:times.skill}),
-  ult:Object.freeze({release:.42,settle:.97,end:times.ult})
+  basic:Object.freeze({windup:.13,release:.36,settle:.60,end:times.basic}),
+  skill:Object.freeze({windup:.19,release:.53,settle:.89,end:times.skill}),
+  ult:Object.freeze({release:.62,settle:1.36,end:times.ult})
  });
  const duration=kind=>beats[kind]?.end??0;
  const release=kind=>beats[kind]?.release??0;
@@ -17,7 +17,7 @@ const PaperMotion=(()=>{
  function pose(kind,t){
   const plan=beats[kind];
   if(!plan||t>=plan.end-1e-7)return 'idle';
-  if(t<plan.release)return kind==='ult'?'charge':kind==='skill'?'skill-ready':'ready';
+  if(t<plan.release)return kind==='ult'?'charge':kind==='skill'?(t<plan.windup?'skill-ready':'skill-windup'):(t<plan.windup?'ready':'windup');
   if(t>=plan.settle)return kind==='skill'?'skill-settle':'settle';
   return kind==='ult'?'cast':kind==='skill'?'skill-cast':'strike';
  }
@@ -87,7 +87,12 @@ const PaperMotion=(()=>{
   const node=document.createElementNS('http://www.w3.org/2000/svg','svg');
   node.setAttribute('viewBox','0 0 120 100');node.setAttribute('aria-hidden','true');node.setAttribute('class','paper-fx '+layer);
   node.dataset.fx=kind;node.style.cssText='left:'+at[0]+'%;top:'+at[1]+'%;--ink:'+(colors[id]||'#e6aa82')+';--size:'+size;
-  node.innerHTML=body;board.appendChild(node);return node;
+  const flare=kind==='projectile'?.23:kind==='blade'?.28:.26;
+  const echo=reduced()?'':
+   '<g opacity="'+(flare*(vfxIntensity-1))+'" transform="translate(60 56) scale(1.18 1.16) translate(-60 -56)">'+body+'</g>';
+  node.innerHTML=echo+'<g class="fx-main">'+body+'</g>';
+  node.dataset.intensity=String(vfxIntensity);
+  board.appendChild(node);return node;
  }
  const streak=()=>s('M2 51L43 45 94 43 109 50 89 57 43 54Z','var(--ink)','opacity=".65"')+
  s('M23 54L72 51 98 50 104 52 81 56Z','var(--cream)','opacity=".9"')+
@@ -131,5 +136,5 @@ const PaperMotion=(()=>{
    {transform:base+' scale(1.04)',opacity:0}
   ],big?.68:.40,at);
  }
- return {colors,duration,beats,release,flight,travel,pose,ultScale,isGround,shoot,slash,burst};
+ return {colors,duration,beats,vfxIntensity,release,flight,travel,pose,ultScale,isGround,shoot,slash,burst};
 })();

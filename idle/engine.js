@@ -104,9 +104,10 @@ const Paper = (() => {
  const isLate=r=>r.party.length===4&&r.phase==='recruit';
  function run(lead){return {campaign:2,lead,party:[],boost:[0,0,0],stage:0,phase:'recruit',offer:[],wins:0};}
  const maxHP=(r,p)=>Math.round(heroes[p.id].hp*(1+r.boost[0]*.1+(r.lead==='cleric'?.12:r.lead==='nightwatch'&&heroes[p.id].reach<2?.15:0)));
- function pick(a,rng=Math.random){
-  a=a.slice();const out=[];while(a.length&&out.length<3)out.push(a.splice(Math.floor(rng()*a.length),1)[0]);return out;
+ function pick(a,rng=Math.random,count=3){
+  a=a.slice();const out=[];while(a.length&&out.length<count)out.push(a.splice(Math.floor(rng()*a.length),1)[0]);return out;
  }
+ const drawLeads=rng=>pick(ids,rng,5);
  function join(r,id,rng){
   if(!heroes[id]||r.party.length>=5||r.party.some(p=>p.id===id)||r.phase!=='recruit'||(r.party.length?r.offer.indexOf(id)<0:id!==r.lead))return false;
   const p={id,skills:Array(3).fill(isLate(r)?2:0)};
@@ -137,7 +138,7 @@ const Paper = (() => {
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),by=f=>(a,b)=>f(a)-f(b),low=by(a=>a.hp/a.max);
  const names={knight:'铁卫',archer:'巡弓',hound:'暗犬',wraith:'幽影',lancer:'长卫',seer:'缄默者',boss:'暮月主教',regent:'辉日摄政王',bastion:'城门卫长',moth:'夜蛾'};
  const baseRageScale=.5; // Basic contacts and being hit only; flat skill grants are not base gains.
- const attackIntervalScale=1.3,castTime=Object.freeze({basic:.7,skill:1,ult:1.5});
+ const attackIntervalScale=1.3,castTime=Object.freeze({basic:.8,skill:1.2,ult:1.8});
  function summarizeFight(b){
   if(!b?.result)return null;
   return {stage:b.stage,result:b.result,time:Math.round(b.time*10)/10,
@@ -166,14 +167,14 @@ const Paper = (() => {
    spawn(id,false,cell,(255+12*s)*(big?2.7:far?.83:1),(14+.60*s)*(big?1.55:1),id==='hound'?.95:1.25,far?3.55:1.15,big);
   }
   const alive=side=>units.filter(q=>q.ally===side&&q.hp>0);
-  function emit(kind,u,v,amount=0){events.push({kind,u:u.key,v:v.key,amount:Math.round(amount),delta:kind==='hit'?-amount:['heal','revive','vitals'].includes(kind)?amount:0,action,cast,at:t,src:{x:u.x,y:u.y},dst:{x:v.x,y:v.y}})}
+  function emit(kind,u,v,amount=0,shieldDelta=0){events.push({kind,u:u.key,v:v.key,amount:Math.round(amount),shieldDelta,delta:kind==='hit'?-amount:['heal','revive','vitals'].includes(kind)?amount:0,action,cast,at:t,src:{x:u.x,y:u.y},dst:{x:v.x,y:v.y}})}
   function boon(kind,u,v,seconds){v[kind]=Math.max(v[kind],t+seconds);emit(kind,u,v)}
   function taunt(u,v){v.forced=u.key;boon('taunt',u,v,3)}
   function gift(u,v,x){rage(v,x);emit('gift',u,v,x)}
   function mark(u,v,until){v.marked=until;emit('mark',u,v)}
   function stun(u,v,until){v.stun=until;emit('stun',u,v)}
   function immune(u,v,until){v.immune=until;emit('ward',u,v)}
-  function shield(u,v,x){if(r.lead==='tinkerer'&&v.ally)x*=1.25;v.shield+=x;emit('shield',u,v,x)}
+  function shield(u,v,x){if(r.lead==='tinkerer'&&v.ally)x*=1.25;v.shield+=x;emit('shield',u,v,x,x)}
   function heal(u,v,x){if(!v||!v.hp)return;let d=Math.min(v.max-v.hp,x*(r.lead==="bard"&&v.ally?1.2:r.lead==="witchdoctor"&&v.ally&&v.hp<v.max*.5?1.35:1));v.hp+=d;u.stats.healing+=d;if(d>=1)emit('heal',u,v,d);else{if(d>0)emit('vitals',u,v,d);if(action==='ult'||!action)emit('blessing',u,v)}}
   function rage(u,a){if(u&&u.hp>0)u.rage=Math.min(100,u.rage+a*(u.ally?1+.1*r.boost[2]:1))}
   function damage(u,v,x,split=false){
@@ -192,7 +193,7 @@ const Paper = (() => {
    const absorb=Math.min(x,v.shield);v.shield-=absorb;
    const actual=Math.min(x-absorb,v.hp);v.hp-=actual;
    v.stats.hpLost+=actual;v.stats.shieldLost+=absorb;u.stats.damage+=actual+absorb;
-   rage(v,9*baseRageScale);emit('hit',u,v,actual);
+   rage(v,9*baseRageScale);emit('hit',u,v,actual,-absorb);
    if(u.id==='warden'&&u.hp>0){
     const leech=actual*(.08+.03*u.skills[0]);heal(u,u,leech);
     if(u.skills[0]===3)heal(u,alive(true).filter(q=>q!==u).sort(low)[0],leech);
@@ -310,6 +311,6 @@ const Paper = (() => {
   }
   return {stage:s,units,step,events,get time(){return t},get result(){return result}};
  }
- return {attackIntervalScale,castTime,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,arena};
+ return {attackIntervalScale,castTime,drawLeads,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,arena};
 })();
 if(typeof module!=='undefined')module.exports=Paper;

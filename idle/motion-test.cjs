@@ -19,7 +19,9 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
    const u=b.units[0],v=b.units.find(q=>!q.ally);v.x=u.x;v.y=u.y-spacing;
    b.units.forEach(z=>{z.cd=z===u?.05:5;z.walk=false});
    u.rage=mode==='ult'?100:0;u.delay=5;u.skill=mode==='skill'?0:9;
-   globalThis.poseTrace=[];globalThis.castTrace=[];globalThis.shotTrace=[];
+   globalThis.poseTrace=[];globalThis.castTrace=[];globalThis.shotTrace=[];globalThis.glowTrace=[];
+   const card=document.querySelector(".slot");
+   new MutationObserver(()=>{const on=card.classList.contains("ulting");if(on!==glowTrace.at(-1)?.on)glowTrace.push({on,t:visual})}).observe(card,{attributes:true,attributeFilter:["class"]});
    const actor=document.querySelector('#u0 .actor');
    new MutationObserver(()=>{
     const pose=actor.querySelector('.motion-frame')?.dataset.motion;
@@ -40,12 +42,15 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   await p.waitForSelector('#u0 [data-motion="charge"]');const art=p.locator('#u0 .motion-frame');
   const measure=()=>art.evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el),anchor=parseFloat(s.transformOrigin.split(' ')[1])/el.offsetHeight;return {height:r.height,width:r.width,base:el.offsetHeight,foot:r.top+r.height*anchor}});
   const a=await measure();
+  const ultSlot=p.locator('.slot[data-hero="frostmage"]');
+  await ultSlot.waitFor();assert.equal(await ultSlot.evaluate(e=>e.classList.contains('ulting')),true);
+  const startGlow=await p.evaluate(()=>ultCards.get(0));
   assert.equal(await p.locator('.cast-name.ult').count(),0);
   await p.waitForSelector('#u0 [data-motion="cast"]');
   const c=await measure();
   const badge=p.locator('.cast-name.ult[data-actor="0"]');await badge.waitFor();
   assert.equal(await badge.textContent(),'永冬');
-  const head=await p.locator('#u0 .meter').boundingBox(),name=await badge.boundingBox();assert.ok(name.y+name.height<head.y);
+  const head=await p.locator('#u0 .life').boundingBox(),name=await badge.boundingBox();assert.ok(name.y+name.height<head.y);
   assert.ok(Math.abs(c.height/a.base-1.15)<.015&&Math.abs(a.base-c.base)<1,c);
   assert.ok(Math.abs(c.foot-a.foot)<2,JSON.stringify({c,a}));
   const ice=p.locator('.paper-fx.ground[data-fx="hit"]');await ice.first().waitFor();
@@ -57,8 +62,9 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,'ice-cast.png')});
   await p.waitForTimeout(160);assert.equal(await ice.first().evaluate(e=>e.getAnimations()[0].currentTime),t);
   await p.locator('[data-cmd=pause]').click();
-  await p.waitForSelector('#u0 [data-motion="settle"]');
-  await p.waitForSelector('#u0 [data-motion="idle"]');
+  await p.waitForFunction(()=>poseTrace.some(x=>x.pose==='settle')&&poseTrace.at(-1)?.pose==='idle'&&glowTrace.some(x=>x.on)&&glowTrace.at(-1)?.on===false,null,{timeout:4000});
+  const glow=await p.evaluate(()=>glowTrace);
+  assert.ok(Math.abs(glow.at(-1).t-startGlow-2)<.12,JSON.stringify(glow));
   const q=await measure();assert.ok(Math.abs(1-q.height/q.base)<.012);
   // New allies: buff is independently drawn on every member.
   await p.evaluate(()=>cancelAnimationFrame(tick));
@@ -72,19 +78,19 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   await stage(['tinkerer','blossom','witchdoctor','alchemist','stormcaller']);
   await p.waitForFunction(()=>document.querySelectorAll('.paper-fx.ground[data-fx=shield]').length===5);
   const times=await p.evaluate(()=>Object.fromEntries(['basic','skill','ult'].map(k=>[k,[PaperMotion.duration(k),PaperMotion.pose(k,PaperMotion.duration(k)-.00001),PaperMotion.pose(k,PaperMotion.duration(k))]])));
-  assert.deepEqual(times,{basic:[.7,'settle','idle'],skill:[1,'skill-settle','idle'],ult:[1.5,'settle','idle']});
-  for(const [mode,start,release,recovery] of [['basic','ready','strike','settle'],['skill','skill-ready','skill-cast','skill-settle']]){
+  assert.deepEqual(times,{basic:[.8,'settle','idle'],skill:[1.2,'skill-settle','idle'],ult:[1.8,'settle','idle']});
+  for(const [mode,start,windup,release,recovery] of [['basic','ready','windup','strike','settle'],['skill','skill-ready','skill-windup','skill-cast','skill-settle']]){
    await p.evaluate(()=>cancelAnimationFrame(tick));await stage(['frostmage','tinkerer','cleric'],mode);
    if(mode==='skill'){
     const name=p.locator('.cast-name.skill[data-actor="0"]');await name.waitFor();
     const stageInfo=await p.evaluate(()=>({name:Paper.heroes.frostmage.moves[1][0],entry:castTrace[0],start:poseTrace.find(p=>p.pose==='skill-ready')?.t}));
     assert.equal(await name.textContent(),stageInfo.name);assert.equal(stageInfo.entry.phase,'skill-cast');
-    assert.ok(Math.abs(stageInfo.entry.t-stageInfo.start-.25)<.060,JSON.stringify(stageInfo));
+    assert.ok(Math.abs(stageInfo.entry.t-stageInfo.start-.53)<.060,JSON.stringify(stageInfo));
     if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,'skill-name.png')});
    }
-   await p.waitForFunction(()=>poseTrace.at(-1)?.pose==='idle'&&poseTrace.length>=4,null,{timeout:3500});
+   await p.waitForFunction(()=>poseTrace.at(-1)?.pose==='idle'&&poseTrace.length>=5,null,{timeout:3500});
    const trace=await p.evaluate(()=>poseTrace);
-   assert.deepEqual(trace.map(p=>p.pose).filter((p,i)=>i||p!=='idle'),[start,release,recovery,'idle']);
+   assert.deepEqual(trace.map(p=>p.pose).filter((p,i)=>i||p!=='idle'),[start,windup,release,recovery,'idle']);
    const elapsed=trace.at(-1).t-trace.find(p=>p.pose===start).t;
    assert.ok(Math.abs(elapsed-times[mode][0])<.07,JSON.stringify(trace));
   }
@@ -121,7 +127,29 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
    await p.mouse.move(10,10);await p.waitForTimeout(200);
    await p.screenshot({path:path.join(process.env.SHOTS,'stagger-and-units.png')});
   }
+  const shieldCheck=await p.evaluate(()=>{
+   cancelAnimationFrame(tick);
+   r=P.run('paladin');P.join(r,'paladin');P.join(r,r.offer[0]);P.join(r,r.offer[0]);
+   field(true);cancelAnimationFrame(tick);
+   const u=b.units[0],foe=b.units.find(q=>!q.ally),unit=document.querySelector('#u0');
+   const life=unit.querySelector('.life').getBoundingClientRect(),m=unit.querySelector('.shield-meter');
+   const first={width:m.getBoundingClientRect().width,lifeWidth:life.width,above:m.getBoundingClientRect().bottom<life.top,pct:m.querySelector('i').style.width};
+   function advances(){b.step();b.events.forEach(feedback);visual=b.time+1.1;paint();sync()}
+   for(const q of b.units)q.cd=100;
+   foe.x=u.x;foe.y=u.y-1;foe.cd=0;foe.power=12;
+   advances();
+   const depleted=parseFloat(m.querySelector('i').style.width);
+   foe.cd=100;u.cd=0;u.rage=100;
+   advances();
+   const filled=parseFloat(m.querySelector('i').style.width),max=+m.getAttribute('aria-valuemax');
+   u.cd=100;foe.cd=0;foe.power=10000;
+   advances();
+   return {first,depleted,filled,max,removed:m.hidden,peak:Math.ceil(shown[0].shieldPeak)};
+  });
+  assert.ok(Math.abs(shieldCheck.first.width-shieldCheck.first.lifeWidth)<1&&shieldCheck.first.above,JSON.stringify(shieldCheck));
+  assert.equal(shieldCheck.first.pct,'100%');assert.ok(shieldCheck.depleted>0&&shieldCheck.depleted<100,JSON.stringify(shieldCheck));
+  assert.equal(shieldCheck.filled,100);assert.equal(shieldCheck.max,shieldCheck.peak);assert.equal(shieldCheck.removed,true);
   assert.deepEqual(errors,[]);
-  console.log('18 atlases, 39 stages; basic .7s, skill 1s, ult 1.5s; cast names and half-speed readable FX; blade arc; normalized height and hover; foot fixed');
+  console.log('18 atlases, 39 stages; basic .8s, skill 1.2s, ult 1.8s; cast names and half-speed readable FX; blade arc; normalized height and hover; foot fixed');
  } finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

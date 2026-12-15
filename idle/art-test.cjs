@@ -30,7 +30,11 @@ for(const id of ids){
    await Promise.all(preloaded.map(i=>i.decode()));
    for(const i of preloaded)check(i.naturalWidth===2048&&i.naturalHeight===640,'wrong sheet '+i.src);
    const figures=[...document.querySelectorAll('.bookmark img')];
-   check(figures.length===18,'all 18 bookmarks');
+   check(figures.length===5,'five draft bookmarks');
+   await Promise.all(Paper.ids.map(async id=>{
+    const i=new Image;i.src='assets/glass/'+id+'.webp';await i.decode();
+    check(i.naturalWidth===i.naturalHeight&&i.naturalWidth>=240,'glass source normalization '+id);
+   }));
    await Promise.all(figures.map(i=>i.decode()));
    for(const id of Paper.ids){
     const hero=manifest.heroes[id];check(PaperSize[id]===hero.height,'scale '+id);
@@ -41,10 +45,10 @@ for(const id of ids){
     const staticH=staticPic.getBoundingClientRect().height;
     field(true);cancelAnimationFrame(tick);
     const u=b.units[0],el=document.getElementById('u0'),pic=el.querySelector('img');
-    for(const [type,time,slot] of [['basic',0,0],['basic',.2,1],['basic',.6,2],['skill',.3,3],['ult',.2,4],['ult',.55,5],['ult',1.2,6],['ult',1.6,2]]){
+    for(const [type,time,slot] of [['basic',0,0],['basic',.2,4],['basic',.4,1],['basic',.7,2],['skill',.22,4],['skill',.6,3],['ult',.2,4],['ult',.8,5],['ult',1.55,6],['ult',1.9,2]]){
      acting.set(0,{type,at:0,dir:1});visual=time;frame(u,el,pic);
      const layer=el.querySelector('.motion-frame'),box=layer.getBoundingClientRect();
-     check(Number(layer.dataset.cell)===slot,id+' wrong slot '+slot);
+     check(Number(layer.dataset.cell)===(type==='basic'&&time===.2?(id==='hunter'?3:id==='ember'?5:4):type==='basic'&&time===.4&&id==='hunter'?5:type==='skill'&&time===.22&&id==='ember'?5:slot),id+' wrong slot '+slot);
      check(Math.abs(box.height*manifest.neutral/manifest.cell[1]-staticH)<1.2,id+' size changed');
      check(Math.abs(box.width/box.height-1.6)<.01,id+' ratio');
      check(getComputedStyle(layer).backgroundSize==='400% 200%',id+' grid');
