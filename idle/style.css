@@ -294,3 +294,12 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 
 .scene .roster{transform:translateX(-50%) scale(var(--grid-roster-fit,1));transform-origin:50% 100%}
+
+/* One carved gold moulding for both sides, rendered above the artwork and never part of the portrait. */
+.scene .slot :is(.card-front,.card-back){border-color:#9b703d;box-shadow:inset 0 0 0 1px #42301f,0 2px 4px #150e0b90}
+.scene .slot .card-back{box-shadow:0 0 8px #bf822f,0 0 17px rgb(250 183 64 / var(--cast-shine,0))}
+.scene .slot :is(.card-front,.card-back)::after{
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:url(assets/battle-gilt-frame.svg?v=1) center/100% 100% no-repeat;
+}
+.scene .slot b{border-color:#ac804d;background:linear-gradient(#332419ef,#211710f5);box-shadow:inset 0 1px #dfb77e44,0 1px 1px #130d097a}

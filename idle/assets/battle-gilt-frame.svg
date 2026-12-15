@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 200" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+  <linearGradient id="wood" x2=".85" y2="1">
+   <stop stop-color="#593710"/><stop offset=".22" stop-color="#ac7737"/><stop offset=".44" stop-color="#382516"/><stop offset=".72" stop-color="#774815"/><stop offset="1" stop-color="#3a2317"/>
+  </linearGradient>
+  <linearGradient id="gilt" x1=".12" x2=".88" y2="1">
+   <stop stop-color="#ffe9ab"/><stop offset=".16" stop-color="#e6b869"/><stop offset=".36" stop-color="#aa7339"/><stop offset=".57" stop-color="#efd08a"/><stop offset=".75" stop-color="#8b5b2c"/><stop offset="1" stop-color="#d7ab65"/>
+  </linearGradient>
+  <linearGradient id="trim" x2="0" y2="1">
+   <stop stop-color="#f7d683"/><stop offset=".42" stop-color="#b18048"/><stop offset="1" stop-color="#f3d492"/>
+  </linearGradient>
+  <path id="outer" d="M60 2.8C25.7 2.8 3 22.7 3 52v140.6q0 4.4 4.4 4.4h105.2q4.4 0 4.4-4.4V52C117 22.7 94.3 2.8 60 2.8Z"/>
+  <path id="inner" d="M60 6.4C28.3 6.4 6.6 25.8 6.6 52v139.2q0 2.3 2.3 2.3h102.2q2.3 0 2.3-2.3V52C113.4 25.8 91.7 6.4 60 6.4Z"/>
+  <path id="corner" d="M5 190c4 0 6-1 6-4.3 1 5.4 2.6 7.7 8.3 8.5-3.7 1.1-7.1 1.3-10.1-.1L5 190Z"/>
+  <path id="crest" d="M60 2l5 4.4-5 5.8-5-5.8L60 2Zm-3.9 6.9c-4.3-4.2-8.4-4.4-12.1-1.8 3.5.3 5.3 1.8 6.1 4.1 2-1.7 4.1-2.4 6-2.3Zm7.8 0c4.3-4.2 8.4-4.4 12.1-1.8-3.5.3-5.3 1.8-6.1 4.1-2-1.7-4.1-2.4-6-2.3Z"/>
+ </defs>
+ <g fill="none">
+  <use href="#outer" stroke="#1f150d" stroke-width="5.2"/>
+  <use href="#outer" stroke="url(#wood)" stroke-width="3.7"/>
+  <use href="#outer" stroke="url(#gilt)" stroke-width="1.7"/>
+  <use href="#inner" stroke="#352418" stroke-width="2.15" opacity=".85"/>
+  <use href="#inner" stroke="url(#trim)" stroke-width=".95"/>
+ </g>
+ <g stroke="#64401f" stroke-width=".7" stroke-linejoin="round" fill="url(#gilt)">
+  <use href="#crest"/><use href="#corner"/><use href="#corner" transform="translate(120) scale(-1 1)"/>
+  <path d="M3 68l2.4 4L3 76l-2.1-4L3 68Zm114 0 2.1 4-2.1 4-2.4-4L117 68Z"/>
+ </g>
+ <path d="M60 5l1.6 1.8-1.6 2-1.6-2L60 5Z" fill="#fff2c1"/>
+</svg>
