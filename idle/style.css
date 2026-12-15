@@ -346,7 +346,8 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  transform:scale(var(--portrait-zoom,1.72));
  transform-origin:var(--portrait-focus-x,50%) var(--portrait-focus-y,1%);
 }
-.scene .slot[data-hero="swordsman"] :is(.card-front,.card-back),
+.scene .slot[data-hero="swordsman"] .card-front{--portrait-focus-x:58%;--portrait-focus-y:5%;--portrait-zoom:1.52}
+.scene .slot[data-hero="swordsman"] .card-back{--portrait-focus-x:46%;--portrait-focus-y:5%;--portrait-zoom:1.50}
 .scene .slot[data-hero="blossom"] :is(.card-front,.card-back){--portrait-focus-y:7%}
 .scene .slot[data-hero="blossom"] .card-front{--portrait-focus-x:65%}
 .scene .slot[data-hero="gunslinger"] .card-back{--portrait-focus-x:51%;--portrait-focus-y:4%}

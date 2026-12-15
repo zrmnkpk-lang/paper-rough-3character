@@ -35,8 +35,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.match(presentation.portrait,/assets\/battle-portraits\/[a-z]+-normal\.webp/);
    const faces=await page.locator('.slot').evaluateAll(slots=>slots.map(slot=>({id:slot.dataset.hero,front:slot.querySelector('.card-front img').getAttribute('src'),back:slot.querySelector('.card-back img').getAttribute('src')})));
    for(const {id,front,back} of faces){
-    assert.equal(front,'assets/battle-portraits/'+id+'-normal.webp');
-    assert.equal(back,'assets/battle-portraits/'+id+'-ultimate.webp');
+    const cache=id==='swordsman'?'?proportion2':'';
+    assert.equal(front,'assets/battle-portraits/'+id+'-normal.webp'+cache);
+    assert.equal(back,'assets/battle-portraits/'+id+'-ultimate.webp'+cache);
    }
    await shot('field');assert.equal(await page.locator('.cell.ally').count(),15);
    assert.equal(await page.locator('.cell').count(),32);

@@ -10,13 +10,21 @@ const PaperPortrait=(()=>{
   witchdoctor:['#39534F',.58,.02,.42],tinkerer:['#5B4941',.55,.015,.445],stormcaller:['#4C4A68',.55,.01,.415]
  });
  for(const row of Object.values(palette))Object.freeze(row);
+ // Per-window adjustments from the original paper cutouts, independent of palette.
+ const cropOverrides=Object.freeze({
+  axeman:{avatar:[.49,-.008,.34],bookmark:[.47,-.012,.46]},
+  swordsman:{bookmark:[.66,-.025,.455]},
+  nightwatch:{bookmark:[.62,-.023,.475]},
+  blossom:{bookmark:[.69,-.009,.435]},
+  tinkerer:{bookmark:[.54,-.023,.48]}
+ });
  const source=(id,pose)=>'assets/heroes/'+id+'-'+pose+'.webp?e1';
  function miniature(id,mode='bookmark'){
-  const [color,x,top,h]=palette[id],avatar=mode==='avatar';
-  const span=avatar?h*.79:h, rise=avatar?Math.max(0,top-.009):top;
+  const [color,cx,top,h]=palette[id],avatar=mode==='avatar';
+  const [x,rise,span]=cropOverrides[id]?.[mode]??[cx,avatar?Math.max(0,top-.009):top,avatar?h*.79:h];
   return '<span class="paper-mini paper-mini-'+mode+'" style="--portrait-bg:'+color+';--head-x:'+x*100+'%;--source-scale:'+100/span+'%;--source-top:'+(-rise*100/span)+'%"><img alt="" draggable="false" decoding="async" src="'+source(id,'idle')+'"></span>';
  }
- const battleImg=(id,face)=>'<img alt="" draggable="false" decoding="async" src="assets/battle-portraits/'+id+'-'+face+'.webp" data-fallback="'+(face==='normal'?source(id,'portrait'):'assets/glass/ult-'+id+'.webp')+'">';
+ const battleImg=(id,face)=>'<img alt="" draggable="false" decoding="async" src="assets/battle-portraits/'+id+'-'+face+'.webp'+(id==='swordsman'?'?proportion2':'')+'" data-fallback="'+(face==='normal'?source(id,'portrait'):'assets/glass/ult-'+id+'.webp')+'">';
  function battle(id){return '<span class="card-face"><span class="card-turn"><span class="card-front">'+battleImg(id,'normal')+'</span><span class="card-back" aria-hidden="true">'+battleImg(id,'ultimate')+'</span></span></span>';}
  return {palette,miniature,battle};
 })();
