@@ -33,7 +33,7 @@ if(!r){try{leadOffer=JSON.parse(localStorage.getItem(drawKey))||[]}catch{}if(!Ar
 const header=(title,subtitle)=>'<header>'+btn('guide','玩法','plain')+'<div><small>'+subtitle+'</small><h2>'+title+'</h2></div>'+btn('reset','重开','plain')+'</header>';
 const portraitRatio=Object.freeze({"alchemist":0.47216,"axeman":0.57534,"bard":0.46889,"blossom":0.47216,"captain":0.46889,"cleric":0.57306,"druid":0.57306,"ember":0.43446,"frostmage":0.57763,"gunslinger":0.50342,"hunter":0.43446,"nightwatch":0.46889,"paladin":0.56393,"stormcaller":0.47216,"swordsman":0.57534,"tinkerer":0.47216,"warden":0.4382,"witchdoctor":0.47216});
 const paperCard=(id,turn=false)=>'<span class="card-face">'+(turn?
- '<span class="card-turn" style="--portrait-ratio:'+portraitRatio[id]+'"><span class="card-front">'+img(id,'portrait')+'</span><span class="card-back" aria-hidden="true"><img alt="" draggable="false" src="assets/glass/'+id+'.webp"></span></span>':
+ '<span class="card-turn" style="--portrait-ratio:'+portraitRatio[id]+'"><span class="card-front">'+img(id,'portrait')+'</span><span class="card-back" aria-hidden="true"><img alt="" draggable="false" src="assets/glass/ult-'+id+'.webp"></span></span>':
  img(id,'portrait'))+'</span>';
 const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+paperCard(id,cmd==='slot')+meta+'</button>';
 function info(id,skills=[0,0,0]){
@@ -247,9 +247,10 @@ function sync(){
     // Both directions follow the existing two-second battle-clock cue, including pause and speed.
     const ramp=Math.min(1,elapsed/.24,(2-elapsed)/.24),flip=ramp*ramp*(3-2*ramp);
     s.style.setProperty('--card-flip',180*flip+'deg');
+    s.style.setProperty('--ult-card-scale',String(lessMotion.matches?(flip>=.5?1.5:1):1+.5*flip));
     s.classList.toggle('glass-up',flip>=.5);
    }else{
-    s.style.removeProperty('--cast-shine');s.style.removeProperty('--card-flip');
+    s.style.removeProperty('--cast-shine');s.style.removeProperty('--card-flip');s.style.removeProperty('--ult-card-scale');
     s.classList.remove('glass-up');ultCards.delete(u.key);
    }
   }

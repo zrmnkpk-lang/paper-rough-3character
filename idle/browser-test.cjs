@@ -21,12 +21,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    await shot('book');await command('start');await shot('pick');await act('.pick');await act('.pick');
    const presentation=await page.evaluate(()=>{
      const s=document.querySelector('.scene'),b=document.querySelector('.board'),tray=document.querySelector('.tray'),card=document.querySelector('.slot .card-face');
-     return {boardTop:(b.offsetTop+b.clientHeight*.31)/s.clientHeight,tray:getComputedStyle(tray).backgroundColor,card:[card.clientWidth,card.clientHeight],portrait:card.querySelector('img').getAttribute('src')};
+     const cardTop=Math.min(...[...s.querySelectorAll('.slot,.empty')].map(x=>x.getBoundingClientRect().top));
+     const boardBottom=Math.max(...[...b.querySelectorAll('.cell')].map(x=>x.getBoundingClientRect().bottom));
+     return {boardTop:(b.offsetTop+b.clientHeight*.31)/s.clientHeight,tray:getComputedStyle(tray).backgroundColor,card:[card.clientWidth,card.clientHeight],portrait:card.querySelector('img').getAttribute('src'),clearance:cardTop-boardBottom};
    });
    assert.ok(presentation.boardTop>.37,JSON.stringify(presentation));
    assert.equal(presentation.tray,'rgba(0, 0, 0, 0)');
+   assert.ok(presentation.clearance>=14,JSON.stringify(presentation));
    const oldRoster=touch?Math.min(157,Math.max(90,height*.15)):Math.min(162,Math.max(86,height*.16));
-   assert.ok(presentation.card[0]>30&&Math.abs(presentation.card[1]-(oldRoster-22)*1.3)<1,JSON.stringify(presentation));
+   assert.ok(presentation.card[0]>30&&Math.abs(presentation.card[1]-(oldRoster-22)*1.3*1.22)<1,JSON.stringify(presentation));
    assert.match(presentation.portrait,/assets\/heroes\/[a-z]+-portrait\.webp/);
    await shot('field');assert.equal(await page.locator('.cell:not(.enemy)').count(),24);
    const offsets=await page.evaluate(()=>Paper.cells.map(c=>{

@@ -131,20 +131,21 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 
 /* Full-bleed layered paper plates and floating paper bookmarks. */
 .scene{
- --previous-roster-h:clamp(86px,16vh,162px);--portrait-h:calc((var(--previous-roster-h) - 22px)*1.3);--card-h:calc(var(--portrait-h) + 19px);
+ --previous-roster-h:clamp(86px,16vh,162px);--portrait-h:calc((var(--previous-roster-h) - 22px)*1.3*1.22);--card-h:calc(var(--portrait-h) + 19px);
+ --board-top:22%;--board-floor:calc(var(--card-h) + max(8px,env(safe-area-inset-bottom)) + 23px);
  width:100%;height:100dvh;min-height:495px;max-width:none;isolation:isolate;
 }
 .scene header{z-index:7}
 .scene .world{position:absolute;inset:0;width:100%;display:block}
 .scene .plate{background:url(assets/vista-woods.webp) center center/100% 100% no-repeat;filter:none}
-.scene.ch1 .plate{background-image:url(assets/vista-city.webp?tone1)}
-.scene.ch2 .plate{background-image:url(assets/vista-throne.webp?tone1)}
+.scene.ch1 .plate{background-image:url(assets/vista-city.webp?balance2)}
+.scene.ch2 .plate{background-image:url(assets/vista-throne.webp?balance2)}
 .scene.ch0 .plate{filter:saturate(.88) brightness(.95)}
 .scene.ch2 .world:before{content:none}
 .scene .plate:after{background:linear-gradient(180deg,#12152367 0,transparent 22%,transparent 90%,#1e161629)}
 .scene .board{
- position:absolute;left:50%;top:auto;bottom:18%;transform:translateX(-50%);
- width:min(86%,157dvh);height:61%;margin:0;
+ position:absolute;left:50%;top:var(--board-top);bottom:var(--board-floor);transform:translateX(-50%);
+ width:min(86%,157dvh);height:auto;margin:0;
 }
 .scene .side-label{top:19%;text-shadow:0 1px 2px #211717}
 .scene .cell:not(.here):not(.over):not(:hover){opacity:.49}
@@ -171,7 +172,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 .scene .roster{
  position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
- width:min(95%,550px);height:var(--card-h);
+ width:min(95%,660px);height:var(--card-h);
  gap:clamp(3px,1vw,14px);isolation:isolate;align-items:stretch;
 }
 .scene .roster .slot,.scene .roster .empty{flex:1;min-width:0}
@@ -190,7 +191,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 .battle .slot small{inset:auto 4px 20px auto;font-size:10px;padding:2px 3px}
 .scene .lead:after{left:2px;z-index:4}
-.scene .slot.ulting{z-index:20;transform:translateY(-4px) scale(1.22);filter:none}
+.scene .slot.ulting{z-index:20;transform:translateY(-4px) scale(var(--ult-card-scale,1));filter:none}
  .scene .slot.ulting .card-face img{
  filter:drop-shadow(0 0 4px #fff1b0) drop-shadow(0 0 9px rgb(255 180 52 / var(--cast-shine)));
 }
@@ -206,9 +207,9 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  --recover-lean:-2deg;
 }
 @media (max-aspect-ratio:1/1){
- .scene{--previous-roster-h:clamp(90px,15dvh,157px)}
+ .scene{--previous-roster-h:clamp(90px,15dvh,157px);--board-top:24%;--board-floor:calc(var(--card-h) + max(8px,env(safe-area-inset-bottom)) + 48px)}
  .scene .plate{background-size:auto 100%;background-position:center}
- .scene .board{bottom:20%;width:98%;height:56%}
+ .scene .board{width:98%}
  .scene .controls{left:auto;right:3%;bottom:calc(var(--card-h) + 11px)}
  .scene .controls #hint{display:none}
  .scene .roster{gap:clamp(4px,1.5vw,8px)}
@@ -217,11 +218,11 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 @media(max-height:560px) and (orientation:landscape){
  .scene{--previous-roster-h:75px;min-height:350px}
- .scene .board{bottom:20%;width:min(89%,155dvh);height:61%}
+ .scene .board{width:min(89%,155dvh)}
  .scene .controls #hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){
- .scene .slot.ulting{transform:translateY(-2px) scale(1.12);transition:none}
+ .scene .slot.ulting{transform:translateY(-2px) scale(var(--ult-card-scale,1));transition:none}
  .scene .slot.ulting .card-face img{filter:drop-shadow(0 0 5px #f7ce76)}
  .scene .slot.ulting:before{opacity:1}
 }
