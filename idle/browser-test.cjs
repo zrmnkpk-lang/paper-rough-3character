@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    const state=async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('paper-dawn/party-v1')));
    assert.equal(await page.locator('.bookmark').count(),10);
    await shot('book');await command('start');await shot('pick');await act('.pick');await act('.pick');
-   await shot('field');assert.equal(await page.locator('.cell:not(.enemy)').count(),15);
+   await shot('field');assert.equal(await page.locator('.cell:not(.enemy)').count(),24);
    const split=await page.locator('.board').evaluate(board=>{
      const middle=board.getBoundingClientRect().left+board.clientWidth/2;
      const x=e=>e.getBoundingClientRect().left+e.getBoundingClientRect().width/2;
@@ -24,16 +24,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
      return {left:[...board.querySelectorAll('.cell:not(.enemy),.unit.friend')].every(e=>x(e)<middle),right:[...board.querySelectorAll('.cell.enemy,.unit.foe')].every(e=>x(e)>middle),enemyLocked:[...board.querySelectorAll('.cell.enemy')].every(e=>e.disabled),ally:size('.unit.friend'),foe:size('.unit.foe')};
    });
    assert.ok(split.left&&split.right&&split.enemyLocked, JSON.stringify(split));
-   for(let axis=0;axis<2;axis++)assert.ok(Math.abs(split.ally[axis]-2*split.foe[axis])<1, JSON.stringify(split));
+   for(let axis=0;axis<2;axis++)assert.ok(Math.abs(split.ally[axis]-split.foe[axis])<1, JSON.stringify(split));
    const id=(await state()).party[1].id;
-   if(touch){await command('slot:'+id);await command('cell:20')}
+   if(touch){await command('slot:'+id);await command('cell:47')}
    else{
-    const s=await page.locator('[data-cmd="slot:'+id+'"]').boundingBox(),d=await page.locator('[data-cell="20"]').boundingBox();
+    const s=await page.locator('[data-cmd="slot:'+id+'"]').boundingBox(),d=await page.locator('[data-cell="47"]').boundingBox();
     await page.mouse.move(s.x+s.width/2,s.y+s.height/2);await page.mouse.down();
     await page.mouse.move(d.x+d.width/2,d.y+d.height/2,{steps:12});await page.mouse.up();
    }
-   assert.equal((await state()).party[1].cell,20);
-   await page.reload();assert.equal((await state()).party[1].cell,20);
+   assert.equal((await state()).party[1].cell,47);
+   await page.reload();assert.equal((await state()).party[1].cell,47);
    await command('fight');await command('pause');await command('speed');await command('speed');
    await command('pause');await page.waitForTimeout(550);await shot('battle');
    await page.waitForSelector('[data-cmd="choose:0"]',{timeout:14000});await shot('reward');await command('choose:0');

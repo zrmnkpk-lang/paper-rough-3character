@@ -1,6 +1,21 @@
 // node test.cjs: reproducible simulation, no DOM or dependencies.
 const P=require('./engine.js'),assert=require('node:assert/strict');
 assert.deepEqual(P.stages.map((s,i)=>s.boss?i+1:null).filter(Boolean),[11,20,29]);
+assert.equal(P.cells.length,48);
+assert.equal(P.cells.filter(c=>c.ally).length,24);
+assert.equal(new Set(P.cells.map(c=>c.x+','+c.y)).size,48);
+for(let i=0;i<30;i++)assert.deepEqual(P.pos(i),{x:i%5+(.5*(Math.floor(i/5)%2)),y:Math.floor(i/5)*.87});
+{
+ const r=P.run('warden');
+ P.join(r,'warden',()=>0);P.join(r,r.offer[0],()=>0);P.join(r,r.offer[0],()=>0);
+ assert.equal(P.place(r,'warden',40),false);
+ assert.equal(P.place(r,'warden',47),true);
+ const b=P.battle(r);
+ assert.deepEqual({x:b.units[0].x,y:b.units[0].y},P.pos(47));
+ b.step();
+ assert.ok(b.units[0].y>4.35,'playable expanded area must not snap to the old board rails');
+}
+
 let seed=1,success=0,fights=0,casts=0;
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 for(let j=0;j<70;j++){
@@ -20,7 +35,7 @@ for(let j=0;j<70;j++){
    const [p,q]=r.party,c=p.cell;
    assert(!P.place(r,p.id,14));assert(P.place(r,p.id,q.cell));assert.equal(q.cell,c);assert(P.place(r,p.id,c));
    const b=P.battle(r);assert.equal(new Set(b.units.map(u=>u.cell)).size,b.units.length);
-   for(const u of b.units)assert.equal(u.ally,u.cell>=15);
+   for(const u of b.units)assert.equal(u.ally,P.isAllyCell(u.cell));
    while(!b.result){b.step();casts+=b.events.filter(e=>e.kind==='ult').length}
    fights++;assert(b.time<90.1);
    if(!P.win(r,b,rand))break;

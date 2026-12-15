@@ -46,7 +46,19 @@ const Paper = (() => {
  ['常青','全队每秒恢复攻击力 60% 的生命，持续 4 秒，每级 +10%','每次治疗同时生成等量护盾']);
  const ids=Object.keys(heroes),chapters=['宫外林地','宫城石板广场','烬冠王庭'],team=['生命','伤害','回怒'],tracks=['被动','小技能','大招'];
  const stages=chapters.flatMap((name,ch)=>Array.from({length:ch?9:11},(_,i)=>({name,ch,n:i+1,boss:i===(ch?8:10)})));
- const pos=i=>({x:i%5+(.5*(Math.floor(i/5)%2)),y:Math.floor(i/5)*.87});
+ // Keep existing indices 0–29 stable for saved runs. Extra cells extend the actual movement bounds.
+ const cells=[];
+ const addCell=(row,depth)=>cells.push(Object.freeze({
+  id:cells.length,row,depth,ally:depth>=3,col:7-(depth+1),
+  x:row+((depth&1)*.5),y:depth*.87
+ }));
+ for(let depth=0;depth<6;depth++)for(let row=0;row<5;row++)addCell(row,depth);
+ for(const depth of [-1,6])for(let row=0;row<5;row++)addCell(row,depth);
+ for(let depth=-1;depth<=6;depth++)addCell(5,depth);
+ Object.freeze(cells);
+ const isAllyCell=i=>Number.isInteger(i)&&cells[i]?.ally===true;
+ const pos=i=>({x:cells[i].x,y:cells[i].y});
+ const arena=Object.freeze({x0:0,x1:5.5,y0:-.87,y1:6*.87});
  function run(lead){return {lead,party:[],boost:[0,0,0],stage:0,phase:'recruit',offer:[],wins:0};}
  const maxHP=(r,p)=>Math.round(heroes[p.id].hp*(1+r.boost[0]*.1+(r.lead==='cleric'?.12:0)));
  function pick(a,rng=Math.random){
@@ -61,7 +73,7 @@ const Paper = (() => {
   else{r.phase='deploy';r.offer=[]}return true;
  }
  function place(r,id,cell){
-  if(r.phase!=='deploy'||!Number.isInteger(cell)||cell<15||cell>=30)return false;
+  if(r.phase!=='deploy'||!isAllyCell(cell))return false;
   const p=r.party.find(q=>q.id===id),other=r.party.find(q=>q.cell===cell);
   if(!p)return false;if(other)other.cell=p.cell;p.cell=cell;return true;
  }
@@ -197,12 +209,12 @@ const Paper = (() => {
       const k=(.74-a)*.3/(a||1);u.x+=(a?u.x-q.x:u.key>q.key?1:-1)*k;u.y+=(u.y-q.y)*k;
      }
     }
-    u.x=Math.max(0,Math.min(4.5,u.x));u.y=Math.max(0,Math.min(4.35,u.y));
+    u.x=Math.max(arena.x0,Math.min(arena.x1,u.x));u.y=Math.max(arena.y0,Math.min(arena.y1,u.y));
    }
    if(!alive(false).length)result='win';else if(!alive(true).length||t>=90)result='loss';
   }
   return {stage:s,units,step,events,get time(){return t},get result(){return result}};
  }
- return {heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos};
+ return {heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,arena};
 })();
 if(typeof module!=='undefined')module.exports=Paper;
