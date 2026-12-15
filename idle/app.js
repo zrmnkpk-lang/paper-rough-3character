@@ -62,11 +62,11 @@ let fieldObserver;
 function fitField(){
  const scene=A.querySelector('.scene'),board=scene?.querySelector('.board'),roster=scene?.querySelector('.roster');
  if(!board||!roster)return;
- // The original-sized dock occupies its own space. A short viewport scrolls instead of shrinking cards.
- const previous=parseFloat(scene.style.getPropertyValue('--field-extra'))||0;
+ // Preserve the screen and card sizes; keep the arena above the independent floating dock.
+ const previous=parseFloat(scene.style.getPropertyValue('--board-dock-clear'))||0;
  const pane=board.getBoundingClientRect(),cards=roster.getBoundingClientRect();
- const extra=Math.max(0,Math.ceil(pane.top+pane.height*FIELD_BOTTOM/100+24-cards.top+previous-.02));
- if(extra!==previous)scene.style.setProperty('--field-extra',extra+'px');
+ const offset=Math.max(0,Math.ceil(pane.top+previous+pane.height*FIELD_BOTTOM/100+24-cards.top-.02));
+ if(offset!==previous)scene.style.setProperty('--board-dock-clear',offset+'px');
 }
 
 const xy=u=>[50+(2.5-u.y)*11.4,FIELD_CENTER+(u.x/.87-3)*ROW_STEP];

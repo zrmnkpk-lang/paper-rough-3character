@@ -23,10 +23,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
      const s=document.querySelector('.scene'),b=document.querySelector('.board'),tray=document.querySelector('.tray'),card=document.querySelector('.slot .card-face');
      const cardTop=Math.min(...[...s.querySelectorAll('.slot,.empty')].map(x=>x.getBoundingClientRect().top));
      const boardBottom=Math.max(...[...b.querySelectorAll('.cell')].map(x=>x.getBoundingClientRect().bottom));
-     return {scale:getComputedStyle(s.querySelector('.roster')).transform,boardTop:(b.offsetTop+b.clientHeight*.31)/(s.clientHeight-(parseFloat(getComputedStyle(s).getPropertyValue('--field-extra'))||0)),tray:getComputedStyle(tray).backgroundColor,card:[card.clientWidth,card.clientHeight],portrait:card.querySelector('img').getAttribute('src'),clearance:cardTop-boardBottom};
+     return {scale:getComputedStyle(s.querySelector('.roster')).transform,boardTop:(Math.min(...[...b.querySelectorAll('.cell')].map(x=>x.getBoundingClientRect().top))-s.getBoundingClientRect().top)/s.clientHeight,oneScreen:document.documentElement.scrollHeight<=window.innerHeight+1,tray:getComputedStyle(tray).backgroundColor,card:[card.clientWidth,card.clientHeight],portrait:card.querySelector('img').getAttribute('src'),clearance:cardTop-boardBottom};
    });
-   assert.ok(presentation.boardTop>.37,JSON.stringify(presentation));
+   assert.ok(presentation.boardTop>.25,JSON.stringify(presentation));
    assert.equal(presentation.tray,'rgba(0, 0, 0, 0)');
+   assert.equal(presentation.oneScreen,true);
    assert.ok(presentation.clearance>=14,JSON.stringify(presentation));
    assert.match(presentation.scale,/^matrix\(1, 0, 0, 1,/);
    const oldRoster=touch?Math.min(157,Math.max(90,height*.15)):Math.min(162,Math.max(86,height*.16));
