@@ -29,7 +29,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.equal(presentation.tray,'rgba(0, 0, 0, 0)');
    assert.ok(presentation.clearance>=14,JSON.stringify(presentation));
    const oldRoster=touch?Math.min(157,Math.max(90,height*.15)):Math.min(162,Math.max(86,height*.16));
-   assert.ok(presentation.card[0]>30&&Math.abs(presentation.card[1]-(oldRoster-22)*1.3*1.22)<1,JSON.stringify(presentation));
+   assert.ok(presentation.card[0]>30&&Math.abs(presentation.card[1]-(oldRoster-22)*1.3*1.22*1.10)<1,JSON.stringify(presentation));
    assert.match(presentation.portrait,/assets\/heroes\/[a-z]+-portrait\.webp/);
    await shot('field');assert.equal(await page.locator('.cell:not(.enemy)').count(),24);
    const offsets=await page.evaluate(()=>Paper.cells.map(c=>{

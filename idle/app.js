@@ -14,26 +14,26 @@ const PM=PaperMotion;
 const lessMotion=matchMedia('(prefers-reduced-motion: reduce)');
 // E atlas, four columns and two rows. Last cell is a transparent gutter.
 const artSlots=Object.freeze({ready:0,strike:1,idle:2,'skill-cast':3,charge:4,cast:5,settle:6,'skill-ready':0,'skill-settle':6});
-const windupSlots={hunter:3,ember:5,gunslinger:4};
+const basicSlots=Object.freeze({ready:0,windup:1,strike:2});
 function poseSlot(id,pose,type){
- if(pose==='windup')return windupSlots[id]??4;
+ if(type==='basic'&&Object.hasOwn(basicSlots,pose))return basicSlots[pose];
  if(pose==='skill-windup')return id==='ember'?5:4;
- if(pose==='strike'&&id==='hunter')return 5;
- if(pose==='settle'&&type==='basic')return artSlots.idle;
  return artSlots[pose];
 }
 let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map,ultCards=new Map;
 const atlas=id=>'assets/heroes/'+id+'-motion.webp?e1';
-const preloaded=Object.keys(PaperSize).map(id=>{const img=new Image;img.src=atlas(id);return img});
+const basicAtlas=id=>'assets/heroes/'+id+'-basic.webp';
+const warmAtlas=(ids,source)=>ids.map(id=>{const img=new Image;img.decoding='async';img.src=source(id);return img});
+const preloaded=warmAtlas(Object.keys(PaperSize),atlas);
+const basicPreloaded=warmAtlas(Object.keys(PaperSize),basicAtlas);
 const img=(id,pose='idle')=>'<img alt="" draggable="false" '+(pose==='idle'?'class="hero-art'+(id==='blossom'?' flying':'')+'" style="'+figureStyle(id)+'" ':'')+'src="'+art(id,pose)+'">';
 const btn=(cmd,text,c='')=>'<button type="button" class="'+c+'" data-cmd="'+cmd+'">'+text+'</button>';
 function save(){try{if(r)localStorage.setItem(key,JSON.stringify(r));else localStorage.removeItem(key)}catch{}}
 try{let a=JSON.parse(localStorage.getItem(key));if(a&&P.migrate)a=P.migrate(a);if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=r.lead}}catch{}
 if(!r){try{leadOffer=JSON.parse(localStorage.getItem(drawKey))||[]}catch{}if(!Array.isArray(leadOffer)||new Set(leadOffer).size!==5||leadOffer.length!==5||!leadOffer.every(id=>H[id]))rollLeads();else selected=leadOffer[0]}
 const header=(title,subtitle)=>'<header>'+btn('guide','玩法','plain')+'<div><small>'+subtitle+'</small><h2>'+title+'</h2></div>'+btn('reset','重开','plain')+'</header>';
-const portraitRatio=Object.freeze({"alchemist":0.47216,"axeman":0.57534,"bard":0.46889,"blossom":0.47216,"captain":0.46889,"cleric":0.57306,"druid":0.57306,"ember":0.43446,"frostmage":0.57763,"gunslinger":0.50342,"hunter":0.43446,"nightwatch":0.46889,"paladin":0.56393,"stormcaller":0.47216,"swordsman":0.57534,"tinkerer":0.47216,"warden":0.4382,"witchdoctor":0.47216});
 const paperCard=(id,turn=false)=>'<span class="card-face">'+(turn?
- '<span class="card-turn" style="--portrait-ratio:'+portraitRatio[id]+'"><span class="card-front">'+img(id,'portrait')+'</span><span class="card-back" aria-hidden="true"><img alt="" draggable="false" src="assets/glass/ult-'+id+'.webp"></span></span>':
+ '<span class="card-turn"><span class="card-front">'+img(id,'portrait')+'</span><span class="card-back" aria-hidden="true"><img alt="" draggable="false" src="assets/glass/ult-'+id+'.webp"></span></span>':
  img(id,'portrait'))+'</span>';
 const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+paperCard(id,cmd==='slot')+meta+'</button>';
 function info(id,skills=[0,0,0]){
@@ -109,12 +109,12 @@ function reportView(index=reports().length-1){
  if(D.open)D.innerHTML=render(z)+btn('close','返回','gold');else popup(render(z));
 }
 function guide(){
- const intro='<h2>同行之书</h2><p>从随机抽出的五位英雄中选一位主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 12 个小关与 1 场首领战。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。左右各 24 格；左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻和小技能有独立蓄势帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
+ const intro='<h2>同行之书</h2><p>从随机抽出的五位英雄中选一位主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 12 个小关与 1 场首领战。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。左右各 24 格；左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻三帧：0–0.25 秒起手，0.25–0.50 秒前摇，0.50–0.80 秒出手；待机不计入。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){
  const a=b.units[e.u],q=b.units[e.v],el=document.getElementById('u'+q.key),board=el.parentNode;
- const {at,action,kind}=e,off=PM.release(action),travel=PM.travel(a.id,action),where=xy(e.dst);
+ const {at,action,kind}=e,off=(action==='basic'&&!a.ally) ? .36 : PM.release(action),travel=PM.travel(a.id,action),where=xy(e.dst);
  const chest=([x,y],u)=>[x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)],feet=([x,y])=>[x,y-.4];
  let startAt=at+(action?off:0);
  if(['basic','skill','ult'].includes(kind)){
@@ -194,26 +194,24 @@ function frame(u,el,pic){
  let layer=el.querySelector('.motion-frame');
  if(!layer){
   layer=document.createElement('span');layer.className='motion-frame';layer.setAttribute('aria-hidden','true');
-  layer.style.backgroundImage='url("'+atlas(u.id)+'")';
   layer.style.setProperty('--atlas-ratio',PaperGrid.aspect);
   layer.style.setProperty('--atlas-empty',PaperGrid.empty);
   layer.style.setProperty('--atlas-scale',PaperGrid.factor);
-  layer.style.backgroundSize=(100*PaperGrid.cols)+'% '+(100*PaperGrid.rows)+'%';
   pic.classList.add('static-frame');pic.parentNode.appendChild(layer);
  }
  const dir=pose==='idle'?Number(layer.dataset.facing||1):seq.dir;
  if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==(seq?.type||'')){
-  const n=poseSlot(u.id,pose,seq?.type);
+  const n=poseSlot(u.id,pose,seq?.type),isBasic=seq?.type==='basic'&&pose!=='idle';
+  const cols=isBasic?3:PaperGrid.cols,rows=isBasic?1:PaperGrid.rows;
+  layer.style.backgroundImage='url("'+(isBasic?basicAtlas(u.id):atlas(u.id))+'")';
+  layer.style.backgroundSize=(100*cols)+'% '+(100*rows)+'%';
+  layer.dataset.sheet=isBasic?'basic':'motion';
   layer.dataset.attackMode=u.reach<2?'melee':'ranged';
   layer.dataset.motion=pose;layer.dataset.facing=dir;layer.dataset.action=seq?.type||'';
   layer.dataset.cell=String(n);
-  layer.style.backgroundPosition=(n%PaperGrid.cols)*100/(PaperGrid.cols-1)+'% '+Math.floor(n/PaperGrid.cols)*100/(PaperGrid.rows-1)+'%';
+  layer.style.backgroundPosition=(n%cols)*100/(cols-1)+'% '+(rows===1?0:Math.floor(n/cols)*100/(rows-1))+'%';
   layer.style.setProperty('--facing',dir);
  }
- if(pose==='settle'&&seq.type==='basic'&&!lessMotion.matches){
-  const p0=Math.max(0,1-(visual-seq.at-PM.beats[seq.type].settle)/(PM.duration(seq.type)-PM.beats[seq.type].settle));
-  layer.style.setProperty('--recover-lean',(dir*2.8*p0*p0)+'deg');
- }else layer.style.removeProperty('--recover-lean');
  const scale=seq&&!lessMotion.matches?PM.ultScale(seq.type,visual-seq.at):1;
  if(scale!==1)layer.style.setProperty('--ult-scale',scale);else layer.style.removeProperty('--ult-scale');
 

@@ -37,6 +37,13 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
    }).observe(document.querySelector('.board'),{childList:true});
    return {u:u.key,v:v.key};
   },{ids:party,mode,spacing});
+  const sameCards=await p.evaluate(()=>{
+   r=P.run('warden');r.party=['warden','hunter','ember','frostmage'].map((id,i)=>{const p={id,skills:[0,0,0],cell:P.cells.filter(c=>c.ally)[i*4].id};p.hp=P.maxHP(r,p);return p});
+   r.phase='deploy';field(false);
+   return [...document.querySelectorAll('.slot')].map(s=>['.card-front','.card-back'].map(sel=>{const q=s.querySelector(sel);return [q.offsetWidth,q.offsetHeight]}));
+  });
+  assert.equal(new Set(sameCards.flat().map(size=>JSON.stringify(size))).size,1);
+  assert.ok(sameCards[0][0][0]>110&&sameCards[0][0][1]>210,JSON.stringify(sameCards));
   // Real battle and renderer: same box throughout phases; ice grows on enemy side, not mage.
   await stage(['frostmage','swordsman','hunter','paladin','cleric']);
   await p.waitForSelector('#u0 [data-motion="charge"]');const art=p.locator('#u0 .motion-frame');
@@ -52,7 +59,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   assert.ok(await ultSlot.evaluate(e=>e.classList.contains('glass-up')));
   const cardSides=await ultSlot.evaluate(e=>['.card-front','.card-back'].map(cls=>{const b=e.querySelector(cls);return [b.offsetWidth,b.offsetHeight]}));
   assert.deepEqual(cardSides[0],cardSides[1]);
-  assert.ok(Math.abs(cardSides[0][1]-((900*.16-22)*1.3*1.22))<1);
+  assert.ok(Math.abs(cardSides[0][1]-((900*.16-22)*1.3*1.22*1.10))<1);
   await p.waitForFunction(()=>Math.abs(document.querySelector('.slot[data-hero="frostmage"]').getBoundingClientRect().height/document.querySelector('.slot[data-hero="frostmage"]').offsetHeight-1.5)<.01);
   assert.equal(await p.locator('.cast-name.ult').count(),0);
   await p.waitForSelector('#u0 [data-motion="cast"]');
@@ -88,8 +95,8 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   await stage(['tinkerer','blossom','witchdoctor','alchemist','stormcaller']);
   await p.waitForFunction(()=>document.querySelectorAll('.paper-fx.ground[data-fx=shield]').length===5);
   const times=await p.evaluate(()=>Object.fromEntries(['basic','skill','ult'].map(k=>[k,[PaperMotion.duration(k),PaperMotion.pose(k,PaperMotion.duration(k)-.00001),PaperMotion.pose(k,PaperMotion.duration(k))]])));
-  assert.deepEqual(times,{basic:[.8,'settle','idle'],skill:[1.2,'skill-settle','idle'],ult:[1.8,'settle','idle']});
-  for(const [mode,start,windup,release,recovery] of [['basic','ready','windup','strike','settle'],['skill','skill-ready','skill-windup','skill-cast','skill-settle']]){
+  assert.deepEqual(times,{basic:[.8,'strike','idle'],skill:[1.2,'skill-settle','idle'],ult:[1.8,'settle','idle']});
+  for(const [mode,start,windup,release,recovery] of [['basic','ready','windup','strike',null],['skill','skill-ready','skill-windup','skill-cast','skill-settle']]){
    await p.evaluate(()=>cancelAnimationFrame(tick));await stage(['frostmage','tinkerer','cleric'],mode);
    if(mode==='skill'){
     const name=p.locator('.cast-name.skill[data-actor="0"]');await name.waitFor();
@@ -98,9 +105,13 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
     assert.ok(Math.abs(stageInfo.entry.t-stageInfo.start-.53)<.060,JSON.stringify(stageInfo));
     if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,'skill-name.png')});
    }
-   await p.waitForFunction(()=>poseTrace.at(-1)?.pose==='idle'&&poseTrace.length>=5,null,{timeout:3500});
+   await p.waitForFunction(()=>poseTrace.at(-1)?.pose==='idle'&&poseTrace.length>=4,null,{timeout:3500});
    const trace=await p.evaluate(()=>poseTrace);
-   assert.deepEqual(trace.map(p=>p.pose).filter((p,i)=>i||p!=='idle'),[start,windup,release,recovery,'idle']);
+   assert.deepEqual(trace.map(p=>p.pose).filter((p,i)=>i||p!=='idle'),[start,windup,release,recovery,'idle'].filter(Boolean));
+   if(mode==='basic'){
+    const rel=pose=>trace.find(p=>p.pose===pose).t-trace.find(p=>p.pose===start).t;
+    assert.ok(Math.abs(rel(windup)-.25)<.07&&Math.abs(rel(release)-.50)<.07,JSON.stringify(trace));
+   }
    const elapsed=trace.at(-1).t-trace.find(p=>p.pose===start).t;
    assert.ok(Math.abs(elapsed-times[mode][0])<.07,JSON.stringify(trace));
   }

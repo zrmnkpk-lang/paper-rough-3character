@@ -131,7 +131,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 
 /* Full-bleed layered paper plates and floating paper bookmarks. */
 .scene{
- --previous-roster-h:clamp(86px,16vh,162px);--portrait-h:calc((var(--previous-roster-h) - 22px)*1.3*1.22);--card-h:calc(var(--portrait-h) + 19px);
+ --previous-roster-h:clamp(86px,16vh,162px);--portrait-h:calc((var(--previous-roster-h) - 22px)*1.3*1.22*1.10);--card-h:calc(var(--portrait-h) + 19px);
  --board-top:22%;--board-floor:calc(var(--card-h) + max(8px,env(safe-area-inset-bottom)) + 23px);
  width:100%;height:100dvh;min-height:495px;max-width:none;isolation:isolate;
 }
@@ -172,7 +172,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 .scene .roster{
  position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
- width:min(95%,660px);height:var(--card-h);
+ width:min(95%,700px);height:var(--card-h);
  gap:clamp(3px,1vw,14px);isolation:isolate;align-items:stretch;
 }
 .scene .roster .slot,.scene .roster .empty{flex:1;min-width:0}
@@ -250,10 +250,14 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .scene .slot .card-face{perspective:540px}
 .card-turn,.card-front,.card-back{position:absolute;inset:0;display:block}
 .card-turn{
- inset:0 auto 0 50%;width:min(100%,calc(var(--portrait-h)*var(--portrait-ratio,.52)));
+ inset:0 auto 0 50%;width:min(100%,calc(var(--portrait-h)*.60));
  translate:-50% 0;transform:rotateY(var(--card-flip,0deg));transform-style:preserve-3d;
 }
-.scene .slot .card-front img{object-fit:fill}
+.scene .slot .card-front{
+ overflow:hidden;border:1px solid #cda66f;border-radius:46% 46% 4% 4%/25% 25% 4% 4%;
+ box-shadow:inset 0 0 0 1px #f2d299;background:#43352e;
+}
+.scene .slot .card-front img{object-fit:cover;object-position:center 33%}
 .card-front,.card-back{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .card-back{
  transform:rotateY(180deg);inset:0;border:1px solid #f1cf81;overflow:hidden;
@@ -265,4 +269,11 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  .card-turn,.card-back{transform:none}
  .card-back,.glass-up .card-front{visibility:hidden}
  .glass-up .card-back{visibility:visible}
+}
+
+
+/* The assassin slides into the rising finish visually; combat coordinates stay unchanged. */
+@media(prefers-reduced-motion:no-preference){
+ .friend[data-hero="warden"] .motion-frame[data-sheet="basic"][data-motion="windup"]{translate:calc(1.1cqh * var(--facing,1)) 0}
+ .friend[data-hero="warden"] .motion-frame[data-sheet="basic"][data-motion="strike"]{translate:calc(3.6cqh * var(--facing,1)) 0}
 }

@@ -6,7 +6,7 @@ const PaperMotion=(()=>{
  const travel=(id,action)=>ranges.has(id)&&action&&!(action==='ult'&&['ember','frostmage','cleric','druid','stormcaller'].includes(id))&&!(action==='skill'&&['cleric','druid','frostmage','witchdoctor','stormcaller'].includes(id));
  const times=Paper.castTime, vfxIntensity=2;
  const beats=Object.freeze({
-  basic:Object.freeze({windup:.13,release:.36,settle:.60,end:times.basic}),
+  basic:Object.freeze({windup:.25,release:.50,end:times.basic}),
   skill:Object.freeze({windup:.19,release:.53,settle:.89,end:times.skill}),
   ult:Object.freeze({release:.62,settle:1.36,end:times.ult})
  });
@@ -49,12 +49,15 @@ const PaperMotion=(()=>{
  const sparks=()=>line('M33 70L41 60 M42 44L52 55 M60 31L61 51 M82 40L70 54 M87 67L73 60 M68 77L64 65',2.6)+chips([[58,57,8],[25,57,4],[89,49,4]]);
  const rip=()=>s('M12 83L34 70 30 79 50 70 46 77 73 58 60 78 105 68 88 80 110 83 78 89 41 87Z','var(--ink)')+line('M16 84L35 78 47 82 63 73 60 83 99 77',2)+chips([[70,47,7],[92,58,4],[40,62,5]]);
  const mark=()=>line('M39 37L49 31M71 31L81 37M39 63L49 69M71 69L81 63M60 36L72 50 60 64 48 50Z')+chips([[60,50,5]]);
+ // A thrown wrench silhouette for the tinkerer’s basic only; skills keep their gear effects.
+ const wrench=()=>s('M22 44L69 44Q75 32 86 30L100 31L89 40L89 49L101 59L87 60Q76 59 69 51H26L21 56L13 55L11 48L15 41Z','#baad98','stroke="#473831" stroke-width="2"')+line('M24 46H70M13 46L18 46',1.4);
  const trail=(id,k)=>{
+  if(id==='cleric'&&k==='basic')return s('M16 48Q54 27 105 50Q60 73 16 53Z','var(--ink)','opacity=".65"')+line('M32 50Q64 36 104 50Q65 65 33 53',2.6)+chips([[76,49,7],[48,39,4],[53,61,4]]);
   if(id==='bard')return notes();
   if(id==='alchemist')return vial();
   if(id==='blossom')return blossom();
   if(id==='witchdoctor')return totem();
-  if(id==='tinkerer')return gear();
+  if(id==='tinkerer')return k==='basic'?wrench():gear();
   if(id==='stormcaller')return spiral();
   if(id==='hunter')return line('M9 50H96 M94 44L106 50 94 56M17 50L10 44M24 50L16 56',2.6)+(k==='ult'?line('M28 38H96 M28 62H96',2):'');
   if(id==='gunslinger')return s('M8 53L66 48 109 49 104 53 32 55Z')+line('M48 50H108 M68 44H91 M72 56H96',1.8);
@@ -108,8 +111,10 @@ const PaperMotion=(()=>{
   const deg=Math.atan2((q[1]-p[1])*board.clientHeight,(q[0]-p[0])*board.clientWidth)*180/Math.PI;
   const start=[p[0]+(q[0]-p[0])*.32,p[1]+(q[1]-p[1])*.32];
   const end=[p[0]+(q[0]-p[0])*.88,p[1]+(q[1]-p[1])*.88];
-  const art=s('M11 80Q66 68 110 16Q101 60 52 84Q32 94 10 89Z','var(--ink)','stroke="#573d35" stroke-width="1.3"')+
-   line('M14 83Q66 78 107 22',2.7)+s('M29 88Q68 82 107 39Q92 80 56 93Z','var(--cream)','opacity=".55"')+chips([[98,24,4],[109,38,5],[70,68,3]]);
+  const tip=k==='basic'&&id==='warden'?s('M12 88Q72 76 113 8Q106 54 71 78Q39 100 12 88Z','var(--ink)','stroke="#5d3c55" stroke-width="1.2"')+line('M17 89Q75 78 109 18',2.5)+chips([[93,31,4],[110,12,4]]):
+   k==='basic'&&id==='paladin'?s('M24 11Q56 39 93 72L86 76Q52 58 24 11Z','var(--ink)','stroke="#846546" stroke-width="1"')+line('M27 14Q56 47 91 72',2.6)+chips([[79,67,4],[97,68,5],[91,76,3]]):null;
+  const art=tip??(s('M11 80Q66 68 110 16Q101 60 52 84Q32 94 10 89Z','var(--ink)','stroke="#573d35" stroke-width="1.3"')+
+   line('M14 83Q66 78 107 22',2.7)+s('M29 88Q68 82 107 39Q92 80 56 93Z','var(--cream)','opacity=".55"')+chips([[98,24,4],[109,38,5],[70,68,3]]));
   const n=svg(board,'blade',id,art,start,k==='ult'?'clamp(78px,27cqh,170px)':'clamp(58px,19cqh,138px)');
   const angle='translate(-50%,-50%) rotate('+deg+'deg)';
   if(reduced())return tween(n,[{left:end[0]+'%',top:end[1]+'%',transform:angle,opacity:.95},{left:end[0]+'%',top:end[1]+'%',transform:angle,opacity:0}],.27,at);

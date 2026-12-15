@@ -27,7 +27,8 @@ for(const id of ids){
   const report=await page.evaluate(async(manifest)=>{
    const problems=[];
    function check(value,message){if(!value)problems.push(message)}
-   await Promise.all(preloaded.map(i=>i.decode()));
+   await Promise.all([...preloaded,...basicPreloaded].map(i=>i.decode()));
+   check(basicPreloaded.length===18&&basicPreloaded.every(i=>i.naturalWidth===1536&&i.naturalHeight===320),'all 18 three-pose basic atlases');
    for(const i of preloaded)check(i.naturalWidth===2048&&i.naturalHeight===640,'wrong sheet '+i.src);
    const figures=[...document.querySelectorAll('.bookmark img')];
    check(figures.length===5,'five draft bookmarks');
@@ -45,18 +46,18 @@ for(const id of ids){
     const staticH=staticPic.getBoundingClientRect().height;
     field(true);cancelAnimationFrame(tick);
     const u=b.units[0],el=document.getElementById('u0'),pic=el.querySelector('img');
-    for(const [type,time,slot] of [['basic',0,0],['basic',.2,4],['basic',.4,1],['basic',.7,2],['skill',.22,4],['skill',.6,3],['ult',.2,4],['ult',.8,5],['ult',1.55,6],['ult',1.9,2]]){
+    for(const [type,time,slot] of [['basic',0,0],['basic',.25,1],['basic',.50,2],['basic',.799,2],['basic',.8,2],['skill',.22,4],['skill',.6,3],['ult',.2,4],['ult',.8,5],['ult',1.55,6],['ult',1.9,2]]){
      acting.set(0,{type,at:0,dir:1});visual=time;frame(u,el,pic);
      const layer=el.querySelector('.motion-frame'),box=layer.getBoundingClientRect();
-     check(Number(layer.dataset.cell)===(type==='basic'&&time===.2?(id==='hunter'?3:id==='ember'?5:4):type==='basic'&&time===.4&&id==='hunter'?5:type==='skill'&&time===.22&&id==='ember'?5:slot),id+' wrong slot '+slot);
+     check(Number(layer.dataset.cell)===(type==='skill'&&time===.22&&id==='ember'?5:slot),id+' wrong slot '+slot);
      check(Math.abs(box.height*manifest.neutral/manifest.cell[1]-staticH)<1.2,id+' size changed');
      check(Math.abs(box.width/box.height-1.6)<.01,id+' ratio');
-     check(getComputedStyle(layer).backgroundSize==='400% 200%',id+' grid');
+     check(getComputedStyle(layer).backgroundSize===(type==='basic'&&time<.8?'300% 100%':'400% 200%'),id+' grid');
     }
    }
    return problems;
   },manifest);
   assert.deepEqual(report,[]);assert.deepEqual(errors,[]);
-  console.log('18 portraits, 18 neutral heights, 18 sheets, 144 pose transitions: OK');
+  console.log('18 portraits, 18 neutral heights, 18 legacy sheets and 18 basic sheets, 180 pose transitions: OK');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
