@@ -145,7 +145,7 @@ const Paper = (() => {
    rows:b.units.map(u=>({id:u.id,ally:u.ally,alive:u.hp>0,
     damage:u.stats.damage,healing:u.stats.healing,hpLost:u.stats.hpLost,shieldLost:u.stats.shieldLost}))};
  }
- function battle(r){
+ function battle(r,{preview=false}={}){
   const {ch,n,boss}=stages[r.stage],s=r.stage;
   let t=0,result='',units=[],events=[],later=[],action='',cast=0;
   function spawn(id,ally,cell,hp,power,delay,reach,big=false){
@@ -154,7 +154,11 @@ const Paper = (() => {
   }
   for(const p of r.party){
    const h=heroes[p.id],u=spawn(p.id,true,p.cell,maxHP(r,p),h.power*(1+.1*r.boost[1]+(r.lead==='gunslinger'?.12:0)),h.delay*(r.lead==='hunter'?.88:1),h.reach);
-   u.hp=p.hp;u.skills=p.skills.slice();if(r.lead==='paladin')u.shield=.15*u.max;if(r.lead==='frostmage')u.rage=25;
+   u.hp=p.hp;u.skills=p.skills.slice();
+   // Do not read temporary battle resources from saved party data.
+   // Opening bonuses are granted afresh only when combat starts, never on the formation screen.
+   if(!preview&&r.lead==='paladin')u.shield=.15*u.max;
+   if(!preview&&r.lead==='frostmage')u.rage=25;
    if(r.lead==='alchemist')u.skill-=2;
    if(p.id==='frostmage'&&p.skills[0]===3)u.skill=0;
   }

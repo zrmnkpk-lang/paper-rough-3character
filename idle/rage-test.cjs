@@ -33,3 +33,22 @@ for(let p=0;p<=3;p++){
  assert.equal(hero.rage,18);
 }
 console.log('Base 10.5/4.5, both sides, boosts Lv0–5, flat gains and 100 cap OK');
+
+
+for(const id of ['hunter','paladin','frostmage']){
+ const r=P.run(id);P.join(r,id);P.join(r,r.offer[0]);P.join(r,r.offer[0]);
+ for(const stage of [0,1,7,8,12,13,18,19,25,26,38]){
+  r.stage=stage;r.phase='deploy';r.wins=stage;
+  // Old or extraneous saved fields must not become new combat resources.
+  for(const q of r.party){q.rage=87;q.shield=321}
+  const preview=P.battle(r,{preview:true}),start=P.battle(r);
+  assert.ok(preview.units.every(u=>!u.rage&&!u.shield));
+  for(const u of start.units){
+   assert.equal(u.rage,u.ally&&id==='frostmage'?25:0);
+   assert.equal(u.shield,u.ally&&id==='paladin'?.15*u.max:0);
+   u.rage=99;u.shield=999;
+  }
+  assert.ok(P.battle(r,{preview:true}).units.every(u=>!u.rage&&!u.shield));
+ }
+}
+console.log('All tested substage previews reset rage and shields; combat start bonuses are freshly granted');
