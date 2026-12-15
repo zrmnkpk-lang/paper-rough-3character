@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    const command=n=>act('[data-cmd="'+n+'"]');
    const shot=async n=>{if(process.env.SHOTS){await page.waitForTimeout(400);await page.screenshot({path:path.join(process.env.SHOTS,n+width+'.png')})}};
    const state=async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('paper-dawn/party-v1')));
-   assert.equal(await page.locator('.bookmark').count(),10);
+   assert.equal(await page.locator('.bookmark').count(),18);
    await shot('book');await command('start');await shot('pick');await act('.pick');await act('.pick');
    await shot('field');assert.equal(await page.locator('.cell:not(.enemy)').count(),24);
    const split=await page.locator('.board').evaluate(board=>{

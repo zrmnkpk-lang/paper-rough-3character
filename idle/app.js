@@ -3,25 +3,29 @@ const P=Paper,A=document.querySelector('#app'),D=document.querySelector('#help')
 const key='paper-dawn/party-v1',H=P.heroes;
 let r=null,b=null,selected='warden',speed=1,paused=false,tick=0,last=0,carry=0,drag=null,visited=false;
 const art=(id,pose='idle')=>'assets/heroes/'+id+'-'+pose+'.webp';
+const PM=PaperMotion;
+let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map;
+const atlas=id=>'assets/heroes/'+id+'-motion.webp';
+const preloaded=Object.keys(PaperAnchors).map(id=>{const img=new Image;img.src=atlas(id);return img});
 const img=(id,pose='idle')=>'<img alt="" draggable="false" src="'+art(id,pose)+'">';
 const btn=(cmd,text,c='')=>'<button type="button" class="'+c+'" data-cmd="'+cmd+'">'+text+'</button>';
 function save(){try{if(r)localStorage.setItem(key,JSON.stringify(r));else localStorage.removeItem(key)}catch{}}
-try{let a=JSON.parse(localStorage.getItem(key));if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=r.lead}}catch{}
+try{let a=JSON.parse(localStorage.getItem(key));if(a&&P.migrate)a=P.migrate(a);if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=r.lead}}catch{}
 const header=(title,subtitle)=>'<header>'+btn('guide','玩法','plain')+'<div><small>'+subtitle+'</small><h2>'+title+'</h2></div>'+btn('reset','重开','plain')+'</header>';
 const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+img(id,'portrait')+meta+'</button>';
 function info(id,skills=[0,0,0]){
  const h=H[id];return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3><p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　单体伤害</p>'+h.moves.map(([title,desc,final],i)=>'<details><summary>'+P.tracks[i]+' · '+title+(skills[i]?'　Lv.'+skills[i]:'')+'</summary><p>'+desc+'。<br>Ⅲ · '+final+'</p></details>').join('');
 }
 function book(){
- A.innerHTML='<section class="book">'+header('折昼残章','同 行 之 书　 /　选 择 主 将')+'<div class="spread"><article>'+info(selected)+'</article><figure>'+img(selected)+'</figure></div><nav class="shelf">'+P.ids.map(id=>bookmark(id,'select','',selected===id?'chosen':'')).join('')+'</nav>'+btn('start','以'+H[selected].title+'为主将　›','gold')+'</section>';
+ A.innerHTML='<section class="book">'+header('折昼残章','同 行 之 书　 /　选 择 主 将')+'<div class="spread"><article>'+info(selected)+'</article><figure>'+img(selected)+'</figure></div><nav class="shelf">'+P.ids.map(id=>bookmark(id,'select','<span class="hero-tag">'+H[id].title+'</span>',selected===id?'chosen':'')).join('')+'</nav>'+btn('start','以'+H[selected].title+'为主将　›','gold')+'</section>';
 }
 function cards(){
- const recruit=r.phase==='recruit',late=r.wins===16,st=P.stages[r.stage];
+ const recruit=r.phase==='recruit',late=P.isLate?P.isLate(r):r.wins===16,st=P.stages[r.stage];
  A.innerHTML='<section class="cards">'+header(recruit?'招募同行者':'拾取残页',recruit?'队 伍　'+r.party.length+' / 5':'胜 利　·　'+st.name+' '+(st.boss?'首领':st.n))+'<p>'+(recruit?(late?'新伙伴的三条专属成长均从 Lv.2 起步':'从三位英雄中选择一位加入队伍'):'全队恢复最大生命的 20%　·　选择一份赐福')+'</p><div class="picks">'+r.offer.map((o,i)=>{
   if(recruit){const h=H[o];return btn('join:'+o,img(o)+'<aside><small>'+h.role+'</small><h2>'+h.title+'</h2><p>'+h.name+'</p><b>'+h.moves[2][0]+'</b></aside>','pick')}
   const {id,i:j,lv}=o,team=id==='team',m=team?null:H[id].moves[j];
   return btn('choose:'+i,(team?'<img alt="" src="assets/'+['lantern','sunpillar','moth'][j]+'.webp">':img(id))+'<aside><small>'+(team?'全队 · '+P.team[j]:H[id].title+' · '+P.tracks[j])+'</small><h2>'+(team?['长明灯','日之锋','蝶之舞'][j]:m[0])+'</h2><b>Lv.'+lv+' / '+(team?5:3)+'</b><p>'+(team?['最大生命','伤害','攻击和受伤获得的怒气'][j]+' +10%（累计 +'+lv*10+'%）':lv===3?'质变 · '+m[2]:m[1])+'</p></aside>','pick'+(!team&&lv===3?' rare':''));
- }).join('')+'</div><footer>'+(recruit?'已同行　'+r.party.map(p=>H[p.id].title).join(' · '):'已过 '+r.wins+' / 29 关')+'</footer></section>';
+ }).join('')+'</div><footer>'+(recruit?'已同行　'+r.party.map(p=>H[p.id].title).join(' · '):'已过 '+r.wins+' / '+P.stages.length+' 关')+'</footer></section>';
 }
 // Rotate the display projection, not the rule-engine coordinates or saved slots.
 const xy=u=>[89.5-(u.y-P.arena.y0)*(79/(P.arena.y1-P.arena.y0)),29+u.x*11.8];
@@ -31,6 +35,7 @@ const loc=u=>{let [x,y]=xy(u);return 'left:'+x+'%;top:'+y+'%'};
 const meter=(cls,value)=>'<span class="meter '+cls+'"><i style="width:'+value+'%"></i></span>';
 function field(fight=false){
  const st=P.stages[r.stage];b=P.battle(r);paused=false;
+ visual=0;acting.clear();strikes.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u}));endAt=null;
  if(!r.party.some(p=>p.id===selected))selected=r.lead;
  const cells=P.cells.map(c=>'<button class="cell '+(c.ally?'':'enemy')+'" data-cmd="cell:'+c.id+'" data-cell="'+c.id+'" aria-label="'+(c.ally?'我方':'敌方')+'第'+(1+c.row)+'排第'+(1+c.col%4)+'列" style="'+loc(c)+'" '+(c.ally?'':'disabled')+'></button>').join('');
  A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(st.name,'第'+['一','二','三'][st.ch]+'章　·　'+(st.boss?'首领战':'第 '+st.n+' 关'))+
@@ -49,7 +54,7 @@ function highlight(){
 function render(){
  cancelAnimationFrame(tick);b=null;paused=false;save();
  if(!r)book();else if(r.phase==='deploy')field();
- else if(r.phase==='end')A.innerHTML='<section class="cards finale"><small>全 三 章　·　29 / 29</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+btn('reset','重写旅程','gold')+'</section>';
+ else if(r.phase==='end')A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+btn('reset','重写旅程','gold')+'</section>';
  else cards();
 }
 function popup(markup){
@@ -57,31 +62,85 @@ function popup(markup){
 }
 D.onclose=()=>{paused=visited;last=performance.now()};
 function guide(){
- const intro='<h2>同行之书</h2><p>选择主将，再招募两人。仅主将的主将技能生效。首章第六关、次章第五关获胜后再各招一人。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。左右各 24 格；左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
+ const intro='<h2>同行之书</h2><p>选择主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 12 个小关与 1 场首领战。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。左右各 24 格；左侧绿格为我方，右侧红格为敌方。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){
  const a=b.units[e.u],q=b.units[e.v],el=document.getElementById('u'+q.key),board=el.parentNode;
- if(e.kind==='hit'||e.kind==='heal'||e.kind==='ult'){
-  const ult=e.kind==='ult',w=ult?a:q,label=document.createElement('span');
-  label.className='float '+e.kind;label.style.cssText=loc(w)+(w.ally?';--float-start:-21cqh;--float-end:-41cqh':'');label.style.marginLeft=((e.u%3)-1)*9+'px';
-  label.textContent=ult?(a.ally?H[a.id].moves[2][0]:P.names[a.id]+' · 狂怒'):e.kind==='heal'?'+'+e.amount:e.amount||'格挡';
-  board.appendChild(label);setTimeout(()=>label.remove(),780);
-  if(e.kind==='hit')el.querySelector('.actor').animate([{transform:'translateY(-4%) rotate(-5deg)'},{transform:'none'}],160);
- }else if(a.reach>2){
-  const dot=document.createElement('i');dot.className='bolt '+a.id;board.appendChild(dot);
-  const at=u=>({left:xy(u)[0]+'%',top:(xy(u)[1]-6)+'%'});
-  dot.animate([at(a),at(q)],{duration:160/speed,fill:'forwards'}).onfinish=()=>dot.remove();
+ const {at,action,kind}=e,off=PM.release(action),travel=PM.travel(a.id,action),where=xy(e.dst);
+ const chest=([x,y])=>[x,y-13],feet=([x,y])=>[x,y-.4];
+ let startAt=at+(action?off:0);
+ if(['basic','skill','ult'].includes(kind)){
+  if(a.ally)acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
+  if(kind==='ult')scheduled.push({at:startAt,draw:t=>label(board,e,a,t)});
+  return;
+ }
+ if(kind==='hit'&&action==='ult'&&['gunslinger','hunter'].includes(a.id)){
+  const key=e.cast+':'+q.key, n=strikes.get(key)||0;strikes.set(key,n+1);startAt+=Math.min(n,3)*.075;
+ }
+ if(kind==='hit'&&travel)scheduled.push({at:startAt,draw:t=>PM.shoot(board,a.id,action,chest(xy(e.src)),chest(where),t)});
+ const arrival=startAt+(travel&&kind==='hit'?PM.flight(action):0);
+ const lowFX=PM.isGround(a.id,action||'pulse',kind);
+ // Hit events can share a target in a multi-shot. Keep the damage labels,
+ // but only one target effect per matching cast and target on a tick.
+ const signature=kind+':'+e.cast+':'+e.v+':'+startAt;
+ if(!(kind==='stun'&&a.id==='frostmage')&&!scheduled.some(task=>task.key===signature))scheduled.push({at:arrival,key:signature,
+  draw:t=>PM.burst(board,a.id,action||'pulse',kind,lowFX?feet(where):chest(where),t)});
+ if(['heal','hit','revive'].includes(kind))scheduled.push({at:arrival,draw:t=>label(board,e,q,t)});
+}
+function label(board,e,w,at){
+ const a=b.units[e.u],ult=e.kind==='ult',heal=e.kind==='heal'||e.kind==='revive',n=document.createElement('span');
+ n.className='float '+(ult?'ult':heal?'heal':'hit');n.style.cssText=loc(ult?e.src:e.dst);
+ n.style.marginLeft=((e.u%3)-1)*12+'px';
+ n.textContent=ult?(a.ally?H[a.id].moves[2][0]:P.names[a.id]+' · 狂怒'):heal?'+'+e.amount:e.amount||'格挡';
+ board.appendChild(n);
+ const frames=matchMedia('(prefers-reduced-motion: reduce)').matches?[{opacity:1},{opacity:0}]:[
+ {transform:'translate(-50%,-17cqh)',opacity:1},{transform:'translate(-50%,-30cqh)',opacity:0}];
+ const a0=n.animate(frames,{duration:640,fill:'both'});a0.pause();a0.currentTime=0;
+ return {node:n,a:a0,t:at,end:at+.64};
+}
+function paint(){
+ const pending=[];
+ for(const task of scheduled){
+  if(task.at>visual){pending.push(task);continue}
+  const p=task.draw(task.at);if(p)present.push(p);
+ }
+ scheduled=pending;
+ present=present.filter(p=>{if(visual>=p.end){p.a.cancel();p.node.remove();return false}p.a.currentTime=(visual-p.t)*1000;return true});
+}
+function frame(u,el,pic){
+ const seq=acting.get(u.key),pose=seq?PM.pose(seq.type,visual-seq.at):'idle';
+ if(seq&&pose==='idle')acting.delete(u.key);
+ el.classList.toggle('is-acting',pose!=='idle');
+ let layer=el.querySelector('.motion-frame');
+ if(!layer){
+  layer=document.createElement('span');layer.className='motion-frame';layer.setAttribute('aria-hidden','true');
+  layer.style.backgroundImage='url("'+atlas(u.id)+'")';
+  layer.style.setProperty('--actor-aspect',PaperAnchors[u.id]);
+  if(['bard','nightwatch','captain','alchemist','blossom','witchdoctor','tinkerer','stormcaller'].includes(u.id)){
+   layer.style.setProperty('--atlas-ratio','12 / 11');layer.style.setProperty('--atlas-scale',1.2375);layer.style.setProperty('--atlas-empty',-.06364);
+  }
+  pic.classList.add('static-frame');pic.parentNode.appendChild(layer);
+ }
+ const dir=pose==='idle'?Number(layer.dataset.facing||1):seq.dir;
+ if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)){
+  const n=['ready','strike','idle','charge','cast','settle'].indexOf(pose);
+  layer.dataset.motion=pose;layer.dataset.facing=dir;
+  layer.style.backgroundPosition=(n%3)*50+'% '+Math.floor(n/3)*100+'%';
+  layer.style.setProperty('--facing',dir);
  }
 }
 function sync(){
  for(const u of b.units){
-  const el=document.getElementById('u'+u.key),pic=el.querySelector('img'),hp=100*u.hp/u.max+'%';
+  const el=document.getElementById('u'+u.key),pic=el.querySelector('img');
   el.style.cssText=unitLoc(u);
-  el.classList.toggle('dead',!u.hp);el.classList.toggle('moving',u.walk);el.classList.toggle('cast',u.pose==='ult');
-  if(u.ally&&pic.dataset.pose!==u.pose){pic.dataset.pose=u.pose;pic.src=art(u.id,u.pose)}
+  const visible=shown[u.key];
+  if(u.hp||!scheduled.some(e=>e.at>visual&&e.key?.startsWith('hit:')&&e.key.split(':')[2]===String(u.key)))visible.hp=u.hp;
+  el.classList.toggle('dead',!visible.hp);el.classList.toggle('moving',u.walk&&!!visible.hp);
+  if(u.ally)frame(u,el,pic);
+  const hp=100*visible.hp/u.max+'%';
   el.querySelector('.life i').style.width=hp;
-  el.querySelector('em').textContent=u.stun>b.time?'眩晕':u.immune>b.time?'无敌':u.shield>0?'盾 '+Math.ceil(u.shield):u.marked>b.time?'易伤':'';
+  el.querySelector('em').textContent=u.stun>b.time?'眩晕':u.immune>b.time?'无敌':u.taunt>b.time?'挑衅':u.brace>b.time?'减伤':u.shield>0?'盾 '+Math.ceil(u.shield):u.marked>b.time?'易伤':u.anthem>b.time?'鼓舞':'';
   if(u.ally){
    const s=document.querySelectorAll('.slot')[u.key];s.querySelector('.life i').style.width=hp;
    s.querySelector('.rage i').style.width=u.rage+'%';s.querySelector('small').textContent=Math.floor(u.rage);s.classList.toggle('down',!u.hp);
@@ -92,13 +151,18 @@ function sync(){
 function loop(now){
  if(!b)return;
  if(!paused){
-  carry+=Math.min(.15,(now-last)/1000)*speed;
-  while(carry>=.05&&!b.result){b.step();b.events.forEach(feedback);carry-=.05}
-  sync();
+  const dt=Math.min(.15,(now-last)/1000)*speed;
+  if(endAt===null){
+   carry+=dt;
+   while(carry>=.05&&!b.result){b.step();b.events.forEach(feedback);carry-=.05}
+   visual=b.time+carry;
+   if(b.result)endAt=visual+.77;
+  }else visual+=dt;
+  paint();sync();
  }
  last=now;
- if(!b.result){tick=requestAnimationFrame(loop);return}
- if(P.win(r,b)){save();const final=b;setTimeout(()=>{if(b===final){if(D.open)D.close();render()}},650)}
+ if(endAt===null||visual<endAt){tick=requestAnimationFrame(loop);return}
+ if(P.win(r,b)){if(D.open)D.close();render()}
  else{A.querySelector('.scene').insertAdjacentHTML('beforeend','<div class="loss"><h1>此页未竟</h1><p>本关进度已保留，试试调整前排站位。</p>'+btn('retry','重新布阵','gold')+'</div>')}
 }
 function put(cell){if(P.place(r,selected,cell))render()}

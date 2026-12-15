@@ -22,3 +22,34 @@
 
 /* Keep weapon tips and the cream edge visible in the outermost slots on narrow screens. */
 @media(max-aspect-ratio:1/1){.actor{inset-inline:auto;left:50%;width:min(100%,var(--sprite-safe,100cqw));translate:-50% 0}}
+
+/* Art anchor is an optical body landmark, not the outline of the weapon. */
+.friend .actor {transform-origin:50% 98%}
+.battle .friend.is-acting .actor {animation:none}
+.paper-fx{position:absolute;width:var(--size);height:auto;aspect-ratio:6/5;overflow:visible;pointer-events:none;transform:translate(-50%,-50%);--cream:#fff1cc;filter:drop-shadow(0 1px 1px #281c2466)}
+.paper-fx.ground{z-index:7}
+.paper-fx.air{z-index:88}
+/* Each atlas cell shares a single foot pin and fixed optical unit. */
+.board{--combat-w:20.1875cqw}
+@media(max-aspect-ratio:1/1){.board{--combat-w:28.5cqw}}
+@media(max-height:560px) and (orientation:landscape){.board{--combat-w:21.671875cqw}}
+.friend .static-frame{opacity:0}
+.friend .motion-frame{
+ position:absolute;display:block;
+ --atlas-factor:var(--atlas-scale,1.348315);
+ --atlas-h:min(calc(36cqh*var(--atlas-factor)),calc(var(--combat-w)*var(--actor-aspect)*var(--atlas-factor)));
+ height:var(--atlas-h);aspect-ratio:var(--atlas-ratio,4 / 3);left:50%;bottom:calc(var(--atlas-h)*var(--atlas-empty,-.045833));
+ transform:translateX(-50%) scaleX(var(--facing,1));background-size:300% 200%;background-repeat:no-repeat;
+ filter:drop-shadow(1px 3px 1px #23160f6b)
+}
+.battle .float{animation:none}
+.shelf{width:min(97vw,940px)}
+@media(max-aspect-ratio:1/1){.shelf{grid-template-columns:repeat(5,minmax(0,1fr));height:29dvh;min-height:150px;row-gap:10px}}
+/* Full roster: two desktop rows and a five-column touch grid. */
+.shelf{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);height:clamp(116px,20dvh,180px);gap:9px 12px}
+.shelf .bookmark{min-height:0}
+.shelf img{position:absolute;inset:0;height:calc(100% - 12px)}
+.shelf .hero-tag{position:absolute;inset:auto 0 0;text-align:center;color:#ceb595;font-size:10px;white-space:nowrap;line-height:12px}
+.shelf .chosen .hero-tag{color:#ffe4ab}
+.shelf .bookmark.chosen:before{top:-6px;z-index:1;font-size:8px}
+@media(max-aspect-ratio:1/1){.shelf{grid-template-columns:repeat(5,minmax(0,1fr));height:clamp(215px,28dvh,290px);gap:10px 5px}}

@@ -1,9 +1,10 @@
 {
   "states": {
     "portrait": "拱顶书签",
-    "idle": "站立",
+    "idle": "平视常态立绘，约五头身",
     "attack": "普攻",
-    "ult": "怒气施法"
+    "ult": "怒气施法",
+    "motion": "三列两行，普攻起手、普攻出手、待机、大招起手、大招释放、大招收尾"
   },
   "facing": "right",
   "anchor": "bottom-center",
@@ -19,9 +20,10 @@
         },
         "idle": {
           "path": "assets/heroes/warden-idle.webp",
-          "width": 400,
-          "height": 444,
-          "bytes": 36184
+          "width": 248,
+          "height": 356,
+          "bytes": 37250,
+          "note": "平视比例修订"
         },
         "attack": {
           "path": "assets/heroes/warden-attack.webp",
@@ -34,6 +36,16 @@
           "width": 311,
           "height": 324,
           "bytes": 28836
+        },
+        "motion": {
+          "path": "assets/heroes/warden-motion.webp",
+          "width": 1920,
+          "height": 960,
+          "bytes": 228862,
+          "footPivot": [
+            320,
+            458
+          ]
         }
       }
     },
@@ -48,9 +60,10 @@
         },
         "idle": {
           "path": "assets/heroes/hunter-idle.webp",
-          "width": 296,
-          "height": 444,
-          "bytes": 37562
+          "width": 260,
+          "height": 356,
+          "bytes": 48998,
+          "note": "平视比例修订"
         },
         "attack": {
           "path": "assets/heroes/hunter-attack.webp",
@@ -63,6 +76,16 @@
           "width": 248,
           "height": 324,
           "bytes": 21440
+        },
+        "motion": {
+          "path": "assets/heroes/hunter-motion.webp",
+          "width": 1920,
+          "height": 960,
+          "bytes": 237624,
+          "footPivot": [
+            320,
+            458
+          ]
         }
       }
     },
@@ -77,9 +100,10 @@
         },
         "idle": {
           "path": "assets/heroes/ember-idle.webp",
-          "width": 289,
-          "height": 444,
-          "bytes": 34270
+          "width": 284,
+          "height": 356,
+          "bytes": 44032,
+          "note": "平视比例修订"
         },
         "attack": {
           "path": "assets/heroes/ember-attack.webp",
@@ -92,6 +116,16 @@
           "width": 255,
           "height": 324,
           "bytes": 23852
+        },
+        "motion": {
+          "path": "assets/heroes/ember-motion.webp",
+          "width": 1920,
+          "height": 960,
+          "bytes": 214746,
+          "footPivot": [
+            320,
+            458
+          ]
         }
       }
     },
@@ -106,9 +140,10 @@
         },
         "idle": {
           "path": "assets/heroes/paladin-idle.webp",
-          "width": 344,
-          "height": 454,
-          "bytes": 39852
+          "width": 300,
+          "height": 356,
+          "bytes": 45724,
+          "note": "平视比例修订"
         },
         "attack": {
           "path": "assets/heroes/paladin-attack.webp",
@@ -121,6 +156,16 @@
           "width": 564,
           "height": 403,
           "bytes": 48554
+        },
+        "motion": {
+          "path": "assets/heroes/paladin-motion.webp",
+          "width": 1920,
+          "height": 960,
+          "bytes": 218502,
+          "footPivot": [
+            320,
+            458
+          ]
         }
       }
     },
@@ -135,9 +180,10 @@
         },
         "idle": {
           "path": "assets/heroes/gunslinger-idle.webp",
-          "width": 311,
-          "height": 454,
-          "bytes": 30888
+          "width": 266,
+          "height": 356,
+          "bytes": 38828,
+          "note": "平视比例修订"
         },
         "attack": {
           "path": "assets/heroes/gunslinger-attack.webp",
@@ -150,6 +196,16 @@
           "width": 564,
           "height": 381,
           "bytes": 47348
+        },
+        "motion": {
+          "path": "assets/heroes/gunslinger-motion.webp",
+          "width": 1920,
+          "height": 960,
+          "bytes": 201086,
+          "footPivot": [
+            320,
+            458
+          ]
         }
       }
     },
@@ -164,9 +220,10 @@
         },
         "idle": {
           "path": "assets/heroes/axeman-idle.webp",
-          "width": 466,
-          "height": 454,
-          "bytes": 53928
+          "width": 358,
+          "height": 356,
+          "bytes": 54530,
+          "note": "平视比例修订"
         },
         "attack": {
           "path": "assets/heroes/axeman-attack.webp",
@@ -179,6 +236,16 @@
           "width": 564,
           "height": 372,
           "bytes": 60462
+        },
+        "motion": {
+          "path": "assets/heroes/axeman-motion.webp",
+          "width": 1920,
+          "height": 960,
+          "bytes": 269706,
+          "footPivot": [
+            320,
+            458
+          ]
         }
       }
     },
@@ -193,9 +260,10 @@
         },
         "idle": {
           "path": "assets/heroes/frostmage-idle.webp",
-          "width": 367,
-          "height": 454,
-          "bytes": 43632
+          "width": 292,
+          "height": 356,
+          "bytes": 44974,
+          "note": "平视比例修订"
         },
         "attack": {
           "path": "assets/heroes/frostmage-attack.webp",
@@ -208,6 +276,16 @@
           "width": 564,
           "height": 403,
           "bytes": 63870
+        },
+        "motion": {
+          "path": "assets/heroes/frostmage-motion.webp",
+          "width": 1920,
+          "height": 960,
+          "bytes": 231620,
+          "footPivot": [
+            320,
+            458
+          ]
         }
       }
     },
@@ -222,9 +300,10 @@
         },
         "idle": {
           "path": "assets/heroes/cleric-idle.webp",
-          "width": 278,
-          "height": 454,
-          "bytes": 32528
+          "width": 256,
+          "height": 356,
+          "bytes": 38288,
+          "note": "平视比例修订"
         },
         "attack": {
           "path": "assets/heroes/cleric-attack.webp",
@@ -237,6 +316,16 @@
           "width": 564,
           "height": 407,
           "bytes": 55872
+        },
+        "motion": {
+          "path": "assets/heroes/cleric-motion.webp",
+          "width": 1920,
+          "height": 960,
+          "bytes": 195668,
+          "footPivot": [
+            320,
+            458
+          ]
         }
       }
     },
@@ -251,9 +340,10 @@
         },
         "idle": {
           "path": "assets/heroes/swordsman-idle.webp",
-          "width": 335,
-          "height": 454,
-          "bytes": 33286
+          "width": 298,
+          "height": 356,
+          "bytes": 41050,
+          "note": "平视比例修订"
         },
         "attack": {
           "path": "assets/heroes/swordsman-attack.webp",
@@ -266,6 +356,16 @@
           "width": 564,
           "height": 414,
           "bytes": 55628
+        },
+        "motion": {
+          "path": "assets/heroes/swordsman-motion.webp",
+          "width": 1920,
+          "height": 960,
+          "bytes": 233150,
+          "footPivot": [
+            320,
+            458
+          ]
         }
       }
     },
@@ -280,9 +380,10 @@
         },
         "idle": {
           "path": "assets/heroes/druid-idle.webp",
-          "width": 401,
-          "height": 454,
-          "bytes": 49122
+          "width": 280,
+          "height": 356,
+          "bytes": 55452,
+          "note": "平视比例修订"
         },
         "attack": {
           "path": "assets/heroes/druid-attack.webp",
@@ -295,6 +396,240 @@
           "width": 564,
           "height": 448,
           "bytes": 76612
+        },
+        "motion": {
+          "path": "assets/heroes/druid-motion.webp",
+          "width": 1920,
+          "height": 960,
+          "bytes": 273030,
+          "footPivot": [
+            320,
+            458
+          ]
+        }
+      }
+    },
+    "bard": {
+      "sources": "本项目新同行者生成纸艺原画",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/bard-portrait.webp",
+          "width": 211,
+          "height": 450,
+          "bytes": 48276
+        },
+        "idle": {
+          "path": "assets/heroes/bard-idle.webp",
+          "width": 261,
+          "height": 463,
+          "bytes": 55706,
+          "note": "平视比例修订"
+        },
+        "motion": {
+          "path": "assets/heroes/bard-motion.webp",
+          "width": 1440,
+          "height": 880,
+          "bytes": 203290,
+          "footPivot": [
+            240,
+            412
+          ]
+        }
+      }
+    },
+    "nightwatch": {
+      "sources": "本项目新同行者生成纸艺原画",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/nightwatch-portrait.webp",
+          "width": 211,
+          "height": 450,
+          "bytes": 45210
+        },
+        "idle": {
+          "path": "assets/heroes/nightwatch-idle.webp",
+          "width": 322,
+          "height": 455,
+          "bytes": 64320,
+          "note": "平视比例修订"
+        },
+        "motion": {
+          "path": "assets/heroes/nightwatch-motion.webp",
+          "width": 1440,
+          "height": 880,
+          "bytes": 221008,
+          "footPivot": [
+            240,
+            412
+          ]
+        }
+      }
+    },
+    "captain": {
+      "sources": "本项目新同行者生成纸艺原画",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/captain-portrait.webp",
+          "width": 211,
+          "height": 450,
+          "bytes": 49090
+        },
+        "idle": {
+          "path": "assets/heroes/captain-idle.webp",
+          "width": 258,
+          "height": 434,
+          "bytes": 54198,
+          "note": "平视比例修订"
+        },
+        "motion": {
+          "path": "assets/heroes/captain-motion.webp",
+          "width": 1440,
+          "height": 880,
+          "bytes": 225208,
+          "footPivot": [
+            240,
+            412
+          ]
+        }
+      }
+    },
+    "alchemist": {
+      "sources": "本项目新同行者生成纸艺原画",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/alchemist-portrait.webp",
+          "width": 212,
+          "height": 450,
+          "bytes": 24728
+        },
+        "idle": {
+          "path": "assets/heroes/alchemist-idle.webp",
+          "width": 229,
+          "height": 413,
+          "bytes": 43978,
+          "note": "平视比例修订"
+        },
+        "motion": {
+          "path": "assets/heroes/alchemist-motion.webp",
+          "width": 1440,
+          "height": 880,
+          "bytes": 227990,
+          "footPivot": [
+            240,
+            412
+          ]
+        }
+      }
+    },
+    "blossom": {
+      "sources": "本项目新同行者生成纸艺原画",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/blossom-portrait.webp",
+          "width": 212,
+          "height": 450,
+          "bytes": 25586
+        },
+        "idle": {
+          "path": "assets/heroes/blossom-idle.webp",
+          "width": 293,
+          "height": 369,
+          "bytes": 52332,
+          "note": "平视比例修订"
+        },
+        "motion": {
+          "path": "assets/heroes/blossom-motion.webp",
+          "width": 1440,
+          "height": 880,
+          "bytes": 319208,
+          "footPivot": [
+            240,
+            412
+          ]
+        }
+      }
+    },
+    "witchdoctor": {
+      "sources": "本项目新同行者生成纸艺原画",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/witchdoctor-portrait.webp",
+          "width": 212,
+          "height": 450,
+          "bytes": 24076
+        },
+        "idle": {
+          "path": "assets/heroes/witchdoctor-idle.webp",
+          "width": 245,
+          "height": 361,
+          "bytes": 45388,
+          "note": "平视比例修订"
+        },
+        "motion": {
+          "path": "assets/heroes/witchdoctor-motion.webp",
+          "width": 1440,
+          "height": 880,
+          "bytes": 306810,
+          "footPivot": [
+            240,
+            412
+          ]
+        }
+      }
+    },
+    "tinkerer": {
+      "sources": "本项目新同行者生成纸艺原画",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/tinkerer-portrait.webp",
+          "width": 212,
+          "height": 450,
+          "bytes": 26472
+        },
+        "idle": {
+          "path": "assets/heroes/tinkerer-idle.webp",
+          "width": 302,
+          "height": 434,
+          "bytes": 55108,
+          "note": "平视比例修订"
+        },
+        "motion": {
+          "path": "assets/heroes/tinkerer-motion.webp",
+          "width": 1440,
+          "height": 880,
+          "bytes": 258444,
+          "footPivot": [
+            240,
+            412
+          ]
+        }
+      }
+    },
+    "stormcaller": {
+      "sources": "本项目新同行者生成纸艺原画",
+      "sprites": {
+        "portrait": {
+          "path": "assets/heroes/stormcaller-portrait.webp",
+          "width": 212,
+          "height": 450,
+          "bytes": 24874
+        },
+        "idle": {
+          "path": "assets/heroes/stormcaller-idle.webp",
+          "width": 258,
+          "height": 343,
+          "bytes": 49068,
+          "note": "平视比例修订"
+        },
+        "motion": {
+          "path": "assets/heroes/stormcaller-motion.webp",
+          "width": 1440,
+          "height": 880,
+          "bytes": 342504,
+          "footPivot": [
+            240,
+            412
+          ]
         }
       }
     }
