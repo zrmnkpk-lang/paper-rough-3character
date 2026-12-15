@@ -136,6 +136,7 @@ const Paper = (() => {
  }
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),by=f=>(a,b)=>f(a)-f(b),low=by(a=>a.hp/a.max);
  const names={knight:'铁卫',archer:'巡弓',hound:'暗犬',wraith:'幽影',lancer:'长卫',seer:'缄默者',boss:'暮月主教',regent:'辉日摄政王',bastion:'城门卫长',moth:'夜蛾'};
+ const baseRageScale=.5; // Basic contacts and being hit only; flat skill grants are not base gains.
  const attackIntervalScale=1.3,castTime=Object.freeze({basic:.7,skill:1,ult:1.5});
  function summarizeFight(b){
   if(!b?.result)return null;
@@ -191,7 +192,7 @@ const Paper = (() => {
    const absorb=Math.min(x,v.shield);v.shield-=absorb;
    const actual=Math.min(x-absorb,v.hp);v.hp-=actual;
    v.stats.hpLost+=actual;v.stats.shieldLost+=absorb;u.stats.damage+=actual+absorb;
-   rage(v,9);emit('hit',u,v,actual);
+   rage(v,9*baseRageScale);emit('hit',u,v,actual);
    if(u.id==='warden'&&u.hp>0){
     const leech=actual*(.08+.03*u.skills[0]);heal(u,u,leech);
     if(u.skills[0]===3)heal(u,alive(true).filter(q=>q!==u).sort(low)[0],leech);
@@ -231,7 +232,7 @@ const Paper = (() => {
     if(id==='axeman')(p===3?foes().filter(q=>gap(q,v)<1.6):[v]).forEach(q=>mark(u,q,Math.max(q.marked,t+1+.3*p)));
     if(id==='swordsman'&&p===3&&u.hits>=5)rage(u,6);
     if(id==='druid'){const x=power*(.25+.08*p);shield(u,u,x);const w=team().filter(q=>q!==u).sort(low)[0];if(p===3&&w)shield(u,w,x)}
-    rage(u,21+(id==='ember'?3+2*p:0));
+    rage(u,21*baseRageScale+(id==='ember'?3+2*p:0));
     if(id==='ember'&&p===3){const q=team().filter(q=>q!==u).sort(by(q=>q.rage))[0];if(q){rage(q,8);emit('gift',u,q)}}
     if(id==='bard'&&u.hits%2===0){const w=weak();heal(u,w,power*(.6+.15*p));if(p===3)gift(u,w,12)}
     if(id==='nightwatch'&&u.hits%3===0){shield(u,u,u.max*(.07+.02*p));if(p===3)stun(u,v,t+1)}
