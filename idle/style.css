@@ -293,10 +293,23 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  content:'';position:absolute;inset:0;background:center/100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 1L99 25V75L50 99L1 75V25Z' fill='none' stroke='%23e3deca' stroke-opacity='.52' stroke-dasharray='4 2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 
-/* A single screen, with separate arena and floating-card footprints. */
-.scene{--board-dock-clear:0px;height:100dvh;min-height:0}
-.scene .board{translate:0 calc(0px - var(--board-dock-clear))}
-.scene .roster{transform:translateX(-50%);transform-origin:50% 100%}
+/* Single-screen HUD anchors. Scenery fills the canvas; the HUD and arena have independent footprints.
+   The reference is a design span, never a live card/tile rectangle. Projecting from the
+   new anchor shifts the arena center half a *rendered* tile without moving the dock.
+   Use the compact span if needed: the five-row board cannot enter the floating-card zone. */
+.scene{
+ --dock-inset:max(8px,env(safe-area-inset-bottom));--dock-top-from-bottom:calc(var(--card-h) + var(--dock-inset));
+ --arena-bottom:calc(var(--dock-top-from-bottom) + 12px);
+ --arena-reference-span:calc(100% - var(--board-top) - var(--board-floor));
+ --arena-reference-center:calc(var(--dock-top-from-bottom) + 24px + .416*var(--arena-reference-span));
+ --arena-span:max(24px,min(var(--arena-reference-span),calc((var(--arena-reference-center) - var(--arena-bottom))/.52)));
+ --arena-center-from-bottom:calc(var(--arena-reference-center) - .104*var(--arena-span));
+ height:100dvh;min-height:0;
+}
+.scene .board,.scene.ch1 .board{
+ top:auto;bottom:calc(var(--arena-center-from-bottom) - .122*var(--arena-span));height:var(--arena-span);
+}
+.scene .roster{bottom:var(--dock-inset);transform:translateX(-50%);transform-origin:50% 100%}
 .scene .slot :is(.card-front,.card-back) img{object-position:center;object-fit:cover}
 
 /* Crop only within the two openings; keep the gilt moulding, flip plane and dock at full size. */

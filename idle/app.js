@@ -57,18 +57,7 @@ function cards(){
  }).join('')+'</div><footer>'+(recruit?'已同行　'+r.party.map(p=>H[p.id].title).join(' · '):'已过 '+r.wins+' / '+P.stages.length+' 关')+'</footer></section>';
 }
 // Pointed hexagons: one tile per column, three quarters of a tile per row.
-const TILE_HEIGHT=20.8,ROW_STEP=TILE_HEIGHT*.75,FIELD_CENTER=67+TILE_HEIGHT,FIELD_BOTTOM=FIELD_CENTER+2*ROW_STEP+TILE_HEIGHT/2;
-let fieldObserver;
-function fitField(){
- const scene=A.querySelector('.scene'),board=scene?.querySelector('.board'),roster=scene?.querySelector('.roster');
- if(!board||!roster)return;
- // Preserve the screen and card sizes; keep the arena above the independent floating dock.
- const previous=parseFloat(scene.style.getPropertyValue('--board-dock-clear'))||0;
- const pane=board.getBoundingClientRect(),cards=roster.getBoundingClientRect();
- const offset=Math.max(0,Math.ceil(pane.top+previous+pane.height*FIELD_BOTTOM/100+24-cards.top-.02));
- if(offset!==previous)scene.style.setProperty('--board-dock-clear',offset+'px');
-}
-
+const TILE_HEIGHT=20.8,ROW_STEP=TILE_HEIGHT*.75,FIELD_CENTER=87.8;
 const xy=u=>[50+(2.5-u.y)*11.4,FIELD_CENTER+(u.x/.87-3)*ROW_STEP];
 const depth=u=>Math.round(10+u.x*10);
 const unitLoc=u=>{const [x]=xy(u);return loc(u)+';z-index:'+depth(u)+';--sprite-safe:'+Math.max(12,2*Math.min(x,100-x)-1)+'cqw'+(u.ally?';'+figureStyle(u.id):'')};
@@ -88,9 +77,6 @@ function field(fight=false){
  '<div class="world"><div class="plate"></div><div class="board">'+(fight?'':cells+'<div class="line"></div><div class="side-label ally-label">我方</div><div class="side-label foe-label">敌方</div>')+
  b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'" style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):'assets/'+u.id+'.webp')+'"></div>'+meter('life',u.hp/u.max*100)+shieldMeter(u)+'<em></em></div>').join('')+
  '</div></div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report','战报','plain'):'')+btn('fight','开始战斗','gold'))+'</div><nav class="roster">'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+Array.from({length:5-r.party.length},()=>'<div class="empty">◇</div>').join('')+'</nav></div></section>';
- fieldObserver?.disconnect();
- fieldObserver=new ResizeObserver(fitField);fieldObserver.observe(A.querySelector('.scene'));
- fitField();
  if(fight){last=performance.now();carry=0;tick=requestAnimationFrame(loop)}
  else highlight();
 }
@@ -101,7 +87,7 @@ function highlight(){
  document.getElementById('hint').textContent=H[selected].title+' · 拖动书签或点选左侧绿格';
 }
 function render(){
- cancelAnimationFrame(tick);fieldObserver?.disconnect();b=null;paused=false;save();
+ cancelAnimationFrame(tick);b=null;paused=false;save();
  if(!r)book();else if(r.phase==='deploy')field();
  else if(r.phase==='end')A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+reportStrip()+btn('reset','重写旅程','gold')+'</section>';
  else cards();

@@ -28,7 +28,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.ok(presentation.boardTop>.25,JSON.stringify(presentation));
    assert.equal(presentation.tray,'rgba(0, 0, 0, 0)');
    assert.equal(presentation.oneScreen,true);
-   assert.ok(presentation.clearance>=14,JSON.stringify(presentation));
+   assert.ok(presentation.clearance>=4,JSON.stringify(presentation));
    assert.match(presentation.scale,/^matrix\(1, 0, 0, 1,/);
    const oldRoster=touch?Math.min(157,Math.max(90,height*.15)):Math.min(162,Math.max(86,height*.16));
    assert.ok(presentation.card[0]>30&&Math.abs(presentation.card[1]-(oldRoster-22)*1.3*1.22*1.10)<1,JSON.stringify(presentation));
@@ -51,6 +51,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
      })));
      return portraits.length===36&&portraits.every(Boolean);
    }));
+   const anchoring=await page.evaluate(()=>{
+     const scene=document.querySelector('.scene'),board=scene.querySelector('.board'),card=scene.querySelector('.roster');
+     const bounds=board.getBoundingClientRect(),q=board.querySelector('.cell'),tile=q.getBoundingClientRect();
+     const center=bounds.top+bounds.height*.878;
+     const topOfDock=card.getBoundingClientRect().top;
+     const probe=document.createElement('div');
+     probe.style.cssText='position:absolute;bottom:var(--arena-reference-center);height:0;pointer-events:none';
+     scene.append(probe);const priorCenter=probe.getBoundingClientRect().top;probe.remove();
+     const lowEdge=bounds.top+bounds.height*1.294;
+     // The scene anchor, rendered cell height, card dock and canvas are independent invariants.
+     return [Math.abs(center-priorCenter-tile.height/2)<1,lowEdge<topOfDock,Math.abs(document.documentElement.scrollHeight-innerHeight)<2];
+   });
+   assert.ok(anchoring.every(Boolean),JSON.stringify(anchoring));
    const offsets=await page.evaluate(()=>Paper.cells.map(c=>{
      const tile=document.querySelector('[data-cell="'+c.id+'"]').getBoundingClientRect();
      const board=document.querySelector('.board').getBoundingClientRect();
