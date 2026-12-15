@@ -358,3 +358,34 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 
 @media(max-aspect-ratio:1/1){.scene.ch2 .plate{background-size:auto 100%;background-position:center top}}
+
+
+/* In chapter three the looming high keep is a separate distant paint layer.
+   A soft horizon seam preserves the original front gate, pavement and arena values. */
+.scene.ch2 .plate::before{
+ content:'';position:absolute;inset:0;
+ background:url(assets/vista-throne-highkeep.webp?v=1) center/100% 100% no-repeat;
+ mask-image:linear-gradient(#000 0 29%,transparent 40%);
+}
+/* Erase the old baked corner props only, without replacing the distant scenery. */
+.scene:is(.ch1,.ch2) .world::before{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:var(--clear-corners) center/100% 100% no-repeat;
+ mask-image:linear-gradient(to right,#000 0 14%,transparent 22% 78%,#000 86% 100%),linear-gradient(to bottom,transparent 54%,#000 69% 100%);
+ mask-composite:intersect;
+}
+.scene.ch1{--clear-corners:url(assets/scenery/city-clear.webp)}
+.scene.ch2{--clear-corners:url(assets/scenery/palace-clear.webp)}
+/* Four separate cut-paper foreground pieces; no collision or pointer interception. */
+.scene .stage-props{position:absolute;inset:0;z-index:2;pointer-events:none}
+.scene .stage-props .prop{
+ position:absolute;bottom:0;width:min(20vw,38dvh);height:auto;max-height:46%;
+ object-fit:contain;filter:drop-shadow(0 3px 3px #110c17bb);user-select:none
+}
+.scene .prop-left{left:0;object-position:bottom left}
+.scene .prop-right{right:0;object-position:bottom right}
+@media(max-aspect-ratio:1/1){
+ .scene.ch2 .plate::before{background-size:auto 100%;background-position:center top}
+ .scene:is(.ch1,.ch2) .world::before{content:none}
+ .scene .stage-props .prop{width:22vw;max-height:26%}
+}
