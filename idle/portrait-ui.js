@@ -26,6 +26,10 @@ const PaperPortrait=(()=>{
  }
  const battleImg=(id,face)=>'<img alt="" draggable="false" decoding="async" src="assets/battle-portraits/'+id+'-'+face+'.webp'+(id==='swordsman'?'?proportion2':'')+'" data-fallback="'+(face==='normal'?source(id,'portrait'):'assets/glass/ult-'+id+'.webp')+'">';
  function battle(id){return '<span class="card-face"><span class="card-turn"><span class="card-front">'+battleImg(id,'normal')+'</span><span class="card-back" aria-hidden="true">'+battleImg(id,'ultimate')+'</span></span></span>';}
- return {palette,miniature,battle};
+ function fullBody(id,title){
+  const url=source(id,'idle');
+  return '<a class="paper-full-preview" href="'+url+'" target="_blank" rel="noopener" title="打开透明全身原图"><img src="'+url+'" alt="'+title+' 全身白边剪纸立绘" decoding="async" draggable="false"></a>';
+ }
+ return {palette,miniature,battle,fullBody};
 })();
 if(typeof module!=='undefined')module.exports=PaperPortrait;

@@ -427,3 +427,16 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .review-frames .paper-mini-avatar{max-width:52px;margin-inline:auto}
 .review-frames .paper-mini-bookmark{width:min(100%,64px);height:108px;margin-inline:auto}
 .review-frames .slot{height:108px;width:100%}
+
+
+/* Five-up review only: the unframed paper figure is never cropped or color-backed. */
+#portrait-review{grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr))}
+.scene.review-frames{grid-template-columns:repeat(5,minmax(0,1fr))}
+.review-frames .paper-full-preview{display:block;width:100%;height:108px;line-height:0;background:none}
+.review-frames .paper-full-preview img{width:100%;height:100%;display:block;object-fit:contain;object-position:center bottom;background:transparent}
+@media(min-width:760px){
+ .scene.review-frames{--portrait-h:138px}
+ .review-frames figure{height:160px}
+ .review-frames .paper-full-preview,.review-frames .slot,.review-frames .paper-mini-bookmark{height:138px}
+ .review-frames .paper-mini-bookmark{width:min(100%,82px)}
+}

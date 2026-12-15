@@ -12,11 +12,12 @@ for(const [width,height] of [[1440,1100],[390,844]]){
    const border=x=>getComputedStyle(x,'::after').backgroundImage;
    const src=x=>x.querySelector('img').getAttribute('src'),q=x=>x.getBoundingClientRect();
    const faceBody=x=>[x.offsetWidth,x.offsetHeight];
-   return {colors:[getComputedStyle(avatar).backgroundColor,getComputedStyle(bookmark).backgroundColor],srcs:[src(avatar),src(bookmark),src(normal),src(glass.querySelector('.card-back'))],borders:[border(avatar),border(bookmark),border(normal.querySelector('.card-front')),border(glass.querySelector('.card-back'))],dims:[faceBody(normal.querySelector('.card-front')),faceBody(glass.querySelector('.card-back'))],images:[avatar,bookmark].map(el=>{const img=el.querySelector('img'),rect=q(img);return [rect.height,q(el).height,Math.abs(rect.width/rect.height-img.naturalWidth/img.naturalHeight)]})};
+   const full=row.querySelector('.paper-full-preview'),whole=full.querySelector('img'),fit=getComputedStyle(whole);
+   return {whole:[whole.getAttribute('src'),full.getAttribute('href'),fit.objectFit,fit.backgroundColor],colors:[getComputedStyle(avatar).backgroundColor,getComputedStyle(bookmark).backgroundColor],srcs:[src(avatar),src(bookmark),src(normal),src(glass.querySelector('.card-back'))],borders:[border(avatar),border(bookmark),border(normal.querySelector('.card-front')),border(glass.querySelector('.card-back'))],dims:[faceBody(normal.querySelector('.card-front')),faceBody(glass.querySelector('.card-back'))],images:[avatar,bookmark].map(el=>{const img=el.querySelector('img'),rect=q(img);return [rect.height,q(el).height,Math.abs(rect.width/rect.height-img.naturalWidth/img.naturalHeight)]})};
   });return {tiles,count:pics.length,innerWidth,scrollWidth:document.documentElement.scrollWidth};
  });
- assert.equal(t.tiles.length,18);assert.equal(t.count,108);assert.equal(t.scrollWidth,t.innerWidth);
- for(const a of t.tiles){assert.equal(a.colors[0],a.colors[1]);assert.equal(a.srcs[0],a.srcs[1]);assert.match(a.srcs[0],/-idle.webp/);assert.match(a.srcs[2],/-normal.webp/);assert.match(a.srcs[3],/-ultimate.webp/);assert.equal(new Set(a.borders).size,4);assert.ok(a.borders.every(x=>x.startsWith('url(')),JSON.stringify(a.borders));assert.deepEqual(a.dims[0],a.dims[1]);assert.ok(a.images.every(d=>d[0]>2*d[1]&&d[2]<.01));}
+ assert.equal(t.tiles.length,18);assert.equal(t.count,126);assert.equal(t.scrollWidth,t.innerWidth);
+ for(const a of t.tiles){assert.equal(a.colors[0],a.colors[1]);assert.equal(a.srcs[0],a.srcs[1]);assert.deepEqual(a.whole,[a.srcs[0],a.srcs[0],'contain','rgba(0, 0, 0, 0)']);assert.match(a.srcs[0],/-idle.webp/);assert.match(a.srcs[2],/-normal.webp/);assert.match(a.srcs[3],/-ultimate.webp/);assert.equal(new Set(a.borders).size,4);assert.ok(a.borders.every(x=>x.startsWith('url(')),JSON.stringify(a.borders));assert.deepEqual(a.dims[0],a.dims[1]);assert.ok(a.images.every(d=>d[0]>2*d[1]&&d[2]<.01));}
  assert.deepEqual(errors,[]);console.log(width,'18 sets, 3 portrait sources / 4 frame variants verified');
  await p.goto(pathToFileURL(path.join(__dirname,'index.html')).href);
  assert.equal(await p.locator('.shelf .paper-mini-bookmark').count(),5);
