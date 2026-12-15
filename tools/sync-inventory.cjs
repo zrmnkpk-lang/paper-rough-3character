@@ -1,0 +1,59 @@
+'use strict';
+/* Rebuild or check the published hero reference and exact, versioned asset catalog. */
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'), P=require('../idle/engine.js');
+const assets=path.join(root,'idle/assets');
+const esc=s=>String(s).replaceAll('|','\\|').replace(/\r?\n/g,' ');
+const groups=new Map();
+const add=(name,files)=>{
+ assert(!groups.has(name));
+ groups.set(name,[...new Set(files)]);
+};
+const per=(prefix,suffix)=>P.ids.map(id=>prefix+id+suffix);
+add('主流程背景',['book0.webp','book1.webp']);
+add('现役三章底图及远景',['vista-woods.webp','vista-city-nocturne.webp','vista-throne-ruins.webp','vista-throne-highkeep.webp']);
+add('宽屏角落修补',['scenery/city-clear.webp','scenery/palace-clear.webp']);
+add('独立透明前景贴片',['scenery/city-left.webp','scenery/city-right.webp','scenery/palace-left.webp','scenery/palace-right.webp']);
+add('选主将书签头像',per('heroes/','-portrait.webp'));
+add('角色待机纸偶',per('heroes/','-idle.webp'));
+add('普攻三帧图集',per('heroes/','-basic.webp'));
+add('通用动作图集',per('heroes/','-motion.webp'));
+add('纸偶清单与锚点',['heroes/manifest.json','heroes/motion-anchors.js']);
+add('常态战斗卡',per('battle-portraits/','-normal.webp'));
+add('大招玻璃态战斗卡',per('battle-portraits/','-ultimate.webp'));
+add('大招图出错时的备用图',per('glass/ult-','.webp'));
+add('界面与敌方资产',['battle-gilt-frame.svg','lantern.webp','sunpillar.webp',...Object.keys(P.names).sort().map(id=>id+'.webp')]);
+const expected=[...groups.values()].flat();
+assert.equal(new Set(expected).size,expected.length,'duplicate asset registration');
+const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.relative(assets,path.join(dir,e.name)).split(path.sep).join('/')]);
+assert.deepEqual(walk(assets).sort(),expected.slice().sort(),'missing or uncatalogued runtime assets');
+const css=fs.readFileSync(path.join(root,'idle/style.css'),'utf8'),html=fs.readFileSync(path.join(root,'idle/index.html'),'utf8');
+for(const [,f] of (css+'\n'+html).matchAll(/assets\/([\w/.-]+\.(?:webp|svg|js))/gi))assert(expected.includes(f),'broken static asset link: '+f);
+
+let refs='# 英雄与强化 · 18 位现役角色\n\n';
+refs+='本页由 [idle/engine.js](../idle/engine.js) 的面板基础值和游戏内技能文案生成；实现细节与实际结算以引擎为准。修改后运行 `node tools/sync-inventory.cjs`。只选中主将的主将技生效，三条专属强化各自独立。\n\n';
+refs+='| ID | 英雄 | 定位 | 基础生命 | 攻击 | 配置间隔（秒） | 射程（战场单位） |\n| --- | --- | --- | ---: | ---: | ---: | ---: |\n';
+for(const h of Object.values(P.heroes))refs+='| '+[h.id,h.title,h.role,h.hp,h.power,h.delay,h.reach].map(esc).join(' | ')+' |\n';
+refs+='\n配置间隔尚未乘全局系数 '+P.attackIntervalScale+'，不等于动画时长，也不包含主将、强化或控制的影响。\n';
+for(const h of Object.values(P.heroes)){
+ refs+='\n## '+h.title+' · '+h.name+'（'+h.id+'）\n\n';
+ refs+='- 主将：'+h.leader+'\n- 普攻：'+h.basic+'（本体单目标）\n';
+ for(const [i,[name,desc,final]] of h.moves.entries())refs+='- '+P.tracks[i]+'「'+name+'」：'+desc+'。Ⅲ：'+final+'。\n';
+}
+const size=f=>fs.statSync(path.join(assets,f)).size;
+const kib=n=>(n/1024).toFixed(1);
+let catalog='# 现役资产清单\n\n';
+catalog+='当前 `idle/assets/` 共 **'+expected.length+' 个文件（'+(expected.reduce((sum,f)=>sum+size(f),0)/1048576).toFixed(2)+' MiB）**，由 [同步脚本](../tools/sync-inventory.cjs) 逐文件校验。源 PNG、评估图和历史变体不被发布；见 [旧稿归档索引](旧稿归档索引.md)。素材基线见 [角色规范](角色美术规范.md) 与 [场景卡牌规范](场景与卡牌美术规范.md)。\n\n';
+catalog+='## 用途索引\n\n| 分组 | 文件数 | 体积（KiB） |\n| --- | ---: | ---: |\n';
+for(const [label,files] of groups)catalog+='| '+label+' | '+files.length+' | '+kib(files.reduce((sum,f)=>sum+size(f),0))+' |\n';
+catalog+='\n- 背景与透明贴片分开。第三章底图保留前部门廊；巨型城堡通过渐变叠加，只出现在上方。角落修补与左右贴片也分别维护。\n- 36 张战斗正背图不含共用金框；当前为 324×540 WebP，显示窗口为半身。大招图片异常时才使用 `glass/ult-*.webp`；常态图片异常时回退到选角头像。\n- E 版待机、普攻 1536×320、通用 2048×640、锚点与清单一起验收。更换素材时检查缓存版本，回看角色原稿底边与透明留白。\n- 纸艺来源许可保留在 [PAPERTRAILS-LICENSE.txt](../PAPERTRAILS-LICENSE.txt)。旧动作版独立单文件内嵌素材，不在此统计。\n';
+for(const [label,files] of groups){
+ catalog+='\n## '+label+'\n\n| 文件 | KiB |\n| --- | ---: |\n';
+ for(const f of files)catalog+='| ['+f+'](../idle/assets/'+f+') | '+kib(size(f))+' |\n';
+}
+for(const [file,out] of [['英雄与强化.md',refs],['资产清单.md',catalog]]){
+ const p=path.join(root,'docs',file);
+ if(process.argv.includes('--check'))assert.equal(fs.readFileSync(p,'utf8'),out,file+' out of date: run node tools/sync-inventory.cjs');
+ else fs.writeFileSync(p,out);
+}
+console.log(P.ids.length+' heroes, '+expected.length+' runtime asset files verified');
