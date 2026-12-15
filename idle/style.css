@@ -137,8 +137,9 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .scene header{z-index:7}
 .scene .world{position:absolute;inset:0;width:100%;display:block}
 .scene .plate{background:url(assets/vista-woods.webp) center center/100% 100% no-repeat;filter:none}
-.scene.ch1 .plate{background-image:url(assets/vista-city.webp)}
-.scene.ch2 .plate{background-image:url(assets/vista-throne.webp)}
+.scene.ch1 .plate{background-image:url(assets/vista-city.webp?tone1)}
+.scene.ch2 .plate{background-image:url(assets/vista-throne.webp?tone1)}
+.scene.ch0 .plate{filter:saturate(.88) brightness(.95)}
 .scene.ch2 .world:before{content:none}
 .scene .plate:after{background:linear-gradient(180deg,#12152367 0,transparent 22%,transparent 90%,#1e161629)}
 .scene .board{
@@ -242,3 +243,25 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 .scene .controls #hint{white-space:nowrap;max-width:70vw}
 @media(max-aspect-ratio:1/1){.scene.ch0 .plate{background-position:26% center}}
+
+
+/* Original paper face at rest; the stained-glass art is the back of the same card. */
+.scene .slot .card-face{perspective:540px}
+.card-turn,.card-front,.card-back{position:absolute;inset:0;display:block}
+.card-turn{
+ inset:0 auto 0 50%;width:min(100%,calc(var(--portrait-h)*var(--portrait-ratio,.52)));
+ translate:-50% 0;transform:rotateY(var(--card-flip,0deg));transform-style:preserve-3d;
+}
+.scene .slot .card-front img{object-fit:fill}
+.card-front,.card-back{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.card-back{
+ transform:rotateY(180deg);inset:0;border:1px solid #f1cf81;overflow:hidden;
+ border-radius:46% 46% 4% 4%/25% 25% 4% 4%;
+ box-shadow:0 0 7px #efa851,0 0 17px rgb(250 183 64 / var(--cast-shine,0));
+}
+.scene .slot .card-back img{object-fit:cover;object-position:center 32%;filter:none}
+@media(prefers-reduced-motion:reduce){
+ .card-turn,.card-back{transform:none}
+ .card-back,.glass-up .card-front{visibility:hidden}
+ .glass-up .card-back{visibility:visible}
+}

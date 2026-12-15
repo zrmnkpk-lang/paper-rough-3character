@@ -45,6 +45,14 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   const ultSlot=p.locator('.slot[data-hero="frostmage"]');
   await ultSlot.waitFor();assert.equal(await ultSlot.evaluate(e=>e.classList.contains('ulting')),true);
   const startGlow=await p.evaluate(()=>ultCards.get(0));
+  assert.match(await ultSlot.locator('.card-front img').getAttribute('src'),/-portrait\.webp/);
+  assert.equal(await ultSlot.locator('.card-back img').getAttribute('src'),'assets/glass/frostmage.webp');
+  await ultSlot.locator('.card-back img').evaluate(img=>img.decode());
+  await p.waitForFunction(()=>document.querySelector('.slot[data-hero="frostmage"]').style.getPropertyValue('--card-flip')==='180deg');
+  assert.ok(await ultSlot.evaluate(e=>e.classList.contains('glass-up')));
+  const cardSides=await ultSlot.evaluate(e=>['.card-front','.card-back'].map(cls=>{const b=e.querySelector(cls);return [b.offsetWidth,b.offsetHeight]}));
+  assert.deepEqual(cardSides[0],cardSides[1]);
+  assert.ok(cardSides[0][1]>((900*.16-22)*1.3)-1);
   assert.equal(await p.locator('.cast-name.ult').count(),0);
   await p.waitForSelector('#u0 [data-motion="cast"]');
   const c=await measure();
@@ -63,6 +71,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   await p.waitForTimeout(160);assert.equal(await ice.first().evaluate(e=>e.getAnimations()[0].currentTime),t);
   await p.locator('[data-cmd=pause]').click();
   await p.waitForFunction(()=>poseTrace.some(x=>x.pose==='settle')&&poseTrace.at(-1)?.pose==='idle'&&glowTrace.some(x=>x.on)&&glowTrace.at(-1)?.on===false,null,{timeout:4000});
+  assert.equal(await ultSlot.evaluate(e=>e.classList.contains('glass-up')||!!e.style.getPropertyValue('--card-flip')),false);
   const glow=await p.evaluate(()=>glowTrace);
   assert.ok(Math.abs(glow.at(-1).t-startGlow-2)<.12,JSON.stringify(glow));
   const q=await measure();assert.ok(Math.abs(1-q.height/q.base)<.012);
