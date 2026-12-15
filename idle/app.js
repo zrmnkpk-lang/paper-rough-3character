@@ -32,8 +32,11 @@ function save(){try{if(r)localStorage.setItem(key,JSON.stringify(r));else localS
 try{let a=JSON.parse(localStorage.getItem(key));if(a&&P.migrate)a=P.migrate(a);if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=r.lead}}catch{}
 if(!r){try{leadOffer=JSON.parse(localStorage.getItem(drawKey))||[]}catch{}if(!Array.isArray(leadOffer)||new Set(leadOffer).size!==5||leadOffer.length!==5||!leadOffer.every(id=>H[id]))rollLeads();else selected=leadOffer[0]}
 const header=(title,subtitle)=>'<header>'+btn('guide','玩法','plain')+'<div><small>'+subtitle+'</small><h2>'+title+'</h2></div>'+btn('reset','重开','plain')+'</header>';
+// Borderless paint layers inherit the common outer frame rather than a baked-in sticker border.
+const borderlessBattleArt=new Set(['hunter','warden','ember']);
+const battleFront=id=>borderlessBattleArt.has(id)?img(id,'battle-card'):img(id,'portrait');
 const paperCard=(id,turn=false)=>'<span class="card-face">'+(turn?
- '<span class="card-turn"><span class="card-front">'+img(id,'portrait')+'</span><span class="card-back" aria-hidden="true"><img alt="" draggable="false" src="assets/glass/ult-'+id+'.webp"></span></span>':
+ '<span class="card-turn"><span class="card-front">'+battleFront(id)+'</span><span class="card-back" aria-hidden="true"><img alt="" draggable="false" src="assets/glass/ult-'+id+'.webp"></span></span>':
  img(id,'portrait'))+'</span>';
 const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+paperCard(id,cmd==='slot')+meta+'</button>';
 function info(id,skills=[0,0,0]){
