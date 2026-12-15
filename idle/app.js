@@ -31,8 +31,8 @@ function save(){try{if(r)localStorage.setItem(key,JSON.stringify(r));else localS
 try{let a=JSON.parse(localStorage.getItem(key));if(a&&P.migrate)a=P.migrate(a);if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=r.lead}}catch{}
 if(!r){try{leadOffer=JSON.parse(localStorage.getItem(drawKey))||[]}catch{}if(!Array.isArray(leadOffer)||new Set(leadOffer).size!==5||leadOffer.length!==5||!leadOffer.every(id=>H[id]))rollLeads();else selected=leadOffer[0]}
 const header=(title,subtitle)=>'<header>'+btn('guide','玩法','plain')+'<div><small>'+subtitle+'</small><h2>'+title+'</h2></div>'+btn('reset','重开','plain')+'</header>';
-const glass=id=>'<span class="glass-card"><img alt="" draggable="false" src="assets/glass/'+id+'.webp"><i class="glass-shimmer" aria-hidden="true"></i></span>';
-const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+glass(id)+meta+'</button>';
+const paperCard=id=>'<span class="card-face">'+img(id,'portrait')+'</span>';
+const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+paperCard(id)+meta+'</button>';
 function info(id,skills=[0,0,0]){
  const h=H[id];return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3><p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　单体伤害</p>'+h.moves.map(([title,desc,final],i)=>'<details><summary>'+P.tracks[i]+' · '+title+(skills[i]?'　Lv.'+skills[i]:'')+'</summary><p>'+desc+'。<br>Ⅲ · '+final+'</p></details>').join('');
 }

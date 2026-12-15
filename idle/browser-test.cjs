@@ -20,12 +20,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.deepEqual(await page.locator('.shelf .bookmark').evaluateAll(els=>els.map(el=>el.dataset.hero)),offered);
    await shot('book');await command('start');await shot('pick');await act('.pick');await act('.pick');
    const presentation=await page.evaluate(()=>{
-     const s=document.querySelector('.scene'),b=document.querySelector('.board'),tray=document.querySelector('.tray'),card=document.querySelector('.slot .glass-card');
-     return {boardTop:(b.offsetTop+b.clientHeight*.31)/s.clientHeight,tray:getComputedStyle(tray).backgroundColor,card:[card.clientWidth,card.clientHeight]};
+     const s=document.querySelector('.scene'),b=document.querySelector('.board'),tray=document.querySelector('.tray'),card=document.querySelector('.slot .card-face');
+     return {boardTop:(b.offsetTop+b.clientHeight*.31)/s.clientHeight,tray:getComputedStyle(tray).backgroundColor,card:[card.clientWidth,card.clientHeight],portrait:card.querySelector('img').getAttribute('src')};
    });
    assert.ok(presentation.boardTop>.37,JSON.stringify(presentation));
    assert.equal(presentation.tray,'rgba(0, 0, 0, 0)');
-   assert.ok(presentation.card[0]>30&&presentation.card[1]>95,JSON.stringify(presentation));
+   const oldRoster=touch?Math.min(157,Math.max(90,height*.15)):Math.min(162,Math.max(86,height*.16));
+   assert.ok(presentation.card[0]>30&&Math.abs(presentation.card[1]-(oldRoster-22)*1.3)<1,JSON.stringify(presentation));
+   assert.match(presentation.portrait,/assets\/heroes\/[a-z]+-portrait\.webp/);
    await shot('field');assert.equal(await page.locator('.cell:not(.enemy)').count(),24);
    const offsets=await page.evaluate(()=>Paper.cells.map(c=>{
      const tile=document.querySelector('[data-cell="'+c.id+'"]').getBoundingClientRect();

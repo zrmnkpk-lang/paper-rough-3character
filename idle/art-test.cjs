@@ -32,8 +32,8 @@ for(const id of ids){
    const figures=[...document.querySelectorAll('.bookmark img')];
    check(figures.length===5,'five draft bookmarks');
    await Promise.all(Paper.ids.map(async id=>{
-    const i=new Image;i.src='assets/glass/'+id+'.webp';await i.decode();
-    check(i.naturalWidth===i.naturalHeight&&i.naturalWidth>=240,'glass source normalization '+id);
+    const i=new Image;i.src='assets/heroes/'+id+'-portrait.webp';await i.decode();
+    check(i.naturalWidth>0&&i.naturalHeight>i.naturalWidth,'paper bookmark '+id);
    }));
    await Promise.all(figures.map(i=>i.decode()));
    for(const id of Paper.ids){
