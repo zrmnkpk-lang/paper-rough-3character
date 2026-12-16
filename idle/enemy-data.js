@@ -126,7 +126,7 @@ const PaperEnemies = (() => {
    return ((x^(x>>>14))>>>0)/4294967296;
   };
  }
- const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?corruption1';
+ const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?painted1';
  return {sprite,cards,pools,bosses,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
 })();
 if(typeof module!=='undefined')module.exports=PaperEnemies;
