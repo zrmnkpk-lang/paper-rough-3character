@@ -20,9 +20,13 @@ for(const [width,height] of [[1440,1100],[390,844]]){
  for(const a of t.tiles){assert.equal(a.colors[0],a.colors[1]);assert.equal(a.srcs[0],a.srcs[1]);assert.deepEqual(a.whole,[a.srcs[0],a.srcs[0],'contain','rgba(0, 0, 0, 0)']);assert.match(a.srcs[0],/-idle.webp/);assert.match(a.srcs[2],/-normal.webp/);assert.match(a.srcs[3],/-ultimate.webp/);assert.equal(new Set(a.borders).size,4);assert.ok(a.borders.every(x=>x.startsWith('url(')),JSON.stringify(a.borders));assert.deepEqual(a.dims[0],a.dims[1]);assert.ok(a.images.every(d=>d[0]>2*d[1]&&d[2]<.01));}
  assert.deepEqual(errors,[]);console.log(width,'18 sets, 3 portrait sources / 4 frame variants verified');
  await p.goto(pathToFileURL(path.join(__dirname,'index.html')).href);
- assert.equal(await p.locator('.shelf .paper-mini-bookmark').count(),5);
- await p.evaluate(async()=>Promise.all([...document.querySelectorAll('.shelf img')].map(x=>x.decode())));
- assert.ok((await p.locator('.shelf img').evaluateAll(els=>els.map(x=>x.src))).every(x=>x.includes('-idle.webp')));
+ await p.locator('[data-cmd="open-book"]').first().click();
+ await p.locator('[data-cmd="enter-tavern"]').first().click();
+ await p.waitForSelector('.tavern-hero');
+ assert.equal(await p.locator('.tavern-hero').count(),6);
+ assert.equal(await p.locator('.book-tavern .shelf').count(),0);
+ await p.evaluate(async()=>Promise.all([...document.querySelectorAll('.tavern-hero img')].map(x=>x.decode())));
+ assert.ok((await p.locator('.tavern-hero img').evaluateAll(els=>els.map(x=>x.src))).every(x=>x.includes('-idle.webp')));
  const scenes=[];
  for(const n of [0,16,32]) scenes.push(await p.evaluate(async n=>{
   r=Paper.run('bard');for(const id of ['bard','alchemist','warden','paladin','hunter']){r.phase='recruit';r.offer=[id];Paper.join(r,id)}r.stage=n;selected='bard';field(false);

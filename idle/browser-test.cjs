@@ -14,11 +14,41 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    const command=n=>act('[data-cmd="'+n+'"]');
    const shot=async n=>{if(process.env.SHOTS){await page.waitForTimeout(400);await page.screenshot({path:path.join(process.env.SHOTS,n+width+'.png')})}};
    const state=async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('paper-dawn/party-v1')));
-   assert.equal(await page.locator('.shelf .bookmark').count(),5);
-   const offered=await page.locator('.shelf .bookmark').evaluateAll(els=>els.map(el=>el.dataset.hero));
-   assert.equal(new Set(offered).size,5);await page.reload();
-   assert.deepEqual(await page.locator('.shelf .bookmark').evaluateAll(els=>els.map(el=>el.dataset.hero)),offered);
-   await shot('book');await command('start');await shot('pick');await act('.pick');await act('.pick');
+   assert.equal(await page.locator('.book-cover').count(),1);
+   const coverFit=await page.evaluate(()=>{const c=document.querySelector('.book-cover').getBoundingClientRect();return {w:c.width,h:c.height,vw:window.innerWidth,vh:window.innerHeight,oneScreen:document.documentElement.scrollHeight<=window.innerHeight+1}});
+   assert.ok(Math.abs(coverFit.w-coverFit.vw)<=1&&Math.abs(coverFit.h-coverFit.vh)<=1&&coverFit.oneScreen,JSON.stringify(coverFit));
+   await shot('cover');await command('open-book');
+   assert.equal(await page.locator('.book-prologue').count(),1);
+   assert.equal(await page.locator('.tavern-hotspot').count(),1);
+   assert.equal(await page.locator('.origami-pine').count(),3);
+   assert.match(await page.locator('.tavern-hanging-sign').innerText(),/戈多雷酒馆/);
+   await shot('prologue');await command('enter-tavern');
+   await page.waitForSelector('.tavern-hero');
+   assert.equal(await page.locator('.tavern-hero').count(),6);
+   assert.equal(await page.locator('.book-tavern .shelf').count(),0);
+   assert.equal(await page.locator('.book-tavern .tavern-dock').count(),0);
+   assert.equal(await page.locator('.book-tavern .desk-title').count(),0);
+   assert.equal(await page.locator('.origami-tavern-walls').count(),1);
+   assert.equal(await page.locator('.origami-tavern-bar').count(),1);
+   assert.equal(await page.locator('.tavern-keeper-img').count(),1);
+   const offered=await page.locator('.tavern-hero').evaluateAll(els=>els.map(el=>el.dataset.hero));
+   assert.equal(new Set(offered).size,6);await page.reload();
+   assert.deepEqual(await page.locator('.tavern-hero').evaluateAll(els=>els.map(el=>el.dataset.hero)),offered);
+   await command('focus:'+offered[0]);
+   const quote0=await page.locator('.keeper-quote').innerText();
+   assert.ok(quote0.includes(await page.evaluate(id=>Paper.heroes[id].title,offered[0])),quote0);
+   await command('toggle-pick:'+offered[0]);
+   await command('focus:'+offered[1]);await command('toggle-pick:'+offered[1]);
+   await command('focus:'+offered[2]);await command('toggle-pick:'+offered[2]);
+   await command('focus:'+offered[1]);await command('set-lead:'+offered[1]);
+   assert.equal(await page.locator('.tavern-exit-arrow.is-ready').count(),1);
+   await shot('book');await command('depart');
+   await page.waitForSelector('.book-departure');
+   assert.equal(await page.locator('.depart-near').count(),3);
+   assert.equal(await page.locator('.depart-far').count(),3);
+   await page.waitForSelector('.scene',{timeout:8000});
+   assert.equal((await state()).lead,offered[1]);
+   assert.deepEqual((await state()).excluded,offered.slice(3));
    const presentation=await page.evaluate(()=>{
      const s=document.querySelector('.scene'),b=document.querySelector('.board'),tray=document.querySelector('.tray'),card=document.querySelector('.slot .card-face');
      const cardTop=Math.min(...[...s.querySelectorAll('.slot,.empty')].map(x=>x.getBoundingClientRect().top));
@@ -95,6 +125,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    const ratio={human:1,beast:2/3,flying:.8,large:1.25,boss:1.5};
    for(const foe of split.foes)assert.ok(Math.abs(foe.height-split.standard*ratio[foe.kind])<1,JSON.stringify({foe,split}));
    assert.match(await page.locator('.scene header small').innerText(),/第 1 \/ 16 关/);
+   assert.equal(await page.locator('.scene .stage-progress').count(),1);
+   assert.equal(await page.locator('.scene .stage-slot').count(),7);
+   assert.equal(await page.locator('.scene .stage-dot').count(),4);
+   assert.equal(await page.locator('.scene .stage-slot:nth-child(4) .stage-dot.now').count(),1);
+   assert.equal(await page.locator('.scene header .settings-btn[data-cmd="settings"]').count(),1);
+   assert.equal(await page.locator('.scene header [data-cmd="guide"],.scene header [data-cmd="reset"]').count(),0);
+   await command('settings');await page.waitForSelector('dialog .settings-modal');
+   assert.equal(await page.locator('dialog .settings-modal [data-cmd="guide"]').count(),1);
+   assert.equal(await page.locator('dialog .settings-modal [data-cmd="reset"]').count(),1);
+   assert.equal(await page.locator('dialog .settings-modal [data-cmd="exit-cover"]').count(),1);
+   await command('close');
    const id=(await state()).party[1].id;
    if(touch){await command('slot:'+id);await command('cell:29')}
    else{
@@ -122,6 +163,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    await page.reload();assert.equal((await state()).reports.length,1);
    await command('report');await page.waitForSelector('dialog .report-table');await command('close');
    assert.equal((await state()).stage,1);assert.equal((await state()).phase,'deploy');
+   assert.equal(await page.locator('.scene .stage-dot').count(),5);
+   assert.equal(await page.locator('.scene .stage-slot:nth-child(4) .stage-dot.now').count(),1);
    assert.deepEqual(errors,[]);console.log(width,'entry → roster → formation → reload → battle → reward → next stage OK');await page.close();
   }
  }finally{await browser.close()}

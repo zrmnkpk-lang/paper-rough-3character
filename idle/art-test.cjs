@@ -24,14 +24,17 @@ for(const id of ids){
   const page=await browser.newPage({viewport:{width:1280,height:860},reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('requestfailed',r=>errors.push(r.url()));
   await page.goto(pathToFileURL(path.resolve(__dirname,'index.html')).href);
+  await page.locator('[data-cmd="open-book"]').first().click();
+  await page.locator('[data-cmd="enter-tavern"]').first().click();
+  await page.waitForSelector('.tavern-hero');
   const report=await page.evaluate(async(manifest)=>{
    const problems=[];
    function check(value,message){if(!value)problems.push(message)}
    await Promise.all([...preloaded,...basicPreloaded].map(i=>i.decode()));
    check(basicPreloaded.length===18&&basicPreloaded.every(i=>i.naturalWidth===1536&&i.naturalHeight===320),'all 18 three-pose basic atlases');
    for(const i of preloaded)check(i.naturalWidth===2048&&i.naturalHeight===640,'wrong sheet '+i.src);
-   const figures=[...document.querySelectorAll('.bookmark img')];
-   check(figures.length===5,'five draft bookmarks');
+   const figures=[...document.querySelectorAll('.tavern-hero img')];
+   check(figures.length===6,'six tavern standees');
    await Promise.all(Paper.ids.map(async id=>{
     const i=new Image;i.src='assets/heroes/'+id+'-portrait.webp';await i.decode();
     check(i.naturalWidth>0&&i.naturalHeight>i.naturalWidth,'paper bookmark '+id);

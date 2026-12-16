@@ -130,6 +130,23 @@ for(const [id,kind,fx] of [['nightwatch','skill','taunt'],['nightwatch','ult','s
  }
 }
 assert.equal(P.ids.length,18);
+{
+ const offer=P.drawLeads(rand);
+ assert.equal(offer.length,6);assert.equal(new Set(offer).size,6);
+ const squad=offer.slice(0,3),rejected=offer.slice(3);
+ const r=P.startSquad(squad[1],squad,offer);
+ assert.equal(r.phase,'deploy');assert.equal(r.lead,squad[1]);
+ assert.deepEqual(r.party.map(p=>p.id),[squad[1],squad[0],squad[2]]);
+ assert.deepEqual(r.excluded,rejected);
+ assert.equal(P.recruitPool(r).length,12);
+ assert.ok(rejected.every(id=>!P.recruitPool(r).includes(id)));
+ for(const milestone of [8,P.chapterSize+6]){
+  r.wins=milestone;r.stage=milestone-1;r.phase='reward';r.offer=[{id:'team',i:0,lv:1}];
+  assert(P.choose(r,0,rand));assert.equal(r.phase,'recruit');assert.equal(r.offer.length,3);
+  assert.ok(r.offer.every(id=>!rejected.includes(id)),'rejected tavern heroes must never return in recruit offers');
+  assert(P.join(r,r.offer[0],rand));
+ }
+}
 for(const [id,fx] of Object.entries({alchemist:'gift',blossom:'mark',witchdoctor:'heal',tinkerer:'shield',stormcaller:'hit'})){
  const r=P.run(id);P.join(r,id);P.join(r,r.offer[0]);P.join(r,r.offer[0]);r.party[0].skills=[3,3,3];
  const b=P.battle(r),u=b.units[0],q=b.units[3];u.hp/=2;u.x=q.x;u.y=q.y+.5;u.cd=0;u.rage=100;

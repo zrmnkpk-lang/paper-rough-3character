@@ -152,20 +152,37 @@ const Paper = (() => {
  }
  const seedForRun=()=>Math.floor(Math.random()*4294967296);
  const isLate=r=>r.party.length===4&&r.phase==='recruit';
- function run(lead){return {campaign:3,enemySeed:seedForRun(),lead,party:[],boost:[0,0,0],stage:0,phase:'recruit',offer:[],wins:0};}
+ function run(lead,excluded=[]){return {campaign:3,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],boost:[0,0,0],stage:0,phase:'recruit',offer:[],wins:0};}
  const maxHP=(r,p)=>Math.round(heroes[p.id].hp*(1+r.boost[0]*.1+(r.lead==='cleric'?.12:r.lead==='nightwatch'&&heroes[p.id].reach<2?.15:0)));
  function pick(a,rng=Math.random,count=3){
   a=a.slice();const out=[];while(a.length&&out.length<count)out.push(a.splice(Math.floor(rng()*a.length),1)[0]);return out;
  }
- const drawLeads=rng=>pick(ids,rng,5);
- function join(r,id,rng){
-  if(!heroes[id]||r.party.length>=5||r.party.some(p=>p.id===id)||r.phase!=='recruit'||(r.party.length?r.offer.indexOf(id)<0:id!==r.lead))return false;
+ const drawLeads=rng=>pick(ids,rng,6);
+ const recruitPool=r=>{
+  const skip=new Set([...r.party.map(p=>p.id),...(Array.isArray(r.excluded)?r.excluded:[])]);
+  return ids.filter(x=>!skip.has(x));
+ };
+ function addMember(r,id){
   const p={id,skills:Array(3).fill(isLate(r)?1:0)};
   repairPartyCells(r);
   p.cell=(heroes[id].reach<2?[17,16,18,15,19]:[26,28,22,25,29]).find(c=>isAllyCell(c)&&!r.party.some(q=>q.cell===c))
    ??nearestFree(heroes[id].reach<2?17:26,true,new Set(r.party.map(q=>q.cell)));
   p.hp=maxHP(r,p);r.party.push(p);
-  if(r.party.length<3)r.offer=pick(ids.filter(x=>!r.party.some(q=>q.id===x)),rng);
+ }
+ function startSquad(lead,members,offer=[]){
+  const unique=[...new Set((members||[]).filter(id=>heroes[id]))];
+  if(!heroes[lead]||unique.length!==3||!unique.includes(lead))return null;
+  if(Array.isArray(offer)&&offer.length&&!unique.every(id=>offer.includes(id)))return null;
+  const excluded=Array.isArray(offer)?offer.filter(id=>heroes[id]&&!unique.includes(id)):[];
+  const r=run(lead,excluded);
+  for(const id of [lead,...unique.filter(id=>id!==lead)])addMember(r,id);
+  r.phase='deploy';r.offer=[];
+  return r;
+ }
+ function join(r,id,rng){
+  if(!heroes[id]||r.party.length>=5||r.party.some(p=>p.id===id)||r.phase!=='recruit'||(r.party.length?r.offer.indexOf(id)<0:id!==r.lead))return false;
+  addMember(r,id);
+  if(r.party.length<3)r.offer=pick(recruitPool(r),rng);
   else{r.phase='deploy';r.offer=[]}return true;
  }
  function place(r,id,cell){
@@ -186,7 +203,7 @@ const Paper = (() => {
   const {id,i}=r.offer[index],a=id==='team'?r.boost:r.party.find(p=>p.id===id).skills;
   const hp=r.party.map(p=>maxHP(r,p));a[i]++;r.party.forEach((p,j)=>p.hp+=maxHP(r,p)-hp[j]);
   r.offer=[];if(r.wins===stages.length)r.phase='end';
-  else{r.stage++;r.phase='deploy';if((r.wins===8&&r.party.length===3)||(r.wins===chapterSize+6&&r.party.length===4)){r.phase='recruit';r.offer=pick(ids.filter(x=>!r.party.some(p=>p.id===x)),rng)}}
+  else{r.stage++;r.phase='deploy';if((r.wins===8&&r.party.length===3)||(r.wins===chapterSize+6&&r.party.length===4)){r.phase='recruit';r.offer=pick(recruitPool(r),rng)}}
   return true;
  }
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),by=f=>(a,b)=>f(a)-f(b),low=by(a=>a.hp/a.max);
@@ -403,6 +420,6 @@ const Paper = (() => {
   }
   return {stage:s,units,step,events,get time(){return t},get result(){return result}};
  }
- return {enemies,chapterSize,attackIntervalScale,castTime,drawLeads,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
+ return {enemies,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
 })();
 if(typeof module!=='undefined')module.exports=Paper;

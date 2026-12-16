@@ -1,8 +1,34 @@
 'use strict';
 const P=Paper,A=document.querySelector('#app'),D=document.querySelector('#help');
-const key='paper-dawn/party-v1',drawKey=key+'/lead-offer',H=P.heroes;
-let leadOffer=[];
-function rollLeads(){leadOffer=P.drawLeads();selected=leadOffer[0];try{localStorage.setItem(drawKey,JSON.stringify(leadOffer))}catch{}}
+const key='paper-dawn/party-v1',drawKey=key+'/lead-offer',squadKey=key+'/squad-draft',stageKey=key+'/book-stage',H=P.heroes;
+let leadOffer=[],squadPicks=[],squadLeader=null,focusedHero=null,bookStage='cover',flipTimer=0,enteringTavern=false;
+function saveDraft(){
+ try{localStorage.setItem(squadKey,JSON.stringify({picks:squadPicks,lead:squadLeader}))}catch{}
+}
+function rollLeads(){
+ leadOffer=P.drawLeads();squadPicks=[];squadLeader=null;focusedHero=null;selected=leadOffer[0];
+ try{localStorage.setItem(drawKey,JSON.stringify(leadOffer))}catch{}
+ saveDraft();
+}
+function setBookStage(s){bookStage=s;try{if(s==='cover')sessionStorage.removeItem(stageKey);else sessionStorage.setItem(stageKey,s)}catch{}}
+try{const saved=sessionStorage.getItem(stageKey);if(saved==='prologue'||saved==='tavern')bookStage=saved}catch{}
+const tavernSpots=Object.freeze([
+ {x:54.5,y:55.5,depth:.84,facing:1,z:4,mx:18,my:49,delay:0,dur:3.1},
+ {x:67,y:54.5,depth:.84,facing:1,z:4,mx:50,my:48,delay:-1.1,dur:3.5},
+ {x:78.5,y:55.5,depth:.84,facing:-1,z:4,mx:82,my:49,delay:-2.2,dur:2.9},
+ {x:56.5,y:89,depth:1.0,facing:1,z:7,mx:18,my:91,delay:-.6,dur:3.3},
+ {x:69,y:90,depth:1.02,facing:1,z:7,mx:50,my:92,delay:-1.7,dur:3.0},
+ {x:81.5,y:89,depth:1.0,facing:-1,z:7,mx:82,my:91,delay:-2.5,dur:3.4}
+]);
+const forestFireflies=Object.freeze([[23,58,0],[29,64,.8],[35,53,1.5],[42,66,.4],[47,57,1.9],[53,62,1.1],[57,49,.6]]);
+const crownSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 17.6L5.1 8.4L9.4 12L12 5.5L14.6 12L18.9 8.4L20.6 17.6H3.4Z"/><path d="M4.2 20H19.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="4.2" r="1.25"/><circle cx="4.8" cy="7.4" r="1.05"/><circle cx="19.2" cy="7.4" r="1.05"/></svg>';
+const checkSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 12.6L9.7 17.4L19.4 7.1" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const exitArrowSvg='<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M3 14H33" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M23 5L35 14L23 23" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14L13 10.5L18 14L13 17.5Z"/></svg>';
+const signBracketSvg='<svg class="sign-ironwork" viewBox="0 0 280 68" aria-hidden="true"><path d="M12 24 C24 8, 44 8, 54 24 H226 C236 8, 256 8, 268 24" fill="none" stroke="#221914" stroke-width="7" stroke-linecap="round"/><path d="M12 24 C24 8, 44 8, 54 24 H226 C236 8, 256 8, 268 24" fill="none" stroke="#cfa35d" stroke-width="1.7" stroke-linecap="round" opacity=".78"/><path d="M120 24 C126 6, 154 6, 160 24" fill="none" stroke="#221914" stroke-width="5.5"/><circle cx="140" cy="12" r="4.8" fill="#ecc06a" stroke="#20150f" stroke-width="1.6"/><g stroke="#241a15" stroke-width="4.4" fill="none"><line x1="74" y1="24" x2="74" y2="63"/><line x1="206" y1="24" x2="206" y2="63"/></g><g stroke="#d8b06a" stroke-width="1.5" stroke-dasharray="6 4" fill="none"><line x1="74" y1="26" x2="74" y2="61"/><line x1="206" y1="26" x2="206" y2="61"/></g><circle cx="74" cy="24" r="4.8" fill="#cfa056" stroke="#1c120c" stroke-width="1.6"/><circle cx="206" cy="24" r="4.8" fill="#cfa056" stroke="#1c120c" stroke-width="1.6"/><circle cx="74" cy="61" r="4.2" fill="#e2b96c" stroke="#1c120c" stroke-width="1.5"/><circle cx="206" cy="61" r="4.2" fill="#e2b96c" stroke="#1c120c" stroke-width="1.5"/></svg>';
+const gearSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 2.4h3.2l.6 2.3a7.6 7.6 0 0 1 1.9.8l2-1.2 2.3 2.3-1.2 2c.3.6.6 1.2.8 1.9l2.3.6v3.2l-2.3.6a7.6 7.6 0 0 1-.8 1.9l1.2 2-2.3 2.3-2-1.2a7.6 7.6 0 0 1-1.9.8l-.6 2.3h-3.2l-.6-2.3a7.6 7.6 0 0 1-1.9-.8l-2 1.2-2.3-2.3 1.2-2a7.6 7.6 0 0 1-.8-1.9l-2.3-.6v-3.2l2.3-.6c.2-.7.5-1.3.8-1.9l-1.2-2L5.9 4.3l2 1.2c.6-.3 1.2-.6 1.9-.8l.6-2.3Z"/><circle cx="12" cy="12" r="3.4" fill="#1b120d"/></svg>';
+const demonSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 3.6C3.7 6.5 4.4 9.2 6.3 10.8C5.6 11.9 5.3 13.3 5.6 14.8C6.1 18.2 8.8 20.6 12 20.6C15.2 20.6 17.9 18.2 18.4 14.8C18.7 13.3 18.4 11.9 17.7 10.8C19.6 9.2 20.3 6.5 19.4 3.6C17.8 5.7 16.1 6.9 14.3 7.3C13.6 7.1 12.8 7 12 7C11.2 7 10.4 7.1 9.7 7.3C7.9 6.9 6.2 5.7 4.6 3.6Z"/><path d="M8.1 13.1L11.1 14.4L8.6 15.5Z" fill="#1c0808"/><path d="M15.9 13.1L12.9 14.4L15.4 15.5Z" fill="#1c0808"/><path d="M9.6 17.4L10.8 16.5L12 17.5L13.2 16.5L14.4 17.4" fill="none" stroke="#1c0808" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let departTimers=[],pendingRun=null;
+function clearDepartTimers(){departTimers.forEach(t=>clearTimeout(t));departTimers=[];}
 const bodySize=PaperSize;
 const enemyScaleVars=Object.entries(P.enemies.bodyRatios(bodySize.paladin,bodySize.blossom)).map(([k,v])=>'--enemy-'+k+':'+v).join(';');
 const skillNames=(u,k)=>u.ally?H[u.id].moves[k==='ult'?2:1][0]:P.enemies.cards[u.id][k].title;
@@ -27,14 +53,75 @@ let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=
 const atlas=id=>'assets/heroes/'+id+'-motion.webp?e1';
 const basicAtlas=id=>'assets/heroes/'+id+'-basic.webp';
 const warmAtlas=(ids,source)=>ids.map(id=>{const img=new Image;img.decoding='async';img.src=source(id);return img});
+const bookPreloaded=warmAtlas(['desk-bg.webp','book-cover-front.webp','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-floor.webp','popup-tavern-walls.webp','popup-tavern-bar.webp','tavern-keeper.webp?v=2','vista-woods.webp'],f=>'assets/'+f);
+if(window.PaperTurn)PaperTurn.preload(['assets/spread-forest-art.webp','assets/tavern-building.webp','assets/spread-tavern-floor.webp','assets/popup-tavern-walls.webp','assets/popup-tavern-bar.webp','assets/vista-woods.webp']);
+const keeperQuotes=Object.freeze({
+ frostmage:'「<strong>冰法师塞蕾娜</strong>？她的霜镜魔法可帮了我大忙——大热天连冰窖都省了，弹指就能帮我冻冻酒杯！」',
+ warden:'「<strong>夜巡者薇拉</strong>脚步轻得像猫，上回地窖溜进偷酒贼，她弯月刃一闪，贼人全乖乖把酒桶扛回来了。」',
+ hunter:'「<strong>星弦猎手伊莱恩</strong>眼力准得吓人！大堂高处蜡烛灭了，她随手一箭擦着烛芯飞过，顺带帮我点着了灯。」',
+ ember:'「<strong>烬火祭司皮平</strong>点壁炉是一把好手，可喝高了总爱抛火球助兴，我这橡木房梁至今还留着三块焦印呢！」',
+ paladin:'「<strong>圣骑士洛岑</strong>往吧台边一站就没人敢闹事，上回暴风雪压歪门廊，硬是他举着晨光盾帮我撑了一宿。」',
+ gunslinger:'「<strong>火枪手伊凡</strong>枪法绝了！新酒桶的木塞卡死撬不开，他三步外『砰』地一枪——木塞飞出，酒却一滴没洒！」',
+ cleric:'「<strong>神官苔纱</strong>心善得很。醉汉们摔青了膝盖或是宿醉哀嚎，她轻念一句圣言就全好，比我的醒酒汤灵十倍！」',
+ axeman:'「<strong>巨斧手格伦</strong>一顿能喝三大桶黑麦啤，不过后院硬得像铁的橡木柴，他抡斧两下就劈齐了——就是差点劈坏门槛。」',
+ swordsman:'「<strong>剑客岚</strong>出剑快得看不清！我正切不动陈年风干火腿，她走过轻弹剑鞘——『咔嗒』归鞘，火腿已切得薄如蝉翼。」',
+ druid:'「<strong>德鲁伊茵萝</strong>只要在窗台边坐一会儿，我那几盆快枯的啤酒花藤就蹭蹭抽新芽，酿出的麦酒都香甜三分！」',
+ bard:'「<strong>吟游诗人弥音</strong>一弹琴，我这酒馆生意立马翻倍，壮汉旅人都听得眉开眼笑——就是大家太入迷，老忘了结账！」',
+ nightwatch:'「<strong>守夜人奥伦</strong>最爱跟长夜较劲。打烊前他提着灯杖往门口一站、轻敲铜钟，连暗林里的饿狼都夹着尾巴绕道走。」',
+ captain:'「<strong>船长罗安</strong>浑身都是海盐与朗姆酒味儿。真碰上硬茬子，他一声号令稳得像压舱铁锚，跟他出海准保心里踏实。」',
+ alchemist:'「<strong>炼金学徒妮珂</strong>总拿我的苹果酒做蒸馏，配出的气泡饮喝完浑身冒劲儿——就是上回打翻凝胶瓶，把我靴子粘了一天。」',
+ blossom:'「<strong>精灵花仙莉露</strong>爱飘在吊灯旁抿蜂蜜露。别看她娇小爱撒花瓣，那些花粉落进坏蛋眼里，可比辣椒酒还呛人！」',
+ witchdoctor:'「<strong>巫医乌铎</strong>看着吓人，其实最靠谱——敲两下回魂鼓，既能把捣乱的孤魂震懵，还能把累趴的伙计拉回半条命。」',
+ tinkerer:'「<strong>巧匠拜伦</strong>简直是戈多雷酒馆的救星！吱呀响的楼梯、漏酒的铜龙头，他敲几颗铆钉就修得比新还牢，说是在练手呢。」',
+ stormcaller:'「<strong>飓风术士席岚</strong>一进门，满屋烟味灰尘就被清风卷个干净，省了我不少打扫工夫——可千万别惹她在酒架边生气！」'
+});
 const preloaded=warmAtlas(Object.keys(PaperSize),atlas);
 const basicPreloaded=warmAtlas(Object.keys(PaperSize),basicAtlas);
 const img=(id,pose='idle')=>'<img alt="" draggable="false" '+(pose==='idle'?'class="hero-art'+(id==='blossom'?' flying':'')+'" style="'+figureStyle(id)+'" ':'')+'src="'+art(id,pose)+'">';
 const btn=(cmd,text,c='')=>'<button type="button" class="'+c+'" data-cmd="'+cmd+'">'+text+'</button>';
 function save(){try{if(r)localStorage.setItem(key,JSON.stringify(r));else localStorage.removeItem(key)}catch{}}
 try{let a=JSON.parse(localStorage.getItem(key));if(a&&P.migrate)a=P.migrate(a);if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=r.lead}}catch{}
-if(!r){try{leadOffer=JSON.parse(localStorage.getItem(drawKey))||[]}catch{}if(!Array.isArray(leadOffer)||new Set(leadOffer).size!==5||leadOffer.length!==5||!leadOffer.every(id=>H[id]))rollLeads();else selected=leadOffer[0]}
-const header=(title,subtitle)=>'<header>'+btn('guide','玩法','plain')+'<div><small>'+subtitle+'</small><h2>'+title+'</h2></div>'+btn('reset','重开','plain')+'</header>';
+if(!r){
+ try{leadOffer=JSON.parse(localStorage.getItem(drawKey))||[]}catch{}
+ if(!Array.isArray(leadOffer)||new Set(leadOffer).size!==6||leadOffer.length!==6||!leadOffer.every(id=>H[id]))rollLeads();
+ else{
+  selected=leadOffer[0];
+  try{
+   const d=JSON.parse(localStorage.getItem(squadKey));
+   if(d&&Array.isArray(d.picks)){
+    squadPicks=[...new Set(d.picks.filter(id=>leadOffer.includes(id)))].slice(0,3);
+    squadLeader=squadPicks.includes(d.lead)?d.lead:(squadPicks[0]||null);
+   }
+  }catch{}
+ }
+}
+const settingsBtn=()=>'<button type="button" class="plain settings-btn" data-cmd="settings" aria-label="设置" title="设置（玩法与退出）">'+gearSvg+'<span>设置</span></button>';
+const header=(title,subtitle,extra='')=>'<header class="game-header"><div class="header-core"><small>'+subtitle+'</small><h2>'+title+'</h2>'+extra+'</div>'+settingsBtn()+'</header>';
+function stageProgress(st){
+ const list=P.stages.filter(x=>x.ch===st.ch),total=list.length,win=3;
+ const hasMoreLeft=st.n>win+1,hasMoreRight=st.n+win<total;
+ const firstCol=Math.max(0,win-(st.n-1)),lastCol=Math.min(win*2,win+(total-st.n));
+ const trackLeft=hasMoreLeft?0:((firstCol+.5)/(win*2+1))*100;
+ const trackRight=hasMoreRight?100:((lastCol+.5)/(win*2+1))*100;
+ const trackW=Math.max(0,trackRight-trackLeft);
+ const fillPct=trackW>0?Math.max(0,Math.min(100,((50-trackLeft)/trackW)*100)):0;
+ const slots=[];
+ for(let d=-win;d<=win;d++){
+  const targetN=st.n+d,dist=Math.abs(d);
+  if(targetN<1||targetN>total){
+   slots.push('<span class="stage-slot is-empty" aria-hidden="true"></span>');
+   continue;
+  }
+  const x=list[targetN-1];
+  const cls='stage-dot dist-'+dist+(x.n<st.n?' done':x.n===st.n?' now':'')+(x.boss?' is-boss':'');
+  const tip='第 '+x.n+' 关'+(x.boss?' · 首领战':'');
+  slots.push('<span class="stage-slot"><span class="'+cls+'" data-stage-n="'+x.n+'" title="'+tip+'"'+(x.n===st.n?' aria-current="step"':'')+'>'+(x.boss?demonSvg:'')+'</span></span>');
+ }
+ const cls='stage-progress'+(hasMoreLeft?' has-more-left':'')+(hasMoreRight?' has-more-right':'');
+ return '<div class="'+cls+'" role="progressbar" aria-label="本章关卡进度" aria-valuemin="1" aria-valuemax="'+total+'" aria-valuenow="'+st.n+'">'+
+  '<span class="progress-track" aria-hidden="true" style="left:'+trackLeft.toFixed(3)+'%;width:'+trackW.toFixed(3)+'%"><i style="width:'+fillPct.toFixed(3)+'%"></i></span>'+
+  '<span class="progress-dots">'+slots.join('')+'</span></div>';
+}
 A.addEventListener('error',e=>{
  const el=e.target,src=el.dataset?.fallback;if(!src)return;
  delete el.dataset.fallback;el.src=src;
@@ -42,14 +129,289 @@ A.addEventListener('error',e=>{
 const paperCard=(id,turn=false)=>turn?PaperPortrait.battle(id):'<span class="card-face">'+PaperPortrait.miniature(id)+'</span>';
 const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+paperCard(id,cmd==='slot')+meta+'</button>';
 function info(id,skills=[0,0,0]){
- const h=H[id];return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3><p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　单体伤害</p>'+h.moves.map(([title,desc,final],i)=>'<details><summary>'+P.tracks[i]+' · '+title+(skills[i]?'　Lv.'+skills[i]:'')+'</summary><p>'+desc+'。<br>Ⅲ · '+final+'</p></details>').join('');
+ const h=H[id],memo=keeperQuotes[id]?'<p class="keeper-memo"><small>戈多雷闲话</small>'+keeperQuotes[id]+'</p>':'';
+ return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+memo+'<p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　单体伤害</p>'+h.moves.map(([title,desc,final],i)=>'<details><summary>'+P.tracks[i]+' · '+title+(skills[i]?'　Lv.'+skills[i]:'')+'</summary><p>'+desc+'。<br>Ⅲ · '+final+'</p></details>').join('');
 }
-function book(){
- A.innerHTML='<section class="book">'+header('折昼残章','同 行 之 书　 /　五 选 一　·　选 择 主 将')+'<div class="spread"><article>'+info(selected)+'</article><figure>'+img(selected)+'</figure></div><nav class="shelf">'+leadOffer.map(id=>bookmark(id,'select','<span class="hero-tag">'+H[id].title+'</span>',selected===id?'chosen':'')).join('')+'</nav>'+btn('start','以'+H[selected].title+'为主将　›','gold')+'</section>';
+function tavernSignMarkup(showSub=true){
+ return '<span class="tavern-hanging-sign" aria-hidden="true">'+signBracketSvg+
+ '<span class="hanging-sign-sway"><span class="hanging-sign-board"><i class="sign-rivet r1"></i><i class="sign-rivet r2"></i><i class="sign-rivet r3"></i><i class="sign-rivet r4"></i>'+
+ '<span class="sign-inner"><strong>戈多雷酒馆</strong>'+(showSub?'<small>点击推门步入</small>':'')+'</span></span></span></span>';
+}
+function forestDioramaMarkup(opts={}){
+ const departing=!!opts.departing;
+ const fireflies=forestFireflies.map(([x,y,d])=>'<i class="firefly" style="left:'+x+'%;top:'+y+'%;--delay:'+d+'s"></i>').join('');
+ const tavernBody='<span class="tavern-card-shadow" aria-hidden="true"></span>'+
+  '<span class="tavern-card-popup"><span class="tavern-bustle-sway">'+
+  '<img class="tavern-card-img" src="assets/tavern-building.webp" alt="" draggable="false">'+
+  '<span class="tavern-window-aura" aria-hidden="true"></span>'+
+  (departing?'<span class="open-door-spill" aria-hidden="true"></span>':'<span class="door-beacon" aria-hidden="true"></span>')+
+  '</span>'+tavernSignMarkup(!departing)+'</span>';
+ const tavernEl=departing
+  ?'<div class="tavern-hotspot is-departing" aria-hidden="true">'+tavernBody+'</div>'
+  :'<button type="button" class="tavern-hotspot" data-cmd="enter-tavern" aria-label="点击黑暗森林中的立体折纸戈多雷酒馆，翻页推门步入酒馆">'+tavernBody+'</button>';
+ return '<div class="tavern-exterior-glow'+(departing?' is-open-door':'')+'" aria-hidden="true"></div>'+
+ '<div class="forest-fireflies" aria-hidden="true">'+fireflies+'</div>'+
+ '<div class="origami-piece origami-pine pine-mid" aria-hidden="true"><span class="origami-fold"><span class="pine-sway"><img src="assets/popup-pine-right.webp" alt="" draggable="false"></span></span></div>'+
+ tavernEl+
+ '<div class="origami-piece origami-pine pine-left" aria-hidden="true"><span class="origami-fold"><span class="pine-sway"><img src="assets/popup-pine-left.webp" alt="" draggable="false"></span></span></div>'+
+ '<div class="origami-piece origami-pine pine-right" aria-hidden="true"><span class="origami-fold"><span class="pine-sway"><img src="assets/popup-pine-right.webp" alt="" draggable="false"></span></span></div>'+
+ (opts.trail||'');
+}
+function frontCoverMarkup(){
+ return '<div class="book-front-cover"><div class="cover-face cover-outside">'+
+ '<span class="cover-spine-rib" aria-hidden="true"></span><span class="cover-page-edge" aria-hidden="true"></span>'+
+ '<img class="cover-front-img" src="assets/book-cover-front.webp" alt="折昼残章封面" draggable="false">'+
+ '<button type="button" class="wax-seal-hit" data-cmd="open-book" aria-label="轻触火漆印章，翻开书页开始游戏"><span class="wax-ring" aria-hidden="true"></span><span class="wax-hint">轻触火漆翻开书页</span></button>'+
+ '</div><div class="cover-face cover-inside" aria-hidden="true"></div></div>';
+}
+function cover(){
+ clearTimeout(flipTimer);enteringTavern=false;window.PaperTurn?.cancel();
+ A.innerHTML='<section class="book-desk book-cover"><div class="desk-bar"><div class="bar-group">'+btn('guide','玩法','plain')+'</div><div class="bar-group bar-right"></div></div>'+
+ '<div class="desk-camera cam-cover"><div class="desk-surface" aria-hidden="true"></div>'+
+ '<div class="interactive-book is-closed"><div class="book-desk-shadow" aria-hidden="true"></div>'+
+ '<div class="book-body"><div class="book-open-base"><img class="book-shell-img" src="assets/book-open-shell.webp" alt="" draggable="false"><div class="book-spread-art spread-forest" aria-hidden="true"></div><div class="book-spine-crease" aria-hidden="true"></div></div>'+
+ '<div class="book-diorama is-folded"></div>'+frontCoverMarkup()+'</div></div></div>'+
+ '<div class="cover-cta">'+btn('open-book','翻开书页 · 开始游戏','gold cover-start')+'</div></section>';
+}
+function openBookFromCover(){
+ if(r)return;
+ setBookStage('prologue');
+ const sec=A.querySelector('.book-cover');
+ if(!sec||lessMotion.matches){prologue();return}
+ clearTimeout(flipTimer);window.PaperTurn?.cancel();enteringTavern=false;
+ // Keep the EXACT SAME independent 3D book & desk DOM node: pitch camera from vertical -> horizontal & swing cover 180deg!
+ sec.classList.remove('book-cover');
+ sec.classList.add('book-prologue','is-book-opening');
+ const bar=sec.querySelector('.desk-bar');
+ if(bar)bar.innerHTML='<div class="bar-group">'+btn('cover','封面','plain')+btn('guide','玩法','plain')+'</div><div class="bar-group bar-right"></div>';
+ sec.querySelector('.cover-cta')?.remove();
+ const dio=sec.querySelector('.book-diorama');
+ if(dio)dio.innerHTML=forestDioramaMarkup();
+ sec.insertAdjacentHTML('beforeend','<div class="prologue-footer is-hidden"><article class="prologue-story"><small>折 昼 纪 事　·　序 言</small><h3>白昼折断，暗林灯火未熄</h3><p>永夜漫过林地，唯有喧闹的<strong>戈多雷酒馆</strong>炉火尚温。轻触林间立体酒馆或中世纪吊牌，推门招募同行者。</p></article></div>');
+ const cam=sec.querySelector('.desk-camera');
+ const bk=sec.querySelector('.interactive-book');
+ void sec.offsetWidth;
+ requestAnimationFrame(()=>{
+  cam?.classList.remove('cam-cover');cam?.classList.add('cam-open');
+  bk?.classList.remove('is-closed');bk?.classList.add('is-open');
+ });
+ departTimers.push(setTimeout(()=>{
+  dio?.classList.remove('is-folded');
+  sec.classList.add('is-revealed','is-ready');
+  sec.querySelector('.prologue-footer')?.classList.remove('is-hidden');
+ },420));
+ departTimers.push(setTimeout(()=>{
+  sec.classList.remove('is-book-opening');
+  sec.querySelector('.book-front-cover')?.remove();
+ },1060));
+}
+function prologue(opts={}){
+ clearTimeout(flipTimer);clearDepartTimers();enteringTavern=false;window.PaperTurn?.cancel();
+ const flip=!lessMotion.matches&&opts.flip?opts.flip:'';
+ const opening=flip==='back';
+ A.innerHTML='<section class="book-desk book-prologue'+(opening?' is-opening':' is-ready')+'">'+
+ '<div class="desk-bar"><div class="bar-group">'+btn('cover','封面','plain')+btn('guide','玩法','plain')+'</div><div class="bar-group bar-right"></div></div>'+
+ '<div class="desk-camera cam-open"><div class="desk-surface" aria-hidden="true"></div>'+
+ '<div class="interactive-book is-open"><div class="book-desk-shadow" aria-hidden="true"></div>'+
+ '<div class="book-body"><div class="book-open-base"><img class="book-shell-img" src="assets/book-open-shell.webp" alt="" draggable="false"><div class="book-spread-art spread-forest" aria-hidden="true"></div><div class="book-spine-crease" aria-hidden="true"></div></div>'+
+ '<div class="book-diorama'+(opening?' is-folded':'')+'">'+forestDioramaMarkup()+'</div></div></div></div>'+
+ '<div class="prologue-footer'+(opening?' is-hidden':'')+'"><article class="prologue-story"><small>折 昼 纪 事　·　序 言</small><h3>白昼折断，暗林灯火未熄</h3><p>永夜漫过林地，唯有喧闹的<strong>戈多雷酒馆</strong>炉火尚温。轻触林间立体酒馆或中世纪吊牌，推门招募同行者。</p></article></div></section>';
+ if(flip){
+  const sec=A.querySelector('.book-prologue'),dio=sec?.querySelector('.book-diorama');
+  const unveil=()=>{dio?.classList.remove('is-folded');sec?.classList.remove('is-opening');sec?.classList.add('is-revealed','is-ready');sec?.querySelector('.prologue-footer')?.classList.remove('is-hidden')};
+  if(window.PaperTurn)PaperTurn.play(sec,{mode:flip,revealAt:.64,onReveal:unveil});
+  else unveil();
+ }
+}
+function enterTavern(){
+ if(r||enteringTavern)return;
+ if(lessMotion.matches){setBookStage('tavern');book();return}
+ const sec=A.querySelector('.book-prologue');
+ if(!sec){setBookStage('tavern');book({flip:'enter'});return}
+ enteringTavern=true;clearTimeout(flipTimer);clearDepartTimers();
+ sec.classList.add('is-entering');
+ flipTimer=setTimeout(()=>{
+  enteringTavern=false;setBookStage('tavern');book({flip:'enter'});
+ },240);
+}
+function keeperStatus(){
+ const n=squadPicks.length,lead=squadLeader?H[squadLeader].title:'';
+ if(n===0)return {text:'待选 0 / 3 位',ready:false};
+ if(n<3)return {text:'已选 '+n+' / 3 · 领队 '+lead,ready:false};
+ return {text:'3 / 3 齐备 · 点右侧门箭出发',ready:true};
+}
+function keeperSpeech(freshTurn=false){
+ if(focusedHero&&keeperQuotes[focusedHero])return keeperQuotes[focusedHero];
+ const n=squadPicks.length,lead=squadLeader?H[squadLeader].title:'';
+ if(freshTurn)return '「又来了一批避雨的夜行客！点点他们，听我戈多雷给你唠唠这六位都有什么绝活儿，挑<strong>三位同行者</strong>从右侧出门吧！」';
+ if(n===0)return '「欢迎来到<strong>戈多雷酒馆</strong>！长夜漫漫、炉火尚温——点点右侧这六位夜行客听我介绍，选满<strong>三位同行者</strong>便可从右门启程！」';
+ if(n===1)return '「<strong>'+lead+'</strong>已应召执灯领队！再点选<strong>两位</strong>同行者，便可从右侧门洞踏入暗林。」';
+ if(n===2)return '「已有两位夜行客入列，由<strong>'+lead+'</strong>领队。再择<strong>最后一位</strong>伙伴，整支小队便齐备了。」';
+ return '「三人小队已然集结，<strong>'+lead+'</strong>执灯在前！其余三位将留守酒馆——点击右侧门口金色箭头，推门出发吧！」';
+}
+function heroNoteMarkup(id){
+ if(!id||!H[id])return '<div class="bar-note is-empty"><small>戈 多 雷 宾 客 簿</small><p>点击右侧任意英雄立绘听戈多雷介绍并查看技能，通过头顶图标推举领队或加入小队，选满三人后点击右侧金箭出门。</p></div>';
+ const h=H[id],isLead=squadLeader===id,isPicked=squadPicks.includes(id);
+ const badge=isLead?'<em class="note-badge is-lead">领队</em>':isPicked?'<em class="note-badge is-pick">已入队</em>':'';
+ return '<div class="bar-note"><div class="bar-note-head"><div><small>'+h.role+'</small><strong>'+h.title+'</strong><span>'+h.name+'</span>'+badge+'</div>'+btn('inspect:'+id,'技能详情','plain bar-detail-btn')+'</div><p class="bar-note-leader">主将 · '+h.leader+'</p></div>';
+}
+function tavernFigure(id,idx){
+ const h=H[id],s=tavernSpots[idx]||tavernSpots[0];
+ const picked=squadPicks.includes(id),lead=squadLeader===id,focused=focusedHero===id,full=squadPicks.length>=3&&!picked;
+ const style='--tx:'+s.x+'%;--ty:'+s.y+'%;--mx:'+s.mx+'%;--my:'+s.my+'%;--depth:'+s.depth+';--facing:'+s.facing+';--tz:'+s.z+';--pop-i:'+idx+';--sway-delay:'+s.delay+'s;--sway-dur:'+s.dur+'s;'+figureStyle(id);
+ const cls='tavern-hero'+(picked?' picked':'')+(lead?' is-lead':'')+(focused?' focused':'')+(id==='blossom'?' airborne':'');
+ return '<div class="'+cls+'" data-hero="'+id+'" style="'+style+'">'+
+ '<div class="hero-actions" role="group" aria-label="'+h.title+'操作">'+
+ '<button type="button" class="hero-icon-btn icon-lead'+(lead?' active':'')+'" data-cmd="set-lead:'+id+'" aria-label="将'+h.title+'设为领队" title="设为领队" aria-pressed="'+lead+'"'+(full?' disabled':'')+'>'+crownSvg+'</button>'+
+ '<button type="button" class="hero-icon-btn icon-pick'+(picked?' active':'')+'" data-cmd="toggle-pick:'+id+'" aria-label="'+(picked?'取消选择':'选择')+h.title+'" title="'+(picked?'取消选择':'选择加入小队')+'" aria-pressed="'+picked+'"'+(full?' disabled':'')+'>'+checkSvg+'</button>'+
+ '</div>'+
+ '<span class="hero-status-crest" aria-hidden="true">'+(lead?crownSvg:picked?checkSvg:'')+'</span>'+
+ '<button type="button" class="tavern-card-btn" data-cmd="focus:'+id+'" aria-pressed="'+(picked||focused)+'" aria-label="查看并选择'+h.title+'（'+h.role+'）">'+
+ '<span class="tavern-spot" aria-hidden="true"></span>'+
+ '<span class="tavern-standee"><span class="standee-bounce"><span class="standee-sway"><img alt="" draggable="false" class="hero-art'+(id==='blossom'?' flying':'')+'" src="'+art(id,'idle')+'"></span></span></span>'+
+ '<span class="tavern-tag"><b>'+h.title+'</b></span>'+
+ '</button></div>';
+}
+function finishDeparture(){
+ clearDepartTimers();window.PaperTurn?.cancel();
+ if(!pendingRun)return;
+ const next=pendingRun;pendingRun=null;
+ r=next;selected=r.lead;render();
+ if(!lessMotion.matches&&window.PaperTurn){
+  const scene=A.querySelector('.scene');
+  if(scene)PaperTurn.play(scene,{mode:'arrive'});
+ }
+}
+function departFromTavern(){
+ if(r||pendingRun||squadPicks.length!==3||!squadLeader||!squadPicks.includes(squadLeader))return;
+ const next=P.startSquad(squadLeader,squadPicks,leadOffer);
+ if(!next)return;
+ if(lessMotion.matches){r=next;selected=r.lead;render();return}
+ clearTimeout(flipTimer);clearDepartTimers();window.PaperTurn?.cancel();enteringTavern=false;
+ pendingRun=next;
+ const trio=next.party.map(p=>p.id);
+ const nearMarch=trio.map((id,i)=>'<span class="depart-hero depart-near'+(i===0?' is-lead':'')+(id==='blossom'?' airborne':'')+'" data-hero="'+id+'" style="--i:'+i+';'+figureStyle(id)+'"><span class="depart-walk"><img alt="" draggable="false" src="'+art(id,'idle')+'"></span></span>').join('');
+ const farMarch=trio.map((id,i)=>'<span class="depart-hero depart-far'+(i===0?' is-lead':'')+(id==='blossom'?' airborne':'')+'" data-hero="'+id+'" style="--i:'+i+';'+figureStyle(id)+'"><span class="depart-walk"><img alt="" draggable="false" src="'+art(id,'idle')+'"></span></span>').join('');
+ const trail='<div class="depart-trail" aria-label="三人小队离开戈多雷酒馆踏入暗林">'+nearMarch+farMarch+'</div>';
+ A.innerHTML='<section class="book-desk book-prologue book-departure is-ready">'+
+ '<div class="desk-bar"><div class="bar-group"></div><div class="bar-group bar-right">'+btn('skip-depart','跳过　›','plain')+'</div></div>'+
+ '<div class="desk-camera cam-open"><div class="desk-surface" aria-hidden="true"></div>'+
+ '<div class="interactive-book is-open"><div class="book-desk-shadow" aria-hidden="true"></div>'+
+ '<div class="book-body"><div class="book-open-base"><img class="book-shell-img" src="assets/book-open-shell.webp" alt="" draggable="false"><div class="book-spread-art spread-forest" aria-hidden="true"></div><div class="book-spine-crease" aria-hidden="true"></div></div>'+
+ '<div class="book-diorama">'+forestDioramaMarkup({departing:true,trail})+'</div></div></div></div>'+
+ '<div class="depart-caption"><p>门扉敞开，<strong>'+trio.map(id=>H[id].title).join(' · ')+'</strong> 依次步出戈多雷酒馆，踏上通往宫外林地的月夜石径……</p></div></section>';
+ const sec=A.querySelector('.book-departure');
+ if(window.PaperTurn)PaperTurn.play(sec,{mode:'back'});
+ departTimers.push(setTimeout(()=>sec?.classList.add('phase-near'),420));
+ departTimers.push(setTimeout(()=>sec?.classList.add('phase-far'),1720));
+ departTimers.push(setTimeout(()=>{
+  sec?.classList.add('phase-flip');
+  if(window.PaperTurn)PaperTurn.play(sec,{mode:'rapid',onDone:finishDeparture});
+  else finishDeparture();
+ },2840));
+ departTimers.push(setTimeout(finishDeparture,3720));
+}
+function exitArrowMarkup(){
+ const ready=squadPicks.length===3&&squadLeader&&squadPicks.includes(squadLeader);
+ return '<button type="button" class="tavern-exit-arrow'+(ready?' is-ready':'')+'" data-cmd="depart" aria-label="推门离开戈多雷酒馆，带领小队开启冒险" title="推门出发，开启冒险"'+(ready?'':' hidden disabled')+'>'+
+ '<span class="exit-arrow-glow" aria-hidden="true"></span>'+
+ '<span class="exit-arrow-badge">'+exitArrowSvg+'</span>'+
+ '<span class="exit-arrow-label">推门出发</span></button>';
+}
+function book(opts={}){
+ clearTimeout(flipTimer);clearDepartTimers();window.PaperTurn?.cancel();enteringTavern=false;
+ const flip=!lessMotion.matches&&opts.flip?opts.flip:'';
+ const opening=flip==='open'||flip==='enter';
+ const noteHero=focusedHero||squadLeader||null;
+ const st=keeperStatus();
+ A.innerHTML='<section class="book-desk book-tavern'+(opening?' is-opening':flip==='turn'?' is-turning':' is-ready')+'">'+
+ '<div class="desk-bar tavern-topbar"><div class="bar-group">'+btn('cover','封面','plain')+btn('prologue','序章','plain')+btn('guide','玩法','plain')+'</div><div class="bar-group bar-right">'+btn('reset','换一批','plain')+'</div></div>'+
+ '<div class="desk-camera cam-open"><div class="desk-surface" aria-hidden="true"></div>'+
+ '<div class="interactive-book is-open tavern-book"><div class="book-desk-shadow" aria-hidden="true"></div>'+
+ '<div class="book-body"><div class="book-open-base"><img class="book-shell-img" src="assets/book-open-shell.webp" alt="" draggable="false"><div class="book-spread-art spread-tavern-floor" aria-hidden="true"></div><div class="book-spine-crease" aria-hidden="true"></div></div>'+
+ '<div class="book-diorama tavern-diorama'+(opening?' is-folded':'')+'">'+
+ '<div class="origami-piece origami-tavern-walls" aria-hidden="true"><span class="origami-fold"><img src="assets/popup-tavern-walls.webp" alt="" draggable="false"><span class="hearth-glow"></span><span class="lantern-glow"></span></span></div>'+
+ '<div class="tavern-keeper-wrap" aria-hidden="true"><span class="origami-fold"><img class="tavern-keeper-img" src="assets/tavern-keeper.webp?v=2" alt="" draggable="false"></span></div>'+
+ '<div class="origami-piece origami-tavern-bar" aria-hidden="true"><span class="origami-fold"><img src="assets/popup-tavern-bar.webp" alt="" draggable="false"></span></div>'+
+ '<div class="tavern-cast" role="group" aria-label="戈多雷酒馆六位候选英雄">'+leadOffer.map(tavernFigure).join('')+'</div>'+
+ exitArrowMarkup()+
+ '<aside class="keeper-bubble" aria-live="polite"><img class="keeper-mini-avatar" src="assets/tavern-keeper.webp?v=2" alt="" draggable="false" aria-hidden="true"><div class="keeper-bubble-body"><div class="keeper-bubble-head"><small>戈多雷酒馆老板 · 戈多雷</small><span class="keeper-status-pill'+(st.ready?' is-ready':'')+'">'+st.text+'</span></div><p class="keeper-quote">'+keeperSpeech(flip==='turn')+'</p></div></aside>'+
+ '<div class="bar-note-wrap">'+heroNoteMarkup(noteHero)+'</div>'+
+ '</div></div></div></div></section>';
+ if(flip){
+  const sec=A.querySelector('.book-tavern'),dio=sec?.querySelector('.book-diorama');
+  const unveil=()=>{dio?.classList.remove('is-folded');sec?.classList.remove('is-opening','is-turning');sec?.classList.add('is-popped','is-ready')};
+  if(window.PaperTurn)PaperTurn.play(sec,{mode:flip,revealAt:flip==='turn'?.58:.66,onReveal:unveil});
+  else unveil();
+ }
+}
+function bounceHero(id){
+ const card=A.querySelector('.tavern-hero[data-hero="'+id+'"] .standee-bounce');
+ if(!card||lessMotion.matches)return;
+ card.classList.remove('is-bouncing');void card.offsetWidth;card.classList.add('is-bouncing');
+}
+function pulseKeeperTalk(){
+ if(lessMotion.matches)return;
+ const q=A.querySelector('.keeper-quote'),k=A.querySelector('.tavern-keeper-wrap');
+ if(q){q.classList.remove('is-fresh');void q.offsetWidth;q.classList.add('is-fresh')}
+ if(k){k.classList.remove('is-talking');void k.offsetWidth;k.classList.add('is-talking')}
+}
+function syncTavernUI(bouncedId=''){
+ saveDraft();
+ const sec=A.querySelector('.book-tavern');
+ if(!sec){book();return}
+ const bubble=sec.querySelector('.keeper-quote');
+ if(bubble)bubble.innerHTML=keeperSpeech();
+ const pill=sec.querySelector('.keeper-status-pill');
+ if(pill){const st=keeperStatus();pill.textContent=st.text;pill.classList.toggle('is-ready',st.ready)}
+ const noteWrap=sec.querySelector('.bar-note-wrap');
+ if(noteWrap)noteWrap.innerHTML=heroNoteMarkup(focusedHero||squadLeader||null);
+ sec.querySelectorAll('.tavern-hero').forEach(el=>{
+  const id=el.dataset.hero,picked=squadPicks.includes(id),lead=squadLeader===id,focused=focusedHero===id,full=squadPicks.length>=3&&!picked;
+  el.classList.toggle('picked',picked);el.classList.toggle('is-lead',lead);el.classList.toggle('focused',focused);
+  const cardBtn=el.querySelector('.tavern-card-btn');
+  if(cardBtn)cardBtn.setAttribute('aria-pressed',String(picked||focused));
+  const leadBtn=el.querySelector('.icon-lead'),pickBtn=el.querySelector('.icon-pick');
+  if(leadBtn){leadBtn.classList.toggle('active',lead);leadBtn.setAttribute('aria-pressed',String(lead));leadBtn.disabled=full}
+  if(pickBtn){pickBtn.classList.toggle('active',picked);pickBtn.setAttribute('aria-pressed',String(picked));pickBtn.setAttribute('aria-label',(picked?'取消选择':'选择')+H[id].title);pickBtn.title=picked?'取消选择':'选择加入小队';pickBtn.disabled=full}
+  const crest=el.querySelector('.hero-status-crest');
+  if(crest)crest.innerHTML=lead?crownSvg:picked?checkSvg:'';
+ });
+ const exitBtn=sec.querySelector('.tavern-exit-arrow');
+ if(exitBtn)exitBtn.outerHTML=exitArrowMarkup();
+ if(bouncedId){bounceHero(bouncedId);pulseKeeperTalk()}
+}
+function focusHero(id){
+ if(r||!leadOffer.includes(id))return;
+ focusedHero=id;selected=id;
+ syncTavernUI(id);
+}
+function togglePick(id){
+ if(r||!leadOffer.includes(id))return;
+ focusedHero=id;selected=id;
+ const idx=squadPicks.indexOf(id);
+ if(idx>=0){
+  squadPicks.splice(idx,1);
+  if(squadLeader===id)squadLeader=squadPicks[0]||null;
+ }else if(squadPicks.length<3){
+  squadPicks.push(id);
+  if(!squadLeader)squadLeader=id;
+ }
+ syncTavernUI(id);
+}
+function setSquadLead(id){
+ if(r||!leadOffer.includes(id))return;
+ focusedHero=id;selected=id;
+ if(!squadPicks.includes(id)){
+  if(squadPicks.length>=3)return;
+  squadPicks.push(id);
+ }
+ squadLeader=id;
+ syncTavernUI(id);
 }
 function cards(){
  const recruit=r.phase==='recruit',late=P.isLate?P.isLate(r):r.wins===16,st=P.stages[r.stage];
- A.innerHTML='<section class="cards">'+header(recruit?'招募同行者':'拾取残页',recruit?'队 伍　'+r.party.length+' / 5':'胜 利　·　'+st.name+' '+(st.boss?'首领':st.n))+'<p>'+(recruit?(late?'新伙伴的三条专属成长均从 Lv.1 起步':'从三位英雄中选择一位加入队伍'):'全队恢复最大生命的 20%　·　选择一份赐福')+'</p>'+(!recruit?reportStrip():'')+'<div class="picks">'+r.offer.map((o,i)=>{
+ A.innerHTML='<section class="cards">'+header(recruit?'招募同行者':'拾取残页',recruit?'队 伍　'+r.party.length+' / 5':'胜 利　·　'+st.name+' '+(st.boss?'首领':st.n),stageProgress(st))+'<p>'+(recruit?(late?'新伙伴的三条专属成长均从 Lv.1 起步':'从三位英雄中选择一位加入队伍'):'全队恢复最大生命的 20%　·　选择一份赐福')+'</p>'+(!recruit?reportStrip():'')+'<div class="picks">'+r.offer.map((o,i)=>{
   if(recruit){const h=H[o];return btn('join:'+o,img(o)+'<aside><small>'+h.role+'</small><h2>'+h.title+'</h2><p>'+h.name+'</p><b>'+h.moves[2][0]+'</b></aside>','pick')}
   const {id,i:j,lv}=o,team=id==='team',m=team?null:H[id].moves[j];
   return btn('choose:'+i,(team?'<img alt="" src="assets/'+['lantern','sunpillar','moth'][j]+'.webp">':img(id))+'<aside><small>'+(team?'全队 · '+P.team[j]:H[id].title+' · '+P.tracks[j])+'</small><h2>'+(team?['长明灯','日之锋','蝶之舞'][j]:m[0])+'</h2><b>Lv.'+lv+' / '+(team?5:3)+'</b><p>'+(team?['最大生命','伤害','攻击和受伤获得的怒气'][j]+' +10%（累计 +'+lv*10+'%）':lv===3?'质变 · '+m[2]:m[1])+'</p></aside>','pick'+(!team&&lv===3?' rare':''));
@@ -78,7 +440,7 @@ function field(fight=false){
   const name=c.neutral?'中立地块，不可布阵':(c.ally?'我方':'敌方')+'第'+c.row+'排第'+(1+c.col%4)+'列';
   return '<button class="cell '+side+'" data-cmd="cell:'+c.id+'" data-cell="'+c.id+'" aria-label="'+name+'" style="'+loc(c)+';height:'+TILE_HEIGHT+'%" '+(side==='ally'?'':'disabled')+'></button>';
  }).join('');
- A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(st.name,'第'+['一','二','三'][st.ch]+'章　·　第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关'+(st.boss?'　·　首领战':''))+
+ A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(st.name,'第'+['一','二','三'][st.ch]+'章　·　第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关'+(st.boss?'　·　首领战':''),stageProgress(st))+
  '<div class="world"><div class="plate"></div><div class="board" style="'+enemyScaleVars+'">'+(fight?'':cells+'<div class="line"></div><div class="side-label ally-label">我方</div><div class="side-label foe-label">敌方</div>')+
  b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'"'+(u.ally?'':' data-enemy-art="'+enemyArt(u)+'" data-size="'+P.enemies.bodyClass(P.enemies.cards[u.id])+'" data-tier="'+P.enemies.cards[u.id].tier+'"')+' style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):enemyURL(u))+'"></div>'+meter('life',u.hp/u.max*100)+shieldMeter(u)+(u.ally?'':meter('enemy-rage',u.rage))+'<em></em></div>').join('')+
  '</div>'+scenery(st.ch)+'</div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report','战报','plain'):'')+btn('fight','开始战斗','gold'))+'</div><nav class="roster">'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+Array.from({length:5-r.party.length},()=>'<div class="empty">◇</div>').join('')+'</nav></div></section>';
@@ -98,14 +460,16 @@ function showStage(active=false){
  if(!view)throw new Error('Unsupported stage event: '+type);
  view(active);
 }
-function render(){
- cancelAnimationFrame(tick);b=null;paused=false;save();
- if(!r)book();else if(r.phase==='deploy')showStage();
+function render(opts){
+ cancelAnimationFrame(tick);window.PaperTurn?.cancel();b=null;paused=false;save();
+ if(!r){if(bookStage==='tavern')book(opts);else if(bookStage==='prologue')prologue(opts);else cover()}else if(r.phase==='deploy')showStage();
  else if(r.phase==='end')A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+reportStrip()+btn('reset','重写旅程','gold')+'</section>';
  else cards();
 }
 function popup(markup){
- visited=paused;paused=true;D.innerHTML=markup+btn('close','返回','gold');D.showModal();
+ if(!D.open){visited=paused;paused=true}
+ D.innerHTML=markup+btn('close','返回','gold');
+ if(!D.open)D.showModal();
 }
 D.onclose=()=>{paused=visited;last=performance.now()};
 function reports(){return Array.isArray(r?.reports)?r.reports:[]}
@@ -131,8 +495,19 @@ function reportView(index=reports().length-1){
  };
  if(D.open)D.innerHTML=render(z)+btn('close','返回','gold');else popup(render(z));
 }
+function openSettings(){
+ const st=r&&P.stages[r.stage]?P.stages[r.stage]:null;
+ const sub=st?'当前：第'+['一','二','三'][st.ch]+'章 '+st.name+' · 第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关':'折昼残章 · 同行之书';
+ const items=[
+  btn('guide','玩法说明与队伍详情','plain settings-item'),
+  reports().length?btn('report','查看本局战斗数据','plain settings-item'):'',
+  r?btn('reset','重新开始本局（返回酒馆）','plain settings-item'):'',
+  r?btn('exit-cover','退出并返回封面书桌','plain settings-item danger'):''
+ ].filter(Boolean).join('');
+ popup('<div class="settings-modal"><h2>设置</h2><p class="settings-sub">'+sub+'</p><div class="settings-list">'+items+'</div></div>');
+}
 function guide(){
- const intro='<h2>同行之书</h2><p>从随机抽出的五位英雄中选一位主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻三帧：0–0.15 秒起手，0.15–0.30 秒前摇，0.30–0.80 秒出手；待机不计入。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
+ const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻三帧：0–0.15 秒起手，0.15–0.30 秒前摇，0.30–0.80 秒出手；待机不计入。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){
@@ -328,8 +703,17 @@ document.addEventListener('click',e=>{
  const cmd=e.target.closest('[data-cmd]')?.dataset.cmd;if(!cmd)return;
  const [action,id]=cmd.split(':');
  switch(action){
-  case 'select':if(!r&&leadOffer.includes(id)){selected=id;book()}break;
-  case 'start':if(!r&&leadOffer.includes(selected)){r=P.run(selected);P.join(r,selected);render()}break;
+  case 'open-book':if(!r)openBookFromCover();break;
+  case 'prologue':if(!r){setBookStage('prologue');prologue({flip:'back'})}break;
+  case 'enter-tavern':enterTavern();break;
+  case 'cover':if(!r){setBookStage('cover');cover()}break;
+  case 'focus':focusHero(id);break;
+  case 'toggle-pick':togglePick(id);break;
+  case 'set-lead':setSquadLead(id);break;
+  case 'inspect':if(H[id])popup(info(id));break;
+  case 'depart':
+  case 'start':departFromTavern();break;
+  case 'skip-depart':finishDeparture();break;
   case 'join':if(P.join(r,id))render();break;
   case 'choose':if(P.choose(r,+id))render();break;
   case 'cell':put(+id);break;
@@ -339,10 +723,13 @@ document.addEventListener('click',e=>{
   case 'pause':paused=!paused;e.target.textContent=paused?'继续':'暂停';break;
   case 'speed':speed=speed===1?2:speed===2?3:1;e.target.textContent='×'+speed;break;
   case 'retry':render();break;
+  case 'settings':openSettings();break;
   case 'guide':guide();break;
   case 'report':reportView();break;
-  case 'reset':if(r)popup('<h2>重写旅程？</h2><p>当前冒险记录将被替换。</p>'+btn('erase','确认重开','plain'));else{rollLeads();book()}break;
-  case 'erase':D.close();r=null;rollLeads();render();break;
+  case 'reset':if(r)popup('<h2>重写旅程？</h2><p>当前冒险记录将被替换，并返回酒馆重新挑选 3 位英雄。</p>'+btn('erase','确认重开','plain'));else{rollLeads();setBookStage('tavern');book({flip:'turn'})}break;
+  case 'exit-cover':popup('<h2>退出至封面？</h2><p>将结束当前冒险并返回合拢的书本封面。</p>'+btn('erase-cover','确认退出','plain'));break;
+  case 'erase':D.close();r=null;rollLeads();setBookStage('tavern');render({flip:'turn'});break;
+  case 'erase-cover':D.close();r=null;rollLeads();setBookStage('cover');render();break;
   case 'close':D.close();break;
  }
 });
