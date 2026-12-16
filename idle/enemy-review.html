@@ -2,15 +2,15 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171923"><title>敌人图鉴 · 折昼残章</title>
-<link rel="icon" href="assets/sunpillar.webp"><link rel="stylesheet" href="enemy-review.css?v=1">
-<script src="enemy-data.js?bestiary1" defer></script><script src="engine.js?bestiary1" defer></script><script src="enemy-review.js?v=1" defer></script>
+<link rel="icon" href="assets/sunpillar.webp"><link rel="stylesheet" href="enemy-review.css?v=corruption1">
+<script src="enemy-data.js?corruption1" defer></script><script src="engine.js?bestiary1" defer></script><script src="enemy-review.js?v=corruption1" defer></script>
 </head><body>
 <main class="ledger">
  <header class="masthead">
   <nav aria-label="项目入口"><a href="./">回到游戏</a><a href="portrait-review.html">英雄验收页</a></nav>
   <p class="kicker">折昼残章 · 同行之书　/　敌 方 档 案</p>
   <h1>敌人图鉴</h1>
-  <p>从林地到王庭，按章节查阅敌人全身剪纸、基础数值和实装招式。</p>
+  <p>从林地到王庭，敌人用简化的童话剪纸呈现。按章对照轮廓、基础数值和招式。</p>
   <div class="tally"><span><b>3</b> 章</span><span><b>48</b> 池内敌人</span><span><b>3</b> 独立首领</span></div>
  </header>
  <section class="controls" aria-label="筛选和关卡数值">
@@ -20,6 +20,7 @@
   <label>模拟章内关卡<select id="stage"></select></label>
   <div class="current"><span id="rule"></span><span id="match" aria-live="polite"></span></div>
  </section>
+ <div class="tier-key" aria-label="腐化分层"><span><b>弱怪</b> 破甲、粗布，少量异化</span><span><b>强怪</b> 肢体异化，轮廓侵蚀</span><span><b>首领</b> 标志物与身体融合</span></div>
  <section id="results" aria-label="敌人卡片"></section>
  <footer>卡片数值按所选关卡预览，不含战斗中的易伤、增益等临时效果。点击剪纸可查看透明原图。</footer>
 </main>

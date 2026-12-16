@@ -13,6 +13,13 @@ const url=f=>process.env.ENEMY_GAME_URL?new URL(f,process.env.ENEMY_GAME_URL).hr
    await pg.evaluate(async()=>Promise.all([...document.querySelectorAll('.card img')].map(i=>{i.loading='eager';return i.decode()})));
    assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('.card img')].every(i=>i.naturalWidth>80&&i.naturalHeight>80)));
    assert.ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await pg.locator('#tier').selectOption('boss');
+   assert.deepEqual(await pg.locator('.card h3').allTextContents(),['城门卫长','暮月主教','辉日摄政王']);
+   await pg.locator('#tier').selectOption('weak');
+   await pg.locator('#chapter').selectOption('0');
+   assert.equal(await pg.locator('.card[data-id="knight"]').count(),0);
+   await pg.locator('#chapter').selectOption('1');
+   assert.equal(await pg.locator('.card[data-id="knight"]').count(),1);
    await pg.locator('#chapter').selectOption('2');
    await pg.locator('#range').selectOption('far');
    await pg.locator('#tier').selectOption('strong');
@@ -27,6 +34,10 @@ const url=f=>process.env.ENEMY_GAME_URL?new URL(f,process.env.ENEMY_GAME_URL).hr
     r=Paper.run('paladin');r.enemySeed=443;for(let i=0;i<3;i++)Paper.join(r,i?r.offer[0]:r.lead,()=>0);
     r.stage=47;r.wins=47;render();
    });
+   for(const [stage,name] of [[15,'城门卫长'],[31,'暮月主教'],[47,'辉日摄政王']]){
+    await pg.evaluate(stage=>{r.stage=stage;r.wins=stage;render()},stage);
+    assert.equal(await pg.locator('.unit.foe.giant img').getAttribute('alt'),name);
+   }
    assert.match(await pg.locator('.scene header small').innerText(),/第 16 \/ 16/);
    assert.equal(await pg.locator('.unit.foe').count(),4);
    assert.equal(await pg.locator('.unit.foe.giant img').getAttribute('alt'),'辉日摄政王');

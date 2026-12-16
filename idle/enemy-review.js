@@ -7,7 +7,7 @@ $('stage').innerHTML=Array.from({length:E.chapterSize},(_,i)=>'<option value="'+
 function card(q,scale){
  const url=E.sprite(q);
  const move=(kind,{title,detail})=>'<p class="move"><span>'+kind+'</span><b>'+title+'</b>　'+detail+'</p>';
- return '<article class="card" data-id="'+q.id+'" data-tier="'+q.tier+'">'+
+ return '<article class="card" data-id="'+q.id+'" data-tier="'+q.tier+'" data-chapter="'+q.ch+'">'+
  '<a class="figure" href="'+url+'" target="_blank" rel="noopener" aria-label="打开'+q.name+'透明原图">'+
  '<img src="'+url+'" alt="'+q.name+'全身剪纸" loading="lazy" decoding="async"></a>'+
  '<div class="meta"><h3>'+q.name+'</h3><span class="badge">'+(q.far?'远程':'近战')+' · '+tiers[q.tier]+'</span>'+

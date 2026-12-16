@@ -1,6 +1,6 @@
 /* Enemy families, cards and encounter composition shared by the game and review page. */
 const PaperEnemies = (() => {
- const chapterSize=16, bosses=['boss','bastion','regent'];
+ const chapterSize=16, bosses=['bastion','boss','regent'];
  const cards={}, pools=Array.from({length:3},()=>({weak:[[],[]],strong:[[],[]]}));
  // The skill keys are interpreted by the same battle engine as player actions.
  const effects={
@@ -24,20 +24,20 @@ const PaperEnemies = (() => {
  const skin={
   knight:'灰甲盾卫、破损鸢盾', archer:'风帽巡弓、木弓与羽箭', hound:'猎犬轮廓、裂口皮革', wraith:'裂布斗篷、半透明幽影',
   lancer:'钢甲长卫、枪旗与长矛', seer:'缄默者、仪杖与遮面兜帽', moth:'层叠翅翼、荧光斑点',
-  boss:'林地披袍、凋花月轮', bastion:'城门重甲、塔盾与斧', regent:'破碎王冠、权杖与残帔'
+  boss:'裂冠破月、空脸祭袍、歪曲法杖', bastion:'门盾重甲与树根长成一体，头盔只剩一只浊眼', regent:'碎王冠、空洞面孔、拖拽残袍的苍白枯手'
  };
  const move=(title,key)=>{const [detail,kind,value,seconds=0,count=1,every=0]=effects[key];return {title,detail,kind,value,seconds,count,every}};
  const rows=[
  // Chapter I • village, roots and moss
  [
- ['knight','铁卫','knight','斑驳绿铜甲、缺口木盾','架盾/guard','苔墙/bulwark'],
- ['hound','暗犬','hound','炭灰皮毛、枯藤项环','追咬/fury','咬喉/execute'],
- ['briarling','荆皮伐木鬼','knight','斧尖缠荆棘、树皮半甲','钩枝/break','断枝横扫/cleave'],
- ['rootstalker','根穴伏怪','wraith','虬根手臂、松脂琥珀眼','缠足/stun','地根合拢/eclipse'],
- ['archer','巡弓','archer','褐绿短披风、柳木猎弓','试羽/cut','逐影箭/execute'],
- ['spore-moth','孢灯蛾','moth','赭黄翅、荧绿粉囊','抖孢/venom','孢尘云/cleave'],
- ['rime-carver','草药投手','archer','碎花围裙、陶罐药囊','急敷/rescue','合药/rally'],
- ['marsh-caller','沼苔呼唤者','seer','青苔斗篷、蛙骨法杖','湿雾/splash','瘴沼/cleave'],
+ ['lantern-guard','提灯巡卒','knight','粗布旧甲、暗灯盾、苔根蔓过颈侧','翻灯护身/guard','封路盾/bulwark'],
+ ['hound','暗犬','hound','瘦长暗犬、腐裂皮毛与残破项环','追咬/fury','咬喉/execute'],
+ ['briarling','荆皮伐木鬼','knight','木柄钝斧、破布，裸露处已木化','钩枝/break','断枝横扫/cleave'],
+ ['rootstalker','根穴伏怪','wraith','露出地根一般的四肢、低伏身形','缠足/stun','地根合拢/eclipse'],
+ ['archer','巡弓','archer','破旧短披、粗木弓、空洞眼窝','试羽/cut','逐影箭/execute'],
+ ['spore-moth','孢灯蛾','moth','暗赭破翅、淡绿孢光','抖孢/venom','孢尘云/cleave'],
+ ['rime-carver','草药投手','archer','残旧药囊和陶罐，皮肤生出菌纹','急敷/rescue','合药/rally'],
+ ['marsh-caller','沼苔呼唤者','seer','麻布斗篷、简陋木杖、脸陷进苔泥','湿雾/splash','瘴沼/cleave'],
  ['thorn-vicar','荆棘执事','knight','大刺冠、藤壳重盾','棘籽护甲/ward','荆垒/bulwark'],
  ['alpha-hound','黑棘猎犬','hound','尖锐荆鬃、红耳裂口','撕牙/break','循血扑猎/execute'],
  ['root-pikeman','盘根卫','lancer','粗壮树根枪、地衣肩甲','穿根/cut','扭根投枪/punish'],
@@ -49,14 +49,14 @@ const PaperEnemies = (() => {
  ],
  // Chapter II • the shuttered city
  [
- ['lantern-guard','提灯坊卫','knight','暗红油布、铁箍提灯盾','翻灯护身/guard','封街盾/bulwark'],
- ['gutter-hound','阴沟瘦犬','hound','薄棕皮毛、带裂口的口套','急咬/fury','逐腥/execute'],
- ['lancer','长卫','lancer','灰蓝轻甲、缺角矛旗','推矛/cut','城砖直刺/punish'],
- ['rag-blade','巷尾刀客','wraith','灰黄补丁布、弧刃缺口','擦刃/break','巷底斜斩/cleave'],
- ['roof-crossbow','屋脊弩手','archer','砖红兜帽、短弩挂绳','上弦/cut','坠瓦箭/execute'],
- ['soot-moth','煤烟蛾','moth','翅沿熏黑、煤蓝反光','煤灰/splash','黑云卷/cleave'],
- ['apothecary','街巷药师','seer','深褐鸟嘴面罩、药剂笼','回生针/rescue','夜方/rally'],
- ['bell-minder','小钟役','seer','铜钟、靛蓝薄袍','敲偏/stun','哑铃回声/eclipse'],
+ ['knight','铁卫','knight','无徽记的焦铁盔与缺口方盾，盔缝泛出腐火','架盾/guard','铁墙/bulwark'],
+ ['gutter-hound','阴沟瘦犬','hound','细瘦焦灰皮毛、裂开的脸颊','急咬/fury','逐腥/execute'],
+ ['lancer','长卫','lancer','旧钢枪、简陋甲片、盔下腐暗','推矛/cut','城砖直刺/punish'],
+ ['rag-blade','巷尾刀客','wraith','破布、短刀、阴影吞没半张脸','擦刃/break','巷底斜斩/cleave'],
+ ['roof-crossbow','屋脊弩手','archer','残破兜帽与木弩，铁灰裂纹沿着脸颊','上弦/cut','坠瓦箭/execute'],
+ ['soot-moth','煤烟蛾','moth','煤灰薄翅、焦裂翼缘','煤灰/splash','黑云卷/cleave'],
+ ['apothecary','街巷药师','seer','粗布罩衣与药囊，面罩后不见活人五官','回生针/rescue','夜方/rally'],
+ ['bell-minder','小钟役','seer','朴素黑铜钟与破袍，四肢露出焦裂','敲偏/stun','哑铃回声/eclipse'],
  ['city-halberd','铸铁巡将','lancer','青钢面甲、斧刃长戟','铁戈/break','破列/cleave'],
  ['chain-mastiff','锁链獒','hound','厚颈毛、残链与铁牙','响链/fury','逐印猛扑/execute'],
  ['gate-shield','灰门盾卒','knight','双层方盾、灰金铆钉甲','层铆/ward','闭门/bulwark'],
@@ -68,14 +68,14 @@ const PaperEnemies = (() => {
  ],
  // Chapter III • the ruined palace and its dim violet light
  [
- ['ashen-guard','灰烬残卫','knight','断裂盔冠、紫边残盾','余甲/guard','废庭守势/bulwark'],
- ['crypt-hound','灵柩犬','hound','青黑皮肤、旧王室铜项饰','噬骨/fury','拖魂/execute'],
- ['tomb-spear','墓廊枪侍','lancer','蚀银长枪、薄紫帘布','挑灯/cut','棺椁穿刺/punish'],
- ['wraith','幽影','wraith','薄紫撕裂披袍、裂瓷手甲','冷魂/break','披衣返斩/cleave'],
- ['sepulcher-bow','陵庭弓侍','archer','覆面银灰盔、陈旧紫缎','抛蛾箭/cut','无灯箭/execute'],
- ['moth','夜蛾','moth','深靛折页翅、暗紫眼斑','星屑/splash','翅下长夜/cleave'],
- ['vestal','余烛司祭','seer','半熔蜡冠、被风压低的烛灯','续烛/rescue','还火/rally'],
- ['lilac-scribe','紫印书记','seer','黑铁笔杖、紫油裂墨','滴墨/venom','封签/eclipse'],
+ ['ashen-guard','灰烬残卫','knight','褪色粗铁片、裂盾与空洞眼窝','余甲/guard','废庭守势/bulwark'],
+ ['crypt-hound','灵柩犬','hound','青黑瘦犬、旧布结、苍白枯骨轮廓','噬骨/fury','拖魂/execute'],
+ ['tomb-spear','墓廊枪侍','lancer','旧枪与灰布，手臂被瓷裂吞没','挑灯/cut','棺椁穿刺/punish'],
+ ['wraith','幽影','wraith','只剩裂布与影子的宫廷幽魂','冷魂/break','披衣返斩/cleave'],
+ ['sepulcher-bow','陵庭弓侍','archer','破兜帽与朴素旧弓，灰雾遮去面孔','抛蛾箭/cut','无灯箭/execute'],
+ ['moth','夜蛾','moth','破损冷灰翅、幽暗紫色眼斑','星屑/splash','翅下长夜/cleave'],
+ ['vestal','余烛司祭','seer','褪成灰色的祭服、旧白烛、凹陷的暗脸','续烛/rescue','还火/rally'],
+ ['lilac-scribe','紫印书记','seer','瘦削黑袍、简笔杖、裂口渗出冷紫','滴墨/venom','封签/eclipse'],
  ['crown-knight','断冠重骑','knight','不完整的王室面甲、碎石塔盾','碑甲/ward','断冠壁垒/bulwark'],
  ['grave-lancer','余誓戟将','lancer','错银长戟、破碎的皇冠纹章','掀棺/break','城垣倾倒/cleave'],
  ['velvet-hound','紫绒猎兽','hound','紫黑毛冠、脱丝王纹披布','缄牙/fury','薄暮索命/execute'],
@@ -98,8 +98,8 @@ const PaperEnemies = (() => {
   pools[ch][q.tier][+far].push(q);
  }));
  [
-  ['boss','暮月主教',true,650,24,'月相封足/stun','暮月圣判/reckoning'],
-  ['bastion','城门卫长',false,985,36,'镇门架盾/guard','封街镇砸/cleave'],
+  ['bastion','城门卫长',false,650,24,'镇门架盾/guard','封街镇砸/cleave'],
+  ['boss','暮月主教',true,985,36,'月相封足/stun','暮月圣判/reckoning'],
   ['regent','辉日摄政王',true,1480,54,'王权蚀印/break','余烬加冕/seal']
  ].forEach(([id,name,far,hp,power,skill,ult],ch)=>{
   cards[id]={id,name,art:id,design:skin[id],model:skin[id],ch,tier:'boss',far,hp,power,delay:1.4,reach:far?4.05:1.24,skill:read(skill),ult:read(ult)};
@@ -126,7 +126,7 @@ const PaperEnemies = (() => {
    return ((x^(x>>>14))>>>0)/4294967296;
   };
  }
- const sprite=q=>'assets/'+(q.art===q.id?q.id:'enemies/'+q.id)+'.webp?bestiary1';
+ const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?corruption1';
  return {sprite,cards,pools,bosses,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
 })();
 if(typeof module!=='undefined')module.exports=PaperEnemies;
