@@ -45,3 +45,8 @@ footer,.empty-state{color:var(--sub);padding:28px 0;line-height:1.6}
 .card[data-tier=strong] .figure{background:radial-gradient(ellipse at 50% 68%,#68614872,transparent 72%),#17171a}
 .card[data-tier=boss] .figure{background:radial-gradient(ellipse at 50% 63%,#6b535481,transparent 76%),#1b171c}
 .card[data-chapter="2"][data-tier=strong] .figure,.card[data-chapter="2"][data-tier=boss] .figure{background:radial-gradient(ellipse at 50% 69%,#624f767d,transparent 72%),#191620}
+
+/* The bestiary has an entry view and a shared-scale silhouette view. */
+.masthead .review-tabs{justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:20px 0 0;border-top:1px solid var(--thin);padding-top:14px}
+.review-tabs a{padding:8px 13px;border:1px solid var(--thin);border-radius:6px;font-size:14px;text-decoration:none}
+.review-tabs a[aria-current=page]{color:#ffe1af;background:#4c392b;border-color:#a37a4f}

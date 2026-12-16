@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171923"><title>圣骑士体型对照 · 敌人图鉴</title>
+<link rel="icon" href="assets/sunpillar.webp">
+<link rel="stylesheet" href="enemy-review.css?v=measure1">
+<link rel="stylesheet" href="enemy-scale-review.css?v=1">
+<script src="enemy-paper.js?v=1" defer></script>
+<script src="enemy-data.js?v=measure1" defer></script>
+<script src="assets/heroes/motion-anchors.js?e1" defer></script>
+<script src="enemy-scale-review.js?v=1" defer></script>
+</head><body>
+<main class="ledger scale-ledger">
+ <header class="masthead">
+  <nav aria-label="项目入口"><a href="./">回到游戏</a><a href="portrait-review.html">英雄验收页</a></nav>
+  <p class="kicker">折昼残章 · 同行之书　/　敌 人 图 鉴</p>
+  <h1>与圣骑士对照</h1>
+  <p>左边始终是圣骑士，右边是敌人。共用一条基线，沿用战场身高比例，不单独拉伸立绘。</p>
+  <nav class="review-tabs" aria-label="图鉴视图"><a href="enemy-review.html">敌人条目</a><a href="enemy-scale-review.html" aria-current="page">与圣骑士对照</a></nav>
+ </header>
+ <section class="controls scale-controls" aria-label="对照筛选">
+  <label>章节<select id="scale-chapter"><option value="all">全部章节</option><option value="0">一 · 森林与村庄</option><option value="1">二 · 城市</option><option value="2">三 · 城堡与宫殿</option></select></label>
+  <label>体型<select id="scale-size"><option value="all">全部体型</option><option value="human">人形</option><option value="beast">普通野兽</option><option value="flying">飞行或悬浮</option><option value="large">大型</option><option value="boss">首领</option></select></label>
+  <label>池子<select id="scale-tier"><option value="all">全部池子</option><option value="weak">弱怪池</option><option value="strong">强怪池</option><option value="boss">首领</option></select></label>
+  <div class="current"><span id="scale-legend">虚线 = 圣骑士身高</span><span id="scale-count" aria-live="polite"></span></div>
+ </section>
+ <section id="scale-results" aria-label="等比全身对照"></section>
+ <footer>对照展示待机全身立绘的可见轮廓；悬浮离地高度、攻击姿态和战斗特效不计入。</footer>
+</main>
+</body></html>

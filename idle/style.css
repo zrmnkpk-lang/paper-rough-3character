@@ -319,16 +319,16 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 /* Enemy size is measured on the visible cutout, not the sprite box width.
    Paladin is 1 unit; Blossom is .8 of that unit, independently of hover. */
 .scene .unit.foe{
- --enemy-factor:var(--paladin-size);
+ --enemy-factor:var(--enemy-human);
  --enemy-height:calc(var(--standee-height)*var(--enemy-factor));
  --enemy-center:calc(var(--arena-mid-px) + var(--board-from-center,0cqw));
  height:calc(var(--enemy-height) + 8px);
  width:min(calc(var(--enemy-height)*.98),35cqw);
 }
-.scene .unit.foe[data-size=beast]{--enemy-factor:calc(var(--paladin-size)*2/3)}
-.scene .unit.foe[data-size=flying]{--enemy-factor:var(--flower-size)}
-.scene .unit.foe[data-size=large]{--enemy-factor:calc(var(--paladin-size)*1.25)}
-.scene .unit.foe[data-size=boss]{--enemy-factor:calc(var(--paladin-size)*1.5)}
+.scene .unit.foe[data-size=beast]{--enemy-factor:var(--enemy-beast)}
+.scene .unit.foe[data-size=flying]{--enemy-factor:var(--enemy-flying)}
+.scene .unit.foe[data-size=large]{--enemy-factor:var(--enemy-large)}
+.scene .unit.foe[data-size=boss]{--enemy-factor:var(--enemy-boss)}
 .scene .unit.foe .actor{height:var(--enemy-height);inset-block:auto 2%;transform-origin:50% 100%}
 .scene .unit.foe .actor > img{
  position:absolute;height:100%;width:auto;max-width:calc(var(--scene-width) - 8px);

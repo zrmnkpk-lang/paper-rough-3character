@@ -131,7 +131,9 @@ const PaperEnemies = (() => {
  const flying=new Set(['wraith','throne-wraith','shroud-seer']);
  const bodyClass=q=>q.tier==='boss'?'boss':heavy.has(q.id)?'large':
   q.art==='moth'||flying.has(q.id)?'flying':q.art==='hound'||q.id==='rootstalker'?'beast':'human';
+ // Visual ratios shared by combat and the scale review.
+ const bodyRatios=(paladin,blossom)=>({human:paladin,beast:paladin*2/3,flying:blossom,large:paladin*1.25,boss:paladin*1.5});
  const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?enemyart4';
- return {sprite,bodyClass,cards,pools,bosses,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
+ return {sprite,bodyClass,bodyRatios,cards,pools,bosses,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
 })();
 if(typeof module!=='undefined')module.exports=PaperEnemies;
