@@ -24,15 +24,15 @@ const PaperEnemies = (() => {
  const skin={
   knight:'灰甲盾卫、破损鸢盾', archer:'风帽巡弓、木弓与羽箭', hound:'猎犬轮廓、裂口皮革', wraith:'裂布斗篷、半透明幽影',
   lancer:'钢甲长卫、枪旗与长矛', seer:'缄默者、仪杖与遮面兜帽', moth:'层叠翅翼、荧光斑点',
-  boss:'裂冠破月、空脸祭袍、歪曲法杖', bastion:'门盾重甲与树根长成一体，头盔只剩一只浊眼', regent:'碎王冠、空洞面孔、拖拽残袍的苍白枯手'
+  boss:'裂冠破月、空脸祭袍、歪曲法杖', bastion:'封闭重盔、锈蚀暗铁重甲与破败塔盾，盔下只剩黑暗', regent:'碎王冠、空洞面孔、拖拽残袍的苍白枯手'
  };
  const move=(title,key)=>{const [detail,kind,value,seconds=0,count=1,every=0]=effects[key];return {title,detail,kind,value,seconds,count,every}};
  const rows=[
  // Chapter I • village, roots and moss
  [
  ['lantern-guard','提灯巡卒','knight','粗布旧甲、暗灯盾、苔根蔓过颈侧','翻灯护身/guard','封路盾/bulwark'],
- ['hound','暗犬','hound','瘦长暗犬、腐裂皮毛与残破项环','追咬/fury','咬喉/execute'],
- ['briarling','荆皮伐木鬼','knight','木柄钝斧、破布，裸露处已木化','钩枝/break','断枝横扫/cleave'],
+ ['hound','暗犬','hound','村犬的瘦削轮廓，皮毛腐裂、前爪异化','追咬/fury','咬喉/execute'],
+ ['briarling','荆皮伐木鬼','knight','粗布与旧斧，脸被裂开的木壳吞没','钩枝/break','断枝横扫/cleave'],
  ['rootstalker','根穴伏怪','wraith','露出地根一般的四肢、低伏身形','缠足/stun','地根合拢/eclipse'],
  ['archer','巡弓','archer','破旧短披、粗木弓、空洞眼窝','试羽/cut','逐影箭/execute'],
  ['spore-moth','孢灯蛾','moth','暗赭破翅、淡绿孢光','抖孢/venom','孢尘云/cleave'],
@@ -126,7 +126,7 @@ const PaperEnemies = (() => {
    return ((x^(x>>>14))>>>0)/4294967296;
   };
  }
- const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?painted1';
+ const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?enemyart2';
  return {sprite,cards,pools,bosses,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
 })();
 if(typeof module!=='undefined')module.exports=PaperEnemies;

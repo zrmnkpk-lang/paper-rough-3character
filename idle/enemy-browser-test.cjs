@@ -10,8 +10,11 @@ const url=f=>process.env.ENEMY_GAME_URL?new URL(f,process.env.ENEMY_GAME_URL).hr
    const errors=[];pg.on('pageerror',e=>errors.push(String(e)));pg.on('requestfailed',r=>errors.push(r.url()));
    await pg.goto(url('enemy-review.html'));
    assert.equal(await pg.locator('.card').count(),51);
+   assert.equal(await pg.locator('.enemy-standard > div').count(),2);
+   assert.match(await pg.locator('.enemy-rule').innerText(),/不露正常人脸/);
+   assert.equal(await pg.locator('.figure img').first().evaluate(i=>getComputedStyle(i).objectFit),'scale-down');
    await pg.evaluate(async()=>Promise.all([...document.querySelectorAll('.card img')].map(i=>{i.loading='eager';return i.decode()})));
-   assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('.card img')].every(i=>i.naturalWidth>80&&i.naturalHeight>80)));
+   assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('.card img')].every(i=>i.naturalWidth>150&&i.naturalHeight>150&&Math.max(i.naturalWidth,i.naturalHeight)>=380)));
    assert.ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    await pg.locator('#tier').selectOption('boss');
    assert.deepEqual(await pg.locator('.card h3').allTextContents(),['城门卫长','暮月主教','辉日摄政王']);

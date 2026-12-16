@@ -10,7 +10,7 @@
 | 要查什么 | 入口 |
 | --- | --- |
 | 开局、招募、48 关、布阵和数值规则 | [玩法需求](docs/玩法设计.md) · [18 位英雄及技能](docs/英雄与强化.md) · [战报口径](docs/战斗数据统计.md) |
-| 三章敌人卡池、随关数值、小技能与大招 | [敌人卡池及关卡事件](docs/敌人卡池与关卡事件.md) · [敌人图鉴](https://zrmnkpk-lang.github.io/paper-rough-3character/idle/enemy-review.html) |
+| 三章敌人卡池、随关数值、小技能与大招 | [敌人卡池及关卡事件](docs/敌人卡池与关卡事件.md) · [敌人角色美术规范](docs/敌人角色美术规范.md) · [敌人图鉴](https://zrmnkpk-lang.github.io/paper-rough-3character/idle/enemy-review.html) |
 | 场景分层、战斗卡面、金框与玻璃材质 | [场景与卡牌美术规范](docs/场景与卡牌美术规范.md) · [三种立绘、四类边框与验收](docs/角色立绘与边框验收.md) |
 | 角色身份、身高、纸边、动作时间与表现 | [角色美术规范](docs/角色美术规范.md) · [战斗动作与特效](docs/战斗动作与特效.md) |
 | 素材路径、前景贴片、降级备用图 | [现役资产清单](docs/资产清单.md) |

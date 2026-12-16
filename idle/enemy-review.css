@@ -23,7 +23,7 @@ h3.group{font-size:17px;margin:18px 0 9px;color:var(--gold)}
 .card[data-tier=strong]{--accent:#e5ab78}
 .card[data-tier=boss]{--accent:#d9b4ff}
 .figure{display:block;height:clamp(135px,19vw,225px);padding:10px 12px 0;background:radial-gradient(ellipse at 50% 70%,#76605d85,transparent 72%),#14131a;border-bottom:1px solid var(--thin)}
-.figure img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 3px 2px #000a)}
+.figure img{width:100%;height:100%;object-fit:scale-down;object-position:50% 100%;filter:drop-shadow(0 3px 2px #000a)}
 .meta{padding:12px 12px 14px}
 .meta h3{font-size:20px;margin-bottom:5px}
 .badge{display:inline-block;border:1px solid currentColor;border-radius:3px;padding:2px 5px;color:var(--accent);font-size:11px;letter-spacing:.05em}
@@ -36,8 +36,11 @@ footer,.empty-state{color:var(--sub);padding:28px 0;line-height:1.6}
 @media(max-width:600px){.cards,.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.masthead nav{justify-content:flex-start;margin-bottom:24px}.meta{padding:9px}.meta h3{font-size:17px}.chapter h2 small{display:block;margin:7px 0 0}.figure{padding-inline:5px}.stats{gap:3px}.stats dd{font-size:15px}}
 @media(prefers-reduced-motion:no-preference){.figure img{transition:filter 150ms}.figure:hover img{filter:drop-shadow(0 4px 4px #f1bc9478)}}
 
-.tier-key{display:flex;gap:5px 22px;flex-wrap:wrap;margin-top:13px;font-size:12px;color:var(--sub)}
-.tier-key b{color:var(--gold);font-weight:650;margin-right:2px}
+.enemy-standard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin-top:14px;padding:14px;border:1px solid var(--thin);border-radius:8px;background:#1e1c24;color:var(--sub);font-size:13px;line-height:1.55}
+.enemy-standard p{margin:3px 0 0}
+.enemy-standard b{color:var(--gold);font-weight:650}
+.enemy-standard .enemy-rule{color:var(--paper);grid-column:1/-1;padding-top:8px;border-top:1px solid var(--thin)}
+@media(max-width:580px){.enemy-standard{grid-template-columns:1fr}}
 .card[data-tier=weak] .figure{background:radial-gradient(ellipse at 50% 78%,#61605b57,transparent 68%),#161619}
 .card[data-tier=strong] .figure{background:radial-gradient(ellipse at 50% 68%,#68614872,transparent 72%),#17171a}
 .card[data-tier=boss] .figure{background:radial-gradient(ellipse at 50% 63%,#6b535481,transparent 76%),#1b171c}
