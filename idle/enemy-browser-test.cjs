@@ -11,7 +11,9 @@ const url=f=>process.env.ENEMY_GAME_URL?new URL(f,process.env.ENEMY_GAME_URL).hr
    await pg.goto(url('enemy-review.html'));
    assert.equal(await pg.locator('.card').count(),51);
    assert.equal(await pg.locator('.enemy-standard > div').count(),2);
-   assert.match(await pg.locator('.enemy-rule').innerText(),/不露正常人脸/);
+   assert.match(await pg.locator('.enemy-rule').innerText(),/不露正常人脸.*更灰的纸边/);
+   assert.equal(await pg.locator('#enemy-paper-cut').count(),1);
+   assert.match(await pg.locator('.figure img').first().evaluate(i=>getComputedStyle(i).filter),/#enemy-paper-cut/);
    assert.equal(await pg.locator('.figure img').first().evaluate(i=>getComputedStyle(i).objectFit),'scale-down');
    await pg.evaluate(async()=>Promise.all([...document.querySelectorAll('.card img')].map(i=>{i.loading='eager';return i.decode()})));
    assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('.card img')].every(i=>i.naturalWidth>150&&i.naturalHeight>150&&Math.max(i.naturalWidth,i.naturalHeight)>=380)));
@@ -44,6 +46,9 @@ const url=f=>process.env.ENEMY_GAME_URL?new URL(f,process.env.ENEMY_GAME_URL).hr
    assert.match(await pg.locator('.scene header small').innerText(),/第 16 \/ 16/);
    assert.equal(await pg.locator('.unit.foe').count(),4);
    assert.equal(await pg.locator('.unit.foe.giant img').getAttribute('alt'),'辉日摄政王');
+   assert.equal(await pg.locator('#enemy-paper-cut').count(),1);
+   assert.ok(await pg.locator('.unit.foe .actor img').evaluateAll(imgs=>imgs.every(i=>getComputedStyle(i).filter.includes('#enemy-paper-cut'))));
+   assert.ok(await pg.locator('.unit.friend .actor img').evaluateAll(imgs=>imgs.every(i=>!getComputedStyle(i).filter.includes('#enemy-paper-cut'))));
    const positions=await pg.locator('.unit.foe').evaluateAll(e=>e.map(x=>x.dataset.hero));
    await pg.locator('[data-cmd=fight]').click();
    assert.deepEqual(await pg.locator('.unit.foe').evaluateAll(e=>e.map(x=>x.dataset.hero)),positions);

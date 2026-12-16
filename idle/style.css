@@ -445,3 +445,8 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .scene .unit.foe .enemy-rage{bottom:calc(94% - 4px);height:3px;border:0;background:#3e2423}
 .scene .unit.foe .enemy-rage i{background:#f6ba55}
 #help a{color:#f2ce9b}
+
+/* Neutral-gray cut stock for enemies; hero paper, scale and targeting stay independent. */
+.unit.foe .actor > img{
+ filter:url(#enemy-paper-cut) drop-shadow(1px 3px 1px #23160f6b);
+}

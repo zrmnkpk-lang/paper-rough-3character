@@ -117,6 +117,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    for(const heading of ['造成伤害','有效治疗','承受伤害'])assert.ok(labels.includes(heading));
    const numbers=await page.locator('dialog .report-table td small').allTextContents();assert.ok(numbers.every(s=>s.includes('生命')&&s.includes('护盾')));
    await shot('report');await command('close');await command('choose:0');
+   // Decode the next encounter before reloading, rather than aborting its first image request.
+   await page.locator('.unit.foe img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));
    await page.reload();assert.equal((await state()).reports.length,1);
    await command('report');await page.waitForSelector('dialog .report-table');await command('close');
    assert.equal((await state()).stage,1);assert.equal((await state()).phase,'deploy');

@@ -24,7 +24,7 @@ const PaperEnemies = (() => {
  const skin={
   knight:'灰甲盾卫、破损鸢盾', archer:'风帽巡弓、木弓与羽箭', hound:'猎犬轮廓、裂口皮革', wraith:'裂布斗篷、半透明幽影',
   lancer:'钢甲长卫、枪旗与长矛', seer:'缄默者、仪杖与遮面兜帽', moth:'层叠翅翼、荧光斑点',
-  boss:'裂冠破月、空脸祭袍、歪曲法杖', bastion:'封闭重盔、锈蚀暗铁重甲与破败塔盾，盔下只剩黑暗', regent:'碎王冠、空洞面孔、拖拽残袍的苍白枯手'
+  boss:'裂冠破月、空脸祭袍、歪曲法杖', bastion:'封闭重盔、锈蚀绿铜重甲与破败塔盾，单腿缠着少量荆棘，盔下只剩黑暗', regent:'碎王冠、兜帽下的空洞、紫裂纹层翼与破败丝绒'
  };
  const move=(title,key)=>{const [detail,kind,value,seconds=0,count=1,every=0]=effects[key];return {title,detail,kind,value,seconds,count,every}};
  const rows=[
@@ -74,16 +74,16 @@ const PaperEnemies = (() => {
  ['wraith','幽影','wraith','只剩裂布与影子的宫廷幽魂','冷魂/break','披衣返斩/cleave'],
  ['sepulcher-bow','陵庭弓侍','archer','破兜帽与朴素旧弓，灰雾遮去面孔','抛蛾箭/cut','无灯箭/execute'],
  ['moth','夜蛾','moth','破损冷灰翅、幽暗紫色眼斑','星屑/splash','翅下长夜/cleave'],
- ['vestal','余烛司祭','seer','褪成灰色的祭服、旧白烛、凹陷的暗脸','续烛/rescue','还火/rally'],
- ['lilac-scribe','紫印书记','seer','瘦削黑袍、简笔杖、裂口渗出冷紫','滴墨/venom','封签/eclipse'],
+ ['vestal','余烛司祭','seer','褪成灰色的祭服，融蜡遮住面孔，手持幽紫灯笼','续烛/rescue','还火/rally'],
+ ['lilac-scribe','紫印书记','seer','灰紫破袍、空白裂瓷面、蘸着紫墨的羽笔','滴墨/venom','封签/eclipse'],
  ['crown-knight','断冠重骑','knight','不完整的王室面甲、碎石塔盾','碑甲/ward','断冠壁垒/bulwark'],
  ['grave-lancer','余誓戟将','lancer','错银长戟、破碎的皇冠纹章','掀棺/break','城垣倾倒/cleave'],
  ['velvet-hound','紫绒猎兽','hound','紫黑毛冠、脱丝王纹披布','缄牙/fury','薄暮索命/execute'],
  ['throne-wraith','空座幽魂','wraith','悬空烂丝绒、裂瓷假脸','窃温/drain','空座回响/eclipse'],
  ['violet-bow','暮王之弓','archer','倒月弓、暗紫弦火','紫线刻伤/venom','穿王座/punish'],
  ['crown-moth','烬冠蛾王','moth','黑金翼骨、暗紫碎窗翅','裂辉/splash','倾巢星落/cleave'],
- ['crypt-abbess','王陵女执礼','seer','断月冠、白灯、薰衣草灰袍','续冥/rescue','黎明逆祷/rally'],
- ['shroud-seer','王冠预言家','seer','撕碎的星图、紫影星杖','折星咒/stun','末夜颂/anthem']
+ ['crypt-abbess','王陵女执礼','seer','断月冠、垂灯环绕、薰衣草灰袍','续冥/rescue','黎明逆祷/rally'],
+ ['shroud-seer','王冠预言家','seer','层叠残袍、巨大的紫色裂眼与星杖','折星咒/stun','末夜颂/anthem']
  ]];
  const read=s=>move(...s.split('/'));
  const precise=x=>+x.toFixed(4);
@@ -126,7 +126,7 @@ const PaperEnemies = (() => {
    return ((x^(x>>>14))>>>0)/4294967296;
   };
  }
- const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?enemyart2';
+ const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?enemyart3';
  return {sprite,cards,pools,bosses,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
 })();
 if(typeof module!=='undefined')module.exports=PaperEnemies;
