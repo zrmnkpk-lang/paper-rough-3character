@@ -132,17 +132,21 @@ function reportView(index=reports().length-1){
  if(D.open)D.innerHTML=render(z)+btn('close','返回','gold');else popup(render(z));
 }
 function guide(){
- const intro='<h2>同行之书</h2><p>从随机抽出的五位英雄中选一位主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻三帧：0–0.25 秒起手，0.25–0.50 秒前摇，0.50–0.80 秒出手；待机不计入。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
+ const intro='<h2>同行之书</h2><p>从随机抽出的五位英雄中选一位主将，再招募两人。仅主将的主将技能生效。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻三帧：0–0.15 秒起手，0.15–0.30 秒前摇，0.30–0.80 秒出手；待机不计入。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){
  const a=b.units[e.u],q=b.units[e.v],el=document.getElementById('u'+q.key),board=el.parentNode;
  const fxId=a.ally?a.id:enemyArt(a);
- const {at,action,kind}=e,off=(action==='basic'&&!a.ally) ? .36 : PM.release(action),travel=PM.travel(fxId,action),where=xy(e.dst);
+ const {at,action,kind}=e,off=PM.release(action);
+ const anchor=action==='basic'?PaperNormalShot.source(a):null;
+ const travel=anchor||PM.travel(fxId,action),where=xy(e.dst);
+ const still=lessMotion.matches,flight=anchor&&still?.12:travel&&!still?PM.flight(action):0;
  const chest=([x,y],u)=>[x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)],feet=([x,y])=>[x,y-.4];
  let startAt=at+(action?off:0);
  if(['basic','skill','ult'].includes(kind)){
-  if(a.ally){acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});if(kind==='ult')ultCards.set(a.key,at)}
+  if(a.ally||kind==='basic')acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
+  if(a.ally&&kind==='ult')ultCards.set(a.key,at);
   if(kind==='skill'||kind==='ult')scheduled.push({at:startAt,draw:t=>castName(board,a,kind,t)});
   return;
  }
@@ -151,7 +155,20 @@ function feedback(e){
  }
  const from=chest(xy(e.src),a),toward=chest(where,q);
  if(kind==='hit'&&travel)scheduled.push({at:startAt,draw:t=>{
-  const shot=PM.shoot(board,fxId,action,from,toward,t);
+  const source=document.getElementById('u'+a.key);
+  const pic=source?.querySelector('.actor > img');
+  let shot=null;
+  if(anchor&&pic){
+   // Use the visible character at release, not the logic coordinates cached at damage resolution.
+   // Sample the exact strike cell even if a fast playback tick steps past its boundary.
+   source.style.cssText=unitLoc(a);
+   const seq=acting.get(a.key);
+   if(a.ally&&seq?.type==='basic')frame(a,source,pic,t+.0001);
+   if(!a.ally)enemyBeat(a,source,t+.0001);
+   const sprite=a.ally?source.querySelector('.motion-frame'):pic;
+   const origin=PaperNormalShot.point(sprite,board,anchor);
+   shot=PaperNormalShot.shoot(board,origin,()=>chest(xy(q),q),anchor,t,flight,still);
+  }else if(!anchor)shot=PM.shoot(board,fxId,action,from,toward,t);
   if(shot){shot.node.dataset.source=a.key;shot.node.dataset.target=q.key}
   return shot;
  }});
@@ -159,7 +176,7 @@ function feedback(e){
   const slashKey='blade:'+e.cast+':'+e.v;
   if(!scheduled.some(task=>task.key===slashKey))scheduled.push({at:startAt,key:slashKey,draw:t=>PM.slash(board,fxId,action,from,toward,t)});
  }
- const arrival=startAt+(travel&&kind==='hit'&&!lessMotion.matches?PM.flight(action):0);
+ const arrival=startAt+(kind==='hit'?flight:0);
  if(e.delta||e.shieldDelta)scheduled.push({at:arrival,draw:()=>{
   const visible=shown[e.v];visible.hp+=e.delta;
   if(e.shieldDelta){visible.shield=Math.max(0,visible.shield+e.shieldDelta);if(e.shieldDelta>0)visible.shieldPeak=visible.shield}
@@ -211,8 +228,8 @@ function paint(){
  scheduled=pending;
  present=present.filter(p=>{if(visual>=p.end){p.a.cancel();p.node.remove();return false}p.a.currentTime=(visual-p.t)*1000;return true});
 }
-function frame(u,el,pic){
- const seq=acting.get(u.key),pose=seq?PM.pose(seq.type,visual-seq.at):'idle';
+function frame(u,el,pic,sample=visual){
+ const seq=acting.get(u.key),pose=seq?PM.pose(seq.type,sample-seq.at):'idle';
  if(seq&&pose==='idle')acting.delete(u.key);
  el.classList.toggle('is-acting',pose!=='idle');
  let layer=el.querySelector('.motion-frame');
@@ -240,6 +257,12 @@ function frame(u,el,pic){
  if(scale!==1)layer.style.setProperty('--ult-scale',scale);else layer.style.removeProperty('--ult-scale');
 
 }
+function enemyBeat(u,el,sample=visual){
+ const seq=acting.get(u.key);
+ const pose=seq?.type==='basic'?PM.pose('basic',sample-seq.at):'idle';
+ el.dataset.enemyBeat=pose;
+ if(pose==='idle'&&seq?.type==='basic')acting.delete(u.key);
+}
 function sync(){
  for(const u of b.units){
   const el=document.getElementById('u'+u.key),pic=el.querySelector('img');
@@ -247,7 +270,7 @@ function sync(){
   const visible=shown[u.key];
   const live=visible.hp>.001;
   el.classList.toggle('dead',!live);el.classList.toggle('moving',u.walk&&live);
-  if(u.ally)frame(u,el,pic);
+  if(u.ally)frame(u,el,pic);else enemyBeat(u,el);
   const hp=100*Math.max(0,Math.min(1,visible.hp/u.max))+'%';
   el.querySelector('.life i').style.width=hp;
   const shieldBar=el.querySelector('.shield-meter'),hasShield=visible.shield>.001;

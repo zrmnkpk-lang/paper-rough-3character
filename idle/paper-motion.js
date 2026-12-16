@@ -6,7 +6,7 @@ const PaperMotion=(()=>{
  const travel=(id,action)=>ranges.has(id)&&action&&!(action==='ult'&&['ember','frostmage','cleric','druid','stormcaller'].includes(id))&&!(action==='skill'&&['cleric','druid','frostmage','witchdoctor','stormcaller'].includes(id));
  const times=Paper.castTime, vfxIntensity=2;
  const beats=Object.freeze({
-  basic:Object.freeze({windup:.25,release:.50,end:times.basic}),
+  basic:Object.freeze({windup:.15,release:.30,end:times.basic}),
   skill:Object.freeze({windup:.19,release:.53,settle:.89,end:times.skill}),
   ult:Object.freeze({release:.62,settle:1.36,end:times.ult})
  });

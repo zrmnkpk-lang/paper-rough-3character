@@ -32,6 +32,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
      if(n.matches('.cast-name[data-actor="0"]'))castTrace.push({name:n.textContent,t:visual,phase:actor.querySelector('.motion-frame')?.dataset.motion});
      if(n.matches('[data-fx=projectile][data-source="0"]')){
       const id=+n.dataset.target;shotTrace.push({id,needed:shown[id].hp-b.units[id].hp});
+      if(ids[0]==='hunter'&&mode==='basic'&&n.classList.contains('authored-shot'))paused=true;
      }
     }
    }).observe(document.querySelector('.board'),{childList:true});
@@ -110,7 +111,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
    assert.deepEqual(trace.map(p=>p.pose).filter((p,i)=>i||p!=='idle'),[start,windup,release,recovery,'idle'].filter(Boolean));
    if(mode==='basic'){
     const rel=pose=>trace.find(p=>p.pose===pose).t-trace.find(p=>p.pose===start).t;
-    assert.ok(Math.abs(rel(windup)-.25)<.07&&Math.abs(rel(release)-.50)<.07,JSON.stringify(trace));
+    assert.ok(Math.abs(rel(windup)-.15)<.07&&Math.abs(rel(release)-.30)<.07,JSON.stringify(trace));
    }
    const elapsed=trace.at(-1).t-trace.find(p=>p.pose===start).t;
    assert.ok(Math.abs(elapsed-times[mode][0])<.07,JSON.stringify(trace));
@@ -132,16 +133,29 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   assert.ok(Math.abs(wind[1]/wind[0]-.8)<.025&&wind[2]>wind[3]+10,JSON.stringify(wind));
   const blade=p.locator('.paper-fx[data-fx=blade]');await blade.first().waitFor();
   await p.evaluate(()=>cancelAnimationFrame(tick));await stage(['hunter','paladin','cleric'],'basic',3.21);
-  const bolt=p.locator('.paper-fx[data-fx=projectile][data-source="0"]').first();await bolt.waitFor();
+  const bolt=p.locator('.authored-shot[data-fx=projectile][data-source="0"]').first();await bolt.waitFor();
   const flight=await bolt.evaluate(e=>e.getAnimations()[0].effect.getTiming().duration);
   assert.equal(flight,300);
+  assert.equal(await bolt.getAttribute('data-weapon'),'arrow');
+  assert.match(await bolt.locator('img').getAttribute('src'),/assets\/projectiles\/arrow\.svg$/);
+  const anchorGeometry=await p.evaluate(()=>{
+   const b0=document.querySelector('.board'),el=document.querySelector('#u0 .motion-frame');
+   const anchor=PaperProjectiles.heroes.hunter;
+   const [x,y]=PaperNormalShot.point(el,b0,anchor);
+   const board=b0.getBoundingClientRect(),box=el.getBoundingClientRect();
+   return [x,y,(box.left+box.width*(el.dataset.facing==='-1'?1-anchor.x:anchor.x)-board.left)*100/board.width,
+       (box.top+box.height*anchor.y-board.top)*100/board.height,el.dataset.motion,el.dataset.facing];
+  });
+  assert.equal(anchorGeometry[4],'strike');
+  const [x0,y0,x1,y1]=anchorGeometry;assert.ok(Math.abs(x0-x1)<.1&&Math.abs(y0-y1)<.1,JSON.stringify(anchorGeometry));
   assert.ok(await p.evaluate(()=>shotTrace[0]?.needed>0),'simulation hits first; health display waits for this projectile');
   if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,'ranged-line.png')});
+  await p.evaluate(()=>{paused=false;last=performance.now()});
   await p.waitForFunction(()=>{const id=shotTrace[0]?.id;return id!==undefined&&Math.abs(b.units[id].hp-shown[id].hp)<.01});
   if(process.env.SHOTS){
    await p.evaluate(()=>{
     cancelAnimationFrame(tick);r=P.run('paladin');r.phase='deploy';r.stage=18;r.wins=18;
-    r.party=[['paladin',3,2],['nightwatch',3,4],['alchemist',6,2],['blossom',6,4],['axeman',5,5]].map(([id,dep,row])=>{
+    r.party=[['paladin',3,2],['nightwatch',3,4],['alchemist',5,2],['blossom',5,4],['axeman',5,5]].map(([id,dep,row])=>{
      const p={id,skills:[2,2,2],cell:P.cells.find(c=>c.depth===dep&&c.row===row).id};p.hp=P.maxHP(r,p);return p
     });field();
    });

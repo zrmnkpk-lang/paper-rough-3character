@@ -461,3 +461,24 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .unit.foe .actor > img{
  filter:url(#enemy-paper-cut) drop-shadow(1px 3px 1px #23160f6b);
 }
+
+/* A separate solid paper object leads; the small translucent wake is secondary. */
+.board .paper-fx.authored-shot{
+ width:var(--size);height:auto;aspect-ratio:120/64;z-index:96;overflow:visible;transform-origin:0 0;
+ filter:drop-shadow(0 2px 1px #09080bb0)
+}
+.authored-shot>img{
+ position:absolute;left:0;top:0;width:100%;height:auto;display:block;overflow:visible;
+ max-width:none;max-height:none;z-index:2;pointer-events:none
+}
+.authored-shot .material-trail{
+ position:absolute;right:100%;top:-2px;width:64%;height:4px;opacity:.46;
+ background:linear-gradient(90deg,transparent,var(--ink));clip-path:polygon(0 50%,100% 0,100% 100%);z-index:1
+}
+
+/* Static enemy standees share the normal-attack beats without gaining new action art. */
+@media(prefers-reduced-motion:no-preference){
+ .foe[data-enemy-beat=ready]:not(.moving) .actor{rotate:1deg}
+ .foe[data-enemy-beat=windup]:not(.moving) .actor{rotate:3deg}
+ .foe[data-enemy-beat=strike]:not(.moving) .actor{rotate:-2.5deg}
+}

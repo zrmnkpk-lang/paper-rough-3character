@@ -1,0 +1,192 @@
+'use strict';
+(() => {
+const $=s=>document.querySelector(s), key='paper-dawn/character-art-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const {roster}=PaperArtCatalog;
+const nameTier={weak:'弱怪',strong:'强怪',boss:'首领'};
+const byId=new Map(roster.map(q=>[q.id,q]));
+const assets=q=>PaperArtCatalog.assets(q.id);
+const empty=()=>({schemaVersion:1,descriptions:[],feedback:[]});
+const iso=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\dT/.test(s)&&Number.isFinite(Date.parse(s));
+const assetId=s=>s===null||(typeof s==='string'&&/^[a-z0-9][a-z0-9.:_-]{0,75}$/.test(s));
+function validate(x){
+ if(!x||x.schemaVersion!==1||!Array.isArray(x.descriptions)||!Array.isArray(x.feedback)||x.descriptions.length>roster.length||x.feedback.length>3000)throw Error('无法读取：只支持本资产库的 v1 JSON。');
+ const dt=new Set(),ft=new Set(),norm=(v,max)=>typeof v==='string'&&v.trim()&&v.length<=max;
+ const descriptions=x.descriptions.map(o=>{
+  if(!o||!byId.has(o.characterId)||dt.has(o.characterId)||!norm(o.text,4000)||!iso(o.updatedAt))throw Error('角色描述格式有误或重复。');
+  dt.add(o.characterId);return {characterId:o.characterId,text:o.text,updatedAt:o.updatedAt};
+ });
+ const feedback=x.feedback.map(o=>{
+  if(!o||!byId.has(o.characterId)||!assetId(o.assetId)||!norm(o.id,100)||ft.has(o.id)||!norm(o.text,4000)||!['open','done'].includes(o.status)||!iso(o.createdAt)||!iso(o.updatedAt))throw Error('批注格式有误或重复。');
+  ft.add(o.id);const f={id:o.id,characterId:o.characterId,assetId:o.assetId,text:o.text,status:o.status,createdAt:o.createdAt,updatedAt:o.updatedAt};
+  if(o.completion!==undefined){
+   const c=o.completion;
+   if(!c||o.status!=='done'||!iso(c.at)||!norm(c.changeRef,300)||!norm(c.summary,4000))throw Error('修改回写格式有误。');
+   f.completion={at:c.at,changeRef:c.changeRef,summary:c.summary};
+   if(c.assetIds!==undefined){
+    if(!Array.isArray(c.assetIds)||c.assetIds.length>30||c.assetIds.some(id=>id===null||!assetId(id)))throw Error('修改回写资产格式有误。');
+    f.completion.assetIds=[...new Set(c.assetIds)];
+   }
+  }
+  return f;
+ });
+ return {schemaVersion:1,descriptions,feedback};
+}
+let db=empty();
+const say=m=>{$('#notice').textContent=m};
+try{const raw=localStorage.getItem(key);if(raw)db=validate(JSON.parse(raw))}catch{say('未能读取此浏览器的已有批注。')}
+let q=byId.get(new URL(location.href).searchParams.get('character'))||roster[0], scope=fromURL(),kind='all', edit=null;
+function fromURL(){const asset=new URL(location.href).searchParams.get('asset');return assets(q).some(a=>a.key===asset)?asset:null}
+const date=s=>new Date(s).toLocaleString('zh-CN',{dateStyle:'short',timeStyle:'short'});
+const now=()=>new Date().toISOString();
+// The browser and the local Agent may both write this file. Check for intervening edits.
+const maxFileSize=4*1024*1024;
+const payload=data=>JSON.stringify(data,null,2)+'\n';
+const fileOptions={types:[{description:'美术修改记录',accept:{'application/json':['.json']}}],excludeAcceptAllOption:true};
+let boundFile=null,lastFileText=null,busy=false;
+const bindButton=$('#bind-open'), createButton=$('#bind-create'),reloadButton=$('#bind-reload'),closeButton=$('#bind-close');
+bindButton.hidden=typeof window.showOpenFilePicker!=='function';
+createButton.hidden=typeof window.showSaveFilePicker!=='function';
+function showBinding(){
+ $('#file-mode').textContent=boundFile?'正在使用：'+boundFile.name:'浏览器本地记录';
+ reloadButton.hidden=closeButton.hidden=!boundFile;
+}
+function assertFree(){
+ if(busy){say('正在写入记录，请稍等。');return false}
+ return true;
+}
+async function readFile(handle){
+ const f=await handle.getFile();
+ if(f.size>maxFileSize)throw Error('记录文件超过 4 MiB。');
+ return f.text();
+}
+function retain(data,msg,authoritative=false){
+ try{localStorage.setItem(key,JSON.stringify(data))}
+ catch(e){if(!authoritative)throw e;msg+='（浏览器缓存未更新）'}
+ db=data;say(msg);
+}
+async function writeBound(handle,expected,data){
+ const nextText=payload(data);
+ if(new Blob([nextText]).size>maxFileSize)throw Error('记录文件超过 4 MiB。请先导出归档。');
+ const changed='共享文件已被更新。未覆盖现有内容，请重新读取后再保存。';
+ if(await readFile(handle)!==expected)throw Error(changed);
+ const w=await handle.createWritable();
+ try{
+  await w.write(nextText);
+  if(await readFile(handle)!==expected)throw Error(changed);
+  await w.close();
+ }catch(e){try{await w.abort()}catch{}throw e}
+ return nextText;
+}
+async function saved(next,msg){
+ if(!assertFree())return false;
+ busy=true;try{
+  const data=validate(next);
+  if(boundFile){
+   if(boundFile.requestPermission&&await boundFile.requestPermission({mode:'readwrite'})!=='granted')
+    throw Error('没有记录文件的写入权限，可解除绑定后使用浏览器记录。');
+   lastFileText=await writeBound(boundFile,lastFileText,data);
+   retain(data,msg+' 已同步到记录文件。',true);
+  }else retain(data,msg);
+  return true;
+ }catch(e){say('没有保存：'+e.message);return false}
+ finally{busy=false}
+}
+bindButton.onclick=async()=>{
+ if(!assertFree())return;
+ busy=true;try{
+  const [h]=await showOpenFilePicker({...fileOptions,multiple:false});
+  const raw=await readFile(h),data=validate(JSON.parse(raw.replace(/^\uFEFF/,'')));
+  if((db.descriptions.length||db.feedback.length)&&payload(data)!==payload(db)
+   &&!confirm('用此文件里的记录替换本页当前记录？建议先导出备份。'))return;
+  boundFile=h;lastFileText=raw;retain(data,'已绑定，可和 Agent 共用此文件。',true);edit=null;showBinding();detail();
+ }catch(e){if(e.name!=='AbortError')say('绑定失败：'+e.message)}
+ finally{busy=false}
+};
+createButton.onclick=async()=>{
+ if(!assertFree())return;
+ busy=true;try{
+  const h=await showSaveFilePicker({...fileOptions,suggestedName:'character-art-review.json'});
+  const expected=await readFile(h);if(expected.trim())throw Error('此文件已有内容。请选择绑定已有文件，或换一个新文件名。');
+  lastFileText=await writeBound(h,expected,db);boundFile=h;showBinding();say('已建立共享记录文件。');
+ }catch(e){if(e.name!=='AbortError')say('新建失败：'+e.message)}
+ finally{busy=false}
+};
+reloadButton.onclick=async()=>{
+ if(!boundFile||!assertFree())return;
+ busy=true;try{
+  const raw=await readFile(boundFile),data=validate(JSON.parse(raw.replace(/^\uFEFF/,'')));
+  lastFileText=raw;retain(data,'已读取共享文件的最新记录。',true);edit=null;detail();
+ }catch(e){say('读取失败：'+e.message+' 可重新绑定记录文件。')}
+ finally{busy=false}
+};
+closeButton.onclick=()=>{
+ if(!assertFree())return;boundFile=lastFileText=null;showBinding();say('已解除绑定，后续记录仅保存到当前浏览器。');
+};
+function chars(){
+ const term=$('#search').value.trim().toLowerCase(), list=roster.filter(p=>(kind==='all'||p.kind===kind)&&[p.name,p.id,p.meta,p.detail].some(t=>t.toLowerCase().includes(term)));
+ $('#count').textContent=list.length+' / '+roster.length+' 位角色';
+ $('#characters').innerHTML=list.map(p=>'<a class="char-link" href="?character='+encodeURIComponent(p.id)+'" data-character="'+esc(p.id)+'" '+(p.id===q.id?'aria-current="page"':'')+'><span>'+esc(p.name)+'</span><small>'+esc(p.kind==='hero'?'英雄':nameTier[p.q.tier])+'</small></a>').join('')||'<div>没有匹配的角色</div>';
+ document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));
+}
+function detail(){
+ const aa=assets(q), d=db.descriptions.find(d=>d.characterId===q.id);
+ const thumb=a=>a.kind==='anchor'?'<span class="library-anchor'+(a.sheet?' library-anchor-sheet':'')+'"'+(a.sheet?' style="background-image:url('+esc(a.image)+')"':'')+'>'+(a.sheet?'':'<img alt="发射位置预览" src="'+esc(a.image)+'">')+'<i aria-label="发射点" style="--anchor-x:'+Number(a.point.x)*100+'%;--anchor-y:'+Number(a.point.y)*100+'%"></i></span>':a.kind==='avatar'||a.kind==='bookmark'?PaperPortrait.miniature(q.slug,a.kind):'<img loading="lazy" decoding="async" alt="'+esc(a.label)+'" src="'+esc(a.url)+'">';
+ $('#library-detail').innerHTML='<section class="character-top"><img alt="" src="'+esc(aa[0].url)+'"><div><small>'+esc(q.meta)+' · '+esc(q.id)+'</small><h2>'+esc(q.name)+'</h2><p>'+esc(q.detail)+'</p><form id="description"><label for="desc">角色美术描述</label><textarea id="desc" maxlength="4000" placeholder="写下角色定位、风格和不应改动的特征">'+esc(d?.text)+'</textarea><button>保存描述</button>'+(d?' <small>更新于 '+esc(date(d.updatedAt))+'</small>':'')+'</form></div></section><section class="asset-grid" aria-label="角色资产">'+aa.map(a=>'<article class="asset-tile" data-asset="'+esc(a.key)+'"><div class="asset-visual '+esc(a.kind)+'"><a title="打开原图" href="'+esc(a.url)+'" target="_blank" rel="noopener">'+thumb(a)+'</a></div><h3>'+esc(a.label)+'</h3><small>'+esc(a.key)+(a.shared?' · 共用':'')+(a.point?' · X '+(100*a.point.x).toFixed(1)+'% / Y '+(100*a.point.y).toFixed(1)+'%':'')+'</small><button data-scope="'+esc(a.key)+'" data-jump="yes">查看 / 添加批注</button></article>').join('')+'</section><section class="review-pane" id="review"></section>';
+ review();
+}
+function review(){
+ const aa=assets(q), list=db.feedback.filter(f=>f.characterId===q.id&&(scope===null||f.assetId===scope)).slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+ const open=list.filter(f=>f.status==='open').length;
+ const current=db.feedback.find(f=>f.id===edit&&f.characterId===q.id);
+ const assetOptions=aa.concat(db.feedback.filter(f=>f.characterId===q.id&&f.assetId&&!aa.some(a=>a.key===f.assetId)).map(f=>({key:f.assetId,label:'已下架：'+f.assetId})));
+ const options=[...new Map(assetOptions.map(a=>[a.key,a])).values()];
+ $('#review').innerHTML='<h3>美术修改反馈</h3><p>'+open+' 条待修改 · '+(list.length-open)+' 条已修改</p><div class="scope"><button data-scope="" aria-pressed="'+(scope===null)+'">全部范围</button>'+options.map(a=>'<button data-scope="'+esc(a.key)+'" aria-pressed="'+(scope===a.key)+'">'+esc(a.label)+'</button>').join('')+'</div><form id="feedback-form"><label for="target">批注范围</label> <select id="target"><option value="">整个角色</option>'+options.map(a=>'<option value="'+esc(a.key)+'" '+((current?current.assetId:scope)===a.key?'selected':'')+'>'+esc(a.label)+'</option>').join('')+'</select><label for="note-text"><span class="visually-hidden">批注内容</span></label><textarea id="note-text" required maxlength="4000" placeholder="例如：保留方盾，压暗头盔边缘的金属反光。">'+esc(current?.text)+'</textarea><button>'+ (current?'保存修改':'添加批注')+'</button>'+(current?' <button type="button" data-note="cancel">取消编辑</button>':'')+'</form>'+list.map(f=>'<article class="note" data-status="'+f.status+'"><span class="state">'+(f.status==='open'?'待修改':'已修改')+'</span> <small>'+esc(options.find(a=>a.key===f.assetId)?.label||(f.assetId??'整个角色'))+' · 创建 '+esc(date(f.createdAt))+' · 更新 '+esc(date(f.updatedAt))+'</small><p>'+esc(f.text)+'</p>'+(f.completion?'<p class="completion">'+esc(f.completion.summary)+' · '+esc(f.completion.changeRef)+' · '+esc(date(f.completion.at))+(f.completion.assetIds?.length?' · '+esc(f.completion.assetIds.join('、')):'')+'</p>':'')+'<button data-note="edit" data-id="'+esc(f.id)+'">编辑</button><button data-note="toggle" data-id="'+esc(f.id)+'">'+(f.status==='open'?'标记已修改':'重开批注')+'</button><button data-note="delete" data-id="'+esc(f.id)+'">删除</button></article>').join('');
+}
+$('#characters').onclick=e=>{const a=e.target.closest('[data-character]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();q=byId.get(a.dataset.character);scope=edit=null;history.pushState(null,'',a.href);chars();detail();};
+addEventListener('popstate',()=>{q=byId.get(new URL(location.href).searchParams.get('character'))||roster[0];scope=fromURL();edit=null;chars();detail()});
+$('#search').oninput=chars;$('.kind').onclick=e=>{if(e.target.dataset.kind){kind=e.target.dataset.kind;chars()}};
+$('#library-detail').onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.scope!==undefined){scope=b.dataset.scope||null;edit=null;review();if(b.dataset.jump){$('#review').scrollIntoView({block:'start'});$('#note-text').focus({preventScroll:true})}return}
+ const f=db.feedback.find(f=>f.id===b.dataset.id&&f.characterId===q.id);
+ const action=b.dataset.note;if(action==='cancel'){edit=null;review();return}if(!f)return;
+ if(action==='edit'){edit=f.id;review();$('#note-text').focus();return}
+ const next=structuredClone(db),i=next.feedback.findIndex(n=>n.id===f.id), n=next.feedback[i];
+ if(action==='delete'){if(!confirm('删除这条批注？此操作无法撤销。'))return;next.feedback.splice(i,1)}
+ else if(action==='toggle'){n.status=n.status==='open'?'done':'open';n.updatedAt=now();delete n.completion}
+ else return;
+ if(await saved(next,'已更新批注。')){edit=null;review()}
+};
+$('#library-detail').onsubmit=async e=>{
+ e.preventDefault();
+ const next=structuredClone(db), t=now();
+ if(e.target.id==='description'){
+  const text=$('#desc').value.trim();
+  next.descriptions=next.descriptions.filter(d=>d.characterId!==q.id);
+  if(text)next.descriptions.push({characterId:q.id,text,updatedAt:t});
+  if(await saved(next,text?'角色描述已保存。':'已清除角色描述。'))detail();
+ }else if(e.target.id==='feedback-form'){
+  const text=$('#note-text').value.trim();if(!text){say('请输入批注内容。');return}
+  const id=$('#target').value||null, prior=next.feedback.find(n=>n.id===edit&&n.characterId===q.id);
+  if(prior){
+   if(prior.text!==text||prior.assetId!==id){prior.text=text;prior.assetId=id;prior.updatedAt=t;prior.status='open';delete prior.completion}
+  }else next.feedback.push({id:globalThis.crypto?.randomUUID?.()??'note-'+Date.now()+'-'+Math.random().toString(36).slice(2),characterId:q.id,assetId:id,text,status:'open',createdAt:t,updatedAt:t});
+  if(await saved(next,'批注已保存。')){edit=null;if(scope!==null)scope=id;review()}
+ }
+};
+$('#export').onclick=()=>{
+ const u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='character-art-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);say('已导出当前浏览器的完整批注。');
+};
+$('#import').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  if(f.size>maxFileSize)throw Error('文件太大。');
+  const data=validate(JSON.parse(await f.text()));
+  if(!confirm('导入 '+data.descriptions.length+' 条角色描述和 '+data.feedback.length+' 条批注，'+(boundFile?'替换共享记录文件和本浏览器记录？':'替换本浏览器现有记录？')+'建议先导出备份。'))return;
+  if(await saved(data,'已导入批注。')){edit=null;detail()}
+ }catch(e){say('导入失败：'+e.message)}
+};
+chars();detail();if(scope)requestAnimationFrame(()=>document.querySelector('[data-asset="'+CSS.escape(scope)+'"]')?.scrollIntoView({block:'center'}));
+})();

@@ -1,0 +1,39 @@
+'use strict';
+const PaperArtCatalog=(()=>{
+ const node=typeof module!=='undefined'&&!!module.exports;
+ const Engine=node?require('./engine.js'):Paper;
+ const Enemies=node?Engine.enemies:PaperEnemies;
+ let projectiles;
+ if(node){try{projectiles=require('./projectile-manifest.js')}catch(e){if(e.code!=='MODULE_NOT_FOUND'||!e.message.includes("'./projectile-manifest.js'"))throw e}}
+ else projectiles=typeof PaperProjectiles==='undefined'?null:PaperProjectiles;
+const nameTier={weak:'弱怪',strong:'强怪',boss:'首领'};
+const roster=[
+ ...Engine.ids.map(id=>{const h=Engine.heroes[id]; return {id:'hero:'+id,slug:id,kind:'hero',name:h.title,meta:h.role,detail:h.name+'。'+h.leader+'。普攻「'+h.basic+'」。'}}),
+ ...Object.values(Enemies.cards).map(q=>({id:'enemy:'+q.id,slug:q.id,kind:'enemy',name:q.name,meta:'第 '+(q.ch+1)+' 章 · '+nameTier[q.tier]+' · '+(q.far?'远程':'近战'),detail:q.design+'。'+q.skill.title+' / '+q.ult.title+'。',q}))
+];
+const byId=new Map(roster.map(q=>[q.id,q]));
+const art=(id,label,url,kind='',extras={})=>({id,key:id,label,url,path:url.split("?")[0],kind,...extras});
+function assets(characterId){
+ const q=byId.get(characterId);if(!q)return [];
+ const i=q.slug, a=[];
+ if(q.kind==='hero'){
+  const stem='assets/heroes/'+i;
+  a.push(art('standing','全身白边剪纸',stem+'-idle.webp?e1'),art('avatar','头像裁切',stem+'-idle.webp?e1','avatar',{shared:true,relatedPaths:['portrait-ui.js','assets/frames/portrait-avatar.svg']}),art('bookmark','胸像书签',stem+'-idle.webp?e1','bookmark',{shared:true,relatedPaths:['portrait-ui.js','assets/frames/portrait-bookmark.svg']}),
+  art('portrait.normal','普通战斗立绘','assets/battle-portraits/'+i+'-normal.webp'+(i==='swordsman'?'?proportion2':'')),
+  art('portrait.ultimate','大招玻璃立绘','assets/battle-portraits/'+i+'-ultimate.webp'+(i==='swordsman'?'?proportion2':'')),
+  art('frame.normal','普通战斗卡金框','assets/battle-gilt-frame.svg?v=1','',{shared:true}),
+  art('frame.ultimate','大招玻璃战斗框','assets/frames/battle-glass-frame.svg','',{shared:true}),
+  art('portrait.fallback.normal','普通立绘备用图',stem+'-portrait.webp'),art('portrait.fallback.ultimate','大招备用图','assets/glass/ult-'+i+'.webp'),art('atlas.basic','普攻三帧图集',stem+'-basic.webp','atlas',{relatedPaths:['assets/heroes/motion-anchors.js']}),art('atlas.motion','通用动作图集',stem+'-motion.webp?e1','atlas',{relatedPaths:['assets/heroes/motion-anchors.js']}));
+ }else a.push(art('standing','实机待机纸偶',Enemies.sprite(q.q)));
+ const p=projectiles?.[q.kind==='hero'?'heroes':'enemies']?.[i];
+ const bolt=projectiles?.types?.[p?.weapon];
+ if(bolt?.src){
+  a.push(art('projectile.basic',bolt.label||'普攻弹道',bolt.src,'',{shared:true,relatedPaths:['projectile-manifest.js']}));
+  const origin=q.kind==='hero'?a.find(a=>a.id==='atlas.basic'):a[0];
+  a.push(art('projectile.anchor','普攻发射锚点','projectile-manifest.js','anchor',{image:origin.url,sheet:q.kind==='hero',point:p,relatedPaths:[origin.path]}));
+ }
+ return a;
+}
+ return {roster,get:characterId=>byId.get(characterId),assets};
+})();
+if(typeof module!=='undefined')module.exports=PaperArtCatalog;
