@@ -3,6 +3,7 @@ const PaperArtCatalog=(()=>{
  const node=typeof module!=='undefined'&&!!module.exports;
  const Engine=node?require('./engine.js'):Paper;
  const Enemies=node?Engine.enemies:PaperEnemies;
+ const skills=node?require('./skill-library-data.js'):PaperSkillLibrary;
  let projectiles;
  if(node){try{projectiles=require('./projectile-manifest.js')}catch(e){if(e.code!=='MODULE_NOT_FOUND'||!e.message.includes("'./projectile-manifest.js'"))throw e}}
  else projectiles=typeof PaperProjectiles==='undefined'?null:PaperProjectiles;
@@ -32,8 +33,8 @@ function assets(characterId){
   const origin=q.kind==='hero'?a.find(a=>a.id==='atlas.basic'):a[0];
   a.push(art('projectile.anchor','普攻发射锚点','projectile-manifest.js','anchor',{image:origin.url,sheet:q.kind==='hero',point:p,relatedPaths:[origin.path]}));
  }
- return a;
+ return [...a,...skills.assets(characterId)];
 }
- return {roster,get:characterId=>byId.get(characterId),assets};
+ return {roster,get:characterId=>byId.get(characterId),assets,skills:skills.forCharacter};
 })();
 if(typeof module!=='undefined')module.exports=PaperArtCatalog;

@@ -129,10 +129,44 @@ function chars(){
  $('#characters').innerHTML=list.map(p=>'<a class="char-link" href="?character='+encodeURIComponent(p.id)+'" data-character="'+esc(p.id)+'" '+(p.id===q.id?'aria-current="page"':'')+'><span>'+esc(p.name)+'</span><small>'+esc(p.kind==='hero'?'英雄':nameTier[p.q.tier])+'</small></a>').join('')||'<div>没有匹配的角色</div>';
  document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));
 }
+const zoom=$('#skill-zoom');
+let zoomTarget=null,largeSkills=false;
+function focusReview(asset){
+ scope=asset||null;edit=null;review();$('#review').scrollIntoView({block:'start'});$('#note-text').focus({preventScroll:true});
+}
+function skillsFor(q){
+ const library=typeof PaperSkillLibrary==='undefined'?null:PaperSkillLibrary;
+ if(!library)return [];
+ const aa=new Map(library.assets(q.id).map(a=>[a.id,a]));
+ return library.forCharacter(q.id).map(s=>({...s,icon:aa.get(s.iconId),copyAsset:aa.get(s.copyId),
+  frames:s.frames.map(f=>({...aa.get(f.id),...f,alt:s.name+' · '+f.label}))}));
+}
+function skillSection(q){
+ const skills=skillsFor(q);
+ if(!skills.length)return '';
+ const zoomButton=(a,classes='',contents='')=>a?.url?'<button class="skill-art-focus '+classes+'" type="button" data-zoom="'+esc(a.id)+'" aria-label="放大 '+esc(a.alt||a.label)+'"><img loading="lazy" decoding="async" src="'+esc(a.url)+'" alt="'+esc(a.alt||a.label)+'">'+contents+'</button>':'';
+ const feedback=(a,l)=>a?.id?'<button class="skill-note" data-scope="'+esc(a.id)+'" data-jump="yes" type="button">'+esc(l)+'</button>':'';
+ return '<section id="skill-section"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><span>点击任意分镜查看大图</span><button type="button" data-skill-expand aria-pressed="'+largeSkills+'">大画板</button></div></header>'+skills.map(s=>'<article class="skill-panel"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':'现役机制 · 特效示意')+'</span></div><h3>'+esc(s.name)+'</h3><p>'+esc(s.copy)+'</p>'+feedback(s.copyAsset,'批注文案')+'</div></div><div class="skill-frames">'+(s.frames??[]).map((f,i)=>'<figure class="skill-frame" data-asset="'+esc(f.id)+'">'+zoomButton(f,'skill-image','<span class="zoom-badge" aria-hidden="true">查看大图 ↗</span>')+'<figcaption><span>'+esc(f.label)+'</span>'+feedback(f,'批注此帧')+(f.description?'<p>'+esc(f.description)+'</p>':'')+'</figcaption></figure>').join('')+'</div></article>').join('')+'</section>';
+}
+function showZoom(id){
+ const target=skillsFor(q).flatMap(s=>[s.icon,...(s.frames??[])]).find(a=>a?.id===id);
+ if(!target?.url)return;
+ zoomTarget=target.id;
+ $('#zoom-title').textContent=target.label;
+ const image=new Image();image.id='zoom-image';image.alt=target.label;image.src=target.url;
+ $('#zoom-media').replaceChildren(image);
+ const original=$('#zoom-original');
+ original.href=target.url;original.download=target.url.startsWith('data:')?target.id+'.svg':'';
+ original.textContent=target.url.startsWith('data:')?'保存源图':'打开源图';
+ zoom.showModal();$('#zoom-close').focus();
+}
+$('#zoom-close').onclick=()=>zoom.close();
+$('#zoom-feedback').onclick=()=>{zoom.close();focusReview(zoomTarget)};
+zoom.addEventListener('click',e=>{if(e.target===zoom)zoom.close()});
 function detail(){
  const aa=assets(q), d=db.descriptions.find(d=>d.characterId===q.id);
  const thumb=a=>a.kind==='anchor'?'<span class="library-anchor'+(a.sheet?' library-anchor-sheet':'')+'"'+(a.sheet?' style="background-image:url('+esc(a.image)+')"':'')+'>'+(a.sheet?'':'<img alt="发射位置预览" src="'+esc(a.image)+'">')+'<i aria-label="发射点" style="--anchor-x:'+Number(a.point.x)*100+'%;--anchor-y:'+Number(a.point.y)*100+'%"></i></span>':a.kind==='avatar'||a.kind==='bookmark'?PaperPortrait.miniature(q.slug,a.kind):'<img loading="lazy" decoding="async" alt="'+esc(a.label)+'" src="'+esc(a.url)+'">';
- $('#library-detail').innerHTML='<section class="character-top"><img alt="" src="'+esc(aa[0].url)+'"><div><small>'+esc(q.meta)+' · '+esc(q.id)+'</small><h2>'+esc(q.name)+'</h2><p>'+esc(q.detail)+'</p><form id="description"><label for="desc">角色美术描述</label><textarea id="desc" maxlength="4000" placeholder="写下角色定位、风格和不应改动的特征">'+esc(d?.text)+'</textarea><button>保存描述</button>'+(d?' <small>更新于 '+esc(date(d.updatedAt))+'</small>':'')+'</form></div></section><section class="asset-grid" aria-label="角色资产">'+aa.map(a=>'<article class="asset-tile" data-asset="'+esc(a.key)+'"><div class="asset-visual '+esc(a.kind)+'"><a title="打开原图" href="'+esc(a.url)+'" target="_blank" rel="noopener">'+thumb(a)+'</a></div><h3>'+esc(a.label)+'</h3><small>'+esc(a.key)+(a.shared?' · 共用':'')+(a.point?' · X '+(100*a.point.x).toFixed(1)+'% / Y '+(100*a.point.y).toFixed(1)+'%':'')+'</small><button data-scope="'+esc(a.key)+'" data-jump="yes">查看 / 添加批注</button></article>').join('')+'</section><section class="review-pane" id="review"></section>';
+ $('#library-detail').innerHTML='<section class="character-top"><img alt="" src="'+esc(aa[0].url)+'"><div><small>'+esc(q.meta)+' · '+esc(q.id)+'</small><h2>'+esc(q.name)+'</h2><p>'+esc(q.detail)+'</p><form id="description"><label for="desc">角色美术描述</label><textarea id="desc" maxlength="4000" placeholder="写下角色定位、风格和不应改动的特征">'+esc(d?.text)+'</textarea><button>保存描述</button>'+(d?' <small>更新于 '+esc(date(d.updatedAt))+'</small>':'')+'</form></div></section>'+skillSection(q)+'<section class="asset-grid" aria-label="角色资产">'+aa.filter(a=>a.group!=='skill').map(a=>'<article class="asset-tile" data-asset="'+esc(a.key)+'"><div class="asset-visual '+esc(a.kind)+'"><a title="打开原图" href="'+esc(a.url)+'" target="_blank" rel="noopener">'+thumb(a)+'</a></div><h3>'+esc(a.label)+'</h3><small>'+esc(a.key)+(a.shared?' · 共用':'')+(a.point?' · X '+(100*a.point.x).toFixed(1)+'% / Y '+(100*a.point.y).toFixed(1)+'%':'')+'</small><button data-scope="'+esc(a.key)+'" data-jump="yes">查看 / 添加批注</button></article>').join('')+'</section><section class="review-pane" id="review"></section>';
  review();
 }
 function review(){
@@ -148,7 +182,12 @@ addEventListener('popstate',()=>{q=byId.get(new URL(location.href).searchParams.
 $('#search').oninput=chars;$('.kind').onclick=e=>{if(e.target.dataset.kind){kind=e.target.dataset.kind;chars()}};
 $('#library-detail').onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.scope!==undefined){scope=b.dataset.scope||null;edit=null;review();if(b.dataset.jump){$('#review').scrollIntoView({block:'start'});$('#note-text').focus({preventScroll:true})}return}
+ if(b.hasAttribute('data-skill-expand')){
+  largeSkills=!largeSkills;$('#skill-section').classList.toggle('skill-expanded',largeSkills);
+  b.setAttribute('aria-pressed',String(largeSkills));return
+ }
+ if(b.dataset.zoom){showZoom(b.dataset.zoom);return}
+ if(b.dataset.scope!==undefined){if(b.dataset.jump)focusReview(b.dataset.scope);else{scope=b.dataset.scope||null;edit=null;review()}return}
  const f=db.feedback.find(f=>f.id===b.dataset.id&&f.characterId===q.id);
  const action=b.dataset.note;if(action==='cancel'){edit=null;review();return}if(!f)return;
  if(action==='edit'){edit=f.id;review();$('#note-text').focus();return}

@@ -19,7 +19,7 @@ for(const q of C.roster){
    await p.goto(url+'?character=hero%3Awarden&asset=atlas.basic');
    assert.equal(await p.locator('#characters .char-link').count(),69);
    assert.equal(await p.locator('[data-scope="atlas.basic"][aria-pressed=true]').count(),1);
-   await p.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
+   await p.evaluate(()=>Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode()})));
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
    await p.locator('#desc').fill('保留剪纸边和原始光影');
    await p.locator('#description button').click();

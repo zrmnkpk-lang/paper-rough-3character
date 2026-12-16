@@ -1,0 +1,66 @@
+'use strict';
+const PaperSkillLibrary=(()=>{
+ const node=typeof module!=='undefined'&&!!module.exports;
+ const visual=node?require('./skill-visual.js'):PaperSkillVisual;
+ const hero=node?require('./skill-hero-data.js'):PaperHeroSkills;
+ const enemy=node?require('./skill-enemy-data.js'):PaperEnemySkills;
+ const overrides=node?require('./skill-visual-overrides.js'):PaperSkillVisualOverrides;
+ const slots=Object.freeze({main:'主战技能',passive:'被动技能',skill:'小技能',ult:'大招'});
+ const frames=Object.freeze([
+  {phase:'prepare',label:'01 · 起势'},
+  {phase:'release',label:'02 · 释放'},
+  {phase:'resolve',label:'03 · 收束'}
+ ]);
+ const all={...hero,...enemy};
+ const uri=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ const fixedKeys=Object.keys(slots);
+ const skillDataPath=characterId=>characterId.startsWith('hero:')?'skill-hero-data.js':'skill-enemy-data.js';
+ const color=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x);
+ const palette=x=>Array.isArray(x)&&x.length===3&&x.every(color);
+ function specFor(id,slot,assetId){
+  const q=all[id]?.[slot];if(!q)return null;
+  const mod=overrides[id+'/'+assetId];
+  const overlay=mod&&typeof mod==='object'?mod:{};
+  const colors=palette(overlay.palette)?overlay.palette:q.palette;
+  return {id:id+'/'+slot,name:q.name,slot,seed:typeof overlay.seed==='string'||Number.isFinite(overlay.seed)?overlay.seed:id+'/'+slot,
+   motif:overlay.motif||q.motif,colors:[colors[2],colors[1],colors[0]],shape:overlay.shape};
+ }
+ function paint(characterId,assetId){
+  const match=/^skill\.(main|passive|skill|ult)\.(icon|fx\.(prepare|release|resolve))$/.exec(assetId);
+  if(!match)return null;
+  const spec=specFor(characterId,match[1],assetId);
+  if(!spec)return null;
+  return match[2]==='icon'?visual.icon(spec):visual.frame(spec,match[3]);
+ }
+ function forCharacter(id){
+  return all[id]?fixedKeys.map(slot=>{
+   const q=all[id][slot],base='skill.'+slot;
+   return {slot,label:slots[slot],name:q.name,copy:q.copy,mechanic:q.mechanic,status:q.status,motif:q.motif,palette:q.palette,
+    iconId:base+'.icon',copyId:base+'.copy',frames:frames.map((f,i)=>({...f,id:base+'.fx.'+f.phase,description:q.phases[i]}))};
+  }):[];
+ }
+ // Materialize images only for the character opened in the browser. Agent lookup needs paths, not payloads.
+ const memo=new Map();
+ function assets(id){
+  if(memo.has(id))return memo.get(id);
+  const copyPath=skillDataPath(id);
+  const out=forCharacter(id).flatMap(row=>{
+   const asset=(assetId,part,label,phase)=>({
+    id:assetId,key:assetId,label:row.label+' · '+row.name+' · '+label,kind:part,group:'skill',skillSlot:row.slot,
+    sourceKey:id+'/'+assetId,
+    path:part==='skill-copy'?copyPath:'skill-visual-overrides.js',
+    relatedPaths:part==='skill-copy'?[]:[copyPath,'skill-visual.js'],
+    url:node||part==='skill-copy'?'':uri(paint(id,assetId)),
+    ...(phase?{phase}:{}),
+    ...(part==='skill-copy'?{text:row.copy}:{}),
+    ...(part!=='skill-copy'?{fileName:id.replace(':','-')+'-'+assetId.replaceAll('.','-')+'.svg'}:{})
+   });
+   return [asset(row.iconId,'skill-icon','图标'),asset(row.copyId,'skill-copy','说明文案'),
+    ...row.frames.map(frame=>asset(frame.id,'skill-fx',frame.label,frame.phase))];
+  });
+  if(memo.size>=8)memo.delete(memo.keys().next().value);
+  memo.set(id,out);return out;
+ }
+ return {slots,frames,forCharacter,assets,paint,characterIds:Object.keys(all)};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=PaperSkillLibrary;

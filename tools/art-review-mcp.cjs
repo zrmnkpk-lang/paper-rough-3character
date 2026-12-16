@@ -53,7 +53,7 @@ function openBridge({repo=path.resolve(__dirname,'..'),ledger}){
   const base='character-art.html?character='+encodeURIComponent(characterId);
   function assetPath(relative){
    const local=relative?.split('?')[0];
-   if(!text(local,500)||path.isAbsolute(local)||!(/^(assets\/[A-Za-z0-9_./-]+|(projectile-manifest|portrait-ui)\.js)$/.test(local)))
+   if(!text(local,500)||path.isAbsolute(local)||!(/^(assets\/[A-Za-z0-9_./-]+|(projectile-manifest|portrait-ui|skill-hero-data|skill-enemy-data|skill-visual|skill-visual-overrides|skill-library-data)\.js)$/.test(local)))
     fail('资产索引不合法。');
    const resolved=path.resolve(idle,local);
    if(!isInside(idle,resolved))fail('资产路径超出游戏目录。');
@@ -64,6 +64,7 @@ function openBridge({repo=path.resolve(__dirname,'..'),ledger}){
   }
   const assets=catalog.assets(characterId).filter(a=>assetId===null||a.id===assetId).map(a=>({
    assetId:a.id,label:a.label,...assetPath(a.path),shared:a.shared===true,
+   ...(a.sourceKey?{sourceKey:a.sourceKey}:{}),
    relatedPaths:(a.relatedPaths||[]).map(x=>assetPath(x)),
    view:base+'&asset='+encodeURIComponent(a.id)
   }));
@@ -96,7 +97,7 @@ function openBridge({repo=path.resolve(__dirname,'..'),ledger}){
  function complete({feedbackId,expectedUpdatedAt,changeRef,summary,assetIds}={}){
   if(!stamp(expectedUpdatedAt)||!text(changeRef,240)||!text(summary,2000))
    fail('需要提供记录读取时的 updatedAt、修改说明及可追踪的变更引用。');
-  if(assetIds!==undefined&&(!Array.isArray(assetIds)||assetIds.length>32||assetIds.some(a=>!id(a))))
+  if(assetIds!==undefined&&(!Array.isArray(assetIds)||assetIds.length>30||assetIds.some(a=>!id(a))))
    fail('assetIds 必须是有效的资产 ID 数组。');
   const lock=file+'.lock',tmp=file+'.'+crypto.randomUUID()+'.tmp';
   let fd;
@@ -131,7 +132,7 @@ const prop={
  assetId:{type:'string',maxLength:140},limit:{type:'integer',minimum:1,maximum:200},
  cursor:{type:'integer',minimum:0},summary:{type:'string',maxLength:2000},
  expectedUpdatedAt:{type:'string'},changeRef:{type:'string',maxLength:240},
- assetIds:{type:'array',maxItems:32,items:{type:'string',maxLength:140}}
+ assetIds:{type:'array',maxItems:30,items:{type:'string',maxLength:140}}
 };
 const schema=(keys,required=[])=>({type:'object',properties:Object.fromEntries(keys.map(k=>[k,prop[k]])),required,additionalProperties:false});
 const tools=[
