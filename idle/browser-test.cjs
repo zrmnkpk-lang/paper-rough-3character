@@ -86,14 +86,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    const split=await page.locator('.board').evaluate(board=>{
      const middle=board.getBoundingClientRect().left+board.clientWidth/2;
      const x=e=>e.getBoundingClientRect().left+e.getBoundingClientRect().width/2;
-     const size=s=>{const r=board.querySelector(s).getBoundingClientRect();return [r.width,r.height]};
-     return {left:[...board.querySelectorAll('.cell.ally,.unit.friend')].every(e=>x(e)<middle),right:[...board.querySelectorAll('.cell.enemy,.unit.foe')].every(e=>x(e)>middle),enemyLocked:[...board.querySelectorAll('.cell.enemy')].every(e=>e.disabled),ally:size('.unit.friend'),foes:[...board.querySelectorAll('.unit.foe:not(.giant)')].map(e=>{const r=e.getBoundingClientRect();return {id:e.dataset.hero,size:[r.width,r.height]}})};
+     const referee=document.createElement('span');referee.style.cssText='position:absolute;height:var(--standee-height)';
+     board.append(referee);const standard=referee.getBoundingClientRect().height;referee.remove();
+     const foes=[...board.querySelectorAll('.unit.foe')].map(e=>({kind:e.dataset.size,height:e.querySelector('.actor img').getBoundingClientRect().height}));
+     return {left:[...board.querySelectorAll('.cell.ally,.unit.friend')].every(e=>x(e)<middle),right:[...board.querySelectorAll('.cell.enemy,.unit.foe')].every(e=>x(e)>middle),enemyLocked:[...board.querySelectorAll('.cell.enemy')].every(e=>e.disabled),standard,foes};
    });
    assert.ok(split.left&&split.right&&split.enemyLocked, JSON.stringify(split));
-   for(const foe of split.foes){
-    const expected=['hound','moth'].includes(foe.id)?.75:1;
-    for(let axis=0;axis<2;axis++)assert.ok(Math.abs(foe.size[axis]-split.ally[axis]*(expected/1.3))<1,JSON.stringify({foe,expected}));
-   }
+   const ratio={human:1,beast:2/3,flying:.8,large:1.25,boss:1.5};
+   for(const foe of split.foes)assert.ok(Math.abs(foe.height-split.standard*ratio[foe.kind])<1,JSON.stringify({foe,split}));
    assert.match(await page.locator('.scene header small').innerText(),/第 1 \/ 16 关/);
    const id=(await state()).party[1].id;
    if(touch){await command('slot:'+id);await command('cell:29')}

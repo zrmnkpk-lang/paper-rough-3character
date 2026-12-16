@@ -126,7 +126,12 @@ const PaperEnemies = (() => {
    return ((x^(x>>>14))>>>0)/4294967296;
   };
  }
- const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?enemyart3';
- return {sprite,cards,pools,bosses,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
+ // A visual class only: winning encounter rolls and attack ranges never use it.
+ const heavy=new Set(['alpha-hound','chain-mastiff','crown-knight','velvet-hound']);
+ const flying=new Set(['wraith','throne-wraith','shroud-seer']);
+ const bodyClass=q=>q.tier==='boss'?'boss':heavy.has(q.id)?'large':
+  q.art==='moth'||flying.has(q.id)?'flying':q.art==='hound'||q.id==='rootstalker'?'beast':'human';
+ const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?enemyart4';
+ return {sprite,bodyClass,cards,pools,bosses,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
 })();
 if(typeof module!=='undefined')module.exports=PaperEnemies;
