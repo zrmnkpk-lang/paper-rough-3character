@@ -1,5 +1,7 @@
 /* Shared deterministic rules. Board cells are numbered row-major from the far edge. */
 const Paper = (() => {
+ const enemies=typeof module==='undefined'?PaperEnemies:require('./enemy-data.js');
+ const {chapterSize}=enemies;
  const heroes = {};
  function hero(id,name,title,role,hp,power,delay,reach,leader,basic,...moves){
    heroes[id]={id,name,title,role,hp,power,delay,reach,leader,basic,moves};
@@ -77,7 +79,9 @@ const Paper = (() => {
  ['逆卷','对目标及附近敌人造成 120% 伤害，每级 +25%，眩晕 0.8 秒','同时清空这些敌人的怒气'],
  ['暴风之眼','全体敌人受到 170% 伤害，每级 +35%，眩晕 1 秒','对仍存活的攻击最高者追加 180% 伤害']);
  const ids=Object.keys(heroes),chapters=['宫外林地','宫城石板广场','烬冠王庭'],team=['生命','伤害','回怒'],tracks=['被动','小技能','大招'];
- const stages=chapters.flatMap((name,ch)=>Array.from({length:13},(_,i)=>({name,ch,n:i+1,boss:i===12})));
+ const stages=chapters.flatMap((name,ch)=>Array.from({length:chapterSize},(_,i)=>Object.freeze({
+  name,ch,n:i+1,boss:i===chapterSize-1,eventType:'battle'
+ })));
  // Retain original tile IDs and world centers; only the playable mask changes.
  const legacyCells=[];
  const addCell=(row,depth)=>legacyCells.push(Object.freeze({
@@ -126,16 +130,29 @@ const Paper = (() => {
  function migrate(r){
   if(!r||!Number.isInteger(r.stage)||!Array.isArray(r.party))return r;
   repairPartyCells(r);
-  if(r.campaign===2)return r;
-  const n=r.stage;
-  if(n<0||n>=29)return r;
-  const ch=n<11?0:n<20?1:2;
-  r.stage=13*ch+([10,19,28].includes(n)?12:n-[0,11,20][ch]);
-  r.wins=r.stage+Number(['reward','end'].includes(r.phase));r.campaign=2;
+  if(r.campaign===3)return r;
+  const oldLengths=r.campaign===2?[13,13,13]:[11,9,9];
+  const convert=index=>{
+   if(!Number.isInteger(index)||index<0)return index;
+   let rem=index;
+   for(let ch=0;ch<oldLengths.length;ch++){
+    const length=oldLengths[ch];
+    if(rem<length)return ch*chapterSize+(rem===length-1?chapterSize-1:rem);
+    rem-=length;
+   }
+   return index;
+  };
+  r.stage=convert(r.stage);
+  if(Array.isArray(r.reports))r.reports.forEach(q=>{q.stage=convert(q.stage)});
+  const final=r.stage===stages.length-1&&r.phase==='reward';
+  if(final){r.phase='end';r.offer=[]}
+  r.wins=r.stage+Number(['reward','end'].includes(r.phase));
+  r.enemySeed=seedForRun();r.campaign=3;
   return r;
  }
+ const seedForRun=()=>Math.floor(Math.random()*4294967296);
  const isLate=r=>r.party.length===4&&r.phase==='recruit';
- function run(lead){return {campaign:2,lead,party:[],boost:[0,0,0],stage:0,phase:'recruit',offer:[],wins:0};}
+ function run(lead){return {campaign:3,enemySeed:seedForRun(),lead,party:[],boost:[0,0,0],stage:0,phase:'recruit',offer:[],wins:0};}
  const maxHP=(r,p)=>Math.round(heroes[p.id].hp*(1+r.boost[0]*.1+(r.lead==='cleric'?.12:r.lead==='nightwatch'&&heroes[p.id].reach<2?.15:0)));
  function pick(a,rng=Math.random,count=3){
   a=a.slice();const out=[];while(a.length&&out.length<count)out.push(a.splice(Math.floor(rng()*a.length),1)[0]);return out;
@@ -159,19 +176,21 @@ const Paper = (() => {
  function pool(r){return [{id:'team',skills:r.boost},...r.party].flatMap(p=>p.skills.flatMap((lv,i)=>lv<(p.id==='team'?5:3)?[{id:p.id,i,lv:lv+1}]:[]))}
  function win(r,b,rng){
   if(r.phase!=='deploy'||b.result!=='win'||b.stage!==r.stage)return false;
+  r.wins++;
+  if(r.stage===stages.length-1){r.party.forEach((p,i)=>{p.hp=Math.ceil(b.units[i].hp)});r.phase='end';r.offer=[];return true}
   r.party.forEach((p,i)=>{const hp=maxHP(r,p);p.hp=Math.min(hp,Math.ceil(b.units[i].hp+.2*hp))});
-  r.wins++;r.phase='reward';r.offer=pick(pool(r),rng);return true;
+  r.phase='reward';r.offer=pick(pool(r),rng);return true;
  }
  function choose(r,index,rng){
   if(r.phase!=='reward'||!r.offer[index])return false;
   const {id,i}=r.offer[index],a=id==='team'?r.boost:r.party.find(p=>p.id===id).skills;
   const hp=r.party.map(p=>maxHP(r,p));a[i]++;r.party.forEach((p,j)=>p.hp+=maxHP(r,p)-hp[j]);
   r.offer=[];if(r.wins===stages.length)r.phase='end';
-  else{r.stage++;r.phase='deploy';if((r.wins===8&&r.party.length===3)||(r.wins===19&&r.party.length===4)){r.phase='recruit';r.offer=pick(ids.filter(x=>!r.party.some(p=>p.id===x)),rng)}}
+  else{r.stage++;r.phase='deploy';if((r.wins===8&&r.party.length===3)||(r.wins===chapterSize+6&&r.party.length===4)){r.phase='recruit';r.offer=pick(ids.filter(x=>!r.party.some(p=>p.id===x)),rng)}}
   return true;
  }
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),by=f=>(a,b)=>f(a)-f(b),low=by(a=>a.hp/a.max);
- const names={knight:'铁卫',archer:'巡弓',hound:'暗犬',wraith:'幽影',lancer:'长卫',seer:'缄默者',boss:'暮月主教',regent:'辉日摄政王',bastion:'城门卫长',moth:'夜蛾'};
+ const names=Object.fromEntries(Object.values(enemies.cards).map(q=>[q.id,q.name]));
  const baseRageScale=.5; // Basic contacts and being hit only; flat skill grants are not base gains.
  const attackIntervalScale=1.3,castTime=Object.freeze({basic:.8,skill:1.2,ult:1.8});
  function summarizeFight(b){
@@ -182,7 +201,9 @@ const Paper = (() => {
  }
  function battle(r,{preview=false}={}){
   repairPartyCells(r);
-  const {ch,n,boss}=stages[r.stage],s=r.stage;
+  const s=r.stage,st=stages[s];
+  if(st?.eventType!=='battle')throw new Error('Current stage is not a battle');
+  const {n}=st;
   let t=0,result='',units=[],events=[],later=[],action='',cast=0;
   function spawn(id,ally,cell,hp,power,delay,reach,big=false){
    const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,power,delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,taunt:0,forced:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0]};
@@ -198,14 +219,16 @@ const Paper = (() => {
    if(r.lead==='alchemist')u.skill-=2;
    if(p.id==='frostmage'&&p.skills[0]===3)u.skill=0;
   }
-  const count=boss?3+ch:s<2?2:s<8?3:s<19?4:5;
-  const waves=['hound','knight','archer','lancer','wraith','seer','moth'];
-  const occupiedEnemy=new Set();
-  for(let i=0;i<count;i++){
-   const big=boss&&i===0,id=big?['boss','bastion','regent'][ch]:waves[(s*3+i*2+ch)%Math.min(3+ch*2,7)];
-   const far=['archer','seer','moth','boss','regent'].includes(id);
-   const cell=nearestFree([[11,13,2,5,9],[12,6,8,1,3],[7,11,13,0,4]][(s+1)%3][i],false,occupiedEnemy);occupiedEnemy.add(cell);
-   spawn(id,false,cell,(255+12*s)*(big?2.7:far?.83:1),(14+.60*s)*(big?1.55:1),id==='hound'?.95:1.25,far?3.55:1.15,big);
+  const occupiedEnemy=new Set(), rng=enemies.seeded(r.enemySeed??101,s);
+  const roll=enemies.draw(st,r.party.length,rng);
+  const scale=enemies.multiplier(n);
+  const lines=[2,4,1,5,3];
+  let close=0,far=0;
+  for(const card of roll){
+   const line=lines[((card.far?far++:close++)+s)%lines.length];
+   const cell=nearestFree(deployCells.find(q=>!q.ally&&q.row===line&&q.depth===(card.far?0:1)).id,false,occupiedEnemy);
+   occupiedEnemy.add(cell);
+   spawn(card.id,false,cell,card.hp*scale,card.power*scale,card.delay,card.reach,card.tier==='boss');
   }
   const alive=side=>units.filter(q=>q.ally===side&&q.hp>0);
   function emit(kind,u,v,amount=0,shieldDelta=0){events.push({kind,u:u.key,v:v.key,amount:Math.round(amount),shieldDelta,delta:kind==='hit'?-amount:['heal','revive','vitals'].includes(kind)?amount:0,action,cast,at:t,src:{x:u.x,y:u.y},dst:{x:v.x,y:v.y}})}
@@ -221,9 +244,9 @@ const Paper = (() => {
   function damage(u,v,x,split=false){
    if(!v||!v.hp||v.immune>t)return;
    if(!split&&u.anthem>t)x*=1.25;
+   if(v.brace>t&&!split)x*=.7;
    if(v.ally&&!split){
     if(r.lead==='captain')x*=.9;
-    if(v.brace>t)x*=.7;
     const guardian=alive(true).find(q=>q.id==='paladin'&&q.skills[0]===3&&q!==v);
     if(guardian){damage(u,guardian,x*.2,true);x*=.8}
    }
@@ -260,6 +283,35 @@ const Paper = (() => {
    const area=(a,k)=>foes().filter(q=>gap(q,a)<1.6).forEach(q=>hit(q,k));
    u.pose=kind==='ult'?'ult':'attack';u.until=t+castTime[kind];u.cd=Math.max(u.delay,castTime[kind]);
    action=kind;cast++;emit(kind,u,v);
+   if(!u.ally){
+    const card=enemies.cards[id];
+    function effect(m){
+     const stop=q=>{if(q.hp)stun(u,q,Math.max(q.stun,t+m.seconds))};
+     switch(m.kind){
+      case 'hit':hit(v,m.value);break;
+      case 'weak':hit(foes().sort(low)[0],m.value);break;
+      case 'mark':if(m.value)hit(v,m.value);if(v.hp)mark(u,v,Math.max(v.marked,t+m.seconds));break;
+      case 'stun':hit(v,m.value);stop(v);break;
+      case 'all':foes().forEach(q=>hit(q,m.value));break;
+      case 'allstun':foes().forEach(q=>{hit(q,m.value);stop(q)});break;
+      case 'area':foes().filter(q=>gap(q,v)<m.seconds).sort(by(q=>gap(q,v))).slice(0,m.count).forEach(q=>hit(q,m.value));break;
+      case 'shield':shield(u,u,u.max*m.value);break;
+      case 'heal':team().sort(low).slice(0,m.count).forEach(q=>heal(u,q,power*m.value));break;
+      case 'selfheal':heal(u,u,power*m.value);break;
+      case 'anthem':team().forEach(q=>boon('anthem',u,q,m.seconds));break;
+     }
+    }
+    if(kind==='basic'){
+     u.hits++;
+     const passive=card.skill.every&&u.hits%card.skill.every===0;
+     // Bonus damage is part of the same hit, so it doesn't double the target's rage gain.
+     if(passive&&card.skill.kind==='hit')hit(v,1+card.skill.value);
+     else{hit(v,1);if(passive)effect(card.skill)}
+     rage(u,21*baseRageScale);
+    }else if(kind==='skill'){u.skill=6;effect(card.skill)}
+    else{u.rage=0;effect(card.ult)}
+    return;
+   }
    if(kind==='basic'){
     u.hits++;const crit=id==='hunter'&&u.hits%3===0;
     const gust=id==='stormcaller'&&u.hits%3===0;
@@ -303,7 +355,6 @@ const Paper = (() => {
     }
    }else{
     u.rage=0;
-    if(!u.ally){if(u.big)foes().forEach(q=>hit(q,1.45));else hit(v,1.7);return}
     switch(id){
      case 'alchemist':team().forEach(q=>{gift(u,q,18+5*z);boon('anthem',u,q,3)});if(z===3)foes().forEach(q=>stun(u,q,Math.max(q.stun,t+1)));break;
      case 'blossom':foes().forEach(q=>mark(u,q,Math.max(q.marked,t+5)));team().forEach(q=>heal(u,q,power*(1.55+.3*z)));if(z===3){const w=weak();heal(u,w,w.max*.2)}break;
@@ -340,7 +391,7 @@ const Paper = (() => {
     if(d>u.reach){
      const k=Math.min(d-u.reach+.01,dt*(u.reach<2?1.45:1))/d;
      u.x+=(v.x-u.x)*k;u.y+=(v.y-u.y)*k;u.walk=true;
-    }else if(u.cd<=0){act(u,v,u.rage>=100?'ult':u.ally&&u.skill<=0?'skill':'basic');action=''}
+    }else if(u.cd<=0){act(u,v,u.rage>=100?'ult':u.skill<=0&&(u.ally||!enemies.cards[u.id].skill.every)?'skill':'basic');action=''}
     for(const q of units)if(q!==u&&q.hp){
      const a=gap(u,q);if(a<.74){
       const k=(.74-a)*.3/(a||1);u.x+=(a?u.x-q.x:u.key>q.key?1:-1)*k;u.y+=(u.y-q.y)*k;
@@ -352,6 +403,6 @@ const Paper = (() => {
   }
   return {stage:s,units,step,events,get time(){return t},get result(){return result}};
  }
- return {attackIntervalScale,castTime,drawLeads,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
+ return {enemies,chapterSize,attackIntervalScale,castTime,drawLeads,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
 })();
 if(typeof module!=='undefined')module.exports=Paper;

@@ -11,7 +11,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
    await Promise.all(preloaded.map(i=>i.decode()));
    return [P.ids.length,preloaded.length,P.stages.length];
   });
-  assert.deepEqual(good,[18,18,39]);
+  assert.deepEqual(good,[18,18,48]);
   const stage=async (party,mode='ult',spacing=1.03)=>p.evaluate(({ids,mode,spacing})=>{
    r=P.run(ids[0]); r.party=ids.map((id,i)=>{const u={id,skills:[3,3,3],cell:P.cells.filter(c=>c.ally)[i*3].id};u.hp=P.maxHP(r,u)-30;return u});
    r.phase='deploy';r.stage=18; r.wins=18; field(true);
@@ -171,6 +171,6 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   assert.equal(shieldCheck.first.pct,'100%');assert.ok(shieldCheck.depleted>0&&shieldCheck.depleted<100,JSON.stringify(shieldCheck));
   assert.equal(shieldCheck.filled,100);assert.equal(shieldCheck.max,shieldCheck.peak);assert.equal(shieldCheck.removed,true);
   assert.deepEqual(errors,[]);
-  console.log('18 atlases, 39 stages; basic .8s, skill 1.2s, ult 1.8s; cast names and half-speed readable FX; blade arc; normalized height and hover; foot fixed');
+  console.log('18 atlases, 48 stages; basic .8s, skill 1.2s, ult 1.8s; cast names and half-speed readable FX; blade arc; normalized height and hover; foot fixed');
  } finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -94,7 +94,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     const expected=['hound','moth'].includes(foe.id)?.75:1;
     for(let axis=0;axis<2;axis++)assert.ok(Math.abs(foe.size[axis]-split.ally[axis]*(expected/1.3))<1,JSON.stringify({foe,expected}));
    }
-   assert.match(await page.locator('.scene header small').innerText(),/第 1 \/ 13 关/);
+   assert.match(await page.locator('.scene header small').innerText(),/第 1 \/ 16 关/);
    const id=(await state()).party[1].id;
    if(touch){await command('slot:'+id);await command('cell:29')}
    else{

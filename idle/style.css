@@ -321,7 +321,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 /* Human-shaped regular enemies use the original standee scale.
    Beasts keep the compact scale; bosses use their own unchanged rule. */
-.scene .unit.foe:not(.giant):is([data-hero="knight"],[data-hero="archer"],[data-hero="lancer"],[data-hero="wraith"],[data-hero="seer"]){--enemy-zoom:1}
+.scene .unit.foe:not(.giant):is([data-enemy-art="knight"],[data-enemy-art="archer"],[data-enemy-art="lancer"],[data-enemy-art="wraith"],[data-enemy-art="seer"]){--enemy-zoom:1}
 .scene .unit.giant{
  height:calc(.465*var(--unit-reference-compact)*var(--boss-zoom));
  width:calc(var(--unit-reference-width)*var(--boss-width-ratio)*var(--boss-zoom));
@@ -440,3 +440,8 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  .review-frames .paper-full-preview,.review-frames .slot,.review-frames .paper-mini-bookmark{height:138px}
  .review-frames .paper-mini-bookmark{width:min(100%,82px)}
 }
+
+/* Enemy temporary resources: life and shield keep their own, equal-width meters. */
+.scene .unit.foe .enemy-rage{bottom:calc(94% - 4px);height:3px;border:0;background:#3e2423}
+.scene .unit.foe .enemy-rage i{background:#f6ba55}
+#help a{color:#f2ce9b}

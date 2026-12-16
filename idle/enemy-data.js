@@ -1,0 +1,132 @@
+/* Enemy families, cards and encounter composition shared by the game and review page. */
+const PaperEnemies = (() => {
+ const chapterSize=16, bosses=['boss','bastion','regent'];
+ const cards={}, pools=Array.from({length:3},()=>({weak:[[],[]],strong:[[],[]]}));
+ // The skill keys are interpreted by the same battle engine as player actions.
+ const effects={
+  cut:['单体 145% 伤害','hit',1.45], break:['单体 120% 伤害，易伤 3 秒','mark',1.2,3],
+  stun:['单体 105% 伤害，眩晕 0.8 秒','stun',1.05,.8], splash:['最多 2 个邻近目标各受 105% 伤害','area',1.05,1.6,2],
+  guard:['自身获得 12% 最大生命护盾','shield',.12], rescue:['治疗最虚弱友军，回复攻击的 165%','heal',1.65],
+  fury:['第 3 次起每三次普攻额外造成 45% 伤害','hit',.45,0,0,3],
+  ward:['每三次普攻获得自身最大生命 5% 的护盾','shield',.05,0,0,3],
+  venom:['每两次普攻令目标易伤 1.5 秒','mark',0,1.5,0,2],
+  drain:['每两次普攻按攻击的 45% 治疗自身','selfheal',.45,0,0,2],
+  execute:['优先打击生命比例最低的敌人，造成 235% 伤害','weak',2.35],
+  punish:['单体 225% 伤害，易伤 3 秒','mark',2.25,3],
+  eclipse:['单体 170% 伤害，眩晕 1.1 秒','stun',1.7,1.1],
+  cleave:['最多 3 个邻近目标各受 155% 伤害','area',1.55,1.7,3],
+  bulwark:['自身获得 24% 最大生命护盾','shield',.24],
+  rally:['最多两名最虚弱友军恢复攻击的 180% 生命','heal',1.8,0,2],
+  anthem:['友军全体伤害提高 25%，持续 3 秒','anthem',0,3],
+  reckoning:['全体敌人各受 145% 伤害','all',1.45],
+  seal:['全体敌人各受 120% 伤害，眩晕 0.5 秒','allstun',1.2,.5],
+ };
+ const skin={
+  knight:'灰甲盾卫、破损鸢盾', archer:'风帽巡弓、木弓与羽箭', hound:'猎犬轮廓、裂口皮革', wraith:'裂布斗篷、半透明幽影',
+  lancer:'钢甲长卫、枪旗与长矛', seer:'缄默者、仪杖与遮面兜帽', moth:'层叠翅翼、荧光斑点',
+  boss:'林地披袍、凋花月轮', bastion:'城门重甲、塔盾与斧', regent:'破碎王冠、权杖与残帔'
+ };
+ const move=(title,key)=>{const [detail,kind,value,seconds=0,count=1,every=0]=effects[key];return {title,detail,kind,value,seconds,count,every}};
+ const rows=[
+ // Chapter I • village, roots and moss
+ [
+ ['knight','铁卫','knight','斑驳绿铜甲、缺口木盾','架盾/guard','苔墙/bulwark'],
+ ['hound','暗犬','hound','炭灰皮毛、枯藤项环','追咬/fury','咬喉/execute'],
+ ['briarling','荆皮伐木鬼','knight','斧尖缠荆棘、树皮半甲','钩枝/break','断枝横扫/cleave'],
+ ['rootstalker','根穴伏怪','wraith','虬根手臂、松脂琥珀眼','缠足/stun','地根合拢/eclipse'],
+ ['archer','巡弓','archer','褐绿短披风、柳木猎弓','试羽/cut','逐影箭/execute'],
+ ['spore-moth','孢灯蛾','moth','赭黄翅、荧绿粉囊','抖孢/venom','孢尘云/cleave'],
+ ['rime-carver','草药投手','archer','碎花围裙、陶罐药囊','急敷/rescue','合药/rally'],
+ ['marsh-caller','沼苔呼唤者','seer','青苔斗篷、蛙骨法杖','湿雾/splash','瘴沼/cleave'],
+ ['thorn-vicar','荆棘执事','knight','大刺冠、藤壳重盾','棘籽护甲/ward','荆垒/bulwark'],
+ ['alpha-hound','黑棘猎犬','hound','尖锐荆鬃、红耳裂口','撕牙/break','循血扑猎/execute'],
+ ['root-pikeman','盘根卫','lancer','粗壮树根枪、地衣肩甲','穿根/cut','扭根投枪/punish'],
+ ['mire-wraith','泥衣幽魂','wraith','泥水残袍、暗绿鬼焰','吸腐/drain','梦魇缠足/eclipse'],
+ ['crow-bow','乌枝神射','archer','乌羽披肩、弓臂嵌黑骨','乌羽割伤/venom','断绳箭/punish'],
+ ['moonwing','月斑巨蛾','moth','巨大月牙银斑、暗紫鳞粉','落鳞/splash','月尘三叠/cleave'],
+ ['sap-hermit','树脂隐士','seer','树脂灯笼、蜂蜜色面具','引脂/rescue','春液回流/rally'],
+ ['wood-oracle','林腹巫觋','seer','枯木鹿角、发白的菌菇','叩木/stun','旧林呼号/anthem']
+ ],
+ // Chapter II • the shuttered city
+ [
+ ['lantern-guard','提灯坊卫','knight','暗红油布、铁箍提灯盾','翻灯护身/guard','封街盾/bulwark'],
+ ['gutter-hound','阴沟瘦犬','hound','薄棕皮毛、带裂口的口套','急咬/fury','逐腥/execute'],
+ ['lancer','长卫','lancer','灰蓝轻甲、缺角矛旗','推矛/cut','城砖直刺/punish'],
+ ['rag-blade','巷尾刀客','wraith','灰黄补丁布、弧刃缺口','擦刃/break','巷底斜斩/cleave'],
+ ['roof-crossbow','屋脊弩手','archer','砖红兜帽、短弩挂绳','上弦/cut','坠瓦箭/execute'],
+ ['soot-moth','煤烟蛾','moth','翅沿熏黑、煤蓝反光','煤灰/splash','黑云卷/cleave'],
+ ['apothecary','街巷药师','seer','深褐鸟嘴面罩、药剂笼','回生针/rescue','夜方/rally'],
+ ['bell-minder','小钟役','seer','铜钟、靛蓝薄袍','敲偏/stun','哑铃回声/eclipse'],
+ ['city-halberd','铸铁巡将','lancer','青钢面甲、斧刃长戟','铁戈/break','破列/cleave'],
+ ['chain-mastiff','锁链獒','hound','厚颈毛、残链与铁牙','响链/fury','逐印猛扑/execute'],
+ ['gate-shield','灰门盾卒','knight','双层方盾、灰金铆钉甲','层铆/ward','闭门/bulwark'],
+ ['tar-wraith','焦油游魂','wraith','焦黑长衣、铜箍枷锁','噬烬/drain','焦街噤声/eclipse'],
+ ['sealed-bow','税仓弩卫','archer','黑木弩、黯金令牌','铅纹箭/venom','钉索弩/punish'],
+ ['copper-wing','铜铃蛾','moth','铜氧羽面、悬挂细铃','撞铃/splash','错钟连响/cleave'],
+ ['seer','缄默者','seer','灰银面帘、残损封印卷','噤声/stun','闭口契印/eclipse'],
+ ['town-chorister','夜巡唱诗者','seer','骨白风琴冠、褪色披帛','润声/rescue','关城调/anthem']
+ ],
+ // Chapter III • the ruined palace and its dim violet light
+ [
+ ['ashen-guard','灰烬残卫','knight','断裂盔冠、紫边残盾','余甲/guard','废庭守势/bulwark'],
+ ['crypt-hound','灵柩犬','hound','青黑皮肤、旧王室铜项饰','噬骨/fury','拖魂/execute'],
+ ['tomb-spear','墓廊枪侍','lancer','蚀银长枪、薄紫帘布','挑灯/cut','棺椁穿刺/punish'],
+ ['wraith','幽影','wraith','薄紫撕裂披袍、裂瓷手甲','冷魂/break','披衣返斩/cleave'],
+ ['sepulcher-bow','陵庭弓侍','archer','覆面银灰盔、陈旧紫缎','抛蛾箭/cut','无灯箭/execute'],
+ ['moth','夜蛾','moth','深靛折页翅、暗紫眼斑','星屑/splash','翅下长夜/cleave'],
+ ['vestal','余烛司祭','seer','半熔蜡冠、被风压低的烛灯','续烛/rescue','还火/rally'],
+ ['lilac-scribe','紫印书记','seer','黑铁笔杖、紫油裂墨','滴墨/venom','封签/eclipse'],
+ ['crown-knight','断冠重骑','knight','不完整的王室面甲、碎石塔盾','碑甲/ward','断冠壁垒/bulwark'],
+ ['grave-lancer','余誓戟将','lancer','错银长戟、破碎的皇冠纹章','掀棺/break','城垣倾倒/cleave'],
+ ['velvet-hound','紫绒猎兽','hound','紫黑毛冠、脱丝王纹披布','缄牙/fury','薄暮索命/execute'],
+ ['throne-wraith','空座幽魂','wraith','悬空烂丝绒、裂瓷假脸','窃温/drain','空座回响/eclipse'],
+ ['violet-bow','暮王之弓','archer','倒月弓、暗紫弦火','紫线刻伤/venom','穿王座/punish'],
+ ['crown-moth','烬冠蛾王','moth','黑金翼骨、暗紫碎窗翅','裂辉/splash','倾巢星落/cleave'],
+ ['crypt-abbess','王陵女执礼','seer','断月冠、白灯、薰衣草灰袍','续冥/rescue','黎明逆祷/rally'],
+ ['shroud-seer','王冠预言家','seer','撕碎的星图、紫影星杖','折星咒/stun','末夜颂/anthem']
+ ]];
+ const read=s=>move(...s.split('/'));
+ const precise=x=>+x.toFixed(4);
+ rows.forEach((items,ch)=>items.forEach(([id,name,art,design,skill,ult],i)=>{
+  const strong=i>=8, far=i%8>=4, slot=i%4, factor=1.5**ch*(strong?1.2:1);
+  const q=cards[id]={id,name,art,design,model:skin[art],ch,tier:strong?'strong':'weak',far,
+   hp:precise((far?188:242)*factor*[1.18,.91,1.03,.88][slot]),
+   power:precise((far?17:15)*factor*[.86,1.10,1.02,1.02][slot]),
+   delay:(far?[1.25,1.21,1.3,1.24]:[1.28,1.04,1.24,1.15])[slot],reach:far?[3.75,3.4,3.65,3.55][slot]:[1.15,1.1,1.2,1.16][slot],
+   skill:read(skill),ult:read(ult)
+  };
+  pools[ch][q.tier][+far].push(q);
+ }));
+ [
+  ['boss','暮月主教',true,650,24,'月相封足/stun','暮月圣判/reckoning'],
+  ['bastion','城门卫长',false,985,36,'镇门架盾/guard','封街镇砸/cleave'],
+  ['regent','辉日摄政王',true,1480,54,'王权蚀印/break','余烬加冕/seal']
+ ].forEach(([id,name,far,hp,power,skill,ult],ch)=>{
+  cards[id]={id,name,art:id,design:skin[id],model:skin[id],ch,tier:'boss',far,hp,power,delay:1.4,reach:far?4.05:1.24,skill:read(skill),ult:read(ult)};
+ });
+ const probability=n=>n<=5?0:Math.min(1,.5+(n-6)/18);
+ const multiplier=n=>1+(n-1)*.03;
+ const rangedBounds=count=>count<2?[0,0]:[Math.ceil(count/3),Math.floor(count/2)];
+ function draw(stage,size,rng=Math.random){
+  const crown=stage.boss?cards[bosses[stage.ch]]:null;
+  const [lo,hi]=rangedBounds(size+Number(!!crown));
+  const far=lo+Math.floor(rng()*(hi-lo+1))-Number(!!crown?.far);
+  const out=Array.from({length:size},(_,i)=>{
+   const set=pools[stage.ch][rng()<probability(stage.n)?'strong':'weak'][+(i<far)];
+   return set[Math.floor(rng()*set.length)];
+  });
+  return crown?[crown,...out]:out;
+ }
+ function seeded(seed,stage){
+  let a=(seed+Math.imul(stage+1,0x9e3779b9))>>>0;
+  return () => {
+   a=(a+0x6D2B79F5)>>>0;
+   let x=Math.imul(a^(a>>>15),1|a);
+   x^=x+Math.imul(x^(x>>>7),61|x);
+   return ((x^(x>>>14))>>>0)/4294967296;
+  };
+ }
+ const sprite=q=>'assets/'+(q.art===q.id?q.id:'enemies/'+q.id)+'.webp?bestiary1';
+ return {sprite,cards,pools,bosses,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
+})();
+if(typeof module!=='undefined')module.exports=PaperEnemies;

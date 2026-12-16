@@ -37,7 +37,7 @@ console.log('Base 10.5/4.5, both sides, boosts Lv0–5, flat gains and 100 cap O
 
 for(const id of ['hunter','paladin','frostmage']){
  const r=P.run(id);P.join(r,id);P.join(r,r.offer[0]);P.join(r,r.offer[0]);
- for(const stage of [0,1,7,8,12,13,18,19,25,26,38]){
+ for(const stage of [0,1,7,8,14,15,16,21,22,30,31,32,47]){
   r.stage=stage;r.phase='deploy';r.wins=stage;
   // Old or extraneous saved fields must not become new combat resources.
   for(const q of r.party){q.rage=87;q.shield=321}

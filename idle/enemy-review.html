@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171923"><title>敌人图鉴 · 折昼残章</title>
+<link rel="icon" href="assets/sunpillar.webp"><link rel="stylesheet" href="enemy-review.css?v=1">
+<script src="enemy-data.js?bestiary1" defer></script><script src="engine.js?bestiary1" defer></script><script src="enemy-review.js?v=1" defer></script>
+</head><body>
+<main class="ledger">
+ <header class="masthead">
+  <nav aria-label="项目入口"><a href="./">回到游戏</a><a href="portrait-review.html">英雄验收页</a></nav>
+  <p class="kicker">折昼残章 · 同行之书　/　敌 方 档 案</p>
+  <h1>敌人图鉴</h1>
+  <p>从林地到王庭，按章节查阅敌人全身剪纸、基础数值和实装招式。</p>
+  <div class="tally"><span><b>3</b> 章</span><span><b>48</b> 池内敌人</span><span><b>3</b> 独立首领</span></div>
+ </header>
+ <section class="controls" aria-label="筛选和关卡数值">
+  <label>章节<select id="chapter"><option value="all">全部章节</option><option value="0">一 · 森林与村庄</option><option value="1">二 · 城市</option><option value="2">三 · 城堡与宫殿</option></select></label>
+  <label>池子<select id="tier"><option value="all">弱怪、强怪与首领</option><option value="weak">弱怪池</option><option value="strong">强怪池</option><option value="boss">仅首领</option></select></label>
+  <label>攻击距离<select id="range"><option value="all">近战与远程</option><option value="near">近战</option><option value="far">远程</option></select></label>
+  <label>模拟章内关卡<select id="stage"></select></label>
+  <div class="current"><span id="rule"></span><span id="match" aria-live="polite"></span></div>
+ </section>
+ <section id="results" aria-label="敌人卡片"></section>
+ <footer>卡片数值按所选关卡预览，不含战斗中的易伤、增益等临时效果。点击剪纸可查看透明原图。</footer>
+</main>
+</body></html>

@@ -1,0 +1,88 @@
+'use strict';
+const P=require('./engine'),E=P.enemies,assert=require('node:assert/strict');
+const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<.00015,actual+' ≠ '+expected);
+const mean=(pool,key)=>pool.reduce((sum,x)=>sum+x[key],0)/pool.length;
+assert.equal(Object.keys(E.cards).length,51);
+assert.equal(new Set(Object.values(E.cards).map(c=>E.sprite(c))).size,51);
+assert.equal(P.stages.length,48);
+for(let ch=0;ch<3;ch++){
+ for(let role=0;role<=1;role++){
+  for(const tier of ['weak','strong'])assert.equal(E.pools[ch][tier][role].length,4);
+  for(const key of ['hp','power']){
+   const base=mean(E.pools[ch].weak[role],key);
+   near(mean(E.pools[ch].strong[role],key),base*1.2);
+   if(ch)near(base,mean(E.pools[ch-1].weak[role],key)*1.5);
+  }
+ }
+}
+for(let i=0;i<P.stages.length;i++){
+ const st=P.stages[i];
+ assert.equal(st.eventType,'battle');assert.equal(st.n,i%16+1);assert.equal(st.boss,st.n===16);
+ near(E.multiplier(st.n),1+(st.n-1)*.03);
+ const p=st.n<=5?0:st.n>=15?1:.5+(st.n-6)/18;
+ near(E.probability(st.n),p);
+ let strong=0,total=0,seen=new Set(),hasDuplicate=false;
+ for(let seed=0;seed<700;seed++)for(let size=1;size<=5;size++){
+  const picks=E.draw(st,size,E.seeded(seed,i));
+  assert.equal(picks.length,size+Number(st.boss));
+  assert.equal(picks.filter(x=>x.tier==='boss').length,+st.boss);
+  assert.ok(picks.every(x=>x.ch===st.ch));
+  const r=picks.filter(x=>x.far).length;
+  const [lo,hi]=E.rangedBounds(picks.length);assert.ok(r>=lo&&r<=hi);
+  for(const x of picks.filter(x=>x.tier!=='boss')){
+   const pool=E.pools[st.ch][x.tier][+x.far];
+   assert.ok(pool.includes(x));seen.add(x.id);total++;strong+=Number(x.tier==='strong');
+   if(!p)assert.equal(x.tier,'weak');if(p===1)assert.equal(x.tier,'strong');
+  }
+  hasDuplicate ||= new Set(picks.map(x=>x.id)).size!==picks.length;
+ }
+ assert.ok(Math.abs(strong/total-p)<.024,st.n+' sampled strong rate');
+ assert.ok(hasDuplicate,'draw with replacement');
+ assert.equal(seen.size,(p===0||p===1)?8:16);
+}
+function run(){const r=P.run('paladin');r.enemySeed=1330;for(let i=0;i<3;i++)assert(P.join(r,i?r.offer[0]:r.lead,()=>0));return r}
+for(let stage=0;stage<48;stage++){
+ const r=run();r.stage=stage;
+ const before=P.battle(r,{preview:true}).units.filter(q=>!q.ally);
+ const after=P.battle(JSON.parse(JSON.stringify(r))).units.filter(q=>!q.ally);
+ assert.deepEqual(before.map(q=>[q.id,q.cell]),after.map(q=>[q.id,q.cell]));
+ for(const u of after){const q=E.cards[u.id],factor=E.multiplier(P.stages[stage].n);near(u.max,q.hp*factor);near(u.power,q.power*factor);assert.equal(u.rage,0)}
+}
+for(const [id,q] of Object.entries(E.cards)){
+ const r=run();
+ // Find a real stage/seed where the exact card appears, then drive each ability through step().
+ outer:for(let i=16*q.ch;i<16*(q.ch+1);i++){
+  r.stage=i;
+  for(let seed=1;seed<=200;seed++){r.enemySeed=seed;if(E.draw(P.stages[i],3,E.seeded(seed,i)).some(x=>x.id===id))break outer}
+ }
+ for(const kind of ['basic','skill','ult']){
+  const b=P.battle(r),caster=b.units.find(x=>!x.ally&&x.id===id);assert.ok(caster,id);
+  const victim=b.units[0];
+  b.units.forEach((x,i)=>{x.cd=10;x.skill=10;x.rage=0;x.hp=x.max*.6;x.x=1.74+i*.42;x.y=x.ally?4.2:1.8});
+  caster.x=victim.x;caster.y=victim.y-.8;caster.cd=0;
+  if(kind==='ult')caster.rage=100;
+  if(kind==='skill'){caster.skill=0;caster.hits=q.skill.every-1}
+  b.step();
+  const event=kind==='skill'&&q.skill.every?'basic':kind;
+  assert.ok(b.events.some(e=>e.u===caster.key&&e.kind===event),id+' '+event);
+  if(kind==='ult')assert.equal(caster.rage,0);
+  if(event==='basic')assert.equal(caster.rage,10.5);
+  if(kind==='skill'||kind==='ult'){
+   const move=q[kind];
+   const fx=({hit:'hit',weak:'hit',mark:'mark',stun:'stun',area:'hit',heal:'heal',selfheal:'heal',shield:'shield',anthem:'anthem',all:'hit',allstun:'stun'})[move.kind];
+   assert.ok(b.events.some(e=>e.u===caster.key&&e.kind===fx),id+' '+kind+' '+fx);
+  }
+ }
+}
+for(const end of [15,31,47]){
+ const r=run();r.stage=end;r.wins=end;
+ const b=P.battle(r);b.units.filter(q=>!q.ally).forEach(q=>q.hp=0);b.step();
+ assert(P.win(r,b,()=>0));assert.equal(r.wins,end+1);
+ if(end===47){assert.equal(r.phase,'end');assert.deepEqual(r.offer,[]);assert(!P.choose(r,0))}
+ else{assert.equal(r.phase,'reward');assert.ok(P.choose(r,0,()=>0));assert.equal(r.stage,end+1)}
+}
+for(const [oldStage,oldPhase,stage,phase] of [[0,'deploy',0,'deploy'],[12,'reward',15,'reward'],[13,'deploy',16,'deploy'],[18,'reward',21,'reward'],[25,'reward',31,'reward'],[26,'deploy',32,'deploy'],[38,'reward',47,'end'],[38,'end',47,'end']]){
+ const r={...run(),campaign:2,stage:oldStage,phase:oldPhase,reports:[{stage:oldStage}]};P.migrate(r);
+ assert.equal(r.campaign,3);assert.equal(r.stage,stage);assert.equal(r.phase,phase);assert.equal(r.reports[0].stage,stage);assert.equal(P.migrate(r).stage,stage);
+}
+console.log('51 enemies and abilities; 48 stages; exact within-category means, quota, probability, reset, stable preview and finale verified');

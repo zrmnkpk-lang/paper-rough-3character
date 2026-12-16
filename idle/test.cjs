@@ -1,11 +1,11 @@
 // node test.cjs: reproducible simulation, no DOM or dependencies.
 const P=require('./engine.js'),assert=require('node:assert/strict');
-assert.deepEqual(P.stages.map((s,i)=>s.boss?i+1:null).filter(Boolean),[13,26,39]);
+assert.deepEqual(P.stages.map((s,i)=>s.boss?i+1:null).filter(Boolean),[16,32,48]);
 for(const ch of [0,1,2]){
  const chapter=P.stages.filter(s=>s.ch===ch);
- assert.equal(chapter.length,13);
- assert.deepEqual(chapter.map(s=>s.n),Array.from({length:13},(_,i)=>i+1));
- assert.ok(chapter.slice(0,12).every(s=>!s.boss)&&chapter[12].boss);
+ assert.equal(chapter.length,16);
+ assert.deepEqual(chapter.map(s=>s.n),Array.from({length:16},(_,i)=>i+1));
+ assert.ok(chapter.slice(0,15).every(s=>!s.boss)&&chapter[15].boss);
 }
 assert.equal(P.cells.length,32);
 assert.equal(P.cells.filter(c=>c.ally).length,15);
@@ -14,7 +14,7 @@ assert.equal(P.cells.filter(c=>c.ally).length,15);
  const b=P.battle(r);
  assert.equal(P.attackIntervalScale,1.3);
  assert.equal(b.units[0].delay,P.heroes.paladin.delay*1.3);
- assert.equal(b.units.find(u=>!u.ally).delay,(b.units.find(u=>!u.ally).id==='hound'?.95:1.25)*1.3);
+ const first=b.units.find(u=>!u.ally);assert.equal(first.delay,P.enemies.cards[first.id].delay*1.3);
  assert.deepEqual(P.castTime,{basic:.8,skill:1.2,ult:1.8});
  const caster=b.units[0],target=b.units.find(u=>!u.ally);
  target.x=caster.x;target.y=caster.y-1;caster.rage=100;caster.cd=0;b.step();
@@ -24,7 +24,7 @@ assert.equal(P.cells.filter(c=>c.ally).length,15);
  const r=P.run('cleric');P.join(r,'cleric');P.join(r,r.offer[0]);P.join(r,r.offer[0]);const b=P.battle(r);
  const u=b.units[0],q=b.units.find(q=>!q.ally);
  u.x=q.x;u.y=q.y+1;u.cd=0;u.rage=0;u.skill=9;u.hp=u.max-.45;q.shield=17;q.hp=10;
- b.units.forEach(v=>{if(v!==u)v.cd=9});b.step();
+ b.units.forEach(v=>{if(v!==u)v.cd=9;if(!v.ally&&v!==q){v.x=u.x;v.y=u.y-5}});b.step();
  assert.equal(u.stats.damage,27,'actual dealt includes shield but excludes overkill');
  assert.equal(q.stats.shieldLost,17);assert.equal(q.stats.hpLost,10);
  assert.ok(Math.abs(u.stats.healing-.45)<1e-7,'only actual restored health');
@@ -75,19 +75,19 @@ for(const id of removed){const {x,y}=P.pos(id);assert.equal(P.insideArena(x,y),f
 let seed=1,success=0,fights=0,casts=0;
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 for(let j=0;j<70;j++){
- const r=P.run(P.ids[j%P.ids.length]);assert(P.join(r,r.lead,rand));
+ const r=P.run(P.ids[j%P.ids.length]);r.enemySeed=j;assert(P.join(r,r.lead,rand));
  while(r.phase!=='end'){
   if(r.phase==='recruit'){
    assert.equal(new Set(r.offer).size,3);assert(r.offer.every(id=>!r.party.some(p=>p.id===id)));
    assert(P.join(r,r.offer[0],rand));
    const p=r.party.at(-1);assert.equal(p.hp,P.maxHP(r,p));
-   assert.deepEqual(p.skills,Array(3).fill(r.wins===19?1:0));
+   assert.deepEqual(p.skills,Array(3).fill(r.wins===22?1:0));
   }else if(r.phase==='reward'){
    assert.equal(new Set(r.offer.map(x=>x.id+x.i)).size,3);
    assert(r.offer.every(x=>x.id==='team'?x.lv<=5:x.lv<=3&&r.party.some(p=>p.id===x.id)));
    assert(P.choose(r,0,rand));assert(!P.choose(r,0,rand));
   }else{
-   assert.equal(r.party.length,r.stage<8?3:r.stage<19?4:5);
+   assert.equal(r.party.length,r.stage<8?3:r.stage<22?4:5);
    const [p,q]=r.party,c=p.cell;
    assert(!P.place(r,p.id,14));assert(P.place(r,p.id,q.cell));assert.equal(q.cell,c);assert(P.place(r,p.id,c));
    const b=P.battle(r);assert.equal(new Set(b.units.map(u=>u.cell)).size,b.units.length);
@@ -95,10 +95,10 @@ for(let j=0;j<70;j++){
    while(!b.result){b.step();assert(b.units.every(u=>P.insideArena(u.x,u.y)));casts+=b.events.filter(e=>e.kind==='ult').length}
    fights++;assert(b.time<90.1);
    if(!P.win(r,b,rand))break;
-   assert(!P.win(r,b,rand));r.party.forEach((p,i)=>assert.equal(p.hp,Math.min(P.maxHP(r,p),Math.ceil(b.units[i].hp+.2*P.maxHP(r,p)))));
+   assert(!P.win(r,b,rand));r.party.forEach((p,i)=>assert.equal(p.hp,Math.min(P.maxHP(r,p),Math.ceil(b.units[i].hp+(r.phase==='end'?0:.2)*P.maxHP(r,p)))));
   }
  }
- if(r.phase==='end'){assert.equal(r.wins,39);assert.equal(r.stage,38);success++}
+ if(r.phase==='end'){assert.equal(r.wins,48);assert.equal(r.stage,47);success++}
 }
 assert(success>0&&casts>0);
 for(const id of P.ids){
@@ -113,7 +113,7 @@ for(const id of P.ids){
  }
 }
 console.log({success,fights,casts});
-for(const [old,stage,phase] of [[6,6,'recruit'],[10,12,'deploy'],[11,13,'deploy'],[16,18,'recruit'],[19,25,'reward'],[20,26,'deploy'],[28,38,'end']]){
+for(const [old,stage,phase] of [[6,6,'recruit'],[10,15,'deploy'],[11,16,'deploy'],[16,21,'recruit'],[19,31,'reward'],[20,32,'deploy'],[28,47,'end']]){
  const save={stage:old,phase,party:Array(old===16?4:3).fill({}),offer:['bard']};
  assert.equal(P.migrate(save),save);
  assert.equal(P.migrate(save).stage,stage);assert.equal(save.wins,stage+Number(['reward','end'].includes(phase)));

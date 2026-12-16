@@ -1,0 +1,45 @@
+'use strict';
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url'),path=require('node:path');
+const url=f=>process.env.ENEMY_GAME_URL?new URL(f,process.env.ENEMY_GAME_URL).href:pathToFileURL(path.join(__dirname,f)).href;
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
+ try{
+  for(const viewport of [{width:1400,height:1000},{width:390,height:844}]){
+   const pg=await browser.newPage({viewport});
+   const errors=[];pg.on('pageerror',e=>errors.push(String(e)));pg.on('requestfailed',r=>errors.push(r.url()));
+   await pg.goto(url('enemy-review.html'));
+   assert.equal(await pg.locator('.card').count(),51);
+   await pg.evaluate(async()=>Promise.all([...document.querySelectorAll('.card img')].map(i=>{i.loading='eager';return i.decode()})));
+   assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('.card img')].every(i=>i.naturalWidth>80&&i.naturalHeight>80)));
+   assert.ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await pg.locator('#chapter').selectOption('2');
+   await pg.locator('#range').selectOption('far');
+   await pg.locator('#tier').selectOption('strong');
+   assert.equal(await pg.locator('.card').count(),4);
+   const hp=await pg.locator('.card dd').first().innerText();
+   await pg.locator('#stage').selectOption('16');
+   assert.notEqual(await pg.locator('.card dd').first().innerText(),hp);
+   assert.match(await pg.locator('#rule').innerText(),/\+45%.*100%/);
+   if(process.env.ENEMY_SHOTS)await pg.screenshot({path:path.join(process.env.ENEMY_SHOTS,'gallery-'+viewport.width+'.png')});
+   await pg.goto(url('index.html'));
+   await pg.evaluate(()=>{
+    r=Paper.run('paladin');r.enemySeed=443;for(let i=0;i<3;i++)Paper.join(r,i?r.offer[0]:r.lead,()=>0);
+    r.stage=47;r.wins=47;render();
+   });
+   assert.match(await pg.locator('.scene header small').innerText(),/第 16 \/ 16/);
+   assert.equal(await pg.locator('.unit.foe').count(),4);
+   assert.equal(await pg.locator('.unit.foe.giant img').getAttribute('alt'),'辉日摄政王');
+   const positions=await pg.locator('.unit.foe').evaluateAll(e=>e.map(x=>x.dataset.hero));
+   await pg.locator('[data-cmd=fight]').click();
+   assert.deepEqual(await pg.locator('.unit.foe').evaluateAll(e=>e.map(x=>x.dataset.hero)),positions);
+   await pg.evaluate(()=>b.units.filter(x=>!x.ally).forEach(x=>x.hp=0));
+   await pg.locator('.finale').waitFor({timeout:8500});
+   assert.equal(await pg.locator('.picks').count(),0);
+   assert.equal(await pg.evaluate(()=>JSON.parse(localStorage.getItem('paper-dawn/party-v1')).reports.at(-1).stage),47);
+   assert.deepEqual(errors,[]);
+   console.log(viewport.width,'everyone decoded, gallery filters and scale, final Boss preserves preview and ends with no reward');
+   await pg.close();
+  }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
