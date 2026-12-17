@@ -398,7 +398,7 @@ const Paper = (() => {
    if(result)return;events.length=0;t+=dt;
    later=later.filter(e=>{if(e.at>t)return true;e.run();return false});
    for(const u of units){
-    if(t>=u.until)u.pose='idle';
+    if(t>=u.until-1e-7)u.pose='idle';
     u.cd-=dt;u.skill-=dt;u.walk=false;
     if(!u.hp||u.stun>t)continue;
     const forced=units[u.forced];
@@ -406,9 +406,15 @@ const Paper = (() => {
     const v=u.taunt>t?forced:alive(!u.ally).sort(by(q=>gap(u,q)))[0];if(!v)continue;
     const d=gap(u,v);
     if(d>u.reach){
+     // Voluntary pursuit must not pull a casting hero after a retreating target.
+     // Keep the timers advancing; there is no deferred travel to catch up later.
+     if(u.ally&&u.pose!=='idle')continue;
      const k=Math.min(d-u.reach+.01,dt*(u.reach<2?1.45:1))/d;
      u.x+=(v.x-u.x)*k;u.y+=(v.y-u.y)*k;u.walk=true;
     }else if(u.cd<=0){act(u,v,u.rage>=100?'ult':u.skill<=0&&(u.ally||!enemies.cards[u.id].skill.every)?'skill':'basic');action=''}
+    // Check again after act(): overlap separation also moved the caster on
+    // the *first* tick. Do not undo explicit ability effects or move other units.
+    if(u.ally&&u.pose!=='idle')continue;
     for(const q of units)if(q!==u&&q.hp){
      const a=gap(u,q);if(a<.74){
       const k=(.74-a)*.3/(a||1);u.x+=(a?u.x-q.x:u.key>q.key?1:-1)*k;u.y+=(u.y-q.y)*k;

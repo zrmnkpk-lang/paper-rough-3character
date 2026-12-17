@@ -25,7 +25,9 @@
 
 /* Art anchor is an optical body landmark, not the outline of the weapon. */
 .friend .actor {transform-origin:50% 98%}
-.battle .friend.is-acting .actor {animation:none}
+/* Hand-drawn walking already articulates feet, shoulders and cloak. */
+.battle .friend.is-acting .actor,
+.battle .friend.moving:is([data-hero="ember"],[data-hero="paladin"]) .actor {animation:none}
 .paper-fx{position:absolute;width:var(--size);height:auto;aspect-ratio:6/5;overflow:visible;pointer-events:none;transform:translate(-50%,-50%);--cream:#fff1cc;filter:drop-shadow(0 1px 1px #281c2466)}
 .paper-fx.ground{z-index:7}
 .paper-fx.air{z-index:88}
@@ -1088,6 +1090,15 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 .depart-walk{display:block;height:100%;transform-origin:50% 100%;animation:depart-step .34s ease-in-out calc(var(--i,0)*-110ms) infinite alternate}
 .depart-walk img{height:100%;width:auto;max-width:none;display:block;object-fit:contain;transform:scaleX(-1);filter:drop-shadow(0 5px 5px #0a0502b8)}
+/* The paper figures in the tavern exit use the same 6 poses as combat. */
+.depart-walk.depart-steps{
+ position:relative;height:calc(100% * var(--factor));aspect-ratio:var(--ratio);
+ top:calc(100% - 100% * var(--factor) * (1 + var(--empty)));transform:scaleX(-1);
+ background-size:calc(100% * var(--steps)) 100%;background-repeat:no-repeat;
+ filter:drop-shadow(0 5px 5px #0a0502b8);
+ animation:depart-stride var(--period) steps(var(--steps),jump-none) calc(var(--i,0)*-110ms) infinite
+}
+@keyframes depart-stride{from{background-position:0 0}to{background-position:100% 0}}
 .book-departure.phase-near .depart-near{animation:march-near 1.15s cubic-bezier(.32,.08,.45,1) calc(var(--i,0)*250ms) both}
 .book-departure.phase-far .depart-far{animation:march-far 1.05s cubic-bezier(.32,.08,.5,1) calc(var(--i,0)*210ms) both}
 .book-departure.phase-flip .interactive-book{transform:translateX(-50%) scale(1.06) rotateX(6deg);filter:brightness(.88);transition:transform .55s ease-in,filter .55s ease-in}

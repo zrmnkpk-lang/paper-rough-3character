@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15171d">
+<title>动作对照 · 折昼残章</title>
+<link rel="icon" href="assets/sunpillar.webp">
+<link rel="stylesheet" href="duo-motion-review.css?v=1">
+<script src="assets/heroes/motion-anchors.js?e1" defer></script>
+<script src="duo-motion.js?v=duo1" defer></script>
+<script src="duo-motion-review.js?v=1" defer></script>
+</head>
+<body>
+<main>
+ <header>
+  <div>
+   <div class="eyebrow">折昼残章 · 同行之书</div>
+   <h1>动作对照</h1>
+  </div>
+  <div class="modes" role="group" aria-label="动作">
+   <button type="button" data-mode="walk">走路</button>
+   <button type="button" data-mode="basic">普攻</button>
+  </div>
+  <a href="./">返回游戏 <span aria-hidden="true">↗</span></a>
+ </header>
+ <section class="viewer" aria-label="双人同步预览">
+  <div id="stage">
+   <figure><div class="ground"><span class="sprite" aria-hidden="true"></span></div><figcaption>烬火祭司</figcaption></figure>
+   <figure><div class="ground"><span class="sprite" aria-hidden="true"></span></div><figcaption>圣骑士</figcaption></figure>
+   <p id="notice" role="status">正在展开画页…</p>
+  </div>
+  <div class="transport">
+   <div class="controls">
+    <button id="prev" type="button" aria-label="上一帧" title="上一帧（←）"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h2v14H3zM16 3 6 10l10 7z"/></svg></button>
+    <button id="play" type="button" aria-label="播放" title="播放（空格）">
+     <svg viewBox="0 0 20 20" aria-hidden="true"><path id="glyph" d="M5 2 18 10 5 18Z"/></svg>
+    </button>
+    <button id="next" type="button" aria-label="下一帧" title="下一帧（→）"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3h2v14h-2zM4 3l10 7-10 7z"/></svg></button>
+   </div>
+   <input type="range" id="seek" aria-label="逐帧查看" value="0" min="0" step="1">
+   <span class="reading"><b id="current">0.00</b> / <span id="total">0.80</span> 秒</span>
+   <select id="speed" aria-label="播放速度">
+    <option value=".25">0.25×</option>
+    <option value=".5">0.5×</option>
+    <option value="1" selected>1×</option>
+   </select>
+  </div>
+ </section>
+ <section aria-label="逐帧检查">
+  <div class="strip-head">
+   <h2 id="summary">关键帧</h2>
+   <span id="hint"></span>
+  </div>
+  <div id="strip" role="group" aria-label="点击查看对应动作帧"></div>
+ </section>
+ <footer>点选任意一帧可定格查看<span> · ← → 逐帧切换 · 空格播放或暂停</span></footer>
+</main>
+</body></html>

@@ -51,7 +51,8 @@ function poseSlot(id,pose,type){
 }
 let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map,ultCards=new Map;
 const atlas=id=>'assets/heroes/'+id+'-motion.webp?e1';
-const basicAtlas=id=>'assets/heroes/'+id+'-basic.webp';
+const basicAtlas=id=>PaperDuo.frame(id,'basic',0)?.src||'assets/heroes/'+id+'-basic.webp';
+const walkTracks=new WeakMap();
 const warmAtlas=(ids,source)=>ids.map(id=>{const img=new Image;img.decoding='async';img.src=source(id);return img});
 const bookPreloaded=warmAtlas(['desk-bg.webp','book-cover-front.webp','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-floor.webp','popup-tavern-walls.webp','popup-tavern-bar.webp','tavern-keeper.webp?v=2','vista-woods.webp'],f=>'assets/'+f);
 if(window.PaperTurn)PaperTurn.preload(['assets/spread-forest-art.webp','assets/tavern-building.webp','assets/spread-tavern-floor.webp','assets/popup-tavern-walls.webp','assets/popup-tavern-bar.webp','assets/vista-woods.webp']);
@@ -77,6 +78,7 @@ const keeperQuotes=Object.freeze({
 });
 const preloaded=warmAtlas(Object.keys(PaperSize),atlas);
 const basicPreloaded=warmAtlas(Object.keys(PaperSize),basicAtlas);
+const walkPreloaded=warmAtlas(PaperDuo.ids,id=>PaperDuo.frame(id,'walk',0).src);
 const img=(id,pose='idle')=>'<img alt="" draggable="false" '+(pose==='idle'?'class="hero-art'+(id==='blossom'?' flying':'')+'" style="'+figureStyle(id)+'" ':'')+'src="'+art(id,pose)+'">';
 const btn=(cmd,text,c='')=>'<button type="button" class="'+c+'" data-cmd="'+cmd+'">'+text+'</button>';
 function save(){try{if(r)localStorage.setItem(key,JSON.stringify(r));else localStorage.removeItem(key)}catch{}}
@@ -290,8 +292,14 @@ function departFromTavern(){
  clearTimeout(flipTimer);clearDepartTimers();window.PaperTurn?.cancel();enteringTavern=false;
  pendingRun=next;
  const trio=next.party.map(p=>p.id);
- const nearMarch=trio.map((id,i)=>'<span class="depart-hero depart-near'+(i===0?' is-lead':'')+(id==='blossom'?' airborne':'')+'" data-hero="'+id+'" style="--i:'+i+';'+figureStyle(id)+'"><span class="depart-walk"><img alt="" draggable="false" src="'+art(id,'idle')+'"></span></span>').join('');
- const farMarch=trio.map((id,i)=>'<span class="depart-hero depart-far'+(i===0?' is-lead':'')+(id==='blossom'?' airborne':'')+'" data-hero="'+id+'" style="--i:'+i+';'+figureStyle(id)+'"><span class="depart-walk"><img alt="" draggable="false" src="'+art(id,'idle')+'"></span></span>').join('');
+ const march=distance=>trio.map((id,i)=>{
+  const cell=PaperDuo.frame(id,'walk',0);
+  const steps=cell
+   ?'<span class="depart-walk depart-steps" style="background-image:url('+cell.src+');--period:'+PaperDuo.times(id,'walk').at(-1)+'s;--steps:'+cell.cols+';--ratio:'+PaperGrid.aspect+';--factor:'+PaperGrid.factor+';--empty:'+PaperGrid.empty+'"></span>'
+   :'<span class="depart-walk"><img alt="" draggable="false" src="'+art(id,'idle')+'"></span>';
+  return '<span class="depart-hero depart-'+distance+(i===0?' is-lead':'')+(id==='blossom'?' airborne':'')+'" data-hero="'+id+'" style="--i:'+i+';'+figureStyle(id)+'">'+steps+'</span>';
+ }).join('');
+ const nearMarch=march('near'),farMarch=march('far');
  const trail='<div class="depart-trail" aria-label="三人小队离开戈多雷酒馆踏入暗林">'+nearMarch+farMarch+'</div>';
  A.innerHTML='<section class="book-desk book-prologue book-departure is-ready">'+
  '<div class="desk-bar"><div class="bar-group"></div><div class="bar-group bar-right">'+btn('skip-depart','跳过　›','plain')+'</div></div>'+
@@ -507,7 +515,7 @@ function openSettings(){
  popup('<div class="settings-modal"><h2>设置</h2><p class="settings-sub">'+sub+'</p><div class="settings-list">'+items+'</div></div>');
 }
 function guide(){
- const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻三帧：0–0.15 秒起手，0.15–0.30 秒前摇，0.30–0.80 秒出手；待机不计入。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
+ const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；烬火祭司和圣骑士使用五帧普攻、六帧步行，其他英雄保留三帧普攻。英雄出招时原地站定，收招后再追击。<a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看两位英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){
@@ -604,9 +612,10 @@ function paint(){
  present=present.filter(p=>{if(visual>=p.end){p.a.cancel();p.node.remove();return false}p.a.currentTime=(visual-p.t)*1000;return true});
 }
 function frame(u,el,pic,sample=visual){
- const seq=acting.get(u.key),pose=seq?PM.pose(seq.type,sample-seq.at):'idle';
- if(seq&&pose==='idle')acting.delete(u.key);
- el.classList.toggle('is-acting',pose!=='idle');
+ let seq=acting.get(u.key);
+ let pose=seq?PM.pose(seq.type,sample-seq.at):'idle';
+ if(seq&&pose==='idle'){acting.delete(u.key);seq=null}
+ el.classList.toggle('is-acting',!!seq);
  let layer=el.querySelector('.motion-frame');
  if(!layer){
   layer=document.createElement('span');layer.className='motion-frame';layer.setAttribute('aria-hidden','true');
@@ -615,15 +624,31 @@ function frame(u,el,pic,sample=visual){
   layer.style.setProperty('--atlas-scale',PaperGrid.factor);
   pic.classList.add('static-frame');pic.parentNode.appendChild(layer);
  }
- const dir=pose==='idle'?Number(layer.dataset.facing||1):seq.dir;
- if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==(seq?.type||'')){
-  const n=poseSlot(u.id,pose,seq?.type),isBasic=seq?.type==='basic'&&pose!=='idle';
-  const cols=isBasic?3:PaperGrid.cols,rows=isBasic?1:PaperGrid.rows;
-  layer.style.backgroundImage='url("'+(isBasic?basicAtlas(u.id):atlas(u.id))+'")';
+ let dir=seq?seq.dir:Number(layer.dataset.facing||1),drawing=null;
+ if(PaperDuo.has(u.id)){
+  // Use projected motion on the board, not world X; ignore tiny sideways drift
+  // on vertical steps. The same simulation clock drives playback, pause and speed.
+  const x=xy(u)[0],track=walkTracks.get(u)||{x:xy(P.pos(u.cell))[0]};
+  if(!seq&&u.walk&&u.hp>0&&!b.result&&!lessMotion.matches){
+   track.start??=sample;
+   if(Math.abs(x-track.x)>.04)dir=Math.sign(x-track.x);
+   drawing=PaperDuo.frame(u.id,'walk',sample-track.start);
+  }else{
+   track.start=null;
+   if(seq?.type==='basic')drawing=PaperDuo.frame(u.id,'basic',sample-seq.at);
+  }
+  track.x=x;walkTracks.set(u,track);
+  if(drawing)pose=drawing.pose;
+ }
+ const action=seq?.type||(drawing?'walk':'');
+ if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==action){
+  const n=drawing?.cell??poseSlot(u.id,pose,seq?.type),isBasic=action==='basic';
+  const cols=drawing?.cols??(isBasic?3:PaperGrid.cols),rows=drawing?.rows??(isBasic?1:PaperGrid.rows);
+  layer.style.backgroundImage='url("'+(drawing?.src||(isBasic?basicAtlas(u.id):atlas(u.id)))+'")';
   layer.style.backgroundSize=(100*cols)+'% '+(100*rows)+'%';
-  layer.dataset.sheet=isBasic?'basic':'motion';
+  layer.dataset.sheet=action==='walk'?'walk':isBasic?'basic':'motion';
   layer.dataset.attackMode=u.reach<2?'melee':'ranged';
-  layer.dataset.motion=pose;layer.dataset.facing=dir;layer.dataset.action=seq?.type||'';
+  layer.dataset.motion=pose;layer.dataset.facing=dir;layer.dataset.action=action;
   layer.dataset.cell=String(n);
   layer.style.backgroundPosition=(n%cols)*100/(cols-1)+'% '+(rows===1?0:Math.floor(n/cols)*100/(rows-1))+'%';
   layer.style.setProperty('--facing',dir);

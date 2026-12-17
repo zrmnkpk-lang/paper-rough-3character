@@ -16,7 +16,11 @@ add('宽屏角落修补',['scenery/city-clear.webp','scenery/palace-clear.webp']
 add('独立透明前景贴片',['scenery/city-left.webp','scenery/city-right.webp','scenery/palace-left.webp','scenery/palace-right.webp']);
 add('选主将书签头像',per('heroes/','-portrait.webp'));
 add('角色待机纸偶',per('heroes/','-idle.webp'));
-add('普攻三帧图集',per('heroes/','-basic.webp'));
+const duo=require('../idle/duo-motion.js');
+add('普攻三帧图集（含两位试点英雄的对照原稿）',per('heroes/','-basic.webp'));
+for(const [kind,label] of [['basic','试点普攻五帧图集'],['walk','试点行走六帧图集']]){
+ add(label,duo.ids.map(id=>duo.frame(id,kind,0).src.slice(7).split('?')[0]));
+}
 add('通用动作图集',per('heroes/','-motion.webp'));
 add('纸偶清单与锚点',['heroes/manifest.json','heroes/motion-anchors.js']);
 add('常态战斗卡',per('battle-portraits/','-normal.webp'));
@@ -49,7 +53,7 @@ let catalog='# 现役资产清单\n\n';
 catalog+='当前 `idle/assets/` 共 **'+expected.length+' 个文件（'+(expected.reduce((sum,f)=>sum+size(f),0)/1048576).toFixed(2)+' MiB）**，由 [同步脚本](../tools/sync-inventory.cjs) 逐文件校验。源 PNG、评估图和历史变体不被发布；见 [旧稿归档索引](旧稿归档索引.md)。素材基线见 [角色规范](角色美术规范.md) 与 [场景卡牌规范](场景与卡牌美术规范.md)。\n\n';
 catalog+='## 用途索引\n\n| 分组 | 文件数 | 体积（KiB） |\n| --- | ---: | ---: |\n';
 for(const [label,files] of groups)catalog+='| '+label+' | '+files.length+' | '+kib(files.reduce((sum,f)=>sum+size(f),0))+' |\n';
-catalog+='\n- 小头像与胸像书签用同一透明待机剪纸与独立纯色底，共用角色配色表；详见 [角色立绘与边框验收](角色立绘与边框验收.md)。\n- 背景与透明贴片分开。第三章底图保留前部门廊；巨型城堡通过渐变叠加，只出现在上方。角落修补与左右贴片也分别维护。\n- 36 张战斗正背图不含共用金框；当前为 324×540 WebP，显示窗口为半身。大招图片异常时才使用 `glass/ult-*.webp`；常态图片异常时回退到选角头像。\n- E 版待机、普攻 1536×320、通用 2048×640、锚点与清单一起验收。更换素材时检查缓存版本，回看角色原稿底边与透明留白。\n- 纸艺来源许可保留在 [PAPERTRAILS-LICENSE.txt](../PAPERTRAILS-LICENSE.txt)。旧动作版独立单文件内嵌素材，不在此统计。\n';
+catalog+='\n- 小头像与胸像书签用同一透明待机剪纸与独立纯色底，共用角色配色表；详见 [角色立绘与边框验收](角色立绘与边框验收.md)。\n- 背景与透明贴片分开。第三章底图保留前部门廊；巨型城堡通过渐变叠加，只出现在上方。角落修补与左右贴片也分别维护。\n- 36 张战斗正背图不含共用金框；当前为 324×540 WebP，显示窗口为半身。大招图片异常时才使用 `glass/ult-*.webp`；常态图片异常时回退到选角头像。\n- E 版待机、常规普攻 1536×320、试点普攻 2560×320、试点行走 3072×320、通用 2048×640、锚点与清单一起验收。更换素材时检查缓存版本，回看角色原稿底边与透明留白。\n- 纸艺来源许可保留在 [PAPERTRAILS-LICENSE.txt](../PAPERTRAILS-LICENSE.txt)。旧动作版独立单文件内嵌素材，不在此统计。\n';
 for(const [label,files] of groups){
  catalog+='\n## '+label+'\n\n| 文件 | KiB |\n| --- | ---: |\n';
  for(const f of files)catalog+='| ['+f+'](../idle/assets/'+f+') | '+kib(size(f))+' |\n';

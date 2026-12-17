@@ -24,14 +24,15 @@ for(const id of ids){
   const page=await browser.newPage({viewport:{width:1280,height:860},reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('requestfailed',r=>errors.push(r.url()));
   await page.goto(pathToFileURL(path.resolve(__dirname,'index.html')).href);
-  await page.locator('[data-cmd="open-book"]').first().click();
+  await page.locator('.cover-start').click();
   await page.locator('[data-cmd="enter-tavern"]').first().click();
   await page.waitForSelector('.tavern-hero');
   const report=await page.evaluate(async(manifest)=>{
    const problems=[];
    function check(value,message){if(!value)problems.push(message)}
-   await Promise.all([...preloaded,...basicPreloaded].map(i=>i.decode()));
-   check(basicPreloaded.length===18&&basicPreloaded.every(i=>i.naturalWidth===1536&&i.naturalHeight===320),'all 18 three-pose basic atlases');
+   await Promise.all([...preloaded,...basicPreloaded,...walkPreloaded].map(i=>i.decode()));
+   check(basicPreloaded.length===18&&basicPreloaded.every(i=>i.naturalWidth===(i.src.includes('-duo-')?2560:1536)&&i.naturalHeight===320),'all 18 basic atlases');
+   check(walkPreloaded.length===2&&walkPreloaded.every(i=>i.naturalWidth===3072&&i.naturalHeight===320),'two walking atlases');
    for(const i of preloaded)check(i.naturalWidth===2048&&i.naturalHeight===640,'wrong sheet '+i.src);
    const figures=[...document.querySelectorAll('.tavern-hero img')];
    check(figures.length===6,'six tavern standees');
@@ -52,15 +53,17 @@ for(const id of ids){
     for(const [type,time,slot] of [['basic',0,0],['basic',.25,1],['basic',.50,2],['basic',.799,2],['basic',.8,2],['skill',.22,4],['skill',.6,3],['ult',.2,4],['ult',.8,5],['ult',1.55,6],['ult',1.9,2]]){
      acting.set(0,{type,at:0,dir:1});visual=time;frame(u,el,pic);
      const layer=el.querySelector('.motion-frame'),box=layer.getBoundingClientRect();
-     check(Number(layer.dataset.cell)===(type==='skill'&&time===.22&&id==='ember'?5:slot),id+' wrong slot '+slot);
+     const trial=type==='basic'&&time<.8&&['ember','paladin'].includes(id);
+     const expected=trial?(time<.08?0:time<.15?1:time<.30?2:time<.59?3:4):(type==='skill'&&time===.22&&id==='ember'?5:slot);
+     check(Number(layer.dataset.cell)===expected,id+' wrong slot '+slot);
      check(Math.abs(box.height*manifest.neutral/manifest.cell[1]-staticH)<1.2,id+' size changed');
      check(Math.abs(box.width/box.height-1.6)<.01,id+' ratio');
-     check(getComputedStyle(layer).backgroundSize===(type==='basic'&&time<.8?'300% 100%':'400% 200%'),id+' grid');
+     check(getComputedStyle(layer).backgroundSize===(trial?'500% 100%':type==='basic'&&time<.8?'300% 100%':'400% 200%'),id+' grid');
     }
    }
    return problems;
   },manifest);
   assert.deepEqual(report,[]);assert.deepEqual(errors,[]);
-  console.log('18 portraits, 18 neutral heights, 18 legacy sheets and 18 basic sheets, 180 pose transitions: OK');
+  console.log('18 portraits, 18 neutral heights, 18 legacy sheets and 18 basic sheets, 2 walk sheets, 180 pose transitions: OK');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
