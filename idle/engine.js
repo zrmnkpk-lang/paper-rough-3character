@@ -263,7 +263,7 @@ const Paper = (() => {
  }
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),by=f=>(a,b)=>f(a)-f(b),low=by(a=>a.hp/a.max);
  const names=Object.fromEntries(Object.values(enemies.cards).map(q=>[q.id,q.name]));
- const rageBudget=Object.freeze({natural:3.5,attack:3,received:1.5,cap:100});
+ const rageBudget=Object.freeze({natural:4.5,attack:3,received:1.5,cap:100});
  const multiFactor=heroBudget.multiFactor;
  const attackIntervalScale=1.3,castTime=Object.freeze({basic:.8,skill:1.2,ult:1.8});
  function summarizeFight(b){

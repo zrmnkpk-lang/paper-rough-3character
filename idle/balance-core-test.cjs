@@ -59,7 +59,7 @@ const server=http.createServer(async(req,res)=>{
      display:info('ember'),ordinaryPoolCount:P.enemies.pools[0].weak[0].length};
    });
    assert.deepEqual(outcome.ally,[401,401,52,4.5,1.5*1.3]);
-   assert.deepEqual(outcome.enemy,[350*1.135,22.625*1.135,1.4,.95*1.3]);
+   assert.deepEqual(outcome.enemy,[350*1.117,22.625*1.117,1.4,.95*1.3]);
    assert.match(outcome.display,/生命 401 · 攻击 52 · 射程 4.5 · 间隔 1.95 秒/);
    assert.equal(outcome.ordinaryPoolCount,4);
    for(const k of ['run','offer','squad','stage'])assert.equal(outcome[k],saved[k]);

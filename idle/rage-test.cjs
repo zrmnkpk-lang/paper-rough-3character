@@ -10,7 +10,7 @@ function duel(id='hunter',level=0,passive=0){
 }
 const {natural,attack,received}=P.rageBudget,tick=.05,n=natural*tick;
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' !== '+b);
-assert.deepEqual([natural,attack,received],[3.5,3,1.5]);
+assert.deepEqual([natural,attack,received],[4.5,3,1.5]);
 for(let lv=0;lv<=5;lv++){
  const {b,hero,enemy}=duel('hunter',lv);
  hero.cd=0;b.step();
@@ -22,10 +22,10 @@ for(let lv=0;lv<=5;lv++){
  const {b,hero,enemy}=duel('hunter');
  hero.cd=enemy.cd=99;hero.stun=enemy.stun=99;
  for(let i=0;i<200;i++){b.step();assert.equal(b.events.length,0)}
- close(hero.rage,35);close(enemy.rage,35);
+ close(hero.rage,45);close(enemy.rage,45);
  enemy.stun=0;hero.stun=0;hero.cd=0;enemy.shield=999;b.step();
- close(enemy.rage,35+n+received);
- enemy.immune=b.time+99;hero.cd=0;b.step();close(enemy.rage,35+2*n+received);
+ close(enemy.rage,45+n+received);
+ enemy.immune=b.time+99;hero.cd=0;b.step();close(enemy.rage,45+2*n+received);
 }
 for(let p=0;p<=4;p++){
  const {b,hero}=duel('ember',0,p);hero.cd=0;b.step();

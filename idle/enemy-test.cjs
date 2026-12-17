@@ -24,7 +24,7 @@ for(let ch=0;ch<3;ch++){
 for(let i=0;i<P.stages.length;i++){
  const st=P.stages[i];
  assert.equal(st.eventType,'battle');assert.equal(st.n,i%16+1);assert.equal(st.boss,st.n===16);
- near(E.multiplier(st.n),1+(Math.min(st.n,15)-1)*.015);
+ near(E.multiplier(st.n),1+(Math.min(st.n,15)-1)*.013);
  const p=st.n<=5?0:st.n>=15?1:.5+(st.n-6)/18;
  near(E.probability(st.n),p);
  let strong=0,total=0,seen=new Set(),hasDuplicate=false;
@@ -72,7 +72,7 @@ for(const [id,q] of Object.entries(E.cards)){
   const event=kind==='skill'&&q.skill.every?'basic':kind;
   assert.ok(b.events.some(e=>e.u===caster.key&&e.kind===event),id+' '+event);
   if(kind==='ult')assert.equal(caster.rage,0);
-  if(event==='basic')assert.ok(Math.abs(caster.rage-(3+3.5*.05))<1e-8);
+  if(event==='basic')assert.ok(Math.abs(caster.rage-(3+4.5*.05))<1e-8);
   if(kind==='skill'||kind==='ult'){
    const move=q[kind];
    const fx=({hit:'hit',weak:'hit',mark:'mark',stun:'stun',area:'hit',heal:'heal',selfheal:'heal',shield:'shield',anthem:'anthem',all:'hit',allstun:'stun'})[move.kind];

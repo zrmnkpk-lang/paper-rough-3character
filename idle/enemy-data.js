@@ -1,7 +1,7 @@
 /* Enemy families, cards and encounter composition shared by the game and review page. */
 const PaperEnemies = (() => {
  const chapterSize=16, bosses=['bastion','boss','regent'];
- const stageGrowth=.015, strongRatio=1.10, chapterRatio=1.20;
+ const stageGrowth=.013, strongRatio=1.10, chapterRatio=1.20;
  const cards={}, pools=Array.from({length:3},()=>({weak:[[],[]],strong:[[],[]]}));
  // The skill keys are interpreted by the same battle engine as player actions.
  const effects={
@@ -26,11 +26,11 @@ const PaperEnemies = (() => {
   seal:['攻击并眩晕全体敌人：1 人受 400% 攻击力伤害并晕约 1.67 秒；2 人时每人受 300% 并晕 1.25 秒；3 人及以上每人受约 266.7% 并晕约 1.11 秒','allstun',4,5/3],
  };
  // Preserve the old per-role / slot ratios. Ch. I melee, with weak and strong
- // sampled equally and bosses excluded, is 70% of the new melee hero means.
+ // sampled equally and bosses excluded, is 60% of the new melee hero means.
  // Hero reference (reach < 2): HP 4439/6, base attack 206/6.
- const mixedRatio=(1+strongRatio)/2;
- const ordinaryHPScale=(4439/6*.70)/(242*mixedRatio);
- const ordinaryAttackScale=(206/6*.70)/(15*mixedRatio);
+ const mixedRatio=(1+strongRatio)/2, ordinaryHeroShare=.60;
+ const ordinaryHPScale=(4439/6*ordinaryHeroShare)/(242*mixedRatio);
+ const ordinaryAttackScale=(206/6*ordinaryHeroShare)/(15*mixedRatio);
  const skin={
   knight:'灰甲盾卫、破损鸢盾', archer:'风帽巡弓、木弓与羽箭', hound:'猎犬轮廓、裂口皮革', wraith:'裂布斗篷、半透明幽影',
   lancer:'钢甲长卫、枪旗与长矛', seer:'缄默者、仪杖与遮面兜帽', moth:'层叠翅翼、荧光斑点',

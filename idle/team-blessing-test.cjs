@@ -58,7 +58,7 @@ assert.equal(P.blessingCap,5);
 {
  const r=one('hunter');r.boost=[0,0,5];assert.equal(P.pool(r).filter(q=>q.id==='team').length,4);
  const b=P.battle(r),[hero,foe]=b.units;hero.stun=foe.stun=999;b.step(1);
- near(hero.rage,3.5*1.15);near(foe.rage,3.5);
+ near(hero.rage,4.5*1.15);near(foe.rage,4.5);
 }
 {
  const choices=r=>P.pool(r).filter(q=>q.id==='team').map(q=>q.i);
