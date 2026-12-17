@@ -4,29 +4,37 @@ const PaperEnemies = (() => {
  const cards={}, pools=Array.from({length:3},()=>({weak:[[],[]],strong:[[],[]]}));
  // The skill keys are interpreted by the same battle engine as player actions.
  const effects={
-  cut:['单体 145% 伤害','hit',1.45], break:['单体 120% 伤害，易伤 3 秒','mark',1.2,3],
-  stun:['单体 105% 伤害，眩晕 0.8 秒','stun',1.05,.8], splash:['最多 2 个邻近目标各受 105% 伤害','area',1.05,1.6,2],
-  guard:['自身获得 12% 最大生命护盾','shield',.12], rescue:['治疗最虚弱友军，回复攻击的 165%','heal',1.65],
-  fury:['第 3 次起每三次普攻额外造成 45% 伤害','hit',.45,0,0,3],
-  ward:['每三次普攻获得自身最大生命 5% 的护盾','shield',.05,0,0,3],
-  venom:['每两次普攻令目标易伤 1.5 秒','mark',0,1.5,0,2],
-  drain:['每两次普攻按攻击的 45% 治疗自身','selfheal',.45,0,0,2],
-  execute:['优先打击生命比例最低的敌人，造成 235% 伤害','weak',2.35],
-  punish:['单体 225% 伤害，易伤 3 秒','mark',2.25,3],
-  eclipse:['单体 170% 伤害，眩晕 1.1 秒','stun',1.7,1.1],
-  cleave:['最多 3 个邻近目标各受 155% 伤害','area',1.55,1.7,3],
-  bulwark:['自身获得 24% 最大生命护盾','shield',.24],
-  rally:['最多两名最虚弱友军恢复攻击的 180% 生命','heal',1.8,0,2],
-  anthem:['友军全体伤害提高 25%，持续 3 秒','anthem',0,3],
-  reckoning:['全体敌人各受 145% 伤害','all',1.45],
-  seal:['全体敌人各受 120% 伤害，眩晕 0.5 秒','allstun',1.2,.5],
+  cut:['单体 200% 伤害','hit',2],
+  break:['单体 100% 伤害，附加 17% 易伤 6 秒','mark',1,6,1,0,{amount:.17}],
+  stun:['单体 152% 伤害，眩晕 0.8 秒','stun',1.52,.8],
+  splash:['最多 2 个邻近目标；1 人承受 200%，2 人各承受 150%','area',2,1.6,2],
+  guard:['自身获得攻击力 200% 的护盾','shield',2,0,1,0,{basis:'attack'}],
+  rescue:['治疗最虚弱友军，回复攻击力的 180%','heal',1.8],
+  fury:['每三次普攻额外造成攻击力 150% 的伤害','hit',1.5,0,1,3],
+  ward:['每三次普攻获得攻击力 150% 的自身护盾','shield',1.5,0,1,3,{basis:'attack'}],
+  venom:['每两次普攻令目标易伤 33%，持续 3 秒','mark',0,3,1,2,{amount:.33}],
+  drain:['每两次普攻按攻击力的 90% 治疗自身','selfheal',.90,0,1,2],
+  execute:['优先打击生命比例最低的敌人，造成 500% 伤害','weak',5],
+  punish:['单体 400% 伤害，附加 17% 易伤 6 秒','mark',4,6,1,0,{amount:.17}],
+  eclipse:['单体 434% 伤害，眩晕 1.1 秒','stun',4.34,1.1],
+  cleave:['最多 3 个邻近目标；单体等效伤害 500%，按命中数分摊','area',5,1.7,3],
+  bulwark:['自身获得攻击力 500% 的护盾','shield',5,0,1,0,{basis:'attack'}],
+  rally:['最多两名最虚弱友军；单体治疗 450% 攻击力，两人时各治疗 337.5%','heal',4.5,0,2],
+  anthem:['友军全体伤害提高，持续 10 秒；单体等效增伤 100%，按受益人数分摊','anthem',0,10,1,0,{amount:1}],
+  reckoning:['攻击全体敌人；单体等效伤害 500%，按命中数分摊','all',5],
+  seal:['攻击并眩晕全体敌人；单体等效 400% 伤害、约 1.67 秒眩晕，按命中数分摊','allstun',4,5/3],
  };
+ // Preserve the old per-role / slot ratios. Ch. I melee, with weak and strong
+ // sampled equally and bosses excluded, is 75% of existing melee hero means.
+ // Hero reference (reach < 2): HP 3550/6, base attack 206/6.
+ const ordinaryHPScale=(3550/6*.75)/(242*1.1);
+ const ordinaryAttackScale=(206/6*.75)/(15*1.1);
  const skin={
   knight:'灰甲盾卫、破损鸢盾', archer:'风帽巡弓、木弓与羽箭', hound:'猎犬轮廓、裂口皮革', wraith:'裂布斗篷、半透明幽影',
   lancer:'钢甲长卫、枪旗与长矛', seer:'缄默者、仪杖与遮面兜帽', moth:'层叠翅翼、荧光斑点',
   boss:'裂冠破月、空脸祭袍、歪曲法杖', bastion:'封闭重盔、锈蚀绿铜重甲与破败塔盾，单腿缠着少量荆棘，盔下只剩黑暗', regent:'碎王冠、兜帽下的空洞、紫裂纹层翼与破败丝绒'
  };
- const move=(title,key)=>{const [detail,kind,value,seconds=0,count=1,every=0]=effects[key];return {title,detail,kind,value,seconds,count,every}};
+ const move=(title,key,small)=>{const [detail,kind,value,seconds=0,count=1,every=0,extra={}]=effects[key];return {title,detail,kind,value,seconds,count,every,...extra,...(small&&!every?{cooldown:8}:{})}};
  const rows=[
  // Chapter I • village, roots and moss
  [
@@ -85,15 +93,15 @@ const PaperEnemies = (() => {
  ['crypt-abbess','王陵女执礼','seer','断月冠、垂灯环绕、薰衣草灰袍','续冥/rescue','黎明逆祷/rally'],
  ['shroud-seer','王冠预言家','seer','层叠残袍、巨大的紫色裂眼与星杖','折星咒/stun','末夜颂/anthem']
  ]];
- const read=s=>move(...s.split('/'));
+ const read=(s,small=false)=>move(...s.split('/'),small);
  const precise=x=>+x.toFixed(4);
  rows.forEach((items,ch)=>items.forEach(([id,name,art,design,skill,ult],i)=>{
   const strong=i>=8, far=i%8>=4, slot=i%4, factor=1.5**ch*(strong?1.2:1);
   const q=cards[id]={id,name,art,design,model:skin[art],ch,tier:strong?'strong':'weak',far,
-   hp:precise((far?188:242)*factor*[1.18,.91,1.03,.88][slot]),
-   power:precise((far?17:15)*factor*[.86,1.10,1.02,1.02][slot]),
+   hp:precise((far?188:242)*ordinaryHPScale*factor*[1.18,.91,1.03,.88][slot]),
+   power:precise((far?17:15)*ordinaryAttackScale*factor*[.86,1.10,1.02,1.02][slot]),
    delay:(far?[1.25,1.21,1.3,1.24]:[1.28,1.04,1.24,1.15])[slot],reach:far?[3.75,3.4,3.65,3.55][slot]:[1.15,1.1,1.2,1.16][slot],
-   skill:read(skill),ult:read(ult)
+   skill:read(skill,true),ult:read(ult)
   };
   pools[ch][q.tier][+far].push(q);
  }));
@@ -102,7 +110,7 @@ const PaperEnemies = (() => {
   ['boss','暮月主教',true,985,36,'月相封足/stun','暮月圣判/reckoning'],
   ['regent','辉日摄政王',true,1480,54,'王权蚀印/break','余烬加冕/seal']
  ].forEach(([id,name,far,hp,power,skill,ult],ch)=>{
-  cards[id]={id,name,art:id,design:skin[id],model:skin[id],ch,tier:'boss',far,hp,power,delay:1.4,reach:far?4.05:1.24,skill:read(skill),ult:read(ult)};
+  cards[id]={id,name,art:id,design:skin[id],model:skin[id],ch,tier:'boss',far,hp,power,delay:1.4,reach:far?4.05:1.24,skill:read(skill,true),ult:read(ult)};
  });
  const probability=n=>n<=5?0:Math.min(1,.5+(n-6)/18);
  const multiplier=n=>1+(n-1)*.03;

@@ -1,4 +1,4 @@
-/* 18 heroes × 4 implemented skills, documented from d56591a. Phases are visual direction, not additional effects. */
+// 18 heroes × 4 skills. Canonical live mechanics are resolved from the battle budget; art copy and phase descriptions are independent.
 const PaperHeroSkills = {
   "hero:warden": {
     "main": {
@@ -21,7 +21,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "血月",
       "copy": "落刃之处，血月回照。",
-      "mechanic": "造成实际生命伤害时按8%为自身治疗，每级+3个百分点；3级同时等量治疗最虚弱的其他友军。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -38,7 +38,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "折影",
       "copy": "影子先到，弯刃随后。",
-      "mechanic": "选中当前生命值最低的敌人，造成170%攻击伤害，每级+30个百分点；3级令自己无敌2秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -55,7 +55,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "夜幕终曲",
       "copy": "夜色合拢，双刃在残月中落下。",
-      "mechanic": "选中生命比例最低的敌人，造成380%攻击伤害，每级+60个百分点；3级击杀后再斩生命比例最低的一名敌人。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -91,7 +91,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "引弦",
       "copy": "每第三次弦响，星光便重一分。",
-      "mechanic": "每第3次普攻伤害+60%，每级再+20个百分点；3级该击附带1秒眩晕。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "arrow",
       "palette": [
@@ -108,7 +108,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "穿星",
       "copy": "让一束星光穿过前路。",
-      "mechanic": "对目标造成180%攻击伤害，每级+30个百分点；3级对另一名存活敌人追加一记同伤害星矢。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "arrow",
       "palette": [
@@ -125,7 +125,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "落星雨",
       "copy": "弓声四响，星落如骤雨。",
-      "mechanic": "最多4箭，每箭95%攻击伤害、每级+15个百分点；目标倒下后改攻存活敌人。3级每箭对主目标附近的其他敌人造成70%攻击伤害。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "arrow",
       "palette": [
@@ -161,7 +161,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "蓄火",
       "copy": "每掷出一团火，炉心就更烫一分。",
-      "mechanic": "普攻额外恢复3点怒气，每级+2点；3级另给怒气最低的其他友军恢复8点怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "fire",
       "palette": [
@@ -178,7 +178,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "弹焰",
       "copy": "火球着地后，会找到新的引火处。",
-      "mechanic": "以目标为中心对附近敌人造成135%攻击伤害，每级+25个百分点；3级以另一名存活敌人为中心再引爆一次。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "fire",
       "palette": [
@@ -195,7 +195,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "焚天",
       "copy": "抬杖引火，让天幕一同燃烧。",
-      "mechanic": "对全体敌人造成200%攻击伤害，每级+35个百分点；3级2秒后对仍存活的全体敌人再造成100%攻击伤害。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "fire",
       "palette": [
@@ -231,7 +231,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "铁誓",
       "copy": "伤害先撞上誓言，再撞上铠甲。",
-      "mechanic": "自身减伤14%，每级+4个百分点；3级替其他友军分担其所受伤害的20%。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -248,7 +248,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "裂日",
       "copy": "以盾为支点，劈出一线白昼。",
-      "mechanic": "攻击目标造成140%攻击伤害、每级+25个百分点，并眩晕1秒；3级扩展到目标周边。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "light",
       "palette": [
@@ -265,7 +265,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "晨誓壁垒",
       "copy": "把黎明举成全队的盾墙。",
-      "mechanic": "全体存活友军获得18%各自最大生命的护盾，每级+4个百分点；3级同时无敌2秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -301,7 +301,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "烬纹",
       "copy": "让第一颗子弹先撕开完整的防线。",
-      "mechanic": "攻击生命高于50%的敌人时伤害+20%，每级+6个百分点；3级低生命目标也生效。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -318,7 +318,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "碎铜",
       "copy": "弹头裂开，留下更易撕碎的缺口。",
-      "mechanic": "对目标造成160%攻击伤害、每级+30个百分点，并施加15%易伤4秒；3级易伤扩散至全体敌人。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shot",
       "palette": [
@@ -335,7 +335,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "三烬齐鸣",
       "copy": "三声枪响彼此咬合，倒下者让出第四声。",
-      "mechanic": "连发3次，每次145%攻击伤害、每级+20个百分点；目标倒下时转向存活敌人。3级每次击杀追加一发。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shot",
       "palette": [
@@ -371,7 +371,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "冰脉",
       "copy": "缩短霜术之间的空隙。",
-      "mechanic": "小技能冷却为5.5秒，每级缩短0.4秒；3级首个可施法时机即可施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ice",
       "palette": [
@@ -388,7 +388,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "霜锁",
       "copy": "优先冻住最危险的锋刃。",
-      "mechanic": "对攻击最高的敌人造成150%攻击伤害、每级+25个百分点，并眩晕1.5秒；3级也作用于攻击次高者。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ice",
       "palette": [
@@ -405,7 +405,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "永冬",
       "copy": "冬天同时落在每一名敌人脚下。",
-      "mechanic": "全体敌人受到130%攻击伤害、每级+25个百分点，并眩晕1.5秒；3级同时清空其怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ice",
       "palette": [
@@ -441,7 +441,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "滋养",
       "copy": "每一句圣言，也落在受伤的同伴身上。",
-      "mechanic": "每次普攻治疗最虚弱友军，治疗量为22%攻击力，每级+6个百分点；3级改为治疗全队。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -458,7 +458,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "祷告",
       "copy": "捧起一页祈愿，交给最需要的人。",
-      "mechanic": "治疗最虚弱友军，治疗量为200%攻击力、每级+35个百分点；3级另施加等量护盾。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -475,7 +475,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "春日回响",
       "copy": "春日传遍全队，也接住一位倒下的人。",
-      "mechanic": "治疗全体存活友军，治疗量为185%攻击力、每级+35个百分点；3级复苏一位阵亡友军至40%生命。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -511,7 +511,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "凿痕",
       "copy": "斧头留下的不只是伤口，也是下一击的准线。",
-      "mechanic": "普攻施加15%易伤1秒，每级延长0.3秒；3级扩散到目标周边敌人。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -528,7 +528,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "山崩",
       "copy": "斧口砸进地面，连目标脚下也一并松动。",
-      "mechanic": "对目标造成170%攻击伤害，每级+30个百分点；3级令目标易伤6秒并眩晕2秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "quake",
       "palette": [
@@ -545,7 +545,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "碎城",
       "copy": "用刃破墙，以墙的碎片护住自己。",
-      "mechanic": "对目标附近敌人造成240%攻击伤害，每级+45个百分点；3级自身获得30%最大生命的护盾。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "quake",
       "palette": [
@@ -581,7 +581,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "剑意",
       "copy": "每过一招，剑锋更知道往哪去。",
-      "mechanic": "每次普攻叠加3%伤害、每级额外+1个百分点，每场最多5层；3级叠满后每次普攻另回怒6点。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -598,7 +598,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "飞白",
       "copy": "剑光一过，留白便成了第二道锋。",
-      "mechanic": "单体造成190%攻击伤害，每级+35个百分点；3级立即再斩同目标一次等额伤害。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -615,7 +615,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "归鞘",
       "copy": "斩声最轻时，剑已经归鞘。",
-      "mechanic": "单体造成420%攻击伤害，每级+60个百分点；3级击杀后回怒75点。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -651,7 +651,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "叶衣",
       "copy": "每发出一枚棘刺，便有一层叶片替你挡风。",
-      "mechanic": "每次普攻为自己附加25%攻击力的护盾，每级+8个百分点；3级同时保护生命比例最低的其他友军。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -668,7 +668,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "藤缚",
       "copy": "脚下的藤比抬起的刃更快。",
-      "mechanic": "对目标造成130%攻击伤害、每级+25个百分点，眩晕1.5秒；3级眩晕扩展至目标周边。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "root",
       "palette": [
@@ -685,7 +685,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "常青",
       "copy": "不求一瞬痊愈，只让四息绿意仍在。",
-      "mechanic": "每秒治疗全体存活友军，回复60%攻击力，每级+10个百分点，持续4秒；3级每跳附加等量护盾。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -721,7 +721,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "余音",
       "copy": "第二拍不消散，专落到最疲惫的人身上。",
-      "mechanic": "每两次普攻治疗最虚弱友军，回复60%攻击力，每级+15个百分点；3级另回怒12点。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -738,7 +738,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "鼓舞",
       "copy": "把主旋律交给全队最锋利的一人。",
-      "mechanic": "攻击最高的其他友军伤害+25%，持续3秒、每级+0.5秒；单人时作用于自己。3级扩展到全队。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "music",
       "palette": [
@@ -755,7 +755,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "群星和声",
       "copy": "群星合奏时，每个人都能接回自己的节拍。",
-      "mechanic": "全队回复135%攻击力、每级+30个百分点，并提高伤害25%持续4秒；3级全队额外回怒25点。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "music",
       "palette": [
@@ -791,7 +791,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "不眠",
       "copy": "第三次杖响之后，灯火立成护障。",
-      "mechanic": "每三次普攻获得7%自身最大生命的护盾，每级+2个百分点；3级同击附加1秒眩晕。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -808,7 +808,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "鸣钟",
       "copy": "一声警钟，叫敌人的目光转过来。",
-      "mechanic": "目标受到145%攻击伤害，每级+25个百分点，并被嘲讽3秒；3级嘲讽全体敌人。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "totem",
       "palette": [
@@ -825,7 +825,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "长夜禁行",
       "copy": "举灯画一道线，近处的敌人不得再进。",
-      "mechanic": "自身周围敌人受到170%攻击伤害，每级+30个百分点，并眩晕2秒；3级自己获得25%最大生命护盾。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "quake",
       "palette": [
@@ -861,7 +861,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "稳舵",
       "copy": "船身再斜，掌舵的人也不退。",
-      "mechanic": "自身减伤10%，每级+3个百分点；3级半血以下时再乘算减伤20%。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -878,7 +878,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "抛锚",
       "copy": "把锚抛向敌人，让整片近处都为之一沉。",
-      "mechanic": "目标受到150%攻击伤害、每级+30个百分点，并眩晕1.5秒；3级扩展至目标周围。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "quake",
       "palette": [
@@ -895,7 +895,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "破浪号令",
       "copy": "一句号令，让全队站得比潮水更稳。",
-      "mechanic": "全队所受伤害降低30%，持续3秒，每级延长0.5秒；3级全体敌人眩晕1秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -931,7 +931,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "回流",
       "copy": "把反应里多出来的一股力交给同伴。",
-      "mechanic": "普攻为怒气最低的其他友军恢复4点怒气，每级+2点；3级另使该友军伤害+25%持续1秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "vial",
       "palette": [
@@ -948,7 +948,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "凝胶瓶",
       "copy": "打碎一瓶凝胶，敌人的动作也随之变钝。",
-      "mechanic": "单体造成135%攻击伤害并眩晕1秒，每级眩晕延长0.3秒；3级眩晕扩展至目标周围。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "vial",
       "palette": [
@@ -965,7 +965,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "金色蒸馏",
       "copy": "把反应提炼成一阵可借给全队的金雾。",
-      "mechanic": "全队恢复18点怒气、每级+5点，并提高伤害25%持续3秒；3级全体敌人眩晕1秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "vial",
       "palette": [
@@ -1001,7 +1001,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "萎香",
       "copy": "香气留得比花针更久。",
-      "mechanic": "普攻施加15%易伤1秒，每级延长0.4秒；3级治疗最虚弱友军，回复40%攻击力。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -1018,7 +1018,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "荆花",
       "copy": "让荆花去找血量最饱满的敌人。",
-      "mechanic": "对生命比例最高的敌人造成140%攻击伤害、每级+30个百分点；施加15%易伤4秒，3级易伤扩展至全体敌人。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "petal",
       "palette": [
@@ -1035,7 +1035,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "百花归梦",
       "copy": "一场梦让友军复苏生机，让敌人更脆弱。",
-      "mechanic": "全体敌人易伤15%持续5秒；全队回复155%攻击力、每级+30个百分点；3级额外治疗最虚弱友军，回复其20%最大生命。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -1071,7 +1071,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "汲魂",
       "copy": "留下伤口，再从伤口里取回一缕生机。",
-      "mechanic": "普攻按实际生命伤害的35%治疗最虚弱友军，每级+10个百分点；3级也治疗第二虚弱友军。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -1088,7 +1088,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "缄魂",
       "copy": "先封住怒气最盛的那一张嘴。",
-      "mechanic": "对怒气最高敌人造成130%攻击伤害、每级+25个百分点，并眩晕1.5秒；3级清空其怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "totem",
       "palette": [
@@ -1105,7 +1105,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "回魂鼓",
       "copy": "低鼓唤回同伴，也盖过敌人的怒火。",
-      "mechanic": "治疗生命比例最低的两名友军，回复260%攻击力、每级+45个百分点；使怒气最高敌人眩晕2秒，3级眩晕全体敌人。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -1141,7 +1141,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "补片",
       "copy": "每两次出击，就能腾出一片材料补给友军。",
-      "mechanic": "每两次普攻给最虚弱友军施加60%攻击力护盾，每级+15个百分点；3级若目标并非自己，自身也获得同额护盾。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -1158,7 +1158,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "棘轮夹",
       "copy": "地面上一合一响，就是一只锁足的机关。",
-      "mechanic": "目标受到145%攻击伤害、每级+30个百分点，并眩晕1.2秒；3级另外眩晕攻击最高的其他敌人1.2秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "tool",
       "palette": [
@@ -1175,7 +1175,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "折叠城垒",
       "copy": "一叠薄板展开，转眼立成护城墙。",
-      "mechanic": "全队获得165%攻击力护盾，每级+35个百分点；3级全队额外减伤30%持续3秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -1211,7 +1211,7 @@ const PaperHeroSkills = {
     "passive": {
       "name": "积风",
       "copy": "两道风留在杖头，第三道一起推出去。",
-      "mechanic": "每第三次普攻伤害+55%，每级+15个百分点；3级该击附加1秒眩晕。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "wind",
       "palette": [
@@ -1228,7 +1228,7 @@ const PaperHeroSkills = {
     "skill": {
       "name": "逆卷",
       "copy": "一股回卷的风，把目标周边也拖进来。",
-      "mechanic": "目标与附近敌人受到120%攻击伤害、每级+25个百分点，并眩晕0.8秒；3级清空其怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "storm",
       "palette": [
@@ -1245,7 +1245,7 @@ const PaperHeroSkills = {
     "ult": {
       "name": "暴风之眼",
       "copy": "风眼越安静，外沿掀起的风就越急。",
-      "mechanic": "全体敌人受170%攻击伤害、每级+35个百分点，并眩晕1秒；3级对仍存活且攻击力最高的敌人追加180%攻击伤害。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "storm",
       "palette": [

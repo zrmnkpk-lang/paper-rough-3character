@@ -1,0 +1,45 @@
+'use strict';
+const assert=require('node:assert/strict');
+const Budget=require('./hero-combat-budget.js');
+const ids=['warden','hunter','ember','paladin','gunslinger','frostmage','cleric','axeman','swordsman','druid','bard','nightwatch','captain','alchemist','blossom','witchdoctor','tinkerer','stormcaller'];
+const by=f=>(a,b)=>f(a)-f(b),low=by(a=>a.hp/a.max);
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
+assert.deepEqual(Budget.tiers.basic,[.5,.625,.75,.875,1.125]);
+assert.deepEqual(Budget.tiers.skill,[2,2.5,3,3.5,4.5]);
+assert.deepEqual(Budget.tiers.ult,[5,6.25,7.5,8.75,11.5]);
+[0,1,.75,2/3,2/3,2/3].forEach((x,n)=>close(Budget.multiFactor(n),x));
+const fake=(id,kind,l,n=3)=>{
+ const make=(key,ally)=>({key,ally,hp:500,max:1000,power:50,rage:19,hits:5,skill:0,stats:{healing:0},skills:[l,l,l]});
+ const u={...make(0,true),id},a=Array.from({length:n},(_,i)=>make(i+1,true)),z=Array.from({length:n},(_,i)=>make(i+1+n,false)),v=z[0];
+ const living=xs=>xs.filter(q=>q.hp>0);
+ const team=()=>living([u,...a]),foes=()=>living(z),weak=()=>team().sort(low)[0];
+ const actions=[],put=(x,q,k)=>{assert.ok(q?.hp&&Number.isFinite(k)&&k>=0,[id,kind,l,x,q?.hp,k].join(' '));actions.push({x,q,k});};
+ const later=[];
+ const ctx={u,v,kind,t:14,power:50,foes,team,weak,units:[u,...a,...z],low,by,gap:()=>1,
+  hit:(q,k)=>{put('damage',q,k);return 50*k}, heal:(u,q,k)=>put('heal',q,k), shield:(u,q,k)=>put('shield',q,k),
+  stun:(u,q,k)=>put('stun',q,k-14), mark:(u,q,t,k)=>put('vulnerability',q,k),
+  taunt:(u,q,k)=>put('taunt',q,k), immune:(u,q,k)=>put('immune',q,k-14),
+  gift:(u,q,k)=>put('rage',q,k),boon:(k,u,q,t,x)=>put(k,q,x),emit:()=>{},
+  schedule:(delay,fn)=>{assert.ok(delay>0);later.push(fn)}};
+ Budget.act(ctx);later.forEach(fn=>fn());
+ return {actions,u,v};
+};
+for(const id of ids)for(let l=0;l<=4;l++)for(const [i,k] of ['basic','skill','ult'].entries()){
+ const desc=Budget.describe(id,i,l);assert.equal(desc.budget,Budget.total(k,l));assert.ok(desc.mechanic.includes('普攻等效收益'));assert.equal(desc.mechanic.includes('四级质变'),l===4);
+ const {actions,u}=fake(id,k,l);
+ if(k==='basic')assert.equal(u.hits,6);
+ if(k==='skill')assert.ok(u.skill>0);
+ if(k==='ult')assert.equal(u.rage,0);
+ assert.ok(actions.length||k==='ult',`${id}/${k}/Lv${l} did nothing`);
+}
+for(let l=0;l<=4;l++)for(let n=1;n<=5;n++){
+ const {actions}=fake('ember','ult',l,n);
+ const hits=actions.filter(q=>q.x==='damage'),scale=Budget.multiFactor(n);
+ close(hits.reduce((sum,q)=>sum+q.k,0),Budget.total('ult',l)*scale*n);
+ for(const q of new Set(hits.map(x=>x.q)))close(hits.filter(e=>e.q===q).reduce((sum,e)=>sum+e.k,0),Budget.total('ult',l)*scale);
+ const sword=fake('swordsman','skill',l,n).actions;
+ close(sword.reduce((sum,q)=>sum+q.k,0),Budget.total('skill',l));
+ const cleric=fake('cleric','skill',l,n).actions;
+ close(cleric.reduce((sum,q)=>sum+q.k/(50*(q.x==='heal'?.9:1)),0),Budget.total('skill',l));
+}
+console.log('Hero combat budget: all 18 heroes x 5 levels x 3 slots execute; pure and mixed effects honor budgets; exact 1/2/3/4/5 AoE scaling.');

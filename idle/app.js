@@ -191,10 +191,22 @@ A.addEventListener('error',e=>{
 },true);
 const paperCard=(id,turn=false)=>turn?PaperPortrait.battle(id):'<span class="card-face">'+PaperPortrait.miniature(id)+'</span>';
 const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+paperCard(id,cmd==='slot')+meta+'</button>';
+const HERO_SKILL_CAP=4;
+function skillUi(id,slot,level){
+ const budget=P.heroBudget??(typeof PaperHeroBudget==='undefined'?null:PaperHeroBudget);
+ const detail=budget?.describe?.(id,slot,level);
+ const mechanic=detail?.mechanic?.replace('四级质变：','Lv.4 质变 · ');
+ const capstone=detail?.capstone||H[id].moves[slot][2];
+ const status=level===0?'基础效果，尚未强化':level===HERO_SKILL_CAP?'已解锁质变':'强化至 Lv.'+level;
+ return {mechanic:mechanic||status,capstone,includesCapstone:level===HERO_SKILL_CAP&&Boolean(mechanic?.includes('质变'))};
+}
 function info(id,skills=[0,0,0]){
  const h=H[id],memo=keeperQuotes[id]?'<p class="keeper-memo"><small>戈多雷闲话</small>'+keeperQuotes[id]+'</p>':'';
  const stats=balanceMode?'<p>试玩基础数值 · 生命 '+h.hp+' · 攻击 '+h.power+' · 射程 '+h.reach+' · 间隔 '+Number((h.delay*P.attackIntervalScale).toFixed(4))+' 秒</p>':'';
- return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　单体伤害</p>'+h.moves.map(([title,desc,final],i)=>'<details><summary>'+P.tracks[i]+' · '+title+(skills[i]?'　Lv.'+skills[i]:'')+'</summary><p>'+desc+'。<br>Ⅲ · '+final+'</p></details>').join('');
+ return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　单体伤害</p>'+h.moves.map(([title],i)=>{
+  const level=skills[i]??0,{mechanic,capstone,includesCapstone}=skillUi(id,i,level);
+  return '<details><summary>'+P.tracks[i]+' · '+title+'　Lv.'+level+' / '+HERO_SKILL_CAP+'</summary><p>'+mechanic+(capstone&&!includesCapstone?'<br>Lv.'+HERO_SKILL_CAP+' 质变 · '+capstone:'')+'</p></details>';
+ }).join('');
 }
 function tavernSignMarkup(showSub=true){
  return '<span class="tavern-hanging-sign" aria-hidden="true">'+signBracketSvg+
@@ -496,7 +508,9 @@ function cards(){
  A.innerHTML='<section class="cards">'+header(recruit?'招募同行者':'拾取残页',recruit?'队 伍　'+r.party.length+' / 5':'胜 利　·　'+st.name+' '+(st.boss?'首领':st.n),stageProgress(st))+'<p>'+(recruit?(late?'新伙伴的三条专属成长均从 Lv.1 起步':'从三位英雄中选择一位加入队伍'):'全队恢复最大生命的 20%　·　选择一份赐福')+'</p>'+(!recruit?reportStrip():'')+'<div class="picks">'+r.offer.map((o,i)=>{
   if(recruit){const h=H[o];return btn('join:'+o,img(o)+'<aside><small>'+h.role+'</small><h2>'+h.title+'</h2><p>'+h.name+'</p><b>'+h.moves[2][0]+'</b></aside>','pick')}
   const {id,i:j,lv}=o,team=id==='team',m=team?null:H[id].moves[j];
-  return btn('choose:'+i,(team?'<img alt="" src="assets/'+['lantern','sunpillar','moth'][j]+'.webp">':img(id))+'<aside><small>'+(team?'全队 · '+P.team[j]:H[id].title+' · '+P.tracks[j])+'</small><h2>'+(team?['长明灯','日之锋','蝶之舞'][j]:m[0])+'</h2><b>Lv.'+lv+' / '+(team?5:3)+'</b><p>'+(team?['最大生命','伤害','攻击和受伤获得的怒气'][j]+' +10%（累计 +'+lv*10+'%）':lv===3?'质变 · '+m[2]:m[1])+'</p></aside>','pick'+(!team&&lv===3?' rare':''));
+  const capstone=!team&&lv===HERO_SKILL_CAP,detail=team?null:skillUi(id,j,lv);
+  const growth=team?['最大生命','伤害','怒气获取'][j]+' +10%（累计 +'+lv*10+'%）':capstone&&!detail.includesCapstone?'质变 · '+detail.capstone:detail.mechanic;
+  return btn('choose:'+i,(team?'<img alt="" src="assets/'+['lantern','sunpillar','moth'][j]+'.webp">':img(id))+'<aside><small>'+(team?'全队 · '+P.team[j]:H[id].title+' · '+P.tracks[j])+'</small><h2>'+(team?['长明灯','日之锋','蝶之舞'][j]:m[0])+'</h2><b>Lv.'+lv+' / '+(team?5:HERO_SKILL_CAP)+'</b><p>'+growth+'</p></aside>','pick'+(capstone?' rare':''));
  }).join('')+'</div><footer>'+(recruit?'已同行　'+r.party.map(p=>H[p.id].title).join(' · '):'已过 '+r.wins+' / '+P.stages.length+' 关')+'</footer></section>';
 }
 // Pointed hexagons: one tile per column, three quarters of a tile per row.
@@ -590,7 +604,7 @@ function openSettings(){
  popup('<div class="settings-modal"><h2>设置</h2><p class="settings-sub">'+sub+'</p><div class="settings-list">'+items+'</div></div>');
 }
 function guide(){
- const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="projectile-review.html" target="_blank" rel="noopener">弹道对照</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'草稿试玩进度独立于正式版；仅改弹速不会重开这套草稿进度。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'每次选择后自动保存至本浏览器。')+'</p>';
+ const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气：活着时每秒 +3.5、普攻 +3、有效受击 +1.5，满 100 后下次可行动自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="projectile-review.html" target="_blank" rel="noopener">弹道对照</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'草稿试玩进度独立于正式版；仅改弹速不会重开这套草稿进度。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'每次选择后自动保存至本浏览器。')+'</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 // The basic strike uses its authored launcher. For skills only time clearly
@@ -606,9 +620,9 @@ function skillProjectile(a,action,source){
 function feedback(e){
  const a=b.units[e.u],q=b.units[e.v],el=document.getElementById('u'+q.key),board=el.parentNode;
  const fxId=a.ally?a.id:enemyArt(a);
- const {at,action,kind}=e,off=PM.release(action);
+ const {at,action,kind}=e,off=e.delayed?0:PM.release(action);
  const missile=PaperNormalShot.source(a),anchor=action==='basic'?missile:null;
- const travel=Boolean(anchor||PM.travel(fxId,action)),where=xy(e.dst);
+ const travel=Boolean(!e.delayed&&(anchor||PM.travel(fxId,action))),where=xy(e.dst);
  const still=lessMotion.matches;
  const chest=([x,y],u)=>[x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)],feet=([x,y])=>[x,y-.4];
  let startAt=at+(action?off:0);
@@ -787,7 +801,10 @@ function sync(){
   shieldBar.title='护盾 '+Math.ceil(visible.shield)+' / '+Math.ceil(visible.shieldPeak);
   el.classList.toggle('has-shield',hasShield);
   if(!u.ally)el.querySelector('.enemy-rage i').style.width=u.rage+'%';
-  el.querySelector('em').textContent=u.stun>b.time?'眩晕':u.immune>b.time?'无敌':u.taunt>b.time?'挑衅':u.brace>b.time?'减伤':u.marked>b.time?'易伤':u.anthem>b.time?'鼓舞':'';
+  const status=u.stun>b.time?'眩晕':u.immune>b.time?'无敌':u.taunt>b.time?'挑衅':u.brace>b.time?'减伤':u.marked>b.time?'易伤':u.anthem>b.time?'鼓舞':'';
+  const labels=(u.weakness>b.time?[status,'虚弱']:[status]).filter(Boolean);
+  const statusLabel=el.querySelector('em'),nextStatus=labels.join(' · ');
+  if(statusLabel.textContent!==nextStatus)statusLabel.textContent=nextStatus;
   if(u.ally){
    const s=document.querySelectorAll('.slot')[u.key];s.querySelector('.life i').style.width=hp;
    s.querySelector('.rage i').style.width=u.rage+'%';s.querySelector('small').textContent=Math.floor(u.rage);s.classList.toggle('down',!live);

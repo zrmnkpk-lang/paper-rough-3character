@@ -8,32 +8,41 @@ function duel(id='hunter',level=0,passive=0){
  for(const u of b.units)u.cd=10;
  return {b,hero,enemy};
 }
+const {natural,attack,received}=P.rageBudget,tick=.05,n=natural*tick;
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' !== '+b);
+assert.deepEqual([natural,attack,received],[3.5,3,1.5]);
 for(let lv=0;lv<=5;lv++){
  const {b,hero,enemy}=duel('hunter',lv);
  hero.cd=0;b.step();
- assert.equal(hero.rage,10.5*(1+.1*lv));assert.equal(enemy.rage,4.5);
+ close(hero.rage,(n+attack)*(1+.1*lv));close(enemy.rage,n+received);
  hero.rage=enemy.rage=0;enemy.cd=0;b.step();
- assert.equal(hero.rage,4.5*(1+.1*lv));assert.equal(enemy.rage,10.5);
-}
-for(let p=0;p<=3;p++){
- const {b,hero}=duel('ember',0,p);hero.cd=0;b.step();
- assert.equal(hero.rage,10.5+3+2*p);
+ close(hero.rage,(n+received)*(1+.1*lv));close(enemy.rage,n+attack);
 }
 {
- const {b,hero}=duel('swordsman',0,3);hero.hits=4;hero.cd=0;b.step();
- assert.equal(hero.rage,10.5+6);
+ const {b,hero,enemy}=duel('hunter');
+ hero.cd=enemy.cd=99;hero.stun=enemy.stun=99;
+ for(let i=0;i<200;i++){b.step();assert.equal(b.events.length,0)}
+ close(hero.rage,35);close(enemy.rage,35);
+ enemy.stun=0;hero.stun=0;hero.cd=0;enemy.shield=999;b.step();
+ close(enemy.rage,35+n+received);
+ enemy.immune=b.time+99;hero.cd=0;b.step();close(enemy.rage,35+2*n+received);
+}
+for(let p=0;p<=4;p++){
+ const {b,hero}=duel('ember',0,p);hero.cd=0;b.step();
+ close(hero.rage,n+attack+P.heroBudget.total('basic',p)*(p===4?.72:1)/.05);
+}
+{
+ const {b,hero,enemy}=duel('hunter');
+ enemy.hp=enemy.max=10000;hero.rage=100;hero.cd=0;b.step();
+ close(hero.rage,0);close(enemy.rage,n+received);
+ assert.equal(b.events.filter(e=>e.kind==='hit'&&e.u===hero.key&&e.v===enemy.key).length,4);
 }
 {
  const {b,hero}=duel('frostmage',5);assert.equal(hero.rage,25);
  hero.rage=99;hero.cd=0;b.step();assert.equal(hero.rage,100);
  hero.cd=0;b.step();assert.equal(hero.rage,0);assert(b.events.some(e=>e.kind==='ult'));
 }
-{
- const {b,hero}=duel('alchemist');hero.rage=100;hero.cd=0;b.step();
- assert.equal(hero.rage,18);
-}
-console.log('Base 10.5/4.5, both sides, boosts Lv0–5, flat gains and 100 cap OK');
-
+console.log('Natural rage, 3/1.5, both sides, Lv0–5 bonuses, passive gains, shields, immunity and multihit dedupe OK');
 
 for(const id of ['hunter','paladin','frostmage']){
  const r=P.run(id);P.join(r,id);P.join(r,r.offer[0]);P.join(r,r.offer[0]);

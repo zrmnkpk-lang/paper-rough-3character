@@ -1,6 +1,7 @@
 /* Shared deterministic rules. Board cells are numbered row-major from the far edge. */
 const Paper = (() => {
  const enemies=typeof module==='undefined'?PaperEnemies:require('./enemy-data.js');
+ const heroBudget=typeof module==='undefined'?HeroCombatBudget:require('./hero-combat-budget.js');
  const {chapterSize}=enemies;
  const heroes = {};
  function hero(id,name,title,role,hp,power,delay,reach,leader,basic,...moves){
@@ -190,7 +191,7 @@ const Paper = (() => {
   const p=r.party.find(q=>q.id===id),other=r.party.find(q=>q.cell===cell);
   if(!p)return false;if(other)other.cell=p.cell;p.cell=cell;return true;
  }
- function pool(r){return [{id:'team',skills:r.boost},...r.party].flatMap(p=>p.skills.flatMap((lv,i)=>lv<(p.id==='team'?5:3)?[{id:p.id,i,lv:lv+1}]:[]))}
+ function pool(r){return [{id:'team',skills:r.boost},...r.party].flatMap(p=>p.skills.flatMap((lv,i)=>lv<(p.id==='team'?5:4)?[{id:p.id,i,lv:lv+1}]:[]))}
  function win(r,b,rng){
   if(r.phase!=='deploy'||b.result!=='win'||b.stage!==r.stage)return false;
   r.wins++;
@@ -208,7 +209,8 @@ const Paper = (() => {
  }
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),by=f=>(a,b)=>f(a)-f(b),low=by(a=>a.hp/a.max);
  const names=Object.fromEntries(Object.values(enemies.cards).map(q=>[q.id,q.name]));
- const baseRageScale=.5; // Basic contacts and being hit only; flat skill grants are not base gains.
+ const rageBudget=Object.freeze({natural:3.5,attack:3,received:1.5,cap:100});
+ const multiFactor=heroBudget.multiFactor;
  const attackIntervalScale=1.3,castTime=Object.freeze({basic:.8,skill:1.2,ult:1.8});
  function summarizeFight(b){
   if(!b?.result)return null;
@@ -221,9 +223,9 @@ const Paper = (() => {
   const s=r.stage,st=stages[s];
   if(st?.eventType!=='battle')throw new Error('Current stage is not a battle');
   const {n}=st;
-  let t=0,result='',units=[],events=[],later=[],action='',cast=0;
+  let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false;
   function spawn(id,ally,cell,hp,power,delay,reach,big=false){
-   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,power,delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,taunt:0,forced:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0]};
+   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,power,delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0]};
    units.push(u);return u;
   }
   for(const p of r.party){
@@ -234,7 +236,7 @@ const Paper = (() => {
    if(!preview&&r.lead==='paladin')u.shield=.15*u.max;
    if(!preview&&r.lead==='frostmage')u.rage=25;
    if(r.lead==='alchemist')u.skill-=2;
-   if(p.id==='frostmage'&&p.skills[0]===3)u.skill=0;
+   if(p.id==='frostmage'&&p.skills[0]>=4)u.skill=0;
   }
   const occupiedEnemy=new Set(), rng=enemies.seeded(r.enemySeed??101,s);
   const roll=enemies.draw(st,r.party.length,rng);
@@ -248,36 +250,61 @@ const Paper = (() => {
    spawn(card.id,false,cell,card.hp*scale,card.power*scale,card.delay,card.reach,card.tier==='boss');
   }
   const alive=side=>units.filter(q=>q.ally===side&&q.hp>0);
-  function emit(kind,u,v,amount=0,shieldDelta=0){events.push({kind,u:u.key,v:v.key,amount:Math.round(amount),shieldDelta,delta:kind==='hit'?-amount:['heal','revive','vitals'].includes(kind)?amount:0,action,cast,at:t,src:{x:u.x,y:u.y},dst:{x:v.x,y:v.y}})}
-  function boon(kind,u,v,seconds){v[kind]=Math.max(v[kind],t+seconds);emit(kind,u,v)}
-  function taunt(u,v){v.forced=u.key;boon('taunt',u,v,3)}
-  function gift(u,v,x){rage(v,x);emit('gift',u,v,x)}
-  function mark(u,v,until){v.marked=until;emit('mark',u,v)}
-  function stun(u,v,until){v.stun=until;emit('stun',u,v)}
+  function emit(kind,u,v,amount=0,shieldDelta=0){events.push({kind,u:u.key,v:v.key,amount:Math.round(amount),shieldDelta,delayed,delta:kind==='hit'?-amount:['heal','revive','vitals'].includes(kind)?amount:0,action,cast,at:t,src:{x:u.x,y:u.y},dst:{x:v.x,y:v.y}})}
+  function refreshed(u,kind){
+   const live=(u.timed[kind]||[]).filter(q=>q.until>t+1e-8);
+   u.timed[kind]=live;
+   u[kind]=live.reduce((n,q)=>Math.max(n,q.until),0);
+   return live.reduce((n,q)=>Math.max(n,q.strength),0);
+  }
+  function timed(kind,u,v,until,strength){
+   if(!v?.hp||until<=t||!(strength>0))return;
+   const list=v.timed[kind]??(v.timed[kind]=[]);
+   // Keep the strongest surviving application. Refresh equal strengths
+   // without letting a weaker, longer effect extend a stronger one.
+   const same=list.find(q=>Math.abs(q.strength-strength)<1e-9);
+   if(same)same.until=Math.max(same.until,until);else list.push({until,strength});
+   v[kind]=Math.max(v[kind],until);
+  }
+  const magnitude=(u,kind,fallback)=>u.timed[kind]?refreshed(u,kind):(u[kind]>t?fallback:0);
+  function boon(kind,u,v,seconds,amount){
+   if(!v?.hp)return;
+   if(kind==='taunt')v.taunt=Math.max(v.taunt,t+seconds);
+   else timed(kind,u,v,t+seconds,amount??(kind==='anthem'?.25:kind==='brace'?.30:.18));
+   emit(kind,u,v);
+  }
+  function taunt(u,v,seconds=3){if(!v?.hp)return;v.forced=u.key;boon('taunt',u,v,seconds)}
+  function gift(u,v,x){if(!v?.hp)return;rage(v,x);emit('gift',u,v,x)}
+  function mark(u,v,until,amount=.18){if(!v?.hp)return;timed('marked',u,v,until,amount);emit('mark',u,v)}
+  function stun(u,v,until){if(!v?.hp)return;v.stun=Math.max(v.stun,until);emit('stun',u,v)}
   function immune(u,v,until){v.immune=until;emit('ward',u,v)}
   function shield(u,v,x){if(r.lead==='tinkerer'&&v.ally)x*=1.25;v.shield+=x;emit('shield',u,v,x,x)}
   function heal(u,v,x){if(!v||!v.hp)return;let d=Math.min(v.max-v.hp,x*(r.lead==="bard"&&v.ally?1.2:r.lead==="witchdoctor"&&v.ally&&v.hp<v.max*.5?1.35:1));v.hp+=d;u.stats.healing+=d;if(d>=1)emit('heal',u,v,d);else{if(d>0)emit('vitals',u,v,d);if(action==='ult'||!action)emit('blessing',u,v)}}
-  function rage(u,a){if(u&&u.hp>0)u.rage=Math.min(100,u.rage+a*(u.ally?1+.1*r.boost[2]:1))}
+  function rage(u,a){if(u&&u.hp>0)u.rage=Math.min(rageBudget.cap,u.rage+a*(u.ally?1+.1*r.boost[2]:1))}
   function damage(u,v,x,split=false){
    if(!v||!v.hp||v.immune>t)return;
-   if(!split&&u.anthem>t)x*=1.25;
-   if(v.brace>t&&!split)x*=.7;
+   if(!split){
+    x*=1+magnitude(u,'anthem',.25);
+    x*=1-Math.min(.95,magnitude(u,'weakness',.18));
+    x*=1-Math.min(.95,magnitude(v,'brace',.30));
+   }
    if(v.ally&&!split){
     if(r.lead==='captain')x*=.9;
-    const guardian=alive(true).find(q=>q.id==='paladin'&&q.skills[0]===3&&q!==v);
+    const guardian=alive(true).find(q=>q.id==='paladin'&&q.skills[0]>=4&&q!==v);
     if(guardian){damage(u,guardian,x*.2,true);x*=.8}
    }
-   if(v.id==='captain')x*=(.9-.03*v.skills[0])*(v.skills[0]===3&&v.hp<v.max*.5?.8:1);
-   if(v.id==='paladin')x*=.86-.04*v.skills[0];
-   if(v.marked>t)x*=1.15;
+   if(v.ally)x*=heroBudget.damageTaken(v.id,v.skills[0],v.hp/v.max);
+   x*=1+magnitude(v,'marked',.18);
    if(t>45)x*=1+(t-45)*.2;
    const absorb=Math.min(x,v.shield);v.shield-=absorb;
    const actual=Math.min(x-absorb,v.hp);v.hp-=actual;
    v.stats.hpLost+=actual;v.stats.shieldLost+=absorb;u.stats.damage+=actual+absorb;
-   rage(v,9*baseRageScale);emit('hit',u,v,actual,-absorb);
-   if(u.id==='warden'&&u.hp>0){
-    const leech=actual*(.08+.03*u.skills[0]);heal(u,u,leech);
-    if(u.skills[0]===3)heal(u,alive(true).filter(q=>q!==u).sort(low)[0],leech);
+   if(actual+absorb>0&&(!credited||!credited.has(v.key))){credited?.add(v.key);rage(v,rageBudget.received)}
+   emit('hit',u,v,actual,-absorb);
+   if(u.id==='warden'&&u.hp>0&&action==='basic'){
+    const other=u.skills[0]>=4?alive(true).filter(q=>q!==u).sort(low)[0]:null;
+    const leech=actual*heroBudget.wardenLeech(u.skills[0])*multiFactor(other?2:1);heal(u,u,leech);
+    if(other)heal(u,other,leech);
    }
   }
   function act(u,v,kind){
@@ -286,36 +313,38 @@ const Paper = (() => {
    function hit(q,mult){
     if(!q)return;
     let x=power*mult;
-    if(id==='gunslinger'&&(q.hp>q.max*.5||p===3))x*=1.2+.06*p;
+    if(u.ally)x*=heroBudget.damageBonus(id,p,u.hits,q.hp/q.max,kind);
     if(u.ally&&r.lead==='warden'&&q.hp<q.max*.5)x*=1.25;
     if(u.ally&&r.lead==='axeman'&&q.marked>t)x*=1.3;
     if(u.ally&&r.lead==='swordsman'&&kind==='basic'&&u.hits===1)x*=2;
-    if(id==='swordsman')x*=1+Math.min(5,u.hits)*(.03+.01*p);
     if(u.ally&&r.lead==='stormcaller'&&q.stun>t)x*=1.25;
     const before=q.hp;
     damage(u,q,x);
     if(u.ally&&r.lead==='blossom'&&q.marked>t)heal(u,u,(before-q.hp)*.12);
     return before-q.hp;
    }
-   const area=(a,k)=>foes().filter(q=>gap(q,a)<1.6).forEach(q=>hit(q,k));
+   const area=(a,k)=>{const targets=foes().filter(q=>gap(q,a)<1.6);const multi=multiFactor(targets.length);targets.forEach(q=>hit(q,k*multi))};
+   const schedule=(delay,run)=>later.push({at:t+delay,cast,action,credited,run});
    u.pose=kind==='ult'?'ult':'attack';u.until=t+castTime[kind];u.cd=Math.max(u.delay,castTime[kind]);
-   action=kind;cast++;emit(kind,u,v);
+   action=kind;cast=++serial;credited=new Set;emit(kind,u,v);
    if(!u.ally){
     const card=enemies.cards[id];
     function effect(m){
-     const stop=q=>{if(q.hp)stun(u,q,Math.max(q.stun,t+m.seconds))};
+     const stop=(q,f=1)=>{if(q?.hp)stun(u,q,t+m.seconds*f)};
+     const forGroup=(targets,fn)=>{const f=multiFactor(targets.length);targets.forEach(q=>fn(q,f))};
      switch(m.kind){
       case 'hit':hit(v,m.value);break;
       case 'weak':hit(foes().sort(low)[0],m.value);break;
-      case 'mark':if(m.value)hit(v,m.value);if(v.hp)mark(u,v,Math.max(v.marked,t+m.seconds));break;
+      case 'mark':if(m.value)hit(v,m.value);mark(u,v,t+m.seconds,m.amount);break;
+      case 'weakness':if(m.value)hit(v,m.value);boon('weakness',u,v,m.seconds,m.amount);break;
       case 'stun':hit(v,m.value);stop(v);break;
-      case 'all':foes().forEach(q=>hit(q,m.value));break;
-      case 'allstun':foes().forEach(q=>{hit(q,m.value);stop(q)});break;
-      case 'area':foes().filter(q=>gap(q,v)<m.seconds).sort(by(q=>gap(q,v))).slice(0,m.count).forEach(q=>hit(q,m.value));break;
-      case 'shield':shield(u,u,u.max*m.value);break;
-      case 'heal':team().sort(low).slice(0,m.count).forEach(q=>heal(u,q,power*m.value));break;
+      case 'all':forGroup(foes(),(q,f)=>hit(q,m.value*f));break;
+      case 'allstun':forGroup(foes(),(q,f)=>{hit(q,m.value*f);stop(q,f)});break;
+      case 'area':forGroup(foes().filter(q=>gap(q,v)<m.seconds).sort(by(q=>gap(q,v))).slice(0,m.count),(q,f)=>hit(q,m.value*f));break;
+      case 'shield':shield(u,u,(m.basis==='attack'?power:u.max)*m.value);break;
+      case 'heal':forGroup(team().filter(q=>q.hp<q.max).sort(low).slice(0,m.count),(q,f)=>heal(u,q,power*m.value*f));break;
       case 'selfheal':heal(u,u,power*m.value);break;
-      case 'anthem':team().forEach(q=>boon('anthem',u,q,m.seconds));break;
+      case 'anthem':forGroup(team(),(q,f)=>boon('anthem',u,q,m.seconds,(m.amount??.25)*f));break;
      }
     }
     if(kind==='basic'){
@@ -324,79 +353,31 @@ const Paper = (() => {
      // Bonus damage is part of the same hit, so it doesn't double the target's rage gain.
      if(passive&&card.skill.kind==='hit')hit(v,1+card.skill.value);
      else{hit(v,1);if(passive)effect(card.skill)}
-     rage(u,21*baseRageScale);
-    }else if(kind==='skill'){u.skill=6;effect(card.skill)}
+     rage(u,rageBudget.attack);
+    }else if(kind==='skill'){u.skill=card.skill.cooldown??8;effect(card.skill)}
     else{u.rage=0;effect(card.ult)}
     return;
    }
+   if(kind==='ult')u.rage=0;
+   if(kind==='skill')u.skill=heroBudget.smallCooldown(id,p);
+   heroBudget.run({u,v,t,kind,id,p,m,z,power,foes,team,weak,hit,area,mark,stun,heal,shield,
+    immune,boon,taunt,gift,rage,later,schedule,emit,units,alive,low,by,gap,damage,r});
    if(kind==='basic'){
-    u.hits++;const crit=id==='hunter'&&u.hits%3===0;
-    const gust=id==='stormcaller'&&u.hits%3===0;
-    const dealt=hit(v,crit?1.6+.2*p:gust?1.55+.15*p:1);
-    if(gust&&p===3)stun(u,v,t+1);
-    if(id==='alchemist'){const w=team().filter(q=>q!==u).sort(by(q=>q.rage))[0];if(w){gift(u,w,4+2*p);if(p===3)boon('anthem',u,w,1)}}
-    if(id==='blossom'){mark(u,v,Math.max(v.marked,t+1+.4*p));if(p===3)heal(u,weak(),power*.4)}
-    if(id==='witchdoctor')team().sort(low).slice(0,p===3?2:1).forEach(q=>heal(u,q,dealt*(.35+.1*p)));
-    if(id==='tinkerer'&&u.hits%2===0){const w=weak(),x=power*(.6+.15*p);shield(u,w,x);if(p===3&&w!==u)shield(u,u,x)}
-    if(crit&&p===3)stun(u,v,t+1);
-    if(u.ally&&r.lead==='druid')heal(u,u,.02*u.max);
-    if(id==='axeman')(p===3?foes().filter(q=>gap(q,v)<1.6):[v]).forEach(q=>mark(u,q,Math.max(q.marked,t+1+.3*p)));
-    if(id==='swordsman'&&p===3&&u.hits>=5)rage(u,6);
-    if(id==='druid'){const x=power*(.25+.08*p);shield(u,u,x);const w=team().filter(q=>q!==u).sort(low)[0];if(p===3&&w)shield(u,w,x)}
-    rage(u,21*baseRageScale+(id==='ember'?3+2*p:0));
-    if(id==='ember'&&p===3){const q=team().filter(q=>q!==u).sort(by(q=>q.rage))[0];if(q){rage(q,8);emit('gift',u,q)}}
-    if(id==='bard'&&u.hits%2===0){const w=weak();heal(u,w,power*(.6+.15*p));if(p===3)gift(u,w,12)}
-    if(id==='nightwatch'&&u.hits%3===0){shield(u,u,u.max*(.07+.02*p));if(p===3)stun(u,v,t+1)}
-    if(id==='cleric')(p===3?team():[weak()]).forEach(q=>heal(u,q,power*(.22+.06*p)));
-   }else if(kind==='skill'){
-    u.skill=id==='frostmage'?5.5-.4*p:6;
-    switch(id){
-     case 'alchemist':hit(v,1.35);(m===3?foes().filter(q=>gap(v,q)<1.6):[v]).forEach(q=>stun(u,q,Math.max(q.stun,t+1+.3*m)));break;
-     case 'blossom':{const w=foes().sort(low).pop();hit(w,1.4+.3*m);(m===3?foes():[w]).forEach(q=>mark(u,q,Math.max(q.marked,t+4)));break}
-     case 'witchdoctor':{const w=foes().sort(by(q=>-q.rage))[0];hit(w,1.3+.25*m);stun(u,w,Math.max(w.stun,t+1.5));if(m===3){w.rage=0;emit('drain',u,w)}break}
-     case 'tinkerer':{hit(v,1.45+.3*m);stun(u,v,Math.max(v.stun,t+1.2));if(m===3){const w=foes().filter(q=>q!==v).sort(by(q=>-q.power))[0];if(w)stun(u,w,Math.max(w.stun,t+1.2))}break}
-     case 'stormcaller':foes().filter(q=>gap(v,q)<1.6).forEach(q=>{hit(q,1.2+.25*m);stun(u,q,Math.max(q.stun,t+.8));if(m===3){q.rage=0;emit('drain',u,q)}});break;
-     case 'bard':{const target=team().filter(q=>q!==u).sort(by(q=>-q.power))[0]||u;(m===3?team():[target]).forEach(q=>boon('anthem',u,q,3+.5*m));break}
-     case 'nightwatch':hit(v,1.45+.25*m);(m===3?foes():[v]).forEach(q=>taunt(u,q));break;
-     case 'captain':(m===3?foes().filter(q=>gap(q,v)<1.6):[v]).forEach(q=>{hit(q,1.5+.3*m);stun(u,q,t+1.5)});break;
-     case 'axeman':hit(v,1.7+.3*m);if(m===3){mark(u,v,t+6);stun(u,v,t+2)}break;
-     case 'swordsman':hit(v,1.9+.35*m);if(m===3)hit(v,1.9+.35*m);break;
-     case 'druid':hit(v,1.3+.25*m);(m===3?foes().filter(q=>gap(q,v)<1.6):[v]).forEach(q=>stun(u,q,t+1.5));break;
-     case 'warden':hit(foes().sort(by(q=>q.hp))[0],1.7+.3*m);if(m===3)immune(u,u,t+2);break;
-     case 'hunter':hit(v,1.8+.3*m);if(m===3)hit(foes().find(q=>q!==v),1.8+.3*m);break;
-     case 'ember':area(v,1.35+.25*m);if(m===3){const w=foes().find(q=>q!==v);if(w)area(w,1.35+.25*m)}break;
-     case 'paladin':(m===3?foes().filter(q=>gap(q,v)<1.6):[v]).forEach(q=>{hit(q,1.4+.25*m);stun(u,q,t+1)});break;
-     case 'gunslinger':hit(v,1.6+.3*m);(m===3?foes():[v]).forEach(q=>mark(u,q,t+4));break;
-     case 'frostmage':foes().sort(by(q=>-q.power)).slice(0,m===3?2:1).forEach(q=>{hit(q,1.5+.25*m);stun(u,q,t+1.5)});break;
-     case 'cleric':{const w=weak(),x=power*(2+.35*m);heal(u,w,x);if(m===3)shield(u,w,x);break}
-    }
-   }else{
-    u.rage=0;
-    switch(id){
-     case 'alchemist':team().forEach(q=>{gift(u,q,18+5*z);boon('anthem',u,q,3)});if(z===3)foes().forEach(q=>stun(u,q,Math.max(q.stun,t+1)));break;
-     case 'blossom':foes().forEach(q=>mark(u,q,Math.max(q.marked,t+5)));team().forEach(q=>heal(u,q,power*(1.55+.3*z)));if(z===3){const w=weak();heal(u,w,w.max*.2)}break;
-     case 'witchdoctor':team().sort(low).slice(0,2).forEach(q=>heal(u,q,power*(2.6+.45*z)));foes().sort(by(q=>-q.rage)).slice(0,z===3?Infinity:1).forEach(q=>stun(u,q,Math.max(q.stun,t+2)));break;
-     case 'tinkerer':team().forEach(q=>{shield(u,q,power*(1.65+.35*z));if(z===3)boon('brace',u,q,3)});break;
-     case 'stormcaller':foes().forEach(q=>{hit(q,1.7+.35*z);stun(u,q,Math.max(q.stun,t+1))});if(z===3)hit(foes().sort(by(q=>-q.power))[0],1.8);break;
-     case 'bard':team().forEach(q=>{heal(u,q,power*(1.35+.3*z));boon('anthem',u,q,4);if(z===3)gift(u,q,25)});break;
-     case 'nightwatch':foes().filter(q=>gap(q,u)<2).forEach(q=>{hit(q,1.7+.3*z);stun(u,q,t+2)});if(z===3)shield(u,u,.25*u.max);break;
-     case 'captain':team().forEach(q=>boon('brace',u,q,3+.5*z));if(z===3)foes().forEach(q=>stun(u,q,t+1));break;
-     case 'axeman':area(v,2.4+.45*z);if(z===3)shield(u,u,.3*u.max);break;
-     case 'swordsman':hit(v,4.2+.6*z);if(z===3&&!v.hp)rage(u,75);break;
-     case 'druid':team().forEach(q=>emit('bloom',u,q));for(let i=1;i<=4;i++)later.push({at:t+i,run:()=>team().forEach(q=>{const x=power*(.6+.1*z);heal(u,q,x);if(z===3)shield(u,q,x)})});break;
-     case 'warden':{const w=foes().sort(low)[0];hit(w,3.8+.6*z);if(z===3&&!w.hp)hit(foes().sort(low)[0],3.8+.6*z);break}
-     case 'hunter':for(let i=0;i<4;i++){const w=foes()[0];if(!w)break;hit(w,.95+.15*z);if(z===3)foes().filter(q=>q!==w&&gap(q,w)<1.6).forEach(q=>hit(q,.7))}break;
-     case 'ember':foes().forEach(q=>hit(q,2+.35*z));if(z===3)later.push({at:t+2,run:()=>foes().forEach(q=>hit(q,1))});break;
-     case 'paladin':team().forEach(q=>{shield(u,q,q.max*(.18+.04*z));if(z===3)immune(u,q,t+2)});break;
-     case 'gunslinger':for(let i=3;i>0;i--){const w=v.hp?v:foes()[0];if(!w)break;hit(w,1.45+.2*z);if(z===3&&!w.hp)i++}break;
-     case 'frostmage':foes().forEach(q=>{hit(q,1.3+.25*z);stun(u,q,t+1.5);if(z===3){q.rage=0;emit('drain',u,q)}});break;
-     case 'cleric':{team().forEach(q=>heal(u,q,power*(1.85+.35*z)));const dead=units.find(q=>q.ally&&!q.hp);if(z===3&&dead){dead.hp=.4*dead.max;u.stats.healing+=dead.hp;emit('revive',u,dead,dead.hp)}break}
-    }
+    rage(u,rageBudget.attack);
+    if(r.lead==='druid')heal(u,u,.02*u.max);
    }
   }
   function step(dt=.05){
    if(result)return;events.length=0;t+=dt;
-   later=later.filter(e=>{if(e.at>t)return true;e.run();return false});
+   // Advance natural rage for all living units before processing initiative.
+   // It continues while walking, stunned or casting, but fullness never bypasses action lock.
+   units.forEach(u=>rage(u,rageBudget.natural*dt));
+   const pending=later;later=[];
+   for(const e of pending){
+    if(e.at>t+1e-8){later.push(e);continue;}
+    if(e.cast){cast=e.cast;action=e.action;credited=e.credited;}
+    delayed=true;e.run();delayed=false;action='';credited=null;
+   }
    for(const u of units){
     if(t>=u.until-1e-7)u.pose='idle';
     u.cd-=dt;u.skill-=dt;u.walk=false;
@@ -411,7 +392,7 @@ const Paper = (() => {
      if(u.ally&&u.pose!=='idle')continue;
      const k=Math.min(d-u.reach+.01,dt*(u.reach<2?1.45:1))/d;
      u.x+=(v.x-u.x)*k;u.y+=(v.y-u.y)*k;u.walk=true;
-    }else if(u.cd<=0){act(u,v,u.rage>=100?'ult':u.skill<=0&&(u.ally||!enemies.cards[u.id].skill.every)?'skill':'basic');action=''}
+    }else if(u.cd<=0){act(u,v,u.rage>=rageBudget.cap-1e-8?'ult':u.skill<=0&&(u.ally||!enemies.cards[u.id].skill.every)?'skill':'basic');action='';credited=null}
     // Check again after act(): overlap separation also moved the caster on
     // the *first* tick. Do not undo explicit ability effects or move other units.
     if(u.ally&&u.pose!=='idle')continue;
@@ -426,6 +407,6 @@ const Paper = (() => {
   }
   return {stage:s,units,step,events,get time(){return t},get result(){return result}};
  }
- return {enemies,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
+ return {enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
 })();
 if(typeof module!=='undefined')module.exports=Paper;

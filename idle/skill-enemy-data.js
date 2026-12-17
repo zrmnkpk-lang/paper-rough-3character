@@ -1,4 +1,4 @@
-// Enemy skill library display data; no runtime balance changes.
+// Enemy art directions and concepts. Live mechanics are resolved from the enemy card definitions.
 const PaperEnemySkills = {
   "enemy:lantern-guard": {
     "main": {
@@ -38,7 +38,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "翻灯护身",
       "copy": "让灯罩的焦铜边的光沿身合拢，筑起短暂护盾。",
-      "mechanic": "自身获得 12% 最大生命护盾。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -55,7 +55,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "封路盾",
       "copy": "让灯罩的焦铜边的光沿身合拢，筑起坚固护盾。",
-      "mechanic": "自身获得 24% 最大生命护盾。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -91,7 +91,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "追咬",
       "copy": "「追咬」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "第 3 次起每三次普攻额外造成 45% 伤害。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -108,7 +108,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "追咬",
       "copy": "旧皮裂纹与利爪在攻击落点留下「追咬」的短促印记。",
-      "mechanic": "第 3 次起每三次普攻额外造成 45% 伤害。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -125,7 +125,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "咬喉",
       "copy": "用旧皮裂纹与利爪追击最虚弱的敌人，集中力量打出重创。",
-      "mechanic": "优先打击生命比例最低的敌人，造成 235% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -178,7 +178,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "钩枝",
       "copy": "以断木斧与碎屑击穿目标防备，在伤口留下易伤印记。",
-      "mechanic": "单体 120% 伤害，易伤 3 秒。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -195,7 +195,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "断枝横扫",
       "copy": "引动断木斧与碎屑，在主目标近旁连番炸开。",
-      "mechanic": "最多 3 个邻近目标各受 155% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -248,7 +248,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "缠足",
       "copy": "以贴地游动的裸根震住目标，让它片刻无法行动。",
-      "mechanic": "单体 105% 伤害，眩晕 0.8 秒。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "root",
       "palette": [
@@ -265,7 +265,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "地根合拢",
       "copy": "以贴地游动的裸根震住目标，让它片刻无法行动。",
-      "mechanic": "单体 170% 伤害，眩晕 1.1 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "root",
       "palette": [
@@ -318,7 +318,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "试羽",
       "copy": "凝聚粗木短弓与灰羽的锋势，猛击当前目标。",
-      "mechanic": "单体 145% 伤害。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "arrow",
       "palette": [
@@ -335,7 +335,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "逐影箭",
       "copy": "用粗木短弓与灰羽追击最虚弱的敌人，集中力量打出重创。",
-      "mechanic": "优先打击生命比例最低的敌人，造成 235% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "arrow",
       "palette": [
@@ -371,7 +371,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "抖孢",
       "copy": "「抖孢」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "每两次普攻令目标易伤 1.5 秒。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -388,7 +388,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "抖孢",
       "copy": "翅眼下的孢粉在攻击落点留下「抖孢」的短促印记。",
-      "mechanic": "每两次普攻令目标易伤 1.5 秒。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -405,7 +405,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "孢尘云",
       "copy": "引动翅眼下的孢粉，在主目标近旁连番炸开。",
-      "mechanic": "最多 3 个邻近目标各受 155% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "spore",
       "palette": [
@@ -458,7 +458,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "急敷",
       "copy": "从陶罐与灰绿药液引出一线生息，救治最虚弱的友军。",
-      "mechanic": "治疗最虚弱友军，回复攻击的 165%。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -475,7 +475,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "合药",
       "copy": "从陶罐与灰绿药液引出一线生息，救治两名最虚弱的友军。",
-      "mechanic": "最多两名最虚弱友军恢复攻击的 180% 生命。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -528,7 +528,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "湿雾",
       "copy": "引动硬苔指尖与浸水木杖，在主目标近旁迸开两束短芒。",
-      "mechanic": "最多 2 个邻近目标各受 105% 伤害。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "root",
       "palette": [
@@ -545,7 +545,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "瘴沼",
       "copy": "引动硬苔指尖与浸水木杖，在主目标近旁连番炸开。",
-      "mechanic": "最多 3 个邻近目标各受 155% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "root",
       "palette": [
@@ -581,7 +581,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "棘籽护甲",
       "copy": "「棘籽护甲」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "每三次普攻获得自身最大生命 5% 的护盾。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -598,7 +598,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "棘籽护甲",
       "copy": "带籽荆盾在自身留下「棘籽护甲」的短促印记。",
-      "mechanic": "每三次普攻获得自身最大生命 5% 的护盾。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -615,7 +615,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "荆垒",
       "copy": "让带籽荆盾的光沿身合拢，筑起坚固护盾。",
-      "mechanic": "自身获得 24% 最大生命护盾。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -668,7 +668,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "撕牙",
       "copy": "以黑刺鬃与裂口击穿目标防备，在伤口留下易伤印记。",
-      "mechanic": "单体 120% 伤害，易伤 3 秒。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -685,7 +685,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "循血扑猎",
       "copy": "用黑刺鬃与裂口追击最虚弱的敌人，集中力量打出重创。",
-      "mechanic": "优先打击生命比例最低的敌人，造成 235% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -738,7 +738,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "穿根",
       "copy": "凝聚盘结枪杆的锋势，猛击当前目标。",
-      "mechanic": "单体 145% 伤害。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "root",
       "palette": [
@@ -755,7 +755,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "扭根投枪",
       "copy": "以盘结枪杆击穿目标防备，在伤口留下易伤印记。",
-      "mechanic": "单体 225% 伤害，易伤 3 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -791,7 +791,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "吸腐",
       "copy": "「吸腐」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "每两次普攻按攻击的 45% 治疗自身。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -808,7 +808,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "吸腐",
       "copy": "暗绿磷火泥袍在自身留下「吸腐」的短促印记。",
-      "mechanic": "每两次普攻按攻击的 45% 治疗自身。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -825,7 +825,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "梦魇缠足",
       "copy": "以暗绿磷火泥袍震住目标，让它片刻无法行动。",
-      "mechanic": "单体 170% 伤害，眩晕 1.1 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -861,7 +861,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "乌羽割伤",
       "copy": "「乌羽割伤」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "每两次普攻令目标易伤 1.5 秒。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -878,7 +878,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "乌羽割伤",
       "copy": "倒弯骨弓与乌羽在攻击落点留下「乌羽割伤」的短促印记。",
-      "mechanic": "每两次普攻令目标易伤 1.5 秒。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -895,7 +895,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "断绳箭",
       "copy": "以倒弯骨弓与乌羽击穿目标防备，在伤口留下易伤印记。",
-      "mechanic": "单体 225% 伤害，易伤 3 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -948,7 +948,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "落鳞",
       "copy": "引动银色月斑与紫磷，在主目标近旁迸开两束短芒。",
-      "mechanic": "最多 2 个邻近目标各受 105% 伤害。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "spore",
       "palette": [
@@ -965,7 +965,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "月尘三叠",
       "copy": "引动银色月斑与紫磷，在主目标近旁连番炸开。",
-      "mechanic": "最多 3 个邻近目标各受 155% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "spore",
       "palette": [
@@ -1018,7 +1018,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "引脂",
       "copy": "从蜜色树脂与灯笼引出一线生息，救治最虚弱的友军。",
-      "mechanic": "治疗最虚弱友军，回复攻击的 165%。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -1035,7 +1035,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "春液回流",
       "copy": "从蜜色树脂与灯笼引出一线生息，救治两名最虚弱的友军。",
-      "mechanic": "最多两名最虚弱友军恢复攻击的 180% 生命。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -1088,7 +1088,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "叩木",
       "copy": "以鹿角杖与白菌孢子震住目标，让它片刻无法行动。",
-      "mechanic": "单体 105% 伤害，眩晕 0.8 秒。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "root",
       "palette": [
@@ -1105,7 +1105,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "旧林呼号",
       "copy": "以鹿角杖与白菌孢子震起阵阵共鸣，为全体友军壮势。",
-      "mechanic": "友军全体伤害提高 25%，持续 3 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "music",
       "palette": [
@@ -1158,7 +1158,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "架盾",
       "copy": "让焦铁方盾与腐火的光沿身合拢，筑起短暂护盾。",
-      "mechanic": "自身获得 12% 最大生命护盾。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -1175,7 +1175,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "铁墙",
       "copy": "让焦铁方盾与腐火的光沿身合拢，筑起坚固护盾。",
-      "mechanic": "自身获得 24% 最大生命护盾。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -1211,7 +1211,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "急咬",
       "copy": "「急咬」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "第 3 次起每三次普攻额外造成 45% 伤害。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -1228,7 +1228,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "急咬",
       "copy": "焦灰皮毛与衰牙在攻击落点留下「急咬」的短促印记。",
-      "mechanic": "第 3 次起每三次普攻额外造成 45% 伤害。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -1245,7 +1245,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "逐腥",
       "copy": "用焦灰皮毛与衰牙追击最虚弱的敌人，集中力量打出重创。",
-      "mechanic": "优先打击生命比例最低的敌人，造成 235% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -1298,7 +1298,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "推矛",
       "copy": "凝聚灰钢枪尖与排钉的锋势，猛击当前目标。",
-      "mechanic": "单体 145% 伤害。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -1315,7 +1315,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "城砖直刺",
       "copy": "以灰钢枪尖与排钉击穿目标防备，在伤口留下易伤印记。",
-      "mechanic": "单体 225% 伤害，易伤 3 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -1368,7 +1368,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "擦刃",
       "copy": "以破短刀与拖曳衣角击穿目标防备，在伤口留下易伤印记。",
-      "mechanic": "单体 120% 伤害，易伤 3 秒。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -1385,7 +1385,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "巷底斜斩",
       "copy": "引动破短刀与拖曳衣角，在主目标近旁连番炸开。",
-      "mechanic": "最多 3 个邻近目标各受 155% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -1438,7 +1438,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "上弦",
       "copy": "凝聚跪姿木弩与瓦片的锋势，猛击当前目标。",
-      "mechanic": "单体 145% 伤害。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "bolt",
       "palette": [
@@ -1455,7 +1455,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "坠瓦箭",
       "copy": "用跪姿木弩与瓦片追击最虚弱的敌人，集中力量打出重创。",
-      "mechanic": "优先打击生命比例最低的敌人，造成 235% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "bolt",
       "palette": [
@@ -1508,7 +1508,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "煤灰",
       "copy": "引动薄灰蛾翅与煤渣，在主目标近旁迸开两束短芒。",
-      "mechanic": "最多 2 个邻近目标各受 105% 伤害。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "spore",
       "palette": [
@@ -1525,7 +1525,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "黑云卷",
       "copy": "引动薄灰蛾翅与煤渣，在主目标近旁连番炸开。",
-      "mechanic": "最多 3 个邻近目标各受 155% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "spore",
       "palette": [
@@ -1578,7 +1578,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "回生针",
       "copy": "从罩衣药囊与提瓶引出一线生息，救治最虚弱的友军。",
-      "mechanic": "治疗最虚弱友军，回复攻击的 165%。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -1595,7 +1595,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "夜方",
       "copy": "从罩衣药囊与提瓶引出一线生息，救治两名最虚弱的友军。",
-      "mechanic": "最多两名最虚弱友军恢复攻击的 180% 生命。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -1648,7 +1648,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "敲偏",
       "copy": "以暗铜手钟与低频振纹震住目标，让它片刻无法行动。",
-      "mechanic": "单体 105% 伤害，眩晕 0.8 秒。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "music",
       "palette": [
@@ -1665,7 +1665,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "哑铃回声",
       "copy": "以暗铜手钟与低频振纹震住目标，让它片刻无法行动。",
-      "mechanic": "单体 170% 伤害，眩晕 1.1 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "music",
       "palette": [
@@ -1718,7 +1718,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "铁戈",
       "copy": "以青钢长戟与硬面甲击穿目标防备，在伤口留下易伤印记。",
-      "mechanic": "单体 120% 伤害，易伤 3 秒。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -1735,7 +1735,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "破列",
       "copy": "引动青钢长戟与硬面甲，在主目标近旁连番炸开。",
-      "mechanic": "最多 3 个邻近目标各受 155% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -1771,7 +1771,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "响链",
       "copy": "「响链」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "第 3 次起每三次普攻额外造成 45% 伤害。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -1788,7 +1788,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "响链",
       "copy": "粗链与铁牙在攻击落点留下「响链」的短促印记。",
-      "mechanic": "第 3 次起每三次普攻额外造成 45% 伤害。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -1805,7 +1805,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "逐印猛扑",
       "copy": "用粗链与铁牙追击最虚弱的敌人，集中力量打出重创。",
-      "mechanic": "优先打击生命比例最低的敌人，造成 235% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -1841,7 +1841,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "层铆",
       "copy": "「层铆」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "每三次普攻获得自身最大生命 5% 的护盾。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -1858,7 +1858,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "层铆",
       "copy": "双层铆盾在自身留下「层铆」的短促印记。",
-      "mechanic": "每三次普攻获得自身最大生命 5% 的护盾。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -1875,7 +1875,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "闭门",
       "copy": "让双层铆盾的光沿身合拢，筑起坚固护盾。",
-      "mechanic": "自身获得 24% 最大生命护盾。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -1911,7 +1911,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "噬烬",
       "copy": "「噬烬」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "每两次普攻按攻击的 45% 治疗自身。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -1928,7 +1928,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "噬烬",
       "copy": "滴落焦油与铜箍在自身留下「噬烬」的短促印记。",
-      "mechanic": "每两次普攻按攻击的 45% 治疗自身。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -1945,7 +1945,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "焦街噤声",
       "copy": "以滴落焦油与铜箍震住目标，让它片刻无法行动。",
-      "mechanic": "单体 170% 伤害，眩晕 1.1 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -1981,7 +1981,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "铅纹箭",
       "copy": "「铅纹箭」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "每两次普攻令目标易伤 1.5 秒。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -1998,7 +1998,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "铅纹箭",
       "copy": "黑木长弩与铅纹扣在攻击落点留下「铅纹箭」的短促印记。",
-      "mechanic": "每两次普攻令目标易伤 1.5 秒。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -2015,7 +2015,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "钉索弩",
       "copy": "以黑木长弩与铅纹扣击穿目标防备，在伤口留下易伤印记。",
-      "mechanic": "单体 225% 伤害，易伤 3 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -2068,7 +2068,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "撞铃",
       "copy": "引动氧化铜翅与胸铃，在主目标近旁迸开两束短芒。",
-      "mechanic": "最多 2 个邻近目标各受 105% 伤害。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "music",
       "palette": [
@@ -2085,7 +2085,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "错钟连响",
       "copy": "引动氧化铜翅与胸铃，在主目标近旁连番炸开。",
-      "mechanic": "最多 3 个邻近目标各受 155% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "music",
       "palette": [
@@ -2138,7 +2138,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "噤声",
       "copy": "以银面帘与漂浮封签震住目标，让它片刻无法行动。",
-      "mechanic": "单体 105% 伤害，眩晕 0.8 秒。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -2155,7 +2155,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "闭口契印",
       "copy": "以银面帘与漂浮封签震住目标，让它片刻无法行动。",
-      "mechanic": "单体 170% 伤害，眩晕 1.1 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -2208,7 +2208,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "润声",
       "copy": "从骨白风琴冠与诗页引出一线生息，救治最虚弱的友军。",
-      "mechanic": "治疗最虚弱友军，回复攻击的 165%。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -2225,7 +2225,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "关城调",
       "copy": "以骨白风琴冠与诗页震起阵阵共鸣，为全体友军壮势。",
-      "mechanic": "友军全体伤害提高 25%，持续 3 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "music",
       "palette": [
@@ -2278,7 +2278,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "余甲",
       "copy": "让灰烬盾角与铁片的光沿身合拢，筑起短暂护盾。",
-      "mechanic": "自身获得 12% 最大生命护盾。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -2295,7 +2295,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "废庭守势",
       "copy": "让灰烬盾角与铁片的光沿身合拢，筑起坚固护盾。",
-      "mechanic": "自身获得 24% 最大生命护盾。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -2331,7 +2331,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "噬骨",
       "copy": "「噬骨」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "第 3 次起每三次普攻额外造成 45% 伤害。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -2348,7 +2348,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "噬骨",
       "copy": "青黑犬牙与棺布结在攻击落点留下「噬骨」的短促印记。",
-      "mechanic": "第 3 次起每三次普攻额外造成 45% 伤害。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -2365,7 +2365,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "拖魂",
       "copy": "用青黑犬牙与棺布结追击最虚弱的敌人，集中力量打出重创。",
-      "mechanic": "优先打击生命比例最低的敌人，造成 235% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -2418,7 +2418,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "挑灯",
       "copy": "凝聚缺口灯杆枪与灰布的锋势，猛击当前目标。",
-      "mechanic": "单体 145% 伤害。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -2435,7 +2435,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "棺椁穿刺",
       "copy": "以缺口灯杆枪与灰布击穿目标防备，在伤口留下易伤印记。",
-      "mechanic": "单体 225% 伤害，易伤 3 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -2488,7 +2488,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "冷魂",
       "copy": "以影子袍面与虚空褶击穿目标防备，在伤口留下易伤印记。",
-      "mechanic": "单体 120% 伤害，易伤 3 秒。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -2505,7 +2505,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "披衣返斩",
       "copy": "引动影子袍面与虚空褶，在主目标近旁连番炸开。",
-      "mechanic": "最多 3 个邻近目标各受 155% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -2558,7 +2558,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "抛蛾箭",
       "copy": "凝聚陵庭旧弓与灰蛾羽的锋势，猛击当前目标。",
-      "mechanic": "单体 145% 伤害。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "arrow",
       "palette": [
@@ -2575,7 +2575,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "无灯箭",
       "copy": "用陵庭旧弓与灰蛾羽追击最虚弱的敌人，集中力量打出重创。",
-      "mechanic": "优先打击生命比例最低的敌人，造成 235% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "arrow",
       "palette": [
@@ -2628,7 +2628,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "星屑",
       "copy": "引动冷灰蛾翅与紫色眼斑，在主目标近旁迸开两束短芒。",
-      "mechanic": "最多 2 个邻近目标各受 105% 伤害。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "spore",
       "palette": [
@@ -2645,7 +2645,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "翅下长夜",
       "copy": "引动冷灰蛾翅与紫色眼斑，在主目标近旁连番炸开。",
-      "mechanic": "最多 3 个邻近目标各受 155% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "spore",
       "palette": [
@@ -2698,7 +2698,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "续烛",
       "copy": "从紫焰灯笼与蜡痕引出一线生息，救治最虚弱的友军。",
-      "mechanic": "治疗最虚弱友军，回复攻击的 165%。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -2715,7 +2715,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "还火",
       "copy": "从紫焰灯笼与蜡痕引出一线生息，救治两名最虚弱的友军。",
-      "mechanic": "最多两名最虚弱友军恢复攻击的 180% 生命。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -2751,7 +2751,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "滴墨",
       "copy": "「滴墨」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "每两次普攻令目标易伤 1.5 秒。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -2768,7 +2768,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "滴墨",
       "copy": "紫墨羽笔与裂瓷在攻击落点留下「滴墨」的短促印记。",
-      "mechanic": "每两次普攻令目标易伤 1.5 秒。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -2785,7 +2785,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "封签",
       "copy": "以紫墨羽笔与裂瓷震住目标，让它片刻无法行动。",
-      "mechanic": "单体 170% 伤害，眩晕 1.1 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -2821,7 +2821,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "碑甲",
       "copy": "「碑甲」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "每三次普攻获得自身最大生命 5% 的护盾。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -2838,7 +2838,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "碑甲",
       "copy": "断冠和碑石塔盾在自身留下「碑甲」的短促印记。",
-      "mechanic": "每三次普攻获得自身最大生命 5% 的护盾。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -2855,7 +2855,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "断冠壁垒",
       "copy": "让断冠和碑石塔盾的光沿身合拢，筑起坚固护盾。",
-      "mechanic": "自身获得 24% 最大生命护盾。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -2908,7 +2908,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "掀棺",
       "copy": "以错银戟与碎冠徽击穿目标防备，在伤口留下易伤印记。",
-      "mechanic": "单体 120% 伤害，易伤 3 秒。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -2925,7 +2925,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "城垣倾倒",
       "copy": "引动错银戟与碎冠徽，在主目标近旁连番炸开。",
-      "mechanic": "最多 3 个邻近目标各受 155% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -2961,7 +2961,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "缄牙",
       "copy": "「缄牙」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "第 3 次起每三次普攻额外造成 45% 伤害。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -2978,7 +2978,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "缄牙",
       "copy": "紫黑鬃与王纹垂丝在攻击落点留下「缄牙」的短促印记。",
-      "mechanic": "第 3 次起每三次普攻额外造成 45% 伤害。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -2995,7 +2995,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "薄暮索命",
       "copy": "用紫黑鬃与王纹垂丝追击最虚弱的敌人，集中力量打出重创。",
-      "mechanic": "优先打击生命比例最低的敌人，造成 235% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "blade",
       "palette": [
@@ -3031,7 +3031,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "窃温",
       "copy": "「窃温」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "每两次普攻按攻击的 45% 治疗自身。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -3048,7 +3048,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "窃温",
       "copy": "裂瓷面与浮空绒布在自身留下「窃温」的短促印记。",
-      "mechanic": "每两次普攻按攻击的 45% 治疗自身。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -3065,7 +3065,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "空座回响",
       "copy": "以裂瓷面与浮空绒布震住目标，让它片刻无法行动。",
-      "mechanic": "单体 170% 伤害，眩晕 1.1 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -3101,7 +3101,7 @@ const PaperEnemySkills = {
     "passive": {
       "name": "紫线刻伤",
       "copy": "「紫线刻伤」就是该敌人的被动型小技能，与小技能页互相索引，战斗里只计算一次。",
-      "mechanic": "每两次普攻令目标易伤 1.5 秒。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -3118,7 +3118,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "紫线刻伤",
       "copy": "倒月弓与暗紫弦火在攻击落点留下「紫线刻伤」的短促印记。",
-      "mechanic": "每两次普攻令目标易伤 1.5 秒。随普攻自动触发，无独立施放。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -3135,7 +3135,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "穿王座",
       "copy": "以倒月弓与暗紫弦火击穿目标防备，在伤口留下易伤印记。",
-      "mechanic": "单体 225% 伤害，易伤 3 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -3188,7 +3188,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "裂辉",
       "copy": "引动紫碎窗翅与黑金翼骨，在主目标近旁迸开两束短芒。",
-      "mechanic": "最多 2 个邻近目标各受 105% 伤害。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "spore",
       "palette": [
@@ -3205,7 +3205,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "倾巢星落",
       "copy": "引动紫碎窗翅与黑金翼骨，在主目标近旁连番炸开。",
-      "mechanic": "最多 3 个邻近目标各受 155% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "spore",
       "palette": [
@@ -3258,7 +3258,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "续冥",
       "copy": "从断月冠与成环垂灯引出一线生息，救治最虚弱的友军。",
-      "mechanic": "治疗最虚弱友军，回复攻击的 165%。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -3275,7 +3275,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "黎明逆祷",
       "copy": "从断月冠与成环垂灯引出一线生息，救治两名最虚弱的友军。",
-      "mechanic": "最多两名最虚弱友军恢复攻击的 180% 生命。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "heal",
       "palette": [
@@ -3328,7 +3328,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "折星咒",
       "copy": "以紫裂眼与星杖震住目标，让它片刻无法行动。",
-      "mechanic": "单体 105% 伤害，眩晕 0.8 秒。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -3345,7 +3345,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "末夜颂",
       "copy": "以紫裂眼与星杖震起阵阵共鸣，为全体友军壮势。",
-      "mechanic": "友军全体伤害提高 25%，持续 3 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "music",
       "palette": [
@@ -3398,7 +3398,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "镇门架盾",
       "copy": "让铜绿重盾与城门徽的光沿身合拢，筑起短暂护盾。",
-      "mechanic": "自身获得 12% 最大生命护盾。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -3415,7 +3415,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "封街镇砸",
       "copy": "引动铜绿重盾与城门徽，在主目标近旁连番炸开。",
-      "mechanic": "最多 3 个邻近目标各受 155% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "ward",
       "palette": [
@@ -3468,7 +3468,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "月相封足",
       "copy": "以裂月冠与歪曲权杖震住目标，让它片刻无法行动。",
-      "mechanic": "单体 105% 伤害，眩晕 0.8 秒。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -3485,7 +3485,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "暮月圣判",
       "copy": "引动裂月冠与歪曲权杖，让一道道判罚同时砸向敌阵。",
-      "mechanic": "全体敌人各受 145% 伤害。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [
@@ -3538,7 +3538,7 @@ const PaperEnemySkills = {
     "skill": {
       "name": "王权蚀印",
       "copy": "以破王冠与紫色裂纹击穿目标防备，在伤口留下易伤印记。",
-      "mechanic": "单体 120% 伤害，易伤 3 秒。首次约 3.5 秒后可施放，冷却 6 秒。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "mark",
       "palette": [
@@ -3555,7 +3555,7 @@ const PaperEnemySkills = {
     "ult": {
       "name": "余烬加冕",
       "copy": "让破王冠与紫色裂纹骤然爆亮，压住整支敌队并将其短暂震晕。",
-      "mechanic": "全体敌人各受 120% 伤害，眩晕 0.5 秒。大招怒气达到 100 自动施放并清空怒气。",
+      "mechanic": "现役机制与倍率从战斗规则读取。",
       "status": "live",
       "motif": "shadow",
       "palette": [

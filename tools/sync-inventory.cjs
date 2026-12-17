@@ -48,7 +48,10 @@ refs+='\n配置间隔尚未乘全局系数 '+P.attackIntervalScale+'，不等于
 for(const h of Object.values(P.heroes)){
  refs+='\n## '+h.title+' · '+h.name+'（'+h.id+'）\n\n';
  refs+='- 主将：'+h.leader+'\n- 普攻：'+h.basic+'（本体单目标）\n';
- for(const [i,[name,desc,final]] of h.moves.entries())refs+='- '+P.tracks[i]+'「'+name+'」：'+desc+'。Ⅲ：'+final+'。\n';
+ for(const [i,[name]] of h.moves.entries()){
+  const info=P.heroBudget.describe(h.id,i,0);
+  refs+='- '+P.tracks[i]+'「'+name+'」：'+info.mechanic+' Ⅳ：'+info.capstone+'。\n';
+ }
 }
 const size=f=>fs.statSync(path.join(assets,f)).size;
 const kib=n=>(n/1024).toFixed(1);

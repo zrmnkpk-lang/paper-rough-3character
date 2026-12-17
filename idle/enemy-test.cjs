@@ -72,7 +72,7 @@ for(const [id,q] of Object.entries(E.cards)){
   const event=kind==='skill'&&q.skill.every?'basic':kind;
   assert.ok(b.events.some(e=>e.u===caster.key&&e.kind===event),id+' '+event);
   if(kind==='ult')assert.equal(caster.rage,0);
-  if(event==='basic')assert.equal(caster.rage,10.5);
+  if(event==='basic')assert.ok(Math.abs(caster.rage-(3+3.5*.05))<1e-8);
   if(kind==='skill'||kind==='ult'){
    const move=q[kind];
    const fx=({hit:'hit',weak:'hit',mark:'mark',stun:'stun',area:'hit',heal:'heal',selfheal:'heal',shield:'shield',anthem:'anthem',all:'hit',allstun:'stun'})[move.kind];

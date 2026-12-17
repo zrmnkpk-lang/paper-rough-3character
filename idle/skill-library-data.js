@@ -1,6 +1,7 @@
 'use strict';
 const PaperSkillLibrary=(()=>{
  const node=typeof module!=='undefined'&&!!module.exports;
+ const P=node?require('./engine.js'):(typeof Paper==='undefined'?null:Paper);
  const visual=node?require('./skill-visual.js'):PaperSkillVisual;
  const hero=node?require('./skill-hero-data.js'):PaperHeroSkills;
  const enemy=node?require('./skill-enemy-data.js'):PaperEnemySkills;
@@ -32,10 +33,26 @@ const PaperSkillLibrary=(()=>{
   if(!spec)return null;
   return match[2]==='icon'?visual.icon(spec):visual.frame(spec,match[3]);
  }
+ function mechanicFor(id,slot,q){
+  const [kind,slug]=id.split(':');
+  if(kind==='hero'){
+   if(slot==='main')return q.mechanic;
+   const budget=P?.heroBudget??(typeof PaperHeroBudget!=='undefined'?PaperHeroBudget:typeof HeroCombatBudget!=='undefined'?HeroCombatBudget:null);
+   const base=budget?.describe?.(slug,slot,0),max=budget?.describe?.(slug,slot,4);
+   const capstone=max?.capstone&&Number.isFinite(max.budget)?'4级等效预算 '+(+(max.budget*100).toFixed(2))+'%，质变：'+max.capstone+'。':'';
+   return [base?.mechanic??q.mechanic,capstone].filter(Boolean).join(' ');
+  }
+  const card=P?.enemies.cards[slug];
+  if(!card||slot==='main'||q.status==='concept')return q.mechanic;
+  const latest=slot==='ult'?card.ult:card.skill;
+  if(!latest?.detail)return q.mechanic;
+  const trigger=slot==='ult'?'怒气达到100时，下次可出招时自动施放。':latest.every?'随普攻自动触发，无独立冷却。':'首次约3.5秒后可施放，冷却'+(latest.cooldown??8)+'秒。';
+  return latest.detail+'。'+trigger;
+ }
  function forCharacter(id){
   return all[id]?fixedKeys.map(slot=>{
    const q=all[id][slot],base='skill.'+slot;
-   return {slot,label:slots[slot],name:q.name,copy:q.copy,mechanic:q.mechanic,status:q.status,motif:q.motif,palette:q.palette,
+   return {slot,label:slots[slot],name:q.name,copy:q.copy,mechanic:mechanicFor(id,slot,q),status:q.status,motif:q.motif,palette:q.palette,
     iconId:base+'.icon',copyId:base+'.copy',frames:frames.map((f,i)=>({...f,id:base+'.fx.'+f.phase,description:q.phases[i]}))};
   }):[];
  }

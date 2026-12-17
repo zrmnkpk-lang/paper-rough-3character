@@ -1,0 +1,59 @@
+'use strict';
+// CHROME=/path/to/chromium node idle/combat-budget-ui-test.cjs
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
+ try{
+  for(const size of [[1440,900],[390,844]]){
+   const page=await browser.newPage({viewport:{width:size[0],height:size[1]},reducedMotion:'reduce'});
+   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.goto(process.env.GAME_URL||pathToFileURL(path.join(__dirname,'index.html')).href);
+   await page.locator('.book-cover').waitFor();
+   await page.evaluate(()=>{
+    // Place a legitimate party in a saved reward state so the fixture can
+    // exercise three upgrade levels without waiting through three battles.
+    r=P.startSquad('paladin',['paladin','ember','cleric']);
+    r.party[0].skills=[2,3,0];
+    r.phase='reward';
+    r.wins=1;
+    r.offer=[{id:'paladin',i:0,lv:3},{id:'paladin',i:1,lv:4},{id:'team',i:2,lv:1}];
+    selected=r.party[0].id;
+    render();
+   });
+   const reward=page.locator('.picks .pick');
+   assert.equal(await reward.count(),3);
+   assert.match(await reward.nth(0).innerText(),/Lv\.3 \/ 4/);
+   assert.doesNotMatch(await reward.nth(0).innerText(),/质变/);
+   assert.equal(await reward.nth(0).evaluate(el=>el.classList.contains('rare')),false);
+   assert.match(await reward.nth(1).innerText(),/Lv\.4 \/ 4/);
+   assert.match(await reward.nth(1).innerText(),/质变/);
+   assert.equal(await reward.nth(1).evaluate(el=>el.classList.contains('rare')),true);
+   assert.match(await reward.nth(2).innerText(),/Lv\.1 \/ 5[\s\S]+怒气获取/);
+   assert.equal(await page.evaluate(()=>P.pool(r).some(q=>q.id==='paladin'&&q.i===1&&q.lv===4)),true,'Lv.4 appears in the real upgrade pool');
+   await reward.nth(1).click();
+   await page.locator('.scene').waitFor();
+   assert.equal(await page.evaluate(()=>r.party[0].skills[1]),4);
+   assert.equal(await page.evaluate(()=>P.pool(r).some(q=>q.id==='paladin'&&q.i===1)),false,'No Lv.5 hero upgrade after capstone');
+   await page.evaluate(()=>popup(info('paladin',r.party[0].skills)));
+   const notes=page.locator('dialog details');
+   assert.deepEqual(await notes.locator('summary').allTextContents(),['被动 · 铁誓　Lv.2 / 4','小技能 · 裂日　Lv.4 / 4','大招 · 晨誓壁垒　Lv.0 / 4']);
+   await notes.nth(1).locator('summary').click();
+   assert.match(await notes.nth(1).locator('p').innerText(),/Lv\.4 质变/);
+   assert.doesNotMatch(await notes.nth(1).locator('p').innerText(),/Ⅲ|每级 \+25%/);
+   await page.locator('[data-cmd="close"]').click();
+   await page.evaluate(()=>{
+    field(true);cancelAnimationFrame(tick);
+    b.units[0].weakness=b.time+1;
+    b.units[0].marked=b.time+1;
+    sync();
+   });
+   assert.equal(await page.locator('#u0 em').textContent(),'易伤 · 虚弱');
+   await page.evaluate(()=>{b.units[0].weakness=0;sync()});
+   assert.equal(await page.locator('#u0 em').textContent(),'易伤');
+   assert.deepEqual(errors,[]);
+   await page.close();
+   console.log(size[0],'hero Lv.4 capstone badge, upgrade text, unchanged team cap and weakness HUD verified');
+  }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

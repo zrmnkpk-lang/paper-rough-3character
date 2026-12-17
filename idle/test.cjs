@@ -84,7 +84,7 @@ for(let j=0;j<70;j++){
    assert.deepEqual(p.skills,Array(3).fill(r.wins===22?1:0));
   }else if(r.phase==='reward'){
    assert.equal(new Set(r.offer.map(x=>x.id+x.i)).size,3);
-   assert(r.offer.every(x=>x.id==='team'?x.lv<=5:x.lv<=3&&r.party.some(p=>p.id===x.id)));
+   assert(r.offer.every(x=>x.id==='team'?x.lv<=5:x.lv<=4&&r.party.some(p=>p.id===x.id)));
    assert(P.choose(r,0,rand));assert(!P.choose(r,0,rand));
   }else{
    assert.equal(r.party.length,r.stage<8?3:r.stage<22?4:5);
@@ -103,7 +103,7 @@ for(let j=0;j<70;j++){
 assert(success>0&&casts>0);
 for(const id of P.ids){
  const r=P.run(id);P.join(r,id,rand);P.join(r,r.offer[0],rand);P.join(r,r.offer[0],rand);
- r.boost=[5,5,5];r.party[0].skills=[3,3,3];
+ r.boost=[5,5,5];r.party[0].skills=[4,4,4];
  assert(!P.pool(r).some(x=>x.id==='team'||x.id===id));
  for(const kind of ['basic','skill','ult']){
   const b=P.battle(r),u=b.units[0],enemy=b.units.find(x=>!x.ally);
