@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>基础数值看板 · 折昼残章</title>
+<link rel="stylesheet" href="balance.css?v=1">
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+ <div><div class="eyebrow">折昼残章 · 同行之书</div><h1>基础数值看板</h1><p class="intro">集中调整英雄与敌人的生命、攻击、射程和攻击间隔。</p></div>
+ <a href="./" class="secondary">返回正式游戏 ↗</a>
+</header>
+<section class="draft-bar" aria-label="草稿与试玩">
+ <div class="draft-info"><strong id="draft-state">正在读取</strong><span id="draft-detail"></span></div>
+ <div class="actions">
+  <button type="button" id="copy">复制变更</button>
+  <button type="button" id="reset-all">全部恢复</button>
+  <button type="button" id="save">保存草稿</button>
+  <a class="primary" id="play" href="./?balance=draft" target="_blank" rel="noopener">用草稿试玩 ↗</a>
+ </div>
+</section>
+<p id="notice" role="status" aria-live="polite"></p>
+<section class="workspace" aria-label="角色基础属性">
+ <div class="toolbar">
+  <div class="switch" role="group" aria-label="角色阵营">
+   <button data-side="hero" aria-pressed="true">英雄 <span id="hero-count">18</span></button>
+   <button data-side="enemy" aria-pressed="false">敌人 <span id="enemy-count">51</span></button>
+  </div>
+  <div class="filters">
+   <label><span class="sr">搜索角色</span><input id="search" type="search" placeholder="搜索角色名、职业或 ID"></label>
+   <label><span class="sr">章节</span><select id="chapter"><option value="">全部章节</option><option value="0">第一章</option><option value="1">第二章</option><option value="2">第三章</option></select></label>
+   <label><span class="sr">敌人品级</span><select id="tier"><option value="">全部品级</option><option value="weak">弱敌</option><option value="strong">强敌</option><option value="boss">首领</option></select></label>
+   <label><span class="sr">近战或远程</span><select id="range"><option value="">全部射程类型</option><option value="melee">近战</option><option value="ranged">远程</option></select></label>
+   <label class="check"><input type="checkbox" id="only-changed">只看改动</label>
+  </div>
+ </div>
+ <div id="table-scroll" class="table-scroll" tabindex="0" aria-label="可横向滚动的属性表">
+  <table>
+   <thead><tr>
+    <th scope="col"><button data-sort="name">角色 <span></span></button></th>
+    <th scope="col"><button data-sort="hp">生命 <span></span></button></th>
+    <th scope="col"><button data-sort="power">攻击 <span></span></button></th>
+    <th scope="col"><button data-sort="reach">射程 <span></span></button></th>
+    <th scope="col"><button data-sort="delay">配置间隔 <small>秒</small> <span></span></button></th>
+    <th scope="col" class="derived"><button data-sort="derived">战斗基础间隔 <small>秒</small> <span></span></button></th>
+    <th scope="col"><span class="sr">恢复此角色</span></th>
+   </tr></thead>
+   <tbody id="rows"></tbody>
+  </table>
+ </div>
+ <footer class="foot"><span id="count"></span><span>射程为战场坐标的直线距离，非格数。间隔不等于动作时长。</span></footer>
+</section>
+<aside class="storage" aria-label="保存说明">
+ <details><summary>草稿与 GitHub 正式版有什么区别？</summary>
+  <p>草稿存在此浏览器，刷新后还能继续调，试玩也只读这里；不需要下载或导入 JSON。换浏览器或清理网站数据不会同步草稿。</p>
+  <p>正式版由 GitHub 部署。GitHub Pages 网页没有仓库写权限，不能把令牌放进页面；直接写 GitHub 需要通过有授权的服务签入，再提交变更。现阶段可复制变更供审核，确认后才更新正式版。</p>
+ </details>
+ <details><summary>这里的数值和正式对战怎么算？</summary>
+  <p>本表编辑的是角色基础值。战斗基础间隔按配置间隔乘以游戏的全局倍率；实际出招还受主将、状态、追击和技能演出影响。敌人生命与攻击会应用实际关卡的成长倍率，本表不修改敌人抽取、成长率和技能。</p>
+ </details>
+</aside>
+<dialog id="copy-dialog"><form method="dialog"><h2>数值变更清单</h2><p>将以下清单复制给仓库维护者，确认后再更新正式版。</p><label><span class="sr">数值变更清单</span><textarea id="copy-text" rows="8" readonly></textarea></label><div class="actions"><button>关闭</button><button type="button" class="primary" id="copy-now">复制文本</button></div></form></dialog>
+<noscript>请开启 JavaScript 后使用数值编辑和试玩。</noscript>
+</main>
+<script src="enemy-data.js?v=balance1"></script>
+<script src="balance-core.js?v=balance1"></script>
+<script src="engine.js?v=balance1"></script>
+<script src="balance-ui.js?v=1"></script>
+</body>
+</html>

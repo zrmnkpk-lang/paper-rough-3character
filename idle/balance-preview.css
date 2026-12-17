@@ -1,0 +1,36 @@
+/* Opt-in sandbox notice only; ordinary story never renders this element. */
+.balance-trial-banner {
+ position: fixed;
+ z-index: 310;
+ bottom: max(6px, env(safe-area-inset-bottom));
+ left: 50%;
+ transform: translateX(-50%);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 12px;
+ width: max-content;
+ max-width: calc(100vw - 16px);
+ padding: 5px 10px;
+ background: #29201bf5;
+ border: 1px solid #9e7951;
+ border-radius: 7px;
+ color: #fff0d2;
+ box-shadow: 0 2px 16px #0008;
+ font: 12px/1.4 system-ui,sans-serif;
+ text-align: center;
+}
+.balance-trial-banner a {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ color: #ffdaa0;
+ min-height: 28px;
+ white-space: nowrap;
+ text-decoration: underline;
+ text-underline-offset: 2px;
+}
+.balance-trial-banner a:focus-visible {outline: 2px solid #f2cc82;outline-offset: 3px}
+@media(max-width: 460px) {
+ .balance-trial-banner {gap: 8px; font-size: 11px; padding: 3px 7px}
+}

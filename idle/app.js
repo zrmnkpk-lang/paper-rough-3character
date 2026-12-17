@@ -1,17 +1,41 @@
 'use strict';
 const P=Paper,A=document.querySelector('#app'),D=document.querySelector('#help');
+const balanceMode=new URLSearchParams(location.search).get('balance')==='draft';
+// Never read or write normal story progress in a balance trial. Refresh loads a
+// fresh trial with the most recently saved draft rather than stale party HP.
+const storyStorage=(which)=>{
+ if(!balanceMode)return {
+  getItem:key=>window[which].getItem(key),setItem:(key,value)=>window[which].setItem(key,value),removeItem:key=>window[which].removeItem(key)
+ };
+ const cache=new Map();
+ return {getItem:key=>cache.get(key)??null,setItem:(key,value)=>cache.set(key,value),removeItem:key=>cache.delete(key)};
+};
+const storyLocal=storyStorage('localStorage'),storySession=storyStorage('sessionStorage');
+if(balanceMode){
+ const {state,draft}=PaperBalance.inspectDraft(P);
+ const changed=PaperBalance.applyDraft(P,draft);
+ const banner=document.createElement('aside');
+ banner.className='balance-trial-banner';
+ const label=document.createElement('strong');
+ label.textContent=changed?'草稿试玩 · '+changed+' 位已调整':state==='invalid'?'草稿无效 · 使用正式数值':'未检测到数值变更 · 使用正式数值';
+ banner.append(label);
+ for(const [href,text] of [['balance.html','返回数值看板'],['./','退出试玩']]){
+  const a=document.createElement('a');a.href=href;a.textContent=text;banner.append(a);
+ }
+ document.body.prepend(banner);
+}
 const key='paper-dawn/party-v1',drawKey=key+'/lead-offer',squadKey=key+'/squad-draft',stageKey=key+'/book-stage',H=P.heroes;
 let leadOffer=[],squadPicks=[],squadLeader=null,focusedHero=null,bookStage='cover',flipTimer=0,enteringTavern=false;
 function saveDraft(){
- try{localStorage.setItem(squadKey,JSON.stringify({picks:squadPicks,lead:squadLeader}))}catch{}
+ try{storyLocal.setItem(squadKey,JSON.stringify({picks:squadPicks,lead:squadLeader}))}catch{}
 }
 function rollLeads(){
  leadOffer=P.drawLeads();squadPicks=[];squadLeader=null;focusedHero=null;selected=leadOffer[0];
- try{localStorage.setItem(drawKey,JSON.stringify(leadOffer))}catch{}
+ try{storyLocal.setItem(drawKey,JSON.stringify(leadOffer))}catch{}
  saveDraft();
 }
-function setBookStage(s){bookStage=s;try{if(s==='cover')sessionStorage.removeItem(stageKey);else sessionStorage.setItem(stageKey,s)}catch{}}
-try{const saved=sessionStorage.getItem(stageKey);if(saved==='prologue'||saved==='tavern')bookStage=saved}catch{}
+function setBookStage(s){bookStage=s;try{if(s==='cover')storySession.removeItem(stageKey);else storySession.setItem(stageKey,s)}catch{}}
+try{const saved=storySession.getItem(stageKey);if(saved==='prologue'||saved==='tavern')bookStage=saved}catch{}
 const tavernSpots=Object.freeze([
  {x:54.5,y:55.5,depth:.84,facing:1,z:4,mx:18,my:49,delay:0,dur:3.1},
  {x:67,y:54.5,depth:.84,facing:1,z:4,mx:50,my:48,delay:-1.1,dur:3.5},
@@ -81,15 +105,15 @@ const basicPreloaded=warmAtlas(Object.keys(PaperSize),basicAtlas);
 const walkPreloaded=warmAtlas(PaperDuo.ids,id=>PaperDuo.frame(id,'walk',0).src);
 const img=(id,pose='idle')=>'<img alt="" draggable="false" '+(pose==='idle'?'class="hero-art'+(id==='blossom'?' flying':'')+'" style="'+figureStyle(id)+'" ':'')+'src="'+art(id,pose)+'">';
 const btn=(cmd,text,c='')=>'<button type="button" class="'+c+'" data-cmd="'+cmd+'">'+text+'</button>';
-function save(){try{if(r)localStorage.setItem(key,JSON.stringify(r));else localStorage.removeItem(key)}catch{}}
-try{let a=JSON.parse(localStorage.getItem(key));if(a&&P.migrate)a=P.migrate(a);if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=r.lead}}catch{}
+function save(){try{if(r)storyLocal.setItem(key,JSON.stringify(r));else storyLocal.removeItem(key)}catch{}}
+try{let a=JSON.parse(storyLocal.getItem(key));if(a&&P.migrate)a=P.migrate(a);if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=r.lead}}catch{}
 if(!r){
- try{leadOffer=JSON.parse(localStorage.getItem(drawKey))||[]}catch{}
+ try{leadOffer=JSON.parse(storyLocal.getItem(drawKey))||[]}catch{}
  if(!Array.isArray(leadOffer)||new Set(leadOffer).size!==6||leadOffer.length!==6||!leadOffer.every(id=>H[id]))rollLeads();
  else{
   selected=leadOffer[0];
   try{
-   const d=JSON.parse(localStorage.getItem(squadKey));
+   const d=JSON.parse(storyLocal.getItem(squadKey));
    if(d&&Array.isArray(d.picks)){
     squadPicks=[...new Set(d.picks.filter(id=>leadOffer.includes(id)))].slice(0,3);
     squadLeader=squadPicks.includes(d.lead)?d.lead:(squadPicks[0]||null);
@@ -132,7 +156,8 @@ const paperCard=(id,turn=false)=>turn?PaperPortrait.battle(id):'<span class="car
 const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+paperCard(id,cmd==='slot')+meta+'</button>';
 function info(id,skills=[0,0,0]){
  const h=H[id],memo=keeperQuotes[id]?'<p class="keeper-memo"><small>戈多雷闲话</small>'+keeperQuotes[id]+'</p>':'';
- return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+memo+'<p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　单体伤害</p>'+h.moves.map(([title,desc,final],i)=>'<details><summary>'+P.tracks[i]+' · '+title+(skills[i]?'　Lv.'+skills[i]:'')+'</summary><p>'+desc+'。<br>Ⅲ · '+final+'</p></details>').join('');
+ const stats=balanceMode?'<p>试玩基础数值 · 生命 '+h.hp+' · 攻击 '+h.power+' · 射程 '+h.reach+' · 间隔 '+Number((h.delay*P.attackIntervalScale).toFixed(4))+' 秒</p>':'';
+ return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　单体伤害</p>'+h.moves.map(([title,desc,final],i)=>'<details><summary>'+P.tracks[i]+' · '+title+(skills[i]?'　Lv.'+skills[i]:'')+'</summary><p>'+desc+'。<br>Ⅲ · '+final+'</p></details>').join('');
 }
 function tavernSignMarkup(showSub=true){
  return '<span class="tavern-hanging-sign" aria-hidden="true">'+signBracketSvg+
@@ -515,7 +540,7 @@ function openSettings(){
  popup('<div class="settings-modal"><h2>设置</h2><p class="settings-sub">'+sub+'</p><div class="settings-list">'+items+'</div></div>');
 }
 function guide(){
- const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；烬火祭司和圣骑士使用五帧普攻、六帧步行，其他英雄保留三帧普攻。英雄出招时原地站定，收招后再追击。<a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看两位英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。每次选择后自动保存至本浏览器。</p>';
+ const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；烬火祭司和圣骑士使用五帧普攻、六帧步行，其他英雄保留三帧普攻。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看两位英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(balanceMode?'试玩进度不写入正式存档；重新打开会从头开始。':'每次选择后自动保存至本浏览器。')+'</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){

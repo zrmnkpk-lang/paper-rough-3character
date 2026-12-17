@@ -1,0 +1,63 @@
+'use strict';
+// The official definitions remain the defaults; drafts are opt-in, per origin and browser.
+const PaperBalance = (() => {
+ const key='paper-dawn/balance-draft-v1';
+ const fields=Object.freeze(['hp','power','reach','delay']);
+ const fieldLimits=Object.freeze({
+  hp:Object.freeze({min:1,max:100000}),power:Object.freeze({min:1,max:100000}),
+  reach:Object.freeze({min:.1,max:10}),delay:Object.freeze({min:.1,max:60})
+ });
+ const groups=['hero','enemy'];
+ const empty=()=>({hero:{},enemy:{}});
+ const isRecord=x=>x!==null&&typeof x==='object'&&(Object.getPrototypeOf(x)===Object.prototype||Object.getPrototypeOf(x)===null);
+ const roster=paper=>({hero:paper.heroes,enemy:paper.enemies.cards});
+ function baseline(paper){
+  const table=roster(paper);
+  return Object.fromEntries(groups.map(group=>[group,Object.fromEntries(Object.entries(table[group]).map(([id,c])=>
+   [id,Object.fromEntries(fields.map(f=>[f,c[f]]))]))]));
+ }
+ function validate(field,value){
+  const limit=Object.hasOwn(fieldLimits,field)?fieldLimits[field]:null;
+  return !!limit&&Number.isFinite(value)&&value>=limit.min&&value<=limit.max&&+value.toFixed(4)===value;
+ }
+ function normalize(paper,draft){
+  if(!isRecord(draft)||Object.keys(draft).some(k=>!groups.includes(k)))throw new Error('草稿必须包含可识别的英雄或敌人数值');
+  const table=roster(paper),clean=empty();
+  for(const group of groups){
+   if(!Object.hasOwn(draft,group))continue;
+   if(!isRecord(draft[group]))throw new Error('草稿角色列表无效');
+   for(const [id,patch] of Object.entries(draft[group])){
+    if(!Object.hasOwn(table[group],id)||!isRecord(patch))throw new Error('草稿包含无法识别的角色');
+    const changed={};
+    for(const [field,value] of Object.entries(patch)){
+     if(!validate(field,value))throw new Error('草稿包含超出范围的数值');
+     if(value!==table[group][id][field])changed[field]=value;
+    }
+    if(Object.keys(changed).length)clean[group][id]=changed;
+   }
+  }
+  return clean;
+ }
+ function inspectDraft(paper){
+  try{
+   const raw=localStorage.getItem(key);
+   if(raw===null)return {state:'missing',draft:empty()};
+   const draft=normalize(paper,JSON.parse(raw));
+   return {state:'ok',draft};
+  }catch{return {state:'invalid',draft:empty()}}
+ }
+ const readDraft=paper=>inspectDraft(paper).draft;
+ function writeDraft(paper,draft){
+  const clean=normalize(paper,draft);
+  localStorage.setItem(key,JSON.stringify(clean));
+  return clean;
+ }
+ function clearDraft(){localStorage.removeItem(key)}
+ function applyDraft(paper,draft){
+  const clean=normalize(paper,draft),table=roster(paper);
+  for(const group of groups)for(const [id,patch] of Object.entries(clean[group]))Object.assign(table[group][id],patch);
+  return Object.values(clean).reduce((n,rows)=>n+Object.keys(rows).length,0);
+ }
+ return Object.freeze({key,fields,fieldLimits,validate,baseline,normalize,inspectDraft,readDraft,writeDraft,clearDraft,applyDraft});
+})();
+if(typeof module!=='undefined')module.exports=PaperBalance;
