@@ -79,7 +79,24 @@ const Paper = (() => {
  ['积风','每第三次普攻伤害 +55%，每级 +15%','同时眩晕目标 1 秒'],
  ['逆卷','对目标及附近敌人造成 120% 伤害，每级 +25%，眩晕 0.8 秒','同时清空这些敌人的怒气'],
  ['暴风之眼','全体敌人受到 170% 伤害，每级 +35%，眩晕 1 秒','对仍存活的攻击最高者追加 180% 伤害']);
- const ids=Object.keys(heroes),chapters=['宫外林地','宫城石板广场','烬冠王庭'],team=['生命','伤害','回怒'],tracks=['被动','小技能','大招'];
+ const ids=Object.keys(heroes),chapters=['宫外林地','宫城石板广场','烬冠王庭'],tracks=['被动','小技能','大招'];
+ const blessingCap=5;
+ // The first three indices are part of the save format; only append new blessings.
+ const blessings=Object.freeze([
+  {name:'长明灯',label:'全队最大生命',rate:.035,icon:'lantern'},
+  {name:'日之锋',label:'全队攻击力',rate:.03,icon:'sunpillar'},
+  {name:'蝶之舞',label:'全队怒气获取',rate:.03,icon:'moth'},
+  {name:'远星之锋',label:'远程英雄攻击力',rate:.034,icon:'sunpillar',role:'ranged'},
+  {name:'近锋誓言',label:'近战英雄攻击力',rate:.036,icon:'sunpillar',role:'melee'},
+  {name:'守壁之心',label:'近战英雄最大生命',rate:.045,icon:'lantern',role:'melee'},
+  {name:'追风之弦',label:'远程英雄攻速',rate:.034,icon:'moth',role:'ranged'}
+ ].map(Object.freeze));
+ const team=Object.freeze(blessings.map(q=>q.label));
+ // Drafts change the playable range, not which role a blessing applies to.
+ const meleeRoster=new Set(ids.filter(id=>heroes[id].reach<2));
+ const blessingLevel=(r,i)=>Math.min(blessingCap,Math.max(0,Math.floor(Number(r.boost?.[i])||0)));
+ const boostValue=(r,i)=>blessingLevel(r,i)*blessings[i].rate;
+ const boostLevels=r=>blessings.map((_,i)=>blessingLevel(r,i));
  const stages=chapters.flatMap((name,ch)=>Array.from({length:chapterSize},(_,i)=>Object.freeze({
   name,ch,n:i+1,boss:i===chapterSize-1,eventType:'battle'
  })));
@@ -131,6 +148,20 @@ const Paper = (() => {
  function migrate(r){
   if(!r||!Number.isInteger(r.stage)||!Array.isArray(r.party))return r;
   repairPartyCells(r);
+  const oldBoosts=Array.isArray(r.boost)&&r.boost.length<blessings.length&&!r.blessingVersion;
+  const oldHpLevel=blessingLevel(r,0);
+  r.boost=boostLevels(r);
+  if(oldBoosts){
+   // Keep wound fraction (and keep a dead hero dead) when an old full-health cap shrinks.
+   for(const p of r.party){
+    const h=heroes[p.id];
+    if(!h||!Number.isFinite(p.hp))continue;
+    const oldLeader=r.lead==='cleric'?.12:r.lead==='nightwatch'&&h.reach<2?.15:0;
+    const oldMax=Math.round(h.hp*(1+oldHpLevel*.1+oldLeader)),newMax=maxHP(r,p);
+    p.hp=p.hp<=0?0:Math.min(newMax,Math.max(1,Math.round(p.hp/Math.max(1,oldMax)*newMax)));
+   }
+  }
+  r.blessingVersion=1;
   if(r.campaign===3)return r;
   const oldLengths=r.campaign===2?[13,13,13]:[11,9,9];
   const convert=index=>{
@@ -153,8 +184,12 @@ const Paper = (() => {
  }
  const seedForRun=()=>Math.floor(Math.random()*4294967296);
  const isLate=r=>r.party.length===4&&r.phase==='recruit';
- function run(lead,excluded=[]){return {campaign:3,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],boost:[0,0,0],stage:0,phase:'recruit',offer:[],wins:0};}
- const maxHP=(r,p)=>Math.round(heroes[p.id].hp*(1+r.boost[0]*.1+(r.lead==='cleric'?.12:r.lead==='nightwatch'&&heroes[p.id].reach<2?.15:0)));
+ function run(lead,excluded=[]){return {campaign:3,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],boost:blessings.map(()=>0),blessingVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
+ const maxHP=(r,p)=>{
+  const melee=meleeRoster.has(p.id);
+  const leader=r.lead==='cleric'?.12:r.lead==='nightwatch'&&melee?.15:0;
+  return Math.round(heroes[p.id].hp*(1+boostValue(r,0)+(melee?boostValue(r,5):0)+leader));
+ };
  function pick(a,rng=Math.random,count=3){
   a=a.slice();const out=[];while(a.length&&out.length<count)out.push(a.splice(Math.floor(rng()*a.length),1)[0]);return out;
  }
@@ -191,7 +226,14 @@ const Paper = (() => {
   const p=r.party.find(q=>q.id===id),other=r.party.find(q=>q.cell===cell);
   if(!p)return false;if(other)other.cell=p.cell;p.cell=cell;return true;
  }
- function pool(r){return [{id:'team',skills:r.boost},...r.party].flatMap(p=>p.skills.flatMap((lv,i)=>lv<(p.id==='team'?5:4)?[{id:p.id,i,lv:lv+1}]:[]))}
+ function pool(r){
+  const parties=new Set(r.party.map(q=>meleeRoster.has(q.id)?'melee':'ranged'));
+  const teamChoices=boostLevels(r).flatMap((lv,i)=>{
+   const role=blessings[i].role;
+   return lv<blessingCap&&(!role||parties.has(role))?[{id:'team',i,lv:lv+1}]:[];
+  });
+  return teamChoices.concat(r.party.flatMap(p=>p.skills.flatMap((lv,i)=>lv<4?[{id:p.id,i,lv:lv+1}]:[])));
+ }
  function win(r,b,rng){
   if(r.phase!=='deploy'||b.result!=='win'||b.stage!==r.stage)return false;
   r.wins++;
@@ -201,8 +243,12 @@ const Paper = (() => {
  }
  function choose(r,index,rng){
   if(r.phase!=='reward'||!r.offer[index])return false;
-  const {id,i}=r.offer[index],a=id==='team'?r.boost:r.party.find(p=>p.id===id).skills;
-  const hp=r.party.map(p=>maxHP(r,p));a[i]++;r.party.forEach((p,j)=>p.hp+=maxHP(r,p)-hp[j]);
+  const {id,i}=r.offer[index],isTeam=id==='team';
+  if(isTeam){r.boost=boostLevels(r);r.blessingVersion=1}
+  const a=isTeam?r.boost:r.party.find(p=>p.id===id)?.skills;
+  if(!Number.isInteger(i)||!Number.isInteger(a?.[i])||a[i]>=(isTeam?blessingCap:4))return false;
+  const hp=r.party.map(p=>maxHP(r,p));a[i]++;
+  r.party.forEach((p,j)=>{if(p.hp>0)p.hp+=maxHP(r,p)-hp[j]});
   r.offer=[];if(r.wins===stages.length)r.phase='end';
   else{r.stage++;r.phase='deploy';if((r.wins===8&&r.party.length===3)||(r.wins===chapterSize+6&&r.party.length===4)){r.phase='recruit';r.offer=pick(recruitPool(r),rng)}}
   return true;
@@ -229,7 +275,10 @@ const Paper = (() => {
    units.push(u);return u;
   }
   for(const p of r.party){
-   const h=heroes[p.id],u=spawn(p.id,true,p.cell,maxHP(r,p),h.power*(1+.1*r.boost[1]+(r.lead==='gunslinger'?.12:0)),h.delay*(r.lead==='hunter'?.88:1),h.reach);
+   const h=heroes[p.id],melee=meleeRoster.has(p.id);
+   const power=h.power*(1+boostValue(r,1)+boostValue(r,melee?4:3)+(r.lead==='gunslinger'?.12:0));
+   const delay=h.delay*(r.lead==='hunter'?.88:1)/(1+(melee?0:boostValue(r,6)));
+   const u=spawn(p.id,true,p.cell,maxHP(r,p),power,delay,h.reach);
    u.hp=p.hp;u.skills=p.skills.slice();
    // Do not read temporary battle resources from saved party data.
    // Opening bonuses are granted afresh only when combat starts, never on the formation screen.
@@ -280,7 +329,7 @@ const Paper = (() => {
   function immune(u,v,until){v.immune=until;emit('ward',u,v)}
   function shield(u,v,x){if(r.lead==='tinkerer'&&v.ally)x*=1.25;v.shield+=x;emit('shield',u,v,x,x)}
   function heal(u,v,x){if(!v||!v.hp)return;let d=Math.min(v.max-v.hp,x*(r.lead==="bard"&&v.ally?1.2:r.lead==="witchdoctor"&&v.ally&&v.hp<v.max*.5?1.35:1));v.hp+=d;u.stats.healing+=d;if(d>=1)emit('heal',u,v,d);else{if(d>0)emit('vitals',u,v,d);if(action==='ult'||!action)emit('blessing',u,v)}}
-  function rage(u,a){if(u&&u.hp>0)u.rage=Math.min(rageBudget.cap,u.rage+a*(u.ally?1+.1*r.boost[2]:1))}
+  function rage(u,a){if(u&&u.hp>0)u.rage=Math.min(rageBudget.cap,u.rage+a*(u.ally?1+boostValue(r,2):1))}
   function damage(u,v,x,split=false){
    if(!v||!v.hp||v.immune>t)return;
    if(!split){
@@ -407,6 +456,6 @@ const Paper = (() => {
   }
   return {stage:s,units,step,events,get time(){return t},get result(){return result}};
  }
- return {enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
+ return {enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,blessings,blessingCap,blessingLevel,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
 })();
 if(typeof module!=='undefined')module.exports=Paper;

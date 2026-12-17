@@ -3,7 +3,13 @@
 // in old saves is the unenhanced base ability.
 const PaperHeroBudget=(()=>{
  const EFFECT_BUDGET=Object.freeze({attack:1,hpAttackRatio:20,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1,stun: .45,markPerSecond:1,smallCooldown:8});
- const tiers=Object.freeze({basic:Object.freeze([.5,.625,.75,.875,1.125]),skill:Object.freeze([2,2.5,3,3.5,4.5]),ult:Object.freeze([5,6.25,7.5,8.75,11.5])});
+ // Triple the ordinary upgrade increment, not the underlying spell or
+ // the distinct Lv.4 capstone allocation. Keep tables explicit for the UI.
+ const tiers=Object.freeze({
+  basic:Object.freeze([.50,.875,1.25,1.625,1.875]),
+  skill:Object.freeze([2,3.5,5,6.5,7.5]),
+  ult:Object.freeze([5,8.75,12.5,16.25,19])
+ });
  const level=l=>Math.max(0,Math.min(4,Math.floor(Number(l)||0)));
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
  const fourth=l=>level(l)===4;

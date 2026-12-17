@@ -4,9 +4,9 @@ const Budget=require('./hero-combat-budget.js');
 const ids=['warden','hunter','ember','paladin','gunslinger','frostmage','cleric','axeman','swordsman','druid','bard','nightwatch','captain','alchemist','blossom','witchdoctor','tinkerer','stormcaller'];
 const by=f=>(a,b)=>f(a)-f(b),low=by(a=>a.hp/a.max);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
-assert.deepEqual(Budget.tiers.basic,[.5,.625,.75,.875,1.125]);
-assert.deepEqual(Budget.tiers.skill,[2,2.5,3,3.5,4.5]);
-assert.deepEqual(Budget.tiers.ult,[5,6.25,7.5,8.75,11.5]);
+assert.deepEqual(Budget.tiers.basic,[.5,.875,1.25,1.625,1.875]);
+assert.deepEqual(Budget.tiers.skill,[2,3.5,5,6.5,7.5]);
+assert.deepEqual(Budget.tiers.ult,[5,8.75,12.5,16.25,19]);
 [0,1,.75,2/3,2/3,2/3].forEach((x,n)=>close(Budget.multiFactor(n),x));
 const fake=(id,kind,l,n=3)=>{
  const make=(key,ally)=>({key,ally,hp:500,max:1000,power:50,rage:19,hits:5,skill:0,stats:{healing:0},skills:[l,l,l]});

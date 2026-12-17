@@ -1,6 +1,7 @@
 /* Enemy families, cards and encounter composition shared by the game and review page. */
 const PaperEnemies = (() => {
  const chapterSize=16, bosses=['bastion','boss','regent'];
+ const stageGrowth=.015, strongRatio=1.10, chapterRatio=1.20;
  const cards={}, pools=Array.from({length:3},()=>({weak:[[],[]],strong:[[],[]]}));
  // The skill keys are interpreted by the same battle engine as player actions.
  const effects={
@@ -25,10 +26,11 @@ const PaperEnemies = (() => {
   seal:['攻击并眩晕全体敌人；单体等效 400% 伤害、约 1.67 秒眩晕，按命中数分摊','allstun',4,5/3],
  };
  // Preserve the old per-role / slot ratios. Ch. I melee, with weak and strong
- // sampled equally and bosses excluded, is 75% of existing melee hero means.
+ // sampled equally and bosses excluded, is 60% of existing melee hero means.
  // Hero reference (reach < 2): HP 3550/6, base attack 206/6.
- const ordinaryHPScale=(3550/6*.75)/(242*1.1);
- const ordinaryAttackScale=(206/6*.75)/(15*1.1);
+ const mixedRatio=(1+strongRatio)/2;
+ const ordinaryHPScale=(3550/6*.60)/(242*mixedRatio);
+ const ordinaryAttackScale=(206/6*.60)/(15*mixedRatio);
  const skin={
   knight:'灰甲盾卫、破损鸢盾', archer:'风帽巡弓、木弓与羽箭', hound:'猎犬轮廓、裂口皮革', wraith:'裂布斗篷、半透明幽影',
   lancer:'钢甲长卫、枪旗与长矛', seer:'缄默者、仪杖与遮面兜帽', moth:'层叠翅翼、荧光斑点',
@@ -96,7 +98,7 @@ const PaperEnemies = (() => {
  const read=(s,small=false)=>move(...s.split('/'),small);
  const precise=x=>+x.toFixed(4);
  rows.forEach((items,ch)=>items.forEach(([id,name,art,design,skill,ult],i)=>{
-  const strong=i>=8, far=i%8>=4, slot=i%4, factor=1.5**ch*(strong?1.2:1);
+  const strong=i>=8, far=i%8>=4, slot=i%4, factor=chapterRatio**ch*(strong?strongRatio:1);
   const q=cards[id]={id,name,art,design,model:skin[art],ch,tier:strong?'strong':'weak',far,
    hp:precise((far?188:242)*ordinaryHPScale*factor*[1.18,.91,1.03,.88][slot]),
    power:precise((far?17:15)*ordinaryAttackScale*factor*[.86,1.10,1.02,1.02][slot]),
@@ -113,7 +115,8 @@ const PaperEnemies = (() => {
   cards[id]={id,name,art:id,design:skin[id],model:skin[id],ch,tier:'boss',far,hp,power,delay:1.4,reach:far?4.05:1.24,skill:read(skill,true),ult:read(ult)};
  });
  const probability=n=>n<=5?0:Math.min(1,.5+(n-6)/18);
- const multiplier=n=>1+(n-1)*.03;
+ // Stage 16 is the Boss encounter; it uses the same multiplier as 15.
+ const multiplier=n=>1+(Math.min(chapterSize-1,n)-1)*stageGrowth;
  const rangedBounds=count=>count<2?[0,0]:[Math.ceil(count/3),Math.floor(count/2)];
  function draw(stage,size,rng=Math.random){
   const crown=stage.boss?cards[bosses[stage.ch]]:null;

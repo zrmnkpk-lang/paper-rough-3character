@@ -16,15 +16,15 @@ for(let ch=0;ch<3;ch++){
   for(const tier of ['weak','strong'])assert.equal(E.pools[ch][tier][role].length,4);
   for(const key of ['hp','power']){
    const base=mean(E.pools[ch].weak[role],key);
-   near(mean(E.pools[ch].strong[role],key),base*1.2);
-   if(ch)near(base,mean(E.pools[ch-1].weak[role],key)*1.5);
+   near(mean(E.pools[ch].strong[role],key),base*1.1);
+   if(ch)near(base,mean(E.pools[ch-1].weak[role],key)*1.20);
   }
  }
 }
 for(let i=0;i<P.stages.length;i++){
  const st=P.stages[i];
  assert.equal(st.eventType,'battle');assert.equal(st.n,i%16+1);assert.equal(st.boss,st.n===16);
- near(E.multiplier(st.n),1+(st.n-1)*.03);
+ near(E.multiplier(st.n),1+(Math.min(st.n,15)-1)*.015);
  const p=st.n<=5?0:st.n>=15?1:.5+(st.n-6)/18;
  near(E.probability(st.n),p);
  let strong=0,total=0,seen=new Set(),hasDuplicate=false;

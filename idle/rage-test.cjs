@@ -14,9 +14,9 @@ assert.deepEqual([natural,attack,received],[3.5,3,1.5]);
 for(let lv=0;lv<=5;lv++){
  const {b,hero,enemy}=duel('hunter',lv);
  hero.cd=0;b.step();
- close(hero.rage,(n+attack)*(1+.1*lv));close(enemy.rage,n+received);
+ close(hero.rage,(n+attack)*(1+.03*lv));close(enemy.rage,n+received);
  hero.rage=enemy.rage=0;enemy.cd=0;b.step();
- close(hero.rage,(n+received)*(1+.1*lv));close(enemy.rage,n+attack);
+ close(hero.rage,(n+received)*(1+.03*lv));close(enemy.rage,n+attack);
 }
 {
  const {b,hero,enemy}=duel('hunter');
