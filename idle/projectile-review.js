@@ -186,9 +186,10 @@
   const spell = lanes.find(lane => lane.spec.category === 'orb')?.selected;
   const range = spell && physics.range?.(spell.anchor.weapon);
   const spellNote = range && range[0] !== range[1] ? '魔法弹每发 ' + range.map(numeric).join('–') + ' 单位/秒。' : '';
-  const scale = definitions.types;
-  const scaleNote = scale.shot?.scale === 1 && Object.entries(scale).every(([key,def])=>key==='shot'||def.scale===.75)
-   ? '试射按实战比例：子弹尺寸不变，其余为原来的 75%。'
+  const scales = definitions.types;
+  const nonBulletScales = new Set(Object.entries(scales).filter(([key])=>key!=='shot').map(([,def])=>def.scale??1));
+  const scaleNote = (scales.shot?.scale??1) === 1 && nonBulletScales.size === 1
+   ? '试射按实战比例：子弹尺寸不变，其余为初始版的 ' + Math.round(100*[...nonBulletScales][0]) + '%。'
    : '试射使用当前实战比例。';
   foot.textContent = scaleNote + spellNote + '飞行时间按默认数值，不含出手前摇。' + (reduce.matches ? '当前按减弱动态显示。' : '');
   seedDistance = dist;

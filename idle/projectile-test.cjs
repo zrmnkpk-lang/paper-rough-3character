@@ -32,7 +32,7 @@ for(const [id,q] of Object.entries(types)){
  assert.deepEqual(dimensions(fs.readFileSync(__dirname+'/'+q.src)),[256,128,true],id);
  const s=fs.readFileSync(__dirname+'/'+q.fallbackSrc,'utf8');
  assert.match(s,/^<svg /);assert.match(s,/<path /);
- assert.equal(q.scale,id==='shot'?1:.75);
+ assert.equal(q.scale,id==='shot'?1:.84);
  for(const n of [q.anchorX,q.anchorY,q.fallbackAnchorX,q.fallbackAnchorY])assert.ok(n>0&&n<1,id+' pivot');
 }
 console.log('Per-strike launch anchors, transparent realistic WebPs and SVG fallbacks:',Object.keys(heroes).length,Object.keys(enemies).length,Object.keys(types).length);

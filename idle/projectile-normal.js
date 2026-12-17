@@ -64,6 +64,7 @@ const PaperNormalShot=(()=>{
    n.style.transform='rotate('+Math.atan2(dy,dx)*180/Math.PI+'deg)';
    const toss=!still&&(anchor.weapon==='vial'||anchor.weapon==='tool');
    taper.hidden=still;
+   if(anchor.weapon==='shot')n.style.setProperty('--tip-glint',still ? .74 : .52 + .42 * Math.sin(Math.PI * p));
    art.style.transform='translate('+(-ax*100)+'%,'+(-ay*100)+'%)'+(toss?' rotate('+(360*p)+'deg)':'');
   };
   art.addEventListener('error',()=>{

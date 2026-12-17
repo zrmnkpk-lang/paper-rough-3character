@@ -63,6 +63,26 @@
     linear-gradient(100deg, transparent 20%, rgb(255 222 166 / .10) 55%, rgb(255 229 191 / .55)) center / 100% 24% no-repeat,
     radial-gradient(ellipse at 91% 48%, var(--ink), transparent 76%);
 }
+/* A short silver specular catch on the upper nose, following the bullet's
+   existing pivot. This is not a second projectile, glowy aura, or impact. */
+:where(.board:not([data-projectile-finish="raw"])) .authored-shot[data-weapon="shot"]::after {
+  content: "";
+  position: absolute;
+  left: -2.35%;
+  top: -2.35%;
+  width: clamp(2.6px, 16%, 4.3px);
+  height: clamp(1.1px, 10%, 1.55px);
+  transform: translate(-50%, -50%) rotate(17deg);
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent 0%, #c7d3dc 28%, #fffdf1 55%, #e7debf 74%, transparent 100%);
+  opacity: var(--tip-glint, .72);
+  pointer-events: none;
+  z-index: 3;
+}
+:where(.board:not([data-projectile-finish="raw"])) .authored-shot[data-weapon="shot"][data-material="fallback"]::after {
+  top: -4.7%;
+  left: -3.3%;
+}
 @media (prefers-reduced-motion: reduce) {
   .authored-shot .material-trail { display: none; }
 }
