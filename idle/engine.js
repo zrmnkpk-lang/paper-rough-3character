@@ -3,9 +3,12 @@ const Paper = (() => {
  const enemies=typeof module==='undefined'?PaperEnemies:require('./enemy-data.js');
  const heroBudget=typeof module==='undefined'?HeroCombatBudget:require('./hero-combat-budget.js');
  const {chapterSize}=enemies;
- const heroes = {};
+ const heroes = {}, legacyHeroHP=new Map(), defaultHeroHP=new Map();
+ const heroHPScale=25/20;
  function hero(id,name,title,role,hp,power,delay,reach,leader,basic,...moves){
-   heroes[id]={id,name,title,role,hp,power,delay,reach,leader,basic,moves};
+   const scaledHP=Math.round(hp*heroHPScale);
+   legacyHeroHP.set(id,hp);defaultHeroHP.set(id,scaledHP);
+   heroes[id]={id,name,title,role,hp:scaledHP,power,delay,reach,leader,basic,moves};
  }
  hero('warden','薇拉·诺克特','夜巡者','近战 · 收割',430,40,.85,1.15,'夜行令｜全队对半血以下目标伤害 +25%','弯月斩',
  ['血月','造成伤害回复 8% 生命，每级 +3%','同时治疗最虚弱友军'],
@@ -149,19 +152,24 @@ const Paper = (() => {
   if(!r||!Number.isInteger(r.stage)||!Array.isArray(r.party))return r;
   repairPartyCells(r);
   const oldBoosts=Array.isArray(r.boost)&&r.boost.length<blessings.length&&!r.blessingVersion;
+  const oldHealth=!r.healthVersion;
   const oldHpLevel=blessingLevel(r,0);
   r.boost=boostLevels(r);
-  if(oldBoosts){
-   // Keep wound fraction (and keep a dead hero dead) when an old full-health cap shrinks.
+  if(oldBoosts||oldHealth){
+   // Rescale from the actual previous cap once, preserving wounds and deaths.
+   // An explicit local HP draft remains an absolute override, not a scaled stat.
    for(const p of r.party){
     const h=heroes[p.id];
     if(!h||!Number.isFinite(p.hp))continue;
-    const oldLeader=r.lead==='cleric'?.12:r.lead==='nightwatch'&&h.reach<2?.15:0;
-    const oldMax=Math.round(h.hp*(1+oldHpLevel*.1+oldLeader)),newMax=maxHP(r,p);
+    const melee=meleeRoster.has(p.id);
+    const oldLeader=r.lead==='cleric'?.12:r.lead==='nightwatch'&&(oldBoosts?h.reach<2:melee)?.15:0;
+    const oldBase=oldHealth&&h.hp===defaultHeroHP.get(p.id)?legacyHeroHP.get(p.id):h.hp;
+    const oldBlessings=oldBoosts?oldHpLevel*.1:boostValue(r,0)+(melee?boostValue(r,5):0);
+    const oldMax=Math.round(oldBase*(1+oldBlessings+oldLeader)),newMax=maxHP(r,p);
     p.hp=p.hp<=0?0:Math.min(newMax,Math.max(1,Math.round(p.hp/Math.max(1,oldMax)*newMax)));
    }
   }
-  r.blessingVersion=1;
+  r.blessingVersion=1;r.healthVersion=1;
   if(r.campaign===3)return r;
   const oldLengths=r.campaign===2?[13,13,13]:[11,9,9];
   const convert=index=>{
@@ -184,7 +192,7 @@ const Paper = (() => {
  }
  const seedForRun=()=>Math.floor(Math.random()*4294967296);
  const isLate=r=>r.party.length===4&&r.phase==='recruit';
- function run(lead,excluded=[]){return {campaign:3,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],boost:blessings.map(()=>0),blessingVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
+ function run(lead,excluded=[]){return {campaign:3,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],boost:blessings.map(()=>0),blessingVersion:1,healthVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
  const maxHP=(r,p)=>{
   const melee=meleeRoster.has(p.id);
   const leader=r.lead==='cleric'?.12:r.lead==='nightwatch'&&melee?.15:0;

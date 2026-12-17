@@ -6,8 +6,8 @@ const heroes=Object.values(P.heroes).filter(h=>h.reach<2);
 const melee=[...E.pools[0].weak[0],...E.pools[0].strong[0]];
 assert.equal(heroes.length,6);assert.equal(melee.length,8);
 for(const key of ['hp','power']){
- close(mean(melee,key),mean(heroes,key)*.60);
- close(mean(E.pools[0].weak[0],key),mean(heroes,key)*.60/1.05);
+ close(mean(melee,key),mean(heroes,key)*.70);
+ close(mean(E.pools[0].weak[0],key),mean(heroes,key)*.70/1.05);
  for(let ch=0;ch<3;ch++)for(let far=0;far<2;far++){
   const local=E.pools[ch];const weak=mean(local.weak[far],key);
   close(mean(local.strong[far],key),weak*1.1);
@@ -37,4 +37,4 @@ for(const q of Object.values(E.cards)){
   if(m.kind==='mark')close(m.value+m.amount*2*m.seconds/2,m.every?1:slot==='skill'?2:5,.021);
  }
 }
-console.log('Enemy combat budget: 60% first chapter combined melee means; all pool progressions, role ratios, boss bases, and 51 move budgets verified.');
+console.log('Enemy combat budget: 70% first chapter combined melee means; all pool progressions, role ratios, boss bases, and 51 move budgets verified.');

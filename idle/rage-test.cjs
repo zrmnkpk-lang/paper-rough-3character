@@ -29,7 +29,7 @@ for(let lv=0;lv<=5;lv++){
 }
 for(let p=0;p<=4;p++){
  const {b,hero}=duel('ember',0,p);hero.cd=0;b.step();
- close(hero.rage,n+attack+P.heroBudget.total('basic',p)*(p===4?.72:1)/.05);
+ close(hero.rage,n+attack+P.heroBudget.total('basic',p)*(p===4?.72:1)/.075);
 }
 {
  const {b,hero,enemy}=duel('hunter');

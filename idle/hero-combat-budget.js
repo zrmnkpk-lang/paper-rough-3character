@@ -2,13 +2,11 @@
 // All coefficients are in the caster's unmodified base-attack units. Slot 0
 // in old saves is the unenhanced base ability.
 const PaperHeroBudget=(()=>{
- const EFFECT_BUDGET=Object.freeze({attack:1,hpAttackRatio:20,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1,stun: .45,markPerSecond:1,smallCooldown:8});
- // Triple the ordinary upgrade increment, not the underlying spell or
- // the distinct Lv.4 capstone allocation. Keep tables explicit for the UI.
+ const EFFECT_BUDGET=Object.freeze({attack:1,hpAttackRatio:25,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1,stun: .45,markPerSecond:1,smallCooldown:8,ragePoint:.075});
  const tiers=Object.freeze({
-  basic:Object.freeze([.50,.875,1.25,1.625,1.875]),
-  skill:Object.freeze([2,3.5,5,6.5,7.5]),
-  ult:Object.freeze([5,8.75,12.5,16.25,19])
+  basic:Object.freeze([.5,.625,.75,.875,1.125]),
+  skill:Object.freeze([2,2.5,3,3.5,4.5]),
+  ult:Object.freeze([5,6.25,7.5,8.75,11.25])
  });
  const level=l=>Math.max(0,Math.min(4,Math.floor(Number(l)||0)));
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
@@ -31,7 +29,14 @@ const PaperHeroBudget=(()=>{
   return 1;
  };
  const spread=n=>n<=0?0:n===1?1:n===2 ? .75:2/3;
- const H=EFFECT_BUDGET.heal,C=EFFECT_BUDGET.stun;
+ const {heal:H,stun:C,hpAttackRatio:HP,ragePoint:R}=EFFECT_BUDGET;
+ const rageAmount=amount=>amount/R;
+ const rageGift=amount=>Math.min(100,rageAmount(amount));
+ const stunSeconds=amount=>amount/C;
+ const vulnerability=(amount,seconds)=>amount/(seconds*EFFECT_BUDGET.markPerSecond);
+ const damageIncrease=(amount,seconds)=>amount/(seconds/2);
+ const damageReduction=(amount,seconds)=>amount/seconds;
+ const hpShield=amount=>amount/HP;
  function act(ctx){
   const {u,v,t,kind,power,foes,team,weak,hit,mark,stun,heal,shield,immune,boon,taunt,gift,later,emit,units,low,by,gap}=ctx;
   const {id}=u,[p,m,z]=u.skills;
@@ -46,20 +51,20 @@ const PaperHeroBudget=(()=>{
   const other=()=>team().filter(q=>q!==u);
   const target=(xs,measure)=>xs.slice().sort(by(measure))[0];
   const cc=(q,amount)=>{
-   if(q?.hp&&amount>0)stun(u,q,t+amount/C);
+   if(q?.hp&&amount>0)stun(u,q,t+stunSeconds(amount));
   };
   const strike=(q,d=budget)=>{if(q?.hp&&d>0)return hit(q,d);return 0};
   const life=(q,d)=>{if(q?.hp&&d>0)heal(u,q,power*d*H)};
   const guard=(q,d)=>{if(q?.hp&&d>0)shield(u,q,power*d)};
   const vuln=(q,d,seconds=6)=>{
-   if(q?.hp&&d>0)mark(u,q,t+seconds,d/(seconds*EFFECT_BUDGET.markPerSecond));
+   if(q?.hp&&d>0)mark(u,q,t+seconds,vulnerability(d,seconds));
   };
-  const ant=(q,d,seconds=4)=>{if(q?.hp&&d>0)boon('anthem',u,q,seconds,d/(seconds/2))};
-  const brace=(q,d,seconds=4)=>{if(q?.hp&&d>0)boon('brace',u,q,seconds,d/seconds)};
+  const ant=(q,d,seconds=4)=>{if(q?.hp&&d>0)boon('anthem',u,q,seconds,damageIncrease(d,seconds))};
+  const brace=(q,d,seconds=4)=>{if(q?.hp&&d>0)boon('brace',u,q,seconds,damageReduction(d,seconds))};
   const spendRage=(q,d)=>{
-   // Rate benchmark: 500% ult per ~17.4s, equivalent value of
-   // one rage point = .05 standard attacks. Subsequent boosts are excluded.
-   if(q?.hp&&d>0)gift(u,q,Math.min(100,d/.05));
+   // One rage point is priced against the recipient's level-2 ultimate:
+   // 750% of reference attack per 100 rage, before other modifiers.
+   if(q?.hp&&d>0)gift(u,q,rageGift(d));
   };
   const drain=(q,limit)=>{if(q?.hp&&limit>0){q.rage=Math.max(0,q.rage-limit);emit('drain',u,q)}};
   const hitstun=(q,d,control)=>{strike(q,d);cc(q,control)};
@@ -97,8 +102,8 @@ const PaperHeroBudget=(()=>{
     const q=weak();life(q,2*budget*(f ? .8:1));if(f)spendRage(q,2*budget*.2);
    }
    if(id==='nightwatch'&&proc){
-    // HP-scaled guard expressed using the standard 20A benchmark.
-    const x=3*budget*(f ? .8:1);shield(u,u,u.max*x/20);
+    // HP-scaled guard expressed using the standard 25A benchmark.
+    const x=3*budget*(f ? .8:1);shield(u,u,u.max*hpShield(x));
     if(f)cc(v,3*budget*.2);
    }
    if(id==='cleric')many(f?team():[weak()],(q,k)=>life(q,budget*k));
@@ -109,9 +114,9 @@ const PaperHeroBudget=(()=>{
    switch(id){
     case 'alchemist':strike(v,budget*.62);many(f?near(v):[v],(q,k)=>cc(q,budget*.38*k));break;
     case 'blossom':{const q=target(foes(),w=>-w.hp/w.max);strike(q,budget*.65);many(f?foes():[q],(w,k)=>vuln(w,budget*.35*k));break}
-    case 'witchdoctor':{const q=target(foes(),w=>-w.rage);hitstun(q,budget*(f ? .61:.70),budget*(f ? .24:.30));if(f)drain(q,budget*.15/.05);break}
+    case 'witchdoctor':{const q=target(foes(),w=>-w.rage);hitstun(q,budget*(f ? .61:.70),budget*(f ? .24:.30));if(f)drain(q,rageAmount(budget*.15));break}
     case 'tinkerer':{strike(v,budget*(f ? .65:.73));cc(v,budget*(f ? .22:.27));if(f)cc(target(foes().filter(q=>q!==v),q=>-q.power),budget*.13);break}
-    case 'stormcaller':many(near(v),(q,k)=>{hitstun(q,budget*(f ? .68:.76)*k,budget*(f ? .20:.24)*k);if(f)drain(q,budget*.12*k/.05)});break;
+    case 'stormcaller':many(near(v),(q,k)=>{hitstun(q,budget*(f ? .68:.76)*k,budget*(f ? .20:.24)*k);if(f)drain(q,rageAmount(budget*.12*k))});break;
     case 'bard':{const q=target(other(),w=>-w.power)||u;many(f?team():[q],(w,k)=>ant(w,budget*k,6));break}
     case 'nightwatch':strike(v,budget*.8);many(f?foes():[v],(q,k)=>taunt(u,q,budget*.2*k/.14));break;
     case 'captain':case 'paladin':
@@ -137,17 +142,17 @@ const PaperHeroBudget=(()=>{
    case 'tinkerer':many(team(),(q,k)=>{guard(q,budget*(f ? .76:1)*k);if(f)brace(q,budget*.24*k)});break;
    case 'stormcaller':many(foes(),(q,k)=>hitstun(q,budget*(f ? .55:.76)*k,budget*.24*k));if(f)strike(target(foes(),q=>-q.power),budget*.21);break;
    case 'bard':many(team(),(q,k)=>{life(q,budget*(f ? .6:.72)*k);ant(q,budget*(f ? .22:.28)*k,6);if(f)spendRage(q,budget*.18*k)});break;
-   case 'nightwatch':many(near(u,2),(q,k)=>hitstun(q,budget*(f ? .58:.73)*k,budget*.27*k));if(f)shield(u,u,u.max*budget*.15/20);break;
+   case 'nightwatch':many(near(u,2),(q,k)=>hitstun(q,budget*(f ? .58:.73)*k,budget*.27*k));if(f)shield(u,u,u.max*hpShield(budget*.15));break;
    case 'captain':many(team(),(q,k)=>brace(q,budget*(f ? .72:1)*k,6));if(f)many(foes(),(q,k)=>cc(q,budget*.28*k));break;
-   case 'axeman':many(near(v),(q,k)=>strike(q,budget*(f ? .79:1)*k));if(f)shield(u,u,u.max*budget*.21/20);break;
+   case 'axeman':many(near(v),(q,k)=>strike(q,budget*(f ? .79:1)*k));if(f)shield(u,u,u.max*hpShield(budget*.21));break;
    case 'swordsman':strike(v,budget*(f ? .86:1));if(f&&v&&!v.hp)spendRage(u,budget*.14);break;
    case 'druid':team().forEach(q=>emit('bloom',u,q));for(let i=1;i<=4;i++)schedule(i,()=>many(team(),(q,k)=>{life(q,budget*(f ? .72:1)*k/4);if(f)guard(q,budget*.28*k/4)}));break;
    case 'warden':{const w=foes().sort(low)[0];strike(w,budget*(f ? .78:1));if(f)strike(w&&!w.hp?foes().sort(low)[0]:w,budget*.22);break}
    case 'hunter':for(let i=0;i<4;i++){const w=foes()[0];if(!w)break;strike(w,budget*(f ? .76:1)/4);if(f)many(near(w).filter(q=>q!==w),(q,k)=>strike(q,budget*.24/4*k))}break;
    case 'ember':many(foes(),(q,k)=>strike(q,budget*(f ? .72:1)*k));if(f)schedule(2,()=>many(foes(),(q,k)=>strike(q,budget*.28*k)));break;
-   case 'paladin':many(team(),(q,k)=>{shield(u,q,q.max*budget*(f ? .78:1)*k/20);if(f)immune(u,q,t+budget*.22*k)});break;
+   case 'paladin':many(team(),(q,k)=>{shield(u,q,q.max*hpShield(budget*(f ? .78:1)*k));if(f)immune(u,q,t+budget*.22*k)});break;
    case 'gunslinger':{const direct=budget*(f ? .8:1)/3;let reserve=f?budget*.2:0;for(let i=0;i<3;i++){const w=v?.hp?v:foes()[0];if(!w)break;strike(w,direct+(i===2?reserve:0));if(i<2&&reserve&&!w.hp){strike(foes()[0],reserve);reserve=0}}break}
-   case 'frostmage':many(foes(),(q,k)=>{hitstun(q,budget*(f ? .56:.68)*k,budget*.32*k);if(f)drain(q,budget*.12*k/.05)});break;
+   case 'frostmage':many(foes(),(q,k)=>{hitstun(q,budget*(f ? .56:.68)*k,budget*.32*k);if(f)drain(q,rageAmount(budget*.12*k))});break;
    case 'cleric':{const dead=units.find(q=>q.ally&&!q.hp);many(team(),(q,k)=>life(q,budget*(f ? .66:1)*k));if(f&&dead){dead.hp=Math.min(dead.max,power*budget*.34*H);u.stats.healing+=dead.hp;emit('revive',u,dead,dead.hp)}else if(f)life(weak(),budget*.34);break}
   }
  }
@@ -171,13 +176,95 @@ const PaperHeroBudget=(()=>{
   tinkerer: [['每两次普攻给最虚弱友军加护盾','同时给自身加护盾'],['打击并眩晕目标','额外眩晕另一名攻击最高的敌人'],['为全队提供护盾','同时令全队短期减伤']],
   stormcaller: [['每第三次普攻释放强化风刃','强化风刃附带短暂眩晕'],['打击并眩晕目标及其周围敌人','同时削减受影响敌人怒气'],['打击并眩晕全场敌人','额外追击一名攻击最高的敌人']]
  };
+ const num=n=>(+n.toFixed(2)).toString();
+ const pct=n=>num(n*100)+'%';
+ const sec=n=>num(n)+' 秒';
+ const dmg=n=>'造成 '+pct(n)+' 攻击力的伤害';
+ const restore=n=>'回复 '+pct(n*H)+' 攻击力的生命';
+ const shieldText=n=>'获得 '+pct(n)+' 攻击力的护盾';
+ const hpText=n=>'获得 '+pct(hpShield(n))+' 最大生命值的护盾';
+ const stunText=n=>'眩晕 '+sec(stunSeconds(n));
+ const point=n=>num(rageGift(n))+' 点怒气';
+ const drainText=n=>'削减最多 '+num(rageAmount(n))+' 点怒气';
+ const vulnerable=(n,s=6)=>'受到的伤害提高 '+pct(vulnerability(n,s))+'，持续 '+sec(s);
+ const increase=(n,s)=>'造成的伤害提高 '+pct(damageIncrease(n,s))+'，持续 '+sec(s);
+ const reduce=(n,s)=>'受到的伤害降低 '+pct(Math.min(.95,damageReduction(n,s)))+'，持续 '+sec(s);
+ // Report actual per-recipient results instead of printing the internal ability budget.
+ const group=(targets,fn,max=Infinity)=>'对'+targets+'：'+
+  (max===2?[1,2]:[1,2,3]).map(n=>(n===1?'1 人时':n===2?'2 人时每人':'3 人及以上时每人')+fn(spread(n))).join('；');
+ function describeBasic(id,n,f,l){
+  switch(id){
+   case 'warden':return f?'普攻造成生命伤害后，若有其他存活队友，自己与其中生命比例最低者各回复实际生命伤害的 '+pct(wardenLeech(l)*spread(2))+'；否则自己回复 '+pct(wardenLeech(l))+'。':'普攻造成生命伤害后，自身回复实际生命伤害的 '+pct(wardenLeech(l))+'。';
+   case 'hunter':case 'stormcaller':return '每第 3 次普攻对目标'+dmg(1+3*n-(f?.36:0))+(f?'，并'+stunText(.36):'')+'。';
+   case 'ember':return '每次普攻为自己额外回复 '+point(n*(f?.72:1))+(f?'，并让怒气最低的另一名队友回复 '+point(n*.28):'')+'。';
+   case 'paladin':return '自身受到的伤害降低 '+pct(1-damageTaken(id,l,1))+(f?'；另替其他友军分担 20% 的伤害':'')+'。';
+   case 'gunslinger':return '普攻命中'+(f?'任意':'生命高于一半的')+'目标时'+dmg(damageBonus(id,l,1,1))+'，不与基础普攻伤害重复结算。';
+   case 'frostmage':return '小技能的基础冷却由 8 秒缩短至 '+sec(cooldownSeconds(id,l))+(f?'，入场时小技能立即就绪':'')+'。';
+   case 'cleric':return f?'每次普攻'+group('全体存活友军',k=>restore(n*k))+'。':'每次普攻为生命比例最低的友军'+restore(n)+'。';
+   case 'axeman':return (f?'每次普攻'+group('目标与附近敌人',k=>vulnerable(n*k,2.5)):'每次普攻使目标'+vulnerable(n,2.5))+'。';
+   case 'swordsman':return '每次普攻增加一层剑意，最多 5 层；每层使普攻伤害提高 '+pct((damageBonus(id,l,5,1)-1)/5)+'。'+(f?'叠满后每次普攻额外回复 '+point(n*.15)+'。':'');
+   case 'druid':return (f?'每次普攻'+group('自己和另一名生命比例最低的友军',k=>shieldText(n*k),2):'每次普攻使自己'+shieldText(n))+'。';
+   case 'bard':return '每 2 次普攻为生命比例最低的友军'+restore(2*n*(f?.8:1))+(f?'，并使其回复 '+point(2*n*.2):'')+'。';
+   case 'nightwatch':return '每 3 次普攻使自己'+hpText(3*n*(f?.8:1))+(f?'，并使普攻目标'+stunText(3*n*.2):'')+'。';
+   case 'captain':return '自身受到的伤害降低 '+pct(1-damageTaken(id,l,1))+(f?'；生命低于一半时改为降低 '+pct(1-damageTaken(id,l,.49)):'')+'。';
+   case 'alchemist':return '每次普攻使怒气最低的另一名友军回复 '+point(n*(f?.8:1))+(f?'，并让其'+increase(n*.2,2):'')+'。';
+   case 'blossom':return '每次普攻使目标'+vulnerable(n*(f?.75:1),2.5)+(f?'；同时为生命比例最低的友军'+restore(n*.25):'')+'。';
+   case 'witchdoctor':return '普攻造成生命伤害时，'+(f?group('生命比例最低的最多两名友军',k=>'回复实际生命伤害的 '+pct(n*H*k),2):'为生命比例最低的友军回复实际生命伤害的 '+pct(n*H))+'。';
+   case 'tinkerer':return '每 2 次普攻'+(f?group('生命比例最低的友军和自己（同一人只计一次）',k=>shieldText(2*n*k),2):'使生命比例最低的友军'+shieldText(2*n))+'。';
+  }
+ }
+ function describeSkill(id,n,f){
+  const impact=(d,c,k=1)=>dmg(n*d*k)+'，并'+stunText(n*c*k);
+  switch(id){
+   case 'alchemist':return '向当前目标'+dmg(n*.62)+'；'+(f?group('目标及附近敌人',k=>stunText(n*.38*k)):'使目标'+stunText(n*.38))+'。';
+   case 'blossom':return '向生命比例最高的敌人'+dmg(n*.65)+'；'+(f?group('全体敌人',k=>vulnerable(n*.35*k)):'使该目标'+vulnerable(n*.35))+'。';
+   case 'witchdoctor':return '对怒气最高的敌人'+impact(f?.61:.7,f?.24:.3)+(f?'，并'+drainText(n*.15):'')+'。';
+   case 'tinkerer':return '对当前目标'+impact(f?.65:.73,f?.22:.27)+(f?'；使攻击力最高的另一名敌人'+stunText(n*.13):'')+'。';
+   case 'stormcaller':return group('当前目标与附近敌人',k=>impact(f?.68:.76,f?.20:.24,k)+(f?'，并'+drainText(n*.12*k):''))+'。';
+   case 'bard':return (f?group('全体友军',k=>increase(n*k,6)):'使攻击力最高的另一名友军（没有则自己）'+increase(n,6))+'。';
+   case 'nightwatch':return '对当前目标'+dmg(n*.8)+'；'+(f?group('全体敌人',k=>'嘲讽 '+sec(n*.2*k/.14)):'嘲讽目标 '+sec(n*.2/.14))+'，迫使其攻击自己。';
+   case 'captain':case 'paladin':return (f?group('当前目标和附近敌人',k=>impact(.73,.27,k)):'对当前目标'+impact(.73,.27))+'。';
+   case 'axeman':return '对当前目标'+dmg(n*(f?.72:1))+(f?'、'+stunText(n*.12)+'，并使其'+vulnerable(n*.16):'')+'。';
+   case 'swordsman':return f?'对当前目标斩击两次：第一击'+dmg(n*.6)+'，第二击'+dmg(n*.4)+'。':'对当前目标'+dmg(n)+'。';
+   case 'druid':return '对当前目标'+dmg(n*.65)+'；'+(f?group('目标及附近敌人',k=>stunText(n*.35*k)):'使目标'+stunText(n*.35))+'。';
+   case 'warden':return '突袭剩余生命最低的敌人，'+dmg(n*(f?.82:1))+(f?'，并使自己无敌 '+sec(n*.18):'')+'。';
+   case 'hunter':return '对当前目标'+dmg(n*(f?.7:1))+(f?'；再弹射一名其他敌人，'+dmg(n*.3)+'，若无其他目标则打原目标':'')+'。';
+   case 'ember':return group('当前目标及其附近敌人',k=>dmg(n*(f?.72:1)*k))+(f?'。跳到另一名敌人处再次爆炸（没有则在原处），'+group('第二次爆炸范围内敌人',k=>dmg(n*.28*k)):'')+'。';
+   case 'gunslinger':return '对当前目标'+dmg(n*.75)+'；'+(f?group('全体敌人',k=>vulnerable(n*.25*k)):'使目标'+vulnerable(n*.25))+'。';
+   case 'frostmage':return (f?group('攻击力最高的最多两名敌人',k=>impact(.66,.34,k),2):'对攻击力最高的敌人'+impact(.66,.34))+'。';
+   case 'cleric':return '使生命比例最低的友军'+restore(n*(f?.72:1))+(f?'，并'+shieldText(n*.28):'')+'。';
+  }
+ }
+ function describeUlt(id,n,f){
+  const impact=(d,c,k)=>dmg(n*d*k)+'，并'+stunText(n*c*k);
+  switch(id){
+   case 'alchemist':return group('全体友军',k=>'回复 '+point(n*(f?.31:.4)*k)+'，并'+increase(n*(f?.44:.6)*k,6))+(f?'。'+group('全体敌人',k=>stunText(n*.25*k)):'')+'。';
+   case 'blossom':return group('全体敌人',k=>vulnerable(n*.38*k))+'。'+group('全体友军',k=>restore(n*(f?.46:.62)*k))+(f?'；额外为生命比例最低的友军'+restore(n*.16):'')+'。';
+   case 'witchdoctor':return group('生命比例最低的最多两名友军',k=>restore(n*.72*k),2)+'。'+(f?group('全体敌人',k=>stunText(n*.28*k)):'使怒气最高的敌人'+stunText(n*.28))+'。';
+   case 'tinkerer':return group('全体友军',k=>shieldText(n*(f?.76:1)*k)+(f?'，并'+reduce(n*.24*k,4):''))+'。';
+   case 'stormcaller':return group('全体敌人',k=>impact(f?.55:.76,.24,k))+(f?'；再对仍存活且攻击力最高的敌人'+dmg(n*.21):'')+'。';
+   case 'bard':return group('全体友军',k=>restore(n*(f?.6:.72)*k)+'，'+increase(n*(f?.22:.28)*k,6)+(f?'，并回复 '+point(n*.18*k):''))+'。';
+   case 'nightwatch':return group('自身附近的敌人',k=>impact(f?.58:.73,.27,k))+(f?'；自身'+hpText(n*.15):'')+'。';
+   case 'captain':return group('全体友军',k=>reduce(n*(f?.72:1)*k,6))+(f?'。'+group('全体敌人',k=>stunText(n*.28*k)):'')+'。';
+   case 'axeman':return group('当前目标及附近敌人',k=>dmg(n*(f?.79:1)*k))+(f?'；自身'+hpText(n*.21):'')+'。';
+   case 'swordsman':return '对当前目标'+dmg(n*(f?.86:1))+(f?'；击杀时自身回复 '+point(n*.14):'')+'。';
+   case 'druid':return '每秒为友军治疗一次，共 4 次。每次'+group('全体存活友军',k=>restore(n*(f?.72:1)*k/4)+(f?'并'+shieldText(n*.28*k/4):''))+'。';
+   case 'warden':return '斩击生命比例最低的敌人，'+dmg(n*(f?.78:1))+(f?'；再'+dmg(n*.22)+'，若首击击杀则转向下一名生命比例最低的敌人':'')+'。';
+   case 'hunter':return '连续射出 4 支箭，每箭攻击首位存活敌人，'+dmg(n*(f?.76:1)/4)+(f?'。每箭另'+group('主目标附近的其他敌人',k=>dmg(n*.24*k/4)):'')+'。';
+   case 'ember':return group('全体敌人',k=>dmg(n*(f?.72:1)*k))+(f?'。2 秒后再次爆燃，'+group('仍存活的敌人',k=>dmg(n*.28*k)):'')+'。';
+   case 'paladin':return group('全体友军',k=>hpText(n*(f?.78:1)*k)+(f?'，并无敌 '+sec(n*.22*k):''))+'。';
+   case 'gunslinger':return '连续开火 3 次，每次'+dmg(n*(f?.8:1)/3)+'，击杀则改瞄首位存活敌人'+(f?'；前两枪首次击杀时立即追击另一目标、'+dmg(n*.2)+'，未触发则加到第三枪':'')+'。';
+   case 'frostmage':return group('全体敌人',k=>impact(f?.56:.68,.32,k)+(f?'，并'+drainText(n*.12*k):''))+'。';
+   case 'cleric':return group('全体存活友军',k=>restore(n*(f?.66:1)*k))+(f?'；另复苏最先找到的一名阵亡友军并使其'+restore(n*.34)+'（不超过最大生命），若无人阵亡则治疗生命比例最低的友军':'')+'。';
+  }
+ }
  function describe(id,slot,lv){
   const i=typeof slot==='number'?slot:({basic:0,passive:0,skill:1,small:1,ult:2})[slot];
   if(!motifs[id]?.[i])return null;
-  const [main,capstone]=motifs[id][i],kind=['basic','skill','ult'][i],l=level(lv),budget=total(kind,l);
-  const label=i===0?'每次普攻的附加期望':i===1?'小技能单目标基准':'大招单目标基准';
-  const pct=(+(budget*100).toFixed(2))+'%';
-  return Object.freeze({mechanic:main+'。'+label+'：'+pct+' 普攻等效收益。'+(l===4?'四级质变：'+capstone+'。':''),capstone,budget,level:l});
+  const capstone=motifs[id][i][1],kind=['basic','skill','ult'][i],l=level(lv),budget=total(kind,l),f=fourth(l);
+  const mechanic=i===0?describeBasic(id,budget,f,l):i===1?describeSkill(id,budget,f)+
+   (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,budget,f);
+  return Object.freeze({mechanic,capstone,budget,level:l});
  }
  return Object.freeze({EFFECT_BUDGET,tiers,total,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,act,run:act,describe});
 })();

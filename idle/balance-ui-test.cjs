@@ -66,7 +66,7 @@ async function main(){
   await regent.locator('input[data-field=projectileSpeed]').fill('25');
   await page.locator('#copy').click();
   const text=await page.locator('#copy-text').inputValue();
-  assert.match(text,/烬火祭司 \(ember\).*300 → 349/);
+  assert.match(text,/烬火祭司 \(ember\).*375 → 349/);
   assert.match(text,/\(regent\).*→ 91.5432.*弹道速度 8 → 25 单位\/秒/);
   await page.keyboard.press('Escape');
   await regent.locator('input[data-field=reach]').fill('11');

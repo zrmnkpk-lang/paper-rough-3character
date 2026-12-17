@@ -33,16 +33,17 @@ const PaperSkillLibrary=(()=>{
   if(!spec)return null;
   return match[2]==='icon'?visual.icon(spec):visual.frame(spec,match[3]);
  }
- function mechanicFor(id,slot,q){
+ function heroLevels(slug,slot){
+  if(slot==='main')return [];
+  const budget=P?.heroBudget;
+  if(!budget?.describe)return [];
+  return [0,1,2,3,4].map(level=>({level,mechanic:budget.describe(slug,slot,level)?.mechanic}))
+   .filter(q=>q.mechanic);
+ }
+ function mechanicFor(id,slot,q,levels){
   const [kind,slug]=id.split(':');
-  if(kind==='hero'){
-   if(slot==='main')return q.mechanic;
-   const budget=P?.heroBudget??(typeof PaperHeroBudget!=='undefined'?PaperHeroBudget:typeof HeroCombatBudget!=='undefined'?HeroCombatBudget:null);
-   const base=budget?.describe?.(slug,slot,0),max=budget?.describe?.(slug,slot,4);
-   const capstone=max?.capstone&&Number.isFinite(max.budget)?'4级等效预算 '+(+(max.budget*100).toFixed(2))+'%，质变：'+max.capstone+'。':'';
-   return [base?.mechanic??q.mechanic,capstone].filter(Boolean).join(' ');
-  }
-  const card=P?.enemies.cards[slug];
+  if(kind==='hero')return levels[0]?.mechanic??q.mechanic;
+ const card=P?.enemies.cards[slug];
   if(!card||slot==='main'||q.status==='concept')return q.mechanic;
   const latest=slot==='ult'?card.ult:card.skill;
   if(!latest?.detail)return q.mechanic;
@@ -52,7 +53,8 @@ const PaperSkillLibrary=(()=>{
  function forCharacter(id){
   return all[id]?fixedKeys.map(slot=>{
    const q=all[id][slot],base='skill.'+slot;
-   return {slot,label:slots[slot],name:q.name,copy:q.copy,mechanic:mechanicFor(id,slot,q),status:q.status,motif:q.motif,palette:q.palette,
+   const levels=id.startsWith('hero:')?heroLevels(id.slice(5),slot):[];
+   return {slot,label:slots[slot],name:q.name,copy:q.copy,mechanic:mechanicFor(id,slot,q,levels),levels,status:q.status,motif:q.motif,palette:q.palette,
     iconId:base+'.icon',copyId:base+'.copy',frames:frames.map((f,i)=>({...f,id:base+'.fx.'+f.phase,description:q.phases[i]}))};
   }):[];
  }

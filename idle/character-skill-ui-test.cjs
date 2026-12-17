@@ -10,6 +10,16 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    await page.goto(url+'?character=hero%3Awarden&asset=skill.main.fx.release');
    assert.equal(await page.locator('.skill-panel').count(),4);
    assert.equal(await page.locator('.skill-frame').count(),12);
+   const skill=page.locator('[data-asset="skill.skill.copy"]');
+   assert.doesNotMatch(await skill.innerText(),/等效|预算/);
+   assert.equal(await skill.locator('.skill-mechanic').innerText(),await page.evaluate(()=>'基础（Lv.0） · '+Paper.heroBudget.describe('warden','skill',0).mechanic));
+   await skill.locator('.skill-levels summary').click();
+   const levels=await skill.locator('.skill-levels p').allTextContents();
+   assert.equal(levels.length,4);
+   assert.match(levels[3],/Lv\.4 · 质变.*无敌/);
+   assert.ok(levels[3].endsWith(await page.evaluate(()=>Paper.heroBudget.describe('warden','skill',4).mechanic)));
+   assert.doesNotMatch(levels.join(''),/等效|预算/);
+   await skill.locator('.skill-levels summary').click();
    const decoded=await page.evaluate(async()=>{
     const imgs=[...document.querySelectorAll('#skill-section img')];
     await Promise.all(imgs.map(i=>i.decode()));

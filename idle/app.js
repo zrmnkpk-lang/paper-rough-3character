@@ -192,20 +192,19 @@ A.addEventListener('error',e=>{
 const paperCard=(id,turn=false)=>turn?PaperPortrait.battle(id):'<span class="card-face">'+PaperPortrait.miniature(id)+'</span>';
 const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+paperCard(id,cmd==='slot')+meta+'</button>';
 const HERO_SKILL_CAP=4;
+const escapeSkillText=value=>String(value??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function skillUi(id,slot,level){
- const budget=P.heroBudget??(typeof PaperHeroBudget==='undefined'?null:PaperHeroBudget);
- const detail=budget?.describe?.(id,slot,level);
- const mechanic=detail?.mechanic?.replace('四级质变：','Lv.4 质变 · ');
- const capstone=detail?.capstone||H[id].moves[slot][2];
- const status=level===0?'基础效果，尚未强化':level===HERO_SKILL_CAP?'已解锁质变':'强化至 Lv.'+level;
- return {mechanic:mechanic||status,capstone,includesCapstone:level===HERO_SKILL_CAP&&Boolean(mechanic?.includes('质变'))};
+ // Use the same effect description as the combat rules, at the exact level
+ // inspected or offered. Do not present design budgets as dealt damage.
+ const detail=P.heroBudget?.describe?.(id,slot,level);
+ return escapeSkillText(detail?.mechanic||'当前技能说明暂不可用。');
 }
 function info(id,skills=[0,0,0]){
  const h=H[id],memo=keeperQuotes[id]?'<p class="keeper-memo"><small>戈多雷闲话</small>'+keeperQuotes[id]+'</p>':'';
  const stats=balanceMode?'<p>试玩基础数值 · 生命 '+h.hp+' · 攻击 '+h.power+' · 射程 '+h.reach+' · 间隔 '+Number((h.delay*P.attackIntervalScale).toFixed(4))+' 秒</p>':'';
- return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　单体伤害</p>'+h.moves.map(([title],i)=>{
-  const level=skills[i]??0,{mechanic,capstone,includesCapstone}=skillUi(id,i,level);
-  return '<details><summary>'+P.tracks[i]+' · '+title+'　Lv.'+level+' / '+HERO_SKILL_CAP+'</summary><p>'+mechanic+(capstone&&!includesCapstone?'<br>Lv.'+HERO_SKILL_CAP+' 质变 · '+capstone:'')+'</p></details>';
+ return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　对一个敌人造成 100% 攻击力伤害，不含被动和其他增益。</p>'+h.moves.map(([title],i)=>{
+  const level=skills[i]??0;
+  return '<details><summary>'+P.tracks[i]+' · '+title+'　Lv.'+level+' / '+HERO_SKILL_CAP+(level===HERO_SKILL_CAP?' · 质变':'')+'</summary><p>'+skillUi(id,i,level)+'</p></details>';
  }).join('');
 }
 function tavernSignMarkup(showSub=true){
@@ -509,9 +508,9 @@ function cards(){
  A.innerHTML='<section class="cards">'+header(recruit?'招募同行者':'拾取残页',recruit?'队 伍　'+r.party.length+' / 5':'胜 利　·　'+st.name+' '+(st.boss?'首领':st.n),stageProgress(st))+'<p>'+(recruit?(late?'新伙伴的三条专属成长均从 Lv.1 起步':'从三位英雄中选择一位加入队伍'):'全队恢复最大生命的 20%　·　选择一份赐福')+'</p>'+(!recruit?reportStrip():'')+'<div class="picks">'+r.offer.map((o,i)=>{
   if(recruit){const h=H[o];return btn('join:'+o,img(o)+'<aside><small>'+h.role+'</small><h2>'+h.title+'</h2><p>'+h.name+'</p><b>'+h.moves[2][0]+'</b></aside>','pick')}
   const {id,i:j,lv}=o,team=id==='team',m=team?null:H[id].moves[j],blessing=team?P.blessings[j]:null;
-  const capstone=!team&&lv===HERO_SKILL_CAP,detail=team?null:skillUi(id,j,lv);
-  const growth=team?blessing.label+' +'+blessingPercent(blessing.rate)+'（累计 +'+blessingPercent(lv*blessing.rate)+'）':capstone&&!detail.includesCapstone?'质变 · '+detail.capstone:detail.mechanic;
-  return btn('choose:'+i,(team?'<img alt="" src="assets/'+blessing.icon+'.webp">':img(id))+'<aside><small>'+(team?'队伍赐福 · '+blessing.label:H[id].title+' · '+P.tracks[j])+'</small><h2>'+(team?blessing.name:m[0])+'</h2><b>Lv.'+lv+' / '+(team?P.blessingCap:HERO_SKILL_CAP)+'</b><p>'+growth+'</p></aside>','pick'+(capstone?' rare':''));
+  const capstone=!team&&lv===HERO_SKILL_CAP;
+  const growth=team?blessing.label+' +'+blessingPercent(blessing.rate)+'（累计 +'+blessingPercent(lv*blessing.rate)+'）':skillUi(id,j,lv);
+  return btn('choose:'+i,(team?'<img alt="" src="assets/'+blessing.icon+'.webp">':img(id))+'<aside><small>'+(team?'队伍赐福 · '+blessing.label:H[id].title+' · '+P.tracks[j])+'</small><h2>'+(team?blessing.name:m[0])+'</h2><b>Lv.'+lv+' / '+(team?P.blessingCap:HERO_SKILL_CAP)+(capstone?' · 质变':'')+'</b><p>'+growth+'</p></aside>','pick'+(capstone?' rare':''));
  }).join('')+'</div><footer>'+(recruit?'已同行　'+r.party.map(p=>H[p.id].title).join(' · '):'已过 '+r.wins+' / '+P.stages.length+' 关')+'</footer></section>';
 }
 // Pointed hexagons: one tile per column, three quarters of a tile per row.

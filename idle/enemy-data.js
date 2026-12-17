@@ -18,19 +18,19 @@ const PaperEnemies = (() => {
   execute:['优先打击生命比例最低的敌人，造成 500% 伤害','weak',5],
   punish:['单体 400% 伤害，附加 17% 易伤 6 秒','mark',4,6,1,0,{amount:.17}],
   eclipse:['单体 434% 伤害，眩晕 1.1 秒','stun',4.34,1.1],
-  cleave:['最多 3 个邻近目标；单体等效伤害 500%，按命中数分摊','area',5,1.7,3],
+  cleave:['攻击最多 3 名邻近敌人：命中 1 人造成 500% 攻击力伤害，命中 2 人时各受 375%，命中 3 人时各受约 333.3%','area',5,1.7,3],
   bulwark:['自身获得攻击力 500% 的护盾','shield',5,0,1,0,{basis:'attack'}],
   rally:['最多两名最虚弱友军；单体治疗 450% 攻击力，两人时各治疗 337.5%','heal',4.5,0,2],
-  anthem:['友军全体伤害提高，持续 10 秒；单体等效增伤 100%，按受益人数分摊','anthem',0,10,1,0,{amount:1}],
-  reckoning:['攻击全体敌人；单体等效伤害 500%，按命中数分摊','all',5],
-  seal:['攻击并眩晕全体敌人；单体等效 400% 伤害、约 1.67 秒眩晕，按命中数分摊','allstun',4,5/3],
+  anthem:['提高全体友军伤害，持续 10 秒：1 人提高 100%，2 人各提高 75%，3 人及以上各提高约 66.7%','anthem',0,10,1,0,{amount:1}],
+  reckoning:['攻击全体敌人：1 人受到 500% 攻击力伤害，2 人各受 375%，3 人及以上各受约 333.3%','all',5],
+  seal:['攻击并眩晕全体敌人：1 人受 400% 攻击力伤害并晕约 1.67 秒；2 人时每人受 300% 并晕 1.25 秒；3 人及以上每人受约 266.7% 并晕约 1.11 秒','allstun',4,5/3],
  };
  // Preserve the old per-role / slot ratios. Ch. I melee, with weak and strong
- // sampled equally and bosses excluded, is 60% of existing melee hero means.
- // Hero reference (reach < 2): HP 3550/6, base attack 206/6.
+ // sampled equally and bosses excluded, is 70% of the new melee hero means.
+ // Hero reference (reach < 2): HP 4439/6, base attack 206/6.
  const mixedRatio=(1+strongRatio)/2;
- const ordinaryHPScale=(3550/6*.60)/(242*mixedRatio);
- const ordinaryAttackScale=(206/6*.60)/(15*mixedRatio);
+ const ordinaryHPScale=(4439/6*.70)/(242*mixedRatio);
+ const ordinaryAttackScale=(206/6*.70)/(15*mixedRatio);
  const skin={
   knight:'灰甲盾卫、破损鸢盾', archer:'风帽巡弓、木弓与羽箭', hound:'猎犬轮廓、裂口皮革', wraith:'裂布斗篷、半透明幽影',
   lancer:'钢甲长卫、枪旗与长矛', seer:'缄默者、仪杖与遮面兜帽', moth:'层叠翅翼、荧光斑点',

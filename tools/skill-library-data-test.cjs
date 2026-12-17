@@ -42,9 +42,20 @@ for(const role of A.roster){
   }
   assert.equal(new Set(sigs).size,4,'same stills '+role.id+'/'+r.slot);
   sets.names.add(r.name);
+  const stale=/等效|预算/;
   if(role.kind==='enemy'){
    const q=P.enemies.cards[role.slug];
    if(r.slot==='skill'||r.slot==='ult')assert.ok(r.mechanic.includes(q[r.slot].detail)||r.copy.includes(q[r.slot].detail),role.id+'/'+r.slot+' toolkit value lost');
+   assert.deepEqual(r.levels,[]);
+   if(r.status==='live')assert.doesNotMatch(r.mechanic,stale,role.id+'/'+r.slot);
+  }else if(r.slot!=='main'){
+   assert.deepEqual(r.levels.map(v=>v.level),[0,1,2,3,4]);
+   assert.equal(r.mechanic,r.levels[0].mechanic);
+   for(const v of r.levels){
+    assert.equal(v.mechanic,P.heroBudget.describe(role.slug,r.slot,v.level).mechanic);
+    assert.match(v.mechanic,/\d/,role.id+'/'+r.slot);
+    assert.doesNotMatch(v.mechanic,stale,role.id+'/'+r.slot);
+   }
   }
  }
  for(const a of assets){

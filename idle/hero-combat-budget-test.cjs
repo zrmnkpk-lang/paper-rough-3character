@@ -4,9 +4,9 @@ const Budget=require('./hero-combat-budget.js');
 const ids=['warden','hunter','ember','paladin','gunslinger','frostmage','cleric','axeman','swordsman','druid','bard','nightwatch','captain','alchemist','blossom','witchdoctor','tinkerer','stormcaller'];
 const by=f=>(a,b)=>f(a)-f(b),low=by(a=>a.hp/a.max);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
-assert.deepEqual(Budget.tiers.basic,[.5,.875,1.25,1.625,1.875]);
-assert.deepEqual(Budget.tiers.skill,[2,3.5,5,6.5,7.5]);
-assert.deepEqual(Budget.tiers.ult,[5,8.75,12.5,16.25,19]);
+assert.deepEqual(Budget.tiers.basic,[.5,.625,.75,.875,1.125]);
+assert.deepEqual(Budget.tiers.skill,[2,2.5,3,3.5,4.5]);
+assert.deepEqual(Budget.tiers.ult,[5,6.25,7.5,8.75,11.25]);
 [0,1,.75,2/3,2/3,2/3].forEach((x,n)=>close(Budget.multiFactor(n),x));
 const fake=(id,kind,l,n=3)=>{
  const make=(key,ally)=>({key,ally,hp:500,max:1000,power:50,rage:19,hits:5,skill:0,stats:{healing:0},skills:[l,l,l]});
@@ -25,7 +25,7 @@ const fake=(id,kind,l,n=3)=>{
  return {actions,u,v};
 };
 for(const id of ids)for(let l=0;l<=4;l++)for(const [i,k] of ['basic','skill','ult'].entries()){
- const desc=Budget.describe(id,i,l);assert.equal(desc.budget,Budget.total(k,l));assert.ok(desc.mechanic.includes('普攻等效收益'));assert.equal(desc.mechanic.includes('四级质变'),l===4);
+ const desc=Budget.describe(id,i,l);assert.equal(desc.budget,Budget.total(k,l));assert.doesNotMatch(desc.mechanic,/等效|收益|预算/);assert.match(desc.mechanic,/\d/);if(k==='skill')assert.match(desc.mechanic,/冷却/);
  const {actions,u}=fake(id,k,l);
  if(k==='basic')assert.equal(u.hits,6);
  if(k==='skill')assert.ok(u.skill>0);
@@ -42,4 +42,14 @@ for(let l=0;l<=4;l++)for(let n=1;n<=5;n++){
  const cleric=fake('cleric','skill',l,n).actions;
  close(cleric.reduce((sum,q)=>sum+q.k/(50*(q.x==='heal'?.9:1)),0),Budget.total('skill',l));
 }
+assert.equal(Budget.EFFECT_BUDGET.hpAttackRatio,25);
+assert.equal(Budget.EFFECT_BUDGET.ragePoint,.075);
+const ember=fake('ember','basic',0).actions.filter(q=>q.x==='rage');
+close(ember[0].k,.5/.075);
+assert.match(Budget.describe('ember','passive',0).mechanic,/6.67 点怒气/);
+const shield=fake('paladin','ult',0,1).actions.filter(q=>q.x==='shield');
+assert.equal(shield.length,2);
+for(const a of shield)close(a.k,1000*5/25*.75);
+assert.match(Budget.describe('paladin','ult',0).mechanic,/2 人时每人获得 15% 最大生命值的护盾/);
+assert.match(Budget.describe('swordsman','skill',4).mechanic,/第一击造成 270% .+第二击造成 180%/);
 console.log('Hero combat budget: all 18 heroes x 5 levels x 3 slots execute; pure and mixed effects honor budgets; exact 1/2/3/4/5 AoE scaling.');
