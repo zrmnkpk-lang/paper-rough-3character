@@ -20,7 +20,9 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
    const u=b.units[0],v=b.units.find(q=>!q.ally);v.x=u.x;v.y=u.y-spacing;
    b.units.forEach(z=>{z.cd=z===u?.05:5;z.walk=false});
    u.rage=mode==='ult'?100:0;u.delay=5;u.skill=mode==='skill'?0:9;
-   globalThis.poseTrace=[];globalThis.castTrace=[];globalThis.shotTrace=[];globalThis.glowTrace=[];
+   globalThis.poseTrace=[];globalThis.castTrace=[];globalThis.shotTrace=[];globalThis.glowTrace=[];globalThis.hitTrace=[];
+   const advance=b.step;
+   b.step=(...args)=>{advance(...args);hitTrace.push(...b.events.filter(e=>e.kind==='hit'))};
    const card=document.querySelector(".slot");
    new MutationObserver(()=>{const on=card.classList.contains("ulting");if(on!==glowTrace.at(-1)?.on)glowTrace.push({on,t:visual})}).observe(card,{attributes:true,attributeFilter:["class"]});
    const actor=document.querySelector('#u0 .actor');
@@ -136,7 +138,11 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   await p.evaluate(()=>cancelAnimationFrame(tick));await stage(['hunter','paladin','cleric'],'basic',3.21);
   const bolt=p.locator('.authored-shot[data-fx=projectile][data-source="0"]').first();await bolt.waitFor();
   const flight=await bolt.evaluate(e=>e.getAnimations()[0].effect.getTiming().duration);
-  assert.ok(Math.abs(flight-3.21/15*1000)<1e-7);
+  const actualFlight=await bolt.evaluate(el=>{
+   const hit=hitTrace.find(e=>String(e.u)===el.dataset.source&&String(e.v)===el.dataset.target&&e.action==='basic');
+   return Math.hypot(hit.src.x-hit.dst.x,hit.src.y-hit.dst.y)/15*1000;
+  });
+  assert.ok(Math.abs(flight-actualFlight)<1e-7,JSON.stringify({flight,actualFlight}));
   assert.equal(await bolt.getAttribute('data-weapon'),'arrow');
   assert.match(await bolt.locator('img').getAttribute('src'),/assets\/projectiles\/arrow\.svg(?:\?|$)/);
   const anchorGeometry=await p.evaluate(()=>{
