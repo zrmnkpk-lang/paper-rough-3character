@@ -337,7 +337,7 @@ function departFromTavern(){
  const march=distance=>trio.map((id,i)=>{
   const cell=PaperDuo.frame(id,'walk',0);
   const steps=cell
-   ?'<span class="depart-walk depart-steps" style="background-image:url('+cell.src+');--period:'+PaperDuo.times(id,'walk').at(-1)+'s;--steps:'+cell.cols+';--ratio:'+PaperGrid.aspect+';--factor:'+PaperGrid.factor+';--empty:'+PaperGrid.empty+'"></span>'
+   ?'<span class="depart-walk depart-steps" style="background-image:url('+cell.src+');--steps:'+cell.cols+';--ratio:'+PaperGrid.aspect+';--factor:'+PaperGrid.factor+';--empty:'+PaperGrid.empty+'"></span>'
    :'<span class="depart-walk"><img alt="" draggable="false" src="'+art(id,'idle')+'"></span>';
   return '<span class="depart-hero depart-'+distance+(i===0?' is-lead':'')+(id==='blossom'?' airborne':'')+'" data-hero="'+id+'" style="--i:'+i+';'+figureStyle(id)+'">'+steps+'</span>';
  }).join('');
@@ -351,6 +351,15 @@ function departFromTavern(){
  '<div class="book-diorama">'+forestDioramaMarkup({departing:true,trail})+'</div></div></div></div>'+
  '<div class="depart-caption"><p>门扉敞开，<strong>'+trio.map(id=>H[id].title).join(' · ')+'</strong> 依次步出戈多雷酒馆，踏上通往宫外林地的月夜石径……</p></div></section>';
  const sec=A.querySelector('.book-departure');
+ // Match the battle's per-role, non-uniform frame holds on the book's walk.
+ sec.querySelectorAll('.depart-steps').forEach(node=>{
+  const id=node.parentNode.dataset.hero,times=PaperDuo.times(id,'walk');
+  const seconds=times.at(-1);
+  node.animate(times.map((t,k)=>({
+   offset:t/seconds,backgroundPosition:(k===times.length-1?0:100*k/(times.length-2))+'% 0',
+   easing:'steps(1,end)'
+  })),{duration:seconds*1000,iterations:Infinity,delay:-110*Number(node.parentNode.style.getPropertyValue('--i'))});
+ });
  if(window.PaperTurn)PaperTurn.play(sec,{mode:'back'});
  departTimers.push(setTimeout(()=>sec?.classList.add('phase-near'),420));
  departTimers.push(setTimeout(()=>sec?.classList.add('phase-far'),1720));
@@ -557,7 +566,7 @@ function openSettings(){
  popup('<div class="settings-modal"><h2>设置</h2><p class="settings-sub">'+sub+'</p><div class="settings-list">'+items+'</div></div>');
 }
 function guide(){
- const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；烬火祭司和圣骑士使用五帧普攻、六帧步行，其他英雄保留三帧普攻。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看两位英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'每套草稿数值有自己的试玩进度，正式进度不受影响。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'每次选择后自动保存至本浏览器。')+'</p>';
+ const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；烬火祭司和圣骑士使用五帧普攻，0.67 秒收势。两人各有六帧步态，其他英雄保留三帧普攻。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看两位英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'每套草稿数值有自己的试玩进度，正式进度不受影响。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'每次选择后自动保存至本浏览器。')+'</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){

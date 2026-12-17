@@ -79,3 +79,18 @@ footer{font-size:12px;color:#bcb1a3;text-align:center;padding-top:16px}
  .reading{font-size:11px}h2{font-size:14px}#hint{font-size:11px}
  .controls button{width:31px}#speed{font-size:12px}
 }
+
+/* Independent walk clocks remain side-by-side above; scrub each by its own actual timestamps. */
+#strip.is-walk{grid-template-columns:minmax(0,1fr);gap:12px}
+.cycle-row{display:grid;grid-template-columns:126px minmax(0,1fr);align-items:center;gap:12px;min-width:0}
+.cycle-label{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;margin:0;font-size:15px;font-weight:600;color:var(--gold)}
+.cycle-label small{font-weight:400;color:var(--dim)}
+.cycle-frames{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:9px}
+#strip .cycle-frames .sprite{width:min(108%,134px)}
+#strip .cycle-frames strong{font-size:13px;letter-spacing:0;text-align:center}
+@media(max-width:660px){
+ .cycle-row{grid-template-columns:minmax(0,1fr);gap:5px}
+ .cycle-frames{gap:4px}
+ #strip .cycle-frames .sprite{width:132%}
+ #strip .cycle-frames strong{font-size:11px}
+}

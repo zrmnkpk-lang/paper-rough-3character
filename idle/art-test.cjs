@@ -54,7 +54,7 @@ for(const id of ids){
      acting.set(0,{type,at:0,dir:1});visual=time;frame(u,el,pic);
      const layer=el.querySelector('.motion-frame'),box=layer.getBoundingClientRect();
      const trial=type==='basic'&&time<.8&&['ember','paladin'].includes(id);
-     const expected=trial?(time<.08?0:time<.15?1:time<.30?2:time<.59?3:4):(type==='skill'&&time===.22&&id==='ember'?5:slot);
+     const expected=trial?(time<.08?0:time<.15?1:time<.30?2:time<.67?3:4):(type==='skill'&&time===.22&&id==='ember'?5:slot);
      check(Number(layer.dataset.cell)===expected,id+' wrong slot '+slot);
      check(Math.abs(box.height*manifest.neutral/manifest.cell[1]-staticH)<1.2,id+' size changed');
      check(Math.abs(box.width/box.height-1.6)<.01,id+' ratio');
