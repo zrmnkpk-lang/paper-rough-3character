@@ -40,7 +40,7 @@ const PaperProjectiles=(()=>{
  const types=freeze(Object.fromEntries(Object.entries(typeSpecs).map(([id,def])=>{
   const [anchorX,anchorY]=pivots[id]??[def.anchorX,def.anchorY];
   return [id,{...def,src:'assets/projectiles/'+id+'-storybook.webp', previousSrc:'assets/projectiles/'+id+'-real.webp',fallbackSrc:def.src,
-   fallbackAnchorX:def.anchorX,fallbackAnchorY:def.anchorY,anchorX,anchorY,shape:oval.has(id)?'oval':'object',scale:id==='shot'?1:oval.has(id)?1.04:.98}];
+   fallbackAnchorX:def.anchorX,fallbackAnchorY:def.anchorY,anchorX,anchorY,shape:oval.has(id)?'oval':'object',scale:id==='shot'?1:id==='tool'?1.96:oval.has(id)?1.04:.98}];
  })));
  const heroes=freeze({
  "hunter":{"x":0.65234375,"y":0.375,"facing":1,"note":"Arrow shaft travels from bow arrow-rest, not rear draw hand.","weapon":"arrow"},

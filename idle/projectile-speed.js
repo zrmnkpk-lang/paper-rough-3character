@@ -2,7 +2,7 @@
 // Visual travel only. Distances are in the battle engine's coordinates; the
 // browser's projected scene dimensions must not make the same shot faster/slower.
 const PaperProjectileSpeed=(()=>{
- const bases=Object.freeze({orb:10,bullet:30,arrow:15,throw:7});
+ const bases=Object.freeze({orb:8,bullet:20,arrow:12,throw:6});
  const category=weapon=>weapon==='shot'?'bullet':
   ['arrow','bolt','thorn'].includes(weapon)?'arrow':['vial','tool'].includes(weapon)?'throw':'orb';
  const base=weapon=>bases[category(weapon)];

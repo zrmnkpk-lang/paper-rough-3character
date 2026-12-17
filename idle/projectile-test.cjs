@@ -34,7 +34,7 @@ for(const [id,q] of Object.entries(types)){
  assert.match(s,/^<svg /);assert.match(s,/<path /);
  const oval=!['shot','arrow','bolt','thorn','vial','tool'].includes(id);
  assert.equal(q.shape,oval?'oval':'object');
- assert.equal(q.scale,id==='shot'?1:oval?1.04:.98);
+ assert.equal(q.scale,id==='shot'?1:id==='tool'?1.96:oval?1.04:.98);
  assert.deepEqual(dimensions(fs.readFileSync(__dirname+'/'+q.previousSrc)),[256,128,true],id+' previous');
  for(const n of [q.anchorX,q.anchorY,q.fallbackAnchorX,q.fallbackAnchorY])assert.ok(n>0&&n<1,id+' pivot');
 }

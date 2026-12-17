@@ -21,7 +21,7 @@ async function main(){
   assert.equal(await page.locator('#enemy-count').textContent(),'51');
   const ember=page.locator('tr[data-id=ember]');
   assert.equal(await ember.locator('input[data-field=reach]').inputValue(),'3.8');
-  assert.equal(await ember.locator('input[data-field=projectileSpeed]').inputValue(),'10');
+  assert.equal(await ember.locator('input[data-field=projectileSpeed]').inputValue(),'8');
   assert.equal(await page.locator('tr[data-id=paladin] input[data-field=projectileSpeed]').count(),0);
   assert.equal(await page.locator('#rows input[data-field=projectileSpeed]').count(),12);
   assert.equal(await page.locator('#auto-apply').isChecked(),true);
@@ -36,7 +36,7 @@ async function main(){
   await ember.locator('input[data-field=reach]').fill('4');
   assert.equal(await ember.getByText('默认 3.8',{exact:true}).isVisible(),true);
   await ember.locator('input[data-field=projectileSpeed]').fill('12');
-  assert.equal(await ember.getByText('默认 10',{exact:true}).isVisible(),true);
+  assert.equal(await ember.getByText('默认 8',{exact:true}).isVisible(),true);
   await ember.locator('input[data-field=hp]').fill('349');
   await ember.locator('input[data-field=delay]').fill('1.26');
   assert.equal(await ember.locator('.derived').textContent(),'1.638');
@@ -67,7 +67,7 @@ async function main(){
   await page.locator('#copy').click();
   const text=await page.locator('#copy-text').inputValue();
   assert.match(text,/烬火祭司 \(ember\).*300 → 349/);
-  assert.match(text,/\(regent\).*→ 91.5432.*弹道速度 10 → 25 单位\/秒/);
+  assert.match(text,/\(regent\).*→ 91.5432.*弹道速度 8 → 25 单位\/秒/);
   await page.keyboard.press('Escape');
   await regent.locator('input[data-field=reach]').fill('11');
   assert.equal(await page.locator('#play').getAttribute('aria-disabled'),'true');

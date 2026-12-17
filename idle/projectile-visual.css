@@ -63,6 +63,8 @@
     linear-gradient(100deg, transparent 20%, rgb(255 222 166 / .10) 55%, rgb(255 229 191 / .55)) center / 100% 24% no-repeat,
     radial-gradient(ellipse at 91% 48%, var(--ink), transparent 76%);
 }
+/* Keep the short wind streak unchanged when only the wrench body doubles. */
+.authored-shot[data-weapon="tool"] .material-trail { width: 11.5%; }
 /* Oval art already includes a painted wake. Avoid a bright streak running through it. */
 .authored-shot[data-shape="oval"][data-material="raster"] .material-trail {
   width: 49%;

@@ -5,19 +5,19 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const Speed=require('./projectile-speed.js'),M=require('./projectile-manifest.js');
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b);
-const shooters={shot:30,arrow:15,bolt:15,thorn:15,vial:7,tool:7};
+const shooters={shot:20,arrow:12,bolt:12,thorn:12,vial:6,tool:6};
 const dice=Array.from({length:513},(_,cast)=>Speed.speed('fire',{cast,source:'hero:ember:0'}));
-assert.ok(dice.every(n=>n>=9.5&&n<=11.5)&&new Set(dice).size===dice.length);
-assert.ok(Math.min(...dice)<9.54&&Math.max(...dice)>11.46);
+assert.ok(dice.every(n=>n>=7.5&&n<=9.5)&&new Set(dice).size===dice.length);
+assert.ok(Math.min(...dice)<7.54&&Math.max(...dice)>9.46);
 assert.ok(Speed.speed('fire',{cast:9,source:'hero:ember:0'})!==Speed.speed('fire',{cast:9,source:'hero:ember:1'}));
 assert.equal(Speed.speed('fire',{cast:9,source:'hero:ember:0'}),dice[9]);
-assert.deepEqual(Speed.range('fire'),[9.5,11.5]);assert.deepEqual(Speed.range('fire',13),[12.5,14.5]);
-near(Speed.speed('fire',{cast:9,source:'hero:ember:0',override:13}),dice[9]+3);
+assert.deepEqual(Speed.range('fire'),[7.5,9.5]);assert.deepEqual(Speed.range('fire',13),[12.5,14.5]);
+near(Speed.speed('fire',{cast:9,source:'hero:ember:0',override:13}),dice[9]+(13-8));
 for(const weapon of Object.keys(M.types)){
- const n=shooters[weapon]??10;
+ const n=shooters[weapon]??8;
  assert.equal(Speed.base(weapon),n);
  const opts={cast:15,source:2},v=Speed.speed(weapon,opts);
- if(n!==10)assert.equal(v,n);
+ if(n!==8)assert.equal(v,n);
  near(Speed.flight(weapon,[0,0],[3,4],opts),5/v);
  near(Speed.flight(weapon,{x:0,y:0},{x:3,y:4},opts),5/v);
  near(Speed.flight(weapon,[0,0],[3,4],{...opts,reduced:true}),Math.min(5/v,.12));
@@ -115,14 +115,14 @@ const url=pathToFileURL(path.join(__dirname,'index.html')).href;
     const shieldBefore=shown[q.key].shield,before=shown[q.key].hp;
     visual=b.time+.3+dt+.0000001;paint();sync();
     return {before,initial,engineHp:q.hp,hud:shown[q.key].hp,shieldBefore,shieldAfter:shown[q.key].shield,engineShield:q.shield,dt,
-     expected:Math.min(lessMotion.matches?.12:Infinity,2.65/(enemy?15:30))};
+     expected:Math.min(lessMotion.matches?.12:Infinity,2.65/(enemy?12:20))};
    }));
    for(const q of real){
     near(q.before,q.initial);near(q.hud,q.engineHp);near(q.shieldBefore,5);near(q.shieldAfter,q.engineShield);near(q.dt,q.expected);
    }
    // Near vs far bullet in world units, unaffected by viewport pixels.
    if(mode!=='reduce')near(data[1].started/data[0].started,3.6/1.35);
-   near(data[0].started/1000,1.35/30);
+   near(data[0].started/1000,1.35/20);
    assert.deepEqual(errors,[]);await p.close();
    console.log(width,mode,'projectile rates, role overrides, aligned animations/health/labels; ground effect preserved');
   }
