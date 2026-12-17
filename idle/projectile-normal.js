@@ -1,7 +1,7 @@
 'use strict';
 const PaperNormalShot=(()=>{
  const manifest=PaperProjectiles;
- const assetURL=(def,{fallback=false}={})=>fallback&&def.fallbackSrc?def.fallbackSrc+'?v=flight2':def.src+'?v=real1';
+ const assetURL=(def,{fallback=false}={})=>fallback&&def.fallbackSrc?def.fallbackSrc+'?v=flight2':def.src+'?v=storybook2';
  const unavailable=new Set(),spares=new Map();
  function noteMissing(def){
   unavailable.add(def.src);
@@ -33,7 +33,7 @@ const PaperNormalShot=(()=>{
  function shoot(board,origin,intercept,anchor,at,duration,still=false){
   const def=manifest.types[anchor.weapon];
   const n=document.createElement('span');
-  n.className='paper-fx authored-shot';n.dataset.fx='projectile';n.dataset.weapon=anchor.weapon;
+  n.className='paper-fx authored-shot';n.dataset.fx='projectile';n.dataset.weapon=anchor.weapon;n.dataset.shape=def.shape;
   n.style.setProperty('--ink',def.color);
   // Scale each term in the prior responsive clamp, not just the maximum.
   const scale=def.scale??1;

@@ -26,13 +26,16 @@ function dimensions(webp){
 }
 const widths={arrow:68,bolt:69,shot:28,vial:55,tool:56,thorn:66,fire:82,ice:78,light:77,note:69,spore:71,wind:78,void:80,petal:71,soulfire:81};
 for(const [id,q] of Object.entries(types)){
- assert.equal(q.src,'assets/projectiles/'+id+'-real.webp');
+ assert.equal(q.src,'assets/projectiles/'+id+'-storybook.webp');
  assert.equal(q.fallbackSrc,'assets/projectiles/'+id+'.svg');
  assert.equal(q.width,widths[id]);
  assert.deepEqual(dimensions(fs.readFileSync(__dirname+'/'+q.src)),[256,128,true],id);
  const s=fs.readFileSync(__dirname+'/'+q.fallbackSrc,'utf8');
  assert.match(s,/^<svg /);assert.match(s,/<path /);
- assert.equal(q.scale,id==='shot'?1:.84);
+ const oval=!['shot','arrow','bolt','thorn','vial','tool'].includes(id);
+ assert.equal(q.shape,oval?'oval':'object');
+ assert.equal(q.scale,id==='shot'?1:oval?1.04:.98);
+ assert.deepEqual(dimensions(fs.readFileSync(__dirname+'/'+q.previousSrc)),[256,128,true],id+' previous');
  for(const n of [q.anchorX,q.anchorY,q.fallbackAnchorX,q.fallbackAnchorY])assert.ok(n>0&&n<1,id+' pivot');
 }
-console.log('Per-strike launch anchors, transparent realistic WebPs and SVG fallbacks:',Object.keys(heroes).length,Object.keys(enemies).length,Object.keys(types).length);
+console.log('Per-strike launch anchors, transparent storybook WebPs and SVG fallbacks:',Object.keys(heroes).length,Object.keys(enemies).length,Object.keys(types).length);

@@ -29,7 +29,8 @@ add('大招图出错时的备用图',per('glass/ult-','.webp'));
 add('头像、书签、普通及玻璃战斗边框',['frames/portrait-avatar.svg','frames/portrait-bookmark.svg','battle-gilt-frame.svg','frames/battle-glass-frame.svg']);
 add('界面点缀',['lantern.webp','moth.webp','sunpillar.webp']);
 const shotMaterials=Object.values(require('../idle/projectile-manifest.js').types);
-add('写实普攻投射物（主用 WebP）',shotMaterials.map(q=>q.src.slice(7)));
+add('童话绘本普攻投射物（主用 WebP）',shotMaterials.map(q=>q.src.slice(7)));
+add('上一版写实投射物（仅供对照）',shotMaterials.map(q=>q.previousSrc.slice(7)));
 add('普攻投射物旧稿（仅错误时回退）',shotMaterials.map(q=>q.fallbackSrc.slice(7)));
 add('敌人立绘',Object.values(P.enemies.cards).map(q=>P.enemies.sprite(q).slice(7).split('?')[0]).sort());
 const expected=[...groups.values()].flat();
@@ -52,7 +53,7 @@ for(const h of Object.values(P.heroes)){
 const size=f=>fs.statSync(path.join(assets,f)).size;
 const kib=n=>(n/1024).toFixed(1);
 let catalog='# 现役资产清单\n\n';
-catalog+='当前 `idle/assets/` 共 **'+expected.length+' 个文件（'+(expected.reduce((sum,f)=>sum+size(f),0)/1048576).toFixed(2)+' MiB）**，由 [同步脚本](../tools/sync-inventory.cjs) 逐文件校验。源 PNG、评估图和历史变体不被发布；见 [旧稿归档索引](旧稿归档索引.md)。素材基线见 [角色规范](角色美术规范.md) 与 [场景卡牌规范](场景与卡牌美术规范.md)。\n\n';
+catalog+='当前 `idle/assets/` 共 **'+expected.length+' 个文件（'+(expected.reduce((sum,f)=>sum+size(f),0)/1048576).toFixed(2)+' MiB）**，由 [同步脚本](../tools/sync-inventory.cjs) 逐文件校验。源 PNG、评估图和未纳入清单的历史变体不被发布；见 [旧稿归档索引](旧稿归档索引.md)。素材基线见 [角色规范](角色美术规范.md) 与 [场景卡牌规范](场景与卡牌美术规范.md)。\n\n';
 catalog+='## 用途索引\n\n| 分组 | 文件数 | 体积（KiB） |\n| --- | ---: | ---: |\n';
 for(const [label,files] of groups)catalog+='| '+label+' | '+files.length+' | '+kib(files.reduce((sum,f)=>sum+size(f),0))+' |\n';
 catalog+='\n- 小头像与胸像书签用同一透明待机剪纸与独立纯色底，共用角色配色表；详见 [角色立绘与边框验收](角色立绘与边框验收.md)。\n- 背景与透明贴片分开。第三章底图保留前部门廊；巨型城堡通过渐变叠加，只出现在上方。角落修补与左右贴片也分别维护。\n- 36 张战斗正背图不含共用金框；当前为 324×540 WebP，显示窗口为半身。大招图片异常时才使用 `glass/ult-*.webp`；常态图片异常时回退到选角头像。\n- E 版待机、普攻对照 1536×320、现行普攻 2560×320、行走与悬飞 3072×320、通用 2048×640、锚点与清单一起验收。更换素材时检查缓存版本，回看角色原稿底边与透明留白。\n- 纸艺来源许可保留在 [PAPERTRAILS-LICENSE.txt](../PAPERTRAILS-LICENSE.txt)。旧动作版独立单文件内嵌素材，不在此统计。\n';

@@ -66,7 +66,7 @@ launchCases.push(...Object.entries(manifest.enemies).map(([id,p])=>['paladin',fa
      return {premature,start,muzzle,midpoint,midpointExpected,end,expected:[x,viewY],atRelease,mir,duration,want:1000*seconds,weapon:n.dataset.weapon,reduced:n.querySelector('.material-trail').hidden,longAxis:Math.max(body.width,body.height),ratio,material:n.dataset.material,width:img.naturalWidth,height:img.naturalHeight};
     },{hero,side,reverse,enemyId});
     assert.equal(q.weapon,weapon);assert.equal(q.material,'raster');assert.deepEqual([q.width,q.height],[256,128]);
-    assert.ok(Math.abs(q.ratio-(weapon==='shot'?1:.84))<.001,JSON.stringify({weapon,v,ratio:q.ratio}));assert.equal(q.atRelease,'strike');assert.equal(q.premature,false);
+    assert.ok(Math.abs(q.ratio-(weapon==='shot'?1:['arrow','bolt','thorn','vial','tool'].includes(weapon)?.98:1.04))<.001,JSON.stringify({weapon,v,ratio:q.ratio}));assert.equal(q.atRelease,'strike');assert.equal(q.premature,false);
     assert.ok(Math.abs(q.duration-q.want)<1e-7,JSON.stringify(q));assert.equal(q.reduced,v[2]==='reduce');assert.ok(q.longAxis>(q.weapon==='shot'?12:16),JSON.stringify(q));
     assert.ok(q.start.every((v,i)=>Math.abs(v-q.muzzle[i])<(side?.12:.7)),JSON.stringify(q));
     assert.ok(q.end.every((v,i)=>Math.abs(v-q.expected[i])<.02),JSON.stringify(q));

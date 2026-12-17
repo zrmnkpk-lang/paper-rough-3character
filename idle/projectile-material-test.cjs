@@ -16,7 +16,7 @@ server.listen(0,'127.0.0.1',async()=>{
   browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
   const p=await browser.newPage({viewport:{width:390,height:844}});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.route('**/fire-real.webp*',r=>r.fulfill({status:404,body:''}));
+  await p.route('**/fire-storybook.webp*',r=>r.fulfill({status:404,body:''}));
   const site='http://127.0.0.1:'+server.address().port+'/';
   await p.goto(site);
   await p.evaluate(()=>{

@@ -3,11 +3,23 @@
 const PaperProjectiles=(()=>{
  const freeze=spec=>Object.freeze(Object.fromEntries(Object.entries(spec).map(([id,row])=>[id,Object.freeze(row)])));
  const pivots=Object.freeze({
-  arrow:[245/256,.5],bolt:[245/256,.5],shot:[222/256,.5],
-  vial:[115/256,.5],tool:[124/256,.5],
-  fire:[235/256,.5],wind:[235/256,.5],soulfire:[235/256,.5],void:[235/256,.5],light:[235/256,.5],
-  ice:[234/256,.5],thorn:[234/256,.5],petal:[199/256,60/128],note:[.5,.5],spore:[.5,.5]
+  fire:[228/256,64/128],
+  ice:[222/256,64/128],
+  light:[224/256,64/128],
+  wind:[226/256,64/128],
+  void:[223/256,64/128],
+  soulfire:[220/256,65/128],
+  note:[220/256,64/128],
+  spore:[217/256,66/128],
+  petal:[216/256,67/128],
+  arrow:[244/256,63/128],
+  bolt:[245/256,63/128],
+  thorn:[244/256,68/128],
+  shot:[223/256,62/128],
+  vial:[128/256,73/128],
+  tool:[128/256,64/128],
  });
+ const oval=new Set(['fire','ice','light','wind','void','soulfire','note','spore','petal']);
  const typeSpecs={
  "arrow":{"src":"assets/projectiles/arrow.svg","label":"箭矢","width":68,"anchorX":0.95833,"anchorY":0.5,"arc":0,"color":"#eadba6"},
  "bolt":{"src":"assets/projectiles/bolt.svg","label":"重弩矢","width":69,"anchorX":0.95833,"anchorY":0.5,"arc":0,"color":"#ccded9"},
@@ -27,8 +39,8 @@ const PaperProjectiles=(()=>{
  };
  const types=freeze(Object.fromEntries(Object.entries(typeSpecs).map(([id,def])=>{
   const [anchorX,anchorY]=pivots[id]??[def.anchorX,def.anchorY];
-  return [id,{...def,src:'assets/projectiles/'+id+'-real.webp',fallbackSrc:def.src,
-   fallbackAnchorX:def.anchorX,fallbackAnchorY:def.anchorY,anchorX,anchorY,scale:id==='shot'?1:.84}];
+  return [id,{...def,src:'assets/projectiles/'+id+'-storybook.webp', previousSrc:'assets/projectiles/'+id+'-real.webp',fallbackSrc:def.src,
+   fallbackAnchorX:def.anchorX,fallbackAnchorY:def.anchorY,anchorX,anchorY,shape:oval.has(id)?'oval':'object',scale:id==='shot'?1:oval.has(id)?1.04:.98}];
  })));
  const heroes=freeze({
  "hunter":{"x":0.65234375,"y":0.375,"facing":1,"note":"Arrow shaft travels from bow arrow-rest, not rear draw hand.","weapon":"arrow"},

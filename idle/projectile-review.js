@@ -56,7 +56,7 @@
   get('pm-detail-title').textContent = def.label;
   focusCard = button;
   pair.replaceChildren();
-  const hasOld = !!def.fallbackSrc && def.src !== def.fallbackSrc;
+  const hasOld = !!def.previousSrc;
   function plate(legacy) {
    const frame = document.createElement('figure'), view = document.createElement('div');
    const image = document.createElement('img'), caption = document.createElement('figcaption'), notice = document.createElement('small');
@@ -64,10 +64,11 @@
    frame.style.setProperty('--pm-tint',def.color);
    image.alt = def.label + (legacy ? '的旧版绘图' : '的当前材质');
    image.draggable = false;
-   caption.textContent = legacy ? '旧稿' : hasOld ? '新版材质' : '当前材质';
-   notice.textContent = legacy ? '旧版 SVG 原图' : hasOld ? '当前游戏使用' : '当前游戏稿，暂无单独的旧稿';
+   caption.textContent = legacy ? '上一版写实' : '童话重绘';
+   notice.textContent = legacy ? '上一版透明原图' : '当前游戏使用';
    frame.dataset.material = legacy ? 'legacy' : 'current';
-   setMaterial(image,def,legacy,() => {caption.firstChild.textContent = '旧稿回退'; notice.textContent = '新版未载入，显示旧版源图'});
+   if (legacy) image.src = def.previousSrc;
+   else setMaterial(image,def,false,() => {caption.firstChild.textContent = '备用弹体'; notice.textContent = '新版未载入，显示备用稿'});
    view.append(image); caption.append(notice); frame.append(view,caption); pair.append(frame);
   }
   if (hasOld) plate(true);
@@ -186,11 +187,7 @@
   const spell = lanes.find(lane => lane.spec.category === 'orb')?.selected;
   const range = spell && physics.range?.(spell.anchor.weapon);
   const spellNote = range && range[0] !== range[1] ? '魔法弹每发 ' + range.map(numeric).join('–') + ' 单位/秒。' : '';
-  const scales = definitions.types;
-  const nonBulletScales = new Set(Object.entries(scales).filter(([key])=>key!=='shot').map(([,def])=>def.scale??1));
-  const scaleNote = (scales.shot?.scale??1) === 1 && nonBulletScales.size === 1
-   ? '试射按实战比例：子弹尺寸不变，其余为初始版的 ' + Math.round(100*[...nonBulletScales][0]) + '%。'
-   : '试射使用当前实战比例。';
+  const scaleNote = '试射使用实战尺寸：法球重绘成饱满椭圆，其余弹体保留各自轮廓，子弹不放大。';
   foot.textContent = scaleNote + spellNote + '飞行时间按默认数值，不含出手前摇。' + (reduce.matches ? '当前按减弱动态显示。' : '');
   seedDistance = dist;
   seek.max = Math.ceil(duration * 1000 - 1e-8);

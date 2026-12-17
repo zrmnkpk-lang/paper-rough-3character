@@ -63,6 +63,12 @@
     linear-gradient(100deg, transparent 20%, rgb(255 222 166 / .10) 55%, rgb(255 229 191 / .55)) center / 100% 24% no-repeat,
     radial-gradient(ellipse at 91% 48%, var(--ink), transparent 76%);
 }
+/* Oval art already includes a painted wake. Avoid a bright streak running through it. */
+.authored-shot[data-shape="oval"][data-material="raster"] .material-trail {
+  width: 49%;
+  height: 5px;
+  opacity: .32;
+}
 /* A short silver specular catch on the upper nose, following the bullet's
    existing pivot. This is not a second projectile, glowy aura, or impact. */
 :where(.board:not([data-projectile-finish="raw"])) .authored-shot[data-weapon="shot"]::after {
