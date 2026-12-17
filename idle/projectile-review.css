@@ -74,6 +74,8 @@ body.pr-page{color-scheme:dark;color:#f4e8d2;font:15px/1.5 system-ui,"Microsoft 
  .pr-page .pr-lede{margin-bottom:12px;font-size:13px}
  .pr-console{display:grid;gap:8px;grid-template-columns:1fr;margin-bottom:10px}
  .pr-buttons,.pr-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .pr-settings label:first-child{grid-column:1/-1}
+ .pr-settings label:first-child select{flex:1}
  .pr-settings label{justify-content:space-between;font-size:11px;gap:4px}
  .pr-settings select{min-height:35px;min-width:0;font-size:12px}
  .pr-line{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto min-content;min-height:0;row-gap:0;padding:8px 10px 1px}

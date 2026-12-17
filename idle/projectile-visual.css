@@ -1,4 +1,4 @@
-/* The textured body draws the eye. Wakes are soft, short, and secondary to it. */
+/* Paper-storybook finish over the existing textured sprites. No layout or trajectory changes. */
 .board .paper-fx.authored-shot {
   aspect-ratio: var(--projectile-ratio, 2 / 1);
   filter: drop-shadow(0 1px 1px rgb(9 9 15 / .70));
@@ -35,6 +35,33 @@
   width: 23%;
   height: 3px;
   opacity: .28;
+}
+/* A one-sided warm paper catchlight, not a white border. Keep the original
+   painted material beneath it. The small fast bullet keeps its original finish. */
+:where(.board:not([data-projectile-finish="raw"])) .authored-shot[data-material="raster"]:is([data-weapon="arrow"], [data-weapon="bolt"], [data-weapon="thorn"],
+    [data-weapon="vial"], [data-weapon="tool"], [data-weapon="spore"], [data-weapon="petal"]) > img {
+  filter: sepia(.13) saturate(.90) contrast(1.065) drop-shadow(0 -.45px .22px rgb(255 229 183 / .58));
+}
+:where(.board:not([data-projectile-finish="raw"])) .authored-shot[data-material="raster"]:is([data-weapon="fire"], [data-weapon="ice"], [data-weapon="light"],
+    [data-weapon="void"], [data-weapon="soulfire"], [data-weapon="wind"], [data-weapon="note"]) > img {
+  filter: sepia(.08) saturate(.96) contrast(1.05) drop-shadow(0 -.34px .26px rgb(255 232 188 / .40));
+}
+:where(.board:not([data-projectile-finish="raw"])) .authored-shot:not([data-weapon="shot"]) .material-trail {
+  --dry-edge: polygon(0 59%, 29% 46%, 18% 43%, 57% 31%, 48% 26%,
+    78% 30%, 100% 11%, 100% 82%, 77% 71%, 47% 80%, 56% 66%, 17% 73%, 32% 59%);
+  border-radius: 0;
+  clip-path: var(--dry-edge);
+  background:
+    linear-gradient(98deg, transparent 12%, rgb(252 224 176 / .10) 58%, rgb(252 224 176 / .44)) center / 100% 30% no-repeat,
+    linear-gradient(92deg, transparent 2%, var(--ink) 90%);
+}
+:where(.board:not([data-projectile-finish="raw"])) .authored-shot:is([data-weapon="fire"], [data-weapon="ice"], [data-weapon="light"],
+    [data-weapon="void"], [data-weapon="soulfire"], [data-weapon="wind"]) .material-trail {
+  filter: none;
+  opacity: .47;
+  background:
+    linear-gradient(100deg, transparent 20%, rgb(255 222 166 / .10) 55%, rgb(255 229 191 / .55)) center / 100% 24% no-repeat,
+    radial-gradient(ellipse at 91% 48%, var(--ink), transparent 76%);
 }
 @media (prefers-reduced-motion: reduce) {
   .authored-shot .material-trail { display: none; }

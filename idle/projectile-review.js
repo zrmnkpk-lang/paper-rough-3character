@@ -4,6 +4,7 @@
  const list = get('pr-lanes'), fire = get('pr-fire'), hold = get('pr-hold');
  const distanceControl = get('pr-distance'), rate = get('pr-rate'), seek = get('pr-seek');
  const clock = get('pr-clock'), end = get('pr-end'), message = get('pr-message'), foot = get('pr-foot');
+ const finish = get('pr-finish');
  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
  const modes = [
   {category:'bullet', label:'子弹', hero:'gunslinger'},
@@ -246,6 +247,11 @@
   [fire,hold,seek].forEach(control => control.disabled = false);
   message.hidden = true;
  } catch {return fail()}
+ finish.onchange = () => {
+  // Do not restart or re-sample the shots when comparing the same frame.
+  lanes.forEach(({board}) => {board.dataset.projectileFinish = finish.value});
+ };
+ finish.onchange();
  distanceControl.onchange = () => reset(inspectSample);
  fire.onclick = () => {
   cast++;
