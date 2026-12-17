@@ -7,9 +7,9 @@ const autoBalance=balanceOption===null&&selectedBalance?.state==='ok'&&
  Object.values(selectedBalance.draft).some(group=>Object.keys(group).length>0);
 const balanceMode=manualBalance||autoBalance;
 const changedBalance=balanceMode?PaperBalance.applyDraft(P,selectedBalance.draft):0;
-// Snapshot the effective stats, not edit order; a new configuration gets a
-// clean, separate run. Store the snapshot as well to guard hash collisions.
-const balanceStamp=autoBalance?JSON.stringify(PaperBalance.baseline(P)):'';
+// Keep the legacy combat snapshot and isolate every draft from official play.
+// Visual projectile speeds can change without changing this campaign key.
+const balanceStamp=autoBalance?JSON.stringify(PaperBalance.baseline(P,{includeProjectileSpeed:false})):'';
 const balanceNamespace=autoBalance?'paper-dawn/balance-story-v1/'+
  [...balanceStamp].reduce((hash,c)=>Math.imul(hash^c.charCodeAt(0),16777619),2166136261).toString(36)+'/':'';
 const storyStorage=(which)=>{
@@ -590,16 +590,26 @@ function openSettings(){
  popup('<div class="settings-modal"><h2>设置</h2><p class="settings-sub">'+sub+'</p><div class="settings-list">'+items+'</div></div>');
 }
 function guide(){
- const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'每套草稿数值有自己的试玩进度，正式进度不受影响。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'每次选择后自动保存至本浏览器。')+'</p>';
+ const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="projectile-review.html" target="_blank" rel="noopener">弹道对照</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'草稿试玩进度独立于正式版；仅改弹速不会重开这套草稿进度。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'每次选择后自动保存至本浏览器。')+'</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
+}
+// The basic strike uses its authored launcher. For skills only time clearly
+// authored flying attacks; freezes, sigils, floor eruptions and ambiguous VFX
+// retain the old timing and rendering.
+const missileSkills=Object.freeze({hunter:['skill','ult'],gunslinger:['skill','ult'],ember:['skill'],alchemist:['skill'],blossom:['skill']});
+function skillProjectile(a,action,source){
+ if(!source||!['skill','ult'].includes(action))return false;
+ if(a.ally)return missileSkills[a.id]?.includes(action)??false;
+ const card=P.enemies.cards[a.id];
+ return card?.art==='archer'&&['hit','weak','mark'].includes(card[action]?.kind)&&PaperProjectileSpeed.category(source.weapon)==='arrow';
 }
 function feedback(e){
  const a=b.units[e.u],q=b.units[e.v],el=document.getElementById('u'+q.key),board=el.parentNode;
  const fxId=a.ally?a.id:enemyArt(a);
  const {at,action,kind}=e,off=PM.release(action);
- const anchor=action==='basic'?PaperNormalShot.source(a):null;
- const travel=anchor||PM.travel(fxId,action),where=xy(e.dst);
- const still=lessMotion.matches,flight=anchor&&still?.12:travel&&!still?PM.flight(action):0;
+ const missile=PaperNormalShot.source(a),anchor=action==='basic'?missile:null;
+ const travel=Boolean(anchor||PM.travel(fxId,action)),where=xy(e.dst);
+ const still=lessMotion.matches;
  const chest=([x,y],u)=>[x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)],feet=([x,y])=>[x,y-.4];
  let startAt=at+(action?off:0);
  if(['basic','skill','ult'].includes(kind)){
@@ -611,8 +621,12 @@ function feedback(e){
  if(kind==='hit'&&action==='ult'&&['gunslinger','hunter'].includes(a.id)){
   const key=e.cast+':'+q.key, n=strikes.get(key)||0;strikes.set(key,n+1);startAt+=Math.min(n,3)*.075;
  }
- const from=chest(xy(e.src),a),toward=chest(where,q);
- if(kind==='hit'&&travel)scheduled.push({at:startAt,draw:t=>{
+ const projectile=kind==='hit'&&travel,from=chest(xy(e.src),a),toward=chest(where,q);
+ const material=projectile&&(anchor||!still&&skillProjectile(a,action,missile))?missile.weapon:null;
+ const override=(a.ally?H[a.id]:P.enemies.cards[a.id])?.projectileSpeed;
+ const shotTiming=material?PaperProjectileSpeed.sample(material,e.src,e.dst,{cast:e.cast,source:(a.ally?'hero:':'enemy:')+a.id+':'+a.key,override,reduced:still}):null;
+ const flight=shotTiming?.seconds??(projectile&&!still?PM.flight(action):0);
+ if(projectile)scheduled.push({at:startAt,draw:t=>{
   const source=document.getElementById('u'+a.key);
   const pic=source?.querySelector('.actor > img');
   let shot=null;
@@ -626,8 +640,14 @@ function feedback(e){
    const sprite=a.ally?source.querySelector('.motion-frame'):pic;
    const origin=PaperNormalShot.point(sprite,board,anchor);
    shot=PaperNormalShot.shoot(board,origin,()=>chest(xy(q),q),anchor,t,flight,still);
-  }else if(!anchor)shot=PM.shoot(board,fxId,action,from,toward,t);
-  if(shot){shot.node.dataset.source=a.key;shot.node.dataset.target=q.key}
+  }else if(!anchor)shot=PM.shoot(board,fxId,action,from,toward,t,flight);
+  if(shot){
+   shot.node.dataset.source=a.key;shot.node.dataset.target=q.key;
+   if(shotTiming){
+    shot.node.dataset.speed=shotTiming.speed;
+    shot.node.dataset.category=shotTiming.category;
+   }
+  }
   return shot;
  }});
  if(kind==='hit'&&action&&a.reach<2){
@@ -635,6 +655,7 @@ function feedback(e){
   if(!scheduled.some(task=>task.key===slashKey))scheduled.push({at:startAt,key:slashKey,draw:t=>PM.slash(board,fxId,action,from,toward,t)});
  }
  const arrival=startAt+(kind==='hit'?flight:0);
+ const followsLive=Boolean(anchor&&kind==='hit');
  if(e.delta||e.shieldDelta)scheduled.push({at:arrival,draw:()=>{
   const visible=shown[e.v];visible.hp+=e.delta;
   if(e.shieldDelta){visible.shield=Math.max(0,visible.shield+e.shieldDelta);if(e.shieldDelta>0)visible.shieldPeak=visible.shield}
@@ -645,8 +666,11 @@ function feedback(e){
  // but only one target effect per matching cast and target on a tick.
  const signature=kind+':'+e.cast+':'+e.v+':'+startAt;
  if(!(kind==='stun'&&a.id==='frostmage')&&!scheduled.some(task=>task.key===signature))scheduled.push({at:arrival,key:signature,
-  draw:t=>PM.burst(board,fxId,action||'pulse',kind,lowFX?feet(where):chest(where,q),t)});
- if(['heal','hit','revive'].includes(kind))scheduled.push({at:arrival,draw:t=>label(board,e,q,t)});
+  draw:t=>{
+   const hitAt=followsLive?xy(q):where;
+   return PM.burst(board,fxId,action||'pulse',kind,lowFX?feet(hitAt):chest(hitAt,q),t);
+  }});
+ if(['heal','hit','revive'].includes(kind))scheduled.push({at:arrival,draw:t=>label(board,followsLive?{...e,dst:q}:e,q,t)});
 }
 function castName(board,u,kind,at){
  const n=document.createElement('span'),actor=document.getElementById('u'+u.key);

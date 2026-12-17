@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64"><defs><linearGradient id="amber" x2="0" y2="100%"><stop stop-color="#fff2b8"/><stop offset=".52" stop-color="#e9a45a"/><stop offset="1" stop-color="#a45235"/></linearGradient></defs><path fill="#827a6a" stroke="#252732" stroke-width="2" d="M22 25h43q10-18 30-18l17 4-11 9-7-3-8 12 9 12 9-4 9 9-14 5q-21 1-33-14H22l-3 5H7L3 32l7-12h9z"/><path fill="#d6c9a4" d="M23 25h43q7-15 29-18l13 4-9 5-5-2-11 15H23z"/><circle fill="#383037" stroke="#c4a57a" cx="13" cy="32" r="4"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64">
+ <defs>
+  <linearGradient id="steel" x1=".3" y1="0" x2=".59" y2="1">
+   <stop stop-color="#f4ead5"/><stop offset=".24" stop-color="#e0ccb2"/><stop offset=".42" stop-color="#a7a0a1"/><stop offset=".64" stop-color="#807987"/><stop offset=".85" stop-color="#666475"/><stop offset="1" stop-color="#bbb1af"/>
+  </linearGradient>
+  <linearGradient id="bevel" x2="0" y2="1"><stop stop-color="#867b87"/><stop offset=".53" stop-color="#b9a79e"/><stop offset="1" stop-color="#eedac4"/></linearGradient>
+ </defs>
+ <path d="M21 23h42c7-11 15-17 28-16l21 5-12 12-9-3-9 10 9 11 10-3 12 11-20 7c-14 1-24-5-30-16H21c-3 4-8 6-12 3-7-4-8-11-5-16 3-7 11-9 17-5ZM10 32a4 4 0 1 0 8 0 4 4 0 0 0-8 0Z" fill="url(#steel)" stroke="#f2debf" stroke-width="1.5" fill-rule="evenodd" stroke-linejoin="round"/>
+ <path d="M22 26h42c7-11 16-16 29-15l13 3-8 6-8-2-11 13 11 14 10-3 7 6-14 5c-11 1-23-7-28-16H22Z" fill="url(#bevel)" opacity=".78"/>
+ <path d="M22 27h43c7-12 16-16 28-16l12 3M24 35h41m19 8q5 7 15 5m-91-20q4-5 9-2" fill="none" stroke="#fff0d8" stroke-width="1.55" stroke-linecap="round"/>
+ <path d="M27 30h33l-1 2H26Z" fill="#5f5867" opacity=".83"/>
+</svg>

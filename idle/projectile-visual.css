@@ -1,0 +1,47 @@
+/* Authored SVGs supply the projectile silhouette; the wake supports it, never replaces it. */
+.board .paper-fx.authored-shot {
+  filter: drop-shadow(0 1px 1px rgb(13 10 17 / .76));
+}
+.authored-shot .material-trail {
+  top: -1.5px;
+  width: 67%;
+  height: 3px;
+  opacity: .58;
+  background: linear-gradient(90deg, transparent 4%, var(--ink) 88%);
+}
+.authored-shot:is([data-weapon="fire"], [data-weapon="ice"], [data-weapon="light"], [data-weapon="void"], [data-weapon="soulfire"], [data-weapon="wind"]) .material-trail {
+  top: -4px;
+  width: 84%;
+  height: 8px;
+  opacity: .61;
+  background: linear-gradient(90deg, transparent 5%, var(--ink) 77%, transparent 100%);
+  clip-path: polygon(0 50%, 63% 21%, 100% 0, 100% 100%, 58% 77%);
+}
+.authored-shot:is([data-weapon="fire"], [data-weapon="ice"], [data-weapon="light"], [data-weapon="void"], [data-weapon="soulfire"], [data-weapon="wind"]) .material-trail::after {
+  content: "";
+  position: absolute;
+  inset: 3px 8% 3px 9%;
+  background: linear-gradient(90deg, transparent 4%, var(--ink) 63%, transparent);
+}
+.authored-shot:is([data-weapon="arrow"], [data-weapon="bolt"], [data-weapon="thorn"]) .material-trail {
+  top: -1px;
+  width: 91%;
+  height: 2px;
+  opacity: .66;
+}
+.authored-shot[data-weapon="shot"] .material-trail {
+  top: -1px;
+  width: 98%;
+  height: 2px;
+  opacity: .88;
+  background: linear-gradient(90deg, transparent 0%, #ffaf67 52%, #fff2c8 100%);
+}
+.authored-shot:is([data-weapon="tool"], [data-weapon="vial"]) .material-trail {
+  top: -1px;
+  width: 27%;
+  height: 2px;
+  opacity: .36;
+}
+@media (prefers-reduced-motion: reduce) {
+  .authored-shot .material-trail { display: none; }
+}

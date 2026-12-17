@@ -101,11 +101,11 @@ const PaperMotion=(()=>{
  s('M23 54L72 51 98 50 104 52 81 56Z','var(--cream)','opacity=".9"')+
  line('M7 59L48 57 M26 42L58 43',1.4)+chips([[25,64,2.7],[33,37,3.2]]);
  const tween=(node,frames,dur,at)=>{const a=node.animate(frames,{duration:dur*1000,fill:'both'});a.pause();a.currentTime=0;return {node,a,t:at,end:at+dur}};
- function shoot(board,id,k,p,q,at){
+ function shoot(board,id,k,p,q,at,seconds=flight(k)){
   if(reduced())return null;
   const deg=Math.atan2((q[1]-p[1])*board.clientHeight,(q[0]-p[0])*board.clientWidth)*180/Math.PI;
   const n=svg(board,'projectile',id,streak()+trail(id,k),p,'clamp(54px,17cqh,130px)');
-  return tween(n,[{left:p[0]+'%',top:p[1]+'%',transform:`translate(-78%,-50%) rotate(${deg}deg)`},{left:q[0]+'%',top:q[1]+'%',transform:`translate(-77%,-50%) rotate(${deg}deg)`}],flight(k),at);
+  return tween(n,[{left:p[0]+'%',top:p[1]+'%',transform:`translate(-78%,-50%) rotate(${deg}deg)`},{left:q[0]+'%',top:q[1]+'%',transform:`translate(-77%,-50%) rotate(${deg}deg)`}],seconds,at);
  }
  function slash(board,id,k,p,q,at){
   const deg=Math.atan2((q[1]-p[1])*board.clientHeight,(q[0]-p[0])*board.clientWidth)*180/Math.PI;

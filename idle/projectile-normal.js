@@ -1,7 +1,8 @@
 'use strict';
 const PaperNormalShot=(()=>{
  const manifest=PaperProjectiles;
- const warmed=Object.values(manifest.types).map(art=>{const img=new Image;img.src=art.src;return img});
+ const imageURL=def=>def.src+'?v=flight2';
+ const warmed=Object.values(manifest.types).map(art=>{const img=new Image;img.src=imageURL(art);return img});
  const source=(u)=> (u.ally?manifest.heroes:manifest.enemies)[u.id];
  // The rect center is the transformed cell center, even with an asymmetric transform origin.
  // Apply the sprite's flip matrix and the parent paper-sway rotation to the offset from center.
@@ -25,7 +26,7 @@ const PaperNormalShot=(()=>{
   n.style.setProperty('--ink',def.color);
   n.style.setProperty('--size','clamp('+Math.round(def.width*.7)+'px,'+(def.width*.20)+'cqh,'+def.width+'px)');
   n.setAttribute('aria-hidden','true');
-  const art=document.createElement('img');art.src=def.src;art.alt='';art.draggable=false;
+  const art=document.createElement('img');art.src=imageURL(def);art.alt='';art.draggable=false;
   art.style.transformOrigin=(def.anchorX*100)+'% '+(def.anchorY*100)+'%';n.appendChild(art);
   const taper=document.createElement('span');taper.className='material-trail';n.appendChild(taper);
   board.appendChild(n);

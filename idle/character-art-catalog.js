@@ -33,7 +33,7 @@ function assets(characterId){
  const p=projectiles?.[q.kind==='hero'?'heroes':'enemies']?.[i];
  const bolt=projectiles?.types?.[p?.weapon];
  if(bolt?.src){
-  a.push(art('projectile.basic',bolt.label||'普攻弹道',bolt.src,'',{shared:true,relatedPaths:['projectile-manifest.js']}));
+  a.push(art('projectile.basic',bolt.label||'普攻弹道',bolt.src+'?v=flight2','',{shared:true,relatedPaths:['projectile-manifest.js']}));
   const origin=q.kind==='hero'?a.find(a=>a.id==='atlas.basic'):a[0];
   a.push(art('projectile.anchor','普攻发射锚点','projectile-manifest.js','anchor',{image:origin.url,sheet:q.kind==='hero',cols:origin.cols,cell:origin.cell,point:p,relatedPaths:[origin.path]}));
  }

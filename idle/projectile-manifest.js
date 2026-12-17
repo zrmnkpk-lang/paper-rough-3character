@@ -3,21 +3,21 @@
 const PaperProjectiles=(()=>{
  const freeze=spec=>Object.freeze(Object.fromEntries(Object.entries(spec).map(([id,row])=>[id,Object.freeze(row)])));
  const types=freeze({
- "arrow":{"src":"assets/projectiles/arrow.svg","label":"箭矢","width":64,"anchorX":0.95833,"anchorY":0.5,"arc":0,"color":"#c6c98c"},
- "bolt":{"src":"assets/projectiles/bolt.svg","label":"重弩矢","width":66,"anchorX":0.95833,"anchorY":0.5,"arc":0,"color":"#c7caaa"},
- "shot":{"src":"assets/projectiles/shot.svg","label":"铅弹","width":37,"anchorX":0.86667,"anchorY":0.5,"arc":0,"color":"#e2a766"},
- "vial":{"src":"assets/projectiles/vial.svg","label":"炼金投瓶","width":41,"anchorX":0.45,"anchorY":0.5,"arc":19,"color":"#a2c790"},
- "tool":{"src":"assets/projectiles/tool.svg","label":"旋转扳手","width":48,"anchorX":0.48333,"anchorY":0.5,"arc":16,"color":"#d29d73"},
- "thorn":{"src":"assets/projectiles/thorn.svg","label":"荆刺","width":56,"anchorX":0.93333,"anchorY":0.5,"arc":0,"color":"#a2c685"},
- "fire":{"src":"assets/projectiles/fire.svg","label":"焰弹","width":57,"anchorX":0.91667,"anchorY":0.54688,"arc":0,"color":"#ff8e59"},
- "ice":{"src":"assets/projectiles/ice.svg","label":"冰棱","width":58,"anchorX":0.94167,"anchorY":0.48438,"arc":0,"color":"#afe7f7"},
- "light":{"src":"assets/projectiles/light.svg","label":"圣言光矢","width":53,"anchorX":0.875,"anchorY":0.5,"arc":0,"color":"#f5db91"},
- "note":{"src":"assets/projectiles/note.svg","label":"声符","width":43,"anchorX":0.53333,"anchorY":0.5,"arc":0,"color":"#e7a9d4"},
- "spore":{"src":"assets/projectiles/spore.svg","label":"孢子团","width":47,"anchorX":0.50833,"anchorY":0.51562,"arc":10,"color":"#c9b079"},
- "wind":{"src":"assets/projectiles/wind.svg","label":"风刃","width":58,"anchorX":0.90833,"anchorY":0.48438,"arc":0,"color":"#b8e7df"},
- "void":{"src":"assets/projectiles/void.svg","label":"幽能裂片","width":54,"anchorX":0.90833,"anchorY":0.5,"arc":0,"color":"#c48ed4"},
- "petal":{"src":"assets/projectiles/petal.svg","label":"花瓣","width":46,"anchorX":0.78333,"anchorY":0.46875,"arc":8,"color":"#eba7bd"},
- "soulfire":{"src":"assets/projectiles/soulfire.svg","label":"灵火","width":55,"anchorX":0.90833,"anchorY":0.5,"arc":0,"color":"#a6dcae"}
+ "arrow":{"src":"assets/projectiles/arrow.svg","label":"箭矢","width":68,"anchorX":0.95833,"anchorY":0.5,"arc":0,"color":"#eadba6"},
+ "bolt":{"src":"assets/projectiles/bolt.svg","label":"重弩矢","width":69,"anchorX":0.95833,"anchorY":0.5,"arc":0,"color":"#ccded9"},
+ "shot":{"src":"assets/projectiles/shot.svg","label":"铅弹","width":28,"anchorX":0.86667,"anchorY":0.5,"arc":0,"color":"#ffce8d"},
+ "vial":{"src":"assets/projectiles/vial.svg","label":"炼金投瓶","width":55,"anchorX":0.45,"anchorY":0.5,"arc":19,"color":"#c6eabb"},
+ "tool":{"src":"assets/projectiles/tool.svg","label":"旋转扳手","width":56,"anchorX":0.48333,"anchorY":0.5,"arc":16,"color":"#e4bd97"},
+ "thorn":{"src":"assets/projectiles/thorn.svg","label":"荆刺","width":66,"anchorX":0.93333,"anchorY":0.5,"arc":0,"color":"#b7de9b"},
+ "fire":{"src":"assets/projectiles/fire.svg","label":"焰弹","width":82,"anchorX":0.91667,"anchorY":0.54688,"arc":0,"color":"#ffb471"},
+ "ice":{"src":"assets/projectiles/ice.svg","label":"冰棱","width":78,"anchorX":0.94167,"anchorY":0.48438,"arc":0,"color":"#b4ecff"},
+ "light":{"src":"assets/projectiles/light.svg","label":"圣言光矢","width":77,"anchorX":0.875,"anchorY":0.5,"arc":0,"color":"#ffde8c"},
+ "note":{"src":"assets/projectiles/note.svg","label":"声符","width":69,"anchorX":0.53333,"anchorY":0.5,"arc":0,"color":"#f6bae1"},
+ "spore":{"src":"assets/projectiles/spore.svg","label":"孢子团","width":71,"anchorX":0.50833,"anchorY":0.51562,"arc":10,"color":"#f2d38e"},
+ "wind":{"src":"assets/projectiles/wind.svg","label":"风刃","width":78,"anchorX":0.90833,"anchorY":0.48438,"arc":0,"color":"#b9efea"},
+ "void":{"src":"assets/projectiles/void.svg","label":"幽能裂片","width":80,"anchorX":0.90833,"anchorY":0.5,"arc":0,"color":"#d5a8f4"},
+ "petal":{"src":"assets/projectiles/petal.svg","label":"花瓣","width":71,"anchorX":0.78333,"anchorY":0.46875,"arc":8,"color":"#f6b7cd"},
+ "soulfire":{"src":"assets/projectiles/soulfire.svg","label":"灵火","width":81,"anchorX":0.90833,"anchorY":0.5,"arc":0,"color":"#bdf0b2"}
  });
  const heroes=freeze({
  "hunter":{"x":0.65234375,"y":0.375,"facing":1,"note":"Arrow shaft travels from bow arrow-rest, not rear draw hand.","weapon":"arrow"},

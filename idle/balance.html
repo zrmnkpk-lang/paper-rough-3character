@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>基础数值看板 · 折昼残章</title>
-<link rel="stylesheet" href="balance.css?v=auto1">
+<link rel="stylesheet" href="balance.css?v=projectile1">
 </head>
 <body>
 <main class="wrap">
 <header class="top">
- <div><div class="eyebrow">折昼残章 · 同行之书</div><h1>基础数值看板</h1><p class="intro">集中调整英雄与敌人的生命、攻击、射程和攻击间隔。</p></div>
+ <div><div class="eyebrow">折昼残章 · 同行之书</div><h1>基础数值看板</h1><p class="intro">集中调整英雄与敌人的生命、攻击、射程、攻击间隔和远程弹道速度。</p></div>
  <a href="./?balance=official" class="secondary">返回正式游戏 ↗</a>
 </header>
 <section class="draft-bar" aria-label="草稿与试玩">
@@ -42,8 +42,9 @@
     <th scope="col"><button data-sort="name">角色 <span></span></button></th>
     <th scope="col"><button data-sort="hp">生命 <span></span></button></th>
     <th scope="col"><button data-sort="power">攻击 <span></span></button></th>
-    <th scope="col"><button data-sort="reach">射程 <span></span></button></th>
+    <th scope="col"><button data-sort="reach" title="单位间战场直线距离，不是格数">攻击射程 <span></span></button></th>
     <th scope="col"><button data-sort="delay">配置间隔 <small>秒</small> <span></span></button></th>
+    <th scope="col"><button data-sort="projectileSpeed" title="战场单位/秒，只适用有实体远程弹道的角色">弹道速度 <small>单位/秒</small> <span></span></button></th>
     <th scope="col" class="derived"><button data-sort="derived">战斗基础间隔 <small>秒</small> <span></span></button></th>
     <th scope="col"><span class="sr">恢复此角色</span></th>
    </tr></thead>
@@ -58,15 +59,17 @@
   <p>正式版由 GitHub 部署。GitHub Pages 网页没有仓库写权限，不能把令牌放进页面；直接写 GitHub 需要通过有授权的服务签入，再提交变更。现阶段可复制变更供审核，确认后才更新正式版。</p>
  </details>
  <details><summary>这里的数值和正式对战怎么算？</summary>
-  <p>本表编辑的是角色基础值。战斗基础间隔按配置间隔乘以游戏的全局倍率；实际出招还受主将、状态、追击和技能演出影响。敌人生命与攻击会应用实际关卡的成长倍率，本表不修改敌人抽取、成长率和技能。</p>
+  <p>本表编辑的是角色基础值。战斗基础间隔按配置间隔乘以游戏的全局倍率；实际出招还受主将、状态、追击和技能演出影响。首次打开显示正式射程；有草稿时保留草稿，编辑值下方可看默认值。远程弹道默认：法球 10（每发在基准 −0.5 至 +1.5 均匀浮动，默认 9.5–11.5）、火枪 30、弓弩 15、投掷 7，均为战场单位/秒。表内为基准速度，显示「—」表示无对应弹道。敌人生命与攻击会应用实际关卡的成长倍率，本表不修改敌人抽取、成长率和技能。</p>
  </details>
 </aside>
 <dialog id="copy-dialog"><form method="dialog"><h2>数值变更清单</h2><p>将以下清单复制给仓库维护者，确认后再更新正式版。</p><label><span class="sr">数值变更清单</span><textarea id="copy-text" rows="8" readonly></textarea></label><div class="actions"><button>关闭</button><button type="button" class="primary" id="copy-now">复制文本</button></div></form></dialog>
 <noscript>请开启 JavaScript 后使用数值编辑和试玩。</noscript>
 </main>
 <script src="enemy-data.js?v=balance1"></script>
-<script src="balance-core.js?v=auto1"></script>
+<script src="projectile-manifest.js?v=1"></script>
+<script src="projectile-speed.js?v=1"></script>
+<script src="balance-core.js?v=projectile1"></script>
 <script src="engine.js?v=auto1"></script>
-<script src="balance-ui.js?v=auto1"></script>
+<script src="balance-ui.js?v=projectile1"></script>
 </body>
 </html>

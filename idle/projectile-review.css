@@ -1,0 +1,94 @@
+body.pr-page{color-scheme:dark;color:#f4e8d2;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif;
+ --pr-gold:#efc48b;--pr-text:#f4e8d2;--pr-muted:#c6b9a8;--pr-line:#7f6a4ca0;
+ background:radial-gradient(ellipse at 24% -10%,#353141 0%,transparent 58%),#15171d}
+.pr-page .pr-shell{width:min(1120px,94vw);margin:auto;padding:clamp(16px,3.3vh,31px) 0 20px}
+.pr-page :is(h1,h2,p){margin:0;line-height:1.4}
+.pr-masthead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pr-masthead a{color:var(--pr-gold);font-size:14px;text-decoration:none;white-space:nowrap}
+.pr-masthead a:hover{color:#fff5dd;text-decoration:underline}
+.pr-page .pr-kicker{color:var(--pr-gold);letter-spacing:.18em;font-size:12px;margin-bottom:2px}
+.pr-page h1{font:700 clamp(27px,3.6vw,42px)/1.15 Georgia,"Songti SC",serif;letter-spacing:.09em}
+.pr-page .pr-lede{margin:8px 0 17px;color:var(--pr-muted);font-size:14px}
+.pr-console,.pr-buttons,.pr-settings{display:flex;align-items:center;gap:10px}
+.pr-console{justify-content:space-between;margin-bottom:13px;gap:12px}
+.pr-page :is(button,select){min-height:40px;font:600 14px/1 system-ui;color:var(--pr-text);border:1px solid var(--pr-line);border-radius:6px;padding:0 10px;background:#25242c;cursor:pointer}
+.pr-page :is(button,select,a,input):focus-visible{outline:2px solid #ffdb9b;outline-offset:3px}
+.pr-page button:disabled{opacity:.55;cursor:default}
+.pr-page .pr-fire{border-color:#f0cd97;background:#efc48b;color:#291d19;padding-inline:18px}
+.pr-page .pr-hold{min-width:62px}
+.pr-settings label{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--pr-muted);white-space:nowrap}
+.pr-settings select{font-variant-numeric:tabular-nums}
+.pr-studio{position:relative;border:1px solid var(--pr-line);border-radius:12px;overflow:hidden;background:#202027;box-shadow:0 18px 48px #0003}
+.pr-flight-list{
+ background:linear-gradient(#0d1219e9,#0c111bc2 38%,#131922dc 67%,#10151cec),url("assets/vista-woods.webp") center 57% / cover;
+}
+.pr-line{
+ --pr-lit:color-mix(in srgb,var(--pr-ink,#efc48b) 75%,#fff2d0);--pr-faint:color-mix(in srgb,var(--pr-ink,#efc48b) 39%,transparent);
+ display:grid;grid-template-columns:minmax(184px,228px) minmax(0,1fr) minmax(65px,100px);
+ gap:12px;align-items:center;min-height:107px;padding:0 15px;border-bottom:1px solid #bfa47630
+}
+.pr-line:last-child{border-bottom:0}
+.pr-meta{display:flex;align-items:center;gap:10px;min-width:0;z-index:1}
+.pr-medallion{width:63px;height:60px;flex:none;display:grid;place-items:center;border:1px solid var(--pr-faint);border-radius:9px;
+ background:radial-gradient(ellipse at 53% 53%,var(--pr-faint),transparent 76%),#11161d}
+.pr-medallion img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 3px #0b0c12)}
+.pr-line .pr-details{flex:1;min-width:0}
+.pr-line h2{margin:0;color:var(--pr-lit);font:700 18px/1.2 Georgia,"Songti SC",serif;letter-spacing:.08em}
+.pr-page .pr-shooter{width:100%;min-height:29px;margin:3px 0;padding:0 4px;font-size:12px;font-weight:500;background:#131921da}
+.pr-page .pr-stats{color:var(--pr-muted);font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;display:flex;gap:4px;align-items:baseline}
+.pr-stats b{color:var(--pr-text);font-weight:600}
+.pr-variable{border-left:1px solid #bfa47655;padding-left:4px}
+.pr-units{margin-inline-start:auto}
+.pr-page .board.pr-track{height:107px;width:100%;margin:0;position:relative;container-type:size;overflow:visible;align-self:stretch;
+ --pr-start:clamp(57px,13%,91px);--pr-finish:clamp(31px,8%,60px);--pr-axis:51%}
+.pr-dash,.pr-ticks{position:absolute;inset-inline:var(--pr-start) var(--pr-finish);top:var(--pr-axis);transform:translateY(-50%);pointer-events:none}
+.pr-dash{height:1px;background:linear-gradient(90deg,#ead4a18c,var(--pr-faint) 70%,#ead4a198)}
+.pr-ticks{display:flex;justify-content:space-evenly}
+.pr-ticks i{width:1px;height:8px;background:#b8ae9265}
+.pr-point{position:absolute;top:var(--pr-axis);width:0;height:0;pointer-events:none}
+.pr-point i{position:absolute;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;border:1px solid #ddca9aa2;background:#242126}
+.pr-target i{width:16px;height:16px;border-color:#d5bd8d80;background:transparent;box-shadow:inset 0 0 0 3px #222836,0 0 0 4px #bfa9861f}
+.pr-point span{position:absolute;top:13px;transform:translateX(-50%);color:#e0d2b4;white-space:nowrap;font:11px/1.3 system-ui}
+.pr-origin{left:var(--pr-start)}.pr-target{right:var(--pr-finish)}
+.pr-arrival{display:grid;justify-items:end;gap:2px;align-content:center;white-space:nowrap;color:var(--pr-muted);font-variant-numeric:tabular-nums}
+.pr-arrival-key,.pr-indicator{font-size:11px}
+.pr-seconds{color:var(--pr-text);font-size:18px;letter-spacing:.02em}
+.pr-line[data-flight=arrived] .pr-target i{border-color:var(--pr-lit);background:var(--pr-faint);box-shadow:0 0 0 4px var(--pr-faint),0 0 16px 1px var(--pr-faint)}
+.pr-line[data-flight=arrived] :is(.pr-seconds,.pr-indicator){color:var(--pr-lit)}
+.pr-scrubber{isolation:isolate;background:#24232a;position:relative;z-index:100;min-height:50px;display:flex;align-items:center;gap:14px;
+ padding:8px 15px;border-top:1px solid var(--pr-line);color:var(--pr-muted);font-size:13px}
+.pr-scrubber label,.pr-scrubber output{white-space:nowrap}
+.pr-scrubber output{font-variant-numeric:tabular-nums}
+.pr-scrubber b{color:var(--pr-text)}
+.pr-scrubber input{height:27px;min-width:0;flex:1;accent-color:var(--pr-gold);cursor:pointer;margin:0}
+.pr-message{position:absolute;inset:0;align-content:center;text-align:center;padding:22px;background:#111621eb;color:var(--pr-text);z-index:110}
+.pr-message[hidden]{display:none}
+.pr-page .pr-foot{color:var(--pr-muted);font-size:12px;margin-top:11px}
+@media(max-width:730px){
+ .pr-line{grid-template-columns:minmax(160px,194px) minmax(0,1fr) minmax(57px,70px);padding:0 10px;gap:7px}
+ .pr-medallion{width:44px;height:47px}
+ .pr-meta{gap:7px}
+ .pr-seconds{font-size:15px}
+}
+@media(max-width:510px){
+ .pr-page .pr-lede{margin-bottom:12px;font-size:13px}
+ .pr-console{display:grid;gap:8px;grid-template-columns:1fr;margin-bottom:10px}
+ .pr-buttons,.pr-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .pr-settings label{justify-content:space-between;font-size:11px;gap:4px}
+ .pr-settings select{min-height:35px;min-width:0;font-size:12px}
+ .pr-line{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto min-content;min-height:0;row-gap:0;padding:8px 10px 1px}
+ .pr-arrival{grid-column:2;grid-row:1;padding-right:1px;line-height:1.25}
+ .pr-arrival-key{display:none}
+ .pr-page .board.pr-track{grid-column:1/-1;grid-row:2;height:62px;--pr-start:59px;--pr-finish:22px;--pr-axis:44%}
+ .pr-meta{align-items:center}
+ .pr-medallion{width:44px;height:45px}
+ .pr-line h2{font-size:16px}
+ .pr-page .pr-shooter{min-height:30px;max-width:180px;margin:2px 0}
+ .pr-page .pr-stats{display:flex;justify-content:flex-start;gap:5px}
+ .pr-units{margin-inline-start:0}
+ .pr-scrubber{padding:6px 9px;gap:6px;font-size:11px;min-height:43px}
+ .pr-scrubber input{width:100px}
+ .pr-point span{top:10px;font-size:10px}
+}
+@media(max-width:350px){.pr-page .pr-shooter{max-width:154px}}
+.pr-stats [hidden],.pr-track [hidden]{display:none!important}

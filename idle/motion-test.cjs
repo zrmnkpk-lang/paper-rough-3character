@@ -136,9 +136,9 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   await p.evaluate(()=>cancelAnimationFrame(tick));await stage(['hunter','paladin','cleric'],'basic',3.21);
   const bolt=p.locator('.authored-shot[data-fx=projectile][data-source="0"]').first();await bolt.waitFor();
   const flight=await bolt.evaluate(e=>e.getAnimations()[0].effect.getTiming().duration);
-  assert.equal(flight,300);
+  assert.ok(Math.abs(flight-3.21/15*1000)<1e-7);
   assert.equal(await bolt.getAttribute('data-weapon'),'arrow');
-  assert.match(await bolt.locator('img').getAttribute('src'),/assets\/projectiles\/arrow\.svg$/);
+  assert.match(await bolt.locator('img').getAttribute('src'),/assets\/projectiles\/arrow\.svg(?:\?|$)/);
   const anchorGeometry=await p.evaluate(()=>{
    const b0=document.querySelector('.board'),el=document.querySelector('#u0 .motion-frame');
    const anchor=PaperProjectiles.heroes.hunter;

@@ -34,10 +34,14 @@ launchCases.push(['paladin',false,'arrow',false]);
      const flight=present.find(t=>t.node===n);anim.currentTime=duration*.5;flight.follow();const midpoint=[parseFloat(n.style.left),parseFloat(n.style.top)];
      target.y+=.25;anim.currentTime=duration;flight.follow();const end=[parseFloat(n.style.left),parseFloat(n.style.top)];
      const [x,y]=xy(target),viewY=y-13*(target.ally?(bodySize[target.id]||1):1);
-     return {premature,start,muzzle,midpoint,end,expected:[x,viewY],atRelease,mir,duration,weapon:n.dataset.weapon,reduced:n.querySelector('.material-trail').hidden,dx:n.getBoundingClientRect().width};
+     const seconds=PaperProjectileSpeed.flight(n.dataset.weapon,src,dst,{
+      cast:base.cast,source:(side?'hero:':'enemy:')+a.id+':'+a.key,reduced:lessMotion.matches
+     });
+     const body=n.querySelector('img').getBoundingClientRect();
+     return {premature,start,muzzle,midpoint,end,expected:[x,viewY],atRelease,mir,duration,want:1000*seconds,weapon:n.dataset.weapon,reduced:n.querySelector('.material-trail').hidden,longAxis:Math.max(body.width,body.height)};
     },{hero,side,reverse});
     assert.equal(q.weapon,weapon);assert.equal(q.atRelease,'strike');assert.equal(q.premature,false);
-    assert.equal(q.duration,v[2]==='reduce'?120:300);assert.equal(q.reduced,v[2]==='reduce');assert.ok(q.dx>16);
+    assert.ok(Math.abs(q.duration-q.want)<1e-7,JSON.stringify(q));assert.equal(q.reduced,v[2]==='reduce');assert.ok(q.longAxis>(q.weapon==='shot'?12:16),JSON.stringify(q));
     assert.ok(q.start.every((v,i)=>Math.abs(v-q.muzzle[i])<(side?.12:.7)),JSON.stringify(q));
     assert.ok(q.end.every((v,i)=>Math.abs(v-q.expected[i])<.02),JSON.stringify(q));
     assert.ok(q.midpoint.some((v,i)=>Math.abs(v-q.start[i])>1));

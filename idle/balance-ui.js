@@ -1,8 +1,8 @@
 'use strict';
 (() => {
  const el=id=>document.getElementById(id);
- const fields=['hp','power','reach','delay'];
- const labels={hp:'生命',power:'攻击',reach:'射程',delay:'配置间隔'};
+ const fields=['hp','power','reach','delay','projectileSpeed'];
+ const labels={hp:'生命',power:'攻击',reach:'攻击射程',delay:'配置间隔',projectileSpeed:'弹道速度'};
  const tiers={weak:'弱敌',strong:'强敌',boss:'首领'};
  const names={hero:'英雄',enemy:'敌人'};
  const collation=new Intl.Collator('zh-CN',{numeric:true});
@@ -70,6 +70,8 @@
   input.setAttribute('aria-invalid',String(bad));
   const base='线上 '+baseline[side][record.id][field];
   input.title=bad?invalid.get(cellKey).error:base;
+  const hint=input.nextElementSibling;
+  if(hint)hint.hidden=!delta(record.id,field)&&!bad;
  }
  function update(record,field,input,output,reset){
   const id=record.id,s=side,raw=input.value,cur=Number(raw),limits=PaperBalance.fieldLimits[field], k=key(s,id,field);
@@ -107,15 +109,23 @@
    status(record.label+' 已恢复正式数值。'+(isDirty()?'点「保存草稿」后生效。':''));
   };
   for(const f of fields){
-   const td=node('td'),input=node('input','value');
+   const td=node('td');
+   if(f==='projectileSpeed'&&!Object.hasOwn(baseline[s][id],f)){
+    td.append(node('span','unavailable','—'));tr.append(td);continue;
+   }
+   const input=node('input','value');
    input.type='number';input.inputMode='decimal';input.step='any';
    input.min=PaperBalance.fieldLimits[f].min;input.max=PaperBalance.fieldLimits[f].max;
    input.value=invalid.get(key(s,id,f))?.raw??get(id,f);input.dataset.field=f;
    input.setAttribute('aria-label',record.label+' '+labels[f]);
    if(invalid.has(key(s,id,f)))input.setCustomValidity(invalid.get(key(s,id,f)).error);
+   td.append(input);
+   if(f==='reach'||f==='projectileSpeed'){
+    const hint=node('small','default-value','默认 '+baseline[s][id][f]);td.append(hint);
+   }
    displayAttributes(input,record,f);
    input.addEventListener('input',()=>update(record,f,input,interval,reset));
-   td.append(input);tr.append(td);
+   tr.append(td);
   }
   const end=node('td');end.append(reset);tr.append(interval,end);return tr;
  }
@@ -131,11 +141,16 @@
   });
   if(sort.key)list.sort((a,b)=>{
    let n=sort.key==='name'?collation.compare(a.label,b.label):get(a.id,sort.key==='derived'?'delay':sort.key)-get(b.id,sort.key==='derived'?'delay':sort.key);
-   if(n===0)n=collation.compare(a.label,b.label);return sort.reverse?-n:n;
+   if(sort.key==='projectileSpeed'){
+    const va=get(a.id,'projectileSpeed'),vb=get(b.id,'projectileSpeed');
+    if(va===undefined&&vb!==undefined)return 1;
+    if(va!==undefined&&vb===undefined)return -1;
+   }
+   if(!n)n=collation.compare(a.label,b.label);return sort.reverse?-n:n;
   });
   const output=el('rows');const frag=document.createDocumentFragment();
   for(const a of list)frag.append(displayRow(a));
-  if(!list.length){const row=node('tr'),cell=node('td','empty','没有符合条件的角色。');cell.colSpan=7;row.append(cell);frag.append(row);}
+  if(!list.length){const row=node('tr'),cell=node('td','empty','没有符合条件的角色。');cell.colSpan=8;row.append(cell);frag.append(row);}
   output.replaceChildren(frag);
   for(const id of ['chapter','tier'])el(id).closest('label').hidden=side==='hero';
   el('count').textContent=names[side]+' · 显示 '+list.length+' / '+metadata[side].length+' 位';
@@ -162,7 +177,7 @@
   const out=['《折昼残章·同行之书》基础数值变更','对比正式版；以下只涉及基础数值。'];
   for(const s of ['hero','enemy'])for(const [id,item] of Object.entries(draft[s])){
    const info=byId[s][id];if(!info)continue;
-   out.push(names[s]+' '+info.label+' ('+id+')：'+fields.filter(f=>f in item).map(f=>labels[f]+' '+prettify(baseline[s][id][f])+' → '+prettify(item[f])+(f==='delay'?' 秒':'')).join('；'));
+   out.push(names[s]+' '+info.label+' ('+id+')：'+fields.filter(f=>f in item).map(f=>labels[f]+' '+prettify(baseline[s][id][f])+' → '+prettify(item[f])+(f==='delay'?' 秒':f==='projectileSpeed'?' 单位/秒':'')).join('；'));
   }
   return out.join('\n');
  }

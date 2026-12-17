@@ -2,19 +2,31 @@
 // The official definitions remain the defaults; drafts are opt-in, per origin and browser.
 const PaperBalance = (() => {
  const key='paper-dawn/balance-draft-v1',autoApplyKey='paper-dawn/balance-auto-v1';
- const fields=Object.freeze(['hp','power','reach','delay']);
+ const fields=Object.freeze(['hp','power','reach','delay','projectileSpeed']);
+ const manifest=typeof module==='undefined'?PaperProjectiles:require('./projectile-manifest.js');
+ const speeds=typeof module==='undefined'?PaperProjectileSpeed:require('./projectile-speed.js');
  const fieldLimits=Object.freeze({
   hp:Object.freeze({min:1,max:100000}),power:Object.freeze({min:1,max:100000}),
-  reach:Object.freeze({min:.1,max:10}),delay:Object.freeze({min:.1,max:60})
+  reach:Object.freeze({min:.1,max:10}),delay:Object.freeze({min:.1,max:60}),projectileSpeed:Object.freeze({min:1,max:100})
  });
  const groups=['hero','enemy'];
  const empty=()=>({hero:{},enemy:{}});
  const isRecord=x=>x!==null&&typeof x==='object'&&(Object.getPrototypeOf(x)===Object.prototype||Object.getPrototypeOf(x)===null);
  const roster=paper=>({hero:paper.heroes,enemy:paper.enemies.cards});
- function baseline(paper){
+ const shot=(group,id)=>manifest[group==='hero'?'heroes':'enemies'][id];
+ function baseline(paper,{includeProjectileSpeed=true}={}){
   const table=roster(paper);
-  return Object.fromEntries(groups.map(group=>[group,Object.fromEntries(Object.entries(table[group]).map(([id,c])=>
-   [id,Object.fromEntries(fields.map(f=>[f,c[f]]))]))]));
+  return Object.fromEntries(groups.map(group=>[group,Object.fromEntries(Object.entries(table[group]).map(([id,c])=>{
+   const {hp,power,reach,delay}=c,row={hp,power,reach,delay},weapon=shot(group,id)?.weapon;
+   if(includeProjectileSpeed&&weapon)row.projectileSpeed=c.projectileSpeed??speeds.base(weapon);
+   return [id,row];
+  }))]));
+ }
+ function combatDraft(draft){
+  const out=empty();
+  for(const group of groups)for(const [id,{projectileSpeed,...stats}] of Object.entries(draft[group]||{}))
+   if(Object.keys(stats).length)out[group][id]=stats;
+  return out;
  }
  function validate(field,value){
   const limit=Object.hasOwn(fieldLimits,field)?fieldLimits[field]:null;
@@ -31,7 +43,10 @@ const PaperBalance = (() => {
     const changed={};
     for(const [field,value] of Object.entries(patch)){
      if(!validate(field,value))throw new Error('草稿包含超出范围的数值');
-     if(value!==table[group][id][field])changed[field]=value;
+     const weapon=field==='projectileSpeed'?shot(group,id)?.weapon:null;
+     if(field==='projectileSpeed'&&!weapon)throw new Error('该角色没有可调节的远程弹道');
+     const current=table[group][id][field]??(weapon?speeds.base(weapon):undefined);
+     if(value!==current)changed[field]=value;
     }
     if(Object.keys(changed).length)clean[group][id]=changed;
    }
@@ -70,6 +85,6 @@ const PaperBalance = (() => {
   for(const group of groups)for(const [id,patch] of Object.entries(clean[group]))Object.assign(table[group][id],patch);
   return Object.values(clean).reduce((n,rows)=>n+Object.keys(rows).length,0);
  }
- return Object.freeze({key,autoApplyKey,inspectAutoApply,getAutoApply,setAutoApply,fields,fieldLimits,validate,baseline,normalize,inspectDraft,readDraft,writeDraft,clearDraft,applyDraft});
+ return Object.freeze({key,autoApplyKey,inspectAutoApply,getAutoApply,setAutoApply,fields,fieldLimits,validate,baseline,combatDraft,normalize,inspectDraft,readDraft,writeDraft,clearDraft,applyDraft});
 })();
 if(typeof module!=='undefined')module.exports=PaperBalance;

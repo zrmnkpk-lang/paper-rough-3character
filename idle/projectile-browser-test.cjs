@@ -49,8 +49,11 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
     out.flip=getComputedStyle(actor(foe)).transform;
     out.pixels=a.querySelector('img').getBoundingClientRect().width;
     out.shapes=[a.dataset.weapon,c.dataset.weapon];
-    advance(.38);out.travel=Math.hypot(parseFloat(a.style.left)-start.x,parseFloat(a.style.top)-start.y);
-    advance(.61);out.foe_hold=foePhase();out.gone=!shot(h)&&!shot(foe);out.hold=motion();
+    const life=n=>n.getAnimations()[0].effect.getTiming().duration/1000;
+    const heroFlight=life(a),foeFlight=life(c);
+    advance(.3+heroFlight/2);out.travel=Math.hypot(parseFloat(a.style.left)-start.x,parseFloat(a.style.top)-start.y);
+    advance(.61);out.foe_hold=foePhase();out.hold=motion();
+    advance(Math.max(.61,.301+heroFlight,.301+foeFlight));out.gone=!shot(h)&&!shot(foe);
     advance(.67);out.recover=motion();
     advance(.8);out.foe_idle=foePhase();out.idle=motion();
     return out;

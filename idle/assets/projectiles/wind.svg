@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64"><defs><linearGradient id="amber" x2="0" y2="100%"><stop stop-color="#fff2b8"/><stop offset=".52" stop-color="#e9a45a"/><stop offset="1" stop-color="#a45235"/></linearGradient></defs><path fill="#85aeb8" stroke="#40566b" stroke-width="1.7" d="M9 47Q38 40 28 28 23 15 49 12q29-8 63 19Q86 50 54 45 38 60 9 47Z"/><path fill="#c9e5d9" d="M10 45q28 1 37-15 6-10 31-8 15 2 26 9-27-8-44 2-11 16-50 12z"/><path fill="#f2efd1" d="M38 19q35-11 65 9-34-14-63-4z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64">
+ <defs>
+  <radialGradient id="halo"><stop stop-color="#9cf0e2" stop-opacity=".45"/><stop offset=".62" stop-color="#94e0de" stop-opacity=".22"/><stop offset="1" stop-color="#72c6da" stop-opacity="0"/></radialGradient>
+  <radialGradient id="core" cx=".63" cy=".44" r=".72"><stop stop-color="#e1ffff"/><stop offset=".48" stop-color="#9ed5cd"/><stop offset=".78" stop-color="#439ca4"/><stop offset="1" stop-color="#3e677e"/></radialGradient>
+  <linearGradient id="flow"><stop stop-color="#a8f2e2" stop-opacity="0"/><stop offset=".55" stop-color="#9ee6da" stop-opacity=".74"/><stop offset="1" stop-color="#e9fff5"/></linearGradient>
+ </defs>
+ <ellipse cx="72" cy="31" rx="48" ry="31" fill="url(#halo)"/>
+ <path d="M3 42c13 1 25-3 32-9-10 2-18-3-21-8 8 4 20 5 26 0 9-9 17-15 33-15 17 0 28 8 35 19-4 11-22 24-40 24-13 0-17-5-24-5-14 3-20 8-32 3 8 0 18-4 20-7-10 0-19-1-29-2Z" fill="url(#flow)"/>
+ <path d="M40 36C38 25 56 11 75 11c13 0 26 9 34 20-9 12-23 21-39 21-16 0-27-6-30-16Z" fill="url(#core)" stroke="#a9e7e4" stroke-width="1.3"/>
+ <path d="M44 42c12 5 29 1 35-10 6-10-7-15-23-9 9-12 28-12 38-5 13 9 3 25-12 30-13 5-30 1-38-6Z" fill="#eaffef"/>
+ <path d="M65 33c3-4 8-6 11-4-2 4-5 5-11 4Z" fill="#fffedc"/>
+ <path d="M8 38c22 4 30-3 42-10m-24-5q12 2 20-5m-2 29q17 2 28-2M87 14q12 4 18 13" fill="none" stroke="url(#flow)" stroke-width="1.8" stroke-linecap="round"/>
+ <g fill="#d0fff0"><path d="m41 14 6-1-3 4-6 1Zm-19 37 5-3 3 1-5 3Z"/><circle cx="55" cy="53" r="1.5"/><circle cx="20" cy="15" r="1.5"/></g>
+</svg>

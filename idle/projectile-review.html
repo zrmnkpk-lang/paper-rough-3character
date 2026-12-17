@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15171d">
+<title>弹道对照 · 折昼残章</title>
+<link rel="icon" href="assets/sunpillar.webp">
+<link rel="stylesheet" href="style.css?projectile2">
+<link rel="stylesheet" href="projectile-visual.css?v=1">
+<link rel="stylesheet" href="projectile-review.css?v=1">
+<script src="enemy-paper.js?v=1" defer></script>
+<script src="enemy-data.js?v=measure1" defer></script>
+<script src="engine.js?duo1" defer></script>
+<script src="projectile-manifest.js?v=2" defer></script>
+<script src="projectile-speed.js?v=1" defer></script>
+<script src="projectile-normal.js?v=flight2" defer></script>
+<script src="projectile-review.js?v=1" defer></script>
+</head>
+<body class="pr-page">
+<main class="pr-shell">
+ <div class="pr-masthead">
+  <div>
+   <p class="pr-kicker">折昼残章 · 同行之书</p>
+   <h1>弹道对照</h1>
+  </div>
+  <a href="./">返回游戏 <span aria-hidden="true">↗</span></a>
+ </div>
+ <p class="pr-lede">同距离、同刻出手。比较四种普攻弹体的速度和形态。</p>
+ <div class="pr-console" role="group" aria-label="播放设置">
+  <div class="pr-buttons">
+   <button class="pr-fire" id="pr-fire" type="button" disabled>同步发射</button>
+   <button class="pr-hold" id="pr-hold" type="button" disabled>播放</button>
+  </div>
+  <div class="pr-settings">
+   <label>试射距离 <select id="pr-distance"><option value="3.6">3.6 单位</option><option value="4" selected>4 单位</option><option value="6">6 单位</option></select></label>
+   <label>播放速度 <select id="pr-rate"><option value="1" selected>1×</option><option value=".5">0.5×</option></select></label>
+  </div>
+ </div>
+ <div class="pr-studio" role="region" aria-label="四类弹道比较">
+  <div class="pr-flight-list" id="pr-lanes"></div>
+  <p class="pr-message" id="pr-message" role="status">正在展开画页…</p>
+  <div class="pr-scrubber">
+   <label for="pr-seek">定格时间</label>
+   <input id="pr-seek" type="range" min="0" max="571" value="100" step="1" disabled>
+   <output for="pr-seek"><b id="pr-clock">0.100</b><span> / <span id="pr-end">0.571</span> 秒</span></output>
+  </div>
+ </div>
+ <p class="pr-foot" id="pr-foot">使用实机弹体和飞行规则。时间从弹体离开武器起算，不含普攻前摇。</p>
+ <noscript>请开启 JavaScript 后查看动态弹道。</noscript>
+</main>
+<template id="pr-lane">
+ <article class="pr-line">
+  <div class="pr-meta">
+   <div class="pr-medallion" aria-hidden="true"><img alt="" draggable="false"></div>
+   <div class="pr-details">
+    <h2></h2>
+    <select class="pr-shooter"></select>
+    <p class="pr-stats"><span>基准 <b class="pr-base"></b></span><span class="pr-variable">本发 <b class="pr-value"></b></span><span class="pr-units">单位/秒</span></p>
+   </div>
+  </div>
+  <div class="board pr-track" aria-hidden="true">
+   <div class="pr-dash"></div>
+   <div class="pr-point pr-origin"><i></i><span>起点</span></div>
+   <div class="pr-point pr-target"><i></i><span>终点</span></div>
+   <div class="pr-ticks"><i></i><i></i><i></i></div>
+  </div>
+  <div class="pr-arrival">
+   <span class="pr-arrival-key">飞行时间</span>
+   <b class="pr-seconds"></b>
+   <span class="pr-indicator">待发</span>
+  </div>
+ </article>
+</template>
+</body>
+</html>
