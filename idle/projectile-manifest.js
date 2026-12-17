@@ -1,8 +1,14 @@
 'use strict';
-/* Normal-attack art only. x/y are inside full, unmirrored source cells/images. */
+/* x/y in heroes/enemies are launch anchors. Type anchorX/Y fit the projectile image itself. */
 const PaperProjectiles=(()=>{
  const freeze=spec=>Object.freeze(Object.fromEntries(Object.entries(spec).map(([id,row])=>[id,Object.freeze(row)])));
- const types=freeze({
+ const pivots=Object.freeze({
+  arrow:[245/256,.5],bolt:[245/256,.5],shot:[222/256,.5],
+  vial:[115/256,.5],tool:[124/256,.5],
+  fire:[235/256,.5],wind:[235/256,.5],soulfire:[235/256,.5],void:[235/256,.5],light:[235/256,.5],
+  ice:[234/256,.5],thorn:[234/256,.5],petal:[199/256,60/128],note:[.5,.5],spore:[.5,.5]
+ });
+ const typeSpecs={
  "arrow":{"src":"assets/projectiles/arrow.svg","label":"箭矢","width":68,"anchorX":0.95833,"anchorY":0.5,"arc":0,"color":"#eadba6"},
  "bolt":{"src":"assets/projectiles/bolt.svg","label":"重弩矢","width":69,"anchorX":0.95833,"anchorY":0.5,"arc":0,"color":"#ccded9"},
  "shot":{"src":"assets/projectiles/shot.svg","label":"铅弹","width":28,"anchorX":0.86667,"anchorY":0.5,"arc":0,"color":"#ffce8d"},
@@ -18,7 +24,12 @@ const PaperProjectiles=(()=>{
  "void":{"src":"assets/projectiles/void.svg","label":"幽能裂片","width":80,"anchorX":0.90833,"anchorY":0.5,"arc":0,"color":"#d5a8f4"},
  "petal":{"src":"assets/projectiles/petal.svg","label":"花瓣","width":71,"anchorX":0.78333,"anchorY":0.46875,"arc":8,"color":"#f6b7cd"},
  "soulfire":{"src":"assets/projectiles/soulfire.svg","label":"灵火","width":81,"anchorX":0.90833,"anchorY":0.5,"arc":0,"color":"#bdf0b2"}
- });
+ };
+ const types=freeze(Object.fromEntries(Object.entries(typeSpecs).map(([id,def])=>{
+  const [anchorX,anchorY]=pivots[id]??[def.anchorX,def.anchorY];
+  return [id,{...def,src:'assets/projectiles/'+id+'-real.webp',fallbackSrc:def.src,
+   fallbackAnchorX:def.anchorX,fallbackAnchorY:def.anchorY,anchorX,anchorY,scale:id==='shot'?1:.75}];
+ })));
  const heroes=freeze({
  "hunter":{"x":0.65234375,"y":0.375,"facing":1,"note":"Arrow shaft travels from bow arrow-rest, not rear draw hand.","weapon":"arrow"},
  "ember":{"x":0.705078125,"y":0.421875,"facing":1,"note":"Use the glowing crown of the forward fire staff.","weapon":"fire"},

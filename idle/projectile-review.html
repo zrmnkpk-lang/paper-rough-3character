@@ -7,24 +7,27 @@
 <title>弹道对照 · 折昼残章</title>
 <link rel="icon" href="assets/sunpillar.webp">
 <link rel="stylesheet" href="style.css?projectile2">
-<link rel="stylesheet" href="projectile-visual.css?v=1">
-<link rel="stylesheet" href="projectile-review.css?v=1">
+<link rel="stylesheet" href="projectile-visual.css?v=real1">
+<link rel="stylesheet" href="projectile-review.css?v=materials1">
 <script src="enemy-paper.js?v=1" defer></script>
 <script src="enemy-data.js?v=measure1" defer></script>
 <script src="engine.js?duo1" defer></script>
-<script src="projectile-manifest.js?v=2" defer></script>
+<script src="projectile-manifest.js?v=real1" defer></script>
 <script src="projectile-speed.js?v=1" defer></script>
-<script src="projectile-normal.js?v=flight2" defer></script>
-<script src="projectile-review.js?v=1" defer></script>
+<script src="projectile-normal.js?v=real1" defer></script>
+<script src="projectile-review.js?v=materials1" defer></script>
 </head>
 <body class="pr-page">
-<main class="pr-shell">
+<main class="pr-shell" id="pr-test">
  <div class="pr-masthead">
   <div>
    <p class="pr-kicker">折昼残章 · 同行之书</p>
    <h1>弹道对照</h1>
   </div>
-  <a href="./">返回游戏 <span aria-hidden="true">↗</span></a>
+  <nav class="pr-nav" aria-label="预览导航">
+   <a href="#pr-materials" class="pm-jump">查看材质 <span aria-hidden="true">↓</span></a>
+   <a href="./">返回游戏 <span aria-hidden="true">↗</span></a>
+  </nav>
  </div>
  <p class="pr-lede">同距离、同刻出手。比较四种普攻弹体的速度和形态。</p>
  <div class="pr-console" role="group" aria-label="播放设置">
@@ -47,8 +50,30 @@
   </div>
  </div>
  <p class="pr-foot" id="pr-foot">使用实机弹体和飞行规则。时间从弹体离开武器起算，不含普攻前摇。</p>
+ <div class="pm-gallery" id="pr-materials" role="region" aria-labelledby="pm-title">
+  <div class="pm-head">
+   <div>
+    <p class="pm-kicker">普攻弹体图鉴</p>
+    <h2 id="pm-title">材质对照</h2>
+   </div>
+   <a href="#pr-test" class="pm-back">返回试射 <span aria-hidden="true">↑</span></a>
+  </div>
+  <p class="pm-intro">图鉴为放大展示，不代表实战尺寸。点开任一弹体，查看新旧细节。</p>
+  <div id="pm-grid" class="pm-grid"></div>
+ </div>
  <noscript>请开启 JavaScript 后查看动态弹道。</noscript>
 </main>
+<dialog class="pm-dialog" id="pm-dialog" aria-labelledby="pm-detail-title">
+ <div class="pm-detail-head">
+  <div>
+   <p class="pm-kicker" id="pm-detail-kind"></p>
+   <h2 id="pm-detail-title"></h2>
+  </div>
+  <form method="dialog"><button type="submit" class="pm-close" autofocus>关闭</button></form>
+ </div>
+ <div class="pm-pair" id="pm-pair"></div>
+ <p class="pm-caption">放大用于查看材质，不代表战场大小。实际大小可返回试射轨道核对。</p>
+</dialog>
 <template id="pr-lane">
  <article class="pr-line">
   <div class="pr-meta">

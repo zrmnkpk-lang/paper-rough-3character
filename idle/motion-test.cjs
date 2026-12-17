@@ -144,7 +144,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   });
   assert.ok(Math.abs(flight-actualFlight)<1e-7,JSON.stringify({flight,actualFlight}));
   assert.equal(await bolt.getAttribute('data-weapon'),'arrow');
-  assert.match(await bolt.locator('img').getAttribute('src'),/assets\/projectiles\/arrow\.svg(?:\?|$)/);
+  assert.match(await bolt.locator('img').getAttribute('src'),/assets\/projectiles\/arrow-real\.webp(?:\?|$)/);
   const anchorGeometry=await p.evaluate(()=>{
    const b0=document.querySelector('.board'),el=document.querySelector('#u0 .motion-frame');
    const anchor=PaperProjectiles.heroes.hunter;

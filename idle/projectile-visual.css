@@ -1,46 +1,40 @@
-/* Authored SVGs supply the projectile silhouette; the wake supports it, never replaces it. */
+/* The textured body draws the eye. Wakes are soft, short, and secondary to it. */
 .board .paper-fx.authored-shot {
-  filter: drop-shadow(0 1px 1px rgb(13 10 17 / .76));
+  aspect-ratio: var(--projectile-ratio, 2 / 1);
+  filter: drop-shadow(0 1px 1px rgb(9 9 15 / .70));
 }
 .authored-shot .material-trail {
-  top: -1.5px;
-  width: 67%;
-  height: 3px;
-  opacity: .58;
-  background: linear-gradient(90deg, transparent 4%, var(--ink) 88%);
+  top: 0;
+  width: 60%;
+  height: 3.5px;
+  opacity: .44;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  clip-path: none;
+  background: radial-gradient(ellipse at 72% 50%, var(--ink), transparent 67%);
 }
 .authored-shot:is([data-weapon="fire"], [data-weapon="ice"], [data-weapon="light"], [data-weapon="void"], [data-weapon="soulfire"], [data-weapon="wind"]) .material-trail {
-  top: -4px;
-  width: 84%;
-  height: 8px;
-  opacity: .61;
-  background: linear-gradient(90deg, transparent 5%, var(--ink) 77%, transparent 100%);
-  clip-path: polygon(0 50%, 63% 21%, 100% 0, 100% 100%, 58% 77%);
-}
-.authored-shot:is([data-weapon="fire"], [data-weapon="ice"], [data-weapon="light"], [data-weapon="void"], [data-weapon="soulfire"], [data-weapon="wind"]) .material-trail::after {
-  content: "";
-  position: absolute;
-  inset: 3px 8% 3px 9%;
-  background: linear-gradient(90deg, transparent 4%, var(--ink) 63%, transparent);
+  width: 77%;
+  height: 7px;
+  opacity: .56;
+  background: radial-gradient(ellipse at 75% 50%, var(--ink), transparent 69%);
+  filter: blur(.45px);
 }
 .authored-shot:is([data-weapon="arrow"], [data-weapon="bolt"], [data-weapon="thorn"]) .material-trail {
-  top: -1px;
-  width: 91%;
-  height: 2px;
-  opacity: .66;
+  width: 78%;
+  height: 2.2px;
+  opacity: .42;
 }
 .authored-shot[data-weapon="shot"] .material-trail {
-  top: -1px;
-  width: 98%;
-  height: 2px;
-  opacity: .88;
-  background: linear-gradient(90deg, transparent 0%, #ffaf67 52%, #fff2c8 100%);
+  width: 96%;
+  height: 2.5px;
+  opacity: .82;
+  background: radial-gradient(ellipse at 74% 50%, #ffca81, transparent 71%);
 }
 .authored-shot:is([data-weapon="tool"], [data-weapon="vial"]) .material-trail {
-  top: -1px;
-  width: 27%;
-  height: 2px;
-  opacity: .36;
+  width: 23%;
+  height: 3px;
+  opacity: .28;
 }
 @media (prefers-reduced-motion: reduce) {
   .authored-shot .material-trail { display: none; }

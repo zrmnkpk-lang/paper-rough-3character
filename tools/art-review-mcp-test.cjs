@@ -35,7 +35,8 @@ const source={schemaVersion:1,descriptions:[{characterId:'hero:hunter',text:'保
   assert.equal(call.status,0,call.stderr);
   const result=JSON.parse(call.stdout);
   assert.equal(result.status,'done');assert.equal(result.assetId,'projectile.basic');
-  assert.equal(path.extname(result.changedAssets[0].path),'.svg');
+  assert.equal(path.extname(result.changedAssets[0].path),'.webp');
+  assert.ok(result.changedAssets[0].relatedPaths.some(q=>q.path==='idle/assets/projectiles/arrow.svg'&&q.exists));
   const after=parseLedger(fs.readFileSync(file,'utf8'));assert.equal(after.feedback[0].status,'done');
   assert.deepEqual(after.feedback[0].completion.assetIds,['projectile.basic']);
   assert.equal(local.pending().items[0].feedbackId,'note-character');

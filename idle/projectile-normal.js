@@ -1,9 +1,20 @@
 'use strict';
 const PaperNormalShot=(()=>{
  const manifest=PaperProjectiles;
- const imageURL=def=>def.src+'?v=flight2';
- const warmed=Object.values(manifest.types).map(art=>{const img=new Image;img.src=imageURL(art);return img});
- const source=(u)=> (u.ally?manifest.heroes:manifest.enemies)[u.id];
+ const assetURL=(def,{fallback=false}={})=>fallback&&def.fallbackSrc?def.fallbackSrc+'?v=flight2':def.src+'?v=real1';
+ const unavailable=new Set(),spares=new Map();
+ function noteMissing(def){
+  unavailable.add(def.src);
+  if(def.fallbackSrc&&!spares.has(def.src)){
+   const img=new Image;spares.set(def.src,img);img.src=assetURL(def,{fallback:true});
+  }
+ }
+ const warmed=Object.values(manifest.types).map(def=>{
+  const img=new Image;img.decoding='async';
+  img.addEventListener('error',()=>noteMissing(def),{once:true});
+  img.src=assetURL(def);return img;
+ });
+ const source=(u)=>(u.ally?manifest.heroes:manifest.enemies)[u.id];
  // The rect center is the transformed cell center, even with an asymmetric transform origin.
  // Apply the sprite's flip matrix and the parent paper-sway rotation to the offset from center.
  function point(el,board,q){
@@ -24,11 +35,22 @@ const PaperNormalShot=(()=>{
   const n=document.createElement('span');
   n.className='paper-fx authored-shot';n.dataset.fx='projectile';n.dataset.weapon=anchor.weapon;
   n.style.setProperty('--ink',def.color);
-  n.style.setProperty('--size','clamp('+Math.round(def.width*.7)+'px,'+(def.width*.20)+'cqh,'+def.width+'px)');
+  // Scale each term in the prior responsive clamp, not just the maximum.
+  const scale=def.scale??1;
+  n.style.setProperty('--size','clamp('+Math.round(def.width*.7)*scale+'px,'+(def.width*.20*scale)+'cqh,'+(def.width*scale)+'px)');
   n.setAttribute('aria-hidden','true');
-  const art=document.createElement('img');art.src=imageURL(def);art.alt='';art.draggable=false;
-  art.style.transformOrigin=(def.anchorX*100)+'% '+(def.anchorY*100)+'%';n.appendChild(art);
+  const art=document.createElement('img');art.alt='';art.draggable=false;n.appendChild(art);
   const taper=document.createElement('span');taper.className='material-trail';n.appendChild(taper);
+  let ax,ay,fallback=false;
+  function material(failover){
+   fallback=failover;
+   ax=fallback?def.fallbackAnchorX:def.anchorX;ay=fallback?def.fallbackAnchorY:def.anchorY;
+   n.dataset.material=fallback?'fallback':'raster';
+   n.style.setProperty('--projectile-ratio',fallback?'120 / 64':'256 / 128');
+   art.style.transformOrigin=(ax*100)+'% '+(ay*100)+'%';
+   art.src=assetURL(def,{fallback});
+  }
+  material(Boolean(def.fallbackSrc&&unavailable.has(def.src)));
   board.appendChild(n);
   const a=n.animate([{opacity:1},{opacity:1}],{duration:duration*1000,easing:'linear',fill:'both'});
   a.pause();a.currentTime=0;
@@ -42,10 +64,14 @@ const PaperNormalShot=(()=>{
    n.style.transform='rotate('+Math.atan2(dy,dx)*180/Math.PI+'deg)';
    const toss=!still&&(anchor.weapon==='vial'||anchor.weapon==='tool');
    taper.hidden=still;
-   art.style.transform='translate('+(-def.anchorX*100)+'%,'+(-def.anchorY*100)+'%)'+(toss?' rotate('+(360*p)+'deg)':'');
+   art.style.transform='translate('+(-ax*100)+'%,'+(-ay*100)+'%)'+(toss?' rotate('+(360*p)+'deg)':'');
   };
+  art.addEventListener('error',()=>{
+   if(fallback||!def.fallbackSrc)return;
+   noteMissing(def);material(true);follow();
+  });
   follow();
   return {node:n,a,t:at,end:at+duration,follow};
  }
- return {source,point,shoot};
+ return {source,point,shoot,assetURL};
 })();

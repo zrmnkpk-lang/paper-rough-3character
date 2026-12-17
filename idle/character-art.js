@@ -165,7 +165,7 @@ $('#zoom-feedback').onclick=()=>{zoom.close();focusReview(zoomTarget)};
 zoom.addEventListener('click',e=>{if(e.target===zoom)zoom.close()});
 function detail(){
  const aa=assets(q), d=db.descriptions.find(d=>d.characterId===q.id);
- const thumb=a=>a.kind==='anchor'?'<span class="library-anchor'+(a.sheet?' library-anchor-sheet':'')+'"'+(a.sheet?' style="background-image:url('+esc(a.image)+');background-size:'+(a.cols*100)+'% 100%;background-position:'+(100*a.cell/(a.cols-1))+'% 0"':'')+'>'+(a.sheet?'':'<img alt="发射位置预览" src="'+esc(a.image)+'">')+'<i aria-label="发射点" style="--anchor-x:'+Number(a.point.x)*100+'%;--anchor-y:'+Number(a.point.y)*100+'%"></i></span>':a.kind==='avatar'||a.kind==='bookmark'?PaperPortrait.miniature(q.slug,a.kind):'<img loading="lazy" decoding="async" alt="'+esc(a.label)+'" src="'+esc(a.url)+'">';
+ const thumb=a=>a.kind==='anchor'?'<span class="library-anchor'+(a.sheet?' library-anchor-sheet':'')+'"'+(a.sheet?' style="background-image:url('+esc(a.image)+');background-size:'+(a.cols*100)+'% 100%;background-position:'+(100*a.cell/(a.cols-1))+'% 0"':'')+'>'+(a.sheet?'':'<img alt="发射位置预览" src="'+esc(a.image)+'">')+'<i aria-label="发射点" style="--anchor-x:'+Number(a.point.x)*100+'%;--anchor-y:'+Number(a.point.y)*100+'%"></i></span>':a.kind==='avatar'||a.kind==='bookmark'?PaperPortrait.miniature(q.slug,a.kind):'<img loading="lazy" decoding="async" alt="'+esc(a.label)+'" src="'+esc(a.url)+'"'+(a.fallbackUrl?' data-fallback-src="'+esc(a.fallbackUrl)+'"':'')+'>';
  $('#library-detail').innerHTML='<section class="character-top"><img alt="" src="'+esc(aa[0].url)+'"><div><small>'+esc(q.meta)+' · '+esc(q.id)+'</small><h2>'+esc(q.name)+'</h2><p>'+esc(q.detail)+'</p><form id="description"><label for="desc">角色美术描述</label><textarea id="desc" maxlength="4000" placeholder="写下角色定位、风格和不应改动的特征">'+esc(d?.text)+'</textarea><button>保存描述</button>'+(d?' <small>更新于 '+esc(date(d.updatedAt))+'</small>':'')+'</form></div></section>'+skillSection(q)+'<section class="asset-grid" aria-label="角色资产">'+aa.filter(a=>a.group!=='skill').map(a=>'<article class="asset-tile" data-asset="'+esc(a.key)+'"><div class="asset-visual '+esc(a.kind)+'"><a title="打开原图" href="'+esc(a.url)+'" target="_blank" rel="noopener">'+thumb(a)+'</a></div><h3>'+esc(a.label)+'</h3><small>'+esc(a.key)+(a.shared?' · 共用':'')+(a.point?' · X '+(100*a.point.x).toFixed(1)+'% / Y '+(100*a.point.y).toFixed(1)+'%':'')+'</small><button data-scope="'+esc(a.key)+'" data-jump="yes">查看 / 添加批注</button></article>').join('')+'</section><section class="review-pane" id="review"></section>';
  review();
 }
@@ -229,3 +229,12 @@ $('#file').onchange=async e=>{
 };
 chars();detail();if(scope)requestAnimationFrame(()=>document.querySelector('[data-asset="'+CSS.escape(scope)+'"]')?.scrollIntoView({block:'center'}));
 })();
+
+// Reuse the archived projectile only if a material thumbnail cannot load.
+document.addEventListener('error', event=>{
+ const img=event.target;
+ if(!(img instanceof HTMLImageElement)||!img.dataset.fallbackSrc)return;
+ const fallback=img.dataset.fallbackSrc;
+ delete img.dataset.fallbackSrc;
+ img.src=fallback;
+},true);

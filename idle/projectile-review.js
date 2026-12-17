@@ -32,6 +32,75 @@
   return art && name ? {id,group,key:(hero?'hero:':'enemy:')+id,name,anchor,art,category:physics.category(anchor.weapon)} : null;
  })).filter(Boolean);
  const inspectSample = .100;
+ const gallery = get('pm-grid'), dialog = get('pm-dialog'), pair = get('pm-pair');
+ const typeTitles = Object.fromEntries(modes.map(mode=>[mode.category,mode.label]));
+ let focusCard = null;
+
+ function materialSource(def,legacy=false) {
+  return launch.assetURL?.(def,{fallback:legacy}) ?? (legacy ? (def.fallbackSrc || def.src) : def.src);
+ }
+ function setMaterial(image,def,legacy=false,notify=()=>{}) {
+  const url = materialSource(def,legacy);
+  const backup = !legacy && def.fallbackSrc ? materialSource(def,true) : '';
+  image.onerror = () => {
+   if (!backup || image.getAttribute('src') === backup) return;
+   image.src = backup;
+   notify();
+  };
+  image.src = url;
+ }
+ function openMaterial(key,def,button) {
+  const category = typeTitles[physics.category(key)] || '普攻弹体';
+  get('pm-detail-kind').textContent = category + ' · 材质放大';
+  get('pm-detail-title').textContent = def.label;
+  focusCard = button;
+  pair.replaceChildren();
+  const hasOld = !!def.fallbackSrc && def.src !== def.fallbackSrc;
+  function plate(legacy) {
+   const frame = document.createElement('figure'), view = document.createElement('div');
+   const image = document.createElement('img'), caption = document.createElement('figcaption'), notice = document.createElement('small');
+   frame.className = 'pm-plate'; view.className = 'pm-plate-image';
+   frame.style.setProperty('--pm-tint',def.color);
+   image.alt = def.label + (legacy ? '的旧版绘图' : '的当前材质');
+   image.draggable = false;
+   caption.textContent = legacy ? '旧稿' : hasOld ? '新版材质' : '当前材质';
+   notice.textContent = legacy ? '旧版 SVG 原图' : hasOld ? '当前游戏使用' : '当前游戏稿，暂无单独的旧稿';
+   frame.dataset.material = legacy ? 'legacy' : 'current';
+   setMaterial(image,def,legacy,() => {caption.firstChild.textContent = '旧稿回退'; notice.textContent = '新版未载入，显示旧版源图'});
+   view.append(image); caption.append(notice); frame.append(view,caption); pair.append(frame);
+  }
+  if (hasOld) plate(true);
+  plate(false);
+  dialog.showModal();
+ }
+ function setupGallery() {
+  const order = modes.map(mode=>mode.category);
+  const entries = Object.entries(definitions.types).sort(([a],[b]) => order.indexOf(physics.category(a))-order.indexOf(physics.category(b)));
+  for (const [key,def] of entries) {
+   const card = document.createElement('button'), view = document.createElement('span'), row = document.createElement('span');
+   const image = document.createElement('img'), name = document.createElement('span'), more = document.createElement('small');
+   card.type = 'button'; card.className = 'pm-card'; card.dataset.weapon = key;
+   card.style.setProperty('--pm-tint',def.color);
+   card.setAttribute('aria-haspopup','dialog');
+   card.setAttribute('aria-label','放大查看' + def.label + '的材质');
+   view.className = 'pm-view'; row.className = 'pm-label';
+   image.alt = ''; image.loading = 'lazy'; image.draggable = false;
+   name.textContent = def.label;
+   more.textContent = '放大'; more.className = 'pm-more'; more.setAttribute('aria-hidden','true');
+   setMaterial(image,def,false,() => {more.textContent='旧稿';card.dataset.artFallback='true'});
+   view.append(image); row.append(name,more); card.append(view,row); gallery.append(card);
+   card.onclick = () => openMaterial(key,def,card);
+  }
+  dialog.addEventListener('click',e=>{
+   if (e.target!==dialog) return;
+   const box = dialog.getBoundingClientRect();
+   if (e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom) dialog.close();
+  });
+  dialog.addEventListener('close',() => {
+   if (focusCard) focusCard.focus({preventScroll:true});
+   focusCard = null;
+  });
+ }
 
  function setPlaying(on) {
   playing = !!on; last = undefined;
@@ -98,7 +167,8 @@
     node.dataset.weapon = weapon;
     node.dataset.speed = sampled;
     node.dataset.flightSeconds = travel;
-    node.querySelector('.pr-medallion img').src = selected.art.src;
+    setMaterial(node.querySelector('.pr-medallion img'),selected.art);
+    node.dataset.artScale = selected.art.scale ?? 1;
     node.querySelector('.pr-base').textContent = numeric(base);
     node.querySelector('.pr-value').textContent = numeric(sampled);
     const range = physics.range?.(weapon) || [base,base];
@@ -115,7 +185,11 @@
   const spell = lanes.find(lane => lane.spec.category === 'orb')?.selected;
   const range = spell && physics.range?.(spell.anchor.weapon);
   const spellNote = range && range[0] !== range[1] ? '魔法弹每发 ' + range.map(numeric).join('–') + ' 单位/秒。' : '';
-  foot.textContent = spellNote + '使用实机弹体与默认数值，不含出手前摇。' + (reduce.matches ? '当前按减弱动态显示。' : '');
+  const scale = definitions.types;
+  const scaleNote = scale.shot?.scale === 1 && Object.entries(scale).every(([key,def])=>key==='shot'||def.scale===.75)
+   ? '试射按实战比例：子弹尺寸不变，其余为原来的 75%。'
+   : '试射使用当前实战比例。';
+  foot.textContent = scaleNote + spellNote + '飞行时间按默认数值，不含出手前摇。' + (reduce.matches ? '当前按减弱动态显示。' : '');
   seedDistance = dist;
   seek.max = Math.ceil(duration * 1000 - 1e-8);
   end.textContent = seconds(duration);
@@ -164,6 +238,7 @@
  }
  try {
   modes.forEach(mode => lanes.push(addLane(mode)));
+  setupGallery();
   prepare();
   time = Math.min(inspectSample,duration);
   paint();
