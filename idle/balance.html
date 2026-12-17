@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>基础数值看板 · 折昼残章</title>
-<link rel="stylesheet" href="balance.css?v=1">
+<link rel="stylesheet" href="balance.css?v=auto1">
 </head>
 <body>
 <main class="wrap">
 <header class="top">
  <div><div class="eyebrow">折昼残章 · 同行之书</div><h1>基础数值看板</h1><p class="intro">集中调整英雄与敌人的生命、攻击、射程和攻击间隔。</p></div>
- <a href="./" class="secondary">返回正式游戏 ↗</a>
+ <a href="./?balance=official" class="secondary">返回正式游戏 ↗</a>
 </header>
 <section class="draft-bar" aria-label="草稿与试玩">
- <div class="draft-info"><strong id="draft-state">正在读取</strong><span id="draft-detail"></span></div>
+ <div class="draft-info"><strong id="draft-state">正在读取</strong><span id="draft-detail"></span><label class="auto" id="auto-option" title="保存后生效，不改变已打开的战斗"><input type="checkbox" id="auto-apply" checked>下次打开游戏自动应用</label></div>
  <div class="actions">
   <button type="button" id="copy">复制变更</button>
   <button type="button" id="reset-all">全部恢复</button>
@@ -54,7 +54,7 @@
 </section>
 <aside class="storage" aria-label="保存说明">
  <details><summary>草稿与 GitHub 正式版有什么区别？</summary>
-  <p>草稿存在此浏览器，刷新后还能继续调，试玩也只读这里；不需要下载或导入 JSON。换浏览器或清理网站数据不会同步草稿。</p>
+  <p>点「保存草稿」后，同一浏览器下次打开游戏会默认加载草稿，不打断已打开的战斗，也不改写正式进度。可取消自动应用；「返回正式游戏」始终使用线上数值。无需下载 JSON，换浏览器不会同步草稿。</p>
   <p>正式版由 GitHub 部署。GitHub Pages 网页没有仓库写权限，不能把令牌放进页面；直接写 GitHub 需要通过有授权的服务签入，再提交变更。现阶段可复制变更供审核，确认后才更新正式版。</p>
  </details>
  <details><summary>这里的数值和正式对战怎么算？</summary>
@@ -65,8 +65,8 @@
 <noscript>请开启 JavaScript 后使用数值编辑和试玩。</noscript>
 </main>
 <script src="enemy-data.js?v=balance1"></script>
-<script src="balance-core.js?v=balance1"></script>
-<script src="engine.js?v=balance1"></script>
-<script src="balance-ui.js?v=1"></script>
+<script src="balance-core.js?v=auto1"></script>
+<script src="engine.js?v=auto1"></script>
+<script src="balance-ui.js?v=auto1"></script>
 </body>
 </html>

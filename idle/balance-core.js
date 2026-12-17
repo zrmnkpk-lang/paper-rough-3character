@@ -1,7 +1,7 @@
 'use strict';
 // The official definitions remain the defaults; drafts are opt-in, per origin and browser.
 const PaperBalance = (() => {
- const key='paper-dawn/balance-draft-v1';
+ const key='paper-dawn/balance-draft-v1',autoApplyKey='paper-dawn/balance-auto-v1';
  const fields=Object.freeze(['hp','power','reach','delay']);
  const fieldLimits=Object.freeze({
   hp:Object.freeze({min:1,max:100000}),power:Object.freeze({min:1,max:100000}),
@@ -53,11 +53,23 @@ const PaperBalance = (() => {
   return clean;
  }
  function clearDraft(){localStorage.removeItem(key)}
+ function inspectAutoApply(){
+  try{
+   const raw=localStorage.getItem(autoApplyKey);
+   return raw==='1'?true:raw==='0'?false:null;
+  }catch{return null}
+ }
+ const getAutoApply=()=>inspectAutoApply()===true;
+ function setAutoApply(enabled){
+  if(typeof enabled!=='boolean')throw new TypeError('自动应用开关必须为布尔值');
+  localStorage.setItem(autoApplyKey,enabled?'1':'0');
+  return enabled;
+ }
  function applyDraft(paper,draft){
   const clean=normalize(paper,draft),table=roster(paper);
   for(const group of groups)for(const [id,patch] of Object.entries(clean[group]))Object.assign(table[group][id],patch);
   return Object.values(clean).reduce((n,rows)=>n+Object.keys(rows).length,0);
  }
- return Object.freeze({key,fields,fieldLimits,validate,baseline,normalize,inspectDraft,readDraft,writeDraft,clearDraft,applyDraft});
+ return Object.freeze({key,autoApplyKey,inspectAutoApply,getAutoApply,setAutoApply,fields,fieldLimits,validate,baseline,normalize,inspectDraft,readDraft,writeDraft,clearDraft,applyDraft});
 })();
 if(typeof module!=='undefined')module.exports=PaperBalance;

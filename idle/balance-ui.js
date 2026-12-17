@@ -12,7 +12,7 @@
  }
  if(typeof PaperBalance==='undefined'||typeof Paper==='undefined'||!Number.isFinite(scale)){
   status('数值资料未加载。请刷新后重试。',true);
-  for(const k of ['save','reset-all','copy'])el(k).disabled=true;
+  for(const k of ['save','reset-all','copy','auto-apply'])el(k).disabled=true;
   el('play').removeAttribute('href');el('play').setAttribute('aria-disabled','true');
   return;
  }
@@ -29,6 +29,8 @@
   catch(e){startError='无法读取浏览器草稿：'+String(e.message||e);return blank();}
  }
  let saved=read(),draft=structuredClone(saved);
+ let autoSaved=PaperBalance.inspectAutoApply(),autoChoice=autoSaved??true,autoTouched=false;
+ const autoBox=el('auto-apply');autoBox.checked=autoChoice;
  const invalid=new Map();
  let side='hero',sort={key:'',reverse:false},externalDirty=false;
  const opts=Array.from(document.querySelectorAll('[data-side]'));
@@ -41,18 +43,21 @@
  function fingerprint(value){
   return JSON.stringify(Object.keys(metadata).flatMap(s=>metadata[s].flatMap(({id})=>fields.map(f=>value[s][id]?.[f]??null))));
  }
- const isDirty=()=>invalid.size>0||fingerprint(saved)!==fingerprint(draft);
+ const dataDirty=()=>invalid.size>0||fingerprint(saved)!==fingerprint(draft);
+ const hasSaved=()=>Object.keys(saved.hero).length+Object.keys(saved.enemy).length>0;
+ const prefDirty=()=>autoTouched&&autoChoice!==autoSaved;
+ const isDirty=()=>dataDirty()||prefDirty();
  function prettify(num,digits=4){return Number(num.toFixed(digits)).toString();}
  function battleInterval(n){return (Math.round(n*scale*1000)/1000).toFixed(3);}
  function refresh(){
   const dirty=isDirty(), total=changed();
-  el('draft-state').textContent=invalid.size?'数值有误':dirty?'未保存':Object.keys(saved.hero).length+Object.keys(saved.enemy).length?'草稿已保存':'与正式版一致';
-  el('draft-detail').textContent=total+' 个角色已调整'+(invalid.size?' · '+invalid.size+' 个输入待修正':'')+' · 仅本浏览器';
-  el('save').disabled=!dirty||!!invalid.size;
+  el('draft-state').textContent=invalid.size?'数值有误':dirty?'未保存':hasSaved()?'草稿已保存':'与正式版一致';
+  el('draft-detail').textContent=total+' 个角色已调整 · '+(invalid.size?invalid.size+' 个输入待修正':dirty?'仅本浏览器':hasSaved()&&autoSaved?'下次打开游戏生效':hasSaved()?'仅手动试玩':'仅本浏览器');
+  el('save').disabled=(!dirty&&!(hasSaved()&&autoChoice!==(autoSaved??false)))||!!invalid.size;
   el('reset-all').disabled=!total&&!invalid.size;
   el('copy').disabled=!total||!!invalid.size;
   const p=el('play');
-  p.textContent=dirty?'保存并试玩 ↗':total?'用草稿试玩 ↗':'用正式数值试玩 ↗';
+  p.textContent=dataDirty()?'保存并试玩 ↗':total?'用草稿试玩 ↗':'用正式数值试玩 ↗';
   p.setAttribute('aria-disabled',String(!!invalid.size));
   p.title='新标签打开独立试玩，不覆盖正式进度';
  }
@@ -147,7 +152,10 @@
   try{
    if(externalDirty&&!confirm('另一个页面更改了此浏览器的数值草稿。确定用当前修改覆盖？'))return false;
    saved=PaperBalance.writeDraft(Paper,draft);draft=structuredClone(saved);externalDirty=false;
-   refresh();status('已保存到此浏览器。正式游戏数值未改动。');return true;
+   try{autoSaved=PaperBalance.setAutoApply(autoChoice);autoTouched=false;}catch(e){
+    autoTouched=true;refresh();status('数值草稿已保存，但无法保存自动应用设置。你仍可用草稿试玩。',true);return false;
+   }
+   refresh();status(autoSaved&&hasSaved()?'草稿已保存。下次打开游戏会生效，当前战斗不变。':'已保存到此浏览器。正式游戏数值未改动。');return true;
   }catch(e){status('未能保存到当前浏览器：'+String(e.message||e),true);return false;}
  }
  function changeList(){
@@ -172,12 +180,13 @@
   else{box.focus();box.select();el('copy-now').textContent='按 Ctrl/Cmd+C 复制';}
  };
  el('save').onclick=save;
+ autoBox.onchange=()=>{autoChoice=autoBox.checked;autoTouched=true;refresh();};
  el('reset-all').onclick=()=>{
   if(!confirm('把英雄和敌人的全部输入恢复为正式数值？保存后会覆盖当前草稿。'))return;
   draft=blank();invalid.clear();render();status(isDirty()?'已恢复为正式数值，点「保存草稿」后生效。':'输入已恢复为正式数值。');
  };
  el('play').onclick=e=>{
-  if(invalid.size||(isDirty()&&!save())){e.preventDefault();return;}
+  if(invalid.size||(dataDirty()&&!save())){e.preventDefault();return;}
  };
  for(const b of opts)b.onclick=()=>{side=b.dataset.side;render();};
  for(const s of ['chapter','tier','range','only-changed'])el(s).onchange=()=>render();
@@ -185,9 +194,9 @@
  for(const b of sorters)b.onclick=()=>{const k=b.dataset.sort;sort={key:k,reverse:k===sort.key?!sort.reverse:false};render();};
  window.addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue='';}});
  window.addEventListener('storage',e=>{
-  if(e.key!==PaperBalance.key&&e.key!==null)return;
+  if(e.key!==PaperBalance.key&&e.key!==PaperBalance.autoApplyKey&&e.key!==null)return;
   if(isDirty()){externalDirty=true;status('另一个页面更新了草稿。保存前会确认是否覆盖。',true);return;}
-  saved=read();draft=structuredClone(saved);render();status('已同步此浏览器里的最新草稿。');
+  saved=read();draft=structuredClone(saved);autoSaved=PaperBalance.inspectAutoApply();autoChoice=autoSaved??true;autoTouched=false;autoBox.checked=autoChoice;render();status('已同步此浏览器里的最新草稿。');
  });
  el('hero-count').textContent=metadata.hero.length;el('enemy-count').textContent=metadata.enemy.length;
  render();if(startError) status(startError,true);

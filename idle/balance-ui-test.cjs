@@ -20,6 +20,15 @@ async function main(){
   assert.equal(await page.locator('#rows tr[data-id]').count(),18);
   assert.equal(await page.locator('#enemy-count').textContent(),'51');
   const ember=page.locator('tr[data-id=ember]');
+  assert.equal(await page.locator('#auto-apply').isChecked(),true);
+  assert.equal(await page.evaluate(()=>PaperBalance.inspectAutoApply()),null);
+  assert.equal(await page.locator('.top .secondary').getAttribute('href'),'./?balance=official');
+  await page.evaluate(()=>PaperBalance.writeDraft(Paper,{hero:{ember:{hp:330}},enemy:{}}));
+  await page.reload();
+  assert.equal(await ember.locator('input[data-field=hp]').inputValue(),'330');
+  assert.equal(await page.locator('#save').isEnabled(),true);
+  assert.equal(await page.evaluate(()=>PaperBalance.inspectAutoApply()),null);
+  
   await ember.locator('input[data-field=hp]').fill('349');
   await ember.locator('input[data-field=delay]').fill('1.26');
   assert.equal(await ember.locator('.derived').textContent(),'1.638');
@@ -28,6 +37,14 @@ async function main(){
   await page.reload();
   assert.equal(await ember.locator('input[data-field=hp]').inputValue(),'349');
   assert.equal(await page.locator('#draft-state').textContent(),'草稿已保存');
+  assert.equal(await page.evaluate(()=>PaperBalance.getAutoApply()),true);
+  assert.match(await page.locator('#draft-detail').textContent(),/下次打开游戏生效/);
+  await page.locator('#auto-apply').uncheck();
+  await page.locator('#save').click();
+  await page.reload();
+  assert.equal(await page.locator('#auto-apply').isChecked(),false);
+  assert.equal(await page.evaluate(()=>PaperBalance.getAutoApply()),false);
+  
   await page.locator('[data-side=enemy]').click();
   assert.equal(await page.locator('#rows tr[data-id]').count(),51);
   await page.locator('#chapter').selectOption('2');
@@ -50,6 +67,8 @@ async function main(){
   const preview=await popup;
   await preview.waitForURL(/balance=draft/);await preview.close();
   assert.match(await page.evaluate(()=>localStorage.getItem(PaperBalance.key)),/91.5432/);
+  assert.equal(await page.evaluate(()=>PaperBalance.getAutoApply()),false);
+  
   await regent.locator('button.row-reset').click();
   await page.locator('#only-changed').check();
   assert.equal(await page.locator('#rows tr[data-id]').count(),0);

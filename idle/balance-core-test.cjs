@@ -43,10 +43,13 @@ const server=http.createServer(async(req,res)=>{
     if(before!==localStorage.getItem(PaperBalance.key))throw Error('Invalid save overwrote the valid draft');
     return {run:localStorage.getItem(key),offer:localStorage.getItem(drawKey),squad:localStorage.getItem(squadKey),stage:sessionStorage.getItem(stageKey)};
    });
+   await page.goto(home+'?v=cache');
+   assert.equal(await page.locator('.balance-trial-banner').count(),0,'prior drafts never auto-opt-in');
+   assert.equal(await page.evaluate(()=>PaperBalance.inspectAutoApply()),null);
    await page.goto(home+'?balance=draft');
    await page.locator('.balance-trial-banner').getByText('草稿试玩 · 52 位已调整').waitFor();
    assert.equal(await page.locator('.book-cover').count(),1,'separate fresh trial');
-   assert.equal(await page.getByRole('link',{name:'退出试玩'}).getAttribute('href'),'./');
+   assert.equal(await page.getByRole('link',{name:'进入正式版'}).getAttribute('href'),'./?balance=official');
    const outcome=await page.evaluate(()=>{
     r=P.run('ember');P.join(r,'ember');r.stage=9;r.phase='deploy';save();setBookStage('prologue');
     field(false);
@@ -60,7 +63,7 @@ const server=http.createServer(async(req,res)=>{
    assert.match(outcome.display,/生命 401 · 攻击 52 · 射程 4.5 · 间隔 1.95 秒/);
    assert.equal(outcome.ordinaryPoolCount,4);
    for(const k of ['run','offer','squad','stage'])assert.equal(outcome[k],saved[k]);
-   await page.getByRole('link',{name:'退出试玩'}).click();
+   await page.getByRole('link',{name:'进入正式版'}).click();
    assert.equal(await page.locator('.balance-trial-banner').count(),0);
    assert.deepEqual(await page.evaluate(()=>[r.stage,r.party[0].hp,P.heroes.ember.hp,P.enemies.cards.hound.hp]),
     [2,official.hero.ember.hp,official.hero.ember.hp,official.enemy.hound.hp]);
@@ -68,9 +71,32 @@ const server=http.createServer(async(req,res)=>{
    await page.goto(home+'?balance=draft');
    await page.locator('.balance-trial-banner').getByText('草稿无效 · 使用正式数值').waitFor();
    assert.equal(await page.evaluate(()=>P.heroes.ember.hp),official.hero.ember.hp);
+   await page.goto(home+'?balance=official');
+   assert.equal(await page.evaluate(()=>{
+    PaperBalance.writeDraft(P,{hero:{ember:{hp:411}}});PaperBalance.setAutoApply(true);
+    return P.heroes.ember.hp;
+   }),official.hero.ember.hp,'saving does not change an already-open game');
+   await page.goto(home+'?v=cache');
+   await page.locator('.balance-trial-banner').getByText('已自动应用草稿 · 1 位已调整').waitFor();
+   await page.evaluate(()=>{r=P.run('ember');P.join(r,'ember');r.stage=3;r.phase='deploy';save()});
+   await page.reload();
+   assert.deepEqual(await page.evaluate(()=>[r.stage,r.party[0].hp,P.heroes.ember.hp,localStorage.getItem(key)]),[3,411,411,saved.run]);
+   await page.goto(home+'?balance=official');
+   assert.deepEqual(await page.evaluate(()=>[r.stage,r.party[0].hp,P.heroes.ember.hp]),[2,official.hero.ember.hp,official.hero.ember.hp]);
+   await page.evaluate(()=>PaperBalance.writeDraft(P,{hero:{ember:{hp:412}}}));
+   await page.goto(home);
+   assert.deepEqual(await page.evaluate(()=>[r,P.heroes.ember.hp,localStorage.getItem(key)]),[null,412,saved.run],'new effective stats start clean variant');
+   await page.goto(home+'?balance=official');
+   await page.evaluate(()=>{PaperBalance.clearDraft();PaperBalance.setAutoApply(true)});
+   await page.goto(home);
+   assert.equal(await page.locator('.balance-trial-banner').count(),0,'empty draft never changes story route');
+   await page.evaluate(()=>{PaperBalance.writeDraft(P,{hero:{ember:{hp:499}}});PaperBalance.setAutoApply(false)});
+   await page.reload();
+   assert.equal(await page.locator('.balance-trial-banner').count(),0);
+   assert.equal(await page.evaluate(()=>PaperBalance.inspectAutoApply()),false);
    assert.deepEqual(issues,[]);
    await page.close();
-   console.log(width,'normal story unchanged, separate fresh preview, actual enemy/hero stats and late-round scaling verified');
+   console.log(width,'formal save untouched; manual and auto variants, persistence, next-open only and enemy scaling verified');
   }
  }finally{await browser?.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
