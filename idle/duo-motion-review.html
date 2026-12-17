@@ -4,27 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#15171d">
-<title>动作对照 · 折昼残章</title>
+<title>英雄动作对照 · 折昼残章</title>
 <link rel="icon" href="assets/sunpillar.webp">
-<link rel="stylesheet" href="duo-motion-review.css?v=2">
+<link rel="stylesheet" href="duo-motion-review.css?v=allmotion1">
+<script src="enemy-paper.js?v=1" defer></script>
+<script src="enemy-data.js?v=measure1" defer></script>
+<script src="engine.js?allmotion1" defer></script>
 <script src="assets/heroes/motion-anchors.js?e1" defer></script>
-<script src="duo-motion.js?v=duo2" defer></script>
-<script src="duo-motion-review.js?v=2" defer></script>
+<script src="duo-motion.js?v=allmotion1" defer></script>
+<script src="duo-motion-review.js?v=allmotion1" defer></script>
 </head>
 <body>
 <main>
  <header>
   <div>
    <div class="eyebrow">折昼残章 · 同行之书</div>
-   <h1>动作对照</h1>
+   <h1>英雄动作对照</h1>
   </div>
   <div class="modes" role="group" aria-label="动作">
-   <button type="button" data-mode="walk">走路</button>
+   <button type="button" data-mode="walk">移动</button>
    <button type="button" data-mode="basic">普攻</button>
   </div>
   <a href="./">返回游戏 <span aria-hidden="true">↗</span></a>
  </header>
- <section class="viewer" aria-label="双人同步预览">
+ <div class="casting" role="group" aria-label="选择要查看的英雄">
+  <label><span>主看</span><select id="hero" disabled></select></label>
+  <label><span>对照</span><select id="compare" disabled></select></label>
+  <span class="roster-count" id="roster-count"></span>
+ </div>
+ <section class="viewer" aria-label="英雄动作预览">
   <div id="stage">
    <figure><div class="ground"><span class="sprite" aria-hidden="true"></span></div><figcaption>烬火祭司</figcaption></figure>
    <figure><div class="ground"><span class="sprite" aria-hidden="true"></span></div><figcaption>圣骑士</figcaption></figure>
@@ -32,13 +40,13 @@
   </div>
   <div class="transport">
    <div class="controls">
-    <button id="prev" type="button" aria-label="上一帧" title="上一帧（←）"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h2v14H3zM16 3 6 10l10 7z"/></svg></button>
-    <button id="play" type="button" aria-label="播放" title="播放（空格）">
+    <button id="prev" type="button" aria-label="上一帧" title="上一帧（←）" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h2v14H3zM16 3 6 10l10 7z"/></svg></button>
+    <button id="play" type="button" aria-label="播放" title="播放（空格）" disabled>
      <svg viewBox="0 0 20 20" aria-hidden="true"><path id="glyph" d="M5 2 18 10 5 18Z"/></svg>
     </button>
-    <button id="next" type="button" aria-label="下一帧" title="下一帧（→）"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3h2v14h-2zM4 3l10 7-10 7z"/></svg></button>
+    <button id="next" type="button" aria-label="下一帧" title="下一帧（→）" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3h2v14h-2zM4 3l10 7-10 7z"/></svg></button>
    </div>
-   <input type="range" id="seek" aria-label="逐帧查看" value="0" min="0" step="1">
+   <input type="range" id="seek" aria-label="逐帧查看" value="0" min="0" step="1" disabled>
    <span class="reading"><b id="current">0.00</b> / <span id="total">0.80</span> 秒</span>
    <select id="speed" aria-label="播放速度">
     <option value=".25">0.25×</option>
@@ -56,4 +64,5 @@
  </section>
  <footer>点选任意一帧可定格查看<span> · ← → 逐帧切换 · 空格播放或暂停</span></footer>
 </main>
-</body></html>
+</body>
+</html>

@@ -8,8 +8,9 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('requestfailed',r=>errors.push(r.url()));
   await p.goto(url);
   const good=await p.evaluate(async()=>{
-   await Promise.all(preloaded.map(i=>i.decode()));
-   return [P.ids.length,preloaded.length,P.stages.length];
+   const atlases=Paper.ids.map(id=>motionSheet(atlas(id)));
+   await Promise.all(atlases.map(i=>i.decode()));
+   return [P.ids.length,atlases.length,P.stages.length];
   });
   assert.deepEqual(good,[18,18,48]);
   const stage=async (party,mode='ult',spacing=1.03)=>p.evaluate(({ids,mode,spacing})=>{
@@ -97,7 +98,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   await p.waitForFunction(()=>document.querySelectorAll('.paper-fx.ground[data-fx=shield]').length===5);
   const times=await p.evaluate(()=>Object.fromEntries(['basic','skill','ult'].map(k=>[k,[PaperMotion.duration(k),PaperMotion.pose(k,PaperMotion.duration(k)-.00001),PaperMotion.pose(k,PaperMotion.duration(k))]])));
   assert.deepEqual(times,{basic:[.8,'strike','idle'],skill:[1.2,'skill-settle','idle'],ult:[1.8,'settle','idle']});
-  for(const [mode,start,windup,release,recovery] of [['basic','ready','windup','strike',null],['skill','skill-ready','skill-windup','skill-cast','skill-settle']]){
+  for(const [mode,start,windup,release,recovery] of [['basic','ready','windup','strike','recover'],['skill','skill-ready','skill-windup','skill-cast','skill-settle']]){
    await p.evaluate(()=>cancelAnimationFrame(tick));await stage(['frostmage','tinkerer','cleric'],mode);
    if(mode==='skill'){
     const name=p.locator('.cast-name.skill[data-actor="0"]');await name.waitFor();
@@ -108,10 +109,10 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
    }
    await p.waitForFunction(()=>poseTrace.at(-1)?.pose==='idle'&&poseTrace.length>=4,null,{timeout:3500});
    const trace=await p.evaluate(()=>poseTrace);
-   assert.deepEqual(trace.map(p=>p.pose).filter((p,i)=>i||p!=='idle'),[start,windup,release,recovery,'idle'].filter(Boolean));
+   assert.deepEqual(trace.map(p=>p.pose).filter((p,i)=>i||p!=='idle'),[start,mode==='basic'?'lift':null,windup,release,recovery,'idle'].filter(Boolean));
    if(mode==='basic'){
     const rel=pose=>trace.find(p=>p.pose===pose).t-trace.find(p=>p.pose===start).t;
-    assert.ok(Math.abs(rel(windup)-.15)<.07&&Math.abs(rel(release)-.30)<.07,JSON.stringify(trace));
+    assert.ok(Math.abs(rel(windup)-.15)<.07&&Math.abs(rel(release)-.30)<.07&&Math.abs(rel(recovery)-.67)<.07,JSON.stringify(trace));
    }
    const elapsed=trace.at(-1).t-trace.find(p=>p.pose===start).t;
    assert.ok(Math.abs(elapsed-times[mode][0])<.07,JSON.stringify(trace));

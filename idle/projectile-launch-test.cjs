@@ -1,13 +1,15 @@
 'use strict';
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url'),path=require('node:path');
 const url=pathToFileURL(path.join(__dirname,'index.html')).href;
+const launchCases=Object.entries(require('./projectile-manifest.js').heroes).flatMap(([id,p])=>[false,true].map(reverse=>[id,true,p.weapon,reverse]));
+launchCases.push(['paladin',false,'arrow',false]);
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
  try{
   for(const v of [[1440,900,'no-preference'],[390,844,'no-preference'],[1024,768,'reduce']]){
    const p=await browser.newPage({viewport:{width:v[0],height:v[1]},reducedMotion:v[2]});
    const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
-   for(const [hero,side,weapon,reverse] of [['ember',true,'fire',false],['ember',true,'fire',true],['hunter',true,'arrow',false],['gunslinger',true,'shot',true],['alchemist',true,'vial',false],['blossom',true,'petal',true],['paladin',false,'arrow',false]]){
+   for(const [hero,side,weapon,reverse] of launchCases){
     const q=await p.evaluate(async({hero,side,reverse})=>{
      r=P.run(hero);r.party=[{id:hero,skills:[0,0,0],cell:29,hp:500}];r.phase='deploy';field(true);cancelAnimationFrame(tick);
      const [h,f]=b.units; const a=side?h:f, target=side?f:h;

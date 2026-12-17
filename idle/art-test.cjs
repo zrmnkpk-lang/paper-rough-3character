@@ -30,10 +30,14 @@ for(const id of ids){
   const report=await page.evaluate(async(manifest)=>{
    const problems=[];
    function check(value,message){if(!value)problems.push(message)}
-   await Promise.all([...preloaded,...basicPreloaded,...walkPreloaded].map(i=>i.decode()));
-   check(basicPreloaded.length===18&&basicPreloaded.every(i=>i.naturalWidth===(i.src.includes('-duo-')?2560:1536)&&i.naturalHeight===320),'all 18 basic atlases');
-   check(walkPreloaded.length===2&&walkPreloaded.every(i=>i.naturalWidth===3072&&i.naturalHeight===320),'two walking atlases');
-   for(const i of preloaded)check(i.naturalWidth===2048&&i.naturalHeight===640,'wrong sheet '+i.src);
+   const images=warmParty(Paper.ids,true);
+   await Promise.all(images.map(i=>i.decode()));
+   for(let n=0;n<Paper.ids.length;n++){
+    const [motion,basic,walk]=images.slice(n*3,n*3+3);
+    check(motion.naturalWidth===2048&&motion.naturalHeight===640,'wrong sheet '+motion.src);
+    check(basic.naturalWidth===2560&&basic.naturalHeight===320,'wrong sheet '+basic.src);
+    check(walk.naturalWidth===3072&&walk.naturalHeight===320,'wrong sheet '+walk.src);
+   }
    const figures=[...document.querySelectorAll('.tavern-hero img')];
    check(figures.length===6,'six tavern standees');
    await Promise.all(Paper.ids.map(async id=>{
@@ -53,17 +57,17 @@ for(const id of ids){
     for(const [type,time,slot] of [['basic',0,0],['basic',.25,1],['basic',.50,2],['basic',.799,2],['basic',.8,2],['skill',.22,4],['skill',.6,3],['ult',.2,4],['ult',.8,5],['ult',1.55,6],['ult',1.9,2]]){
      acting.set(0,{type,at:0,dir:1});visual=time;frame(u,el,pic);
      const layer=el.querySelector('.motion-frame'),box=layer.getBoundingClientRect();
-     const trial=type==='basic'&&time<.8&&['ember','paladin'].includes(id);
-     const expected=trial?(time<.08?0:time<.15?1:time<.30?2:time<.67?3:4):(type==='skill'&&time===.22&&id==='ember'?5:slot);
+     const basic=type==='basic'&&time<.8;
+     const expected=basic?(time<.08?0:time<.15?1:time<.30?2:time<.67?3:4):(type==='skill'&&time===.22&&id==='ember'?5:slot);
      check(Number(layer.dataset.cell)===expected,id+' wrong slot '+slot);
      check(Math.abs(box.height*manifest.neutral/manifest.cell[1]-staticH)<1.2,id+' size changed');
      check(Math.abs(box.width/box.height-1.6)<.01,id+' ratio');
-     check(getComputedStyle(layer).backgroundSize===(trial?'500% 100%':type==='basic'&&time<.8?'300% 100%':'400% 200%'),id+' grid');
+     check(getComputedStyle(layer).backgroundSize===(basic?'500% 100%':'400% 200%'),id+' grid');
     }
    }
    return problems;
   },manifest);
   assert.deepEqual(report,[]);assert.deepEqual(errors,[]);
-  console.log('18 portraits, 18 neutral heights, 18 legacy sheets and 18 basic sheets, 2 walk sheets, 180 pose transitions: OK');
+  console.log('18 portraits, 18 neutral heights, 18 legacy sheets and 18 basic sheets, 18 walk/flight sheets, 180 pose transitions: OK');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

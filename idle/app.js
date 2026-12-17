@@ -93,7 +93,30 @@ function poseSlot(id,pose,type){
 let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map,ultCards=new Map;
 const atlas=id=>'assets/heroes/'+id+'-motion.webp?e1';
 const basicAtlas=id=>PaperDuo.frame(id,'basic',0)?.src||'assets/heroes/'+id+'-basic.webp';
-const walkTracks=new WeakMap();
+const walkAtlas=id=>PaperDuo.frame(id,'walk',0)?.src;
+const walkTracks=new WeakMap(), motionImages=new Map(), maxHeroSheets=24;
+function motionSheet(src,priority='auto'){
+ if(!src)return null;
+ let img=motionImages.get(src);
+ if(!img){
+  img=new Image;img.decoding='async';img.fetchPriority=priority;
+  img.src=src;
+ }else{
+  motionImages.delete(src);
+  if(priority==='auto'&&img.fetchPriority==='low')img.fetchPriority='auto';
+ }
+ // Do not pin an entire roster's decoded images after repeated recruits or restarts.
+ motionImages.set(src,img);
+ if(motionImages.size>maxHeroSheets)motionImages.delete(motionImages.keys().next().value);
+ return img
+}
+const motionIsReady=img=>Boolean(img?.complete&&img.naturalWidth>0);
+const warmParty=(ids,walk=!lessMotion.matches)=>ids.flatMap(id=>[
+ motionSheet(atlas(id)),motionSheet(basicAtlas(id)),...(walk?[motionSheet(walkAtlas(id))]:[])
+]).filter(Boolean);
+function warmTavern(){
+ if(!lessMotion.matches)for(const id of new Set([...squadPicks,focusedHero]))if(id)motionSheet(walkAtlas(id),'low');
+}
 const warmAtlas=(ids,source)=>ids.map(id=>{const img=new Image;img.decoding='async';img.src=source(id);return img});
 const bookPreloaded=warmAtlas(['desk-bg.webp','book-cover-front.webp','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-floor.webp','popup-tavern-walls.webp','popup-tavern-bar.webp','tavern-keeper.webp?v=2','vista-woods.webp'],f=>'assets/'+f);
 if(window.PaperTurn)PaperTurn.preload(['assets/spread-forest-art.webp','assets/tavern-building.webp','assets/spread-tavern-floor.webp','assets/popup-tavern-walls.webp','assets/popup-tavern-bar.webp','assets/vista-woods.webp']);
@@ -117,9 +140,6 @@ const keeperQuotes=Object.freeze({
  tinkerer:'「<strong>巧匠拜伦</strong>简直是戈多雷酒馆的救星！吱呀响的楼梯、漏酒的铜龙头，他敲几颗铆钉就修得比新还牢，说是在练手呢。」',
  stormcaller:'「<strong>飓风术士席岚</strong>一进门，满屋烟味灰尘就被清风卷个干净，省了我不少打扫工夫——可千万别惹她在酒架边生气！」'
 });
-const preloaded=warmAtlas(Object.keys(PaperSize),atlas);
-const basicPreloaded=warmAtlas(Object.keys(PaperSize),basicAtlas);
-const walkPreloaded=warmAtlas(PaperDuo.ids,id=>PaperDuo.frame(id,'walk',0).src);
 const img=(id,pose='idle')=>'<img alt="" draggable="false" '+(pose==='idle'?'class="hero-art'+(id==='blossom'?' flying':'')+'" style="'+figureStyle(id)+'" ':'')+'src="'+art(id,pose)+'">';
 const btn=(cmd,text,c='')=>'<button type="button" class="'+c+'" data-cmd="'+cmd+'">'+text+'</button>';
 function save(){try{if(r)storyLocal.setItem(key,JSON.stringify(r));else storyLocal.removeItem(key)}catch{}}
@@ -337,7 +357,7 @@ function departFromTavern(){
  const march=distance=>trio.map((id,i)=>{
   const cell=PaperDuo.frame(id,'walk',0);
   const steps=cell
-   ?'<span class="depart-walk depart-steps" style="background-image:url('+cell.src+');--steps:'+cell.cols+';--ratio:'+PaperGrid.aspect+';--factor:'+PaperGrid.factor+';--empty:'+PaperGrid.empty+'"></span>'
+   ?'<span class="depart-walk depart-steps is-waiting" style="background-image:url('+cell.src+');--steps:'+cell.cols+';--ratio:'+PaperGrid.aspect+';--factor:'+PaperGrid.factor+';--empty:'+PaperGrid.empty+'"></span><img class="depart-standby" alt="" draggable="false" src="'+art(id,'idle')+'">'
    :'<span class="depart-walk"><img alt="" draggable="false" src="'+art(id,'idle')+'"></span>';
   return '<span class="depart-hero depart-'+distance+(i===0?' is-lead':'')+(id==='blossom'?' airborne':'')+'" data-hero="'+id+'" style="--i:'+i+';'+figureStyle(id)+'">'+steps+'</span>';
  }).join('');
@@ -354,7 +374,9 @@ function departFromTavern(){
  // Match the battle's per-role, non-uniform frame holds on the book's walk.
  sec.querySelectorAll('.depart-steps').forEach(node=>{
   const id=node.parentNode.dataset.hero,times=PaperDuo.times(id,'walk');
-  const seconds=times.at(-1);
+  const img=motionSheet(walkAtlas(id)),seconds=times.at(-1);
+  const reveal=()=>{if(node.isConnected){node.classList.remove('is-waiting');node.parentNode.querySelector('.depart-standby')?.remove()}};
+  if(motionIsReady(img))reveal();else img.addEventListener('load',reveal,{once:true});
   node.animate(times.map((t,k)=>({
    offset:t/seconds,backgroundPosition:(k===times.length-1?0:100*k/(times.length-2))+'% 0',
    easing:'steps(1,end)'
@@ -378,6 +400,7 @@ function exitArrowMarkup(){
  '<span class="exit-arrow-label">推门出发</span></button>';
 }
 function book(opts={}){
+ warmTavern();
  clearTimeout(flipTimer);clearDepartTimers();window.PaperTurn?.cancel();enteringTavern=false;
  const flip=!lessMotion.matches&&opts.flip?opts.flip:'';
  const opening=flip==='open'||flip==='enter';
@@ -416,7 +439,7 @@ function pulseKeeperTalk(){
  if(k){k.classList.remove('is-talking');void k.offsetWidth;k.classList.add('is-talking')}
 }
 function syncTavernUI(bouncedId=''){
- saveDraft();
+ saveDraft();warmTavern();
  const sec=A.querySelector('.book-tavern');
  if(!sec){book();return}
  const bubble=sec.querySelector('.keeper-quote');
@@ -491,6 +514,7 @@ function scenery(ch){
   '<img class="prop prop-'+side+'" src="assets/scenery/'+theme+'-'+side+'.webp" alt="" draggable="false" decoding="async">').join('')+'</div>';
 }
 function field(fight=false){
+ warmParty(r.party.map(p=>p.id));
  const st=P.stages[r.stage];b=P.battle(r,{preview:!fight});paused=false;
  visual=0;acting.clear();strikes.clear();ultCards.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(!r.party.some(p=>p.id===selected))selected=r.lead;
@@ -566,7 +590,7 @@ function openSettings(){
  popup('<div class="settings-modal"><h2>设置</h2><p class="settings-sub">'+sub+'</p><div class="settings-list">'+items+'</div></div>');
 }
 function guide(){
- const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；烬火祭司和圣骑士使用五帧普攻，0.67 秒收势。两人各有六帧步态，其他英雄保留三帧普攻。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看两位英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'每套草稿数值有自己的试玩进度，正式进度不受影响。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'每次选择后自动保存至本浏览器。')+'</p>';
+ const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气，满 100 自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'每套草稿数值有自己的试玩进度，正式进度不受影响。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'每次选择后自动保存至本浏览器。')+'</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.team.map((n,i)=>n+' +'+r.boost[i]*10+'%').join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 function feedback(e){
@@ -673,7 +697,7 @@ function frame(u,el,pic,sample=visual){
   layer.style.setProperty('--atlas-ratio',PaperGrid.aspect);
   layer.style.setProperty('--atlas-empty',PaperGrid.empty);
   layer.style.setProperty('--atlas-scale',PaperGrid.factor);
-  pic.classList.add('static-frame');pic.parentNode.appendChild(layer);
+  pic.parentNode.appendChild(layer);
  }
  let dir=seq?seq.dir:Number(layer.dataset.facing||1),drawing=null;
  if(PaperDuo.has(u.id)){
@@ -695,7 +719,10 @@ function frame(u,el,pic,sample=visual){
  if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==action){
   const n=drawing?.cell??poseSlot(u.id,pose,seq?.type),isBasic=action==='basic';
   const cols=drawing?.cols??(isBasic?3:PaperGrid.cols),rows=drawing?.rows??(isBasic?1:PaperGrid.rows);
-  layer.style.backgroundImage='url("'+(drawing?.src||(isBasic?basicAtlas(u.id):atlas(u.id)))+'")';
+  const src=drawing?.src||(isBasic?basicAtlas(u.id):atlas(u.id));
+  if(layer.dataset.src!==src){
+   layer.dataset.src=src;layer.style.backgroundImage='url("'+src+'")';motionSheet(src);
+  }
   layer.style.backgroundSize=(100*cols)+'% '+(100*rows)+'%';
   layer.dataset.sheet=action==='walk'?'walk':isBasic?'basic':'motion';
   layer.dataset.attackMode=u.reach<2?'melee':'ranged';
@@ -704,6 +731,10 @@ function frame(u,el,pic,sample=visual){
   layer.style.backgroundPosition=(n%cols)*100/(cols-1)+'% '+(rows===1?0:Math.floor(n/cols)*100/(rows-1))+'%';
   layer.style.setProperty('--facing',dir);
  }
+ // Keep a static paper figure until a slow request resolves, without
+ // hiding the atlas box used for launch-anchor geometry.
+ const ready=motionIsReady(motionImages.get(layer.dataset.src)||motionSheet(layer.dataset.src));
+ layer.classList.toggle('sheet-pending',!ready);pic.classList.toggle('static-frame',ready);
  const scale=seq&&!lessMotion.matches?PM.ultScale(seq.type,visual-seq.at):1;
  if(scale!==1)layer.style.setProperty('--ult-scale',scale);else layer.style.removeProperty('--ult-scale');
 

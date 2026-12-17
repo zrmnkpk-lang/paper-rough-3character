@@ -27,7 +27,7 @@
 .friend .actor {transform-origin:50% 98%}
 /* Hand-drawn walking already articulates feet, shoulders and cloak. */
 .battle .friend.is-acting .actor,
-.battle .friend.moving:is([data-hero="ember"],[data-hero="paladin"]) .actor {animation:none}
+.battle .friend.moving .actor {animation:none}
 .paper-fx{position:absolute;width:var(--size);height:auto;aspect-ratio:6/5;overflow:visible;pointer-events:none;transform:translate(-50%,-50%);--cream:#fff1cc;filter:drop-shadow(0 1px 1px #281c2466)}
 .paper-fx.ground{z-index:7}
 .paper-fx.air{z-index:88}
@@ -35,7 +35,7 @@
 .board{--combat-w:20.1875cqw}
 @media(max-aspect-ratio:1/1){.board{--combat-w:28.5cqw}}
 @media(max-height:560px) and (orientation:landscape){.board{--combat-w:21.671875cqw}}
-.friend .static-frame{opacity:0}
+.friend .static-frame,.friend .motion-frame.sheet-pending{opacity:0}
 .friend .motion-frame{
  position:absolute;display:block;
  --atlas-factor:var(--atlas-scale);
@@ -72,7 +72,7 @@
 .friend.airborne .actor>img,.friend.airborne .motion-frame{
  animation:wing-bob 1.4s ease-in-out infinite alternate
 }
-.friend.airborne.moving .actor{animation:none}
+.friend.airborne.moving .actor,.friend.airborne .motion-frame[data-sheet="walk"]{animation:none}
 .friend.airborne:before{width:22%;left:39%;height:4%;background:#241b1a49}
 .unit.friend .meter,.unit.friend em{
  --head-shift:calc(25cqh*(var(--hero-size,1) - 1) + var(--hover-lift,0px))
@@ -1098,6 +1098,9 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  filter:drop-shadow(0 5px 5px #0a0502b8);
  animation:none
 }
+.depart-walk.is-waiting{opacity:0}
+.depart-standby{position:absolute;bottom:0;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-50%) scaleX(-1);filter:drop-shadow(0 5px 5px #0a0502b8)}
+.depart-hero.airborne :is(.depart-steps,.depart-standby){translate:0 -14%}
 .book-departure.phase-near .depart-near{animation:march-near 1.15s cubic-bezier(.32,.08,.45,1) calc(var(--i,0)*250ms) both}
 .book-departure.phase-far .depart-far{animation:march-far 1.05s cubic-bezier(.32,.08,.5,1) calc(var(--i,0)*210ms) both}
 .book-departure.phase-flip .interactive-book{transform:translateX(-50%) scale(1.06) rotateX(6deg);filter:brightness(.88);transition:transform .55s ease-in,filter .55s ease-in}

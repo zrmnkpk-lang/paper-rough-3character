@@ -1,165 +1,291 @@
 'use strict';
 (() => {
  const get = id => document.getElementById(id);
- const ids = ['ember','paladin'], names = ['烬火祭司','圣骑士'];
  const modes = [...document.querySelectorAll('[data-mode]')];
- const actors = [...document.querySelectorAll('.ground .sprite')];
- const strip = get('strip'), seek = get('seek'), play = get('play'), notice = get('notice');
+ const figures = [...document.querySelectorAll('#stage figure')];
+ const actors = figures.map(figure => figure.querySelector('.sprite'));
+ const stage = get('stage'), strip = get('strip'), seek = get('seek'), play = get('play'), notice = get('notice');
+ const current = get('current'), hint = get('hint'), speed = get('speed');
+ const pickHero = get('hero'), pickCompare = get('compare');
+ const transport = [get('prev'), play, get('next'), seek];
  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
- const ms=t=>Math.round(t*1000);
- const gcd=(a,b)=>b?gcd(b,a%b):a;
- const joint=(a,b)=>a*b/gcd(a,b);
- let mode, marks, duration, periods, time=0, last=0, raf=0, revision=0, shown=[];
- let playing=!reduced.matches, loaded=false;
+ const ms = seconds => Math.round(seconds * 1000);
+ const stamp = t => (Math.floor(t / 10 + 1e-7) / 100).toFixed(2);
+ const eps = 1e-5, videoSpan = 2400;
+ const basicLabels = ['起手','蓄势','前挥','出手','收势'];
+ const walkLabels = ['落脚','承重','过步','落脚','承重','过步'];
+ const moveLabels = {walk:'步行',hover:'悬飞'};
+ let left, right, mode, plans = [], phaseButtons = [], shown = [];
+ let time = 0, origin = 0, span = 800, last = 0, raf = 0, revision = 0;
+ let playing = !reduced.matches, loaded = false, split = false, defaultHint = '';
 
- const idleFrame = id => ({
-  src:'assets/heroes/' + id + '-motion.webp?e1', cols:PaperGrid.cols, rows:PaperGrid.rows, cell:2, pose:'idle'
- });
+ function run(on) {
+  playing = on;
+  const word = on ? '暂停' : '播放';
+  play.title = word + '（空格）';
+  play.setAttribute('aria-label', word);
+  get('glyph').setAttribute('d', on ? 'M4 2H8V18H4ZM12 2H16V18H12Z' : 'M5 2 18 10 5 18Z');
+  cancelAnimationFrame(raf);
+  last = 0;
+  if (on && loaded && !document.hidden) raf = requestAnimationFrame(tick);
+ }
+ function fail() {
+  loaded = false;
+  transport.forEach(el => el.disabled = true);
+  notice.hidden = false;
+  notice.textContent = '动作预览暂时无法打开，请刷新后重试。';
+  run(false);
+ }
+ if (typeof Paper === 'undefined' || typeof PaperDuo === 'undefined'
+   || typeof PaperSize === 'undefined' || typeof PaperGrid === 'undefined') return fail();
+
+ const H = Paper.heroes, roster = Paper.ids.filter(id => PaperDuo.has(id));
+ if (roster.length < 2) return fail();
+ const valid = id => roster.includes(id);
+ function alternate(id) {return roster.find(p => p === 'paladin' && p !== id) || roster.find(p => p !== id)}
+ const urlParams = new URLSearchParams(location.search);
+ left = valid(urlParams.get('hero')) ? urlParams.get('hero') : valid('ember') ? 'ember' : roster[0];
+ const requested = urlParams.get('compare');
+ right = requested === 'none' ? '' : valid(requested) && requested !== left ? requested : alternate(left);
+
+ function populate(select, canSolo) {
+  if (canSolo) select.add(new Option('不对照',''));
+  for (const [label, near] of [['近战',true],['远程',false]]) {
+   const group = document.createElement('optgroup');
+   group.label = label;
+   roster.filter(id => (H[id].reach < 2) === near).forEach(id => group.append(new Option(H[id].title,id)));
+   if (group.children.length) select.append(group);
+  }
+  select.disabled = false;
+ }
+ populate(pickHero, false);
+ populate(pickCompare, true);
+ get('roster-count').textContent = roster.length + ' 位英雄';
+
+ function idleFrame(id) {
+  return {src:'assets/heroes/' + id + '-motion.webp?e1',cols:PaperGrid.cols,rows:PaperGrid.rows,cell:2,pose:'idle'};
+ }
  function draw(sprite, frame) {
-  const {src, cols, rows, cell} = frame;
+  const {src, cols, rows, cell, pose} = frame;
+  if (sprite.dataset.src === src && sprite.dataset.cell === String(cell) && sprite.dataset.pose === pose) return;
   if (sprite.dataset.src !== src) {
    sprite.style.backgroundImage = 'url("' + src + '")';
    sprite.style.backgroundSize = (cols * 100) + '% ' + (rows * 100) + '%';
    sprite.dataset.src = src;
   }
-  if(sprite.dataset.cell===String(cell)&&sprite.dataset.pose===frame.pose)return;
   const x = cols === 1 ? 0 : (cell % cols) * 100 / (cols - 1);
   const y = rows === 1 ? 0 : Math.floor(cell / cols) * 100 / (rows - 1);
   sprite.style.backgroundPosition = x + '% ' + y + '%';
   sprite.dataset.cell = cell;
-  sprite.dataset.pose = frame.pose;
+  sprite.dataset.pose = pose;
  }
  function render() {
-  const frames=ids.map(id=>PaperDuo.frame(id,mode,time));
-  const cells=frames.map(frame=>frame?.cell??-1);
-  const walk=mode==='walk';
-  actors.forEach((sprite,i)=>draw(sprite,frames[i]??idleFrame(ids[i])));
-  if(cells.some((cell,i)=>shown[i]!==cell)){
-   strip.querySelectorAll('button[data-cell]').forEach(b=>{
-    const i=walk?Number(b.dataset.role):0;
-    b.setAttribute('aria-pressed',String(Number(b.dataset.cell)===cells[i]));
-   });
-   shown=cells;
+  const frames = plans.map(({id}) => PaperDuo.frame(id,mode,time / 1000));
+  const cells = frames.map(frame => frame?.cell ?? -1);
+  for (const [i, frame] of frames.entries()) draw(actors[i], frame ?? idleFrame(plans[i].id));
+  if (cells.some((cell,i) => shown[i] !== cell)) {
+   for (const {button,i,cell} of phaseButtons) button.setAttribute('aria-pressed', String(cells[i] === cell));
+   hint.textContent = mode === 'basic' && cells.every(cell => cell < 0) ? stamp(span) + ' 秒 · 回到待机' : defaultHint;
+   shown = cells;
   }
-  const stamp=(Math.floor(time*100+1e-7)/100).toFixed(2);
-  get('current').textContent=stamp;
-  seek.value=Math.floor(time*1000+1e-7);
-  seek.setAttribute('aria-valuetext',stamp+' 秒，'+(walk
-   ?cells.map((cell,i)=>names[i]+'第 '+(cell+1)+' 帧').join('，')
-   :cells[0]<0?'待机':'第 '+(cells[0]+1)+' 帧'));
+  const local = Math.max(0,Math.min(span,time - origin));
+  const reading = stamp(local);
+  if (current.textContent !== reading) current.textContent = reading;
+  seek.value = Math.floor(local + eps);
+  seek.setAttribute('aria-valuetext',reading + ' 秒，' + cells.map((cell,i) =>
+   plans[i].title + (cell < 0 ? '待机' : '第 ' + (cell+1) + ' 帧')).join('，'));
  }
+
  function tick(now) {
-  if(last)time=(time+(now-last)*Number(get('speed').value)/1000)%duration;
-  last=now;render();
-  raf=requestAnimationFrame(tick);
+  if (last) {
+   time += (now - last) * Number(speed.value);
+   // Independent gait cycles keep their phase when the short display window rolls.
+   if (mode === 'walk' && plans.length > 1) origin = Math.floor(time / span) * span;
+   else time %= span;
+  }
+  last = now;
+  render();
+  raf = requestAnimationFrame(tick);
  }
- function run(on) {
-  playing=on;
-  const word=on?'暂停':'播放';
-  play.title=word+'（空格）';
-  play.setAttribute('aria-label',word);
-  get('glyph').setAttribute('d',on?'M4 2H8V18H4ZM12 2H16V18H12Z':'M5 2 18 10 5 18Z');
-  cancelAnimationFrame(raf);
-  last=0;
-  if(on&&loaded&&!document.hidden)raf=requestAnimationFrame(tick);
+ function inspect(at, windowStart = 0) {
+  run(false);
+  time = at; origin = windowStart;
+  render();
  }
- function inspect(t) {run(false);time=t;render()}
+ function nearestInCycle(plan, anchor, delta) {
+  const cycle = Math.floor((anchor + eps) / plan.period);
+  const local = anchor - cycle * plan.period;
+  const found = delta > 0
+   ? plan.points.find(p => p > local + eps)
+   : plan.points.findLast(p => p < local - eps);
+  if (found !== undefined) return cycle * plan.period + found;
+  return delta > 0 ? (cycle + 1) * plan.period : (cycle - 1) * plan.period + plan.points.at(-1);
+ }
  function step(delta) {
-  if(!marks)return;
-  const millisecond=time*1000;
-  const next=delta>0?marks.find(t=>t>millisecond+1e-5):marks.findLast(t=>t<millisecond-1e-5);
-  inspect((next??(delta>0?marks[0]:marks.at(-1)))/1000);
+  if (!loaded) return;
+  const continuous = mode === 'walk' && plans.length > 1;
+  let at, base = origin;
+  if (continuous) {
+   at = (delta > 0 ? Math.min : Math.max)(...plans.map(p => nearestInCycle(p,time,delta)));
+   if (at < 0) at = Math.max(...plans.map(p => nearestInCycle(p,span,-1)));
+   if (at < base || at > base + span) base = Math.floor(at / span) * span;
+  } else {
+   const marks = [...new Set(plans.flatMap(p => p.points))].sort((a,b) => a-b);
+   if (mode === 'basic') marks.push(span);
+   at = (delta > 0 ? marks.find(p => p > time + eps) : marks.findLast(p => p < time - eps))
+    ?? (delta > 0 ? marks[0] : marks.at(-1));
+  }
+  inspect(at,base);
  }
- function makeButton(t,i,role,sources) {
-  const button=document.createElement('button'), walk=mode==='walk';
-  button.type='button';button.dataset.cell=i;
-  if(walk)button.dataset.role=role;
-  const caption=document.createElement('strong'), stamp=document.createElement('small');
-  const beats=walk?(role===1?['踏地','压盾','贴地过步']:['落脚','承重','过步']):['起手','蓄势','前挥','出手','收势'];
-  const label=beats[walk?i%3:i];
-  caption.textContent=label;stamp.textContent=t.toFixed(2)+'s';
-  button.setAttribute('aria-label',(walk?names[role]+'，':'')+'第 '+(i+1)+' 帧，'+label+'，'+t.toFixed(2)+' 秒');
+
+ function makeButton(t, cell, comparePlan, sources) {
+  const button = document.createElement('button');
+  const caption = document.createElement('strong'), timecode = document.createElement('small');
+  const plan = plans[comparePlan];
+  const label = plan.labels[cell] || String(cell+1).padStart(2,'0');
+  button.type = 'button'; button.dataset.role = comparePlan; button.dataset.cell = cell;
+  caption.textContent = label; timecode.textContent = stamp(t) + 's';
+  const name = split || plans.length === 1 ? plan.title + '，' : '';
+  button.setAttribute('aria-label',name + '第 ' + (cell+1) + ' 帧，' + label + '，' + stamp(t) + ' 秒');
   button.append(caption);
-  (walk?[ids[role]]:ids).forEach(id=>{
-   const frame=PaperDuo.frame(id,mode,t), sprite=document.createElement('span');
+  for (const option of split ? [plan] : plans) {
+   const frame = PaperDuo.frame(option.id,mode,t / 1000);
+   if (!frame) continue;
+   const sprite = document.createElement('span');
    sources.add(frame.src);
-   sprite.className='sprite';sprite.setAttribute('aria-hidden','true');draw(sprite,frame);
+   sprite.className = 'sprite'; sprite.setAttribute('aria-hidden','true');
+   draw(sprite,frame);
    button.append(sprite);
-  });
-  button.append(stamp);
-  button.onclick=()=>inspect(t);
+  }
+  button.append(timecode);
+  button.onclick = () => inspect(t);
+  phaseButtons.push({button,i:comparePlan,cell});
   return button;
  }
- async function select(kind) {
-  const rev=++revision;
-  loaded=false;run(playing);
-  mode=kind;time=0;shown=[];
-  modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-  const walk=mode==='walk', plans=ids.map(id=>PaperDuo.times(id,mode));
-  periods=plans.map(times=>ms(times.at(-1)));
-  const span=walk?periods.reduce(joint):periods[0];
-  duration=span/1000;
-  seek.max=span;
-  get('total').textContent=duration.toFixed(2);
-  get('summary').textContent=walk?'两种步态':'普攻 · '+(plans[0].length-1)+' 帧';
-  get('hint').textContent=walk?'各自循环 · 同一播放时钟':'0.30 秒出手 · 0.67 秒收势';
-  const sources=new Set(walk?[]:ids.map(id=>idleFrame(id).src));
-  const steps=new Set();
-  strip.classList.toggle('is-walk',walk);
+ function renderRows(sources) {
+  strip.classList.toggle('is-separate',split);
   strip.replaceChildren();
-  if(walk){
-   plans.forEach((times,i)=>{
-    const [label,panel,belt]=['h3','section','div'].map(tag=>document.createElement(tag));
-    const meta=document.createElement('small'), name=document.createElement('strong');
-    label.className='cycle-label';panel.className='cycle-row';belt.className='cycle-frames';
-    name.textContent=names[i];meta.textContent=(periods[i]/1000).toFixed(2)+' 秒 / 圈';
-    label.append(name,meta);panel.append(label,belt);
-    belt.style.setProperty('--count',times.length-1);
-    times.slice(0,-1).forEach((t,k)=>{
-     for(let n=ms(t);n<span;n+=periods[i])steps.add(n);
-     belt.append(makeButton(t,k,i,sources));
-    });
-    strip.append(panel);
-   });
-  }else{
-   strip.style.setProperty('--count',plans[0].length-1);
-   plans[0].slice(0,-1).forEach((t,i)=>{steps.add(ms(t));strip.append(makeButton(t,i,0,sources))});
+  phaseButtons = [];
+  if (!split) {
+   strip.style.setProperty('--count',plans[0].points.length);
+   plans[0].points.forEach((t,i) => strip.append(makeButton(t,i,0,sources)));
+   return;
   }
-  marks=[...steps].sort((a,b)=>a-b);
-  render();notice.hidden=false;notice.textContent='正在展开画页…';
+  plans.forEach((plan,i) => {
+   const row = document.createElement('section'), label = document.createElement('h3');
+   const frames = document.createElement('div'), title = document.createElement('strong'), meta = document.createElement('small');
+   row.className = 'cycle-row'; label.className = 'cycle-label'; frames.className = 'cycle-frames';
+   title.textContent = plan.title;
+   meta.textContent = stamp(plan.period) + (mode === 'walk' ? ' 秒 / 圈' : ' 秒');
+   label.append(title,meta);
+   if (mode === 'walk') {
+    const description = PaperDuo.description?.(plan.id);
+    if (description) {
+     const detail = document.createElement('span');
+     detail.className = 'cycle-note'; detail.textContent = description;
+     label.append(detail);
+    }
+   }
+   row.append(label,frames);
+   frames.style.setProperty('--count',plan.points.length);
+   plan.points.forEach((t,cell) => frames.append(makeButton(t,cell,i,sources)));
+   strip.append(row);
+  });
+ }
+ function updateUrl() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const url = new URL(location.href);
+  url.searchParams.set('mode',mode);
+  url.searchParams.set('hero',left);
+  url.searchParams.set('compare',right || 'none');
+  history.replaceState(null,'',url);
+ }
+ async function select(kind, syncUrl = true) {
+  const rev = ++revision;
+  loaded = false; run(playing); transport.forEach(el => el.disabled = true);
+  mode = kind; time = 0; origin = 0; shown = [];
+  notice.hidden = false; notice.textContent = '正在展开画页…';
+  pickHero.value = left; pickCompare.value = right;
+  modes.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.mode === mode)));
+  if (syncUrl) updateUrl();
+
+  const walk = mode === 'walk';
+  plans = [left,right].filter(Boolean).map(id => {
+   const times = PaperDuo.times(id,mode).map(ms), period = times.pop();
+   const travel = PaperDuo.travel?.(id) ?? (id === 'blossom' ? 'hover' : 'walk');
+   const labels = walk ? (PaperDuo.phaseLabels?.(id,'walk') ?? (id === 'paladin'
+    ? ['踏地','压盾','贴地过步','踏地','压盾','贴地过步']
+    : walkLabels)) : (PaperDuo.phaseLabels?.(id,'basic') ?? basicLabels);
+   return {id, title:H[id].title, period, points:times, travel, labels};
+  });
+  for (const [i, figure] of figures.entries()) {
+   const plan = plans[i]; figure.hidden = !plan;
+   if (!plan) continue;
+   figure.dataset.travel = plan.travel;
+   figure.style.setProperty('--scale',PaperSize[plan.id] || 1);
+   const caption = figure.querySelector('figcaption');
+   caption.textContent = plan.title;
+   if (plan.travel === 'hover' && walk) {
+    const badge = document.createElement('small');
+    badge.className = 'hover-mark'; badge.textContent = moveLabels.hover;
+    caption.append(badge);
+   }
+  }
+  const combined = plans.length > 1;
+  stage.classList.toggle('is-solo',!combined);
+  split = walk || (combined && [...plans[0].points,plans[0].period].join() !== [...plans[1].points,plans[1].period].join());
+  span = walk && combined ? Math.max(videoSpan, ...plans.map(p => p.period)) : Math.max(...plans.map(p => p.period));
+  seek.max = span;
+  seek.setAttribute('aria-label',walk && combined ? '查看当前播放时间窗' : '查看动作时间');
+  get('total').textContent = stamp(span);
+  get('summary').textContent = walk
+   ? (combined ? '移动对照' : moveLabels[plans[0].travel] + ' · ' + plans[0].points.length + ' 帧')
+   : '普攻 · ' + plans[0].points.length + ' 帧';
+  defaultHint = walk ? (combined ? '各自循环 · ' + stamp(span) + ' 秒观察窗' : stamp(span) + ' 秒循环')
+   : stamp(plans[0].points[3]) + ' 秒出手 · ' + stamp(plans[0].points[4]) + ' 秒收势';
+
+  const sources = new Set(walk ? [] : plans.map(p => idleFrame(p.id).src));
+  renderRows(sources);
+  render();
   try {
-   await Promise.all([...sources].map(src=>{
-    const img=new Image();img.src=src;return img.decode();
+   await Promise.all([...sources].map(src => {
+    const img = new Image(); img.src = src; return img.decode();
    }));
-   if(revision!==rev)return;
-   loaded=true;notice.hidden=true;run(playing);
-  }catch{
-   if(revision===rev){run(false);notice.textContent='动作图集未加载，点击上方动作重试。'}
+   if (revision !== rev) return;
+   loaded = true; transport.forEach(el => el.disabled = false);
+   notice.hidden = true; run(playing);
+  } catch {
+   if (revision === rev) {
+    run(false); notice.textContent = '动作图集未加载，点击上方动作重试。';
+   }
   }
  }
- function fail() {
-  notice.hidden=false;notice.textContent='动作预览暂时无法打开，请刷新后重试。';run(false);
- }
- if(typeof PaperDuo==='undefined'||typeof PaperSize==='undefined'||typeof PaperGrid==='undefined')return fail();
- actors.forEach((el,i)=>el.closest('figure').style.setProperty('--scale',PaperSize[ids[i]]));
- modes.forEach(button=>button.onclick=()=>{
-  const url=new URL(location.href);
-  url.searchParams.set('mode',button.dataset.mode);
-  if(/^https?:$/.test(location.protocol))history.replaceState(null,'',url);
-  select(button.dataset.mode).catch(fail);
- });
- get('prev').onclick=()=>step(-1);
- get('next').onclick=()=>step(1);
- play.onclick=()=>run(!playing);
- seek.oninput=()=>inspect(Number(seek.value)/1000);
- document.addEventListener('visibilitychange',()=>run(playing));
- reduced.addEventListener('change',e=>{if(e.matches)run(false)});
+ pickHero.onchange = () => {
+  if (pickHero.value === right) right = left;
+  left = pickHero.value;
+  select(mode).catch(fail);
+ };
+ pickCompare.onchange = () => {
+  if (pickCompare.value === left) left = right || alternate(left);
+  right = pickCompare.value;
+  select(mode).catch(fail);
+ };
+ modes.forEach(button => button.onclick = () => select(button.dataset.mode).catch(fail));
+ get('prev').onclick = () => step(-1);
+ get('next').onclick = () => step(1);
+ play.onclick = () => run(!playing);
+ seek.oninput = () => inspect(origin + Number(seek.value),origin);
+ document.addEventListener('visibilitychange', () => run(playing));
+ reduced.addEventListener('change', e => {if (e.matches) run(false)});
  // Pointer selections should not trap Space on a frame. Keep keyboard focus intact.
- document.addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
- document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,select'))return;
-  if(e.code==='Space'&&!e.target.matches('button,a')){e.preventDefault();run(!playing)}
-  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+ document.addEventListener('click', e => {if (e.detail) e.target.closest('button')?.blur()});
+ document.addEventListener('keydown', e => {
+  if (!loaded || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input,select')) return;
+  if (e.code === 'Space' && !e.target.matches('button,a')) {
+   e.preventDefault(); run(!playing);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+   e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1);
+  }
  });
- select(new URLSearchParams(location.search).get('mode')==='walk'?'walk':'basic').catch(fail);
+ select(urlParams.get('mode') === 'walk' ? 'walk' : 'basic',false).catch(fail);
 })();

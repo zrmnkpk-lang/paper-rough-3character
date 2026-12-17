@@ -28,7 +28,7 @@ function assets(characterId){
   art('portrait.fallback.normal','普通立绘备用图',stem+'-portrait.webp'),art('portrait.fallback.ultimate','大招备用图','assets/glass/ult-'+i+'.webp'),
   art('atlas.basic',release?'普攻五帧图集':'普攻三帧图集',release?.src||stem+'-basic.webp','atlas',{cols:release?.cols||3,cell:release?.cell??2,relatedPaths:release?['assets/heroes/motion-anchors.js','duo-motion.js']:['assets/heroes/motion-anchors.js']}),
   art('atlas.motion','通用动作图集',stem+'-motion.webp?e1','atlas',{relatedPaths:['assets/heroes/motion-anchors.js']}));
-  if(walk)a.push(art('atlas.walk','行走六帧图集',walk.src,'atlas',{relatedPaths:['assets/heroes/motion-anchors.js','duo-motion.js']}));
+  if(walk)a.push(art('atlas.walk',duo.travel(i)==='hover'?'悬飞六帧图集':'行走六帧图集',walk.src,'atlas',{relatedPaths:['assets/heroes/motion-anchors.js','duo-motion.js'],cols:walk.cols,timing:duo.times(i,'walk'),motionDetail:duo.description(i)}));
  }else a.push(art('standing','实机待机纸偶',Enemies.sprite(q.q)));
  const p=projectiles?.[q.kind==='hero'?'heroes':'enemies']?.[i];
  const bolt=projectiles?.types?.[p?.weapon];

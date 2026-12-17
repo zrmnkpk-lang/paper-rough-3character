@@ -29,7 +29,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
     const foePhase=()=>document.querySelector('#u'+foe.key).dataset.enemyBeat;
     const actor=u=>document.querySelector('#u'+u.key+' .actor > img');
     queue(h,foe,0);queue(foe,h,0);
-    advance(.14);out.foe_ready=foePhase();out.ready=motion();out.early=!!shot(h)||!!shot(foe);
+    advance(.07);out.ready=motion();out.early=!!shot(h)||!!shot(foe);
+    advance(.08);out.lift=motion();out.foe_ready=foePhase();
     advance(.15);out.foe_windup=foePhase();out.windup=motion();out.before=!!shot(h)||!!shot(foe);
     advance(.299);out.stillBefore=!!shot(h)||!!shot(foe);
     advance(.3);out.foe_release=foePhase();out.release=motion();
@@ -50,18 +51,19 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
     out.shapes=[a.dataset.weapon,c.dataset.weapon];
     advance(.38);out.travel=Math.hypot(parseFloat(a.style.left)-start.x,parseFloat(a.style.top)-start.y);
     advance(.61);out.foe_hold=foePhase();out.gone=!shot(h)&&!shot(foe);out.hold=motion();
+    advance(.67);out.recover=motion();
     advance(.8);out.foe_idle=foePhase();out.idle=motion();
     return out;
    });
-   assert.equal(data.ready,'ready');assert.equal(data.windup,'windup');assert.equal(data.release,'strike');
-   assert.equal(data.hold,'strike');assert.equal(data.idle,'idle');
+   assert.equal(data.ready,'ready');assert.equal(data.lift,'lift');assert.equal(data.windup,'windup');assert.equal(data.release,'strike');
+   assert.equal(data.hold,'strike');assert.equal(data.recover,'recover');assert.equal(data.idle,'idle');
    assert.deepEqual(['ready','windup','release','hold','idle'].map(k=>data['foe_'+k]),['ready','windup','strike','strike','idle']);
    assert.ok(!data.early&&!data.before&&!data.stillBefore&&data.gone,JSON.stringify(data));
    assert.ok(data.anchorError<1.5&&data.enemyNotCenter>1,JSON.stringify({width,mode,data}));
    assert.match(data.flip,/^matrix\(-1,/);
    assert.ok(data.travel>.5&&data.pixels>30,JSON.stringify(data));
    assert.deepEqual(data.shapes,['arrow','arrow']);assert.deepEqual(issues,[]);
-   console.log(width,mode,'normal strike origins, silhouette, travel and 0/.15/.30/.80 cues passed');
+   console.log(width,mode,'normal strike origins, silhouette, travel and 0/.08/.15/.30/.67/.80 cues passed');
    await pg.close();
   }
  }finally{await browser.close()}

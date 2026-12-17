@@ -8,7 +8,8 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'paper-review-test-')), file=path
 const old='2026-11-30T09:15:00.000Z';
 const source={schemaVersion:1,descriptions:[{characterId:'hero:hunter',text:'保留弓身纸雕纹理',updatedAt:old}],feedback:[
  {id:'note-arrow',characterId:'hero:hunter',assetId:'projectile.basic',text:'弓箭应从搭箭点射出［只是验收数据］',status:'open',createdAt:old,updatedAt:old},
- {id:'note-character',characterId:'enemy:bastion',assetId:null,text:'保留绿铜色',status:'open',createdAt:old,updatedAt:old}
+ {id:'note-character',characterId:'enemy:bastion',assetId:null,text:'保留绿铜色',status:'open',createdAt:old,updatedAt:old},
+ {id:'note-motion',characterId:'hero:hunter',assetId:'atlas.walk',text:'核对步幅［验收数据］',status:'done',createdAt:old,updatedAt:old}
 ]};
 (async()=>{
  try{
@@ -23,6 +24,10 @@ const source={schemaVersion:1,descriptions:[{characterId:'hero:hunter',text:'保
   assert.match(q.index.assets[0].view,/character=hero%3Ahunter&asset=projectile\.basic/);
   assert.equal(q.index.assets[0].exists,true);
   assert.equal(q.characterDescription,source.descriptions[0].text);
+  const walk=local.context({feedbackId:'note-motion'}).index.assets[0];
+  assert.equal(walk.path,'idle/assets/heroes/hunter-duo-walk.webp');
+  assert.equal(walk.exists,true);
+  assert.ok(walk.relatedPaths.some(x=>x.path==='idle/duo-motion.js'&&x.exists===true));
   assert.throws(()=>local.complete({feedbackId:'note-arrow',expectedUpdatedAt:'2000-01-01T00:00:00.000Z',changeRef:'test',summary:'test'}),/已更新/);
   assert.throws(()=>local.complete({feedbackId:'note-arrow',expectedUpdatedAt:old,changeRef:'test',summary:'test',assetIds:['../invalid']}),/有效/);
   const call=spawnSync(process.execPath,[server,'--ledger',file,'complete','--feedback-id','note-arrow','--expected-updated-at',old,

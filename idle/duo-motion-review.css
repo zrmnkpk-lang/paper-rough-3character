@@ -60,7 +60,7 @@ footer{font-size:12px;color:#bcb1a3;text-align:center;padding-top:16px}
 @media(max-width:660px){
  header{margin-bottom:13px}.modes button{padding-inline:14px}
  #stage{height:clamp(166px,50vw,292px)}
- figure{--unit:min(84cqh,48cqw);--offset:45%}figure:first-child{--offset:43%}
+ figure{--unit:min(82cqh,45cqw);--offset:43%}figure:first-child{--offset:50%}
  .transport{display:grid;grid-template-columns:auto 1fr auto;gap:3px 8px;padding:5px 10px 9px}
  #seek{grid-column:1/-1;grid-row:1}.reading{text-align:center}
  #speed{padding:0 5px}.controls button{width:34px}
@@ -81,7 +81,6 @@ footer{font-size:12px;color:#bcb1a3;text-align:center;padding-top:16px}
 }
 
 /* Independent walk clocks remain side-by-side above; scrub each by its own actual timestamps. */
-#strip.is-walk{grid-template-columns:minmax(0,1fr);gap:12px}
 .cycle-row{display:grid;grid-template-columns:126px minmax(0,1fr);align-items:center;gap:12px;min-width:0}
 .cycle-label{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;margin:0;font-size:15px;font-weight:600;color:var(--gold)}
 .cycle-label small{font-weight:400;color:var(--dim)}
@@ -94,3 +93,40 @@ footer{font-size:12px;color:#bcb1a3;text-align:center;padding-top:16px}
  #strip .cycle-frames .sprite{width:132%}
  #strip .cycle-frames strong{font-size:11px}
 }
+
+/* The controls stay outside the shared illustration and don't move the two foot anchors. */
+.casting{display:grid;grid-template-columns:repeat(2,minmax(0,230px)) 1fr;align-items:center;gap:10px;margin-bottom:10px}
+.casting label{display:flex;align-items:center;min-width:0;gap:9px;padding:2px 7px 2px 11px;border:1px solid var(--line);border-radius:7px;background:#212128}
+.casting label span{color:var(--dim);flex:none;font-size:13px;letter-spacing:.08em}
+.casting select{min-height:37px;min-width:0;flex:1;font-size:14px;color:#f4e7d0;padding-inline:2px}
+.roster-count{justify-self:end;color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+#stage.is-solo{grid-template-columns:minmax(0,1fr)}
+#stage.is-solo figure{--offset:50%}
+#stage figure[data-travel=hover] .ground .sprite{margin-top:-6cqh}
+#stage figure[data-travel=hover] .ground::before{opacity:.6}
+figcaption .hover-mark{margin-inline-start:.6em;padding:.1em .35em;border:1px solid #e4cda54d;border-radius:4px;letter-spacing:0;color:#f2d7ae;font:11px system-ui}
+.controls button:disabled,#seek:disabled{opacity:.52;cursor:default}
+#strip.is-separate{grid-template-columns:minmax(0,1fr);gap:10px}
+.cycle-label strong,.cycle-label small{line-height:1.35}
+#strip .cycle-frames strong{min-height:1.2em;padding-inline:1px;line-height:1.2}
+#strip .cycle-frames .sprite{width:min(107%,126px)}
+@media(min-width:661px) and (max-height:960px){
+ #stage{height:clamp(184px,min(42vw,34vh),360px)}
+ #strip .cycle-frames .sprite{width:min(107%,clamp(100px,26vh - 81px,126px))}
+}
+@media(max-width:660px){
+ .casting{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px}
+ .casting label{padding-inline:7px 3px;gap:4px}
+ .casting label span{font-size:11px;letter-spacing:0}
+ .casting select{font-size:13px;min-height:38px}
+ .roster-count{display:none}
+ figcaption .hover-mark{margin-inline-start:.35em;font-size:10px}
+ #strip .cycle-frames .sprite{width:135%}
+}
+@media(max-width:365px){
+ .casting select{font-size:12px}
+ #strip .cycle-frames strong{font-size:10px}
+}
+
+#strip .cycle-label .cycle-note{flex:0 0 100%;color:var(--dim);font-size:11px}
+@media(max-width:660px){#strip .cycle-label .cycle-note{flex-basis:auto}}
