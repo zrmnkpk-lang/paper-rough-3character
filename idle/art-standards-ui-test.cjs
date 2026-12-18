@@ -5,28 +5,28 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
  try{
   for(const width of [1440,390,320]){
    const p=await browser.newPage({viewport:{width,height:940}}),errors=[];
-   p.on('pageerror',e=>errors.push(e.message));p.on('requestfailed',r=>{if(!r.failure()?.errorText.includes('ABORTED'))errors.push(r.url())});
+   p.on('pageerror',e=>errors.push(e.message));
    const url=pathToFileURL(path.join(__dirname,'character-art.html')).href+'?character=hero:ember';
-   await p.goto(url);const dlg=p.locator('#art-standards'), sample=dlg.locator('img');
-   assert.equal(await sample.getAttribute('src'),null);
+   await p.goto(url);
    await p.locator('#note-text').fill('尚未提交的技能批注');
-   await p.locator('#art-open-standards').click();
-   assert.ok(await dlg.isVisible());assert.equal(await dlg.locator('section').count(),4);
-   const picture=await sample.evaluate(async e=>{await e.decode();return {width:e.naturalWidth,height:e.naturalHeight}});
-   assert.deepEqual(picture,{width:1586,height:992});
-   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
-   assert.equal(await dlg.evaluate(d=>d.scrollWidth),await dlg.evaluate(d=>d.clientWidth));
-   assert.match(await dlg.locator('.standards-figure a').getAttribute('href'),/ember-art-standard\.webp$/);
-   if(width===1440||width===390)await p.screenshot({path:'/tmp/通用出图标准-'+width+'.png'});
-   await p.keyboard.press('Escape');assert.equal(await dlg.isVisible(),false);
+   assert.equal(await p.locator('[data-asset="frame.normal"],[data-asset="frame.ultimate"]').count(),0);
+   assert.equal(await p.locator('#target option[value^="frame."]').count(),0);
+   assert.equal(await p.locator('[data-asset="avatar"],[data-asset="bookmark"]').count(),2);
+   const [standards]=await Promise.all([p.waitForEvent('popup'),p.locator('#art-open-standards').click()]);
+   await standards.waitForLoadState();
+   assert.equal(await standards.title(),'通用美术规范 · 同行之书');
+   assert.equal(await standards.locator('nav a').count(),4);
+   assert.equal(await standards.locator('#frames~.frame-grid article').count(),5);
+   assert.equal(await standards.locator('#panels+.panel-asset img').evaluate(async im=>{await im.decode();return im.naturalWidth}),1344);
+   assert.deepEqual(await standards.locator('.frame-grid img').evaluateAll(async images=>Promise.all(images.map(async im=>{await im.decode();return im.naturalWidth>0}))),[true,true,true,true,true]);
+   assert.equal(await standards.locator('#skills figure img').evaluate(async im=>{await im.decode();return im.naturalWidth}),1586);
+   assert.equal(await standards.evaluate(()=>document.documentElement.scrollWidth),width);
    assert.equal(await p.locator('#note-text').inputValue(),'尚未提交的技能批注');
-   await p.locator('[data-standards]').click();assert.ok(await dlg.isVisible());
-   await p.locator('#art-standards-close').click();assert.equal(await dlg.isVisible(),false);
-   await p.goto(url+'&asset=skill.ult.overview&view=standards');assert.ok(await dlg.isVisible());
-   await p.locator('#art-standards-close').click();assert.equal(await dlg.isVisible(),false);
-   await p.waitForURL(u=>!u.searchParams.has('view'));assert.equal(await p.locator('#target').inputValue(),'skill.ult.overview');
+   await standards.close();
+   assert.match(await p.locator('.skill-standards-link').getAttribute('href'),/art-standards\.html#skills$/);
+   await p.goto(url+'&view=standards');await p.waitForURL('**/art-standards.html#skills');
    assert.deepEqual(errors,[]);await p.close();
   }
-  console.log('Standards modal: top and skill entries, lazy sample, draft retention, deep link and desktop/mobile layout verified');
+  console.log('Shared standards page: taxonomy, art downloads, role separation, draft retention, legacy route, responsive layout verified');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

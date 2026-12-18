@@ -195,3 +195,6 @@ body.art-library{--art-line:#494139;--art-panel:#211f1e;--art-quiet:#bcb1a2;--ar
  .art-library .skills-header-actions{display:flex!important}
  .art-library .skills-header-actions [data-skill-expand]{display:none}
 }
+
+.skills-header-actions .skill-standards-link{color:inherit;text-underline-offset:.2em}
+.library-head .active-library-tab{border-color:#b59363;color:#ffe0aa}

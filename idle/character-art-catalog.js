@@ -20,11 +20,11 @@ function assets(characterId){
  const i=q.slug, a=[];
  if(q.kind==='hero'){
   const stem='assets/heroes/'+i,release=duo.frame(i,'basic',.30),walk=duo.frame(i,'walk',0);
-  a.push(art('standing','全身白边剪纸',stem+'-idle.webp?e1'),art('avatar','头像裁切',stem+'-idle.webp?e1','avatar',{shared:true,relatedPaths:['portrait-ui.js','assets/frames/portrait-avatar.svg']}),art('bookmark','胸像书签',stem+'-idle.webp?e1','bookmark',{shared:true,relatedPaths:['portrait-ui.js','assets/frames/portrait-bookmark.svg']}),
+  a.push(art('standing','全身白边剪纸',stem+'-idle.webp?e1'),art('avatar','头像裁切',stem+'-idle.webp?e1','avatar',{relatedPaths:['portrait-ui.js']}),art('bookmark','胸像裁切',stem+'-idle.webp?e1','bookmark',{relatedPaths:['portrait-ui.js']}),
   art('portrait.normal','普通战斗立绘','assets/battle-portraits/'+i+'-normal.webp'+(i==='swordsman'?'?proportion2':'')),
   art('portrait.ultimate','大招玻璃立绘','assets/battle-portraits/'+i+'-ultimate.webp'+(i==='swordsman'?'?proportion2':'')),
-  art('frame.normal','普通战斗卡金框','assets/battle-gilt-frame.svg?v=1','',{shared:true}),
-  art('frame.ultimate','大招玻璃战斗框','assets/frames/battle-glass-frame.svg','',{shared:true}),
+  art('frame.normal','旧批注：普通战斗卡金框（通用）','assets/battle-gilt-frame.svg?v=1','',{shared:true,legacyShared:true}),
+  art('frame.ultimate','旧批注：玻璃战斗框（通用）','assets/frames/battle-glass-frame.svg','',{shared:true,legacyShared:true}),
   art('portrait.fallback.normal','普通立绘备用图',stem+'-portrait.webp'),art('portrait.fallback.ultimate','大招备用图','assets/glass/ult-'+i+'.webp'),
   art('atlas.basic',release?'普攻五帧图集':'普攻三帧图集',release?.src||stem+'-basic.webp','atlas',{cols:release?.cols||3,cell:release?.cell??2,relatedPaths:release?['assets/heroes/motion-anchors.js','duo-motion.js']:['assets/heroes/motion-anchors.js']}),
   art('atlas.motion','通用动作图集',stem+'-motion.webp?e1','atlas',{relatedPaths:['assets/heroes/motion-anchors.js']}));
