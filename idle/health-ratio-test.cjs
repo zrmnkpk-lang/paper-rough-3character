@@ -5,6 +5,7 @@ for(const h of Object.values(P.heroes))assert.equal(h.hp,Math.round(original[h.i
 const sample=()=>P.startSquad('cleric',['cleric','paladin','hunter']);
 for(const legacy of [true,false]){
  const r=sample();delete r.healthVersion;
+ delete r.attributeBoost;
  r.boost=legacy?[2,3,1]:[2,1,3,0,0,2,0];
  if(legacy)delete r.blessingVersion;
  r.stage=12;r.wins=13;r.phase='reward';r.offer=[{id:'team',i:1,lv:4}];

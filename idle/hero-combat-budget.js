@@ -5,8 +5,9 @@ const PaperHeroBudget=(()=>{
  const EFFECT_BUDGET=Object.freeze({attack:1,hpAttackRatio:25,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1,stun: .45,markPerSecond:1,smallCooldown:8,ragePoint:.075});
  const factors=Object.freeze([1,1.25,1.5,1.75,2,2.5]);
  const skillCap=factors.length-1;
+ const passiveScale=.8,passiveFlurryStun=.36*passiveScale,paladinDamageShare=.2*passiveScale;
  const tiers=Object.freeze(Object.fromEntries(
-  Object.entries({basic:.5,skill:2,ult:5}).map(([slot,base])=>[slot,Object.freeze(factors.map(x=>base*x))])
+  Object.entries({basic:.5*passiveScale,skill:2,ult:5}).map(([slot,base])=>[slot,Object.freeze(factors.map(x=>base*x))])
  ));
  const level=l=>Math.max(0,Math.min(skillCap,Math.floor(Number(l)||0)));
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
@@ -72,8 +73,8 @@ const PaperHeroBudget=(()=>{
    u.hits++;
    const proc=u.hits%3===0,even=u.hits%2===0;
    const flurry=(id==='hunter'||id==='stormcaller')&&proc;
-   const dealt=hit(v,flurry?1+3*budget-(f ? .36:0):1)||0;
-   if(flurry&&f)cc(v,.36);
+   const dealt=hit(v,flurry?1+3*budget-(f ? passiveFlurryStun:0):1)||0;
+   if(flurry&&f)cc(v,passiveFlurryStun);
    if(id==='alchemist'){
     const q=target(other(),w=>w.rage);
     if(q){spendRage(q,budget*(f ? .8:1));if(f)ant(q,budget*.2,2)}
@@ -195,9 +196,9 @@ const PaperHeroBudget=(()=>{
  function describeBasic(id,n,f,l){
   switch(id){
    case 'warden':return f?'普攻造成生命伤害后，若有其他存活队友，自己与其中生命比例最低者各回复实际生命伤害的 '+pct(wardenLeech(l)*spread(2))+'；否则自己回复 '+pct(wardenLeech(l))+'。':'普攻造成生命伤害后，自身回复实际生命伤害的 '+pct(wardenLeech(l))+'。';
-   case 'hunter':case 'stormcaller':return '每第 3 次普攻对目标'+dmg(1+3*n-(f?.36:0))+(f?'，并'+stunText(.36):'')+'。';
+   case 'hunter':case 'stormcaller':return '每第 3 次普攻对目标'+dmg(1+3*n-(f?passiveFlurryStun:0))+(f?'，并'+stunText(passiveFlurryStun):'')+'。';
    case 'ember':return '每次普攻为自己额外回复 '+point(n*(f?.72:1))+(f?'，并让怒气最低的另一名队友回复 '+point(n*.28):'')+'。';
-   case 'paladin':return '自身受到的伤害降低 '+pct(1-damageTaken(id,l,1))+(f?'；另替其他友军分担 20% 的伤害':'')+'。';
+   case 'paladin':return '自身受到的伤害降低 '+pct(1-damageTaken(id,l,1))+(f?'；另替其他友军分担 '+pct(paladinDamageShare)+' 的伤害':'')+'。';
    case 'gunslinger':return '普攻命中'+(f?'任意':'生命高于一半的')+'目标时'+dmg(damageBonus(id,l,1,1))+'，不与基础普攻伤害重复结算。';
    case 'frostmage':return '小技能的基础冷却由 8 秒缩短至 '+sec(cooldownSeconds(id,l))+(f?'，入场时小技能立即就绪':'')+'。';
    case 'cleric':return f?'每次普攻'+group('全体存活友军',k=>restore(n*k))+'。':'每次普攻为生命比例最低的友军'+restore(n)+'。';
@@ -266,7 +267,7 @@ const PaperHeroBudget=(()=>{
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,budget,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,level,isCapstone,tiers,total,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,act,run:act,describe});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,act,run:act,describe});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

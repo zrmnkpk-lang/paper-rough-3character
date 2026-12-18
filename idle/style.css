@@ -1500,3 +1500,15 @@ dialog .plain,dialog .gold{font-size:17px;padding:10px 24px}
  .game-header .header-core h2{font-size:22px}
  .stage-progress{height:26px;margin-top:4px}
 }
+
+/* Rarity and capstone are separate: an ultimate is always rare, a passive can reach Lv.5. */
+.pick[class*="reward-"] aside{min-width:0}
+.pick .reward-tier{
+ display:inline-flex;align-items:center;margin:0 .45em .25em 0;padding:0 .48em;border-radius:4px;
+ border:1px solid currentColor;color:#694b32;font-size:12px;font-weight:700;letter-spacing:.08em;white-space:nowrap
+}
+.pick.reward-uncommon{border-color:#89a586;outline-color:#497351}
+.pick.reward-uncommon .reward-tier{color:#285937;background:#dee8ce}
+.pick.reward-rare{border-color:#b29bd3;outline:3px double #65447e}
+.pick.reward-rare .reward-tier{color:#523366;background:#e6d6e9}
+.pick.capstone b{font-weight:800}

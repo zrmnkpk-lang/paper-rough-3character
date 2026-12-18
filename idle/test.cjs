@@ -83,8 +83,11 @@ for(let j=0;j<70;j++){
    const p=r.party.at(-1);assert.equal(p.hp,P.maxHP(r,p));
    assert.deepEqual(p.skills,Array(3).fill(r.wins===22?1:0));
   }else if(r.phase==='reward'){
-   assert.equal(new Set(r.offer.map(x=>x.id+x.i)).size,3);
-   assert(r.offer.every(x=>x.id==='team'?x.lv<=P.blessingCap:x.lv<=P.skillCap&&r.party.some(p=>p.id===x.id)));
+   assert.equal(new Set(r.offer.map(x=>x.id+x.i)).size,r.offer.length);
+   assert(r.offer.length>=1&&r.offer.length<=3);
+   if(P.stages[r.stage].boss)assert(r.offer.every(x=>x.rarity==='rare'));
+   else assert.equal(r.offer.length,3);
+   assert(r.offer.every(x=>x.id==='team'?P.blessingDelta(x.i,x.rarity)>0:x.lv<=P.skillCap&&r.party.some(p=>p.id===x.id)));
    assert(P.choose(r,0,rand));assert(!P.choose(r,0,rand));
   }else{
    assert.equal(r.party.length,r.stage<8?3:r.stage<22?4:5);
@@ -103,8 +106,8 @@ for(let j=0;j<70;j++){
 assert(success>0&&casts>0);
 for(const id of P.ids){
  const r=P.run(id);P.join(r,id,rand);P.join(r,r.offer[0],rand);P.join(r,r.offer[0],rand);
- r.boost=P.blessings.map(()=>P.blessingCap);r.party[0].skills=[P.skillCap,P.skillCap,P.skillCap];
- assert(!P.pool(r).some(x=>x.id==='team'||x.id===id));
+ r.party[0].skills=[P.skillCap,P.skillCap,P.skillCap];
+ assert(!P.pool(r).some(x=>x.id===id));
  for(const kind of ['basic','skill','ult']){
   const b=P.battle(r),u=b.units[0],enemy=b.units.find(x=>!x.ally);
   u.x=enemy.x;u.y=enemy.y+.5;u.cd=0;u.skill=kind==='skill'?0:5;u.rage=kind==='ult'?100:0;
@@ -168,7 +171,7 @@ for(const [id,fx] of Object.entries({alchemist:'gift',blossom:'mark',witchdoctor
  fresh.phase='reward';fresh.offer=[{id:'paladin',i:1,lv:6}];
  assert.equal(P.choose(fresh,0),false);
  assert.equal(paladin.skills[1],5);
- assert.equal(P.blessingCap,5);
+ assert(P.pool(fresh).some(q=>q.id==='team'));
  const old=JSON.parse(JSON.stringify(fresh));
  delete old.skillProgressionVersion;
  old.party[0].skills=[1,4,3];

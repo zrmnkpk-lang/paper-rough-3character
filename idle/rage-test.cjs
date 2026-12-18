@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),P=require('./engine.js');
 function duel(id='hunter',level=0,passive=0){
  const r=P.run(id);P.join(r,id);
- r.party[0].skills[0]=passive;r.boost[2]=level;
+ r.party[0].skills[0]=passive;r.attributeBoost[2]=P.attributeUnits*.03*level;
  const b=P.battle(r),[hero,enemy]=b.units;
  enemy.x=hero.x;enemy.y=hero.y+.85;
  for(const u of b.units)u.cd=10;

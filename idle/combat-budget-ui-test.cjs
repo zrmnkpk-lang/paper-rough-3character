@@ -29,14 +29,16 @@ const {pathToFileURL}=require('node:url');
    assert.doesNotMatch(await reward.nth(0).locator('p').innerText(),stale);
    assert.match(await reward.nth(0).locator('p').innerText(),/\d+(?:\.\d+)?%/);
    assert.equal(await reward.nth(0).locator('p').innerText(),await page.evaluate(()=>P.heroBudget.describe('paladin',0,4).mechanic));
-   assert.equal(await reward.nth(0).evaluate(el=>el.classList.contains('rare')),false);
+   assert.equal(await reward.nth(0).evaluate(el=>el.classList.contains('capstone')),false);
    assert.match(await reward.nth(1).innerText(),/Lv\.5 \/ 5/);
    assert.match(await reward.nth(1).innerText(),/质变/);
+   assert.equal(await reward.nth(0).locator('.reward-tier').textContent(),'普通');
+   assert.equal(await reward.nth(1).locator('.reward-tier').textContent(),'罕见');
    assert.doesNotMatch(await reward.nth(1).locator('p').innerText(),stale);
    assert.match(await reward.nth(1).locator('p').innerText(),/眩晕.*秒/);
    assert.equal(await reward.nth(1).locator('p').innerText(),await page.evaluate(()=>P.heroBudget.describe('paladin',1,5).mechanic));
-   assert.equal(await reward.nth(1).evaluate(el=>el.classList.contains('rare')),true);
-   assert.match(await reward.nth(2).innerText(),/Lv\.1 \/ 5[\s\S]+怒气获取/);
+   assert.equal(await reward.nth(1).evaluate(el=>el.classList.contains('capstone')),true);
+   assert.match(await reward.nth(2).innerText(),/累计 \+3%[\s\S]+怒气获取/);
    assert.equal(await page.evaluate(()=>P.pool(r).some(q=>q.id==='paladin'&&q.i===1&&q.lv===5)),true,'Lv.5 appears in the real upgrade pool');
    await reward.nth(1).click();
    await page.locator('.scene').waitFor();
@@ -62,7 +64,7 @@ const {pathToFileURL}=require('node:url');
    assert.equal(await page.locator('#u0 em').textContent(),'易伤');
    assert.deepEqual(errors,[]);
    await page.close();
-   console.log(size[0],'hero Lv.5 capstone badge, upgrade text, unchanged team cap and weakness HUD verified');
+   console.log(size[0],'hero Lv.5 capstone badge, upgrade text, uncapped team bonus display and weakness HUD verified');
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

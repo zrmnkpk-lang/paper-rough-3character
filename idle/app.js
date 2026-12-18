@@ -502,15 +502,18 @@ function setSquadLead(id){
  squadLeader=id;
  syncTavernUI(id);
 }
-const blessingPercent=amount=>+(amount*100).toFixed(2)+'%';
+const blessingPercent=amount=>+(amount*100).toFixed(4)+'%';
+const rewardTierLabel={common:'普通',uncommon:'罕见',rare:'稀有'};
 function cards(){
  const recruit=r.phase==='recruit',late=P.isLate?P.isLate(r):r.wins===16,st=P.stages[r.stage];
- A.innerHTML='<section class="cards">'+header(recruit?'招募同行者':'拾取残页',recruit?'队 伍　'+r.party.length+' / 5':'胜 利　·　'+st.name+' '+(st.boss?'首领':st.n),stageProgress(st))+'<p>'+(recruit?(late?'新伙伴的三条专属成长均从 Lv.1 起步':'从三位英雄中选择一位加入队伍'):'全队恢复最大生命的 20%　·　选择一份赐福')+'</p>'+(!recruit?reportStrip():'')+'<div class="picks">'+r.offer.map((o,i)=>{
+ A.innerHTML='<section class="cards">'+header(recruit?'招募同行者':'拾取残页',recruit?'队 伍　'+r.party.length+' / 5':'胜 利　·　'+st.name+' '+(st.boss?'首领':st.n),stageProgress(st))+'<p>'+(recruit?(late?'新伙伴的三条专属成长均从 Lv.1 起步':'从三位英雄中选择一位加入队伍'):'全队恢复最大生命的 20%　·　选择一份'+(st.boss?'稀有':'')+'赐福')+'</p>'+(!recruit?reportStrip():'')+'<div class="picks">'+r.offer.map((o,i)=>{
   if(recruit){const h=H[o];return btn('join:'+o,img(o)+'<aside><small>'+h.role+'</small><h2>'+h.title+'</h2><p>'+h.name+'</p><b>'+h.moves[2][0]+'</b></aside>','pick')}
   const {id,i:j,lv}=o,team=id==='team',m=team?null:H[id].moves[j],blessing=team?P.blessings[j]:null;
-  const capstone=!team&&lv===HERO_SKILL_CAP;
-  const growth=team?blessing.label+' +'+blessingPercent(blessing.rate)+'（累计 +'+blessingPercent(lv*blessing.rate)+'）':skillUi(id,j,lv);
-  return btn('choose:'+i,(team?'<img alt="" src="assets/'+blessing.icon+'.webp">':img(id))+'<aside><small>'+(team?'队伍赐福 · '+blessing.label:H[id].title+' · '+P.tracks[j])+'</small><h2>'+(team?blessing.name:m[0])+'</h2><b>Lv.'+lv+' / '+(team?P.blessingCap:HERO_SKILL_CAP)+(capstone?' · 质变':'')+'</b><p>'+growth+'</p></aside>','pick'+(capstone?' rare':''));
+  const capstone=!team&&lv===HERO_SKILL_CAP,tier=P.offerRarity(o),delta=team?P.blessingDelta(j,tier):0;
+  const growth=team?blessing.label+' +'+blessingPercent(delta):skillUi(id,j,lv);
+  const summary=team?'累计 +'+blessingPercent(P.boostValue(r,j)+delta):
+    'Lv.'+lv+' / '+HERO_SKILL_CAP+(capstone?' · 质变':'');
+  return btn('choose:'+i,(team?'<img alt="" src="assets/'+blessing.icon+'.webp">':img(id))+'<aside><span class="reward-tier">'+rewardTierLabel[tier]+'</span><small>'+(team?'队伍赐福 · '+blessing.label:H[id].title+' · '+P.tracks[j])+'</small><h2>'+(team?blessing.name:m[0])+'</h2><b>'+summary+'</b><p>'+growth+'</p></aside>','pick reward-'+tier+(capstone?' capstone':''));
  }).join('')+'</div><footer>'+(recruit?'已同行　'+r.party.map(p=>H[p.id].title).join(' · '):'已过 '+r.wins+' / '+P.stages.length+' 关')+'</footer></section>';
 }
 // Pointed hexagons: one tile per column, three quarters of a tile per row.
@@ -605,7 +608,7 @@ function openSettings(){
 }
 function guide(){
  const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气：活着时每秒 +'+P.rageBudget.natural+'、普攻 +3、有效受击 +1.5，满 100 后下次可行动自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="projectile-review.html" target="_blank" rel="noopener">弹道对照</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'草稿试玩进度独立于正式版；仅改弹速不会重开这套草稿进度。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'每次选择后自动保存至本浏览器。')+'</p>';
- popup(intro+(r?'<h3>队伍加成</h3><p>'+P.blessings.map((b,i)=>b.label+' +'+blessingPercent(b.rate*P.blessingLevel(r,i))).join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
+ popup(intro+(r?'<h3>队伍加成</h3><p>'+P.blessings.map((b,i)=>b.label+' +'+blessingPercent(P.boostValue(r,i))).join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 // The basic strike uses its authored launcher. For skills only time clearly
 // authored flying attacks; freezes, sigils, floor eruptions and ambiguous VFX
