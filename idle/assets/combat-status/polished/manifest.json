@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "mode": "once",
   "previousVersion": "archived line-art shapes",
   "assets": [
@@ -21,7 +21,8 @@
       "anchor": "BODY_CENTER",
       "placement": "torso-layer",
       "durationMs": 360,
-      "painterly": true
+      "painterly": true,
+      "silhouette": "裂开的红宝石心"
     },
     {
       "id": "stun",
@@ -101,7 +102,8 @@
       "anchor": "HEAD_EFFECT",
       "placement": "head-shoulder",
       "durationMs": 340,
-      "painterly": true
+      "painterly": true,
+      "silhouette": "张嘴呵斥"
     },
     {
       "id": "slow",
@@ -149,9 +151,10 @@
       "icon": null,
       "cue": "cues/shield.webp",
       "anchor": "BODY_CENTER",
-      "placement": "torso-layer",
+      "placement": "front-torso",
       "durationMs": 420,
-      "painterly": true
+      "painterly": true,
+      "silhouette": "胸前显形的青蓝晶体盾牌"
     }
   ]
 }

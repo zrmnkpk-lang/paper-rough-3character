@@ -93,7 +93,7 @@ function draw(){
   const title=elm('title',{});title.textContent=name;
   node.append(title,elm('rect',{width:25,height:25,rx:5,fill:bg,stroke:c,'stroke-opacity':'.83'}));
   if(more){const t=elm('text',{x:12.5,y:17,fill:c,'font-weight':700,'font-size':12});t.textContent='+'+(keys.length-cap);node.append(t)}
-  else if(paintedStatus[k])node.append(elm('image',{href:'assets/combat-status/polished/icons/'+paintedStatus[k]+'.webp',x:0,y:0,width:25,height:25}));
+  else if(paintedStatus[k])node.append(elm('image',{href:'assets/combat-status/polished/icons/'+paintedStatus[k]+'.webp'+(k==='exposed'?'?shape3':''),x:0,y:0,width:25,height:25}));
   else node.append(elm('use',{href:'#'+k,x:3,y:3,width:19,height:19,color:c}));
   return node
  }));

@@ -19,3 +19,8 @@
 @keyframes paint-once{0%{opacity:0;transform:translateY(9px) scale(.87)}28%{opacity:1;transform:scale(1)}56%{opacity:.94}100%{opacity:0;transform:translateY(-11px) scale(1.09)}}
 @media(max-width:550px){.cue{width:200px}.cue .cue-bitmap{height:198px}.cue[data-anchor=HEAD_EFFECT] .cue-bitmap,.cue[data-anchor=GROUND_FX] .cue-bitmap{height:100px}}
 @media(prefers-reduced-motion:reduce){.stage[data-phase=playing] .painted-back,.stage[data-phase=playing] #cue{animation:none;opacity:.86}}
+
+/* The shield appears in front of the torso, not as a surrounding glow. */
+.stage[data-effect=shield] #cue-back{display:none}
+.stage[data-effect=shield] #cue{bottom:28%;width:clamp(95px,12vw,132px)}
+.stage[data-effect=shield] .cue-bitmap{height:clamp(100px,12vw,135px);filter:drop-shadow(0 0 7px #7cddf840)}
