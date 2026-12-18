@@ -21,6 +21,7 @@ for(const q of C.roster){
    assert.equal(await p.locator('[data-scope="atlas.basic"][aria-pressed=true]').count(),1);
    await p.evaluate(()=>Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode()})));
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+   await p.locator(".description-box summary").click();
    await p.locator('#desc').fill('保留剪纸边和原始光影');
    await p.locator('#description button').click();
    await p.locator('#note-text').fill('测试批注：动作图第 2 帧');
@@ -40,6 +41,7 @@ for(const q of C.roster){
    p.once('dialog',d=>d.accept());
    await p.locator('[data-note=delete]').click();
    assert.equal(await p.locator('.note').count(),0);
+   if(width===390)await p.locator("#roster-toggle").click();
    await p.locator('#search').fill('knight');
    await p.locator('[data-character="enemy:knight"]').click();
    assert.match(p.url(),/enemy%3Aknight/);
@@ -56,6 +58,7 @@ for(const q of C.roster){
     assert.equal(await p.locator('[data-scope="projectile.anchor"][aria-pressed=true]').count(),1);
    }
    const dl=p.waitForEvent('download');
+   await p.locator(".record-tools summary").click();
    await p.locator('#export').click();
    assert.equal((await dl).suggestedFilename(),'character-art-review.json');
    assert.deepEqual(errors,[]);

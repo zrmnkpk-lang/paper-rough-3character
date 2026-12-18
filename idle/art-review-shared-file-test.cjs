@@ -26,6 +26,7 @@ const path=require('node:path');
    window.readReviewCache=()=>JSON.parse(localStorage.getItem(key));
   });
   await page.goto(pathToFileURL(path.resolve(__dirname,'character-art.html')).href+'?character=hero:hunter&asset=projectile.basic');
+  await page.locator(".record-tools summary").click();
   await page.locator('#bind-open').click();
   await page.getByText('正在使用：qa-shared-review.json').waitFor();
   const area=page.locator('#note-text'), submit=page.locator('#feedback-form button').first();

@@ -35,7 +35,13 @@ function validate(x){
 let db=empty();
 const say=m=>{$('#notice').textContent=m};
 try{const raw=localStorage.getItem(key);if(raw)db=validate(JSON.parse(raw))}catch{say('未能读取此浏览器的已有批注。')}
-let q=byId.get(new URL(location.href).searchParams.get('character'))||roster[0], scope=fromURL(),kind='all', edit=null;
+let q=byId.get(new URL(location.href).searchParams.get('character'))||roster[0], scope=fromURL(), edit=null;
+const kinds=new Set(), groups=new Set(), statuses=new Set(), scopes=new Set(scope?[scope]:[]);
+const toggle=(set,id)=>set.has(id)?set.delete(id):set.add(id);
+const categories={portrait:'立绘与边框',motion:'动作帧',projectile:'弹道与锚点',skill:'技能与分镜'};
+const category=a=>a.group==='skill'?'skill':a.key.startsWith('atlas.')?'motion':a.key.startsWith('projectile.')?'projectile':'portrait';
+const keyOf=a=>a.key??a.id;
+const chip=(attr,key,label,on)=>'<button type="button" data-'+attr+'="'+esc(key)+'" aria-pressed="'+on+'">'+esc(label)+'</button>';
 function fromURL(){const asset=new URL(location.href).searchParams.get('asset');return assets(q).some(a=>a.key===asset)?asset:null}
 const date=s=>new Date(s).toLocaleString('zh-CN',{dateStyle:'short',timeStyle:'short'});
 const now=()=>new Date().toISOString();
@@ -124,15 +130,20 @@ closeButton.onclick=()=>{
  if(!assertFree())return;boundFile=lastFileText=null;showBinding();say('已解除绑定，后续记录仅保存到当前浏览器。');
 };
 function chars(){
- const term=$('#search').value.trim().toLowerCase(), list=roster.filter(p=>(kind==='all'||p.kind===kind)&&[p.name,p.id,p.meta,p.detail].some(t=>t.toLowerCase().includes(term)));
+ const term=$('#search').value.trim().toLowerCase(), list=roster.filter(p=>(!kinds.size||kinds.has(p.kind))&&[p.name,p.id,p.meta,p.detail].some(t=>t.toLowerCase().includes(term)));
  $('#count').textContent=list.length+' / '+roster.length+' 位角色';
  $('#characters').innerHTML=list.map(p=>'<a class="char-link" href="?character='+encodeURIComponent(p.id)+'" data-character="'+esc(p.id)+'" '+(p.id===q.id?'aria-current="page"':'')+'><span>'+esc(p.name)+'</span><small>'+esc(p.kind==='hero'?'英雄':nameTier[p.q.tier])+'</small></a>').join('')||'<div>没有匹配的角色</div>';
- document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));
+ document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind==='all'?!kinds.size:kinds.has(b.dataset.kind))));
 }
 const zoom=$('#skill-zoom');
 let zoomTarget=null,largeSkills=false;
+function revealReview(){
+ const input=$('#note-text'),box=input.getBoundingClientRect();
+ if(box.top<12||box.bottom>innerHeight-12)$('#review').scrollIntoView({block:'start'});
+ input.focus({preventScroll:true});
+}
 function focusReview(asset){
- scope=asset||null;edit=null;review();$('#review').scrollIntoView({block:'start'});$('#note-text').focus({preventScroll:true});
+ scope=asset||null;scopes.clear();if(scope)scopes.add(scope);statuses.clear();edit=null;review();revealReview();
 }
 function skillsFor(q){
  const library=typeof PaperSkillLibrary==='undefined'?null:PaperSkillLibrary;
@@ -153,11 +164,11 @@ function skillSection(q){
     '<p><strong>Lv.'+v.level+(v.level===4?' · 质变':'')+'</strong>　'+esc(v.mechanic)+'</p>').join('')+'</details>':'');
  };
  const feedback=(a,l)=>a?.id?'<button class="skill-note" data-scope="'+esc(a.id)+'" data-jump="yes" type="button">'+esc(l)+'</button>':'';
- return '<section id="skill-section"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><span>点击任意分镜查看大图</span><button type="button" data-skill-expand aria-pressed="'+largeSkills+'">大画板</button></div></header>'+skills.map(s=>'<article class="skill-panel"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':'现役机制 · 特效示意')+'</span></div><h3>'+esc(s.name)+'</h3><p>'+esc(s.copy)+'</p>' +mechanics(s)+feedback(s.copyAsset,'批注文案')+'</div></div><div class="skill-frames">'+(s.frames??[]).map((f,i)=>'<figure class="skill-frame" data-asset="'+esc(f.id)+'">'+zoomButton(f,'skill-image','<span class="zoom-badge" aria-hidden="true">查看大图 ↗</span>')+'<figcaption><span>'+esc(f.label)+'</span>'+feedback(f,'批注此帧')+(f.description?'<p>'+esc(f.description)+'</p>':'')+'</figcaption></figure>').join('')+'</div></article>').join('')+'</section>';
+ return '<section id="skill-section" data-asset-group="skill"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><span>点击任意分镜查看大图</span><button type="button" data-skill-expand aria-pressed="'+largeSkills+'">大画板</button></div></header>'+skills.map(s=>'<article class="skill-panel"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':'现役机制 · 特效示意')+'</span></div><h3>'+esc(s.name)+'</h3><p>'+esc(s.copy)+'</p>' +mechanics(s)+feedback(s.copyAsset,'批注文案')+'</div></div><div class="skill-frames">'+(s.frames??[]).map((f,i)=>'<figure class="skill-frame" data-asset="'+esc(f.id)+'">'+zoomButton(f,'skill-image','<span class="zoom-badge" aria-hidden="true">查看大图 ↗</span>')+'<figcaption><span>'+esc(f.label)+'</span>'+feedback(f,'批注此帧')+(f.description?'<p>'+esc(f.description)+'</p>':'')+'</figcaption></figure>').join('')+'</div></article>').join('')+'</section>';
 }
 function showZoom(id){
- const target=skillsFor(q).flatMap(s=>[s.icon,...(s.frames??[])]).find(a=>a?.id===id);
- if(!target?.url)return;
+ const target=assets(q).find(a=>keyOf(a)===id);
+ if(!target?.url||target.kind==='anchor'||target.kind==='avatar'||target.kind==='bookmark')return;
  zoomTarget=target.id;
  $('#zoom-title').textContent=target.label;
  const image=new Image();image.id='zoom-image';image.alt=target.label;image.src=target.url;
@@ -173,28 +184,69 @@ zoom.addEventListener('click',e=>{if(e.target===zoom)zoom.close()});
 function detail(){
  const aa=assets(q), d=db.descriptions.find(d=>d.characterId===q.id);
  const thumb=a=>a.kind==='anchor'?'<span class="library-anchor'+(a.sheet?' library-anchor-sheet':'')+'"'+(a.sheet?' style="background-image:url('+esc(a.image)+');background-size:'+(a.cols*100)+'% 100%;background-position:'+(100*a.cell/(a.cols-1))+'% 0"':'')+'>'+(a.sheet?'':'<img alt="发射位置预览" src="'+esc(a.image)+'">')+'<i aria-label="发射点" style="--anchor-x:'+Number(a.point.x)*100+'%;--anchor-y:'+Number(a.point.y)*100+'%"></i></span>':a.kind==='avatar'||a.kind==='bookmark'?PaperPortrait.miniature(q.slug,a.kind):'<img loading="lazy" decoding="async" alt="'+esc(a.label)+'" src="'+esc(a.url)+'"'+(a.fallbackUrl?' data-fallback-src="'+esc(a.fallbackUrl)+'"':'')+'>';
- $('#library-detail').innerHTML='<section class="character-top"><img alt="" src="'+esc(aa[0].url)+'"><div><small>'+esc(q.meta)+' · '+esc(q.id)+'</small><h2>'+esc(q.name)+'</h2><p>'+esc(q.detail)+'</p><form id="description"><label for="desc">角色美术描述</label><textarea id="desc" maxlength="4000" placeholder="写下角色定位、风格和不应改动的特征">'+esc(d?.text)+'</textarea><button>保存描述</button>'+(d?' <small>更新于 '+esc(date(d.updatedAt))+'</small>':'')+'</form></div></section>'+skillSection(q)+'<section class="asset-grid" aria-label="角色资产">'+aa.filter(a=>a.group!=='skill').map(a=>'<article class="asset-tile" data-asset="'+esc(a.key)+'"><div class="asset-visual '+esc(a.kind)+'"><a title="打开原图" href="'+esc(a.url)+'" target="_blank" rel="noopener">'+thumb(a)+'</a></div><h3>'+esc(a.label)+'</h3><small>'+esc(a.key)+(a.shared?' · 共用':'')+(a.point?' · X '+(100*a.point.x).toFixed(1)+'% / Y '+(100*a.point.y).toFixed(1)+'%':'')+'</small><button data-scope="'+esc(a.key)+'" data-jump="yes">查看 / 添加批注</button></article>').join('')+'</section><section class="review-pane" id="review"></section>';
- review();
+ const tiles=aa.filter(a=>a.group!=='skill');
+ const tile=a=>{
+  const area='<div class="asset-visual '+esc(a.kind)+'">';
+  const visual=['anchor','avatar','bookmark'].includes(a.kind)
+   ?'<a href="'+esc(a.url)+'" target="_blank" rel="noopener" title="查看源文件">'+thumb(a)+'</a>'
+   :'<button class="asset-preview" type="button" data-zoom="'+esc(a.key)+'" aria-label="放大 '+esc(a.label)+'">'+thumb(a)+'</button>';
+  return '<article class="asset-tile" data-asset="'+esc(a.key)+'">'+area+visual+'</div><div class="tile-foot"><div><h3>'+esc(a.label)+'</h3><small>'+esc(a.key)+(a.shared?' · 共用':'')+(a.point?' · X '+(100*a.point.x).toFixed(1)+'% / Y '+(100*a.point.y).toFixed(1)+'%':'')+'</small></div><button type="button" data-scope="'+esc(a.key)+'" data-jump="yes" aria-label="批注 '+esc(a.label)+'">批注</button></div></article>';
+ };
+ const present=Object.keys(categories).filter(k=>aa.some(a=>category(a)===k));
+ $('#library-detail').innerHTML='<section class="character-top"><img alt="" src="'+esc(aa[0].url)+'"><div><small>'+esc(q.meta)+' · '+esc(q.id)+'</small><h2>'+esc(q.name)+'</h2><p>'+esc(q.detail)+'</p></div><button type="button" data-open-review>批注</button></section>'+
+ '<div class="workbench"><div class="asset-workspace"><div class="asset-toolbar"><strong>资产</strong><span id="asset-count" aria-live="polite"></span><div class="chips" role="group" aria-label="资产类型（可多选）">'+chip('group','all','全部',!groups.size)+Object.keys(categories).map(k=>chip('group',k,categories[k],groups.has(k))).join('')+'</div></div>'+
+ '<p id="no-assets" hidden>此角色没有符合所选类型的资产。</p>'+present.filter(k=>k!=='skill').map(k=>{const list=tiles.filter(a=>category(a)===k);return '<section class="asset-group" data-asset-group="'+k+'"><h3>'+categories[k]+' <small>'+list.length+'</small></h3><div class="asset-grid">'+list.map(tile).join('')+'</div></section>'}).join('')+skillSection(q)+'</div>'+
+ '<aside class="side-panel"><details class="description-box"><summary>角色美术描述</summary><form id="description"><label for="desc" class="visually-hidden">角色美术描述</label><textarea id="desc" maxlength="4000" placeholder="角色定位、风格和保留项">'+esc(d?.text)+'</textarea><button>保存描述</button>'+(d?' <small>更新于 '+esc(date(d.updatedAt))+'</small>':'')+'</form></details><section class="review-pane" id="review" aria-label="美术批注"></section></aside></div>';
+ assetFilter();review();
 }
-function review(){
- const aa=assets(q), list=db.feedback.filter(f=>f.characterId===q.id&&(scope===null||f.assetId===scope)).slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
- const open=list.filter(f=>f.status==='open').length;
+function assetFilter(){
+ const show=k=>!groups.size||groups.has(k);
+ document.querySelectorAll('[data-asset-group]').forEach(el=>{el.hidden=!show(el.dataset.assetGroup)});
+ document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group==='all'?!groups.size:groups.has(b.dataset.group))));
+ const all=assets(q),visible=all.filter(a=>show(category(a))).length;
+ $('#asset-count').textContent=visible+' / '+all.length+' 项';$('#no-assets').hidden=visible>0;
+}
+function setRouteAsset(){
+ scope=fromURL();scopes.clear();if(scope){scopes.add(scope);if(groups.size)groups.add(category(assets(q).find(a=>a.key===scope)))}
+}
+
+function review(keepDraft=false){
+ const draft=keepDraft&&$('#note-text')?{$text:$('#note-text').value,$target:$('#target').value}:null;
+ const filterOpen=keepDraft&&$('#scope-options')?.open;
+ const aa=assets(q), notes=db.feedback.filter(f=>f.characterId===q.id);
+ const list=notes.filter(f=>(!scopes.size||scopes.has(f.assetId??'character'))&&(!statuses.size||statuses.has(f.status))).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+ const open=notes.filter(f=>f.status==='open').length;
  const current=db.feedback.find(f=>f.id===edit&&f.characterId===q.id);
  const assetOptions=aa.concat(db.feedback.filter(f=>f.characterId===q.id&&f.assetId&&!aa.some(a=>a.key===f.assetId)).map(f=>({key:f.assetId,label:'已下架：'+f.assetId})));
  const options=[...new Map(assetOptions.map(a=>[a.key,a])).values()];
- $('#review').innerHTML='<h3>美术修改反馈</h3><p>'+open+' 条待修改 · '+(list.length-open)+' 条已修改</p><div class="scope"><button data-scope="" aria-pressed="'+(scope===null)+'">全部范围</button>'+options.map(a=>'<button data-scope="'+esc(a.key)+'" aria-pressed="'+(scope===a.key)+'">'+esc(a.label)+'</button>').join('')+'</div><form id="feedback-form"><label for="target">批注范围</label> <select id="target"><option value="">整个角色</option>'+options.map(a=>'<option value="'+esc(a.key)+'" '+((current?current.assetId:scope)===a.key?'selected':'')+'>'+esc(a.label)+'</option>').join('')+'</select><label for="note-text"><span class="visually-hidden">批注内容</span></label><textarea id="note-text" required maxlength="4000" placeholder="例如：保留方盾，压暗头盔边缘的金属反光。">'+esc(current?.text)+'</textarea><button>'+ (current?'保存修改':'添加批注')+'</button>'+(current?' <button type="button" data-note="cancel">取消编辑</button>':'')+'</form>'+list.map(f=>'<article class="note" data-status="'+f.status+'"><span class="state">'+(f.status==='open'?'待修改':'已修改')+'</span> <small>'+esc(options.find(a=>a.key===f.assetId)?.label||(f.assetId??'整个角色'))+' · 创建 '+esc(date(f.createdAt))+' · 更新 '+esc(date(f.updatedAt))+'</small><p>'+esc(f.text)+'</p>'+(f.completion?'<p class="completion">'+esc(f.completion.summary)+' · '+esc(f.completion.changeRef)+' · '+esc(date(f.completion.at))+(f.completion.assetIds?.length?' · '+esc(f.completion.assetIds.join('、')):'')+'</p>':'')+'<button data-note="edit" data-id="'+esc(f.id)+'">编辑</button><button data-note="toggle" data-id="'+esc(f.id)+'">'+(f.status==='open'?'标记已修改':'重开批注')+'</button><button data-note="delete" data-id="'+esc(f.id)+'">删除</button></article>').join('');
+ const scopeLabel=scopes.size?' · 已选 '+scopes.size+' 项':' · 全部';
+ const selected=current?current.assetId:scope;
+ $('#review').innerHTML='<header class="review-head"><h3>美术批注</h3><small>'+notes.length+' 条</small></header>'+
+ '<div class="chips" role="group" aria-label="批注状态（可多选）">'+chip('status','all','全部',!statuses.size)+chip('status','open','待修改 '+open,statuses.has('open'))+chip('status','done','已修改 '+(notes.length-open),statuses.has('done'))+'</div>'+
+ '<details id="scope-options"'+(filterOpen?' open':'')+'><summary>筛选批注范围'+scopeLabel+'</summary><div class="scope chips" role="group" aria-label="批注范围（可多选）">'+chip('scope','','全部范围',!scopes.size)+chip('scope','character','整个角色',scopes.has('character'))+options.map(a=>chip('scope',a.key,a.label,scopes.has(a.key))).join('')+'</div></details>'+
+ '<form id="feedback-form"><label for="target">批注对象</label><select id="target"><option value="">整个角色</option>'+options.map(a=>'<option value="'+esc(a.key)+'" '+(selected===a.key?'selected':'')+'>'+esc(a.label)+'</option>').join('')+'</select><label for="note-text" class="visually-hidden">批注内容</label><textarea id="note-text" required maxlength="4000" placeholder="写下要改什么、保留什么">'+esc(current?.text)+'</textarea><button type="submit">'+(current?'保存修改':'添加批注')+'</button>'+(current?' <button type="button" data-note="cancel">取消编辑</button>':'')+'</form>'+
+ '<div class="review-notes">'+(list.length?list.map(f=>'<article class="note" data-status="'+f.status+'"><div class="note-title"><span class="state">'+(f.status==='open'?'待修改':'已修改')+'</span> <small>'+esc(options.find(a=>a.key===f.assetId)?.label||(f.assetId??'整个角色'))+'</small></div><p>'+esc(f.text)+'</p><small>更新于 '+esc(date(f.updatedAt))+'</small>'+(f.completion?'<p class="completion">'+esc(f.completion.summary)+' · '+esc(f.completion.changeRef)+' · '+esc(date(f.completion.at))+(f.completion.assetIds?.length?' · '+esc(f.completion.assetIds.join('、')):'')+'</p>':'')+'<div class="note-actions"><button data-note="edit" data-id="'+esc(f.id)+'">编辑</button><button data-note="toggle" data-id="'+esc(f.id)+'">'+(f.status==='open'?'标记已修改':'重开批注')+'</button><button data-note="delete" data-id="'+esc(f.id)+'">删除</button></div></article>').join(''):'<p class="no-notes">'+(notes.length?'没有符合筛选的批注。':'还没有批注。点击资产旁的「批注」可直接选中它。')+'</p>')+'</div>';
+ if(draft){$('#note-text').value=draft.$text;$('#target').value=draft.$target}
+ const chosen=$('#target').value;
+ document.querySelectorAll('[data-asset]').forEach(el=>el.classList.toggle('review-target',el.dataset.asset===chosen));
 }
-$('#characters').onclick=e=>{const a=e.target.closest('[data-character]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();q=byId.get(a.dataset.character);scope=edit=null;history.pushState(null,'',a.href);chars();detail();};
-addEventListener('popstate',()=>{q=byId.get(new URL(location.href).searchParams.get('character'))||roster[0];scope=fromURL();edit=null;chars();detail()});
-$('#search').oninput=chars;$('.kind').onclick=e=>{if(e.target.dataset.kind){kind=e.target.dataset.kind;chars()}};
+function restoreFilterFocus(attr,value){document.querySelector('#review [data-'+attr+'="'+CSS.escape(value)+'"]')?.focus({preventScroll:true})}
+
+$('#characters').onclick=e=>{const a=e.target.closest('[data-character]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();q=byId.get(a.dataset.character);scope=edit=null;scopes.clear();history.pushState(null,'',a.href);chars();detail();$('.roster-pane').classList.remove('roster-open');$('#roster-toggle').setAttribute('aria-expanded','false');$('.character-top').scrollIntoView({block:'start'});};
+addEventListener('popstate',()=>{q=byId.get(new URL(location.href).searchParams.get('character'))||roster[0];setRouteAsset();edit=null;chars();detail()});
+$('#search').oninput=chars;$('.kind').onclick=e=>{if(e.target.dataset.kind){const f=e.target.dataset.kind;if(f==='all')kinds.clear();else toggle(kinds,f);chars()}};
+$('#roster-toggle').onclick=e=>{e.target.setAttribute('aria-expanded',String($('.roster-pane').classList.toggle('roster-open')))};
 $('#library-detail').onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-open-review')){revealReview();return}
+ if(b.dataset.group){if(b.dataset.group==='all')groups.clear();else toggle(groups,b.dataset.group);assetFilter();return}
+ if(b.dataset.status){if(b.dataset.status==='all')statuses.clear();else toggle(statuses,b.dataset.status);review(true);restoreFilterFocus('status',b.dataset.status);return}
  if(b.hasAttribute('data-skill-expand')){
   largeSkills=!largeSkills;$('#skill-section').classList.toggle('skill-expanded',largeSkills);
   b.setAttribute('aria-pressed',String(largeSkills));return
  }
  if(b.dataset.zoom){showZoom(b.dataset.zoom);return}
- if(b.dataset.scope!==undefined){if(b.dataset.jump)focusReview(b.dataset.scope);else{scope=b.dataset.scope||null;edit=null;review()}return}
+ if(b.dataset.scope!==undefined){if(b.dataset.jump)focusReview(b.dataset.scope);else{if(!b.dataset.scope)scopes.clear();else toggle(scopes,b.dataset.scope);review(true);restoreFilterFocus('scope',b.dataset.scope)}return}
  const f=db.feedback.find(f=>f.id===b.dataset.id&&f.characterId===q.id);
  const action=b.dataset.note;if(action==='cancel'){edit=null;review();return}if(!f)return;
  if(action==='edit'){edit=f.id;review();$('#note-text').focus();return}
@@ -204,6 +256,7 @@ $('#library-detail').onclick=async e=>{
  else return;
  if(await saved(next,'已更新批注。')){edit=null;review()}
 };
+$('#library-detail').onchange=e=>{if(e.target.id==='target')document.querySelectorAll('[data-asset]').forEach(el=>el.classList.toggle('review-target',el.dataset.asset===e.target.value))};
 $('#library-detail').onsubmit=async e=>{
  e.preventDefault();
  const next=structuredClone(db), t=now();
@@ -218,7 +271,7 @@ $('#library-detail').onsubmit=async e=>{
   if(prior){
    if(prior.text!==text||prior.assetId!==id){prior.text=text;prior.assetId=id;prior.updatedAt=t;prior.status='open';delete prior.completion}
   }else next.feedback.push({id:globalThis.crypto?.randomUUID?.()??'note-'+Date.now()+'-'+Math.random().toString(36).slice(2),characterId:q.id,assetId:id,text,status:'open',createdAt:t,updatedAt:t});
-  if(await saved(next,'批注已保存。')){edit=null;if(scope!==null)scope=id;review()}
+  if(await saved(next,'批注已保存。')){edit=null;if(scope!==null){scopes.delete(scope);scope=id;if(id)scopes.add(id)}review()}
  }
 };
 $('#export').onclick=()=>{
