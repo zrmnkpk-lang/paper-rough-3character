@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>战斗角色 UI 规范 · 折昼残章</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#151719;color:#eee5d4;font:14px/1.65 "Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}a{color:#f0cb8e}button{cursor:pointer;font:inherit;color:inherit;background:#2c2925;border:1px solid #625342;border-radius:6px;padding:5px 10px}button[aria-pressed=true]{background:#ddba81;color:#211a13;border-color:#edca94}button:focus-visible,a:focus-visible{outline:2px solid #ffdb92;outline-offset:3px}.page{width:min(1398px,100%);margin:auto;padding:20px clamp(12px,3vw,36px) 40px}.top{display:flex;justify-content:space-between;align-items:start;gap:16px;margin-bottom:14px}.brand,.kicker{font-size:11px;letter-spacing:.17em;color:#dbb47d}.kicker{margin:0 0 4px}h1,h2,h3,p{margin:0}h1{font:700 clamp(25px,3vw,39px)/1.32 "Noto Serif CJK SC","Songti SC","SimSun",serif;margin:4px 0}h2{font-size:19px}h3{font-size:15px}p{color:#c8c0b3}.top a{white-space:nowrap;font-size:12px}.tag{display:inline-block;border:1px solid #6f5a3d;padding:2px 7px;border-radius:4px;color:#f1cd91;font-size:11px}.board{background:#201f1e;border:1px solid #4f493f;border-radius:10px;overflow:hidden}.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid #4f493f}.tools span{color:#c1b5a6;margin-right:4px;font-size:12px}.tools .spacer{flex:1}.spec-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px)}figure{margin:0;min-width:0}.scene{display:block;width:100%;height:auto;background:#28373b}.scene text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif}.scene .cast{font-family:"Noto Serif CJK SC","Songti SC","SimSun",serif;font-weight:800;paint-order:stroke;stroke:#24180e;stroke-width:5;stroke-linejoin:round}.scene .g-label{fill:#f6e0b5;font-size:12px}.scene .tip-line{fill:none;stroke:#ddb977;stroke-width:1.15;stroke-dasharray:4 4}.scene .ai{fill:#1b2224;stroke:#dabd81;stroke-width:1.3}.scene .aid{fill:#f9dc9d;font-size:11px}.scene .stamp{font-size:12px;fill:#dfcbb0}.scene.hide-anchors .guide{display:none}.scene .mark{vector-effect:non-scaling-stroke}.scene #flash.visible{animation:bodyFlash .46s ease-out both}@keyframes bodyFlash{0%{opacity:0}28%{opacity:1}100%{opacity:0}}figcaption{padding:6px 12px;font-size:12px;color:#c9bca9;border-top:1px solid #4f493f}.legend{margin:0;padding:10px 13px 8px;list-style:none;border-inline-start:1px solid #4f493f}.legend li{display:grid;grid-template-columns:25px 1fr;gap:7px;padding:8px 0;border-bottom:1px solid #403a33}.legend li:last-child{border:0}.legend strong{color:#f0d4a2;font-size:14px}.legend b{display:grid;place-items:center;width:22px;height:22px;border:1px solid #927447;border-radius:50%;line-height:1;font-size:10px;color:#f6d79d}.legend p{font-size:12px}.section{margin-top:19px}.row{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:9px;margin-top:8px}.card{background:#211f1d;border:1px solid #4c4236;border-radius:8px;padding:12px;min-width:0}.card p{margin-top:6px;font-size:13px}.sample-row{display:flex;gap:13px;flex-wrap:wrap;align-items:center;margin:8px 0}.badge{width:42px;height:42px;color:#f0c787;display:grid;place-items:center;background:radial-gradient(circle,#594431,#251f1c 72%);border:2px solid #ad8852;border-radius:50%;box-shadow:inset 0 0 0 2px #32261b}.badge.ult{border-color:#efc67d;box-shadow:inset 0 0 0 2px #32261b,0 0 9px #e4b65d56}.badge.cool{color:#909b9d;border-color:#6e6d61}.badge svg{width:23px;height:23px}.sample-row>div{text-align:center;font-size:11px;color:#cfc1ad}.size-list{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;font-size:12px;margin-top:7px;color:#dcc8b0}.size-list b{color:#efce94}.anchor-demo{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}.anchor-demo .card{min-height:0}.shot-lab{height:200px;position:relative;background:repeating-linear-gradient(0deg,transparent,transparent 23px,#a2a17c18 23px,#a2a17c18 24px),repeating-linear-gradient(90deg,#1a2222,#1a2222 23px,#35423b 23px,#35423b 24px);border-radius:6px;margin-top:6px;overflow:hidden}.atlas-demo{position:absolute;width:256px;height:160px;left:50%;top:10px;translate:-50% 0;background:url(assets/heroes/hunter-duo-basic.webp) 75% 0/500% 100%;transform-origin:50% 93.75%}.atlas-demo.mirror{transform:scaleX(-1)}.shot-lab svg{position:absolute;left:50%;top:10px;translate:-50% 0;width:256px;height:160px;pointer-events:none}.shot-labels{position:absolute;bottom:4px;width:100%;text-align:center;color:#e7d6b6;font-size:12px}.guide-table{width:100%;border-collapse:collapse;margin-top:7px;font-size:13px;table-layout:fixed;overflow-wrap:anywhere}.guide-table th,.guide-table td{padding:6px 8px;border-bottom:1px solid #4b4439;text-align:left;vertical-align:top}.guide-table th:first-child{width:25%}.guide-table td{color:#d5c9b8}.foot{margin-top:15px;color:#beb3a3;font-size:12px}code{font-size:.92em;color:#f1d096}
+@media(max-width:900px){.spec-grid{grid-template-columns:1fr}.legend{border-inline-start:0;border-top:1px solid #4f493f;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.row{grid-template-columns:1fr 1fr}.row .card:last-child{grid-column:1/-1}}
+@media(max-width:550px){.top{display:block}.row,.anchor-demo,.legend{grid-template-columns:1fr}.tools .spacer{display:none}.tools button{font-size:12px}.legend li{padding:5px 0}.tag{margin-top:3px}.scene .g-label{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.scene #flash.visible{animation:none;opacity:.7}}
+</style></head><body><main class="page">
+<header class="top"><div><p class="brand">折昼残章 · 同行之书 / 制作规范 01</p><h1>战斗角色 UI 与特效挂点</h1><p>以棋盘占位为基准，分开处理头顶信息、身体闪效与地面表现。</p></div><div><span class="tag">验收示意 · 非实装</span><br><a href="character-art.html">角色资产看板 ↗</a></div></header>
+<section class="board" aria-label="战场视觉示意">
+<div class="tools"><span>查看情景</span><button data-scene="fire" aria-pressed="true">灼烧</button><button data-scene="ice" aria-pressed="false">冻结</button><button data-scene="heal" aria-pressed="false">治疗</button><button id="many" aria-pressed="false">状态溢出</button><i class="spacer"></i><button id="guides" aria-pressed="true">挂点标记</button><button id="replay">重播单次闪效</button></div>
+<div class="spec-grid"><figure><svg class="scene" viewBox="0 0 850 466" role="img" aria-labelledby="scene-title">
+<title id="scene-title">角色UI分层，依次为技能名、状态图标、护盾和血条、身体闪效、脚底特效与占位原点</title>
+<defs>
+<linearGradient id="bgshade" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#101823" stop-opacity=".46"/><stop offset=".7" stop-color="#111819" stop-opacity=".23"/><stop offset="1" stop-color="#0d1618" stop-opacity=".58"/></linearGradient>
+<linearGradient id="life" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#acdc9a"/><stop offset="1" stop-color="#3f8d58"/></linearGradient>
+<linearGradient id="shield" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#c4f6fa"/><stop offset="1" stop-color="#53afc6"/></linearGradient>
+<linearGradient id="warm" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff2c0"/><stop offset="1" stop-color="#dcb47a"/></linearGradient>
+<pattern id="hex" width="116" height="100" patternUnits="userSpaceOnUse"><path d="M58 0 116 25V75L58 100 0 75V25Z" fill="none" stroke="#b5c5ad" stroke-opacity=".28"/></pattern>
+<symbol id="poison" viewBox="0 0 24 24"><path d="M5 10a7 7 0 1114 0c0 2-1 4-3 5l-1 4H9l-1-4c-2-1-3-3-3-5Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="11" r="1.3" fill="currentColor"/><circle cx="15" cy="11" r="1.3" fill="currentColor"/></symbol>
+<symbol id="exposed" viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 5-4 8-7 10-3-2-7-5-7-10V6Z M13 7l-3 5h4l-3 5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+<symbol id="weak" viewBox="0 0 24 24"><path d="m4 16 12-12 4-1-1 4L7 19m-5-6 7 7m5-6h6v6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="burn" viewBox="0 0 24 24"><path d="M12 2c2 5 7 7 7 13a7 7 0 1 1-14-1c0-3 2-6 4-7l-1 5 4-3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m12 13 3 4a3 3 0 1 1-6 0Z" fill="currentColor"/></symbol>
+<symbol id="cold" viewBox="0 0 24 24"><path d="M12 2v20M3.4 7l17.2 10M3.4 17 20.6 7m-12-1 3.4 3 3.4-3m-6.8 12 3.4-3 3.4 3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6Z" fill="currentColor"/></symbol>
+</defs>
+<image href="assets/vista-woods.webp" width="850" height="466" preserveAspectRatio="xMidYMid slice"/>
+<rect width="850" height="466" fill="url(#bgshade)"/>
+<path d="M0 341 235 265 590 253 850 333V466H0Z" fill="#25464a" opacity=".42"/>
+<path d="M0 341 235 265 590 253 850 333V466H0Z" fill="url(#hex)"/>
+<path d="m395 332 91 32v52l-91 32-91-32v-52Z" fill="#565843" fill-opacity=".55" stroke="#c7b78b" stroke-opacity=".8"/>
+<g opacity=".68"><image href="assets/heroes/paladin-idle.webp" x="145" y="159" width="136" height="206" preserveAspectRatio="xMidYMax meet"/><image href="assets/heroes/hunter-idle.webp" x="574" y="140" width="103" height="174" preserveAspectRatio="xMidYMax meet"/></g>
+<g id="ground">
+ <g id="ground-fire" fill="none" stroke-linejoin="round"><ellipse cx="395" cy="398" rx="94" ry="25" fill="#de6d3430" stroke="#fd984e" stroke-width="3"/><ellipse cx="395" cy="398" rx="86" ry="20" stroke="#ffc472" stroke-width="1.4"/><path d="M309 399q-16-13-4-29 0 15 14 18m154 12q18-16 5-31 0 15-12 18m-110 31q-5-12 6-19-2 13 14 17m62 2q9-12 7-21 12 11 7 16" stroke="#ffbb66" stroke-width="3.3"/></g>
+ <g id="ground-ice" style="display:none" stroke="#b7efff" stroke-linejoin="round"><ellipse cx="395" cy="397" rx="93" ry="24" fill="#50b5da40" stroke-width="2"/><path d="M305 395l54-2 36 4 30-14 48 16-54 6-24-8-25 18-13-22-33-11m72 16-13-18m13 18 29 12" fill="none" stroke-width="1.4"/><path d="m333 407 5-30 15 30Zm103 3 13-31 7 33Zm-46-27 6-12 6 12Z" fill="#82cde5" fill-opacity=".55"/></g>
+</g>
+<image id="hero-art" href="assets/heroes/axeman-idle.webp" x="265" y="143" width="260" height="253" preserveAspectRatio="xMidYMax meet"/>
+<g id="flash" opacity=".48" fill="#ffda86"><path d="m337 245 4 9 9 4-9 4-4 9-4-9-9-4 9-4Zm99 12 3 6 6 3-6 3-3 6-3-6-6-3 6-3ZM365 221l3 5 5 3-5 3-3 5-3-5-5-3 5-3Z"/><path d="M350 302q42 24 76-19" fill="none" stroke="#ffe09c" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>
+<g id="hud" text-anchor="middle">
+ <text id="cast-name" class="cast" x="395" y="49" fill="url(#warm)" font-size="30">碎城</text>
+ <g id="statuses" aria-label="当前状态"></g>
+ <g><rect x="333" y="100" width="124" height="11" rx="5.5" fill="#11171a" stroke="#aa9f81"/><rect id="shield-fill" x="335" y="102" width="75" height="7" rx="3.5" fill="url(#shield)"/><rect x="333" y="115" width="124" height="12" rx="6" fill="#11171a" stroke="#aa9f81"/><rect id="hp-fill" x="335" y="117" width="92" height="8" rx="4" fill="url(#life)"/></g>
+</g>
+<g class="guide"><path d="M395 132V397" stroke="#efdba4" opacity=".48" stroke-dasharray="3 6"/><circle cx="395" cy="262" r="4" fill="#f5d095"/><circle cx="395" cy="397" r="9" fill="none" stroke="#fbdb97" stroke-width="1.4"/><path d="M382 397h26m-13-11v22" stroke="#fbdb97" stroke-width="1.2"/>
+<g><path class="tip-line" d="M457 37h89"/><circle class="ai" cx="559" cy="37" r="10"/><text class="aid" x="559" y="41" text-anchor="middle">1</text><text class="g-label" x="576" y="42">技能名</text></g>
+<g><path class="tip-line" d="M475 79h71"/><circle class="ai" cx="559" cy="79" r="10"/><text class="aid" x="559" y="83" text-anchor="middle">2</text><text class="g-label" x="576" y="84">状态图标栏</text></g>
+<g><path class="tip-line" d="M461 111h85"/><circle class="ai" cx="559" cy="111" r="10"/><text class="aid" x="559" y="115" text-anchor="middle">3</text><text class="g-label" x="576" y="116">护盾 / 生命</text></g>
+<g><path class="tip-line" d="M408 262h183"/><circle class="ai" cx="604" cy="262" r="10"/><text class="aid" x="604" y="266" text-anchor="middle">4</text><text class="g-label" x="621" y="267">身体单次闪效</text></g>
+<g><path class="tip-line" d="M499 397h92"/><circle class="ai" cx="604" cy="397" r="10"/><text class="aid" x="604" y="401" text-anchor="middle">5</text><text class="g-label" x="621" y="402">地面状态</text></g>
+<g><path class="tip-line" d="M389 405 363 432H285"/><text class="g-label" x="282" y="436" text-anchor="end">O · 占位原点</text></g></g>
+</svg><figcaption>使用游戏现有纸偶与森林背景；示意数值和状态组合不代表当前战斗规则。</figcaption></figure>
+<ol class="legend">
+<li><b>01</b><div><strong>技能名称 · HEAD_CAST</strong><p>最高一层。仅小技能与大招显示；宋体金字、深描边。并发时同一人只留最新一条。</p></div></li>
+<li><b>02</b><div><strong>状态栏 · HEAD_STATUS</strong><p>同一行放多个图标。中毒、易伤、虚弱用不同图形识别；同状态合并，超额显示 +N。</p></div></li>
+<li><b>03</b><div><strong>生命 / 护盾 · HEAD_VITALS</strong><p>青蓝盾在上、绿血在下，两条同宽。盾为零时只隐藏盾条，其他层不跳位。</p></div></li>
+<li><b>04</b><div><strong>身体闪效 · BODY_CENTER</strong><p>受击、治疗或开始燃烧时单次闪；治疗十字出现在受治疗者身上，不循环闪屏。</p></div></li>
+<li><b>05</b><div><strong>脚底表现 · GROUND_FX</strong><p>灼烧火环、冻结霜裂压在纸偶后。角色状态随角色走；固定范围锁在格子，不跟施法者走。</p></div></li></ol></div></section>
+<div class="section"><p class="kicker">02 / 通用组件</p><h2>边框、体型与可读性</h2><div class="row">
+<section class="card"><h3>圆形技能框</h3><div class="sample-row"><div><span class="badge"><svg><use href="#exposed"/></svg></span>常态</div><div><span class="badge ult"><svg><use href="#burn"/></svg></span>大招就绪</div><div><span class="badge cool"><svg><use href="#cold"/></svg></span>冷却</div></div><p>统一 64 × 64 源画板，圆形内窗 54，主体放进 44 的安全区。常态细古金；大招才提亮；冷却与禁用独立叠层。不与头顶小状态框混用。</p></section>
+<section class="card"><h3>角色边框与占位</h3><p>小头像圆角方框、书签拱顶、战斗普通金框、大招玻璃框共四种。普通与玻璃的外框、内窗、中心一致；原画、背景、框分层。纸偶本体无 UI 外框。</p><p>圣骑士常态轮廓为 <strong>1.00 H</strong>，英雄继承现行角色表；下列为敌人的通用档位。</p><div class="size-list"><span>人形 <b>1.00 H</b></span><span>野兽 <b>约 0.67 H</b></span><span>飞行 <b>参考花仙</b></span><span>大型 <b>1.25 H</b></span><span>Boss <b>1.50 H</b></span></div></section>
+<section class="card"><h3>桌面 / 手机参考尺寸</h3><p>状态图标 18–22 px / 14–16 px，间隔 4 / 3 px。单槽展示最多 4 / 3 个实图标，额外放一个 +N 槽位。状态文字、层数和剩余时间可展开。</p><p>血盾同宽 68–84 / 54–64 px；技能名 18–22 / 14–16 px。拥挤时先隐藏邻近非关键技能名或压缩状态槽，不让关键状态盖住血条。</p></section>
+</div></div>
+<div class="section"><p class="kicker">03 / 坐标与验收</p><h2>武器挂点：占位原点固定，关键出手位用局部偏移</h2><div class="anchor-demo">
+<section class="card"><h3>星弦猎手 · 出手帧标定</h3><div class="shot-lab"><div id="atlas" class="atlas-demo" aria-label="星弦猎手实际普攻出手帧"></div><svg viewBox="0 0 256 160" aria-hidden="true"><path id="shot-ray" d="M128 150 L167 60" fill="none" stroke="#f8d08a" stroke-dasharray="4 3"/><circle cx="128" cy="150" r="4.5" fill="#161c1d" stroke="#e8d6a9"/><circle id="shot-socket" cx="167" cy="60" r="4.5" fill="#fb984a" stroke="#ffe2ad"/></svg><p class="shot-labels">空心点：占位原点 · 橙点：箭矢起点</p></div><button id="mirror" aria-pressed="false" style="margin-top:7px">镜像验证</button><p>源格 512×320，脚点 (256,300)，箭托 (334,120)。以参考格高 H=244 归一，得 <code>(+0.320H, +0.738H)</code>，约定向上为正。镜像只反转 X。</p></section>
+<section class="card"><h3>固定原点，不等于全角色固定出手点</h3><p>头顶、脚底和受击中心从 <code>ROOT</code> 与稳定体型推导，不看每张图的边界；转身、蹲下、放大时头顶层不抖动。</p><p><code>WEAPON_RELEASE</code> 按角色与招式设置。普攻只需在实际释放关键帧贴合武器，发射后锁定发射瞬间的位置；只有连射或持续跟手的特效才需要多个校准点。</p><table class="guide-table"><thead><tr><th>起点</th><th>用途</th></tr></thead><tbody><tr><td>ROOT</td><td>实际占位；走位时更新，站定时不随动作摆动。</td></tr><tr><td>BODY_CENTER</td><td>受击、回血与点燃闪效；允许角色级微调。</td></tr><tr><td>GROUND_FX</td><td>脚底环与霜裂；飞行生物仍用地面投影点。</td></tr><tr><td>WEAPON_RELEASE</td><td>箭托、枪口、杖尖或抛物离手点；左右镜像。</td></tr></tbody></table></section></div></div>
+<p class="foot">实现参考：<a href="https://docs.godotengine.org/en/stable/classes/class_marker2d.html">Godot 标记节点</a>、<a href="https://docs.godotengine.org/en/stable/tutorials/2d/2d_transforms.html">2D 坐标转换</a>、<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/skeletal-mesh-sockets-in-unreal-engine">Unreal Socket</a>。游戏挂点方案是针对当前纸偶与网页版战场的设计，不是引擎自带规则。</p>
+</main><script>
+const $=s=>document.querySelector(s), ns='http://www.w3.org/2000/svg';
+const statuses={
+ poison:['中毒','#c78dea','#432653'],exposed:['易伤','#f9b06e','#52342b'],weak:['虚弱','#f3aba1','#552e31'],
+ burn:['灼烧','#ffae72','#5c3127'],cold:['冻结','#a9e8fa','#254552'],plus:['复苏示意','#f9dda0','#53452d']};
+const modes={
+ fire:{hero:'axeman',name:'碎城',ground:'fire',hp:92,shield:75,status:['poison','exposed','weak']},
+ ice:{hero:'captain',name:'潮刃',ground:'ice',hp:80,shield:0,status:['cold','exposed','weak']},
+ heal:{hero:'cleric',name:'晨祷',ground:'none',hp:105,shield:94,status:['exposed','weak']}};
+let mode='fire',many=false,flashTimer;
+function elm(tag,attrs){const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);return node}
+function replay(){
+ const f=$('#flash');clearTimeout(flashTimer);f.classList.remove('visible');f.setAttribute('opacity','0');void f.getBoundingClientRect();f.classList.add('visible');flashTimer=setTimeout(()=>f.classList.remove('visible'),480)
+}
+function draw(){
+ const s=modes[mode], group=$('#statuses'), mobile=innerWidth<=550, cap=mobile?3:4;
+ const keys=many?[...new Set([...s.status,'poison','cold','burn','plus','weak','exposed'])]:s.status, icons=keys.slice(0,cap);if(keys.length>cap)icons.push('more');
+ const shield=$('#shield-fill');shield.parentNode.querySelector('rect').style.opacity=s.shield?1:0;shield.setAttribute('width',s.shield);
+ $('#hp-fill').setAttribute('width',s.hp);$('#cast-name').textContent=s.name;
+ $('#hero-art').setAttribute('href','assets/heroes/'+s.hero+'-idle.webp');
+ for(const kind of ['fire','ice'])$('#ground-'+kind).style.display=s.ground===kind?'':'none';
+ document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scene===mode)));
+ group.replaceChildren(...icons.map((k,i)=>{
+  const x=395-(icons.length*29-4)/2+29*i, node=elm('g',{transform:'translate('+x+' 65)','data-icon':k}), more=k==='more';
+  const [name,c,bg]=more?['其余状态：'+keys.slice(cap).map(k=>statuses[k][0]).join('、'),'#f2dfb8','#333131']:statuses[k];
+  const title=elm('title',{});title.textContent=name;
+  node.append(title,elm('rect',{width:25,height:25,rx:5,fill:bg,stroke:c,'stroke-opacity':'.83'}));
+  if(more){const t=elm('text',{x:12.5,y:17,fill:c,'font-weight':700,'font-size':12});t.textContent='+'+(keys.length-cap);node.append(t)}
+  else node.append(elm('use',{href:'#'+k,x:3,y:3,width:19,height:19,color:c}));
+  return node
+ }));
+}
+document.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.scene;draw();replay()}));
+$('#many').onclick=e=>{many=!many;e.target.setAttribute('aria-pressed',String(many));draw()};
+$('#guides').onclick=e=>{const hidden=$('.scene').classList.toggle('hide-anchors');e.target.setAttribute('aria-pressed',String(!hidden))};
+$('#replay').onclick=replay;
+$('#mirror').onclick=e=>{const left=$('#atlas').classList.toggle('mirror'),x=left?89:167;e.target.setAttribute('aria-pressed',String(left));$('#shot-ray').setAttribute('d','M128 150 L'+x+' 60');$('#shot-socket').setAttribute('cx',x)};
+addEventListener('resize',draw);
+draw();
+</script></body></html>
