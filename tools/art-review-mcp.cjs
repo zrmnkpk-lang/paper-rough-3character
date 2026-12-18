@@ -53,7 +53,7 @@ function openBridge({repo=path.resolve(__dirname,'..'),ledger}){
   const base='character-art.html?character='+encodeURIComponent(characterId);
   function assetPath(relative){
    const local=relative?.split('?')[0];
-   if(!text(local,500)||path.isAbsolute(local)||!(/^(assets\/[A-Za-z0-9_./-]+|(projectile-manifest|portrait-ui|skill-hero-data|skill-enemy-data|skill-visual|skill-visual-overrides|skill-library-data|duo-motion)\.js)$/.test(local)))
+   if(!text(local,500)||path.isAbsolute(local)||!(/^(assets\/[A-Za-z0-9_./-]+|(projectile-manifest|portrait-ui|skill-hero-data|skill-enemy-data|skill-visual|skill-visual-overrides|skill-library-data|duo-motion|engine|hero-combat-budget|enemy-data)\.js)$/.test(local)))
     fail('资产索引不合法。');
    const resolved=path.resolve(idle,local);
    if(!isInside(idle,resolved))fail('资产路径超出游戏目录。');
@@ -65,6 +65,7 @@ function openBridge({repo=path.resolve(__dirname,'..'),ledger}){
   const assets=catalog.assets(characterId).filter(a=>assetId===null||a.id===assetId).map(a=>({
    assetId:a.id,label:a.label,...assetPath(a.path),shared:a.shared===true,
    ...(a.sourceKey?{sourceKey:a.sourceKey}:{}),
+   ...(a.kind==='skill-overview'?{skillSlot:a.skillSlot,componentAssetIds:a.componentAssetIds}:{}),
    relatedPaths:(a.relatedPaths||[]).map(x=>assetPath(x)),
    view:base+'&asset='+encodeURIComponent(a.id)
   }));

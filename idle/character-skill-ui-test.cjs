@@ -41,10 +41,26 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('paper-dawn/character-art-v1')).feedback[0].assetId),'skill.main.fx.release');
    await page.locator('[data-asset="skill.passive.copy"] .skill-note').click();assert.equal(await page.locator('#target').inputValue(),'skill.passive.copy');
    await page.locator('[data-asset="skill.ult.icon"] .skill-note').click();assert.equal(await page.locator('#target').inputValue(),'skill.ult.icon');
+   assert.equal(await page.locator('.skill-overview').count(),4);
+   for(const [slot,text] of [['skill','小技能：缩短冷却'],['ult','大招：调整作用人数']]){
+    const panel=page.locator('[data-asset="skill.'+slot+'.overview"]');
+    await panel.locator('.skill-overview').click();
+    assert.equal(await page.locator('#target').inputValue(),'skill.'+slot+'.overview');
+    await page.locator('#note-text').fill(text);
+    await page.locator('#feedback-form > button').first().click();
+    assert.equal(await panel.locator('.skill-review-count').innerText(),'1');
+    assert.equal(await page.locator('#review .note p').innerText(),text);
+   }
+   await page.goto(url+'?character=hero:warden&asset=skill.skill.overview');
+   assert.equal(await page.locator('#review .note p').innerText(),'小技能：缩短冷却');
+   assert.equal(await page.locator('#target').inputValue(),'skill.skill.overview');
+   assert.equal(await page.locator('.review-target[data-asset="skill.skill.overview"]').count(),1);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
    assert.deepEqual(errors,[]);
    await page.goto(url+'?character=enemy%3Aknight');
    assert.equal(await page.locator('.skill-panel').count(),4);
    assert.equal(await page.locator('.skill-frame').count(),12);
+   assert.equal(await page.locator('.skill-overview').count(),4);
    await page.close();
   }
   console.log('skill cards: 4×(icon, copy, 3 decoded distinct frames), desktop/mobile, exact deep links and private review verified');

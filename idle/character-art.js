@@ -149,7 +149,7 @@ function skillsFor(q){
  const library=typeof PaperSkillLibrary==='undefined'?null:PaperSkillLibrary;
  if(!library)return [];
  const aa=new Map(library.assets(q.id).map(a=>[a.id,a]));
- return library.forCharacter(q.id).map(s=>({...s,icon:aa.get(s.iconId),copyAsset:aa.get(s.copyId),
+ return library.forCharacter(q.id).map(s=>({...s,icon:aa.get(s.iconId),copyAsset:aa.get(s.copyId),overview:aa.get(s.overviewId),
   frames:s.frames.map(f=>({...aa.get(f.id),...f,alt:s.name+' · '+f.label}))}));
 }
 function skillSection(q){
@@ -164,7 +164,7 @@ function skillSection(q){
     '<p><strong>Lv.'+v.level+(v.level===4?' · 质变':'')+'</strong>　'+esc(v.mechanic)+'</p>').join('')+'</details>':'');
  };
  const feedback=(a,l)=>a?.id?'<button class="skill-note" data-scope="'+esc(a.id)+'" data-jump="yes" type="button">'+esc(l)+'</button>':'';
- return '<section id="skill-section" data-asset-group="skill"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><span>点击任意分镜查看大图</span><button type="button" data-skill-expand aria-pressed="'+largeSkills+'">大画板</button></div></header>'+skills.map(s=>'<article class="skill-panel"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':'现役机制 · 特效示意')+'</span></div><h3>'+esc(s.name)+'</h3><p>'+esc(s.copy)+'</p>' +mechanics(s)+feedback(s.copyAsset,'批注文案')+'</div></div><div class="skill-frames">'+(s.frames??[]).map((f,i)=>'<figure class="skill-frame" data-asset="'+esc(f.id)+'">'+zoomButton(f,'skill-image','<span class="zoom-badge" aria-hidden="true">查看大图 ↗</span>')+'<figcaption><span>'+esc(f.label)+'</span>'+feedback(f,'批注此帧')+(f.description?'<p>'+esc(f.description)+'</p>':'')+'</figcaption></figure>').join('')+'</div></article>').join('')+'</section>';
+ return '<section id="skill-section" data-asset-group="skill"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><span>点击任意分镜查看大图</span><button type="button" data-skill-expand aria-pressed="'+largeSkills+'">大画板</button></div></header>'+skills.map(s=>'<article class="skill-panel" data-asset="'+esc(s.overview.id)+'"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':'现役机制 · 特效示意')+'</span></div><div class="skill-title-row"><h3>'+esc(s.name)+'</h3><button class="skill-overview" type="button" data-scope="'+esc(s.overview.id)+'" data-jump="yes" aria-label="批注技能：'+esc(s.label+' · '+s.name)+'">批注技能<span class="skill-review-count" hidden></span></button></div><p>'+esc(s.copy)+'</p>' +mechanics(s)+feedback(s.copyAsset,'批注文案')+'</div></div><div class="skill-frames">'+(s.frames??[]).map((f,i)=>'<figure class="skill-frame" data-asset="'+esc(f.id)+'">'+zoomButton(f,'skill-image','<span class="zoom-badge" aria-hidden="true">查看大图 ↗</span>')+'<figcaption><span>'+esc(f.label)+'</span>'+feedback(f,'批注此帧')+(f.description?'<p>'+esc(f.description)+'</p>':'')+'</figcaption></figure>').join('')+'</div></article>').join('')+'</section>';
 }
 function showZoom(id){
  const target=assets(q).find(a=>keyOf(a)===id);
@@ -203,7 +203,7 @@ function assetFilter(){
  const show=k=>!groups.size||groups.has(k);
  document.querySelectorAll('[data-asset-group]').forEach(el=>{el.hidden=!show(el.dataset.assetGroup)});
  document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group==='all'?!groups.size:groups.has(b.dataset.group))));
- const all=assets(q),visible=all.filter(a=>show(category(a))).length;
+ const all=assets(q).filter(a=>a.kind!=='skill-overview'),visible=all.filter(a=>show(category(a))).length;
  $('#asset-count').textContent=visible+' / '+all.length+' 项';$('#no-assets').hidden=visible>0;
 }
 function setRouteAsset(){
@@ -228,6 +228,10 @@ function review(keepDraft=false){
  '<div class="review-notes">'+(list.length?list.map(f=>'<article class="note" data-status="'+f.status+'"><div class="note-title"><span class="state">'+(f.status==='open'?'待修改':'已修改')+'</span> <small>'+esc(options.find(a=>a.key===f.assetId)?.label||(f.assetId??'整个角色'))+'</small></div><p>'+esc(f.text)+'</p><small>更新于 '+esc(date(f.updatedAt))+'</small>'+(f.completion?'<p class="completion">'+esc(f.completion.summary)+' · '+esc(f.completion.changeRef)+' · '+esc(date(f.completion.at))+(f.completion.assetIds?.length?' · '+esc(f.completion.assetIds.join('、')):'')+'</p>':'')+'<div class="note-actions"><button data-note="edit" data-id="'+esc(f.id)+'">编辑</button><button data-note="toggle" data-id="'+esc(f.id)+'">'+(f.status==='open'?'标记已修改':'重开批注')+'</button><button data-note="delete" data-id="'+esc(f.id)+'">删除</button></div></article>').join(''):'<p class="no-notes">'+(notes.length?'没有符合筛选的批注。':'还没有批注。点击资产旁的「批注」可直接选中它。')+'</p>')+'</div>';
  if(draft){$('#note-text').value=draft.$text;$('#target').value=draft.$target}
  const chosen=$('#target').value;
+ document.querySelectorAll('.skill-overview').forEach(b=>{
+  const n=notes.filter(f=>f.assetId===b.dataset.scope).length,badge=b.querySelector('.skill-review-count');
+  badge.hidden=n===0;badge.textContent=n;badge.title=n+' 条整招批注';
+ });
  document.querySelectorAll('[data-asset]').forEach(el=>el.classList.toggle('review-target',el.dataset.asset===chosen));
 }
 function restoreFilterFocus(attr,value){document.querySelector('#review [data-'+attr+'="'+CSS.escape(value)+'"]')?.focus({preventScroll:true})}

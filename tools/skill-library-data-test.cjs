@@ -20,7 +20,7 @@ for(const role of A.roster){
  assert.deepEqual(rows.map(r=>r.slot),tags);
  assert.deepEqual(A.skills(role.id),rows);
  const assets=A.assets(role.id).filter(x=>x.group==='skill');
- assert.equal(assets.length,20);
+ assert.equal(assets.length,24);
  for(const r of rows){
   n++;
   assert.equal(typeof r.name,'string');
@@ -31,6 +31,10 @@ for(const role of A.roster){
   assert.equal(r.frames.length,3);
   assert.equal(r.iconId,'skill.'+r.slot+'.icon');
   assert.equal(r.copyId,'skill.'+r.slot+'.copy');
+  const overview=assets.find(a=>a.id===r.overviewId);
+  assert.equal(overview.id,'skill.'+r.slot+'.overview');
+  assert.equal(overview.kind,'skill-overview');assert.equal(overview.url,'');
+  assert.deepEqual(overview.componentAssetIds,[r.iconId,r.copyId,...r.frames.map(f=>f.id)]);
   const sigs=[];
   for(const k of [r.iconId,...r.frames.map(f=>f.id)]){
    const svg=L.paint(role.id,k);
@@ -70,6 +74,7 @@ try{
  const at='2026-12-16T08:00:00.000Z',file=path.join(scratch,'skill-review.json');
  fs.writeFileSync(file,JSON.stringify({schemaVersion:1,descriptions:[],feedback:[
   {id:'bow-release',characterId:'hero:hunter',assetId:'skill.ult.fx.release',text:'试验：收窄释放画面',status:'open',createdAt:at,updatedAt:at},
+  {id:'hunter-ultimate',characterId:'hero:hunter',assetId:'skill.ult.overview',text:'试验：改为两阶段大招',status:'open',createdAt:at,updatedAt:at},
   {id:'paladin-copy',characterId:'hero:paladin',assetId:'skill.passive.copy',text:'试验：强调主将条件',status:'open',createdAt:at,updatedAt:at}
  ]}));
  const b=openBridge({repo:root,ledger:file});
@@ -81,6 +86,13 @@ try{
  const copy=b.context({feedbackId:'paladin-copy'}).index.assets[0];
  assert.equal(copy.path,'idle/skill-hero-data.js');
  assert.equal(copy.sourceKey,'hero:paladin/skill.passive.copy');
+ const overview=b.context({feedbackId:'hunter-ultimate'}).index.assets[0];
+ assert.equal(overview.sourceKey,'hero:hunter/skill.ult.overview');
+ assert.equal(overview.skillSlot,'ult');assert.equal(overview.componentAssetIds.length,5);
+ assert.ok(overview.relatedPaths.some(x=>x.path==='idle/hero-combat-budget.js'&&x.exists));
+ assert.match(overview.view,/asset=skill\.ult\.overview/);
+ const completed=b.complete({feedbackId:'hunter-ultimate',expectedUpdatedAt:at,changeRef:'qa-fixture',summary:'整招和单帧独立记录',assetIds:['skill.ult.overview','skill.ult.copy']});
+ assert.deepEqual(completed.completion.assetIds,['skill.ult.overview','skill.ult.copy']);
  const done=b.complete({feedbackId:'bow-release',expectedUpdatedAt:at,changeRef:'qa-fixture',summary:'已测试单帧回写',assetIds:['skill.ult.fx.release']});
  assert.deepEqual(done.completion.assetIds,['skill.ult.fx.release']);assert.equal(b.pending().total,1);
 }finally{fs.rmSync(scratch,{recursive:true,force:true})}

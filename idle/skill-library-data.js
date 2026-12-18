@@ -55,7 +55,7 @@ const PaperSkillLibrary=(()=>{
    const q=all[id][slot],base='skill.'+slot;
    const levels=id.startsWith('hero:')?heroLevels(id.slice(5),slot):[];
    return {slot,label:slots[slot],name:q.name,copy:q.copy,mechanic:mechanicFor(id,slot,q,levels),levels,status:q.status,motif:q.motif,palette:q.palette,
-    iconId:base+'.icon',copyId:base+'.copy',frames:frames.map((f,i)=>({...f,id:base+'.fx.'+f.phase,description:q.phases[i]}))};
+    overviewId:base+'.overview',iconId:base+'.icon',copyId:base+'.copy',frames:frames.map((f,i)=>({...f,id:base+'.fx.'+f.phase,description:q.phases[i]}))};
   }):[];
  }
  // Materialize images only for the character opened in the browser. Agent lookup needs paths, not payloads.
@@ -74,7 +74,13 @@ const PaperSkillLibrary=(()=>{
     ...(part==='skill-copy'?{text:row.copy}:{}),
     ...(part!=='skill-copy'?{fileName:id.replace(':','-')+'-'+assetId.replaceAll('.','-')+'.svg'}:{})
    });
-   return [asset(row.iconId,'skill-icon','图标'),asset(row.copyId,'skill-copy','说明文案'),
+   const overview={
+    id:row.overviewId,key:row.overviewId,label:row.label+' · '+row.name+' · 整招',
+    kind:'skill-overview',group:'skill',skillSlot:row.slot,sourceKey:id+'/'+row.overviewId,
+    path:copyPath,relatedPaths:['engine.js',id.startsWith('hero:')?'hero-combat-budget.js':'enemy-data.js','skill-visual-overrides.js','skill-visual.js'],
+    componentAssetIds:[row.iconId,row.copyId,...row.frames.map(f=>f.id)],url:''
+   };
+   return [overview,asset(row.iconId,'skill-icon','图标'),asset(row.copyId,'skill-copy','说明文案'),
     ...row.frames.map(frame=>asset(frame.id,'skill-fx',frame.label,frame.phase))];
   });
   if(memo.size>=8)memo.delete(memo.keys().next().value);

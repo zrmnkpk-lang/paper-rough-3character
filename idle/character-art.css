@@ -158,3 +158,8 @@ body.art-library{--art-line:#494139;--art-panel:#211f1e;--art-quiet:#bcb1a2;--ar
 @media(max-width:640px){.art-library .library-head nav{justify-content:flex-start}}
 
 .art-library .review-target{outline:1px solid var(--art-gold);outline-offset:1px}
+
+.skill-title-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;margin-bottom:4px}
+.art-library .skill-title-row h3{margin:0;min-width:0;overflow-wrap:anywhere}
+.art-library .skill-overview{background:#493727;border-color:#9b744d;color:#ffe4b9;white-space:nowrap;font-size:12px;padding:3px 7px}
+.skill-review-count{display:inline-block;border-radius:999px;padding:0 4px;margin-inline-start:5px;background:#e6bc80;color:#2b1b10;font-size:10px}
