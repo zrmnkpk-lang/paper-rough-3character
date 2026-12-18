@@ -92,10 +92,10 @@
 .friend.airborne .actor>img:not(.static-frame){animation:none}
 .cast-name{
  position:absolute;z-index:114;pointer-events:none;text-align:center;line-height:1.2;white-space:nowrap;
- padding:.28em .7em;color:#fff1c8;font-weight:700;font-size:clamp(11px,2.9cqh,18px);
- background:#29221ae8;border:1px solid #cdb385;box-shadow:0 3px 8px #23160788;border-radius:.28em;
+ color:#fff1c8;font:700 clamp(17px,2.35vmin,24px)/1.2 "Noto Serif CJK SC","Songti SC",SimSun,serif;
+ text-shadow:0 1px 2px #24180e,1px 0 #24180e,-1px 0 #24180e,0 -1px #24180e;
 }
-.cast-name.ult{color:#ffe6a7;border-color:#ffe0a0;background:#302119f4}
+.cast-name.ult{color:#ffe6a7}
 .paper-fx[data-fx=projectile]{filter:drop-shadow(0 0 3px var(--ink)) drop-shadow(0 2px 2px #1d1713cc);z-index:96}
 .paper-fx[data-fx=blade]{filter:drop-shadow(0 1px 3px #332416bb);z-index:94}
 
@@ -1423,10 +1423,6 @@ dialog:has(.settings-modal)>.gold{display:inline-block;margin:10px auto 0;min-wi
 .unit em{
  font-size:clamp(15px,1.95vmin,19px);font-weight:700;padding:2px 9px;
  border-radius:4px;border:1px solid #d7ae6899;box-shadow:0 2px 6px #090402bb;
-}
-.cast-name{
- font-size:clamp(17px,2.35vmin,24px);padding:.32em .88em;
- border-width:1.5px;box-shadow:0 4px 14px #140a04cc;
 }
 .float{font-size:clamp(22px,2.8vmin,28px);text-shadow:0 2px 4px #2a0d07,1px 0 2px #2a0d07}
 .scene .controls{gap:9px}

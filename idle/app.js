@@ -692,15 +692,23 @@ function feedback(e){
 function castName(board,u,kind,at){
  const n=document.createElement('span'),actor=document.getElementById('u'+u.key);
  if(!actor)return null;
+ // Only the latest cast owns the name slot for this actor.
+ for(const previous of present){
+  if(previous.node.matches('.cast-name[data-actor="'+u.key+'"]')){
+   previous.end=at;
+   previous.node.remove();
+  }
+ }
  n.className='cast-name '+kind;
  n.dataset.actor=String(u.key);n.textContent=skillNames(u,kind);board.appendChild(n);
  const dur=kind==='ult'?1.05:.82;
  const follow=()=>{
   // Read after units have been positioned and the paper scale for this frame is final.
   const bounds=board.getBoundingClientRect(),body=actor.querySelector('.life').getBoundingClientRect();
+  const top=Math.min(body.top,...Array.from(actor.querySelectorAll('.shield-meter:not([hidden]), em:not(:empty)'),el=>el.getBoundingClientRect().top));
   const growing=PM.ultScale(kind,visual-at+PM.release(kind))-1;
   n.style.left=(body.left-bounds.left+body.width*.5)+'px';
-  n.style.top=(body.top-bounds.top-(actor.classList.contains('has-shield')?16:7)-(lessMotion.matches?0:growing*board.clientHeight*.26))+'px';
+  n.style.top=(top-bounds.top-7-(lessMotion.matches?0:growing*board.clientHeight*.26))+'px';
  };
  follow();
  const a=n.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:1,transform:'translate(-50%,-100%)',offset:.74},{opacity:0,transform:'translate(-50%,-100%)'}],{duration:dur*1000,fill:'both'});
