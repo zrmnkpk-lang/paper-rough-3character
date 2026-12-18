@@ -1,0 +1,157 @@
+{
+  "version": 2,
+  "mode": "once",
+  "previousVersion": "archived line-art shapes",
+  "assets": [
+    {
+      "id": "armor-break",
+      "label": "碎甲",
+      "icon": "icons/armor-break.webp",
+      "cue": "cues/armor-break.webp",
+      "anchor": "BODY_CENTER",
+      "placement": "torso-layer",
+      "durationMs": 340,
+      "painterly": true
+    },
+    {
+      "id": "vulnerable",
+      "label": "易伤",
+      "icon": "icons/vulnerable.webp",
+      "cue": "cues/vulnerable.webp",
+      "anchor": "BODY_CENTER",
+      "placement": "torso-layer",
+      "durationMs": 360,
+      "painterly": true
+    },
+    {
+      "id": "stun",
+      "label": "眩晕",
+      "icon": "icons/stun.webp",
+      "cue": "cues/stun.webp",
+      "anchor": "HEAD_EFFECT",
+      "placement": "head-shoulder",
+      "durationMs": 410,
+      "painterly": true
+    },
+    {
+      "id": "haste",
+      "label": "急速",
+      "icon": "icons/haste.webp",
+      "cue": "cues/haste.webp",
+      "anchor": "BODY_CENTER",
+      "placement": "torso-layer",
+      "durationMs": 310,
+      "painterly": true
+    },
+    {
+      "id": "poison",
+      "label": "中毒",
+      "icon": "icons/poison.webp",
+      "cue": "cues/poison.webp",
+      "anchor": "BODY_CENTER",
+      "placement": "torso-layer",
+      "durationMs": 410,
+      "painterly": true
+    },
+    {
+      "id": "weakness",
+      "label": "虚弱",
+      "icon": "icons/weakness.webp",
+      "cue": "cues/weakness.webp",
+      "anchor": "BODY_CENTER",
+      "placement": "torso-layer",
+      "durationMs": 360,
+      "painterly": true
+    },
+    {
+      "id": "burn",
+      "label": "灼烧",
+      "icon": "icons/burn.webp",
+      "cue": "cues/burn.webp",
+      "anchor": "BODY_CENTER",
+      "placement": "torso-layer",
+      "durationMs": 420,
+      "painterly": true
+    },
+    {
+      "id": "root",
+      "label": "缠绕",
+      "icon": "icons/root.webp",
+      "cue": "cues/root.webp",
+      "anchor": "GROUND_FX",
+      "placement": "ground-contact",
+      "durationMs": 450,
+      "painterly": true
+    },
+    {
+      "id": "freeze",
+      "label": "冻结",
+      "icon": "icons/freeze.webp",
+      "cue": "cues/freeze.webp",
+      "anchor": "GROUND_FX",
+      "placement": "ground-contact",
+      "durationMs": 450,
+      "painterly": true
+    },
+    {
+      "id": "taunt",
+      "label": "嘲讽",
+      "icon": "icons/taunt.webp",
+      "cue": "cues/taunt.webp",
+      "anchor": "HEAD_EFFECT",
+      "placement": "head-shoulder",
+      "durationMs": 340,
+      "painterly": true
+    },
+    {
+      "id": "slow",
+      "label": "减速",
+      "icon": "icons/slow.webp",
+      "cue": "cues/slow.webp",
+      "anchor": "BODY_CENTER",
+      "placement": "torso-layer",
+      "durationMs": 390,
+      "painterly": true
+    },
+    {
+      "id": "curse",
+      "label": "诅咒",
+      "icon": "icons/curse.webp",
+      "cue": "cues/curse.webp",
+      "anchor": "BODY_CENTER",
+      "placement": "torso-layer",
+      "durationMs": 450,
+      "painterly": true
+    },
+    {
+      "id": "heal",
+      "label": "回血",
+      "icon": null,
+      "cue": "cues/heal.webp",
+      "anchor": "BODY_CENTER",
+      "placement": "torso-layer",
+      "durationMs": 420,
+      "painterly": true
+    },
+    {
+      "id": "rage",
+      "label": "回复怒气",
+      "icon": null,
+      "cue": "cues/rage.webp",
+      "anchor": "BODY_CENTER",
+      "placement": "torso-layer",
+      "durationMs": 380,
+      "painterly": true
+    },
+    {
+      "id": "shield",
+      "label": "护盾",
+      "icon": null,
+      "cue": "cues/shield.webp",
+      "anchor": "BODY_CENTER",
+      "placement": "torso-layer",
+      "durationMs": 420,
+      "painterly": true
+    }
+  ]
+}

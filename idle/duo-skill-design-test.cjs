@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),D=require('./duo-skill-design-data.js');
 const rel=file=>path.join(__dirname,file);
 assert.equal(D.rows.length,8);assert.equal(new Set(D.rows.map(s=>s.key)).size,8);
 for(const row of D.rows)for(const a of row.art){
- assert.ok(D.assets[a],a);assert.match(fs.readFileSync(rel(D.dir+a+'.svg'),'utf8'),/<svg/);
+ assert.ok(D.assets[a],a);assert.equal(fs.readFileSync(rel(D.file(a))).subarray(8,12).toString(),'WEBP');
 }
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']});
@@ -36,15 +36,15 @@ for(const row of D.rows)for(const a of row.art){
     return p.locator('#time').evaluate((el,t)=>{window.paint=[];el.value=t;el.dispatchEvent(new Event('input'));return window.paint},time);
    }
    let frame=await draw(1.14);
-   let arrows=frame.filter(i=>i.src.endsWith('/rain-arrow.svg'));
+   let arrows=frame.filter(i=>i.src.endsWith('/rain-arrow.webp'));
    assert.equal(arrows.length,8);assert.equal(new Set(arrows.map(a=>a.xy.join(','))).size,8);
    await p.locator('[data-key="warden.ult"]').click();
    await p.locator('#assets img').evaluateAll(a=>Promise.all(a.map(i=>i.decode())));
    frame=await draw(1.89);
-   assert.ok(frame.some(i=>i.src.endsWith('/execution-slash.svg')));
+   assert.ok(frame.some(i=>i.src.endsWith('/execution-slash.webp')));
    await p.locator('#outcome').uncheck();
    frame=await draw(1.89);
-   assert.ok(!frame.some(i=>i.src.endsWith('/execution-slash.svg')));
+   assert.ok(!frame.some(i=>i.src.endsWith('/execution-slash.webp')));
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
    assert.deepEqual(errors,[]);
    await p.goto(pathToFileURL(rel('character-art.html')).href+'?character=hero%3Ahunter');

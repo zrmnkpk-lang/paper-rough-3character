@@ -3,3 +3,19 @@
 @media(max-width:550px){.stage{height:310px}.status-hud{top:8%}.bar{width:64px}.hud-icons img{width:16px;height:16px}.mast{align-items:start}.mast nav{display:grid;gap:1px;white-space:nowrap}.rules{grid-template-columns:1fr}.pick-grid{gap:5px}.playbar{gap:5px 8px}.stage-note{font-size:9px}}
 @media(max-width:350px){.pick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles .larger{width:31px;height:31px}}
 @media(prefers-reduced-motion:reduce){.cue[data-phase=playing]{animation:none;opacity:.86}.cue[data-phase=playing] .cue-sweep,.cue[data-phase=playing] .cue-glyph{animation:none}}
+
+/* Painted VFX surround the actual character, with backlight behind the paper sprite. */
+.cue{width:clamp(175px,28vw,275px);top:auto;bottom:30px;translate:-50% 0}
+.cue .cue-bitmap{width:100%;height:clamp(185px,28vw,255px);object-fit:contain;display:block;filter:drop-shadow(0 0 8px #dcb87d50)}
+.cue.painted-back{z-index:0;filter:blur(3px);scale:1.10}
+.cue[data-anchor=HEAD_EFFECT]{top:27%;bottom:auto}
+.cue[data-anchor=HEAD_EFFECT] .cue-bitmap{height:115px}
+.cue[data-anchor=GROUND_FX]{top:auto;bottom:14px;translate:-50% 0}
+.cue[data-anchor=GROUND_FX] .cue-bitmap{height:117px}
+.stage[data-phase=poster] .painted-back{opacity:.58}
+.stage[data-phase=playing] .painted-back{animation:paint-once var(--time) ease-out both}
+.stage[data-phase=playing] #cue{animation:paint-once var(--time) ease-out both}
+.stage[data-effect=heal] .cue-bitmap{filter:drop-shadow(0 0 13px #eabb6380)}
+@keyframes paint-once{0%{opacity:0;transform:translateY(9px) scale(.87)}28%{opacity:1;transform:scale(1)}56%{opacity:.94}100%{opacity:0;transform:translateY(-11px) scale(1.09)}}
+@media(max-width:550px){.cue{width:200px}.cue .cue-bitmap{height:198px}.cue[data-anchor=HEAD_EFFECT] .cue-bitmap,.cue[data-anchor=GROUND_FX] .cue-bitmap{height:100px}}
+@media(prefers-reduced-motion:reduce){.stage[data-phase=playing] .painted-back,.stage[data-phase=playing] #cue{animation:none;opacity:.86}}

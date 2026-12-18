@@ -22,11 +22,11 @@
 <li><strong>站定与挂点：</strong>普攻和技能演出期间不自行追人，收势后再移动；画面探步不挪格。远程释放从该招关键帧校准武器位置；弹体离手后独立，命中特效绑定实际目标。</li>
 <li><strong>拆件与验收：</strong>角色动作、施法／弹体／命中／持续／消散、技能专属施加提示与共用状态图标分层。出图单须写明各段时间、事件、挂点和镜像；在小屏、反向、免疫、多段与暂停倍速下检查。</li>
 </ul><div class="links"><a href="duo-motion-review.html">逐帧动作验收 ↗</a><a href="duo-skill-design.html">猎手与夜巡者 · 技能样板 ↗</a><a href="https://github.com/zrmnkpk-lang/paper-rough-3character/blob/main/docs/%E6%88%98%E6%96%97%E5%8A%A8%E4%BD%9C%E4%B8%8E%E7%89%B9%E6%95%88.md">完整动作档案与制作清单 ↗</a><a href="#status-semantics">状态与提示分层 ↗</a></div></section>
-<section id="skills"><p class="eyebrow">战斗通用 / 出图标准</p><h2>技能、状态与特效出图标准</h2><p>技能图标和技能分镜遵守这里的规格，但成品按角色归档。女巫仅作为共用标准的示例。</p>
+<section id="skills"><p class="eyebrow">战斗通用 / 出图标准</p><h2>技能、状态与特效出图标准</h2><p>技能图标按角色归档，用绘制构图。技能特效与单次提示必须是战场上的光、雾、碎片、纸艺或实体材质，不许把技能或状态图标拉大代用。神官治疗、脚底冰霜和火焰仅规定精度，不是所有效果都做圈。</p>
   <div class="standards-grid">
    <div class="standards-rules">
     <article aria-labelledby="rule-a"><h3 id="rule-a"><b>A</b> 技能图标</h3><p>偏写实手绘、真实体积与方向光。圆形细金框，内窗和图符分层；以孤焰的单火球、弹焰的入射爆点、焚天的多火柱区分招式。</p><small>256×256 透明母图 · 64×64 框系 · 44 安全区</small></article>
-    <article aria-labelledby="rule-b"><h3 id="rule-b"><b>B</b> 状态图标</h3><p>简化 GUI，固定线重和圆角方底。易伤用琥珀裂盾，灼烧用珊瑚红火舌，头顶并排。示意图有纸纹，实装小图去掉纸纹与光晕。</p><small>24×24 SVG · 18 符号安全区 · 16 px 验收</small></article>
+    <article aria-labelledby="rule-b"><h3 id="rule-b"><b>B</b> 状态图标</h3><p>精绘材质、圆角底板和明暗层次，但轮廓优先。易伤的整枚裂盾、灼烧的分叉火舌、碎甲的分离甲片在小尺寸也要一眼区分。</p><small>精绘透明母图 · 34 / 16 px 实际尺寸验收</small></article>
     <article aria-labelledby="rule-c"><h3 id="rule-c"><b>C</b> 单次效果提示</h3><p>回血是淡绿短环＋十字；回怒是金色短弧＋上升符号。挂在受益角色胸腹，只播一次，不占头顶常驻栏。</p><small>256×256 透明母层 · BODY_CENTER · 0.25–0.50 秒建议</small></article>
     <article aria-labelledby="rule-d"><h3 id="rule-d"><b>D</b> 技能特效</h3><p>杖尖聚火、实体火球、敌人命中短闪、脚下低火持续，最后独立消散。偏写实火焰，保留纸艺边缘与体积；人物、背景、状态标记均独立。</p><small>960×540 起的分镜板 · 起势 / 飞行 / 命中 / 持续 / 收束分层</small></article>
    </div>
@@ -35,9 +35,9 @@
 
 <article id="status-semantics" class="panel-asset status-contract" aria-labelledby="status-contract-title">
 <div><p class="eyebrow">同一状态，多种施加表现</p><h3 id="status-contract-title">头顶认状态，短提示认招式</h3><p><strong>状态图标：</strong>只按状态 ID 取图。同一目标无论被谁施加中毒，都只显示一枚同样的骷髅；层数、时长按战斗规则更新。</p><p><strong>施加提示：</strong>可随技能改变材质、方向和挂点，成功施加只播一次。没有专属版时用通用提示，两版不叠播。</p></div>
-<div><p><img class="status-proof-icon" alt="头顶统一的中毒骷髅" src="assets/combat-status/icons/poison.svg" width="24" height="24"> <strong>中毒 · 两种来源，一个图标</strong></p><p>药瓶：脚边毒液溅开、气泡短闪。<br>毒箭：沿箭的来向在目标身上闪过窄束毒雾。</p><small>这两个是设计示例，不代表技能已实装。免疫不播成功提示；刷新不重播强闪；持续效果另做。</small></div>
+<div><p><img class="status-proof-icon" alt="头顶统一的中毒骷髅" src="assets/combat-status/polished/icons/poison.webp" width="24" height="24"> <strong>中毒 · 两种来源，一个图标</strong></p><p>药瓶：脚边毒液溅开、气泡短闪。<br>毒箭：沿箭的来向在目标身上闪过窄束毒雾。</p><small>这两个是设计示例，不代表技能已实装。免疫不播成功提示；刷新不重播强闪；持续效果另做。</small></div>
 </article>
-<div class="links"><a href="combat-status-review.html">12 种状态图标与 15 种通用提示 ↗</a><a href="https://github.com/zrmnkpk-lang/paper-rough-3character/blob/main/docs/%E6%8A%80%E8%83%BD%E4%B8%8E%E7%8A%B6%E6%80%81%E7%BE%8E%E6%9C%AF%E5%87%BA%E5%9B%BE%E6%A0%87%E5%87%86.md">完整出图与导出标准 ↗</a></div></section>
+<div class="links"><a href="combat-status-review.html">精绘状态与通用提示 · 实战尺寸 ↗</a><a href="https://github.com/zrmnkpk-lang/paper-rough-3character/blob/main/docs/%E6%8A%80%E8%83%BD%E4%B8%8E%E7%8A%B6%E6%80%81%E7%BE%8E%E6%9C%AF%E5%87%BA%E5%9B%BE%E6%A0%87%E5%87%86.md">完整出图与导出标准 ↗</a></div></section>
 <section id="characters"><p class="eyebrow">03 / CHARACTER ASSETS</p><h2>角色专属</h2><p>按英雄和敌人进入角色档案。共享边框与装饰不重复列入角色资产，头像和书签只验收该角色的裁切取景。</p><ul><li><strong>立绘与裁切：</strong>白边全身剪纸、头像和书签裁切、普通半身立绘、玻璃大招半身立绘。</li><li><strong>动作与锚点：</strong>待机、行走、普攻及施法帧；远程角色的发射点和所用弹道映射。</li><li><strong>技能：</strong>队长技能与普攻分开，另列被动、小技能、大招；各自归档图标、文案、分镜及批注。敌人不设队长技能。</li></ul><div class="links"><a href="character-art.html">进入角色资产库 ↗</a><a href="portrait-review.html">对照立绘与裁切 ↗</a></div></section>
 <section id="checks"><p class="eyebrow">CHECKLIST</p><h2>交付检查</h2><ol><li>剪纸角色暖黄白边，敌人纸边偏灰；不把剪纸轮廓边当作卡框。头像、胸像、半身画均等比裁切，不拉伸。</li><li>状态图标按 16 px 和深浅底检查；施加提示只播一次，不混作持续地效。技能特效把施法、弹体、命中、持续和收束所需的图层分开交付。</li><li>普通和玻璃卡并排检查同尺寸、同中心。单独预览透明源图；在手机尺寸检查头顶 HUD 和特效是否遮挡、溢出。</li></ol>
 <div class="links"><a href="https://github.com/zrmnkpk-lang/paper-rough-3character/blob/main/docs/%E9%80%9A%E7%94%A8%E7%BE%8E%E6%9C%AF%E8%A7%84%E8%8C%83.md">可独立阅读的规范文档 ↗</a><a href="character-art.html">角色专项资产与批注 ↗</a></div></section>

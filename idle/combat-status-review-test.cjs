@@ -20,9 +20,10 @@ try {
    assert.equal(await p.locator('#preview-name').innerText(),a.label);
    assert.equal(await p.locator('#cue').getAttribute('data-anchor'),a.anchor);
    assert.equal(await p.locator('#cue').getAttribute('data-phase'),'poster');
-   assert.equal(await p.locator('#cue svg g[data-layer]').count(),3);
+   assert.equal(await p.locator('#cue .cue-bitmap, #cue-back .cue-bitmap').count(),2);
+   await p.locator('#cue .cue-bitmap').evaluate(e=>e.decode());
    assert.equal(await p.locator('#hud-icons img').count(),a.status?1:0);
-   assert.match(await p.locator('#cue-source').getAttribute('href'),new RegExp('/'+a.id+'\\.svg$'));
+   assert.match(await p.locator('#cue-source').getAttribute('href'),new RegExp('/'+a.id+'\\.webp$'));
    assert.equal(await p.locator('#icon-source').isVisible(),a.status);
   }
   await p.locator('#freeze').uncheck();

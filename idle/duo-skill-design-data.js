@@ -1,7 +1,7 @@
 'use strict';
 /* Review-only production tracks. No imports from, or writes to, the combat engine. */
 const DuoSkillDesign=(()=>{
- const a='assets/duo-skill-fx/';
+ const a='assets/duo-skill-fx/polished/';
  const assets={
   'quick-string':['急弦·金绿弓弦双纹','apply','受益者 BODY_CENTER'],
   'critical-flash':['暴击·琥珀锐星','impact','受击者 BODY_CENTER'],
@@ -18,6 +18,9 @@ const DuoSkillDesign=(()=>{
   'arrive-cut':['瞬移·终点展开','arrival','终点 ROOT'],
   'shadow-haste':['影步·冷紫急速短环','apply','施放者 BODY_CENTER'],
   'execution-slash':['处决·独立月刃','impact','实际命中者 BODY_CENTER'],
+  'shadow-hit':['处决·冷紫命中锐光','impact','实际命中者 BODY_CENTER'],
+  'shadow-residue':['瞬移·墨雾余韵','settle','终点 ROOT'],
+  'arrow-dust':['箭击·细碎余光','settle','实际命中者 BODY_CENTER'],
   'execution-break':['击杀连发·断开的墨羽','confirm','确认击杀目标 BODY_CENTER']
  };
  const rows=[
@@ -39,7 +42,7 @@ const DuoSkillDesign=(()=>{
    notes:'拉弓蓄力幅度比普攻大。箭不能撞到第一个人就消失；同一支箭对同一个敌人只结算一次；具体伤害倍率本轮不改。',
    cues:'长箭约为同画面普攻箭的 1.45 倍，保留木杆、金属箭簇和短尾迹。每名实际命中者单独起纸屑，Lv.5 眩晕成功才显示通用星轨图标。',
    phases:[[0,'转肩搭箭'],[.19,'长弓拉满，箭尖亮'],[.53,'平放一箭贯穿'],[.89,'收弓']],
-   art:['piercing-arrow','arrow-wake','arrow-hit']},
+   art:['piercing-arrow','arrow-wake','arrow-hit','arrow-dust']},
   {key:'hunter.ult',hero:'hunter',slot:'ult',title:'箭雨',type:'大招',length:2.45,
    rule:'以约 45° 向上射出 8 支箭；每支造成 65% 攻击力伤害。Lv.5 时这些箭额外提高 20 个百分点暴击率。',
    notes:'八支箭共享一次朝上拉满的动作，但每支单独确定起点时刻、抛物线、落点和暴击结果。实际落点和目标由战斗事件给出，预览用固定目标演示，不擅自改成八人各一箭。',
@@ -63,14 +66,14 @@ const DuoSkillDesign=(()=>{
    notes:'出手时目标血量按实际剩余生命值，而非生命比例；从目标面向取身后。脚点只在实际位移事件变更，不画跨屏冲刺，也不凭表现新增伤害。攻速提升幅度未定。',
    cues:'起点收成冷紫纸缝，终点从脚下展开薄墨；同一角色出现且只有一个真身。落位后身体淡紫双弧短闪，头顶继续使用通用急速图标。',
    phases:[[0,'低身收双刀'],[.19,'起点影纸内折'],[.53,'从目标身后展开'],[.89,'收势并挂急速']],
-   art:['vanish-cut','arrive-cut','shadow-haste']},
+   art:['vanish-cut','arrive-cut','shadow-haste','shadow-residue']},
   {key:'warden.ult',hero:'warden',slot:'ult',title:'影袭处决',type:'大招',length:2.5,
    rule:'瞬移至全场当前生命值最低的敌人身后，造成一次重击。Lv.5 仅在确认击杀后追加触发一次，最多追加一次。',
    notes:'小技能同款起点和终点瞬移，可共用素材；现身后增加停顿和斩击动作，和只得急速的小技能区分。第二段只在击杀事件、仍有存活目标且有合法落点时演出；重击倍率未定。',
    cues:'终点展开之后才出现明确的紫白月刃和目标处锐光；追加时先露出短断羽确认信号，再按新目标拼一轮消失→落位→斩。未击杀的分支不出现追加提示。',
    phases:[[0,'低身交叉双刀'],[.32,'起点向内收拢'],[.62,'目标身后现身重斩'],[1.36,'结束收势；若确认击杀可追加']],
-   art:['vanish-cut','arrive-cut','execution-slash','execution-break']}
+   art:['vanish-cut','arrive-cut','execution-slash','shadow-hit','execution-break','shadow-residue']}
  ];
- return {assets,rows,dir:a};
+ return {assets,rows,dir:a,file:id=>a+id+'.webp'};
 })();
 if(typeof module!=='undefined')module.exports=DuoSkillDesign;

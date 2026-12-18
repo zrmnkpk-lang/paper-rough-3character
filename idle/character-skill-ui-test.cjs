@@ -24,18 +24,17 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    const decoded=await page.evaluate(async()=>{
     const imgs=[...document.querySelectorAll('#skill-section img')];
     await Promise.all(imgs.map(i=>i.decode()));
-    return {n:imgs.length,w:document.documentElement.scrollWidth,distinct:new Set(imgs.map(i=>i.src)).size,firstWidths:[...document.querySelectorAll('.skill-panel:first-of-type .skill-image')].map(i=>i.getBoundingClientRect().width)};
+    return {n:imgs.length,w:document.documentElement.scrollWidth,allPainted:imgs.every(i=>i.src.includes('/skill-icons-painted/'))};
    });
-   assert.equal(decoded.n,20);assert.equal(decoded.w,width);assert.equal(decoded.distinct,20);
-   assert.ok(decoded.firstWidths.every(n=>n>260),JSON.stringify(decoded.firstWidths));
+   assert.deepEqual(decoded,{n:4,w:width,allPainted:true});
    assert.equal(await page.locator('.scope [data-scope="skill.main.fx.release"][aria-pressed=true]').count(),1);
-   const t=page.locator('[data-asset="skill.main.fx.release"]');
-   await t.locator('[data-zoom]').click();
+   const t=page.locator('[data-asset="skill.main.fx.release"]'),painted=page.locator('[data-asset="skill.ult.icon"]');
+   await painted.locator('[data-zoom]').click();
    assert.ok(await page.locator('#skill-zoom').isVisible());
-   assert.equal(await page.locator('#zoom-image').getAttribute('src'),await t.locator('img').getAttribute('src'));
+   assert.match(await page.locator('#zoom-image').getAttribute('src'),/warden-ult\.webp$/);
    await page.keyboard.press('Escape');
    assert.equal(await page.locator('#skill-zoom').isVisible(),false);
-   await t.locator('[data-zoom]').click();await page.locator('#zoom-feedback').click();
+   await t.locator('[data-scope]').click();
    await page.locator('#note-text').fill('仅修改释放帧颜色');
    await page.locator('#feedback-form > button').first().click();
    assert.match(await page.locator('#review .note').innerText(),/仅修改释放帧颜色/);

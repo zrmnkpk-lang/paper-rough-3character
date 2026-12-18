@@ -6,7 +6,7 @@
  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
  const alive={t:0,playing:false,raf:0};
  const initial=new URL(location.href).searchParams.get('skill'), images=new Map();
- const assets='assets/', status=assets+'combat-status/icons/';
+ const assets='assets/', status=assets+'combat-status/polished/icons/';
  const urls={forest:assets+'vista-woods.webp',enemy:assets+'knight.webp',ally:assets+'heroes/paladin-idle.webp',caster:assets+'heroes/cleric-idle.webp'};
  let row=D.rows.find(s=>s.key===initial)??D.rows[0];
  const critCheck=()=>$('outcome').checked, cap=()=>$('rank').checked, mirror=()=>$('mirror').checked;
@@ -16,8 +16,8 @@
  }
  function usable(i){return i.complete&&i.naturalWidth>0}
  function fx(id,x,y,w,h=w,alpha=1,rotate=0){
-  const i=get(D.dir+id+'.svg');if(!usable(i)||alpha<=0)return;
-  g.save();g.globalAlpha=clamp(alpha);g.translate(x,y);g.rotate(rotate);g.drawImage(i,-w/2,-h/2,w,h);g.restore();
+  const i=get(D.file(id));if(!usable(i)||alpha<=0)return;
+  g.save();g.globalAlpha=clamp(alpha);g.translate(x,y);g.rotate(rotate);const scale=Math.min(w/i.naturalWidth,h/i.naturalHeight);const dw=i.naturalWidth*scale,dh=i.naturalHeight*scale;g.drawImage(i,-dw/2,-dh/2,dw,dh);g.restore();
  }
  function text(s,x,y,c='#ffe9b9',px=17){
   g.save();g.translate(x,y);if(mirror())g.scale(-1,1);
@@ -25,7 +25,7 @@
   g.strokeStyle='#191720';g.lineWidth=4;g.strokeText(s,0,0);g.fillStyle=c;g.fillText(s,0,0);g.restore();
  }
  function ellipse(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
- function icon(id,x,y){const i=get(status+id+'.svg');if(usable(i))g.drawImage(i,x-12,y-12,24,24)}
+ function icon(id,x,y){const i=get(status+id+'.webp');if(usable(i))g.drawImage(i,x-12,y-12,24,24)}
  const pulse=(t,start,len=.32)=>t<start||t>start+len?0:Math.sin(Math.PI*(t-start)/len);
  function travel(from,to,u,peak){
   const t=clamp(u),dx=to[0]-from[0],dy=to[1]-from[1];
@@ -101,7 +101,7 @@
   }else if(passive){
    const q=travel(start,[targets[0][0],targets[0][1]-74],(t-launch)/.28,0);
    if(t>=launch&&t<.58)fx('rain-arrow',q.x,q.y,72,13,1,q.heading);
-   fx(critCheck()?'critical-flash':'arrow-hit',targets[0][0],targets[0][1]-77,75,75,pulse(t,.58,.42));
+   fx(critCheck()?'critical-flash':'arrow-hit',targets[0][0],targets[0][1]-77,104,104,pulse(t,.58,.42));
    if(critCheck()&&t>.60&&t<.98)text('暴击',targets[0][0],targets[0][1]-145,'#ffe095');
    if(cap()){const p=[335,377];ellipse(...p,26,7,'#111a1f88');dude(urls.ally,...p,92);
     fx('critical-gift',p[0],p[1]-49,56,56,pulse(t,.06,.39));
@@ -116,7 +116,8 @@
    }
    targets.forEach((p,i)=>{
     const arrive=launch+(p[0]-start[0])/speed;
-    fx('arrow-hit',p[0],p[1]-95,60,60,pulse(t,arrive,.33));
+    fx('arrow-hit',p[0],p[1]-95,76,73,pulse(t,arrive,.31));
+    fx('arrow-dust',p[0]+13,p[1]-84,80,70,pulse(t,arrive+.08,.42)*.47);
     if(cap()&&t>=arrive&&t<arrive+2)icon('stun',p[0]+2,p[1]-157);
     if(t>=arrive&&t<arrive+.18)text('贯穿',p[0],p[1]-175,'#e5edbc',14);
    });
@@ -125,7 +126,7 @@
  function teamBuff(t,stealth){
   const allies=[[396,352],[575,352],[754,352]];
   actor(stealth?'warden':'hunter',...origin,{});
-  if(!stealth&&t>.07&&t<.4)fx('quick-string',origin[0],origin[1]-68,100,95,pulse(t,.04,.40));
+  if(!stealth&&t>.07&&t<.4)fx('quick-string',origin[0],origin[1]-77,141,152,pulse(t,.04,.40));
   if(!stealth&&t>=.1)icon('haste',origin[0],origin[1]-177);
   allies.forEach((p,i)=>{
    const ranged=i===2;
@@ -134,7 +135,7 @@
    ellipse(...p,34,10,'#0b1114aa');
    dude(ranged?urls.caster:urls.ally,...p,128,false,stealth&&!ranged&&t<.42?.8:1);
    if(!stealth||!ranged){
-    fx(stealth?'stealth-fold':'quick-string',p[0],p[1]-62,98,102,pulse(t,.06+i*.06,.43));
+    fx(stealth?'stealth-fold':'quick-string',p[0],p[1]-62,135,140,pulse(t,.06+i*.06,.43));
     if(t>=.10&&(!stealth||t<5&&spent<3)){
      if(stealth){fx('stealth-icon',p[0]-8,p[1]-148,24);text(String(3-spent),p[0]+16,p[1]-143,'#e0cdf4',12)}
      else icon('haste',p[0],p[1]-148);
@@ -151,7 +152,7 @@
   actor('warden',...origin,{tilt:value*-.08});
   if(value>0){
    actor('warden',origin[0]-22,origin[1],{ghost:true,alpha:value*.58,tilt:-.12});
-   fx('dodge-echo',origin[0]-21,origin[1]-66,112,124,value*.68);
+   fx('dodge-echo',origin[0]-21,origin[1]-69,142,167,value*.68);
    text('闪避',origin[0],origin[1]-178,'#e2cffb');
   }else if(!critCheck())fx('arrow-hit',origin[0],origin[1]-73,50,50,pulse(t,.42,.25));
   if(t>.06&&t<.42)dotted(605,250,270,250,'#d2b4a070');
@@ -169,12 +170,13 @@
     file:t<.08||t>(ult?2.25:1.25)?'idle':'duo-basic',cell:t<.08||t>(ult?2.25:1.25)?null:[t<launch?1:ult&&(t<.91||redone&&t<2.04)?3:4,0],
     flip:moved,alpha:currentAlpha,tilt:ult&&moved&&t<.85?-.09:0
   });
-  fx('vanish-cut',origin[0],origin[1]-65,120,150,pulse(t,launch-.30,.31));
-  fx('arrive-cut',dest[0],dest[1]-60,127,142,pulse(t,launch,.36));
+  fx('vanish-cut',origin[0],origin[1]-65,154,178,pulse(t,launch-.30,.31));
+  fx('arrive-cut',dest[0],dest[1]-60,154,178,pulse(t,launch,.36));
+  if(moved&&!redone)fx('shadow-residue',dest[0]+8,dest[1]-51,140,122,pulse(t,launch+.11,.49)*.35);
   if(ult){
    const impact=(p,l)=>{
     fx('execution-slash',p[0]+22,p[1]-82,153,135,pulse(t,l,.39),.12);
-    fx('critical-flash',p[0],p[1]-92,64,64,pulse(t,l+.06,.26)*.8);
+    fx('shadow-hit',p[0],p[1]-92,103,96,pulse(t,l+.06,.26)*.86);
    };
    impact(first,launch+.02);
    if(repeat){
@@ -185,7 +187,7 @@
     impact(second,again+.03);
    }
   }else{
-   fx('shadow-haste',dest[0],dest[1]-76,106,110,pulse(t,launch+.04,.40));
+   fx('shadow-haste',dest[0],dest[1]-76,149,158,pulse(t,launch+.04,.40));
    if(t>launch+.11)icon('haste',dest[0],dest[1]-177);
    if(cap()&&t<.42)text('Lv.5 · 开场触发',origin[0],origin[1]-173,'#e5cafa',15);
   }
@@ -230,7 +232,7 @@
   $('phases').replaceChildren(...s.phases.map(([t,label])=>button(t.toFixed(2)+'s '+label,()=>go(t))));
   $('assets').replaceChildren(...s.art.map(key=>{
    const [name,phase,anchor]=D.assets[key],a=document.createElement('article'),i=document.createElement('img'),p=document.createElement('strong'),m=document.createElement('small'),link=document.createElement('a');
-   i.src=D.dir+key+'.svg';i.alt=name;p.textContent=name;m.textContent=phase+' · '+anchor;link.href=i.src;link.download=key+'.svg';link.textContent='下载 SVG';a.append(i,p,m,link);return a;
+   i.src=D.file(key);i.alt=name;p.textContent=name;m.textContent=phase+' · '+anchor;link.href=i.src;link.download=key+'.webp';link.textContent='下载透明贴图';a.append(i,p,m,link);return a;
   }));
   const poster={'hunter.leader':.22,'hunter.passive':.73,'hunter.skill':.94,'hunter.ult':1.02,
    'warden.leader':.27,'warden.passive':.56,'warden.skill':.72,'warden.ult':.80};
@@ -247,7 +249,7 @@
  for(const id of ['rank','outcome','mirror'])$(id).onchange=()=>render(alive.t);
  Object.values(urls).forEach(get);
  for(const id of ['hunter','warden'])for(const file of ['idle','duo-basic'])get(heroPath(id,file));
- Object.keys(D.assets).map(key=>D.dir+key+'.svg').forEach(get);
- get(status+'haste.svg');get(status+'stun.svg');get(D.dir+'stealth-icon.svg');
+ Object.keys(D.assets).map(D.file).forEach(get);
+ get(status+'haste.webp');get(status+'stun.webp');get(D.file('stealth-icon'));
  choose(row);
 })();

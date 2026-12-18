@@ -183,13 +183,26 @@ function skillsFor(q){
  return library.forCharacter(q.id).map(s=>({...s,icon:aa.get(s.iconId),copyAsset:aa.get(s.copyId),overview:aa.get(s.overviewId),
   frames:s.frames.map(f=>({...aa.get(f.id),...f,alt:s.name+' · '+f.label}))}));
 }
+// Keep retired art IDs for historical notes; do not present line art as finished assets.
+function publishedSkillArt(q,id){
+ const slot=/^skill\.(leader|passive|skill|ult)\.icon$/.exec(id)?.[1];
+ return slot&&['hero:hunter','hero:warden'].includes(q.id)
+  ?'assets/skill-icons-painted/'+q.slug+'-'+slot+'.webp':null;
+}
 function skillSection(q){
  const skills=skillsFor(q);
  const motionPlan=s=>['hero:hunter','hero:warden'].includes(q.id)&&['leader','passive','skill','ult'].includes(s.slot)?
   '<a class="skill-standards-link" href="duo-skill-design.html?skill='+encodeURIComponent(q.slug+'.'+s.slot)+'" target="_blank" rel="noopener">动作与特效预案 ↗</a>':'';
 
  if(!skills.length)return '';
- const zoomButton=(a,classes='',contents='')=>a?.url?'<button class="skill-art-focus '+classes+'" type="button" data-zoom="'+esc(a.id)+'" aria-label="放大 '+esc(a.alt||a.label)+'"><img loading="lazy" decoding="async" src="'+esc(a.url)+'" alt="'+esc(a.alt||a.label)+'">'+contents+'</button>':'';
+ const zoomButton=a=>{
+  const url=a?.id&&publishedSkillArt(q,a.id);
+  return url?'<button class="skill-art-focus" type="button" data-zoom="'+esc(a.id)+'" aria-label="放大 '+esc(a.alt||a.label)+'"><img loading="lazy" decoding="async" src="'+url+'" alt="'+esc(a.alt||a.label)+'"></button>':
+   '<span class="skill-art-wait">待精绘</span>';
+ };
+ const frameNotes=s=>'<details class="skill-review-frames"><summary>分镜批注</summary><div class="skill-frames">'+s.frames.map(f=>
+  '<figure class="skill-frame" data-asset="'+esc(f.id)+'"><figcaption><span>'+esc(f.label)+'</span>'+feedback(f,'批注此帧')+
+  (f.description?'<p>'+esc(f.description)+'</p>':'')+'</figcaption></figure>').join('')+'</div></details>';
  const mechanics=s=>{
   if(!s.mechanic)return '';
   const levels=(s.levels??[]).filter(v=>v.level>0);
@@ -198,18 +211,19 @@ function skillSection(q){
     '<p><strong>Lv.'+v.level+(v.capstone?' · 质变':'')+'</strong>　'+esc(v.mechanic)+'</p>').join('')+'</details>':'');
  };
  const feedback=(a,l)=>a?.id?'<button class="skill-note" data-scope="'+esc(a.id)+'" data-jump="yes" type="button">'+esc(l)+'</button>':'';
- return '<section id="skill-section" data-asset-group="skill"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><a class="skill-standards-link" href="art-standards.html#skills" target="_blank" rel="noopener">通用出图标准 ↗</a><span>点击任意分镜查看大图</span><button type="button" data-skill-expand aria-pressed="'+largeSkills+'">大画板</button></div></header>'+skills.map(s=>'<article class="skill-panel" data-asset="'+esc(s.overview.id)+'"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':'现役机制 · 特效示意')+'</span></div><div class="skill-title-row"><h3>'+esc(s.name)+'</h3><button class="skill-overview" type="button" data-scope="'+esc(s.overview.id)+'" data-jump="yes" aria-label="批注技能：'+esc(s.label+' · '+s.name)+'">批注技能<span class="skill-review-count" hidden></span></button></div><p>'+esc(s.copy)+'</p>' +mechanics(s)+feedback(s.copyAsset,'批注文案')+motionPlan(s)+'</div></div><div class="skill-frames">'+(s.frames??[]).map((f,i)=>'<figure class="skill-frame" data-asset="'+esc(f.id)+'">'+zoomButton(f,'skill-image','<span class="zoom-badge" aria-hidden="true">查看大图 ↗</span>')+'<figcaption><span>'+esc(f.label)+'</span>'+feedback(f,'批注此帧')+(f.description?'<p>'+esc(f.description)+'</p>':'')+'</figcaption></figure>').join('')+'</div></article>').join('')+'</section>';
+ return '<section id="skill-section" data-asset-group="skill"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><a class="skill-standards-link" href="art-standards.html#skills" target="_blank" rel="noopener">通用出图标准 ↗</a><span>旧线稿已下架，未重绘的技能标为待精绘</span></div></header>'+skills.map(s=>'<article class="skill-panel" data-asset="'+esc(s.overview.id)+'"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':'现役机制 · 特效示意')+'</span></div><div class="skill-title-row"><h3>'+esc(s.name)+'</h3><button class="skill-overview" type="button" data-scope="'+esc(s.overview.id)+'" data-jump="yes" aria-label="批注技能：'+esc(s.label+' · '+s.name)+'">批注技能<span class="skill-review-count" hidden></span></button></div><p>'+esc(s.copy)+'</p>' +mechanics(s)+feedback(s.copyAsset,'批注文案')+motionPlan(s)+'</div></div>'+frameNotes(s)+'</article>').join('')+'</section>';
 }
 function showZoom(id){
  const target=assets(q).find(a=>keyOf(a)===id);
- if(!target?.url||target.kind==='anchor'||target.kind==='avatar'||target.kind==='bookmark')return;
+ const selectedUrl=target?.group==='skill'?publishedSkillArt(q,target.id):target?.url;
+ if(!selectedUrl||target.kind==='anchor'||target.kind==='avatar'||target.kind==='bookmark')return;
  zoomTarget=target.id;
  $('#zoom-title').textContent=target.label;
- const image=new Image();image.id='zoom-image';image.alt=target.label;image.src=target.url;
+ const image=new Image();image.id='zoom-image';image.alt=target.label;image.src=selectedUrl;
  $('#zoom-media').replaceChildren(image);
  const original=$('#zoom-original');
- original.href=target.url;original.download=target.url.startsWith('data:')?target.id+'.svg':'';
- original.textContent=target.url.startsWith('data:')?'保存源图':'打开源图';
+ original.href=selectedUrl;original.download=selectedUrl.startsWith('data:')?target.id+'.svg':'';
+ original.textContent=selectedUrl.startsWith('data:')?'保存源图':'打开源图';
  zoom.showModal();$('#zoom-close').focus();
 }
 $('#zoom-close').onclick=()=>zoom.close();
@@ -328,7 +342,7 @@ $('#file').onchange=async e=>{
   if(await saved(data,'已导入批注。',{replace:true})){edit=null;detail()}
  }catch(e){say('导入失败：'+e.message)}
 };
-chars();detail();if(scope)requestAnimationFrame(()=>document.querySelector('[data-asset="'+CSS.escape(scope)+'"]')?.scrollIntoView({block:'center'}));
+chars();detail();if(scope)requestAnimationFrame(()=>{const t=document.querySelector('[data-asset="'+CSS.escape(scope)+'"]');const d=t?.closest('.skill-review-frames');if(d)d.open=true;t?.scrollIntoView({block:'center'})});
 })();
 
 // Reuse the archived projectile only if a material thumbnail cannot load.

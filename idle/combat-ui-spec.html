@@ -66,6 +66,7 @@
 <p class="foot">实现参考：<a href="https://docs.godotengine.org/en/stable/classes/class_marker2d.html">Godot 标记节点</a>、<a href="https://docs.godotengine.org/en/stable/tutorials/2d/2d_transforms.html">2D 坐标转换</a>、<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/skeletal-mesh-sockets-in-unreal-engine">Unreal Socket</a>。游戏挂点方案是针对当前纸偶与网页版战场的设计，不是引擎自带规则。</p>
 </main><script>
 const $=s=>document.querySelector(s), ns='http://www.w3.org/2000/svg';
+const paintedStatus={poison:'poison',exposed:'vulnerable',weak:'weakness',burn:'burn',cold:'freeze'};
 const statuses={
  poison:['中毒','#c78dea','#432653'],exposed:['易伤','#f9b06e','#52342b'],weak:['虚弱','#f3aba1','#552e31'],
  burn:['灼烧','#ffae72','#5c3127'],cold:['冻结','#a9e8fa','#254552'],plus:['复苏示意','#f9dda0','#53452d']};
@@ -92,6 +93,7 @@ function draw(){
   const title=elm('title',{});title.textContent=name;
   node.append(title,elm('rect',{width:25,height:25,rx:5,fill:bg,stroke:c,'stroke-opacity':'.83'}));
   if(more){const t=elm('text',{x:12.5,y:17,fill:c,'font-weight':700,'font-size':12});t.textContent='+'+(keys.length-cap);node.append(t)}
+  else if(paintedStatus[k])node.append(elm('image',{href:'assets/combat-status/polished/icons/'+paintedStatus[k]+'.webp',x:0,y:0,width:25,height:25}));
   else node.append(elm('use',{href:'#'+k,x:3,y:3,width:19,height:19,color:c}));
   return node
  }));
