@@ -166,7 +166,23 @@ function chars(){
  $('#characters').innerHTML=list.map(p=>'<a class="char-link" href="?character='+encodeURIComponent(p.id)+'" data-character="'+esc(p.id)+'" '+(p.id===q.id?'aria-current="page"':'')+'><span>'+esc(p.name)+'</span><small>'+esc(p.kind==='hero'?'英雄':nameTier[p.q.tier])+'</small></a>').join('')||'<div>没有匹配的角色</div>';
  document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind==='all'?!kinds.size:kinds.has(b.dataset.kind))));
 }
-const zoom=$('#skill-zoom');
+const zoom=$('#skill-zoom'),standards=$('#art-standards');
+function openStandards(){
+ const img=standards.querySelector('img[data-src]');
+ if(!img.src)img.src=img.dataset.src;
+ if(!standards.open){standards.showModal();standards.scrollTop=0}
+}
+$('#art-open-standards').onclick=openStandards;
+$('#art-standards-close').onclick=()=>standards.close();
+standards.addEventListener('click',e=>{
+ if(e.target!==standards)return;
+ const r=standards.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)standards.close();
+});
+standards.addEventListener('close',()=>{
+ const url=new URL(location.href);
+ if(url.searchParams.get('view')==='standards'){url.searchParams.delete('view');history.replaceState(null,'',url.href)}
+});
 let zoomTarget=null,largeSkills=false;
 function revealReview(){
  const input=$('#note-text'),box=input.getBoundingClientRect();
@@ -195,7 +211,7 @@ function skillSection(q){
     '<p><strong>Lv.'+v.level+(v.level===4?' · 质变':'')+'</strong>　'+esc(v.mechanic)+'</p>').join('')+'</details>':'');
  };
  const feedback=(a,l)=>a?.id?'<button class="skill-note" data-scope="'+esc(a.id)+'" data-jump="yes" type="button">'+esc(l)+'</button>':'';
- return '<section id="skill-section" data-asset-group="skill"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><span>点击任意分镜查看大图</span><button type="button" data-skill-expand aria-pressed="'+largeSkills+'">大画板</button></div></header>'+skills.map(s=>'<article class="skill-panel" data-asset="'+esc(s.overview.id)+'"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':'现役机制 · 特效示意')+'</span></div><div class="skill-title-row"><h3>'+esc(s.name)+'</h3><button class="skill-overview" type="button" data-scope="'+esc(s.overview.id)+'" data-jump="yes" aria-label="批注技能：'+esc(s.label+' · '+s.name)+'">批注技能<span class="skill-review-count" hidden></span></button></div><p>'+esc(s.copy)+'</p>' +mechanics(s)+feedback(s.copyAsset,'批注文案')+'</div></div><div class="skill-frames">'+(s.frames??[]).map((f,i)=>'<figure class="skill-frame" data-asset="'+esc(f.id)+'">'+zoomButton(f,'skill-image','<span class="zoom-badge" aria-hidden="true">查看大图 ↗</span>')+'<figcaption><span>'+esc(f.label)+'</span>'+feedback(f,'批注此帧')+(f.description?'<p>'+esc(f.description)+'</p>':'')+'</figcaption></figure>').join('')+'</div></article>').join('')+'</section>';
+ return '<section id="skill-section" data-asset-group="skill"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><button type="button" data-standards aria-haspopup="dialog">出图标准</button><span>点击任意分镜查看大图</span><button type="button" data-skill-expand aria-pressed="'+largeSkills+'">大画板</button></div></header>'+skills.map(s=>'<article class="skill-panel" data-asset="'+esc(s.overview.id)+'"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':'现役机制 · 特效示意')+'</span></div><div class="skill-title-row"><h3>'+esc(s.name)+'</h3><button class="skill-overview" type="button" data-scope="'+esc(s.overview.id)+'" data-jump="yes" aria-label="批注技能：'+esc(s.label+' · '+s.name)+'">批注技能<span class="skill-review-count" hidden></span></button></div><p>'+esc(s.copy)+'</p>' +mechanics(s)+feedback(s.copyAsset,'批注文案')+'</div></div><div class="skill-frames">'+(s.frames??[]).map((f,i)=>'<figure class="skill-frame" data-asset="'+esc(f.id)+'">'+zoomButton(f,'skill-image','<span class="zoom-badge" aria-hidden="true">查看大图 ↗</span>')+'<figcaption><span>'+esc(f.label)+'</span>'+feedback(f,'批注此帧')+(f.description?'<p>'+esc(f.description)+'</p>':'')+'</figcaption></figure>').join('')+'</div></article>').join('')+'</section>';
 }
 function showZoom(id){
  const target=assets(q).find(a=>keyOf(a)===id);
@@ -273,6 +289,7 @@ $('#search').oninput=chars;$('.kind').onclick=e=>{if(e.target.dataset.kind){cons
 $('#roster-toggle').onclick=e=>{e.target.setAttribute('aria-expanded',String($('.roster-pane').classList.toggle('roster-open')))};
 $('#library-detail').onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-standards')){openStandards();return}
  if(b.hasAttribute('data-open-review')){revealReview();return}
  if(b.dataset.group){if(b.dataset.group==='all')groups.clear();else toggle(groups,b.dataset.group);assetFilter();return}
  if(b.dataset.status){if(b.dataset.status==='all')statuses.clear();else toggle(statuses,b.dataset.status);review(true);restoreFilterFocus('status',b.dataset.status);return}
@@ -325,7 +342,7 @@ $('#file').onchange=async e=>{
   if(await saved(data,'已导入批注。',{replace:true})){edit=null;detail()}
  }catch(e){say('导入失败：'+e.message)}
 };
-chars();detail();if(scope)requestAnimationFrame(()=>document.querySelector('[data-asset="'+CSS.escape(scope)+'"]')?.scrollIntoView({block:'center'}));
+chars();detail();if(new URL(location.href).searchParams.get('view')==='standards')openStandards();else if(scope)requestAnimationFrame(()=>document.querySelector('[data-asset="'+CSS.escape(scope)+'"]')?.scrollIntoView({block:'center'}));
 })();
 
 // Reuse the archived projectile only if a material thumbnail cannot load.

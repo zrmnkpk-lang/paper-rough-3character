@@ -163,3 +163,35 @@ body.art-library{--art-line:#494139;--art-panel:#211f1e;--art-quiet:#bcb1a2;--ar
 .art-library .skill-title-row h3{margin:0;min-width:0;overflow-wrap:anywhere}
 .art-library .skill-overview{background:#493727;border-color:#9b744d;color:#ffe4b9;white-space:nowrap;font-size:12px;padding:3px 7px}
 .skill-review-count{display:inline-block;border-radius:999px;padding:0 4px;margin-inline-start:5px;background:#e6bc80;color:#2b1b10;font-size:10px}
+
+/* Reference sheet lives in a modal so it never takes space from the art or notes. */
+.art-library .library-head nav{align-items:center}
+.art-library #art-open-standards{color:#ffe0ad;background:#392d20;border-color:#98764e;padding:3px 9px;font-size:12px;white-space:nowrap}
+.art-standards{width:min(1050px,94vw);max-width:none;max-height:92dvh;padding:0;border:1px solid #836946;border-radius:10px;color:#eee1c7;background:#211f1d;overflow:auto;overscroll-behavior:contain}
+.art-standards::backdrop{background:#09090de8}
+.art-standards .standards-head{position:sticky;z-index:2;top:0;background:#27221ddf;backdrop-filter:blur(8px);border-bottom:1px solid #554735;display:flex;justify-content:space-between;align-items:center;padding:10px clamp(11px,2.4vw,22px);gap:12px}
+.standards-head p{color:#d5ad76;font-size:11px;letter-spacing:.1em;margin:0 0 1px}
+.standards-head h2{font-size:21px;margin:0}
+.standards-body{padding:11px clamp(11px,2.4vw,22px) 14px}
+.standards-intro{font-size:13px;color:#d9c5a8;margin:0 0 10px}
+.standards-grid{display:grid;grid-template-columns:minmax(250px,.9fr) minmax(0,1.35fr);gap:13px;align-items:start}
+.standards-rules{display:grid;gap:6px}
+.standards-rules section{padding:7px 9px;border:1px solid #504337;border-radius:7px;background:#2a241e}
+.standards-rules h3{margin:0 0 3px;font-size:14px}
+.standards-rules h3 b{display:inline-grid;place-items:center;width:19px;height:19px;margin-right:5px;border:1px solid #ae8858;border-radius:4px;color:#e8c18b;font-size:11px}
+.standards-rules p{font-size:12px;margin:0;color:#e4d4bd}
+.standards-rules small{font-size:11px;margin-top:3px;display:block;color:#c6b197}
+.standards-figure{min-width:0;margin:0}
+.standards-figure a{display:block}
+.standards-figure img{display:block;width:100%;height:auto;border:1px solid #695039;border-radius:7px}
+.standards-figure figcaption{margin-top:5px;color:#ceb99d;font-size:12px}
+.standards-links{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:10px;font-size:13px}
+@media(max-width:660px){
+ .standards-grid{grid-template-columns:1fr}
+ .standards-figure{grid-row:1}
+ .art-library .library-head nav{max-width:155px;gap:2px 6px}
+}
+@media(max-width:570px){
+ .art-library .skills-header-actions{display:flex!important}
+ .art-library .skills-header-actions [data-skill-expand]{display:none}
+}
