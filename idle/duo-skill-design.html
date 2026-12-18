@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>弓箭手与刺客 · 技能表现验收</title><link rel="stylesheet" href="duo-skill-design.css?v=1"></head><body><main>
+<title>弓箭手与刺客 · 技能表现验收</title><link rel="stylesheet" href="duo-skill-design.css?v=cuepilot1"></head><body><main>
 <header class="hero"><div><p class="overline">折昼残章 · 美术资产库 / 技能表现</p><h1>弓箭手与刺客</h1><p>逐招验收动作、精绘特效与状态提示。预览用现有纸偶演示新动作节奏；可下载独立透明特效层。不是已上线的战斗机制。</p></div><a href="character-art.html">返回角色资产库</a></header>
 <nav id="tabs" aria-label="角色技能"></nav>
 <section class="workspace" aria-labelledby="name"><div class="preview">
@@ -8,7 +8,10 @@
 <canvas id="stage" width="960" height="475" aria-label="技能表现演示；下方有可逐帧阅读的动作时间表"></canvas>
 <div class="controls"><button id="play" type="button">从头播放</button><label class="scrub"><span>时间轴</span><input id="time" aria-label="演示时间" type="range" min="0" value="0" step=".01"></label><output id="clock"></output></div>
 <div class="switches"><label id="rank-label"><input id="rank" type="checkbox" checked> Lv.5 质变</label><label id="case-label"><input id="outcome" type="checkbox" checked><span id="case-name"></span></label><label><input id="mirror" type="checkbox"> 左右镜像</label></div>
+<label id="application-case" class="application-case" hidden>施加结果
+ <select id="application-outcome"><option value="applied">成功施加</option><option value="blocked">免疫 / 未生效</option><option value="refresh">刷新已有状态</option></select>
+ </label>
 <div class="beats"><strong>动作切点</strong><div id="phases"></div></div></div>
-<aside class="sheet"><p class="overline">制作单 / 规则、动作、提示</p><h3>对应技能</h3><p id="rule"></p><p id="levels" class="proposal"></p><h3>动作与边界</h3><p id="notes"></p><h3>特效与状态</h3><p id="cues"></p><a id="return-skill" href="character-art.html">回原批注位置 ↗</a></aside></section>
+<aside class="sheet"><p class="overline">制作单 / 规则、动作、提示</p><h3>对应技能</h3><p id="rule"></p><p id="levels" class="proposal"></p><h3>动作与边界</h3><p id="notes"></p><h3>特效与状态</h3><p id="cues"></p><dl id="application-sheet" class="application-sheet" hidden></dl><a id="return-skill" href="character-art.html">回原批注位置 ↗</a></aside></section>
 <section class="deliver"><p class="overline">独立精绘素材 / 透明 WebP</p><h2>本招的拆件</h2><p>人物虚影从角色纸偶派生。金绿弓弦光、紫墨瞬移、纸片粒子与命中均分层，战场提示不复用技能徽标。</p><div id="assets"></div></section>
-</main><script src="duo-skill-design-data.js?v=painted1"></script><script src="duo-skill-design.js?v=painted1"></script></body></html>
+</main><script src="duo-skill-design-data.js?v=cuepilot1"></script><script src="duo-skill-design.js?v=cuepilot1"></script></body></html>

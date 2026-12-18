@@ -123,23 +123,27 @@
    });
   }
  }
+ function paintApplication(t,start,recipient,[x,y],dy,w,h,head){
+  const a=D.applications[row.key], outcome=$('application-outcome').value;
+  const cue=D.applied(row.key,{event:'statusApplied',statusId:a.statusId,outcome,recipient});
+  if(cue)fx(cue.cue,x,y-dy,w,h,pulse(t,start+cue.delayMs/1000,cue.durationMs/1000));
+  // Refresh retains an existing icon; neither refresh nor a blocked application plays the skill cue.
+  if(outcome==='refresh'||cue&&t>=start)icon(a.statusId,x,y-head);
+ }
  function teamBuff(t,stealth){
   const allies=[[396,352],[575,352],[754,352]];
   actor(stealth?'warden':'hunter',...origin,{});
-  if(!stealth&&t>.07&&t<.4)fx('quick-string',origin[0],origin[1]-77,141,152,pulse(t,.04,.40));
-  if(!stealth&&t>=.1)icon('haste',origin[0],origin[1]-177);
+  if(!stealth)paintApplication(t,0,'caster',origin,77,141,152,177);
   allies.forEach((p,i)=>{
    const ranged=i===2;
    const shot=stealth&&!ranged&&i===0;
    const spent=shot?[1.05,2.05,3.1].filter(v=>t>=v).length:0;
    ellipse(...p,34,10,'#0b1114aa');
    dude(ranged?urls.caster:urls.ally,...p,128,false,stealth&&!ranged&&t<.42?.8:1);
-   if(!stealth||!ranged){
-    fx(stealth?'stealth-fold':'quick-string',p[0],p[1]-62,135,140,pulse(t,.06+i*.06,.43));
-    if(t>=.10&&(!stealth||t<5&&spent<3)){
-     if(stealth){fx('stealth-icon',p[0]-8,p[1]-148,24);text(String(3-spent),p[0]+16,p[1]-143,'#e0cdf4',12)}
-     else icon('haste',p[0],p[1]-148);
-    }
+   if(!stealth)paintApplication(t,0,'ally-'+i,p,62,135,140,148);
+   else if(!ranged){
+    fx('stealth-fold',p[0],p[1]-62,135,140,pulse(t,.06+i*.06,.43));
+    if(t>=.10&&t<5&&spent<3){fx('stealth-icon',p[0]-8,p[1]-148,24);text(String(3-spent),p[0]+16,p[1]-143,'#e0cdf4',12)}
    }
    if(shot)for(const hit of [1.05,2.05,3.1]){
     const f=pulse(t,hit,.27);
@@ -187,8 +191,8 @@
     impact(second,again+.03);
    }
   }else{
-   fx('shadow-haste',dest[0],dest[1]-76,149,158,pulse(t,launch+.04,.40));
-   if(t>launch+.11)icon('haste',dest[0],dest[1]-177);
+   if(moved)paintApplication(t,launch,'caster',dest,76,149,158,177);
+   else if($('application-outcome').value==='refresh')icon(D.applications[row.key].statusId,...[origin[0],origin[1]-177]);
    if(cap()&&t<.42)text('Lv.5 · 开场触发',origin[0],origin[1]-173,'#e5cafa',15);
   }
  }
@@ -220,12 +224,27 @@
  function button(label,fn){
   const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b;
  }
+ function applicationSheet(s){
+  const a=D.applications[s.key], sheet=$('application-sheet');
+  $('application-case').hidden=sheet.hidden=!a;
+  $('application-outcome').value='applied';
+  sheet.replaceChildren();
+  if(!a)return;
+  const values=[
+   ['事件',a.trigger],['对象',a.target],['挂点','胸腹 · '+a.anchor],
+   ['施加素材',D.assets[a.cue][0]],['播放',a.delayMs+' ms 后开始 · '+a.durationMs+' ms · 一次'],
+   ['常驻图标','急速 · 与来源技能无关'],['不播放','免疫／未生效不播；刷新只保留已有图标']
+  ];
+  for(const [k,v] of values){
+   const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;sheet.append(dt,dd);
+  }
+ }
  function choose(s){
   row=s;stop();const url=new URL(location.href);url.searchParams.set('skill',s.key);history.replaceState(null,'',url.href);
   for(const b of $('tabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.key===s.key));
   for(const [id,key] of [['name','title'],['rule','rule'],['levels','levels'],['notes','notes'],['cues','cues']])$(id).textContent=s[key]??'';
   $('sub').textContent=roster[s.hero]+' / '+s.type;
-  $('time').max=s.length;
+  $('time').max=s.length;applicationSheet(s);
   $('rank-label').hidden=s.slot==='leader'||s.key==='warden.passive';
   $('case-label').hidden=!outcomeLabels[s.key];$('case-name').textContent=outcomeLabels[s.key]??'';$('outcome').checked=true;
   $('return-skill').href='character-art.html?character='+encodeURIComponent('hero:'+s.hero)+'&asset=skill.'+s.slot+'.overview';
@@ -246,7 +265,7 @@
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)$('play').title='默认静态预览，点击后播放一次';
  $('play').onclick=()=>{if(!alive.playing&&alive.t>0)alive.t=0;play()};
  $('time').oninput=e=>go(+e.target.value);
- for(const id of ['rank','outcome','mirror'])$(id).onchange=()=>render(alive.t);
+ for(const id of ['rank','outcome','mirror','application-outcome'])$(id).onchange=()=>render(alive.t);
  Object.values(urls).forEach(get);
  for(const id of ['hunter','warden'])for(const file of ['idle','duo-basic'])get(heroPath(id,file));
  Object.keys(D.assets).map(D.file).forEach(get);

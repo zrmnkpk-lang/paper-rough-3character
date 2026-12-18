@@ -23,6 +23,16 @@ const DuoSkillDesign=(()=>{
   'arrow-dust':['箭击·细碎余光','settle','实际命中者 BODY_CENTER'],
   'execution-break':['击杀连发·断开的墨羽','confirm','确认击杀目标 BODY_CENTER']
  };
+ // A skill chooses its cue. Status IDs select a HUD icon, never a cue.
+ const applications=Object.freeze({
+  'hunter.leader':Object.freeze({statusId:'haste',event:'statusApplied',trigger:'开场急速成功施加',target:'每名实际获得急速的友军（含施放者）',anchor:'BODY_CENTER',cue:'quick-string',delayMs:80,durationMs:360}),
+  'warden.skill':Object.freeze({statusId:'haste',event:'statusApplied',trigger:'影步落位后，自身急速成功施加',target:'施放者本人',anchor:'BODY_CENTER',cue:'shadow-haste',delayMs:40,durationMs:400})
+ });
+ // The preview supplies events; this never changes combat rules or state.
+ function applied(skill,{statusId,event,outcome,recipient}){
+  const a=applications[skill];
+  return a&&a.statusId===statusId&&a.event===event&&outcome==='applied'&&recipient?a:null;
+ }
  const rows=[
   {key:'hunter.leader',hero:'hunter',slot:'leader',title:'急弦',type:'队长技能',length:2.1,
    rule:'星弦猎手任队长时，开场全体友军获得急速：攻击速度 +20%，持续 8 秒。',
@@ -74,6 +84,6 @@ const DuoSkillDesign=(()=>{
    phases:[[0,'低身交叉双刀'],[.32,'起点向内收拢'],[.62,'目标身后现身重斩'],[1.36,'结束收势；若确认击杀可追加']],
    art:['vanish-cut','arrive-cut','execution-slash','shadow-hit','execution-break','shadow-residue']}
  ];
- return {assets,rows,dir:a,file:id=>a+id+'.webp'};
+ return {assets,rows,applications,applied,dir:a,file:id=>a+id+'.webp'};
 })();
 if(typeof module!=='undefined')module.exports=DuoSkillDesign;

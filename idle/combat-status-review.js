@@ -13,6 +13,7 @@ if(A.get(q.get('effect')))defaults.effect=A.get(q.get('effect'));
 let mode=q.has('effect')?'effect':'icon', selected=defaults[mode], timer=null;
 const button=(a,type)=>'<button type="button" data-'+type+'="'+a.id+'" aria-pressed="false" aria-label="'+(type==='icon'?'查看图标 ':'预览短效 ')+a.label+'"><span class="tiles">'+
 (type==='icon'?'<img class="larger" alt="" src="'+iconFile(a.id)+'"><img class="tiny" alt="" src="'+iconFile(a.id)+'">':'<img loading="lazy" class="larger gain-art" alt="" src="'+cueFile(a.id)+'">')+'</span><span class="pick-name">'+a.label+'</span></button>';
+$('#asset-count').textContent=A.assets.filter(a=>a.status).length+' 个精绘状态图标 · '+A.assets.length+' 个短效样张';
 $('#icons').innerHTML=A.assets.filter(a=>a.status).map(a=>button(a,'icon')).join('');
 $('#applications').innerHTML=A.assets.filter(a=>a.status).map(a=>button(a,'effect')).join('');
 $('#gains').innerHTML=A.assets.filter(a=>!a.status).map(a=>button(a,'effect')).join('');
@@ -33,8 +34,8 @@ function select(a,poster=false){
  stage.hidden=icons;
  $('.playbar').hidden=icons;
  $('.preview-head .eyebrow').textContent=icons?'01 / 图标预览':'01 / 角色短效预览';
- $('#browser-title').textContent=icons?'常驻状态图标':'状态施加提示';
- $('#library-note').textContent=icons?'点击只查看图标，不播放角色特效。':'点击播放一次角色短效，不展示头顶状态图标。';
+ $('#browser-title').textContent=icons?'常驻状态图标':'短效素材样张';
+ $('#library-note').textContent=icons?'点击只查看图标，不播放角色特效。':'历史样张，仅用于查看画法；实际播放由技能指定。';
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
  document.querySelectorAll('button[data-icon],button[data-effect]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[mode]===a.id)));
  const icon=$('#icon-source');icon.hidden=!icons;

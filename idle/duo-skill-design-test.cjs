@@ -3,6 +3,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {chromium}=require('playwright'),D=require('./duo-skill-design-data.js');
 const rel=file=>path.join(__dirname,file);
 assert.equal(D.rows.length,8);assert.equal(new Set(D.rows.map(s=>s.key)).size,8);
+assert.equal(D.applications['hunter.leader'].statusId,D.applications['warden.skill'].statusId);
+assert.notEqual(D.applications['hunter.leader'].cue,D.applications['warden.skill'].cue);
+const event={statusId:'haste',event:'statusApplied',outcome:'applied',recipient:'target'};
+assert.equal(D.applied('hunter.leader',event).cue,'quick-string');
+assert.equal(D.applied('warden.skill',event).cue,'shadow-haste');
+for(const patch of [{outcome:'refresh'},{outcome:'blocked'},{event:'impact'},{recipient:null},{statusId:'stun'}]){
+ assert.equal(D.applied('hunter.leader',{...event,...patch}),null);
+}
+assert.equal(D.applied('hunter.ult',event),null);
 for(const row of D.rows)for(const a of row.art){
  assert.ok(D.assets[a],a);assert.equal(fs.readFileSync(rel(D.file(a))).subarray(8,12).toString(),'WEBP');
 }
@@ -35,6 +44,25 @@ for(const row of D.rows)for(const a of row.art){
    async function draw(time){
     return p.locator('#time').evaluate((el,t)=>{window.paint=[];el.value=t;el.dispatchEvent(new Event('input'));return window.paint},time);
    }
+   for(const [skill,time,asset,targets] of [['hunter.leader',.22,'quick-string',4],['warden.skill',.72,'shadow-haste',1]]){
+    await p.locator('[data-key="'+skill+'"]').click();
+    await p.locator('#assets img').evaluateAll(a=>Promise.all(a.map(i=>i.decode())));
+    assert.match(await p.locator('#application-sheet').innerText(),/BODY_CENTER/);
+    assert.ok(await p.locator('#application-outcome').isVisible());
+    const drawAsset=(frame,name)=>frame.filter(x=>x.src.endsWith('/'+name+'.webp'));
+    const fresh=await draw(time);
+    assert.equal(drawAsset(fresh,asset).length,targets);
+    assert.equal(drawAsset(fresh,'haste').length,targets);
+    await p.locator('#application-outcome').selectOption('blocked');
+    const blocked=await draw(time);
+    assert.equal(drawAsset(blocked,asset).length,0);
+    assert.equal(drawAsset(blocked,'haste').length,0);
+    await p.locator('#application-outcome').selectOption('refresh');
+    const refresh=await draw(time);
+    assert.equal(drawAsset(refresh,asset).length,0);
+    assert.equal(drawAsset(refresh,'haste').length,targets);
+   }
+   await p.locator('[data-key="hunter.ult"]').click();
    let frame=await draw(1.14);
    let arrows=frame.filter(i=>i.src.endsWith('/rain-arrow.webp'));
    assert.equal(arrows.length,8);assert.equal(new Set(arrows.map(a=>a.xy.join(','))).size,8);
