@@ -201,7 +201,7 @@ function skillUi(id,slot,level){
 }
 function info(id,skills=[0,0,0]){
  const h=H[id],memo=keeperQuotes[id]?'<p class="keeper-memo"><small>戈多雷闲话</small>'+keeperQuotes[id]+'</p>':'';
- const stats=balanceMode?'<p>试玩基础数值 · 生命 '+h.hp+' · 攻击 '+h.power+' · 射程 '+h.reach+' · 间隔 '+Number((h.delay*P.attackIntervalScale).toFixed(4))+' 秒</p>':'';
+ const stats=balanceMode?'<p>试玩基础数值 · 生命 '+h.hp+' · 攻击 '+h.power+' · 射程 '+(id==='gunslinger'&&h.reach===P.fullBoardReach?'全场':h.reach)+' · 间隔 '+Number((h.delay*P.attackIntervalScale).toFixed(4))+' 秒</p>':'';
  return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　对一个敌人造成 100% 攻击力伤害，不含被动和其他增益。</p>'+h.moves.map(([title],i)=>{
   const level=skills[i]??0;
   return '<details><summary>'+P.tracks[i]+' · '+title+'　Lv.'+level+' / '+HERO_SKILL_CAP+(level===HERO_SKILL_CAP?' · 质变':'')+'</summary><p>'+skillUi(id,i,level)+'</p></details>';

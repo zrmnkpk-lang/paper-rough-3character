@@ -19,8 +19,14 @@ async function main(){
   await page.goto(url);
   assert.equal(await page.locator('#rows tr[data-id]').count(),18);
   assert.equal(await page.locator('#enemy-count').textContent(),'51');
+  await page.locator('#range').selectOption('semi');
+  assert.equal(await page.locator('#rows tr[data-id]').count(),3);
+  assert.equal(await page.locator('tr[data-id=druid] input[data-field=reach]').inputValue(),'2.2');
+  await page.locator('#range').selectOption('');
+  assert.equal(await page.locator('tr[data-id=gunslinger] input[data-field=reach]').inputValue(),'10');
+  assert.match(await page.locator('tr[data-id=gunslinger] .unit small').innerText(),/全场/);
   const ember=page.locator('tr[data-id=ember]');
-  assert.equal(await ember.locator('input[data-field=reach]').inputValue(),'3.8');
+  assert.equal(await ember.locator('input[data-field=reach]').inputValue(),'3.5');
   assert.equal(await ember.locator('input[data-field=projectileSpeed]').inputValue(),'8');
   assert.equal(await page.locator('tr[data-id=paladin] input[data-field=projectileSpeed]').count(),0);
   assert.equal(await page.locator('#rows input[data-field=projectileSpeed]').count(),12);
@@ -34,7 +40,7 @@ async function main(){
   assert.equal(await page.evaluate(()=>PaperBalance.inspectAutoApply()),null);
   
   await ember.locator('input[data-field=reach]').fill('4');
-  assert.equal(await ember.getByText('默认 3.8',{exact:true}).isVisible(),true);
+  assert.equal(await ember.getByText('默认 3.5',{exact:true}).isVisible(),true);
   await ember.locator('input[data-field=projectileSpeed]').fill('12');
   assert.equal(await ember.getByText('默认 8',{exact:true}).isVisible(),true);
   await ember.locator('input[data-field=hp]').fill('349');
@@ -57,6 +63,9 @@ async function main(){
   await page.locator('[data-side=enemy]').click();
   assert.equal(await page.locator('#rows tr[data-id]').count(),51);
   assert.equal(await page.locator('#rows input[data-field=projectileSpeed]').count(),26);
+  await page.locator('#range').selectOption('semi');
+  assert.equal(await page.locator('#rows tr[data-id]').count(),6);
+  await page.locator('#range').selectOption('');
   await page.locator('#chapter').selectOption('2');
   assert.equal(await page.locator('#rows tr[data-id]').count(),17);
   await page.locator('#tier').selectOption('boss');

@@ -9,6 +9,33 @@ for(const ch of [0,1,2]){
 }
 assert.equal(P.cells.length,32);
 assert.equal(P.cells.filter(c=>c.ally).length,15);
+// Default range classes, plus actual long-distance turns in the combat loop.
+const heroRange={druid:2.2,alchemist:2.2,tinkerer:2.2,hunter:4,gunslinger:P.fullBoardReach,
+ ember:3.5,frostmage:3.5,cleric:3.5,bard:3.5,blossom:3.5,witchdoctor:3.5,stormcaller:3.5};
+for(const [id,range] of Object.entries(heroRange))assert.equal(P.heroes[id].reach,range,id);
+const foes=Object.values(P.enemies.cards);
+assert.equal(foes.filter(q=>q.semi).length,6);
+for(const q of foes)if(q.far)assert.equal(q.reach,q.semi?2.2:3.5,q.id);
+const arenaDiagonal=Math.hypot(P.arena.x1-P.arena.x0,P.arena.y1-P.arena.y0);
+assert.ok(P.fullBoardReach>=arenaDiagonal);
+function rangeTurn(id,distance,override){
+ const r=P.run('paladin');
+ r.party=['paladin',id].map((id,i)=>({id,skills:[0,0,0],cell:P.cells.filter(c=>c.ally)[i+5].id,hp:P.heroes[id].hp}));
+ const b=P.battle(r), u=b.units.find(u=>u.id===id), q=b.units.find(u=>!u.ally);
+ for(const actor of b.units){actor.cd=100;actor.stun=100;if(actor!==q&&!actor.ally)actor.hp=0;}
+ Object.assign(u,{x:1.74,y:6,cd:0,skill:99,stun:0});
+ Object.assign(q,{x:1.74,y:6-distance});
+ if(override!==undefined)u.reach=override;
+ b.step();
+ return [b.events.some(e=>e.kind==='basic'&&e.u===u.key),u.walk];
+}
+assert.deepEqual(rangeTurn('gunslinger',6.5),[true,false]);
+assert.deepEqual(rangeTurn('gunslinger',6.5,3.5),[false,true]);
+assert.deepEqual(rangeTurn('hunter',3.9),[true,false]);
+assert.deepEqual(rangeTurn('hunter',4.1),[false,true]);
+assert.deepEqual(rangeTurn('druid',2.15),[true,false]);
+assert.deepEqual(rangeTurn('druid',2.25),[false,true]);
+assert.deepEqual(rangeTurn('ember',3.55),[false,true]);
 {
  const r=P.run('paladin');P.join(r,'paladin');P.join(r,r.offer[0]);P.join(r,r.offer[0]);
  const b=P.battle(r);

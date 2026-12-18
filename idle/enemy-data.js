@@ -99,10 +99,10 @@ const PaperEnemies = (() => {
  const precise=x=>+x.toFixed(4);
  rows.forEach((items,ch)=>items.forEach(([id,name,art,design,skill,ult],i)=>{
   const strong=i>=8, far=i%8>=4, slot=i%4, factor=chapterRatio**ch*(strong?strongRatio:1);
-  const q=cards[id]={id,name,art,design,model:skin[art],ch,tier:strong?'strong':'weak',far,
+  const q=cards[id]={id,name,art,design,model:skin[art],ch,tier:strong?'strong':'weak',far,semi:far&&slot===1,
    hp:precise((far?188:242)*ordinaryHPScale*factor*[1.18,.91,1.03,.88][slot]),
    power:precise((far?17:15)*ordinaryAttackScale*factor*[.86,1.10,1.02,1.02][slot]),
-   delay:(far?[1.25,1.21,1.3,1.24]:[1.28,1.04,1.24,1.15])[slot],reach:far?[3.75,3.4,3.65,3.55][slot]:[1.15,1.1,1.2,1.16][slot],
+   delay:(far?[1.25,1.21,1.3,1.24]:[1.28,1.04,1.24,1.15])[slot],reach:far?(slot===1?2.2:3.5):[1.15,1.1,1.2,1.16][slot],
    skill:read(skill,true),ult:read(ult)
   };
   pools[ch][q.tier][+far].push(q);
@@ -112,7 +112,7 @@ const PaperEnemies = (() => {
   ['boss','暮月主教',true,985,36,'月相封足/stun','暮月圣判/reckoning'],
   ['regent','辉日摄政王',true,1480,54,'王权蚀印/break','余烬加冕/seal']
  ].forEach(([id,name,far,hp,power,skill,ult],ch)=>{
-  cards[id]={id,name,art:id,design:skin[id],model:skin[id],ch,tier:'boss',far,hp,power,delay:1.4,reach:far?4.05:1.24,skill:read(skill,true),ult:read(ult)};
+  cards[id]={id,name,art:id,design:skin[id],model:skin[id],ch,tier:'boss',far,hp,power,delay:1.4,reach:far?3.5:1.24,skill:read(skill,true),ult:read(ult)};
  });
  const probability=n=>n<=5?0:Math.min(1,.5+(n-6)/18);
  // Stage 16 is the Boss encounter; it uses the same multiplier as 15.

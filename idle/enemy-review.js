@@ -10,7 +10,7 @@ function card(q,scale){
  return '<article class="card" data-id="'+q.id+'" data-tier="'+q.tier+'" data-chapter="'+q.ch+'">'+
  '<a class="figure" href="'+url+'" target="_blank" rel="noopener" aria-label="打开'+q.name+'透明原图">'+
  '<img src="'+url+'" alt="'+q.name+'全身剪纸" loading="lazy" decoding="async"></a>'+
- '<div class="meta"><h3>'+q.name+'</h3><span class="badge">'+(q.far?'远程':'近战')+' · '+tiers[q.tier]+'</span>'+
+ '<div class="meta"><h3>'+q.name+'</h3><span class="badge">'+(q.semi?'半远程':q.far?'远程':'近战')+' · '+tiers[q.tier]+'</span>'+
  '<p class="design">'+q.design+'</p><dl class="stats">'+
  '<div><dt>生命</dt><dd>'+round(q.hp*scale)+'</dd></div>'+
  '<div><dt>攻击</dt><dd>'+round(q.power*scale)+'</dd></div>'+

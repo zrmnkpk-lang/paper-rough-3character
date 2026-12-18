@@ -18,8 +18,8 @@
  }
  const baseline=PaperBalance.baseline(Paper);
  const metadata={
-  hero:Object.entries(Paper.heroes).map(([id,a])=>({id,label:a.title,sub:a.name+' · '+a.role,range:a.reach<2?'melee':'ranged'})),
-  enemy:Object.entries(Paper.enemies.cards).map(([id,a])=>({id,label:a.name,sub:'第'+(a.ch+1)+'章 · '+(a.far?'远程':'近战'),tier:a.tier,chapter:a.ch,range:a.far?'ranged':'melee'}))
+  hero:Object.entries(Paper.heroes).map(([id,a])=>({id,label:a.title,sub:a.name+' · '+a.role,range:a.reach<2?'melee':a.reach===2.2?'semi':'ranged'})),
+  enemy:Object.entries(Paper.enemies.cards).map(([id,a])=>({id,label:a.name,sub:'第'+(a.ch+1)+'章 · '+(a.semi?'半远程':a.far?'远程':'近战'),tier:a.tier,chapter:a.ch,range:a.semi?'semi':a.far?'ranged':'melee'}))
  };
  const byId=Object.fromEntries(Object.entries(metadata).map(([side,rows])=>[side,Object.fromEntries(rows.map(x=>[x.id,x]))]));
  const blank=()=>({hero:{},enemy:{}});
@@ -121,7 +121,7 @@
    if(invalid.has(key(s,id,f)))input.setCustomValidity(invalid.get(key(s,id,f)).error);
    td.append(input);
    if(f==='reach'||f==='projectileSpeed'){
-    const hint=node('small','default-value','默认 '+baseline[s][id][f]);td.append(hint);
+    const hint=node('small','default-value','默认 '+(f==='reach'&&s==='hero'&&id==='gunslinger'?'全场（10）':baseline[s][id][f]));td.append(hint);
    }
    displayAttributes(input,record,f);
    input.addEventListener('input',()=>update(record,f,input,interval,reset));
