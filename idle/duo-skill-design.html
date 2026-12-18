@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>弓箭手与刺客 · 技能表现验收</title><link rel="stylesheet" href="duo-skill-design.css?v=1"></head><body><main>
+<header class="hero"><div><p class="overline">折昼残章 · 美术资产库 / 技能表现</p><h1>弓箭手与刺客</h1><p>逐招验收动作、命中和状态提示。预览用现有纸偶演示新动作节奏；可下载独立特效稿。不是已上线的战斗机制。</p></div><a href="character-art.html">返回角色资产库</a></header>
+<nav id="tabs" aria-label="角色技能"></nav>
+<section class="workspace" aria-labelledby="name"><div class="preview">
+<div class="stage-head"><div><p class="overline" id="sub"></p><h2 id="name"></h2></div><a href="art-standards.html#motion">通用动作与挂点 ↗</a></div>
+<canvas id="stage" width="960" height="475" aria-label="技能表现演示；下方有可逐帧阅读的动作时间表"></canvas>
+<div class="controls"><button id="play" type="button">从头播放</button><label class="scrub"><span>时间轴</span><input id="time" aria-label="演示时间" type="range" min="0" value="0" step=".01"></label><output id="clock"></output></div>
+<div class="switches"><label id="rank-label"><input id="rank" type="checkbox" checked> Lv.5 质变</label><label id="case-label"><input id="outcome" type="checkbox" checked><span id="case-name"></span></label><label><input id="mirror" type="checkbox"> 左右镜像</label></div>
+<div class="beats"><strong>动作切点</strong><div id="phases"></div></div></div>
+<aside class="sheet"><p class="overline">制作单 / 规则、动作、提示</p><h3>对应技能</h3><p id="rule"></p><p id="levels" class="proposal"></p><h3>动作与边界</h3><p id="notes"></p><h3>特效与状态</h3><p id="cues"></p><a id="return-skill" href="character-art.html">回原批注位置 ↗</a></aside></section>
+<section class="deliver"><p class="overline">独立特效素材 / 透明 SVG</p><h2>本招的拆件</h2><p>全身虚影由角色纸偶派生，独立 SVG 只提供纸边轮廓与碎片。图标、弹体、落点和命中没有烘进人物。</p><div id="assets"></div></section>
+</main><script src="duo-skill-design-data.js?v=1"></script><script src="duo-skill-design.js?v=1"></script></body></html>
