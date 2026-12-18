@@ -24,8 +24,9 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    await click('[data-group=all]');
    await click('[data-zoom="standing"]');assert.ok(await page.locator('#skill-zoom').isVisible());
    await click('#zoom-feedback');assert.equal(await page.locator('#target').inputValue(),'standing');
-   await page.locator('#note-text').fill('站姿检查');await click('#feedback-form > button');await click('[data-note=toggle]');
+   await page.locator('#note-text').fill('站姿检查');await click('#feedback-form > button');await click('[data-note=toggle]');await page.locator('.note[data-status=done]').waitFor();
    await click('[data-asset="atlas.basic"] [data-scope]');await page.locator('#note-text').fill('出手帧检查');await click('#feedback-form > button');
+   await page.locator('.note[data-status=open]').waitFor();
    await click('#scope-options summary');await click('.scope [data-scope="standing"]');
    assert.equal(await page.locator('.note').count(),2);
    await page.locator('#note-text').fill('尚未提交的草稿');

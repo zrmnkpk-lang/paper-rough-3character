@@ -34,7 +34,8 @@ function validate(x){
 }
 let db=empty();
 const say=m=>{$('#notice').textContent=m};
-try{const raw=localStorage.getItem(key);if(raw)db=validate(JSON.parse(raw))}catch{say('未能读取此浏览器的已有批注。')}
+function localLedger(raw=localStorage.getItem(key)){return raw===null?empty():validate(JSON.parse(raw))}
+try{db=localLedger()}catch{say('未能读取此浏览器的已有批注。')}
 let q=byId.get(new URL(location.href).searchParams.get('character'))||roster[0], scope=fromURL(), edit=null;
 const kinds=new Set(), groups=new Set(), statuses=new Set(), scopes=new Set(scope?[scope]:[]);
 const toggle=(set,id)=>set.has(id)?set.delete(id):set.add(id);
@@ -84,7 +85,37 @@ async function writeBound(handle,expected,data){
  }catch(e){try{await w.abort()}catch{}throw e}
  return nextText;
 }
-async function saved(next,msg){
+// Only merge the rows changed in this tab. Exact record comparison also
+// detects external completion, status changes and removals.
+const sameRecord=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function mergeLocal(base,next,latest){
+ const out=empty();
+ for(const [field,id,label] of [['descriptions','characterId','角色描述'],['feedback','id','批注']]){
+  const before=new Map(base[field].map(v=>[v[id],v]));
+  const after=new Map(next[field].map(v=>[v[id],v]));
+  const current=new Map(latest[field].map(v=>[v[id],v]));
+  for(const k of new Set([...before.keys(),...after.keys()])){
+   if(sameRecord(before.get(k),after.get(k)))continue;
+   if(!sameRecord(before.get(k),current.get(k)))
+    throw Error('另一标签页已更新或删除这条'+label+'。未覆盖，输入仍在本页；请先复制草稿，再刷新核对。');
+   if(after.has(k))current.set(k,after.get(k));else current.delete(k);
+  }
+  out[field]=[...current.values()];
+ }
+ return validate(out);
+}
+function writeLocal(base,next,msg,replace){
+ const write=()=>{
+  const raw=localStorage.getItem(key),latest=localLedger(raw);
+  if(replace&&!sameRecord(base,latest))throw Error('另一标签页已更新记录。未覆盖，请刷新核对后再导入。');
+  const then=replace?next:mergeLocal(base,next,latest);
+  if(localStorage.getItem(key)!==raw)throw Error('另一标签页正在保存。未覆盖，请再试一次。');
+  retain(then,msg);
+ };
+ const locks=navigator.locks;
+ return locks?.request?locks.request(key+':write',write):write();
+}
+async function saved(next,msg,{replace=false}={}){
  if(!assertFree())return false;
  busy=true;try{
   const data=validate(next);
@@ -93,7 +124,7 @@ async function saved(next,msg){
     throw Error('没有记录文件的写入权限，可解除绑定后使用浏览器记录。');
    lastFileText=await writeBound(boundFile,lastFileText,data);
    retain(data,msg+' 已同步到记录文件。',true);
-  }else retain(data,msg);
+  }else await writeLocal(db,data,msg,replace);
   return true;
  }catch(e){say('没有保存：'+e.message);return false}
  finally{busy=false}
@@ -279,7 +310,10 @@ $('#library-detail').onsubmit=async e=>{
  }
 };
 $('#export').onclick=()=>{
- const u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='character-art-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);say('已导出当前浏览器的完整批注。');
+ try{
+  const data=boundFile?db:localLedger();
+  const u=URL.createObjectURL(new Blob([payload(data)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='character-art-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);say('已导出当前浏览器的完整批注。');
+ }catch(e){say('导出失败：'+e.message)}
 };
 $('#import').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
@@ -288,7 +322,7 @@ $('#file').onchange=async e=>{
   if(f.size>maxFileSize)throw Error('文件太大。');
   const data=validate(JSON.parse(await f.text()));
   if(!confirm('导入 '+data.descriptions.length+' 条角色描述和 '+data.feedback.length+' 条批注，'+(boundFile?'替换共享记录文件和本浏览器记录？':'替换本浏览器现有记录？')+'建议先导出备份。'))return;
-  if(await saved(data,'已导入批注。')){edit=null;detail()}
+  if(await saved(data,'已导入批注。',{replace:true})){edit=null;detail()}
  }catch(e){say('导入失败：'+e.message)}
 };
 chars();detail();if(scope)requestAnimationFrame(()=>document.querySelector('[data-asset="'+CSS.escape(scope)+'"]')?.scrollIntoView({block:'center'}));

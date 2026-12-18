@@ -24,12 +24,15 @@ for(const q of C.roster){
    await p.locator(".description-box summary").click();
    await p.locator('#desc').fill('保留剪纸边和原始光影');
    await p.locator('#description button').click();
+   await p.getByRole('status').filter({hasText:'角色描述已保存'}).waitFor();
    await p.locator('#note-text').fill('测试批注：动作图第 2 帧');
    await p.locator('#feedback-form > button').first().click();
+   await p.locator('.note[data-status=open]').waitFor();
    await p.reload();
    assert.equal(await p.locator('#desc').inputValue(),'保留剪纸边和原始光影');
    assert.equal(await p.locator('.note[data-status=open]').count(),1);
    await p.locator('[data-note="toggle"]').click();
+   await p.locator('.note[data-status=done]').waitFor();
    assert.equal(await p.locator('.note[data-status=done]').count(),1);
    const json=await p.evaluate(()=>JSON.parse(localStorage.getItem('paper-dawn/character-art-v1')));
    assert.equal(json.feedback[0].assetId,'atlas.basic');
@@ -40,6 +43,7 @@ for(const q of C.roster){
    assert.match(await p.locator('.completion').innerText(),/abc123.*atlas.basic/);
    p.once('dialog',d=>d.accept());
    await p.locator('[data-note=delete]').click();
+   await p.locator('.note').waitFor({state:'detached'});
    assert.equal(await p.locator('.note').count(),0);
    if(width===390)await p.locator("#roster-toggle").click();
    await p.locator('#search').fill('knight');

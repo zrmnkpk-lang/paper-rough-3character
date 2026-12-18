@@ -53,7 +53,7 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
     assert.equal(await page.locator('#target').inputValue(),'skill.'+slot+'.overview');
     await page.locator('#note-text').fill(text);
     await page.locator('#feedback-form > button').first().click();
-    assert.equal(await panel.locator('.skill-review-count').innerText(),'1');
+    await panel.locator('.skill-review-count').filter({hasText:'1'}).waitFor();
     assert.equal(await page.locator('#review .note p').innerText(),text);
    }
    await page.goto(url+'?character=hero:warden&asset=skill.skill.overview');
