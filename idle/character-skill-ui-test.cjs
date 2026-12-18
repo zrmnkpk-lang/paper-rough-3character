@@ -15,9 +15,10 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    assert.equal(await skill.locator('.skill-mechanic').innerText(),await page.evaluate(()=>'基础（Lv.0） · '+Paper.heroBudget.describe('warden','skill',0).mechanic));
    await skill.locator('.skill-levels summary').click();
    const levels=await skill.locator('.skill-levels p').allTextContents();
-   assert.equal(levels.length,4);
-   assert.match(levels[3],/Lv\.4 · 质变.*无敌/);
-   assert.ok(levels[3].endsWith(await page.evaluate(()=>Paper.heroBudget.describe('warden','skill',4).mechanic)));
+   assert.equal(levels.length,5);
+   assert.doesNotMatch(levels[3],/质变|无敌/);
+   assert.match(levels[4],/Lv\.5 · 质变.*无敌/);
+   assert.ok(levels[4].endsWith(await page.evaluate(()=>Paper.heroBudget.describe('warden','skill',5).mechanic)));
    assert.doesNotMatch(levels.join(''),/等效|预算/);
    await skill.locator('.skill-levels summary').click();
    const decoded=await page.evaluate(async()=>{

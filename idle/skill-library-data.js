@@ -54,7 +54,7 @@ const PaperSkillLibrary=(()=>{
   if(slot==='main'||slot==='leader')return [];
   const budget=P?.heroBudget;
   if(!budget?.describe)return [];
-  return [0,1,2,3,4].map(level=>({level,mechanic:budget.describe(slug,slot,level)?.mechanic}))
+  return budget.factors.map((_,level)=>({level,capstone:budget.isCapstone(level),mechanic:budget.describe(slug,slot,level)?.mechanic}))
    .filter(q=>q.mechanic);
  }
  function mechanicFor(id,slot,q,levels){

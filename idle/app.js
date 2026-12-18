@@ -191,7 +191,7 @@ A.addEventListener('error',e=>{
 },true);
 const paperCard=(id,turn=false)=>turn?PaperPortrait.battle(id):'<span class="card-face">'+PaperPortrait.miniature(id)+'</span>';
 const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+H[id].title+'">'+paperCard(id,cmd==='slot')+meta+'</button>';
-const HERO_SKILL_CAP=4;
+const HERO_SKILL_CAP=P.skillCap;
 const escapeSkillText=value=>String(value??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function skillUi(id,slot,level){
  // Use the same effect description as the combat rules, at the exact level

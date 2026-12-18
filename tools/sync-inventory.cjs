@@ -49,8 +49,8 @@ for(const h of Object.values(P.heroes)){
  refs+='\n## '+h.title+' · '+h.name+'（'+h.id+'）\n\n';
  refs+='- 主将：'+h.leader+'\n- 普攻：'+h.basic+'（本体单目标）\n';
  for(const [i,[name]] of h.moves.entries()){
-  const info=P.heroBudget.describe(h.id,i,0),end=P.heroBudget.describe(h.id,i,4);
-  refs+='- '+P.tracks[i]+'「'+name+'」：'+info.mechanic+' Ⅳ：'+end.mechanic+'\n';
+  const info=P.heroBudget.describe(h.id,i,0),end=P.heroBudget.describe(h.id,i,P.skillCap);
+  refs+='- '+P.tracks[i]+'「'+name+'」：'+info.mechanic+' Lv.'+P.skillCap+'（质变）：'+end.mechanic+'\n';
  }
 }
 const size=f=>fs.statSync(path.join(assets,f)).size;

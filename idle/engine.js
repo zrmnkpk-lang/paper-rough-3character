@@ -83,7 +83,7 @@ const Paper = (() => {
  ['逆卷','对目标及附近敌人造成 120% 伤害，每级 +25%，眩晕 0.8 秒','同时清空这些敌人的怒气'],
  ['暴风之眼','全体敌人受到 170% 伤害，每级 +35%，眩晕 1 秒','对仍存活的攻击最高者追加 180% 伤害']);
  const ids=Object.keys(heroes),chapters=['宫外林地','宫城石板广场','烬冠王庭'],tracks=['被动','小技能','大招'];
- const blessingCap=5;
+ const blessingCap=5,skillCap=heroBudget.skillCap;
  // The first three indices are part of the save format; only append new blessings.
  const blessings=Object.freeze([
   {name:'长明灯',label:'全队最大生命',rate:.035,icon:'lantern'},
@@ -151,6 +151,12 @@ const Paper = (() => {
  function migrate(r){
   if(!r||!Number.isInteger(r.stage)||!Array.isArray(r.party))return r;
   repairPartyCells(r);
+  // Preserve already unlocked capstones from the four-upgrade schema.
+  // Existing pending Lv.4 reward choices still award the new numeric Lv.4.
+  for(const p of r.party)if(Array.isArray(p.skills)){
+   p.skills=p.skills.map(l=>!r.skillProgressionVersion&&l===4?skillCap:heroBudget.level(l));
+  }
+  r.skillProgressionVersion=1;
   const oldBoosts=Array.isArray(r.boost)&&r.boost.length<blessings.length&&!r.blessingVersion;
   const oldHealth=!r.healthVersion;
   const oldHpLevel=blessingLevel(r,0);
@@ -192,7 +198,7 @@ const Paper = (() => {
  }
  const seedForRun=()=>Math.floor(Math.random()*4294967296);
  const isLate=r=>r.party.length===4&&r.phase==='recruit';
- function run(lead,excluded=[]){return {campaign:3,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],boost:blessings.map(()=>0),blessingVersion:1,healthVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
+ function run(lead,excluded=[]){return {campaign:3,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],boost:blessings.map(()=>0),blessingVersion:1,healthVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
  const maxHP=(r,p)=>{
   const melee=meleeRoster.has(p.id);
   const leader=r.lead==='cleric'?.12:r.lead==='nightwatch'&&melee?.15:0;
@@ -240,7 +246,7 @@ const Paper = (() => {
    const role=blessings[i].role;
    return lv<blessingCap&&(!role||parties.has(role))?[{id:'team',i,lv:lv+1}]:[];
   });
-  return teamChoices.concat(r.party.flatMap(p=>p.skills.flatMap((lv,i)=>lv<4?[{id:p.id,i,lv:lv+1}]:[])));
+  return teamChoices.concat(r.party.flatMap(p=>p.skills.flatMap((lv,i)=>lv<skillCap?[{id:p.id,i,lv:lv+1}]:[])));
  }
  function win(r,b,rng){
   if(r.phase!=='deploy'||b.result!=='win'||b.stage!==r.stage)return false;
@@ -254,7 +260,7 @@ const Paper = (() => {
   const {id,i}=r.offer[index],isTeam=id==='team';
   if(isTeam){r.boost=boostLevels(r);r.blessingVersion=1}
   const a=isTeam?r.boost:r.party.find(p=>p.id===id)?.skills;
-  if(!Number.isInteger(i)||!Number.isInteger(a?.[i])||a[i]>=(isTeam?blessingCap:4))return false;
+  if(!Number.isInteger(i)||!Number.isInteger(a?.[i])||a[i]>=(isTeam?blessingCap:skillCap))return false;
   const hp=r.party.map(p=>maxHP(r,p));a[i]++;
   r.party.forEach((p,j)=>{if(p.hp>0)p.hp+=maxHP(r,p)-hp[j]});
   r.offer=[];if(r.wins===stages.length)r.phase='end';
@@ -293,7 +299,7 @@ const Paper = (() => {
    if(!preview&&r.lead==='paladin')u.shield=.15*u.max;
    if(!preview&&r.lead==='frostmage')u.rage=25;
    if(r.lead==='alchemist')u.skill-=2;
-   if(p.id==='frostmage'&&p.skills[0]>=4)u.skill=0;
+   if(p.id==='frostmage'&&heroBudget.isCapstone(p.skills[0]))u.skill=0;
   }
   const occupiedEnemy=new Set(), rng=enemies.seeded(r.enemySeed??101,s);
   const roll=enemies.draw(st,r.party.length,rng);
@@ -347,7 +353,7 @@ const Paper = (() => {
    }
    if(v.ally&&!split){
     if(r.lead==='captain')x*=.9;
-    const guardian=alive(true).find(q=>q.id==='paladin'&&q.skills[0]>=4&&q!==v);
+    const guardian=alive(true).find(q=>q.id==='paladin'&&heroBudget.isCapstone(q.skills[0])&&q!==v);
     if(guardian){damage(u,guardian,x*.2,true);x*=.8}
    }
    if(v.ally)x*=heroBudget.damageTaken(v.id,v.skills[0],v.hp/v.max);
@@ -359,7 +365,7 @@ const Paper = (() => {
    if(actual+absorb>0&&(!credited||!credited.has(v.key))){credited?.add(v.key);rage(v,rageBudget.received)}
    emit('hit',u,v,actual,-absorb);
    if(u.id==='warden'&&u.hp>0&&action==='basic'){
-    const other=u.skills[0]>=4?alive(true).filter(q=>q!==u).sort(low)[0]:null;
+    const other=heroBudget.isCapstone(u.skills[0])?alive(true).filter(q=>q!==u).sort(low)[0]:null;
     const leech=actual*heroBudget.wardenLeech(u.skills[0])*multiFactor(other?2:1);heal(u,u,leech);
     if(other)heal(u,other,leech);
    }
@@ -464,6 +470,6 @@ const Paper = (() => {
   }
   return {stage:s,units,step,events,get time(){return t},get result(){return result}};
  }
- return {enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,blessings,blessingCap,blessingLevel,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
+ return {enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,blessings,blessingCap,skillCap,blessingLevel,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
 })();
 if(typeof module!=='undefined')module.exports=Paper;

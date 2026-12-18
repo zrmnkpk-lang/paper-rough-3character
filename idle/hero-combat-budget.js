@@ -3,19 +3,19 @@
 // in old saves is the unenhanced base ability.
 const PaperHeroBudget=(()=>{
  const EFFECT_BUDGET=Object.freeze({attack:1,hpAttackRatio:25,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1,stun: .45,markPerSecond:1,smallCooldown:8,ragePoint:.075});
- const tiers=Object.freeze({
-  basic:Object.freeze([.5,.625,.75,.875,1.125]),
-  skill:Object.freeze([2,2.5,3,3.5,4.5]),
-  ult:Object.freeze([5,6.25,7.5,8.75,11.25])
- });
- const level=l=>Math.max(0,Math.min(4,Math.floor(Number(l)||0)));
+ const factors=Object.freeze([1,1.25,1.5,1.75,2,2.5]);
+ const skillCap=factors.length-1;
+ const tiers=Object.freeze(Object.fromEntries(
+  Object.entries({basic:.5,skill:2,ult:5}).map(([slot,base])=>[slot,Object.freeze(factors.map(x=>base*x))])
+ ));
+ const level=l=>Math.max(0,Math.min(skillCap,Math.floor(Number(l)||0)));
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
- const fourth=l=>level(l)===4;
+ const isCapstone=l=>level(l)===skillCap;
  const cooldownSeconds=(id,lv)=>{if(typeof id==='object'){lv=id.skills[0];id=id.id}return id==='frostmage'?8-total('basic',lv):8};
- const wardenLeech=l=>.9*total('basic',l)*(fourth(l) ? .5:1);
+ const wardenLeech=l=>.9*total('basic',l)*(isCapstone(l) ? .5:1);
  const damageTaken=(id,l,hpFraction)=>{
-  const p=total('basic',l),four=fourth(l);
-  // One own 2s attack cycle with two incoming 100% attacks. Lv4 Captain
+  const p=total('basic',l),four=isCapstone(l);
+  // One own 2s attack cycle with two incoming 100% attacks. Lv5 Captain
   // allocates part of its mitigation budget to the half-health specialization.
   if(id==='captain')return 1-Math.min(.75,four?p*.4+(hpFraction<.5?p*.2:0):p*.5);
   if(id==='paladin')return 1-Math.min(.75,p*(four ? .35:.5));
@@ -24,8 +24,8 @@ const PaperHeroBudget=(()=>{
  const damageBonus=(id,l,hits,hpFraction,kind='basic')=>{
   if(kind!=='basic')return 1;
   const p=total('basic',l);
-  if(id==='gunslinger')return 1+(fourth(l)?p:hpFraction>.5?2*p:0);
-  if(id==='swordsman')return 1+Math.min(5,hits)/5*p*(fourth(l) ? .85:1);
+  if(id==='gunslinger')return 1+(isCapstone(l)?p:hpFraction>.5?2*p:0);
+  if(id==='swordsman')return 1+Math.min(5,hits)/5*p*(isCapstone(l) ? .85:1);
   return 1;
  };
  const spread=n=>n<=0?0:n===1?1:n===2 ? .75:2/3;
@@ -46,7 +46,7 @@ const PaperHeroBudget=(()=>{
    const f=spread(snapshot.length);snapshot.forEach(q=>fn(q,f));
   };
   const budget=total(kind,kind==='basic'?p:kind==='skill'?m:z);
-  const ult=kind==='ult',f=fourth(kind==='basic'?p:kind==='skill'?m:z);
+  const ult=kind==='ult',f=isCapstone(kind==='basic'?p:kind==='skill'?m:z);
   const near=(a,dist=1.6)=>a?foes().filter(q=>gap(q,a)<dist):[];
   const other=()=>team().filter(q=>q!==u);
   const target=(xs,measure)=>xs.slice().sort(by(measure))[0];
@@ -261,12 +261,12 @@ const PaperHeroBudget=(()=>{
  function describe(id,slot,lv){
   const i=typeof slot==='number'?slot:({basic:0,passive:0,skill:1,small:1,ult:2})[slot];
   if(!motifs[id]?.[i])return null;
-  const capstone=motifs[id][i][1],kind=['basic','skill','ult'][i],l=level(lv),budget=total(kind,l),f=fourth(l);
+  const capstone=motifs[id][i][1],kind=['basic','skill','ult'][i],l=level(lv),budget=total(kind,l),f=isCapstone(l);
   const mechanic=i===0?describeBasic(id,budget,f,l):i===1?describeSkill(id,budget,f)+
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,budget,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,tiers,total,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,act,run:act,describe});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,level,isCapstone,tiers,total,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,act,run:act,describe});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

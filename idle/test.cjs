@@ -84,7 +84,7 @@ for(let j=0;j<70;j++){
    assert.deepEqual(p.skills,Array(3).fill(r.wins===22?1:0));
   }else if(r.phase==='reward'){
    assert.equal(new Set(r.offer.map(x=>x.id+x.i)).size,3);
-   assert(r.offer.every(x=>x.id==='team'?x.lv<=5:x.lv<=4&&r.party.some(p=>p.id===x.id)));
+   assert(r.offer.every(x=>x.id==='team'?x.lv<=P.blessingCap:x.lv<=P.skillCap&&r.party.some(p=>p.id===x.id)));
    assert(P.choose(r,0,rand));assert(!P.choose(r,0,rand));
   }else{
    assert.equal(r.party.length,r.stage<8?3:r.stage<22?4:5);
@@ -103,7 +103,7 @@ for(let j=0;j<70;j++){
 assert(success>0&&casts>0);
 for(const id of P.ids){
  const r=P.run(id);P.join(r,id,rand);P.join(r,r.offer[0],rand);P.join(r,r.offer[0],rand);
- r.boost=P.blessings.map(()=>P.blessingCap);r.party[0].skills=[4,4,4];
+ r.boost=P.blessings.map(()=>P.blessingCap);r.party[0].skills=[P.skillCap,P.skillCap,P.skillCap];
  assert(!P.pool(r).some(x=>x.id==='team'||x.id===id));
  for(const kind of ['basic','skill','ult']){
   const b=P.battle(r),u=b.units[0],enemy=b.units.find(x=>!x.ally);
@@ -151,4 +151,41 @@ for(const [id,fx] of Object.entries({alchemist:'gift',blossom:'mark',witchdoctor
  const r=P.run(id);P.join(r,id);P.join(r,r.offer[0]);P.join(r,r.offer[0]);r.party[0].skills=[3,3,3];
  const b=P.battle(r),u=b.units[0],q=b.units[3];u.hp/=2;u.x=q.x;u.y=q.y+.5;u.cd=0;u.rage=100;
  assert(u.reach>2);b.step();assert(b.events.some(e=>e.u===0&&e.kind===fx),id);
+}
+
+{
+ const fresh=P.startSquad('paladin',['paladin','ember','frostmage']);
+ const paladin=fresh.party[0];
+ const upgrade=(to)=>{
+  fresh.phase='reward';fresh.offer=P.pool(fresh);
+  const i=fresh.offer.findIndex(q=>q.id==='paladin'&&q.i===1&&q.lv===to);
+  assert.ok(i>=0,'upgrade Lv.'+to+' missing');
+  assert.equal(P.choose(fresh,i),true);
+  assert.equal(paladin.skills[1],to);
+ };
+ for(let to=1;to<=5;to++)upgrade(to);
+ assert.equal(P.pool(fresh).some(q=>q.id==='paladin'&&q.i===1),false);
+ fresh.phase='reward';fresh.offer=[{id:'paladin',i:1,lv:6}];
+ assert.equal(P.choose(fresh,0),false);
+ assert.equal(paladin.skills[1],5);
+ assert.equal(P.blessingCap,5);
+ const old=JSON.parse(JSON.stringify(fresh));
+ delete old.skillProgressionVersion;
+ old.party[0].skills=[1,4,3];
+ old.offer=[{id:'paladin',i:2,lv:4}];
+ const before=[old.stage,old.party[0].hp,old.party[0].cell];
+ P.migrate(old);P.migrate(old);
+ assert.deepEqual(old.party[0].skills,[1,5,3]);
+ assert.deepEqual([old.stage,old.party[0].hp,old.party[0].cell],before);
+ assert.equal(old.offer[0].lv,4);
+ assert.equal(P.choose(old,0),true);
+ P.migrate(old);
+ assert.deepEqual(old.party[0].skills,[1,5,4]);
+ const frost=fresh.party.find(p=>p.id==='frostmage');
+ for(const level of [4,5]){
+  frost.skills[0]=level;
+  const unit=P.battle(fresh).units.find(u=>u.id==='frostmage');
+  assert.equal(unit.skill,level===5?0:3.5,'only Lv.5 unlocks ready-on-entry');
+ }
+ console.log('Hero upgrades 1→5, old capstone migration, pending reward, and Lv.5 opening proc verified.');
 }

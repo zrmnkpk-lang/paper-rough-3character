@@ -27,9 +27,9 @@ for(let lv=0;lv<=5;lv++){
  close(enemy.rage,45+n+received);
  enemy.immune=b.time+99;hero.cd=0;b.step();close(enemy.rage,45+2*n+received);
 }
-for(let p=0;p<=4;p++){
+for(let p=0;p<=P.skillCap;p++){
  const {b,hero}=duel('ember',0,p);hero.cd=0;b.step();
- close(hero.rage,n+attack+P.heroBudget.total('basic',p)*(p===4?.72:1)/.075);
+ close(hero.rage,n+attack+P.heroBudget.total('basic',p)*(p===P.skillCap?.72:1)/.075);
 }
 {
  const {b,hero,enemy}=duel('hunter');

@@ -59,7 +59,7 @@ for(const role of A.roster){
    assert.match(r.copy,/仅选为队长时生效/);assert.deepEqual(r.levels,[]);
    assert.equal(overview.path,'engine.js');
   }else if(r.slot!=='main'){
-   assert.deepEqual(r.levels.map(v=>v.level),[0,1,2,3,4]);
+   assert.deepEqual(r.levels.map(v=>v.level),[0,1,2,3,4,5]);
    assert.equal(r.mechanic,r.levels[0].mechanic);
    for(const v of r.levels){
     assert.equal(v.mechanic,P.heroBudget.describe(role.slug,r.slot,v.level).mechanic);
