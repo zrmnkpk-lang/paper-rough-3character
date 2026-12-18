@@ -1,7 +1,7 @@
 'use strict';
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url'),A=require('./combat-status-art.js');
-const S=A.assets.filter(a=>a.status);assert.equal(S.length,12);assert.equal(A.assets.length,15);
-assert.equal(new Set(S.map(a=>A.icon(a.id))).size,12);assert.equal(new Set(A.assets.map(a=>A.cue(a.id))).size,15);
+const S=A.assets.filter(a=>a.status);assert.equal(S.length,14);assert.equal(A.assets.length,17);
+assert.equal(new Set(S.map(a=>A.icon(a.id))).size,14);assert.equal(new Set(A.assets.map(a=>A.cue(a.id))).size,17);
 assert.ok(A.assets.every(a=>a.ms>=250&&a.ms<=500));
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']});
 try {
@@ -9,7 +9,7 @@ try {
  for(const width of [1440,390,320]){
   const p=await b.newPage({viewport:{width,height:960}}),errors=[];
   p.on('pageerror',e=>errors.push(e.message));p.on('requestfailed',r=>{if(!r.failure()?.errorText.includes('ABORTED'))errors.push(r.url())});
-  await p.goto(url+'?effect=vulnerable');assert.equal(await p.locator('#icons [data-effect]').count(),12);
+  await p.goto(url+'?effect=vulnerable');assert.equal(await p.locator('#icons [data-effect]').count(),14);
   assert.equal(await p.locator('#gains [data-effect]').count(),3);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
   await p.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
@@ -33,5 +33,5 @@ try {
   await p.locator('#contrast').check();assert.ok(await p.locator('#stage.light').count());
   assert.deepEqual(errors,[]);await p.close();
  }
- console.log('12 icons and 15 cues: all assets, 3 viewport widths, one-shot completion, reduced motion and preview interactions pass.');
+ console.log('14 icons and 17 cues: all assets, 3 viewport widths, one-shot completion, reduced motion and preview interactions pass.');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

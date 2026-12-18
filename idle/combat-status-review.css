@@ -24,3 +24,13 @@
 .stage[data-effect=shield] #cue-back{display:none}
 .stage[data-effect=shield] #cue{bottom:28%;width:clamp(95px,12vw,132px)}
 .stage[data-effect=shield] .cue-bitmap{height:clamp(100px,12vw,135px);filter:drop-shadow(0 0 7px #7cddf840)}
+
+.stage[data-effect=disarm] .cue{left:57%;bottom:14%}
+.stage[data-effect=disarm] .cue-bitmap{height:clamp(112px,15vw,155px)}
+.stage[data-effect=silence] .cue{top:27%;left:50%;width:clamp(100px,14vw,145px)}
+.stage[data-phase=playing][data-effect=disarm] #cue{animation:drop-weapon var(--time) ease-out both}
+.stage[data-phase=playing][data-effect=silence] #cue{animation:seal-mouth var(--time) ease-out both}
+@keyframes drop-weapon{0%{opacity:0;transform:translate(-5px,-10px)}25%{opacity:1}100%{opacity:0;transform:translate(19px,24px)}}
+@keyframes seal-mouth{0%{opacity:0;transform:scaleX(1.33)}33%{opacity:1;transform:scaleX(.82)}60%{opacity:.94}100%{opacity:0;transform:scaleX(.62)}}
+.stage[data-effect=disarm] #cue-back,.stage[data-effect=silence] #cue-back{display:none}
+@media(prefers-reduced-motion:reduce){.stage[data-phase=playing][data-effect=disarm] #cue,.stage[data-phase=playing][data-effect=silence] #cue{animation:none;opacity:.86}}

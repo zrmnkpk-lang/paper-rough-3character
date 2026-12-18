@@ -8,7 +8,7 @@
 </style></head><body><main class="page">
 <header class="top"><div><p class="brand">折昼残章 · 同行之书 / 制作规范 01</p><h1>战斗角色 UI 与特效挂点</h1><p>以棋盘占位为基准，分开处理头顶信息、身体闪效与地面表现。</p></div><div><span class="tag">验收示意 · 非实装</span><br><a href="character-art.html">角色资产看板 ↗</a><br><a href="combat-status-review.html">通用状态图标与单次提示 ↗</a></div></header>
 <section class="board" aria-label="战场视觉示意">
-<div class="tools"><span>查看情景</span><button data-scene="fire" aria-pressed="true">灼烧</button><button data-scene="ice" aria-pressed="false">冻结</button><button data-scene="heal" aria-pressed="false">治疗</button><button id="many" aria-pressed="false">状态溢出</button><i class="spacer"></i><button id="guides" aria-pressed="true">挂点标记</button><button id="replay">重播单次闪效</button></div>
+<div class="tools"><span>查看情景</span><button data-scene="fire" aria-pressed="true">灼烧</button><button data-scene="ice" aria-pressed="false">冻结</button><button data-scene="heal" aria-pressed="false">治疗</button><button data-scene="control" aria-pressed="false">控制状态</button><button id="many" aria-pressed="false">状态溢出</button><i class="spacer"></i><button id="guides" aria-pressed="true">挂点标记</button><button id="replay">重播单次闪效</button></div>
 <div class="spec-grid"><figure><svg class="scene" viewBox="0 0 850 466" role="img" aria-labelledby="scene-title">
 <title id="scene-title">角色UI分层，依次为技能名、状态图标、护盾和血条、身体闪效、脚底特效与占位原点</title>
 <defs>
@@ -66,13 +66,14 @@
 <p class="foot">实现参考：<a href="https://docs.godotengine.org/en/stable/classes/class_marker2d.html">Godot 标记节点</a>、<a href="https://docs.godotengine.org/en/stable/tutorials/2d/2d_transforms.html">2D 坐标转换</a>、<a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/skeletal-mesh-sockets-in-unreal-engine">Unreal Socket</a>。游戏挂点方案是针对当前纸偶与网页版战场的设计，不是引擎自带规则。</p>
 </main><script>
 const $=s=>document.querySelector(s), ns='http://www.w3.org/2000/svg';
-const paintedStatus={poison:'poison',exposed:'vulnerable',weak:'weakness',burn:'burn',cold:'freeze'};
+const paintedStatus={poison:'poison',exposed:'vulnerable',weak:'weakness',burn:'burn',cold:'freeze',stun:'stun',disarm:'disarm',silence:'silence'};
 const statuses={
  poison:['中毒','#c78dea','#432653'],exposed:['易伤','#f9b06e','#52342b'],weak:['虚弱','#f3aba1','#552e31'],
- burn:['灼烧','#ffae72','#5c3127'],cold:['冻结','#a9e8fa','#254552'],plus:['复苏示意','#f9dda0','#53452d']};
+ burn:['灼烧','#ffae72','#5c3127'],cold:['冻结','#a9e8fa','#254552'],plus:['复苏示意','#f9dda0','#53452d'],stun:['眩晕','#ffe5a2','#4f3926'],disarm:['缴械','#dcd6ec','#38293d'],silence:['沉默','#d4a8ee','#462944']};
 const modes={
  fire:{hero:'axeman',name:'碎城',ground:'fire',hp:92,shield:75,status:['poison','exposed','weak']},
  ice:{hero:'captain',name:'潮刃',ground:'ice',hp:80,shield:0,status:['cold','exposed','weak']},
+ control:{hero:'captain',name:'',ground:'none',hp:84,shield:0,status:['stun','disarm','silence']},
  heal:{hero:'cleric',name:'晨祷',ground:'none',hp:105,shield:94,status:['exposed','weak']}};
 let mode='fire',many=false,flashTimer;
 function elm(tag,attrs){const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);return node}
