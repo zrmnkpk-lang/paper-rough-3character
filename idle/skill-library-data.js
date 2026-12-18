@@ -6,13 +6,30 @@ const PaperSkillLibrary=(()=>{
  const hero=node?require('./skill-hero-data.js'):PaperHeroSkills;
  const enemy=node?require('./skill-enemy-data.js'):PaperEnemySkills;
  const overrides=node?require('./skill-visual-overrides.js'):PaperSkillVisualOverrides;
- const slots=Object.freeze({main:'主战技能',passive:'被动技能',skill:'小技能',ult:'大招'});
+ const slots=Object.freeze({leader:'队长技能',main:'普攻',passive:'被动技能',skill:'小技能',ult:'大招'});
  const frames=Object.freeze([
   {phase:'prepare',label:'01 · 起势'},
   {phase:'release',label:'02 · 释放'},
   {phase:'resolve',label:'03 · 收束'}
  ]);
+ // Keep the old 'main' asset IDs: they have always pointed to basic attacks.
+ const leaderMotif={warden:'mark',hunter:'wind',ember:'fire',paladin:'ward',gunslinger:'impact',
+  frostmage:'ice',cleric:'heal',axeman:'quake',swordsman:'blade',druid:'root',bard:'music',
+  nightwatch:'ward',captain:'ward',alchemist:'vial',blossom:'petal',witchdoctor:'spirit',tinkerer:'gear',stormcaller:'control'};
+ const leaderFrames=[
+  {phase:'prepare',label:'01 · 队长标记'},
+  {phase:'release',label:'02 · 生效示意'},
+  {phase:'resolve',label:'03 · 效果提示'}
+ ];
  const all={...hero,...enemy};
+ for(const id of Object.keys(hero)){
+  const slug=id.slice(5), leader=P?.heroes[slug]?.leader;
+  if(!leader)continue;
+  const [name,mechanic]=leader.split('｜');
+  all[id]={leader:{name,copy:'仅选为队长时生效。',mechanic:mechanic+'。',status:'live',
+   motif:leaderMotif[slug]??'ward',palette:hero[id].main.palette,
+   phases:['用队长印记标识能力来源。',mechanic+'。','示意队长效果，不代表存在独立施法动作。']},...hero[id]};
+ }
  const uri=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
  const fixedKeys=Object.keys(slots);
  const skillDataPath=characterId=>characterId.startsWith('hero:')?'skill-hero-data.js':'skill-enemy-data.js';
@@ -27,14 +44,14 @@ const PaperSkillLibrary=(()=>{
    motif:overlay.motif||q.motif,colors:[colors[2],colors[1],colors[0]],shape:overlay.shape};
  }
  function paint(characterId,assetId){
-  const match=/^skill\.(main|passive|skill|ult)\.(icon|fx\.(prepare|release|resolve))$/.exec(assetId);
+  const match=/^skill\.(leader|main|passive|skill|ult)\.(icon|fx\.(prepare|release|resolve))$/.exec(assetId);
   if(!match)return null;
   const spec=specFor(characterId,match[1],assetId);
   if(!spec)return null;
   return match[2]==='icon'?visual.icon(spec):visual.frame(spec,match[3]);
  }
  function heroLevels(slug,slot){
-  if(slot==='main')return [];
+  if(slot==='main'||slot==='leader')return [];
   const budget=P?.heroBudget;
   if(!budget?.describe)return [];
   return [0,1,2,3,4].map(level=>({level,mechanic:budget.describe(slug,slot,level)?.mechanic}))
@@ -51,19 +68,20 @@ const PaperSkillLibrary=(()=>{
   return latest.detail+'。'+trigger;
  }
  function forCharacter(id){
-  return all[id]?fixedKeys.map(slot=>{
+  return all[id]?fixedKeys.filter(slot=>all[id][slot]).map(slot=>{
    const q=all[id][slot],base='skill.'+slot;
    const levels=id.startsWith('hero:')?heroLevels(id.slice(5),slot):[];
    return {slot,label:slots[slot],name:q.name,copy:q.copy,mechanic:mechanicFor(id,slot,q,levels),levels,status:q.status,motif:q.motif,palette:q.palette,
-    overviewId:base+'.overview',iconId:base+'.icon',copyId:base+'.copy',frames:frames.map((f,i)=>({...f,id:base+'.fx.'+f.phase,description:q.phases[i]}))};
+    overviewId:base+'.overview',iconId:base+'.icon',copyId:base+'.copy',frames:(slot==='leader'?leaderFrames:frames).map((f,i)=>({...f,id:base+'.fx.'+f.phase,description:q.phases[i]}))};
   }):[];
  }
  // Materialize images only for the character opened in the browser. Agent lookup needs paths, not payloads.
  const memo=new Map();
  function assets(id){
   if(memo.has(id))return memo.get(id);
-  const copyPath=skillDataPath(id);
   const out=forCharacter(id).flatMap(row=>{
+   const leader=row.slot==='leader',copyPath=leader?'engine.js':skillDataPath(id);
+   const logicPath=leader?'skill-library-data.js':id.startsWith('hero:')?'hero-combat-budget.js':'enemy-data.js';
    const asset=(assetId,part,label,phase)=>({
     id:assetId,key:assetId,label:row.label+' · '+row.name+' · '+label,kind:part,group:'skill',skillSlot:row.slot,
     sourceKey:id+'/'+assetId,
@@ -77,7 +95,7 @@ const PaperSkillLibrary=(()=>{
    const overview={
     id:row.overviewId,key:row.overviewId,label:row.label+' · '+row.name+' · 整招',
     kind:'skill-overview',group:'skill',skillSlot:row.slot,sourceKey:id+'/'+row.overviewId,
-    path:copyPath,relatedPaths:['engine.js',id.startsWith('hero:')?'hero-combat-budget.js':'enemy-data.js','skill-visual-overrides.js','skill-visual.js'],
+    path:copyPath,relatedPaths:[...new Set(['engine.js',logicPath,'skill-visual-overrides.js','skill-visual.js'])].filter(path=>path!==copyPath),
     componentAssetIds:[row.iconId,row.copyId,...row.frames.map(f=>f.id)],url:''
    };
    return [overview,asset(row.iconId,'skill-icon','图标'),asset(row.copyId,'skill-copy','说明文案'),

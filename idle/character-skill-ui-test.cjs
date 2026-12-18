@@ -8,8 +8,8 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    page.on('pageerror',e=>errors.push(e.message));page.on('requestfailed',r=>{if(!r.failure()?.errorText.includes('ABORTED'))errors.push(r.url())});
    const url=pathToFileURL(path.join(__dirname,'character-art.html')).href;
    await page.goto(url+'?character=hero%3Awarden&asset=skill.main.fx.release');
-   assert.equal(await page.locator('.skill-panel').count(),4);
-   assert.equal(await page.locator('.skill-frame').count(),12);
+   assert.equal(await page.locator('.skill-panel').count(),5);
+   assert.equal(await page.locator('.skill-frame').count(),15);
    const skill=page.locator('[data-asset="skill.skill.copy"]');
    assert.doesNotMatch(await skill.innerText(),/等效|预算/);
    assert.equal(await skill.locator('.skill-mechanic').innerText(),await page.evaluate(()=>'基础（Lv.0） · '+Paper.heroBudget.describe('warden','skill',0).mechanic));
@@ -25,7 +25,7 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
     await Promise.all(imgs.map(i=>i.decode()));
     return {n:imgs.length,w:document.documentElement.scrollWidth,distinct:new Set(imgs.map(i=>i.src)).size,firstWidths:[...document.querySelectorAll('.skill-panel:first-of-type .skill-image')].map(i=>i.getBoundingClientRect().width)};
    });
-   assert.equal(decoded.n,16);assert.equal(decoded.w,width);assert.equal(decoded.distinct,16);
+   assert.equal(decoded.n,20);assert.equal(decoded.w,width);assert.equal(decoded.distinct,20);
    assert.ok(decoded.firstWidths.every(n=>n>260),JSON.stringify(decoded.firstWidths));
    assert.equal(await page.locator('.scope [data-scope="skill.main.fx.release"][aria-pressed=true]').count(),1);
    const t=page.locator('[data-asset="skill.main.fx.release"]');
@@ -41,8 +41,13 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('paper-dawn/character-art-v1')).feedback[0].assetId),'skill.main.fx.release');
    await page.locator('[data-asset="skill.passive.copy"] .skill-note').click();assert.equal(await page.locator('#target').inputValue(),'skill.passive.copy');
    await page.locator('[data-asset="skill.ult.icon"] .skill-note').click();assert.equal(await page.locator('#target').inputValue(),'skill.ult.icon');
-   assert.equal(await page.locator('.skill-overview').count(),4);
-   for(const [slot,text] of [['skill','小技能：缩短冷却'],['ult','大招：调整作用人数']]){
+   assert.equal(await page.locator('.skill-overview').count(),5);
+   const leader=page.locator('[data-asset="skill.leader.overview"]'),basic=page.locator('[data-asset="skill.main.overview"]');
+   assert.match(await leader.locator('.skill-class').innerText(),/队长技能/);
+   assert.match(await leader.innerText(),/夜行令.*仅选为队长时生效.*25%/s);
+   assert.match(await basic.locator('.skill-class').innerText(),/普攻/);
+   assert.doesNotMatch(await basic.innerText(),/夜行令/);
+   for(const [slot,text] of [['leader','队长：调整增伤触发'],['main','普攻：调整动作'],['skill','小技能：缩短冷却'],['ult','大招：调整作用人数']]){
     const panel=page.locator('[data-asset="skill.'+slot+'.overview"]');
     await panel.locator('.skill-overview').click();
     assert.equal(await page.locator('#target').inputValue(),'skill.'+slot+'.overview');
@@ -59,10 +64,12 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    assert.deepEqual(errors,[]);
    await page.goto(url+'?character=enemy%3Aknight');
    assert.equal(await page.locator('.skill-panel').count(),4);
+   assert.equal(await page.locator('[data-asset="skill.leader.overview"]').count(),0);
+   assert.match(await page.locator('[data-asset="skill.main.overview"] .skill-class').innerText(),/普攻/);
    assert.equal(await page.locator('.skill-frame').count(),12);
    assert.equal(await page.locator('.skill-overview').count(),4);
    await page.close();
   }
-  console.log('skill cards: 4×(icon, copy, 3 decoded distinct frames), desktop/mobile, exact deep links and private review verified');
+  console.log('Skill cards: separate leader and basic, independent feedback, no enemy leader, desktop/mobile rendering and legacy deep links verified');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

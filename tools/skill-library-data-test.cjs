@@ -17,10 +17,10 @@ assert.equal(L.characterIds.length,18+51);
 assert.equal(new Set(L.characterIds).size,18+51);
 for(const role of A.roster){
  const rows=L.forCharacter(role.id);
- assert.deepEqual(rows.map(r=>r.slot),tags);
+ assert.deepEqual(rows.map(r=>r.slot),role.kind==='hero'?['leader',...tags]:tags);
  assert.deepEqual(A.skills(role.id),rows);
  const assets=A.assets(role.id).filter(x=>x.group==='skill');
- assert.equal(assets.length,24);
+ assert.equal(assets.length,role.kind==='hero'?30:24);
  for(const r of rows){
   n++;
   assert.equal(typeof r.name,'string');
@@ -35,6 +35,7 @@ for(const role of A.roster){
   assert.equal(overview.id,'skill.'+r.slot+'.overview');
   assert.equal(overview.kind,'skill-overview');assert.equal(overview.url,'');
   assert.deepEqual(overview.componentAssetIds,[r.iconId,r.copyId,...r.frames.map(f=>f.id)]);
+  if(r.slot==='main')assert.equal(r.label,'普攻');
   const sigs=[];
   for(const k of [r.iconId,...r.frames.map(f=>f.id)]){
    const svg=L.paint(role.id,k);
@@ -52,6 +53,11 @@ for(const role of A.roster){
    if(r.slot==='skill'||r.slot==='ult')assert.ok(r.mechanic.includes(q[r.slot].detail)||r.copy.includes(q[r.slot].detail),role.id+'/'+r.slot+' toolkit value lost');
    assert.deepEqual(r.levels,[]);
    if(r.status==='live')assert.doesNotMatch(r.mechanic,stale,role.id+'/'+r.slot);
+  }else if(r.slot==='leader'){
+   const [name,effect]=P.heroes[role.slug].leader.split('｜');
+   assert.equal(r.name,name);assert.equal(r.mechanic,effect+'。');
+   assert.match(r.copy,/仅选为队长时生效/);assert.deepEqual(r.levels,[]);
+   assert.equal(overview.path,'engine.js');
   }else if(r.slot!=='main'){
    assert.deepEqual(r.levels.map(v=>v.level),[0,1,2,3,4]);
    assert.equal(r.mechanic,r.levels[0].mechanic);
@@ -68,12 +74,13 @@ for(const role of A.roster){
  }
  sets.roles.add(role.id);
 }
-assert.equal(sets.roles.size,69);assert.equal(n,276);assert.equal(sets.visuals.size,n*4,'identical images reused');
+assert.equal(sets.roles.size,69);assert.equal(n,294);assert.equal(sets.visuals.size,n*4,'identical images reused');
 const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'paper-skill-review-'));
 try{
  const at='2026-12-16T08:00:00.000Z',file=path.join(scratch,'skill-review.json');
  fs.writeFileSync(file,JSON.stringify({schemaVersion:1,descriptions:[],feedback:[
   {id:'bow-release',characterId:'hero:hunter',assetId:'skill.ult.fx.release',text:'试验：收窄释放画面',status:'open',createdAt:at,updatedAt:at},
+  {id:'hunter-leader',characterId:'hero:hunter',assetId:'skill.leader.overview',text:'试验：队长能力独立于普攻',status:'open',createdAt:at,updatedAt:at},
   {id:'hunter-ultimate',characterId:'hero:hunter',assetId:'skill.ult.overview',text:'试验：改为两阶段大招',status:'open',createdAt:at,updatedAt:at},
   {id:'paladin-copy',characterId:'hero:paladin',assetId:'skill.passive.copy',text:'试验：强调主将条件',status:'open',createdAt:at,updatedAt:at}
  ]}));
@@ -86,6 +93,9 @@ try{
  const copy=b.context({feedbackId:'paladin-copy'}).index.assets[0];
  assert.equal(copy.path,'idle/skill-hero-data.js');
  assert.equal(copy.sourceKey,'hero:paladin/skill.passive.copy');
+ const leader=b.context({feedbackId:'hunter-leader'}).index.assets[0];
+ assert.equal(leader.skillSlot,'leader');assert.equal(leader.path,'idle/engine.js');
+ assert.match(leader.view,/asset=skill\.leader\.overview/);
  const overview=b.context({feedbackId:'hunter-ultimate'}).index.assets[0];
  assert.equal(overview.sourceKey,'hero:hunter/skill.ult.overview');
  assert.equal(overview.skillSlot,'ult');assert.equal(overview.componentAssetIds.length,5);
@@ -94,6 +104,6 @@ try{
  const completed=b.complete({feedbackId:'hunter-ultimate',expectedUpdatedAt:at,changeRef:'qa-fixture',summary:'整招和单帧独立记录',assetIds:['skill.ult.overview','skill.ult.copy']});
  assert.deepEqual(completed.completion.assetIds,['skill.ult.overview','skill.ult.copy']);
  const done=b.complete({feedbackId:'bow-release',expectedUpdatedAt:at,changeRef:'qa-fixture',summary:'已测试单帧回写',assetIds:['skill.ult.fx.release']});
- assert.deepEqual(done.completion.assetIds,['skill.ult.fx.release']);assert.equal(b.pending().total,1);
+ assert.deepEqual(done.completion.assetIds,['skill.ult.fx.release']);assert.equal(b.pending().total,2);
 }finally{fs.rmSync(scratch,{recursive:true,force:true})}
 console.log(sets.roles.size,n,sets.visuals.size,'(characters, indexed skills, unique SVG icon/phase files); exact enemy mechanics and skill-specific MCP writeback pass.');
