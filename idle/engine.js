@@ -342,9 +342,9 @@ const Paper = (() => {
   const s=r.stage,st=stages[s];
   if(st?.eventType!=='battle')throw new Error('Current stage is not a battle');
   const {n}=st;
-  let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false,teamHealing=0;const firewaves=[];const settled=new Set();let opened=false;
+  let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false,teamHealing=0,timerSerial=0,tauntSerial=0;const firewaves=[];const settled=new Set();let opened=false;
   function spawn(id,ally,cell,hp,power,delay,reach,big=false){
-   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,power,delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0],sleep:0,root:0,regen:0,thorns:0,burn:0,burnStacks:0,wards:[],burns:[]};
+   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,power,delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,taunts:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0],sleep:0,root:0,regen:0,thorns:0,burn:0,burnStacks:0,wards:[],burns:[]};
    units.push(u);return u;
   }
   for(const p of r.party){
@@ -392,19 +392,39 @@ const Paper = (() => {
   const hostility=(u,v)=>u.ally!==v.ally;
   const debuffDuration=(u,v,seconds)=>u.ally&&hostility(u,v)&&r.lead==='blossom'?seconds*1.25:seconds;
   const level=heroBudget.level,sg=heroBudget.redesignGrowth,is5=heroBudget.isCapstone;
-  const queue=(delay,run)=>later.push({at:t+delay,cast,action,credited,run});
-  const clean=(u,v)=>{v.timed.weakness=[];v.timed.marked=[];v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.sleepEffect=v.vine=null;v.burns=[];emit('cleanse',u,v)};
+  const clockEps=1e-8;
+  const queue=(delay,run,priority=0)=>later.push({at:t+delay,cast,action,credited,run,priority,order:++timerSerial});
+  const hasDebuff=v=>['taunt','stun','sleep','root','weakness','marked','burn'].some(k=>v[k]>t+clockEps);
+  const clean=(u,v)=>{v.timed.weakness=[];v.timed.marked=[];v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.taunts=[];v.sleepEffect=v.vine=null;v.burns=[];emit('cleanse',u,v)};
   function boon(kind,u,v,seconds,amount){
    if(!v?.hp)return;
-   if(kind==='taunt'||kind==='weakness')seconds=debuffDuration(u,v,seconds);
-   if(kind==='taunt')v.taunt=Math.max(v.taunt,t+seconds);
-   else timed(kind,u,v,t+seconds,amount??(kind==='anthem'?.25:kind==='brace'?.30:.18));
+   if(kind==='taunt')return taunt(u,v,seconds);
+   if(kind==='weakness')seconds=debuffDuration(u,v,seconds);
+   timed(kind,u,v,t+seconds,amount??(kind==='anthem'?.25:kind==='brace'?.30:.18));
    emit(kind,u,v,0,0,{until:t+seconds});
   }
-  function taunt(u,v,seconds=3){if(!v?.hp||v.tauntImmune)return false;if(v.forced!==u.key)v.taunt=0;v.forced=u.key;boon('taunt',u,v,seconds);return true}
+  function activeTaunt(v){
+   if(v.taunts===null){
+    const source=units[v.forced];
+    if(v.taunt>t+clockEps&&source?.hp)return source;
+    v.taunt=0;v.forced=null;return null;
+   }
+   v.taunts=v.taunts.filter(x=>x.until>t+clockEps&&units[x.source]?.hp>0);
+   const best=v.taunts.reduce((a,x)=>!a||a.order<x.order?x:a,null);
+   v.taunt=best?.until??0;v.forced=best?.source??null;
+   return best?units[best.source]:null;
+  }
+  function taunt(u,v,seconds=3){
+   if(!u?.hp||!v?.hp||v.tauntImmune)return false;
+   activeTaunt(v);v.taunts??=[];
+   const until=t+debuffDuration(u,v,seconds),existing=v.taunts.find(x=>x.source===u.key);
+   if(existing){existing.until=Math.max(existing.until,until);existing.order=++tauntSerial;}
+   else v.taunts.push({source:u.key,until,order:++tauntSerial});
+   activeTaunt(v);emit('taunt',u,v,0,0,{until:v.taunt});return true;
+  }
   function gift(u,v,x){if(!v?.hp)return;rage(v,x);emit('gift',u,v,x)}
   function mark(u,v,until,amount=.18){if(!v?.hp)return;until=t+debuffDuration(u,v,until-t);timed('marked',u,v,until,amount);emit('mark',u,v,0,0,{until})}
-  function stun(u,v,until){if(!v?.hp)return;until=t+debuffDuration(u,v,until-t);v.stun=Math.max(v.stun,until);emit('stun',u,v,0,0,{until})}
+  function stun(u,v,until){if(!v?.hp||v.stunImmune)return;until=t+debuffDuration(u,v,until-t);v.stun=Math.max(v.stun,until);emit('stun',u,v,0,0,{until})}
   function immune(u,v,until){v.immune=Math.max(v.immune,until);emit('ward',u,v,0,0,{until})}
   function shield(u,v,x,seconds,key,replace=false){
    if(!v?.hp||!(x>0))return null;
@@ -463,7 +483,7 @@ const Paper = (() => {
    if(!v?.hp||v.immune>t||!(x>0))return 0;
    const targeted=u!==v&&hostility(u,v);
    const nearGuard=v.ally&&v.id==='paladin'&&targeted&&gap(u,v)<=1.6+1e-8;
-   const nightGuard=v.ally&&v.id==='nightwatch'&&targeted&&u.taunt>t&&u.forced===v.key;
+   const nightGuard=v.ally&&v.id==='nightwatch'&&targeted&&activeTaunt(u)===v;
    if(!fixed){
     x*=1+magnitude(u,'anthem',.25);
     x*=1-Math.min(.95,magnitude(u,'weakness',.18));
@@ -523,7 +543,7 @@ const Paper = (() => {
      const forGroup=(targets,fn)=>{const f=multiFactor(targets.length);targets.forEach(q=>fn(q,f))};
      switch(m.kind){
       case 'hit':hit(v,m.value);break;
-      case 'weak':hit(foes().sort(low)[0],m.value);break;
+      case 'weak':hit(activeTaunt(u)||foes().sort(low)[0],m.value);break;
       case 'mark':if(m.value)hit(v,m.value);mark(u,v,t+m.seconds,m.amount);break;
       case 'weakness':if(m.value)hit(v,m.value);boon('weakness',u,v,m.seconds,m.amount);break;
       case 'stun':hit(v,m.value);stop(v);break;
@@ -556,6 +576,8 @@ const Paper = (() => {
   }
   const strongest=u=>alive(!u.ally).sort((a,b)=>b.power-a.power||a.key-b.key)[0];
   const weakest=side=>alive(side).sort((a,b)=>low(a,b)||(b.max-b.hp)-(a.max-a.hp)||a.key-b.key)[0];
+  const urgentCare=u=>alive(u.ally).filter(q=>q.hp<q.max-clockEps||is5(u.skills[1])&&hasDebuff(q)).sort((a,b)=>
+   low(a,b)||(b.max-b.hp)-(a.max-a.hp)||(Number(hasDebuff(b))-Number(hasDebuff(a)))||a.key-b.key)[0];
   // The visual horizontal axis is decreasing y for the allied side.
   const front=(u,count)=>alive(u.ally).filter(q=>q!==u).sort((a,b)=>a.y-b.y||low(a,b)||a.key-b.key).slice(0,count);
   const challenger=u=>alive(!u.ally).filter(q=>!q.tauntImmune&&gap(u,q)<=2+1e-8).sort((a,b)=>gap(u,a)-gap(u,b)||a.key-b.key)[0];
@@ -565,7 +587,7 @@ const Paper = (() => {
     if(u.id==='nightwatch')return challenger(u);
     if(u.id==='blossom')return strongest(u);
     if(u.id==='druid')return front(u,1)[0];
-    if(u.id==='cleric')return alive(u.ally).some(q=>q.hp<q.max||is5(u.skills[1])&&(q.taunt>t||q.stun>t||q.sleep>t||q.root>t||q.weakness>t||q.marked>t||q.burn>t))?weakest(u.ally):null;
+    if(u.id==='cleric')return urgentCare(u);
    }else{
     if(u.id==='nightwatch')return rangeEnemies(u,2.8)[0];
     if(['druid','blossom','paladin','cleric','ember'].includes(u.id))return alive(!u.ally)[0];
@@ -608,8 +630,8 @@ const Paper = (() => {
     }
     case 'blossom':{const q=strongest(u);if(q)boon('weakness',u,q,7,heroBudget.blossomWeakness(m));return}
     case 'cleric':{
-     const q=weakest(u.ally);if(!q)return;
-     if(is5(m))clean(u,q);
+     const q=v;if(!q?.hp)return;
+     if(is5(m)&&hasDebuff(q))clean(u,q);
      heal(u,q,power*1.8*strength);return;
     }
     case 'ember':{
@@ -633,11 +655,11 @@ const Paper = (() => {
      allies.forEach(q=>{
       const ward=shield(u,q,power*scaled,6,'paladin-ult',true),version=ward.generation;
       if(is5(z))immune(u,q,t+2);
-      for(let n=1;n<=3;n++)queue(n*2,()=>{if(q.hp&&ward.generation===version&&ward.left>1e-8&&ward.until>=t-.051)heal(u,q,power*.1*strength);});
+      for(let n=1;n<=3;n++)queue(n*2,()=>{if(q.hp&&ward.generation===version&&ward.left>clockEps&&q.wards.includes(ward))heal(u,q,power*.1*strength);},n===3?-1:0);
      });return;
     }
     case 'nightwatch':{
-     const selected=rangeEnemies(u,2.8).map(q=>[q,q.taunt>t&&units[q.forced]?.hp>0]);
+     const selected=rangeEnemies(u,2.8).map(q=>[q,Boolean(activeTaunt(q))]);
      selected.forEach(([q,wasTaunted])=>{hit(q,strength);if(q.hp){taunt(u,q,5);if(wasTaunted)stun(u,q,t+2.5);}});return;
     }
     case 'druid':{
@@ -657,7 +679,7 @@ const Paper = (() => {
      if(!u.hp)return;
      const start=u.y,end=arena.y0,travel=Math.max(.1,(start-end)/4);
      emit('firewave',u,u,0,0,{travel,width:4,src:{x:u.x,y:start},dst:{x:u.x,y:end}});
-     firewaves.push({u,x:u.x,start,end,time:t,travel,front:start,hit,strength,seen:new Set(),action,cast,credited});
+     firewaves.push({u,x:u.x,start,end,time:t,travel,front:start,hit,strength,seen:new Set(),prior:new Map(foes().map(q=>[q.key,{x:q.x,y:q.y}])),action,cast,credited});
     });return;
    }
   }
@@ -676,7 +698,13 @@ const Paper = (() => {
     const progress=Math.min(1,(t-w.time)/w.travel),next=w.start+(w.end-w.start)*progress;
     action=w.action;cast=w.cast;credited=w.credited;delayed=true;
     for(const v of alive(!w.u.ally)){
-     if(!w.seen.has(v.key)&&Math.abs(v.x-w.x)<=2+1e-8&&v.y<=w.front+1e-8&&v.y>=next-1e-8){
+     const old=w.prior.get(v.key)||v,left=old.y-w.front,right=v.y-next;
+     w.prior.set(v.key,{x:v.x,y:v.y});
+     // Sweep both the advancing front and the enemy's movement during this tick.
+     if(w.seen.has(v.key)||left>clockEps||right<-clockEps)continue;
+     const f=Math.abs(right-left)<clockEps?1:Math.max(0,Math.min(1,-left/(right-left)));
+     const x=old.x+(v.x-old.x)*f;
+     if(Math.abs(x-w.x)<=2+clockEps){
       w.seen.add(v.key);w.hit(v,10/3*w.strength,{projectileResolved:true});
      }
     }
@@ -720,27 +748,42 @@ const Paper = (() => {
     }
    }
   }
-  function step(dt=.05){
-   if(result)return;events.length=0;if(!opened)scripted();t+=dt;
-   // Advance natural rage for all living units before processing initiative.
-   // It continues while walking, stunned or casting, but fullness never bypasses action lock.
-   units.forEach(u=>rage(u,(rageBudget.natural+(u.ally&&r.lead==='ember'?1:0))*dt));
-   const pending=later;later=[];
-   for(const e of pending){
-    if(e.at>t+1e-8){later.push(e);continue;}
-    if(e.cast){cast=e.cast;action=e.action;credited=e.credited;}
-    delayed=true;e.run();delayed=false;action='';credited=null;
+  function runScheduled(end){
+   const execute=e=>{
+    cast=e.cast;action=e.action;credited=e.credited;delayed=true;
+    e.run();
+    delayed=false;action='';credited=null;
+   };
+   while(true){
+    // Pick exact deadlines rather than queue insertion order.
+    const nextEvent=later.reduce((n,q)=>Math.min(n,q.at),Infinity);
+    const nextWard=units.reduce((n,u)=>u.wards.reduce((m,w)=>Math.min(m,w.until),n),Infinity);
+    const next=Math.min(nextEvent,nextWard);
+    if(next>end+clockEps)break;
+    t=Math.min(end,Math.max(t,next));
+    const due=[],pending=[];
+    for(const e of later)(e.at<=t+clockEps?due:pending).push(e);
+    later=pending;due.sort((a,b)=>a.at-b.at||a.priority-b.priority||a.order-b.order);
+    // A shield's authored terminal heal may run on its last instant.
+    for(const e of due)if(e.priority<0)execute(e);
+    expireWards();
+    for(const e of due)if(e.priority>=0)execute(e);
    }
-   expireWards();
+   t=end;
+  }
+  function step(dt=.05){
+   if(result)return;events.length=0;if(!opened)scripted();
+   const end=t+dt;
+   units.forEach(u=>rage(u,(rageBudget.natural+(u.ally&&r.lead==='ember'?1:0))*dt));
+   runScheduled(end);
    advanceFirewaves();
    scripted();
    for(const u of units){
     if(t>=u.until-1e-7)u.pose='idle';
     u.cd-=dt;u.skill-=dt;u.walk=false;
+    const forced=activeTaunt(u);
     if(!u.hp||u.stun>t||u.sleep>t)continue;
-    const forced=units[u.forced];
-    if(u.taunt>t&&!forced?.hp)u.taunt=0;
-    const v=u.taunt>t?forced:alive(!u.ally).sort(by(q=>gap(u,q)))[0];if(!v)continue;
+    const v=forced||alive(!u.ally).sort(by(q=>gap(u,q)))[0];if(!v)continue;
     const d=gap(u,v),inReach=(u.ally&&u.id==='gunslinger'&&u.reach===fullBoardReach)||d<=u.reach;
     if(u.cd<=0&&u.ally&&heroBudget.redesign[u.id]){
      let target=null,kind='';

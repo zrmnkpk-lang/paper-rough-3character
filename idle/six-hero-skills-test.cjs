@@ -84,4 +84,72 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
  r.party=[{id:'nightwatch',hp:Math.round(P.heroes.nightwatch.hp*1.15/2),cell:18,skills:[1,2,3]}];
  P.migrate(r);assert.ok(Math.abs(r.party[0].hp-P.heroes.nightwatch.hp/2)<=1);const hp=r.party[0].hp;P.migrate(r);assert.equal(r.party[0].hp,hp);assert.deepEqual(r.party[0].skills,[1,2,3]);
 }
+// Actionable target selection: a fully healthy control victim can still need Lv.5 cleanse.
+{
+ const {u,others,cast}=fixture('cleric',{levels:[1,5,1]});
+ others.forEach(q=>{q.stun=0;});others[1].sleep=40;others[1].sleepEffect={wakeAt:Infinity};
+ const result=cast('skill');
+ assert.equal(result.find(e=>e.kind==='cleanse').v,others[1].key);
+ assert.equal(others[1].sleep,0);assert.equal(others[1].sleepEffect,null);
+ assert.ok(!result.some(e=>e.kind==='heal'&&e.u===u.key));
+}
+{
+ const {u,others,cast}=fixture('cleric',{levels:[1,4,1]});
+ others.forEach(q=>{q.stun=0;});others[1].root=40;
+ assert.ok(!cast('skill').some(e=>e.kind==='skill'&&e.u===u.key),'no full-health cast without a useful cleanse');
+}
+{
+ const {u,others,foes,step}=fixture('nightwatch');
+ const attacker=foes[0];
+ // A legal enemy whose ult normally seeks the weakest hero.
+ assert.equal(P.enemies.cards.hound.ult.kind,'weak');
+ attacker.id='hound';attacker.cd=0;attacker.stun=0;attacker.rage=100;attacker.reach=10;
+ others[0].hp=25;
+ const ev=step(1);assert.ok(ev.some(e=>e.kind==='hit'&&e.u===attacker.key&&e.v===u.key));
+ assert.ok(!ev.some(e=>e.kind==='hit'&&e.u===attacker.key&&e.v===others[0].key),'single-target ult cannot bypass taunt');
+}
+{
+ const {u,foes,cast}=fixture('nightwatch');
+ foes[0].x=u.x;foes[0].y=u.y-1.5;foes[0].stunImmune=true;
+ const ult=cast('ult');
+ assert.ok(ult.some(e=>e.kind==='taunt'&&e.v===foes[0].key));
+ assert.ok(ult.some(e=>e.kind==='hit'&&e.v===foes[0].key));
+ assert.ok(!ult.some(e=>e.kind==='stun'&&e.v===foes[0].key),'stun immunity is separate from taunt');
+}
+{
+ const {b,u,foes,cast,step}=fixture('ember');
+ const q=foes[0];q.x=u.x;q.y=u.y-.44;
+ foes.slice(1).forEach(v=>v.y=u.y+.25);
+ cast('ult');assert.ok(step(13).some(e=>e.kind==='firewave'));
+ // Move through the old front between two ticks. Point-only collision misses it.
+ q.y=u.y+.02;
+ const crossing=step(1);
+ assert.equal(crossing.filter(e=>e.kind==='hit'&&e.v===q.key&&!e.dot).length,1);
+ assert.equal(step(6).filter(e=>e.kind==='hit'&&e.v===q.key&&!e.dot).length,0);
+}
+{
+ const {b,u,others,cast}=fixture('paladin');
+ others.forEach(q=>{q.hp-=99;});
+ cast('ult');
+ const ward=u.wards.find(w=>w.key==='paladin-ult');
+ assert.ok(ward);
+ b.step(6.5);
+ const events=b.events.filter(e=>e.kind==='heal'&&e.v===others[0].key);
+ assert.equal(events.length,3);[2,4,6].forEach((sec,i)=>close(events[i].at,ward.until-6+sec));
+ const expiration=b.events.findIndex(e=>e.kind==='shield-expire'&&e.v===others[0].key);
+ assert.ok(b.events.indexOf(events[2])<expiration,'terminal shield heal precedes its exact expiry');
+}
+{
+ const {b,u,foes,cast}=fixture('ember');
+ const q=foes[0];q.x=u.x;q.y=u.y-3;
+ const trigger=cast('skill').find(e=>e.kind==='skill');
+ const due=trigger.at+.53+3/8;
+ q.shield=100;q.wards=[{key:'expiry-test',left:100,until:due,generation:1}];
+ b.step(1);
+ const expires=b.events.findIndex(e=>e.kind==='shield-expire'&&e.v===q.key);
+ const impact=b.events.findIndex(e=>e.kind==='hit'&&e.v===q.key&&!e.dot);
+ assert.ok(expires>=0&&impact>expires,'an equal-deadline projectile cannot consume an expiring ward');
+ close(b.events[impact].at,due);
+ assert.ok(b.events[impact].amount>0);assert.ok(b.events[impact].shieldDelta===0);
+}
 console.log('Six hero skill redesigns verified: shielding, taunt, fireball/wave, vines, sleep, healing pulses, and save migration.');
