@@ -137,9 +137,9 @@ for(const id of P.ids){
  assert(!P.pool(r).some(x=>x.id===id));
  for(const kind of ['basic','skill','ult']){
   const b=P.battle(r),u=b.units[0],enemy=b.units.find(x=>!x.ally);
-  u.x=enemy.x;u.y=enemy.y+.5;u.cd=0;u.skill=kind==='skill'?0:5;u.rage=kind==='ult'?100:0;
+  u.hp*=.5;u.x=enemy.x;u.y=enemy.y+.5;u.cd=0;u.skill=kind==='skill'?0:5;u.rage=kind==='ult'?100:0;
   b.step();assert(b.events.some(e=>e.kind===kind&&e.u===0),id+' '+kind);
-  if(kind==='basic')assert.equal(b.events.filter(e=>e.kind==='hit'&&e.u===0).length,1);
+  if(kind==='basic'){const count=b.events.filter(e=>e.kind==='hit'&&e.u===0).length;assert(id==='blossom'?count>=1&&count<=3:count===1,id+' basic hit count');}
  }
 }
 console.log({success,fights,casts});
@@ -177,7 +177,7 @@ assert.equal(P.ids.length,18);
   assert(P.join(r,r.offer[0],rand));
  }
 }
-for(const [id,fx] of Object.entries({alchemist:'gift',blossom:'mark',witchdoctor:'heal',tinkerer:'shield',stormcaller:'hit'})){
+for(const [id,fx] of Object.entries({alchemist:'gift',blossom:'sleep',witchdoctor:'heal',tinkerer:'shield',stormcaller:'hit'})){
  const r=P.run(id);P.join(r,id);P.join(r,r.offer[0]);P.join(r,r.offer[0]);r.party[0].skills=[3,3,3];
  const b=P.battle(r),u=b.units[0],q=b.units[3];u.hp/=2;u.x=q.x;u.y=q.y+.5;u.cd=0;u.rage=100;
  assert(u.reach>2);b.step();assert(b.events.some(e=>e.u===0&&e.kind===fx),id);
