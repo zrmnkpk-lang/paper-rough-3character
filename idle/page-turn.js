@@ -21,6 +21,12 @@ window.PaperTurn = (() => {
   for (const src of list) loadImg(src);
  }
 
+ function releaseVistas(keep) {
+  for (const url of cache.keys()) {
+   if (url.startsWith('assets/vista-') && !keep.has(url)) cache.delete(url);
+  }
+ }
+
  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
  const smooth = t => {
   const c = clamp(t, 0, 1);
@@ -450,7 +456,8 @@ window.PaperTurn = (() => {
   const W = Math.max(320, Math.round(rect.width || window.innerWidth));
   const H = Math.max(320, Math.round(rect.height || window.innerHeight));
   const portrait = W <= H;
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const low = window.StageEngine?.quality === 'low';
+  const dpr = Math.min(window.devicePixelRatio || 1, low ? 1.25 : 1.5);
 
   // Measure the live .book-open-base inside host so the turning page matches the real book pages pixel-for-pixel!
   let pageBox = null;
@@ -486,8 +493,8 @@ window.PaperTurn = (() => {
   const imgFloor = loadImg('assets/spread-tavern-floor.webp');
   const imgLoading = loadImg('assets/loading-book-spread.webp');
   const ch = opts.chapter ?? 0;
-  const imgVista = loadImg(ch === 1 ? 'assets/vista-city-nocturne.webp' : ch === 2 ? 'assets/vista-throne-ruins.webp' : 'assets/vista-woods.webp');
-  const imgWoods = loadImg('assets/vista-woods.webp');
+  const imgVista = isArrive && loadImg(ch === 1 ? 'assets/vista-city-nocturne.webp' : ch === 2 ? 'assets/vista-throne-ruins.webp' : 'assets/vista-woods.webp');
+  const imgWoods = (isArrive || mode === 'rapid') && loadImg('assets/vista-woods.webp');
   loadImg('assets/tavern-building.webp');
   loadImg('assets/popup-tavern-walls.webp');
   loadImg('assets/popup-tavern-bar.webp');
@@ -497,9 +504,9 @@ window.PaperTurn = (() => {
   const forestC = makeLeafCanvas(W, H, geo, 'page', imgForest, 'forest');
   const tavernC = makeLeafCanvas(W, H, geo, 'page', imgFloor, 'tavern');
   const loadingArtC = imgLoading && imgLoading.ready ? makeLeafCanvas(W, H, geo, 'page', imgLoading, 'loading-art') : parchmentC;
-  const loadingFullC = imgLoading && imgLoading.ready ? makeLeafCanvas(W, H, geo, 'page', imgLoading, 'cover-full') : forestC;
-  const vistaFullC = imgVista && imgVista.ready ? makeLeafCanvas(W, H, geo, 'page', imgVista, 'vista-full') : makeLeafCanvas(W, H, geo, 'page', imgWoods, 'vista-full');
-  const woodsC = makeLeafCanvas(W, H, geo, 'page', imgWoods, '');
+  const loadingFullC = isArrive && imgLoading?.ready ? makeLeafCanvas(W, H, geo, 'page', imgLoading, 'cover-full') : forestC;
+  const vistaFullC = isArrive ? makeLeafCanvas(W, H, geo, 'page', imgVista?.ready ? imgVista : imgWoods, 'vista-full') : forestC;
+  const woodsC = mode === 'rapid' ? makeLeafCanvas(W, H, geo, 'page', imgWoods, '') : null;
 
   let dir = 1, duration = 860, sheets = [], stayTransparent = false, underLeft = null, underRight = null;
 
@@ -577,13 +584,30 @@ window.PaperTurn = (() => {
   }
 
   let raf = 0, dead = false, revealed = false;
-  const startAt = performance.now();
+  let startAt = performance.now(), lastFrame = 0, suspendedAt = null;
+  const observer = new MutationObserver(syncPlayback);
+  observer.observe(document.body, {subtree:true, attributes:true, attributeFilter:['open']});
+  document.addEventListener('visibilitychange', syncPlayback);
+  function syncPlayback() {
+   if (dead) return;
+   if (document.hidden || document.querySelector('dialog[open]')) {
+    suspendedAt ??= performance.now();
+    cancelAnimationFrame(raf);
+    raf = 0;
+   } else if (!raf) {
+    if (suspendedAt !== null) startAt += performance.now() - suspendedAt;
+    suspendedAt = null;
+    raf = requestAnimationFrame(drawFrame);
+   }
+  }
   const revealAt = opts.revealAt ?? 0.68;
 
   function cleanup() {
    if (dead) return;
    dead = true;
    cancelAnimationFrame(raf);
+   observer.disconnect();
+   document.removeEventListener('visibilitychange', syncPlayback);
    stage.remove();
    if (activeCancel === cleanup) activeCancel = null;
   }
@@ -591,6 +615,12 @@ window.PaperTurn = (() => {
 
   function drawFrame(now) {
    if (dead) return;
+   const interval = 1000 / (window.StageEngine?.quality === 'low' ? 30 : 60);
+   if (now - lastFrame < interval - 0.5) {
+    raf = requestAnimationFrame(drawFrame);
+    return;
+   }
+   lastFrame = now;
    const t = clamp((now - startAt) / duration, 0, 1);
 
    if (!revealed && t >= revealAt) {
@@ -668,9 +698,9 @@ window.PaperTurn = (() => {
    }
   }
 
-  raf = requestAnimationFrame(drawFrame);
+  syncPlayback();
   return cleanup;
  }
 
- return { preload, play, cancel, getGeometry: bookGeometry };
+ return { preload, releaseVistas, play, cancel, getGeometry: bookGeometry };
 })();

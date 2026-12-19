@@ -78,10 +78,10 @@ const loadingLoreTips=Object.freeze([
  {title:'怒盈百点，残页绽金',body:'每秒回怒、普攻与受击皆会积蓄怒气，满百自动绽放大招，把握前排承伤节奏。'},
  {title:'页末回春，故友归列',body:'每战获胜后全队恢复两成最大生命，阵亡伙伴亦会随书页翻动重返冒险队列。'}
 ]);
-let loadingRaf=0,loadingTipIdx=0;
+let loadingRaf=0,loadingTipIdx=0,loadingStep=null;
 const demonSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 3.6C3.7 6.5 4.4 9.2 6.3 10.8C5.6 11.9 5.3 13.3 5.6 14.8C6.1 18.2 8.8 20.6 12 20.6C15.2 20.6 17.9 18.2 18.4 14.8C18.7 13.3 18.4 11.9 17.7 10.8C19.6 9.2 20.3 6.5 19.4 3.6C17.8 5.7 16.1 6.9 14.3 7.3C13.6 7.1 12.8 7 12 7C11.2 7 10.4 7.1 9.7 7.3C7.9 6.9 6.2 5.7 4.6 3.6Z"/><path d="M8.1 13.1L11.1 14.4L8.6 15.5Z" fill="#1c0808"/><path d="M15.9 13.1L12.9 14.4L15.4 15.5Z" fill="#1c0808"/><path d="M9.6 17.4L10.8 16.5L12 17.5L13.2 16.5L14.4 17.4" fill="none" stroke="#1c0808" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let departTimers=[],pendingRun=null;
-function clearDepartTimers(){departTimers.forEach(t=>clearTimeout(t));departTimers=[];cancelAnimationFrame(loadingRaf);loadingRaf=0;}
+function clearDepartTimers(){departTimers.forEach(t=>clearTimeout(t));departTimers=[];cancelAnimationFrame(loadingRaf);loadingRaf=0;loadingStep=null;}
 const bodySize=PaperSize;
 const enemyScaleVars=Object.entries(P.enemies.bodyRatios(bodySize.paladin,bodySize.blossom)).map(([k,v])=>'--enemy-'+k+':'+v).join(';');
 const skillNames=(u,k)=>u.ally?H[u.id].moves[k==='ult'?2:1][0]:P.enemies.cards[u.id][k].title;
@@ -94,9 +94,16 @@ let r=null,b=null,selected=null,speed=1,paused=false,tick=0,last=0,carry=0,drag=
 const art=(id,pose='idle')=>'assets/heroes/'+id+'-'+pose+'.webp?e1';
 const PM=PaperMotion;
 const lessMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const qualityKey='paper-dawn/stage-quality';
+function initialQuality(){
+ let saved;
+ try{saved=localStorage.getItem(qualityKey)}catch{}
+ if(saved==='high'||saved==='low')return saved;
+ return navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4?'low':'high';
+}
 const Stage=window.StageEngine||null;
 if(Stage){
- Stage.init({reducedMotion:lessMotion.matches});
+ Stage.init({reducedMotion:lessMotion.matches,quality:initialQuality()});
  lessMotion.addEventListener?.('change',e=>Stage.setReducedMotion(e.matches));
 }
 const stageCancel=()=>{if(Stage)Stage.cancelTransition();else window.PaperTurn?.cancel()};
@@ -113,6 +120,7 @@ function poseSlot(id,pose,type){
  if(pose==='skill-windup')return id==='ember'?5:4;
  return artSlots[pose];
 }
+const webglUlts=new Set();
 let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map,ultCards=new Map;
 const atlas=id=>'assets/heroes/'+id+'-motion.webp?e1';
 const basicAtlas=id=>PaperDuo.frame(id,'basic',0)?.src||'assets/heroes/'+id+'-basic.webp';
@@ -142,8 +150,7 @@ function warmTavern(){
 }
 const warmAtlas=(ids,source)=>ids.map(id=>{const img=new Image;img.decoding='async';img.src=source(id);return img});
 const bookPreloaded=warmAtlas(['desk-bg.webp?v=2','book-cover-front.webp?v=3','interface-ui/wax-seal-ring.webp?v=1','interface-ui/guide-parchment-note.webp?v=3','interface-ui/settings-watch.webp?v=1','interface-ui/loading-tip-note.webp?v=1','interface-ui/loading-bar-frame.webp?v=1','interface-ui/loading-bar-fill.webp?v=1','interface-ui/loading-bar-spark.webp?v=1','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-floor.webp','popup-tavern-walls.webp','popup-tavern-bar.webp','tavern-keeper.webp?v=2','loading-book-spread.webp?v=2','vista-woods.webp'],f=>'assets/'+f);
-if(window.PaperTurn)PaperTurn.preload(['assets/spread-forest-art.webp','assets/tavern-building.webp','assets/spread-tavern-floor.webp','assets/popup-tavern-walls.webp','assets/popup-tavern-bar.webp','assets/loading-book-spread.webp?v=2','assets/vista-woods.webp']);
-if(Stage)Stage.preload(['assets/book-cover-front.webp','assets/book-open-shell.webp','assets/spread-forest-art.webp','assets/tavern-building.webp','assets/popup-pine-left.webp','assets/popup-pine-right.webp','assets/spread-tavern-floor.webp','assets/popup-tavern-walls.webp','assets/popup-tavern-bar.webp','assets/tavern-keeper.webp','assets/vista-woods.webp']);
+if(window.PaperTurn)PaperTurn.preload(['assets/spread-forest-art.webp','assets/tavern-building.webp','assets/spread-tavern-floor.webp','assets/popup-tavern-walls.webp','assets/popup-tavern-bar.webp','assets/loading-book-spread.webp']);
 const keeperQuotes=Object.freeze({
  frostmage:'「<strong>冰法师塞蕾娜</strong>？她的霜镜魔法可帮了我大忙——大热天连冰窖都省了，弹指就能帮我冻冻酒杯！」',
  warden:'「<strong>夜巡者薇拉</strong>脚步轻得像猫，上回地窖溜进偷酒贼，她弯月刃一闪，贼人全乖乖把酒桶扛回来了。」',
@@ -279,7 +286,7 @@ function coverDeskPropsMarkup(){
  '</button></div>';
 }
 function cover(){
- clearTimeout(flipTimer);enteringTavern=false;stageCancel();Stage?.setScene('cover');
+ clearTimeout(flipTimer);enteringTavern=false;stageCancel();Stage?.setScene('cover');Stage?.releaseUnused();
  A.innerHTML='<section class="book-desk book-cover"><div class="desk-bar is-cover-hidden"><div class="bar-group"></div><div class="bar-group bar-right"></div></div>'+
  '<div class="desk-camera cam-cover"><div class="desk-surface" aria-hidden="true"></div>'+
  '<div class="interactive-book is-closed"><div class="book-desk-shadow" aria-hidden="true"></div>'+
@@ -337,8 +344,7 @@ function openBookFromCover(){
  if(Stage?.mode==='webgl'){
   // Snap hidden .book-open-base immediately to final open coordinates so WebGL interpolates closedCoverRect -> exact openRect!
   bk?.classList.remove('is-closed');bk?.classList.add('is-open');
-  void sec.offsetWidth;
-  requestAnimationFrame(()=>{cam?.classList.remove('cam-cover');cam?.classList.add('cam-open')});
+  cam?.classList.remove('cam-cover');cam?.classList.add('cam-open');
   Stage.burstWaxSeal({rect:sealRect});
   Stage.openBook({bookEl:sec.querySelector('.book-open-base'),coverEl:sec.querySelector('.book-front-cover'),closedCoverRect,duration:.98,onReveal:revealOpen,onDone:finishOpen});
  }else{
@@ -447,13 +453,11 @@ function collectBattlePreloadUrls(next){
  }catch{}
  return [...urls];
 }
+const loadingNodes=new WeakMap();
 function applyLoadingProgress(sec,pct){
  const clamped=Math.max(0,Math.min(100,pct));
- const pctEl=sec.querySelector('.loading-pct');
- const barEl=sec.querySelector('.loading-bar-wrap');
- const fillEl=sec.querySelector('.loading-bar-fill-img');
- const sparkEl=sec.querySelector('.loading-bar-spark');
- const trackEl=sec.querySelector('.loading-bar-track');
+ if(!loadingNodes.has(sec))loadingNodes.set(sec,['.loading-pct','.loading-bar-wrap','.loading-bar-fill-img','.loading-bar-spark'].map(key=>sec.querySelector(key)));
+ const [pctEl,barEl,fillEl,sparkEl]=loadingNodes.get(sec);
  if(pctEl)pctEl.textContent=Math.round(clamped)+'%';
  if(barEl)barEl.setAttribute('aria-valuenow',String(Math.round(clamped)));
  if(fillEl)fillEl.style.clipPath='inset(0 '+(100-clamped).toFixed(2)+'% 0 0)';
@@ -461,7 +465,13 @@ function applyLoadingProgress(sec,pct){
   sparkEl.style.left=clamped.toFixed(2)+'%';
   sparkEl.classList.toggle('is-hidden',clamped<=0.5||clamped>=99.5);
  }
- Stage?.setLoadingProgress(clamped,trackEl?Stage.syncAnchorBox(trackEl):null);
+ Stage?.setLoadingProgress(clamped);
+}
+function stageAssets(run){
+ const chapter=P.stages[run.stage].ch;
+ const vista=['woods','city-nocturne','throne-ruins'][chapter];
+ return ['assets/vista-'+vista+'.webp',...run.party.flatMap(({id})=>['normal','ultimate'].map(face=>
+  'assets/battle-portraits/'+id+'-'+face+'.webp'+(id==='swordsman'?'?proportion2':'')))];
 }
 function showLoadingPage(fade=false){
  if(!pendingRun)return;
@@ -486,8 +496,9 @@ function showLoadingPage(fade=false){
  '</div></div></section>';
  const sec=A.querySelector('.book-loading');
  const urls=collectBattlePreloadUrls(next);
- const stageVista=st.ch===1?'assets/vista-city-nocturne.webp':st.ch===2?'assets/vista-throne-ruins.webp':'assets/vista-woods.webp';
- Stage?.preload?.(['assets/loading-book-spread.webp',stageVista]);
+ const assets=stageAssets(next);
+ Stage?.preload(['assets/loading-book-spread.webp',...assets]);
+ window.PaperTurn?.preload([assets[0]]);
  let loaded=0;const total=Math.max(1,urls.length);
  const markDone=()=>{loaded=Math.min(total,loaded+1)};
  for(const src of urls){
@@ -497,9 +508,13 @@ function showLoadingPage(fade=false){
   if(im.complete)settle();
  }
  const minDuration=1650,maxWait=3200,startAt=performance.now();
- let finished=false;
+ let finished=false,previous=0;
  const step=now=>{
-  if(!sec.isConnected||!pendingRun||finished)return;
+  if(!sec.isConnected||!pendingRun||finished){loadingStep=null;return}
+  if(document.hidden||D.open)return;
+  const interval=1000/(Stage?.quality==='low'?30:60);
+  if(now-previous<interval-.5){loadingRaf=requestAnimationFrame(step);return}
+  previous=now;
   const elapsed=now-startAt;
   const tFrac=Math.min(1,elapsed/minDuration);
   const eased=1-Math.pow(1-tFrac,2.4);
@@ -507,7 +522,7 @@ function showLoadingPage(fade=false){
   const frac=Math.min(eased,.22+.78*aFrac);
   applyLoadingProgress(sec,frac*100);
   if(elapsed>=minDuration&&(aFrac>=1||elapsed>=maxWait)){
-   finished=true;
+   finished=true;loadingStep=null;
    applyLoadingProgress(sec,100);
    sec.classList.add('is-finishing');
    departTimers.push(setTimeout(finishDeparture,180));
@@ -515,7 +530,8 @@ function showLoadingPage(fade=false){
   }
   loadingRaf=requestAnimationFrame(step);
  };
- loadingRaf=requestAnimationFrame(step);
+ loadingStep=step;
+ if(!document.hidden&&!D.open)loadingRaf=requestAnimationFrame(step);
 }
 function departFromTavern(){
  if(r||pendingRun||squadPicks.length!==3||!squadLeader||!squadPicks.includes(squadLeader))return;
@@ -572,7 +588,7 @@ function exitArrowMarkup(){
 }
 function book(opts={}){
  warmTavern();
- clearTimeout(flipTimer);clearDepartTimers();stageCancel();enteringTavern=false;Stage?.setScene('tavern');
+ clearTimeout(flipTimer);clearDepartTimers();stageCancel();enteringTavern=false;Stage?.setScene('tavern');Stage?.releaseUnused();
  const flip=!lessMotion.matches&&opts.flip?opts.flip:'';
  const opening=flip==='open'||flip==='enter';
  const noteHero=focusedHero||squadLeader||null;
@@ -711,7 +727,7 @@ function rewardPage(st){
  A.querySelectorAll('.reward-choice p').forEach(p=>rewardCopyObserver.observe(p));
 }
 function cards(){
- Stage?.setScene('cards');
+ Stage?.setScene('cards');Stage?.releaseUnused();
  const st=P.stages[r.stage];
  if(r.phase!=='recruit')return rewardPage(st);
  const late=P.isLate?P.isLate(r):r.wins===16;
@@ -737,9 +753,11 @@ function scenery(ch){
 function field(fight=false){
  warmParty(r.party.map(p=>p.id));
  const st=P.stages[r.stage];Stage?.clearBattleFX?.();Stage?.setScene('battle',{chapter:st.ch});
- Stage?.preload?.(r.party.flatMap(p=>{const cache=p.id==='swordsman'?'?proportion2':'';return ['assets/battle-portraits/'+p.id+'-normal.webp'+cache,'assets/battle-portraits/'+p.id+'-ultimate.webp'+cache]}));
+ const battleAssets=stageAssets(r);
+ Stage?.releaseUnused(battleAssets);
+ Stage?.preload(battleAssets);
  b=P.battle(r,{preview:!fight});paused=false;
- visual=0;acting.clear();strikes.clear();ultCards.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
+ visual=0;acting.clear();strikes.clear();ultCards.clear();webglUlts.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(fight||!r.party.some(p=>p.id===selected))selected=null;
  const cells=P.cells.map(c=>{
   const side=c.neutral?'neutral':c.ally?'ally':'enemy';
@@ -774,15 +792,31 @@ function render(opts){
  rewardCopyObserver.disconnect();
  cancelAnimationFrame(tick);stageCancel();b=null;paused=false;save();
  if(!r){if(bookStage==='tavern')book(opts);else if(bookStage==='prologue')prologue(opts);else cover()}else if(r.phase==='deploy')showStage();
- else if(r.phase==='end'){Stage?.setScene('finale');A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+reportStrip()+btn('reset','重写旅程','gold')+'</section>';}
+ else if(r.phase==='end'){Stage?.setScene('finale');Stage?.releaseUnused();A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+reportStrip()+btn('reset','重写旅程','gold')+'</section>';}
  else cards();
 }
 function popup(markup){
- if(!D.open){visited=paused;paused=true;Stage?.pause()}
+ if(!D.open){visited=paused;paused=true;Stage?.pause();cancelAnimationFrame(tick);cancelAnimationFrame(loadingRaf);A.querySelector('.battle')?.classList.add('is-paused')}
  D.innerHTML=markup+btn('close','返回','gold');
  if(!D.open)D.showModal();
 }
-D.onclose=()=>{paused=visited;last=performance.now();if(!paused)Stage?.resume()};
+function resumeClock(){
+ if(paused||document.hidden||D.open)return;
+ last=performance.now();
+ Stage?.resume();
+ if(loadingStep){cancelAnimationFrame(loadingRaf);loadingRaf=requestAnimationFrame(loadingStep)}
+ const battle=A.querySelector('.battle');
+ battle?.classList.remove('is-paused');
+ if(b&&battle&&!A.querySelector('.loss')){
+  cancelAnimationFrame(tick);
+  tick=requestAnimationFrame(loop);
+ }
+}
+D.onclose=()=>{paused=visited&&!!A.querySelector('.battle');resumeClock()};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){cancelAnimationFrame(tick);cancelAnimationFrame(loadingRaf)}
+ else resumeClock();
+});
 function reports(){return Array.isArray(r?.reports)?r.reports:[]}
 const stat=n=>new Intl.NumberFormat('zh-CN',{maximumFractionDigits:1}).format(Number(n)||0);
 function reportStrip(showButton=true){
@@ -811,6 +845,7 @@ function openSettings(){
  const sub=st?'当前：第'+['一','二','三'][st.ch]+'章 '+st.name+' · 第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关':'折昼残章 · 同行之书';
  const items=[
   btn('guide','玩法说明与队伍详情','plain settings-item'),
+  Stage?btn('stage-quality','画面特效：'+(Stage.quality==='low'?'低配省电':'高画质'),'plain settings-item'):'',
   !r?btn('reroll-cover','重抽酒馆六位候选英雄','plain settings-item'):'',
   reports().length?btn('report','查看本局战斗数据','plain settings-item'):'',
   r?btn('reset','重新开始本局（返回酒馆）','plain settings-item'):'',
@@ -976,11 +1011,11 @@ function feedback(e){
  if(['basic','skill','ult'].includes(kind)){
   if(a.ally||kind==='basic')acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
   if(a.ally&&kind==='ult'){
-   ultCards.set(a.key,at);
+   let played=false;
    if(!still&&Stage?.mode==='webgl'){
     const slotEl=document.querySelectorAll('.slot')[a.key];
     const cache=a.id==='swordsman'?'?proportion2':'';
-    Stage.playUltimateCard({
+    played=Stage.playUltimateCard({
      id:a.id,
      title:H[a.id]?.title||'',
      skillName:skillNames(a,'ult'),
@@ -990,6 +1025,8 @@ function feedback(e){
      duration:1.0
     });
    }
+   ultCards.set(a.key,at);
+   if(played)webglUlts.add(a.key);else webglUlts.delete(a.key);
   }
   if(kind==='skill'||kind==='ult')scheduled.push({at:startAt,draw:t=>castName(board,a,kind,t)});
   if(kind==='skill'&&a.ally&&a.id==='nightwatch')scheduled.push({at:startAt,draw:t=>skillLayer(board,'nightwatch-skill',chest(xy(a),a),t,{seconds:.62})});
@@ -1189,7 +1226,7 @@ function sync(){
   if(u.ally){
    const s=document.querySelectorAll('.slot')[u.key];s.querySelector('.life i').style.width=hp;
    s.querySelector('.rage i').style.width=u.rage+'%';s.querySelector('small').textContent=Math.floor(u.rage);s.classList.toggle('down',!live);
-   const ultDur=Stage?.mode==='webgl'&&!lessMotion.matches?1.08:2;
+   const ultDur=webglUlts.has(u.key)&&Stage?.mode==='webgl'&&!lessMotion.matches?1.08:2;
    const start=ultCards.get(u.key),elapsed=visual-start,shine=elapsed>=0&&elapsed<ultDur;
    s.classList.toggle('ulting',shine);
    s.classList.toggle('is-ult-ready',live&&u.rage>=82&&!shine);
@@ -1203,26 +1240,25 @@ function sync(){
     s.classList.toggle('glass-up',flip>=.5);
    }else{
     s.style.removeProperty('--cast-shine');s.style.removeProperty('--card-flip');s.style.removeProperty('--ult-card-scale');
-    s.classList.remove('glass-up');ultCards.delete(u.key);
+    s.classList.remove('glass-up');ultCards.delete(u.key);webglUlts.delete(u.key);
    }
   }
  }
  document.getElementById('time').textContent=Math.floor(b.time/60)+':'+String(Math.floor(b.time%60)).padStart(2,'0')+(b.time>=45?' · 决战':'');
 }
 function loop(now){
- if(!b)return;
- A.querySelector('.battle')?.classList.toggle('is-paused',paused);
- if(!paused){
-  const dt=Math.min(.15,(now-last)/1000)*speed;
-  if(endAt===null){
-   carry+=dt;
-   while(carry>=.05&&!b.result){b.step();b.events.forEach(feedback);carry-=.05}
-   visual=b.time+carry;
-   const ultHold=Stage?.mode==='webgl'&&!lessMotion.matches?1.12:2;
-   if(b.result)endAt=Math.max(visual+.63,...scheduled.map(x=>x.at+.38),...[...ultCards.values()].map(at=>at+ultHold),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
-  }else visual+=dt;
-  paint();sync();for(const prop of present)prop.follow?.();
- }
+ if(!b||document.hidden||D.open||paused)return;
+ const interval=1000/(Stage?.quality==='low'?30:60);
+ if(now-last<interval-.5){tick=requestAnimationFrame(loop);return}
+ const dt=Math.min(.15,(now-last)/1000)*speed;
+ if(endAt===null){
+  carry+=dt;
+  while(carry>=.05&&!b.result){b.step();b.events.forEach(feedback);carry-=.05}
+  visual=b.time+carry;
+  const ultHold=key=>webglUlts.has(key)&&Stage?.mode==='webgl'&&!lessMotion.matches?1.12:2;
+  if(b.result)endAt=Math.max(visual+.63,...scheduled.map(x=>x.at+.38),...[...ultCards].map(([key,at])=>at+ultHold(key)),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
+ }else visual+=dt;
+ paint();sync();for(const prop of present)prop.follow?.();
  Stage?.stepBattleClock(visual,paused,speed);
  last=now;
  if(endAt===null||visual<endAt){tick=requestAnimationFrame(loop);return}
@@ -1278,10 +1314,16 @@ document.addEventListener('click',e=>{
   case 'slot':if(!A.querySelector('.battle')){pickDeployHero(id);break}
   case 'bio':popup(info(id,r.party.find(p=>p.id===id).skills));break;
   case 'fight':if(r?.phase==='deploy'&&!A.querySelector('.battle')){selected=null;showStage(true)}break;
-  case 'pause':paused=!paused;e.target.textContent=paused?'继续':'暂停';if(paused)Stage?.pause();else Stage?.resume();break;
+  case 'pause':paused=!paused;e.target.textContent=paused?'继续':'暂停';A.querySelector('.battle')?.classList.toggle('is-paused',paused);if(paused){Stage?.pause();cancelAnimationFrame(tick)}else resumeClock();break;
   case 'speed':speed=speed===1?2:speed===2?3:1;e.target.textContent='×'+speed;Stage?.setSpeed(speed);break;
   case 'retry':selected=null;render();break;
   case 'settings':openSettings();break;
+  case 'stage-quality':{
+   Stage.setQuality(Stage.quality==='low'?'high':'low');
+   try{localStorage.setItem(qualityKey,Stage.quality)}catch{}
+   e.target.textContent='画面特效：'+(Stage.quality==='low'?'低配省电':'高画质');
+   break;
+  }
   case 'reroll-cover':if(!r){rollLeads();D.close()}break;
   case 'guide':guide();break;
   case 'report':reportView();break;

@@ -1,4 +1,4 @@
-/* Persistent Three.js (WebGL2) + GSAP storybook stage bridge for《折昼残章 · 同行之书》.
+/* Persistent Three.js (WebGL2) storybook stage bridge for《折昼残章 · 同行之书》.
  * Phase 1: Single-spine 3D hardcover opening + GLSL inextensible curved page-turn + coordinate sync.
  * Phase 2: 3D origami pop-up cutouts (0° <-> 82° fold + back.out(1.35)), dual flickering candles (±6%),
  *          GPU warm-gold floating dust (with page-turn wind impulse), and Perlin cool mist shader.
@@ -95,8 +95,15 @@
   let portraitInlinePromise = null;
   let portraitInlineReady = false;
   let activeCleanup = null;
-  let activeTl = null;
-  let renderTicker = null;
+  let transitionFrame = null, ultFrame = null, transitionFallback = null;
+  let resizeTimer = 0, anchorObserver, dialogObserver, dialogOpen = false;
+  let layoutDirty = true, frameDirty = false;
+  const anchors = new Map();
+  let frameCount = 0, lastSubmitMs = 0, lastDrawCalls = 0;
+  let disposedMemory = { textures: 0, geometries: 0 };
+  let ultPool = null, trailBatch = null, popupBatch = null;
+  let generation = 0, battleGeneration = 0;
+  const retiredLeaves = new Set();
   let transitionActive = false;
 
   // Phase 3 interactive & combat VFX state
@@ -115,8 +122,6 @@
   let transientFXGroup = null;
   let transientFXList = []; // wax burst shockwave + ember particles
   let ultGroup = null;
-  let ultTl = null;
-  let ultTicker = null;
   let ultActive = false;
   let ultBannerEl = null;
   let ultShakeEl = null;
@@ -127,7 +132,7 @@
   let ambientRaf = 0;
   let ambientRunning = false;
   let ambientTime = 0;
-  let lastAmbientTs = 0;
+  let lastAmbientTs = 0, previousFrame = 0;
   let windImpulse = 0;
   let windOffset = 0;
   let candleLInt = 1.0;
@@ -138,8 +143,6 @@
   let sharedSheetGeo = null;
   let sharedShadowGeo = null;
   let sharedPlaneGeo = null;
-  let sharedPopupGeo = null; // bottom-pivoted [x:-0.5..0.5, y:0..1]
-  let sharedBoxGeo = null;
   let maxAnisotropy = 1;
 
   // Scene hierarchy groups
@@ -156,9 +159,7 @@
   let dustCount = 0;
   let popupGroup = null;
   let activePopupScene = 'none';
-  let popupFoldGlobal = 1.0;
   let popupItems = []; // [{ id, spec, mesh, mat, shadowMesh, shadowMat, hover, hoverTarget, fold }]
-  let popupTween = null;
 
   const rawImages = new Map();     // url -> { img, ready, promise, failed }
   const textures = new Map();      // cacheKey -> THREE.Texture
@@ -205,22 +206,71 @@
    return currentScene === 'cover' || currentScene === 'prologue' || currentScene === 'tavern' || currentScene === 'departure' || currentScene === 'loading' || currentScene === 'battle';
   }
 
+  function canDraw() {
+   return ready && mode === 'webgl' && !paused && !dialogOpen && !document.hidden &&
+    currentScene !== 'cards' && currentScene !== 'finale';
+  }
+
   function syncAmbientLoopState() {
-   const want = (sceneSupportsAmbient() || transientFXList.length > 0) && !paused && !(global.document && document.hidden);
+   const want = canDraw() && (transitionActive || ultActive || sceneSupportsAmbient() || transientFXList.length) &&
+    (!reducedMotion || layoutDirty || frameDirty);
    if (want && !ambientRunning) {
     ambientRunning = true;
-    lastAmbientTs = performance.now();
+    lastAmbientTs = previousFrame = 0;
     ambientRaf = global.requestAnimationFrame(ambientTick);
    } else if (!want && ambientRunning) {
     ambientRunning = false;
     global.cancelAnimationFrame(ambientRaf);
     ambientRaf = 0;
    }
-   // If scene doesn't use ambient and no transition/ult is active, clear cleanly to save power.
-   if (!sceneSupportsAmbient() && !transitionActive && !ultActive && !transientFXList.length && renderer && scene && camera) {
-    setLayerMode('idle');
-    renderer.clear();
+   if (ready && !sceneSupportsAmbient() && !transitionActive && !ultActive && !transientFXList.length && layerMode !== 'idle') setLayerMode('idle');
+  }
+
+  function requestStillFrame() {
+   if (!reducedMotion) return;
+   frameDirty = true;
+   syncAmbientLoopState();
+  }
+
+  function invalidateLayout() {
+   layoutDirty = true;
+   syncAmbientLoopState();
+  }
+
+  // Scene HTML is replaced immediately after setScene. Bind it once on the next paint.
+  function measureAnchors() {
+   layoutDirty = false;
+   const selectors = popupItems.map(item => item.spec.selector);
+   if (currentScene === 'cover') selectors.push('.book-cover .wax-seal-hit');
+   if (currentScene === 'loading') selectors.push('.loading-bar-track');
+   if (isBookScene()) selectors.push('.book-open-base');
+   for (const [key, item] of anchors) {
+    if (!item.el.isConnected || !selectors.includes(key)) {
+     anchorObserver?.unobserve(item.el);
+     anchors.delete(key);
+    }
    }
+   for (const key of selectors) {
+    let item = anchors.get(key);
+    if (!item) {
+     const el = document.querySelector(key);
+     if (!el) continue;
+     item = { el };
+     anchors.set(key, item);
+     anchorObserver?.observe(el);
+    }
+    item.box = syncAnchorBox(item.el);
+   }
+   updateAtmosphereLayout();
+  }
+
+  function drawStage() {
+   if (!canDraw()) return;
+   const start = performance.now();
+   renderer.render(scene, camera);
+   lastSubmitMs = performance.now() - start;
+   lastDrawCalls = renderer.info.render.calls;
+   frameCount++;
   }
 
   function setLayerMode(next) {
@@ -228,6 +278,7 @@
    updateCanvasLayer();
    if (layerMode === 'idle' && renderer && scene && camera && !transitionActive) {
     renderer.clear();
+    lastDrawCalls = 0;
    }
   }
 
@@ -323,32 +374,54 @@
    };
   }
 
-  function resize(nextW, nextH) {
-   vw = Math.max(320, Math.round(nextW || global.innerWidth || VIRTUAL_W));
-   vh = Math.max(320, Math.round(nextH || global.innerHeight || VIRTUAL_H));
-   dpr = Math.min(global.devicePixelRatio || 1, quality === 'low' ? 1.25 : MAX_DPR);
-   if (currentScene === 'tavern') layoutMode = vw <= vh ? 'portrait-tavern' : 'desktop-book';
-   else if (currentScene === 'prologue' || currentScene === 'departure') layoutMode = vw <= vh ? 'portrait-book' : 'desktop-book';
-   if (global.document && document.body) {
-    document.body.dataset.stageLayout = layoutMode;
+  const isBookScene = () => ['tavern','prologue','departure'].includes(currentScene);
+  function syncLayoutMode() {
+   layoutMode = isBookScene() && vw <= vh ? (currentScene === 'tavern' ? 'portrait-tavern' : 'portrait-book')
+    : currentScene === 'battle' || currentScene === 'loading' ? currentScene : 'desktop-book';
+   document.body.dataset.stageLayout = layoutMode;
+  }
+
+  function reconcilePopups() {
+   const key = !isBookScene() || layoutMode !== 'desktop-book' ? 'none' : currentScene === 'tavern' ? 'tavern' : 'forest';
+   if (key === 'none') clearPopupMeshes();
+   else if (key !== activePopupScene) buildPopupScene(key, transitionActive ? 0 : 1);
+  }
+
+  function evictLeaves(predicate) {
+   for (const [key, tex] of leafTextures) {
+    if (!predicate(key)) continue;
+    leafTextures.delete(key);
+    if (transitionActive) retiredLeaves.add(tex);
+    else tex.dispose();
    }
-   if (!renderer || !camera) return;
+  }
+
+  function viewportBucket() {
+   return ':' + Math.round(vw / vh * 100) + ':' + (vw <= vh ? 'P' : 'L') + ':' + quality;
+  }
+
+  function resize(nextW, nextH) {
+   clearTimeout(resizeTimer);
+   vw = Math.max(1, Math.round(nextW || global.innerWidth || VIRTUAL_W));
+   vh = Math.max(1, Math.round(nextH || global.innerHeight || VIRTUAL_H));
+   dpr = Math.min(global.devicePixelRatio || 1, quality === 'low' ? 1.25 : MAX_DPR);
+   const previous = layoutMode;
+   syncLayoutMode();
+   if (!ready || !renderer || !camera) return;
    camera.aspect = vw / vh;
    camera.position.set(0, 0, CAM_DIST);
    camera.lookAt(0, 0, 0);
    camera.updateProjectionMatrix();
-   renderer.setPixelRatio(dpr);
-   renderer.setSize(vw, vh, false);
-   if (dustMat) {
-    dustMat.uniforms.uPixelRatio.value = dpr;
-    dustMat.uniforms.uHalfSpan.value.set((WORLD_H * 0.5) * (vw / Math.max(1, vh)), WORLD_H * 0.5);
-   }
-   updateAtmosphereLayout();
-   syncPopupTransforms(0);
-   if (transitionActive || sceneSupportsAmbient()) {
-    renderer.render(scene, camera);
-   }
-   syncAmbientLoopState();
+   camera.updateMatrixWorld();
+   renderer.setDrawingBufferSize(vw, vh, dpr);
+   dustMat.uniforms.uPixelRatio.value = dpr;
+   dustMat.uniforms.uHalfSpan.value.set(WORLD_H * 0.5 * vw / vh, WORLD_H * 0.5);
+   const rect = isBookScene() ? syncAnchorBox(document.querySelector('.book-open-base')) : null;
+   const suffix = viewportBucket();
+   evictLeaves(k => k.startsWith('vp:') ? !k.endsWith(suffix) :
+    k.startsWith('openHalves:') && (!rect || !k.includes(':' + spreadBucket(rect) + ':' + quality + ':')));
+   if (previous !== layoutMode) reconcilePopups();
+   invalidateLayout();
   }
 
   function ensureInlineTexturesLoaded() {
@@ -431,9 +504,7 @@
   function loadImageRecord(url) {
    const bare = stripQuery(url);
    let rec = rawImages.get(bare);
-   if (rec && (!rec.failed || (inlineReady && canUploadToWebGL(bare)))) {
-    if (!rec.failed) return rec;
-   }
+   if (rec && !rec.failed) return rec;
    const img = new Image();
    img.decoding = 'async';
    let resolveP;
@@ -847,6 +918,8 @@
 
   // Composite book-open-shell.webp + clipped spread art + spine crease at exact openRect aspect ratio,
   // then split cleanly down the spine into transparent RGBA left/right half textures matching Image 3 pixel-for-pixel.
+  const spreadRatio = rect => rect?.width > 120 && rect.height > 120 ? rect.height / rect.width : 611 / 1072;
+  const spreadBucket = rect => Math.round(100 * spreadRatio(rect));
   function getOpenSpreadHalves(artKind, openRect) {
    const shellUrl = 'assets/book-open-shell.webp';
    const artUrl = artKind === 'tavern' ? 'assets/spread-tavern-floor.webp' : 'assets/spread-forest-art.webp';
@@ -855,14 +928,13 @@
    const artRec = loadImageRecord(artUrl);
    if (!shellRec.ready || !artRec.ready) return null;
 
-   const ratio = openRect && openRect.width > 120 && openRect.height > 120
-    ? openRect.height / openRect.width
-    : 611 / 1072;
+   const ratio = spreadRatio(openRect);
    const cacheKey = `openHalves:${artKind}:${Math.round(ratio * 100)}:${quality}`;
    if (leafTextures.has(cacheKey + ':L') && leafTextures.has(cacheKey + ':R')) {
     return { left: leafTextures.get(cacheKey + ':L'), right: leafTextures.get(cacheKey + ':R') };
    }
 
+   evictLeaves(k => k.startsWith('openHalves:' + artKind + ':'));
    const W = quality === 'low' ? 960 : 1280;
    const H = Math.max(320, Math.round(W * ratio));
    const full = document.createElement('canvas');
@@ -934,8 +1006,7 @@
   function getViewportTexture(kind) {
    const aspect = vw / Math.max(1, vh);
    const portrait = vw <= vh;
-   const bucket = Math.round(aspect * 100);
-   const cacheKey = `vp:${kind}:${bucket}:${portrait ? 'P' : 'L'}:${quality}`;
+   const cacheKey = 'vp:' + kind + viewportBucket();
    if (leafTextures.has(cacheKey)) return leafTextures.get(cacheKey);
 
    let url = '';
@@ -1009,6 +1080,24 @@
 
   /* ==================== Phase 2: Atmosphere (Candles, Mist, Warm Dust) ==================== */
 
+  function makeBatch(geo, mat, capacity, order) {
+   const batch = new THREE.InstancedMesh(geo, mat, capacity);
+   batch.frustumCulled = false;
+   batch.renderOrder = order;
+   batch.count = 0;
+   batch.visible = false;
+   batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+   return batch;
+  }
+
+  function disposeBatch(batch) {
+   if (!batch) return;
+   batch.dispose();
+   batch.geometry.dispose();
+   batch.material.dispose();
+  }
+
+  const qualityDefines = () => quality === 'low' ? { STAGE_LOW: 1 } : {};
   function initAtmosphere() {
    ambientGroup = new THREE.Group();
    scene.add(ambientGroup);
@@ -1018,26 +1107,27 @@
    candleLightR = new THREE.PointLight(0xf6c97e, 1.0, 26, 1.6);
    ambientGroup.add(candleLightL, candleLightR);
 
-   const poolMatL = new THREE.ShaderMaterial({
-    uniforms: { uOpacity: { value: 0.22 }, uColor: { value: new THREE.Color(0.98, 0.78, 0.40) } },
-    vertexShader: global.StageShaders.candlePool.vertex,
-    fragmentShader: global.StageShaders.candlePool.fragment,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+   candlePoolL = new THREE.Object3D();
+   candlePoolR = new THREE.Object3D();
+   const popupMat = new THREE.ShaderMaterial({
+    uniforms: {
+     uMaps: { value: [null,null,null,null] },
+     uAmbient: { value: new THREE.Color(0.68, 0.72, 0.80) },
+     uCandleLPos: { value: candleLightL.position },
+     uCandleRPos: { value: candleLightR.position },
+     uCandleColor: { value: new THREE.Color(1.0, 0.84, 0.56) },
+     uCandleLInt: { value: 0.46 }, uCandleRInt: { value: 0.40 }
+    },
+    vertexShader: global.StageShaders.popupCard.vertex,
+    fragmentShader: global.StageShaders.popupCard.fragment,
+    premultipliedAlpha: true, side: THREE.DoubleSide, transparent: true, depthWrite: false
    });
-   const poolMatR = new THREE.ShaderMaterial({
-    uniforms: { uOpacity: { value: 0.20 }, uColor: { value: new THREE.Color(0.98, 0.74, 0.36) } },
-    vertexShader: global.StageShaders.candlePool.vertex,
-    fragmentShader: global.StageShaders.candlePool.fragment,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
-   });
-   candlePoolL = new THREE.Mesh(sharedPlaneGeo, poolMatL);
-   candlePoolR = new THREE.Mesh(sharedPlaneGeo, poolMatR);
-   candlePoolL.renderOrder = 2;
-   candlePoolR.renderOrder = 2;
-   ambientGroup.add(candlePoolL, candlePoolR);
+   popupBatch = makeBatch(sharedPlaneGeo.clone(), popupMat, 10, 9);
+   popupBatch.geometry.setAttribute('aLayer', new THREE.InstancedBufferAttribute(new Float32Array(30), 3));
 
    // Perlin fBM cool mist plane (low-saturation slate/indigo/pine ground depth).
    mistMat = new THREE.ShaderMaterial({
+    defines: qualityDefines(),
     uniforms: {
      uTime: { value: 0 },
      uOpacity: { value: 0 },
@@ -1091,6 +1181,7 @@
    scene.add(transientFXGroup);
 
    popupGroup = new THREE.Group();
+   popupGroup.add(popupBatch);
    scene.add(popupGroup);
 
    updateAtmosphereLayout();
@@ -1181,7 +1272,7 @@
      mistMat.uniforms.uOpacity.value = quality === 'low' ? 0.11 : 0.18;
      mistMat.uniforms.uHeightFade.value = 0.62;
     } else {
-     const bookBox = syncAnchorBox(document.querySelector('.book-open-base'));
+     const bookBox = anchors.get('.book-open-base')?.box;
      const geo = getBookGeoWorld(bookBox);
      const spanW = geo.botHalfW * 2.02;
      const spanH = (geo.topY - geo.botY) * 0.68;
@@ -1211,8 +1302,7 @@
     waxHaloMesh.visible = false;
     return;
    }
-   const hitEl = document.querySelector('.book-cover .wax-seal-hit');
-   const box = waxCustomRect || syncAnchorBox(hitEl);
+   const box = waxCustomRect || anchors.get('.book-cover .wax-seal-hit')?.box;
    if (!box) {
     waxHaloMesh.visible = false;
     return;
@@ -1233,14 +1323,12 @@
 
   function syncLoadingSparkLayout() {
    if (!loadingSparkMesh || !loadingSparkMat) return;
-   const finishing = Boolean(document.querySelector('.book-loading.is-finishing'));
-   const show = currentScene === 'loading' && !transitionActive && !ultActive && !finishing && loadingPct > 0.5 && loadingPct < 99.5;
+   const show = currentScene === 'loading' && !transitionActive && !ultActive && loadingPct > 0.5 && loadingPct < 99.5;
    if (!show && loadingSparkAlpha <= 0.01) {
     loadingSparkMesh.visible = false;
     return;
    }
-   const trackEl = document.querySelector('.loading-bar-track');
-   const box = syncAnchorBox(trackEl) || loadingTrackRect;
+   const box = loadingTrackRect || anchors.get('.loading-bar-track')?.box;
    if (!box) {
     loadingSparkMesh.visible = false;
     return;
@@ -1279,163 +1367,78 @@
   /* ==================== Phase 2: 3D Pop-up Cutouts & Folding ==================== */
 
   function clearPopupMeshes() {
-   if (popupTween) { popupTween.kill(); popupTween = null; }
-   if (!popupGroup) return;
-   for (const item of popupItems) {
-    item.mat.dispose();
-    item.shadowMat.dispose();
-    popupGroup.remove(item.mesh);
-    popupGroup.remove(item.shadowMesh);
+   if (popupBatch) {
+    popupBatch.visible = false;
+    popupBatch.material.uniforms.uMaps.value.fill(null);
    }
    popupItems = [];
    activePopupScene = 'none';
+   document.body.classList.remove('stage-cutouts');
   }
 
   function buildPopupScene(sceneKey, initialFold = 1) {
    clearPopupMeshes();
-   if (!ready || mode !== 'webgl' || layoutMode === 'portrait-tavern' || layoutMode === 'portrait-book') return;
+   if (!ready || layoutMode !== 'desktop-book' || !POPUP_SPECS[sceneKey]) return;
    const specs = POPUP_SPECS[sceneKey];
-   if (!specs || !popupGroup) return;
-
+   const maps = specs.map(spec => getImageTexture(spec.url));
+   if (maps.some(tex => !tex)) return; // Leave the original DOM standees visible until all textures decode.
    activePopupScene = sceneKey;
-   popupFoldGlobal = initialFold;
-
-   for (const spec of specs) {
-    const tex = getImageTexture(spec.url);
-    if (!tex) continue;
-
-    const mat = new THREE.ShaderMaterial({
-     uniforms: {
-      uMap: { value: tex },
-      uAlpha: { value: initialFold > 0.01 ? 1.0 : 0.0 },
-      uHover: { value: 0.0 },
-      uFlipX: { value: 1.0 },
-      uAmbient: { value: new THREE.Color(0.68, 0.72, 0.80) },
-      uCandleLPos: { value: candleLightL.position.clone() },
-      uCandleRPos: { value: candleLightR.position.clone() },
-      uCandleColor: { value: new THREE.Color(1.0, 0.84, 0.56) },
-      uCandleLInt: { value: 0.46 },
-      uCandleRInt: { value: 0.40 }
-     },
-     vertexShader: global.StageShaders.popupCard.vertex,
-     fragmentShader: global.StageShaders.popupCard.fragment,
-     side: THREE.DoubleSide,
-     transparent: true,
-     depthWrite: false
-    });
-    const mesh = new THREE.Mesh(sharedPopupGeo, mat);
-    mesh.renderOrder = 8 + spec.zOrder;
-    popupGroup.add(mesh);
-
-    const shadowMat = new THREE.ShaderMaterial({
-     uniforms: { uOpacity: { value: 0.44 * initialFold }, uSkew: { value: 0.0 } },
-     vertexShader: global.StageShaders.contactShadow.vertex,
-     fragmentShader: global.StageShaders.contactShadow.fragment,
-     transparent: true, depthWrite: false
-    });
-    const shadowMesh = new THREE.Mesh(sharedPlaneGeo, shadowMat);
-    shadowMesh.renderOrder = 4 + spec.zOrder * 0.5;
-    popupGroup.add(shadowMesh);
-
-    popupItems.push({
-     id: spec.id,
-     spec,
-     mesh,
-     mat,
-     shadowMesh,
-     shadowMat,
-     hover: 0,
-     hoverTarget: 0,
-     fold: initialFold
-    });
-   }
-   syncPopupTransforms(0);
+   popupItems = specs.map(spec => ({
+    id: spec.id, spec, mesh: new THREE.Object3D(), shadow: new THREE.Object3D(),
+    hover: 0, hoverTarget: 0, fold: initialFold
+   }));
+   while (maps.length < 4) maps.push(maps[0]);
+   popupBatch.material.uniforms.uMaps.value = maps;
+   document.body.classList.add('stage-cutouts');
+   invalidateLayout();
   }
 
   function syncPopupTransforms(dt) {
-   if (!popupItems.length || layoutMode === 'portrait-tavern' || layoutMode === 'portrait-book') {
-    if (popupGroup) popupGroup.visible = false;
-    return;
+   if (!popupBatch) return;
+   popupBatch.visible = !!popupItems.length && layoutMode === 'desktop-book' && isBookScene();
+   if (!popupBatch.visible) return;
+   const layers = popupBatch.geometry.attributes.aLayer;
+   const u = popupBatch.material.uniforms;
+   u.uCandleLInt.value = 0.44 * candleLInt;
+   u.uCandleRInt.value = 0.38 * candleRInt;
+   const skew = (candleRInt - candleLInt) * 3;
+   let count = 0;
+   function put(obj, index, alpha, param = 0) {
+    obj.updateMatrix();
+    popupBatch.setMatrixAt(count, obj.matrix);
+    layers.setXYZ(count++, index, alpha, param);
    }
-   const isOpenBook = currentScene === 'prologue' || currentScene === 'tavern' || currentScene === 'departure';
-   if (!isOpenBook) {
-    popupGroup.visible = false;
-    return;
+   if (candlePoolL.visible) {
+    put(candlePoolL, -2, 0.21 * candleLInt);
+    put(candlePoolR, -2, 0.19 * candleRInt);
    }
-   popupGroup.visible = true;
-   const pxToW = WORLD_H / Math.max(1, vh);
-   const skew = (candleRInt - candleLInt) * 3.0;
-
    for (const item of popupItems) {
-    const el = document.querySelector(item.spec.selector);
-    const box = syncAnchorBox(el);
-    if (!box) {
-     item.mesh.visible = false;
-     item.shadowMesh.visible = false;
-     continue;
-    }
-
-    // Smooth hover transition
-    if (dt > 0) {
-     const k = 1 - Math.exp(-10 * dt);
-     item.hover += (item.hoverTarget - item.hover) * k;
-    }
-
+    const {mesh, shadow, spec} = item;
+    const box = anchors.get(spec.selector)?.box;
     const fold = clamp(item.fold, -0.05, 1.16);
-    const visibleAmt = clamp(fold, 0, 1);
-    const wWorld = box.width * pxToW * (1 + item.hover * 0.042);
-    const hWorld = box.height * pxToW * (1 + item.hover * 0.042);
-    const liftY = item.hover * hWorld * 0.025;
-    const pivotW = screenToWorld(box.left + box.width * 0.5, box.top + box.height, item.spec.zOffset);
-
-    item.mesh.visible = visibleAmt > 0.008;
-    item.mesh.position.set(pivotW.x, pivotW.y + liftY, item.spec.zOffset);
-    item.mesh.scale.set(wWorld, hWorld, 1);
-    // Negative X rotation folds the upright card backward toward the page crease (0° upright <-> -82° flat).
-    item.mesh.rotation.x = -(1 - fold) * FOLD_RAD;
-    item.mesh.rotation.z = (!reducedMotion && item.spec.swayAmp > 0)
-     ? Math.sin(ambientTime * item.spec.swayFreq + item.spec.phase) * item.spec.swayAmp * visibleAmt
-     : 0;
-
-    item.mat.uniforms.uAlpha.value = clamp(visibleAmt / 0.28, 0, 1);
-    item.mat.uniforms.uHover.value = item.hover;
-    item.mat.uniforms.uCandleLPos.value.copy(candleLightL.position);
-    item.mat.uniforms.uCandleRPos.value.copy(candleLightR.position);
-    item.mat.uniforms.uCandleLInt.value = 0.44 * candleLInt;
-    item.mat.uniforms.uCandleRInt.value = 0.38 * candleRInt;
-
-    // Soft elliptical contact shadow glued to the fold crease; narrows smoothly when folded flat.
-    const shScaleW = wWorld * item.spec.shadowScale * (0.55 + 0.45 * visibleAmt);
-    const shScaleH = Math.max(0.14, hWorld * 0.14 * (0.35 + 0.65 * visibleAmt));
-    item.shadowMesh.visible = visibleAmt > 0.02;
-    item.shadowMesh.position.set(pivotW.x + skew * 0.05, pivotW.y + shScaleH * 0.12, item.spec.zOffset - 0.02);
-    item.shadowMesh.scale.set(shScaleW, shScaleH, 1);
-    item.shadowMat.uniforms.uOpacity.value = 0.44 * visibleAmt * (1 + 0.16 * item.hover);
-    item.shadowMat.uniforms.uSkew.value = skew;
+    const amount = clamp(fold, 0, 1);
+    mesh.visible = !!box && amount > 0.008;
+    if (!mesh.visible) continue;
+    item.hover += (item.hoverTarget - item.hover) * (reducedMotion ? 1 : 1 - Math.exp(-10 * dt));
+    const px = WORLD_H / vh * (CAM_DIST - spec.zOffset) / CAM_DIST;
+    const w = box.width * px, h = box.height * px;
+    const pivot = screenToWorld(box.left + box.width / 2, box.top + box.height, spec.zOffset);
+    mesh.position.set(pivot.x, pivot.y, spec.zOffset);
+    mesh.scale.set(w, h, 1);
+    mesh.rotation.x = -(1 - fold) * FOLD_RAD;
+    // Limit idle sway to a subpixel at the tip. Hover highlights do not enlarge the hitbox.
+    mesh.rotation.z = reducedMotion ? 0 : Math.sin(ambientTime * spec.swayFreq + spec.phase) *
+     Math.min(spec.swayAmp, 0.65 / Math.hypot(box.height, box.width)) * amount;
+    const shadowH = Math.max(0.14, h * 0.14 * (0.35 + 0.65 * amount));
+    shadow.position.set(pivot.x + skew * 0.05, pivot.y + shadowH * 0.12, spec.zOffset - 0.02);
+    shadow.scale.set(w * spec.shadowScale * (0.55 + 0.45 * amount), shadowH, 1);
+    put(shadow, -1, 0.44 * amount * (1 + 0.16 * item.hover), skew);
    }
-  }
-
-  function animatePopupsFold(targetFold, duration = 0.52, ease = 'back.out(1.35)', stagger = 0.055) {
-   if (popupTween) { popupTween.kill(); popupTween = null; }
-   if (!popupItems.length) return;
-   if (reducedMotion || !global.gsap) {
-    for (const item of popupItems) item.fold = targetFold;
-    popupFoldGlobal = targetFold;
-    syncPopupTransforms(0);
-    return;
+   for (const [i, item] of popupItems.entries()) {
+    if (item.mesh.visible) put(item.mesh, i, clamp(item.fold / 0.28, 0, 1), item.hover);
    }
-   popupFoldGlobal = targetFold;
-   const tl = global.gsap.timeline({
-    onUpdate: () => syncPopupTransforms(0)
-   });
-   popupItems.forEach((item, idx) => {
-    tl.to(item, {
-     fold: targetFold,
-     duration: Math.max(0.18, duration),
-     ease: targetFold > 0.5 ? ease : 'power2.in'
-    }, idx * stagger);
-   });
-   popupTween = tl;
+   popupBatch.count = count;
+   popupBatch.instanceMatrix.needsUpdate = layers.needsUpdate = true;
   }
 
   function setPopups(cfg = {}) {
@@ -1449,7 +1452,7 @@
    if (activePopupScene !== key || !popupItems.length) {
     buildPopupScene(key, targetFold);
    } else {
-    popupFoldGlobal = targetFold;
+    invalidateLayout();
     for (const item of popupItems) item.fold = targetFold;
     syncPopupTransforms(0);
    }
@@ -1458,7 +1461,9 @@
   function setPopupHover(id, hovering) {
    const target = hovering ? 1 : 0;
    for (const item of popupItems) {
-    if (item.id === id) item.hoverTarget = target;
+    if (item.id !== id) continue;
+    item.hoverTarget = target;
+    requestStillFrame();
    }
   }
 
@@ -1469,8 +1474,7 @@
    if (typeof cfg.windImpulse === 'number' && !reducedMotion) {
     windImpulse = clamp(windImpulse + cfg.windImpulse, -6, 6);
    }
-   updateAtmosphereLayout();
-   syncAmbientLoopState();
+   invalidateLayout();
   }
 
   function triggerWindBurst(dir = 1) {
@@ -1494,8 +1498,6 @@
    }
    candleLightL.intensity = candleLInt;
    candleLightR.intensity = candleRInt;
-   candlePoolL.material.uniforms.uOpacity.value = 0.21 * candleLInt;
-   candlePoolR.material.uniforms.uOpacity.value = 0.19 * candleRInt;
 
    if (mistMat && mistMesh.visible) {
     mistMat.uniforms.uTime.value = ambientTime;
@@ -1506,13 +1508,13 @@
     dustMat.uniforms.uWindX.value = windOffset * 0.55;
    }
    // Phase 3: Wax halo hover interpolation (0.28s smooth settle) + slow 48s spin + loading spark fade
-   const hoverRate = 1 - Math.exp(-9.5 * dt);
+   const hoverRate = reducedMotion ? 1 : 1 - Math.exp(-9.5 * dt);
    waxHover += (waxHoverTarget - waxHover) * hoverRate;
    if (!reducedMotion) {
     waxSpinAngle += dt * ((Math.PI * 2) / 48) * (1.0 + 0.85 * waxHover);
    }
-   const finishing = Boolean(document.querySelector('.book-loading.is-finishing'));
-   const wantSpark = currentScene === 'loading' && !transitionActive && !finishing && loadingPct > 0.5 && loadingPct < 99.5 ? 1 : 0;
+   const wantSpark = currentScene === 'loading' && !transitionActive && loadingPct > 0.5 && loadingPct < 99.5 ? 1 : 0;
+   if (reducedMotion) loadingSparkAlpha = wantSpark;
    loadingSparkAlpha += (wantSpark - loadingSparkAlpha) * (1 - Math.exp(-12 * dt));
    syncWaxHaloLayout();
    syncLoadingSparkLayout();
@@ -1520,62 +1522,75 @@
   }
 
   function ambientTick(now) {
-   if (!ambientRunning) return;
-   const dt = Math.min(0.05, Math.max(0, (now - lastAmbientTs) / 1000));
-   lastAmbientTs = now;
-
-   if (!transitionActive && !ultActive && ready && mode === 'webgl') {
-    updateAtmosphereLayout();
+   ambientRaf = 0;
+   if (!ambientRunning || !canDraw()) { syncAmbientLoopState(); return; }
+   const interval = 1000 / (quality === 'low' ? 30 : 60);
+   if (lastAmbientTs && now - lastAmbientTs < interval - 0.5) {
+    ambientRaf = global.requestAnimationFrame(ambientTick);
+    return;
+   }
+   const elapsed = lastAmbientTs ? now - lastAmbientTs : interval;
+   lastAmbientTs = now - Math.max(0, elapsed - interval) % interval;
+   const dt = Math.min(0.15, previousFrame ? (now - previousFrame) / 1000 : interval / 1000);
+   previousFrame = now;
+   frameDirty = false;
+   if (layoutDirty) measureAnchors();
+   if (transitionFrame) transitionFrame(dt);
+   else if (ultFrame) ultFrame(dt);
+   else {
     updateAtmosphereUniforms(dt);
     syncPopupTransforms(dt);
     if (layerMode !== 'back') setLayerMode('back');
-    renderer.render(scene, camera);
+    drawStage();
    }
-   ambientRaf = global.requestAnimationFrame(ambientTick);
+   syncAmbientLoopState();
+   if (ambientRunning && !ambientRaf) ambientRaf = global.requestAnimationFrame(ambientTick);
   }
 
   /* ==================== Texture Preload & Lifecycle ==================== */
 
   function preload(urls = []) {
+   if (!ready) return Promise.resolve();
+   const epoch = generation, battleEpoch = battleGeneration;
    const list = Array.isArray(urls) ? urls : [];
    const needsPortraits = list.some(u => String(u).includes('battle-portraits/'));
    const loaders = [ensureInlineTexturesLoaded()];
    if (needsPortraits) loaders.push(ensurePortraitTexturesLoaded());
    return Promise.all(loaders).then(async () => {
+    if (!ready || epoch !== generation) return;
     await Promise.all(list.map(u => {
+     if (battleEpoch !== battleGeneration && isBattleAsset(u)) return;
      const rec = loadImageRecord(u);
      return rec.promise.catch(() => false);
     }));
-    if (ready && mode === 'webgl') {
-     for (const k of ['parchment', 'endpaper', 'innerCover', 'forest', 'tavern', 'loadingArt', 'woods']) getLeafTexture(k);
-     // Rebuild pop-ups if current scene waited for inline textures
-     const wantKey = (currentScene === 'prologue' || currentScene === 'departure') ? 'forest' : currentScene === 'tavern' ? 'tavern' : 'none';
-     if (wantKey !== 'none' && activePopupScene !== wantKey && layoutMode !== 'portrait-tavern') {
-      buildPopupScene(wantKey, transitionActive ? 0 : 1);
-     }
-    }
+    if (!ready || epoch !== generation) return;
+    if (isBookScene() && !transitionActive) reconcilePopups();
+    invalidateLayout();
    });
   }
 
+  const isBattleAsset = url => /^assets\/(vista-|battle-portraits\/)/.test(url);
   function releaseUnused(keepUrls = []) {
+   battleGeneration++;
    const keep = new Set(keepUrls.map(stripQuery));
-   for (const [k, tex] of textures.entries()) {
-    if (!keep.has(k)) {
+   global.PaperTurn?.releaseVistas?.(keep);
+   for (const [url, tex] of textures) {
+    if (isBattleAsset(url) && !keep.has(url)) {
      tex.dispose();
-     textures.delete(k);
+     textures.delete(url);
     }
    }
+   for (const url of rawImages.keys()) if (isBattleAsset(url) && !keep.has(url)) rawImages.delete(url);
+   const vistas = ['woods','city-nocturne','throne-ruins'];
+   evictLeaves(key => {
+    const ch = key === 'woods' ? 0 : /^vp:battleVista:(\d+):/.exec(key)?.[1];
+    return ch != null && !keep.has('assets/vista-' + vistas[ch] + '.webp');
+   });
   }
 
   function clearActiveGroup() {
-   if (activeTl) {
-    activeTl.kill();
-    activeTl = null;
-   }
-   if (renderTicker) {
-    global.gsap?.ticker?.remove(renderTicker);
-    renderTicker = null;
-   }
+   transitionFrame = null;
+   transitionFallback = null;
    if (activeGroup) {
     activeGroup.traverse(obj => {
      if (obj.material) {
@@ -1587,6 +1602,9 @@
     activeGroup = null;
    }
    transitionActive = false;
+   for (const tex of retiredLeaves) tex.dispose();
+   retiredLeaves.clear();
+   invalidateLayout();
   }
 
   function cancelTransition() {
@@ -1603,6 +1621,7 @@
 
   function makeSheetMaterial(frontTex, backTex, geo, opts) {
    return new THREE.ShaderMaterial({
+    defines: qualityDefines(),
     uniforms: {
      uFrontTex: { value: frontTex },
      uBackTex: { value: backTex },
@@ -1693,12 +1712,34 @@
    return global.PaperTurn.play(host || document.querySelector('#app > section'), opts) || (() => {});
   }
 
+  // One scheduler owns ambient frames, turns and ultimates, including pause and pacing.
+  function runTransition(kind, state, duration, draw, opts, cleanup, revealed) {
+   const field = kind === 'open' ? 'p' : 't';
+   const finish = () => {
+    if (!revealed()) opts.onReveal?.();
+    for (const item of popupItems) item.fold = 1;
+    cleanup();
+    opts.onDone?.();
+   };
+   transitionFallback = () => {
+    if (kind === 'open' || reducedMotion || revealed()) return finish();
+    cleanup();
+    fallbackTurn(opts.host, opts);
+   };
+   transitionFrame = dt => {
+    state[field] = Math.min(1, state[field] + dt / Math.max(0.001, duration));
+    draw(dt);
+    if (state[field] >= 1 && transitionFrame) finish();
+   };
+   draw(0);
+  }
+
   function openBook(opts = {}) {
    cancelTransition();
    const bookEl = opts.bookEl || document.querySelector('.book-open-base');
    const coverEl = opts.coverEl || document.querySelector('.book-front-cover');
 
-   if (reducedMotion || mode !== 'webgl' || !ready || !global.gsap || !bookEl || !canUploadToWebGL('assets/book-cover-front.webp')) {
+   if (reducedMotion || mode !== 'webgl' || !ready || !bookEl || !canUploadToWebGL('assets/book-cover-front.webp')) {
     const t1 = setTimeout(() => opts.onReveal?.(), reducedMotion ? 0 : 420);
     const t2 = setTimeout(() => opts.onDone?.(), reducedMotion ? 0 : 1060);
     const cancel = () => { clearTimeout(t1); clearTimeout(t2); };
@@ -1717,6 +1758,7 @@
     return cancel;
    }
 
+   bookEl.classList.add('is-webgl-hidden');
    if (coverEl) coverEl.classList.add('is-webgl-hidden');
    // Prepare forest pop-ups folded flat (desktop only) so right side & left side unfold cleanly as each page settles!
    if (vw > vh) {
@@ -1825,7 +1867,7 @@
     return t * t * (3 - 2 * t);
    };
 
-   const syncCoverTransform = () => {
+   const syncCoverTransform = frameDelta => {
     if (dead) return;
     const p = state.p;
     const swing = paperEase(p);
@@ -1856,12 +1898,12 @@
     // Front cover keeps its 3% spine overhang at p=0 and blends seamlessly to spine at p=0.5
     const frontCenterRatio = lerp(0.47, 0.50, smoothstep(0, 0.5, swing));
     frontMesh.scale.set(cw, ch, 1);
-    frontMesh.position.set(cw * frontCenterRatio, 0, 0.015);
+    frontMesh.position.set(cw * frontCenterRatio, 0, 0);
     frontMat.uniforms.uOpenProgress.value = swing;
 
     // Back face (exact Image 3 left half!) spans [0, +cw] -> lands at [openSpine - openHalfW, openSpine] at -180°!
     backMesh.scale.set(cw, ch, 1);
-    backMesh.position.set(cw * 0.5, 0, -0.008);
+    backMesh.position.set(cw * 0.5, 0, 0);
     backMat.uniforms.uOpenProgress.value = swing;
     // Blend shading smoothly down to 0 so landed colors match DOM .book-open-base 100.0% identically!
     const shadeFade = 1.0 - smoothstep(0.70, 0.98, p);
@@ -1877,7 +1919,7 @@
     const rightReveal = smoothstep(0.02, 0.52, p);
     const rw = lerp(startBox.width * 0.93, endHalfWpx, rightReveal) * pxToW;
     const rh = lerp(startBox.height * 0.93, endHpx, rightReveal) * pxToW;
-    rightBaseMesh.position.set(hingeW.x + rw * 0.5, hingeW.y, -0.02);
+    rightBaseMesh.position.set(hingeW.x + rw * 0.5, hingeW.y, 0);
     rightBaseMesh.scale.set(rw, rh, 1);
     rightBaseMat.uniforms.uAlpha.value = smoothstep(0.0, 0.08, p);
     rightBaseMat.uniforms.uOpenProgress.value = swing;
@@ -1901,7 +1943,7 @@
     }
     syncPopupTransforms(0);
     updateAtmosphereLayout();
-    updateAtmosphereUniforms(0.016);
+    updateAtmosphereUniforms(frameDelta);
 
     // Reveal hanging tavern sign, prologue note & left/right arrows once left page nears flat rest
     if (!revealed && p >= 0.78) {
@@ -1910,33 +1952,18 @@
     }
    };
 
-   const renderFrame = () => {
+   const renderFrame = (frameDelta) => {
     if (dead) return;
-    syncCoverTransform();
-    renderer.render(scene, camera);
+    syncCoverTransform(frameDelta);
+    drawStage();
    };
-   renderTicker = renderFrame;
-   global.gsap.ticker.add(renderFrame);
-
-   activeTl = global.gsap.to(state, {
-    p: 1,
-    duration,
-    ease: 'none',
-    onComplete: () => {
-     if (!revealed) {
-      revealed = true;
-      opts.onReveal?.();
-     }
-     for (const item of popupItems) item.fold = 1;
-     opts.onDone?.();
-     cleanup();
-    }
-   });
+   runTransition('open', state, duration, renderFrame, opts, cleanup, () => revealed);
 
    function cleanup() {
     if (dead) return;
     dead = true;
     clearActiveGroup();
+    bookEl.classList.remove('is-webgl-hidden');
     if (coverEl && coverEl.isConnected) coverEl.classList.remove('is-webgl-hidden');
     if (sceneSupportsAmbient()) setLayerMode('back');
     else setLayerMode('idle');
@@ -1944,7 +1971,7 @@
     if (activeCleanup === cleanup) activeCleanup = null;
    }
    activeCleanup = cleanup;
-   renderFrame();
+   invalidateLayout();
    return cleanup;
   }
 
@@ -1953,7 +1980,7 @@
    const endpaper = getLeafTexture('endpaper');
    const forest = getLeafTexture('forest');
    const tavern = getLeafTexture('tavern');
-   const woods = getLeafTexture('woods');
+   const woods = turnMode === 'rapid' ? getLeafTexture('woods') : null;
    if (!parchment || !endpaper) return null;
 
    const need = {
@@ -2052,7 +2079,7 @@
    const host = opts.host || document.querySelector('#app > section');
    const turnMode = opts.mode || 'enter';
 
-   if (reducedMotion || mode !== 'webgl' || !ready || !global.gsap || !host) {
+   if (reducedMotion || mode !== 'webgl' || !ready || !host) {
     return fallbackTurn(host, { ...opts, mode: turnMode });
    }
 
@@ -2120,7 +2147,7 @@
    let revealed = false;
    const state = { t: 0 };
 
-   const renderFrame = () => {
+   const renderFrame = (frameDelta) => {
     if (dead) return;
     const t = clamp(state.t, 0, 1);
 
@@ -2215,28 +2242,12 @@
     shadowMat.uniforms.uEdgeNorm.value = leadEdgeNorm;
 
     updateAtmosphereLayout();
-    updateAtmosphereUniforms(0.016);
+    updateAtmosphereUniforms(frameDelta);
     syncPopupTransforms(0);
-    renderer.render(scene, camera);
+    drawStage();
    };
 
-   renderTicker = renderFrame;
-   global.gsap.ticker.add(renderFrame);
-
-   activeTl = global.gsap.to(state, {
-    t: 1,
-    duration,
-    ease: 'none',
-    onComplete: () => {
-     if (!revealed) {
-      revealed = true;
-      opts.onReveal?.();
-     }
-     for (const item of popupItems) item.fold = 1;
-     opts.onDone?.();
-     cleanup();
-    }
-   });
+   runTransition('turn', state, duration, renderFrame, opts, cleanup, () => revealed);
 
    function cleanup() {
     if (dead) return;
@@ -2248,23 +2259,25 @@
     if (activeCleanup === cleanup) activeCleanup = null;
    }
    activeCleanup = cleanup;
-   renderFrame();
+   invalidateLayout();
    return cleanup;
   }
 
-  /* ==================== Scene Switching & Phase 3 Stubs ==================== */
+  /* ==================== Scene Switching ==================== */
 
   function setScene(nextScene, opts = {}) {
+   if (transitionActive) cancelTransition();
    const prevScene = currentScene;
+   anchorObserver?.disconnect();
+   anchors.clear();
+   layoutDirty = true;
+   if (nextScene !== 'prologue') {
+    for (const fx of transientFXList) fx.dispose();
+    transientFXList = [];
+   }
    currentScene = nextScene || 'cover';
    if (typeof opts.chapter === 'number') currentChapter = opts.chapter;
-   if (opts.layout) layoutMode = opts.layout;
-   else if (vw <= vh && currentScene === 'tavern') layoutMode = 'portrait-tavern';
-   else if (vw <= vh && (currentScene === 'prologue' || currentScene === 'departure')) layoutMode = 'portrait-book';
-   else layoutMode = currentScene === 'battle' ? 'battle' : currentScene === 'loading' ? 'loading' : 'desktop-book';
-   if (global.document && document.body) {
-    document.body.dataset.stageLayout = layoutMode;
-   }
+   syncLayoutMode();
 
    if (prevScene === 'battle' && currentScene !== 'battle') {
     clearBattleFX();
@@ -2273,7 +2286,7 @@
     waxHoverTarget = 0;
     waxCustomRect = null;
    }
-   if (currentScene === 'loading' || currentScene === 'battle') {
+   if (ready && (currentScene === 'loading' || currentScene === 'battle')) {
     ensurePortraitTexturesLoaded();
    }
    if (currentScene === 'loading') {
@@ -2283,13 +2296,8 @@
    }
 
    if (ready && mode === 'webgl') {
-    const wantKey = (currentScene === 'prologue' || currentScene === 'departure') ? 'forest' : currentScene === 'tavern' ? 'tavern' : 'none';
-    if (wantKey === 'none' || layoutMode === 'portrait-tavern' || layoutMode === 'portrait-book') {
-     clearPopupMeshes();
-    } else if (activePopupScene !== wantKey) {
-     buildPopupScene(wantKey, transitionActive ? 0 : 1);
-    }
-    updateAtmosphereLayout();
+    reconcilePopups();
+    if (currentScene === 'loading' || currentScene === 'battle') warmUltimate();
     if (!transitionActive && !ultActive) {
      setLayerMode(sceneSupportsAmbient() ? 'back' : 'idle');
     }
@@ -2304,8 +2312,8 @@
    if (typeof opts.hover === 'boolean') waxHoverTarget = opts.hover ? 1 : 0;
    else if (typeof opts.hoverWeight === 'number') waxHoverTarget = clamp(opts.hoverWeight, 0, 1);
    if (opts.rect !== undefined) waxCustomRect = opts.rect;
-   if (ready && mode === 'webgl' && currentScene === 'cover') {
-    syncWaxHaloLayout();
+   if (ready && currentScene === 'cover') {
+    requestStillFrame();
    }
   }
 
@@ -2415,7 +2423,7 @@
    loadingPct = clamp(Number(pct) || 0, 0, 100);
    if (trackRect) loadingTrackRect = trackRect;
    if (ready && mode === 'webgl' && currentScene === 'loading') {
-    syncLoadingSparkLayout();
+    requestStillFrame();
    }
   }
 
@@ -2449,23 +2457,68 @@
    return g;
   }
 
+  function warmUltimate() {
+   if (ultPool) return ultPool;
+   const vigMat = new THREE.ShaderMaterial({
+    uniforms: { uOpacity: { value: 0 }, uFlash: { value: 0 } },
+    vertexShader: global.StageShaders.ultVignette.vertex,
+    fragmentShader: global.StageShaders.ultVignette.fragment,
+    transparent: true, depthWrite: false
+   });
+   const flashMat = new THREE.ShaderMaterial({
+    uniforms: { uProgress: { value: 0 }, uOpacity: { value: 0 } },
+    vertexShader: global.StageShaders.waxBurst.vertex,
+    fragmentShader: global.StageShaders.waxBurst.fragment,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+   });
+   const cardMat = new THREE.ShaderMaterial({
+    defines: qualityDefines(),
+    uniforms: {
+     uFrontTex: { value: null },
+     uBackTex: { value: null },
+     uTime: { value: 0 },
+     uShatterPulse: { value: 0 },
+     uSheen: { value: -0.5 },
+     uAlpha: { value: 1 },
+     uRotAngle: { value: 0 }
+    },
+    vertexShader: global.StageShaders.ultCard.vertex,
+    fragmentShader: global.StageShaders.ultCard.fragment,
+    side: THREE.DoubleSide,
+    transparent: true,
+    depthWrite: true
+   });
+   const mat = new THREE.ShaderMaterial({
+    uniforms: { uAlpha: { value: 0 } },
+    vertexShader: global.StageShaders.ultShard.vertex,
+    fragmentShader: global.StageShaders.ultShard.fragment,
+    side: THREE.DoubleSide, transparent: true, depthWrite: false
+   });
+   const batch = makeBatch(makeCrystalShardGeo(1), mat, 16, 58);
+   batch.geometry.setAttribute('aTint', new THREE.InstancedBufferAttribute(
+    Float32Array.from({length:16}, (_,i) => (i % 5) / 4), 1));
+   const preview = new THREE.Group();
+   for (const material of [vigMat, flashMat, cardMat]) preview.add(new THREE.Mesh(sharedPlaneGeo, material));
+   preview.add(batch);
+   renderer.compile(preview, camera, scene);
+   preview.clear();
+   ultPool = { vigMat, flashMat, cardMat, batch, transform: new THREE.Object3D() };
+   return ultPool;
+  }
+
+  function disposeUltimate() {
+   if (!ultPool) return;
+   disposeBatch(ultPool.batch);
+   for (const mat of [ultPool.vigMat, ultPool.flashMat, ultPool.cardMat]) mat.dispose();
+   ultPool = null;
+  }
+
   function clearUltEffect() {
-   if (ultTl) {
-    ultTl.kill();
-    ultTl = null;
-   }
-   if (ultTicker) {
-    global.gsap?.ticker?.remove(ultTicker);
-    ultTicker = null;
-   }
+   ultFrame = null;
    if (ultGroup) {
-    ultGroup.traverse(obj => {
-     if (obj.userData?.ownGeo && obj.geometry) obj.geometry.dispose();
-     if (obj.material) {
-      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-      for (const m of mats) m.dispose();
-     }
-    });
+    ultPool.cardMat.uniforms.uFrontTex.value = null;
+    ultPool.cardMat.uniforms.uBackTex.value = null;
+    ultGroup.clear();
     scene?.remove(ultGroup);
     ultGroup = null;
    }
@@ -2485,22 +2538,15 @@
   }
 
   function playUltimateCard(heroData = {}) {
-   if (reducedMotion || mode !== 'webgl' || !ready || !global.gsap) {
-    if (heroData.onDone) setTimeout(heroData.onDone, reducedMotion ? 0 : (heroData.duration || 1.0) * 1000);
-    return;
-   }
-   if (transitionActive) cancelTransition();
-   clearUltEffect();
-
+   if (reducedMotion || !ready || currentScene !== 'battle') return false;
    const normalUrl = heroData.normalUrl || ('assets/battle-portraits/' + heroData.id + '-normal.webp');
    const ultimateUrl = heroData.ultimateUrl || ('assets/battle-portraits/' + heroData.id + '-ultimate.webp');
-   const fallbackTex = getLeafTexture('parchment');
-   const frontTex = getImageTexture(normalUrl) || fallbackTex;
-   const backTex = getImageTexture(ultimateUrl) || frontTex || fallbackTex;
-   if (!frontTex || !backTex) {
-    if (heroData.onDone) setTimeout(heroData.onDone, (heroData.duration || 1.0) * 1000);
-    return;
-   }
+   if (!canUploadToWebGL(normalUrl) || !canUploadToWebGL(ultimateUrl)) return false;
+   const frontTex = getImageTexture(normalUrl);
+   const backTex = getImageTexture(ultimateUrl);
+   if (!frontTex || !backTex) return false;
+   if (transitionActive) cancelTransition();
+   clearUltEffect();
 
    const duration = clamp(Number(heroData.duration) || 1.02, 0.85, 1.25);
    ultGroup = new THREE.Group();
@@ -2515,12 +2561,7 @@
    const portrait = vw <= vh;
 
    // 1. Deep nocturnal indigo macro vignette (never dead black)
-   const vigMat = new THREE.ShaderMaterial({
-    uniforms: { uOpacity: { value: 0 }, uFlash: { value: 0 } },
-    vertexShader: global.StageShaders.ultVignette.vertex,
-    fragmentShader: global.StageShaders.ultVignette.fragment,
-    transparent: true, depthWrite: false
-   });
+   const { vigMat, flashMat, cardMat, batch } = warmUltimate();
    const vigMesh = new THREE.Mesh(sharedPlaneGeo, vigMat);
    const vigScale = (CAM_DIST - 1.2) / CAM_DIST;
    vigMesh.position.set(0, 0, 1.2);
@@ -2529,12 +2570,7 @@
    ultGroup.add(vigMesh);
 
    // 2. Restrained cold-gold halo shock ring right behind the card at shatter apex
-   const flashMat = new THREE.ShaderMaterial({
-    uniforms: { uProgress: { value: 0 }, uOpacity: { value: 0 } },
-    vertexShader: global.StageShaders.waxBurst.vertex,
-    fragmentShader: global.StageShaders.waxBurst.fragment,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
-   });
+   flashMat.uniforms.uOpacity.value = 0;
    const flashMesh = new THREE.Mesh(sharedPlaneGeo, flashMat);
    flashMesh.position.set(0, 0.28, 2.05);
    flashMesh.renderOrder = 52;
@@ -2543,22 +2579,8 @@
    // 3. 3D Arched Ultimate Card (Front: antique gilt normal -> Flip 180deg -> Back: Cold-Gold Faceted Bevel + Voronoi Shattered Glass!)
    const cardH = portrait ? Math.min(WORLD_H * 0.46, (halfW * 1.15) / 0.60) : WORLD_H * 0.54;
    const cardW = cardH * 0.60;
-   const cardMat = new THREE.ShaderMaterial({
-    uniforms: {
-     uFrontTex: { value: frontTex },
-     uBackTex: { value: backTex },
-     uTime: { value: 0 },
-     uShatterPulse: { value: 0 },
-     uSheen: { value: -0.5 },
-     uAlpha: { value: 1 },
-     uRotAngle: { value: 0 }
-    },
-    vertexShader: global.StageShaders.ultCard.vertex,
-    fragmentShader: global.StageShaders.ultCard.fragment,
-    side: THREE.DoubleSide,
-    transparent: true,
-    depthWrite: true
-   });
+   cardMat.uniforms.uFrontTex.value = frontTex;
+   cardMat.uniforms.uBackTex.value = backTex;
    const cardMesh = new THREE.Mesh(sharedPlaneGeo, cardMat);
    cardMesh.scale.set(cardW, cardH, 1);
    cardMesh.renderOrder = 54;
@@ -2576,30 +2598,17 @@
    // 4. 16 physics-driven 3D stained-glass & cold-gold crystal shards bursting at shatter moment!
    const shardCount = quality === 'low' ? 10 : 16;
    const shards = [];
+   batch.count = shardCount;
+   batch.visible = false;
+   ultGroup.add(batch);
    for (let i = 0; i < shardCount; i++) {
-    const geo = makeCrystalShardGeo(i + 1);
-    const mat = new THREE.ShaderMaterial({
-     uniforms: { uAlpha: { value: 0 }, uTint: { value: (i % 5) / 4 } },
-     vertexShader: global.StageShaders.ultShard.vertex,
-     fragmentShader: global.StageShaders.ultShard.fragment,
-     side: THREE.DoubleSide,
-     transparent: true,
-     depthWrite: false
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.userData.ownGeo = true;
-    mesh.visible = false;
-    mesh.renderOrder = 58;
     const ang = (i / shardCount) * Math.PI * 2 + (((i * 23) % 7) - 3) * 0.07;
     const rimX = Math.cos(ang) * cardW * (0.44 + (i % 3) * 0.05);
     const rimY = targetY + Math.sin(ang) * cardH * (0.44 + ((i + 1) % 3) * 0.04);
     const spd = (2.6 + ((i * 17) % 10) * 0.38) * (portrait ? 0.68 : 1.0);
     const sz = (0.24 + ((i * 11) % 6) * 0.065) * (portrait ? 0.78 : 1.0);
-    mesh.scale.set(sz, sz, sz);
-    mesh.position.set(rimX, rimY, targetZ + 0.14);
-    ultGroup.add(mesh);
     shards.push({
-     mesh, mat,
+     sz,
      x: rimX, y: rimY, z: targetZ + 0.14,
      vx: Math.cos(ang) * spd,
      vy: Math.sin(ang) * spd * 0.88 + 0.95,
@@ -2705,14 +2714,17 @@
       sh.rx += sh.vrx * dtSim;
       sh.ry += sh.vry * dtSim;
       sh.rz += sh.vrz * dtSim;
-      sh.mesh.visible = true;
-      sh.mesh.position.set(sh.x, sh.y, sh.z);
-      sh.mesh.rotation.set(sh.rx, sh.ry, sh.rz);
-      sh.mat.uniforms.uAlpha.value = sAlpha;
+      const xf = ultPool.transform;
+      xf.position.set(sh.x, sh.y, sh.z);
+      xf.rotation.set(sh.rx, sh.ry, sh.rz);
+      xf.scale.set(sh.sz * (0.6 + (i % 4) * 0.16), sh.sz, sh.sz);
+      xf.updateMatrix();
+      batch.setMatrixAt(i, xf.matrix);
      }
-    } else {
-     for (let i = 0; i < shards.length; i++) shards[i].mesh.visible = false;
-    }
+     batch.material.uniforms.uAlpha.value = sAlpha;
+     batch.instanceMatrix.needsUpdate = true;
+     batch.visible = true;
+    } else batch.visible = false;
 
     // Restrained damped micro screen shake right on shatter impact (0.28 -> 0.52)
     if (ultShakeEl && ultShakeEl.isConnected) {
@@ -2734,25 +2746,20 @@
      ultBannerEl.style.transform = `translateY(${((1 - smoothstep(0.22, 0.36, p)) * 10).toFixed(2)}px)`;
     }
 
-    renderer.render(scene, camera);
+    drawStage();
    };
 
-   ultTicker = renderUlt;
-   global.gsap.ticker.add(renderUlt);
-
-   ultTl = global.gsap.to(state, {
-    p: 1,
-    duration,
-    ease: 'none',
-    onComplete: () => {
+   ultFrame = dt => {
+    state.p = Math.min(1, state.p + dt * Math.min(1.45, 0.85 + 0.15 * speed) / duration);
+    renderUlt();
+    if (state.p === 1) {
      dead = true;
      clearUltEffect();
      heroData.onDone?.();
     }
-   });
-   ultTl.timeScale(Math.min(1.45, 0.85 + 0.15 * speed));
-   if (paused) ultTl.pause();
-   renderUlt();
+   };
+   syncAmbientLoopState();
+   return true;
   }
 
   const TRAIL_THEMES = Object.freeze({
@@ -2779,136 +2786,138 @@
    const pxToW = WORLD_H / Math.max(1, vh);
    const ribW = Math.max(14, Number(cfg.width) || 26) * pxToW;
 
-   const mat = new THREE.ShaderMaterial({
-    uniforms: {
-     uHead: { value: 0.02 },
-     uTail: { value: 0.0 },
-     uOpacity: { value: 0.78 },
-     uColorCore: { value: new THREE.Color(...palette.core) },
-     uColorTail: { value: new THREE.Color(...palette.tail) }
-    },
-    vertexShader: global.StageShaders.projectileTrail.vertex,
-    fragmentShader: global.StageShaders.projectileTrail.fragment,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
-   });
-   const mesh = new THREE.Mesh(sharedPlaneGeo, mat);
-   mesh.position.set((p0.x + p1.x) * 0.5, (p0.y + p1.y) * 0.5, 0.25);
-   mesh.rotation.z = Math.atan2(dy, dx);
-   mesh.scale.set(dist, ribW, 1);
-   mesh.renderOrder = 12;
-   battleFXGroup.add(mesh);
-
-   // Cap active trails at 16 for predictable low draw calls even in dense AoE volleys
-   if (activeTrails.length >= 16) {
-    const old = activeTrails.shift();
-    battleFXGroup.remove(old.mesh);
-    old.mat.dispose();
+   if (!trailBatch) {
+    const geometry = sharedPlaneGeo.clone();
+    for (const name of ['aEnvelope','aCore','aTail']) {
+     geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(16 * 3), 3));
+    }
+    trailBatch = makeBatch(geometry, new THREE.ShaderMaterial({
+     vertexShader: global.StageShaders.projectileTrail.vertex,
+     fragmentShader: global.StageShaders.projectileTrail.fragment,
+     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+    }), 16, 12);
+    battleFXGroup.add(trailBatch);
    }
+   const xf = new THREE.Object3D();
+   xf.position.set((p0.x + p1.x) * 0.5, (p0.y + p1.y) * 0.5, 0.25);
+   xf.rotation.z = Math.atan2(dy, dx);
+   xf.scale.set(dist, ribW, 1);
+   xf.updateMatrix();
+   if (activeTrails.length >= 16) activeTrails.shift();
    activeTrails.push({
-    mesh, mat,
-    startClock: typeof cfg.startClock === 'number' ? cfg.startClock : lastBattleClock,
-    duration: dur,
-    tailHold: 0.14
+    matrix: xf.matrix, palette,
+    startClock: cfg.startClock ?? lastBattleClock,
+    duration: dur, tailHold: 0.14
    });
+   updateBattleTrails(lastBattleClock);
   }
 
   function updateBattleTrails(clockNow) {
-   if (!activeTrails.length) return;
-   const keep = [];
-   for (let i = 0; i < activeTrails.length; i++) {
-    const tr = activeTrails[i];
+   if (!trailBatch || !activeTrails.length) return;
+   const {aEnvelope, aCore, aTail} = trailBatch.geometry.attributes;
+   let count = 0;
+   for (const tr of activeTrails) {
     const elapsed = Math.max(0, clockNow - tr.startClock);
-    const total = tr.duration + tr.tailHold;
-    if (elapsed >= total) {
-     battleFXGroup?.remove(tr.mesh);
-     tr.mat.dispose();
-     continue;
-    }
+    if (elapsed >= tr.duration + tr.tailHold) continue;
+    activeTrails[count] = tr;
     const head = clamp(elapsed / tr.duration, 0, 1);
     const tail = clamp((elapsed - tr.tailHold) / tr.duration, 0, 1);
-    const fadeOut = elapsed > tr.duration ? clamp(1 - (elapsed - tr.duration) / tr.tailHold, 0, 1) : 1;
-    tr.mat.uniforms.uHead.value = head;
-    tr.mat.uniforms.uTail.value = tail;
-    tr.mat.uniforms.uOpacity.value = 0.78 * fadeOut;
-    keep.push(tr);
+    const fade = clamp(1 - (elapsed - tr.duration) / tr.tailHold, 0, 1);
+    aEnvelope.setXYZ(count, head, tail, 0.78 * fade);
+    aCore.setXYZ(count, ...tr.palette.core);
+    aTail.setXYZ(count, ...tr.palette.tail);
+    trailBatch.setMatrixAt(count++, tr.matrix);
    }
-   activeTrails = keep;
+   activeTrails.length = trailBatch.count = count;
+   trailBatch.visible = count > 0;
+   trailBatch.instanceMatrix.needsUpdate = aEnvelope.needsUpdate = aCore.needsUpdate = aTail.needsUpdate = true;
   }
 
   function clearBattleFX() {
    clearUltEffect();
-   for (let i = 0; i < activeTrails.length; i++) {
-    battleFXGroup?.remove(activeTrails[i].mesh);
-    activeTrails[i].mat.dispose();
-   }
-   activeTrails = [];
-   if (battleFXGroup) battleFXGroup.clear();
+   activeTrails.length = 0;
+   lastBattleClock = 0;
+   if (trailBatch) { trailBatch.visible = false; trailBatch.count = 0; }
   }
 
   function pause() {
    paused = true;
-   if (ultTl) ultTl.pause();
    syncAmbientLoopState();
   }
   function resume() {
    paused = false;
-   if (ultTl) ultTl.resume();
    syncAmbientLoopState();
   }
   function setSpeed(mult) {
    speed = mult === 2 || mult === 3 ? mult : 1;
-   if (ultTl) ultTl.timeScale(Math.min(1.45, 0.85 + 0.15 * speed));
   }
   function stepBattleClock(visualTime, isPaused, mult) {
-   const wasPaused = paused;
-   paused = Boolean(isPaused);
+   if (paused !== Boolean(isPaused)) isPaused ? pause() : resume();
    if (mult) setSpeed(mult);
-   if (ultTl) {
-    if (paused && !wasPaused) ultTl.pause();
-    else if (!paused && wasPaused) ultTl.resume();
-   }
-   if (typeof visualTime === 'number' && !Number.isNaN(visualTime)) {
+   if (Number.isFinite(visualTime)) {
     lastBattleClock = visualTime;
     updateBattleTrails(visualTime);
    }
-   syncAmbientLoopState();
   }
 
   function setQuality(q) {
-   quality = q === 'low' ? 'low' : 'high';
+   const next = q === 'low' ? 'low' : 'high';
+   if (next === quality) return;
+   quality = next;
    applyBodyMode();
-   if (ready && mode === 'webgl') buildDustPoints();
+   if (!ready) return;
+   evictLeaves(() => true);
+   mistMat.defines = qualityDefines();
+   mistMat.needsUpdate = true;
+   if (ultPool) {
+    ultPool.cardMat.defines = qualityDefines();
+    ultPool.cardMat.needsUpdate = true;
+    const group = new THREE.Group();
+    group.add(new THREE.Mesh(sharedPlaneGeo, ultPool.cardMat));
+    renderer.compile(group, camera, scene);
+   }
+   buildDustPoints();
    resize();
   }
 
   function setReducedMotion(flag) {
    reducedMotion = Boolean(flag);
-   if (reducedMotion) cancelTransition();
-   syncAmbientLoopState();
+   if (reducedMotion) {
+    transitionFallback?.();
+    clearBattleFX();
+    for (const fx of transientFXList) fx.dispose();
+    transientFXList = [];
+   }
+   invalidateLayout();
   }
 
   function onContextLost(e) {
    e.preventDefault();
-   mode = 'fallback';
-   ready = false;
-   clearActiveGroup();
-   clearBattleFX();
-   clearPopupMeshes();
-   syncAmbientLoopState();
-   applyBodyMode();
-   setLayerMode('idle');
+   const fallback = transitionFallback;
+   dispose();
+   fallback?.();
   }
 
   function onVisibilityChange() {
+   dialogOpen = !!document.querySelector('dialog[open]');
    syncAmbientLoopState();
   }
 
   function onResize() {
-   resize(global.innerWidth, global.innerHeight);
+   clearTimeout(resizeTimer);
+   resizeTimer = setTimeout(() => resize(), 80);
   }
 
   function dispose() {
+   ready = false;
+   generation++;
+   clearTimeout(resizeTimer);
+   anchorObserver?.disconnect();
+   dialogObserver?.disconnect();
+   anchors.clear();
+   anchorObserver = dialogObserver = null;
    cancelTransition();
+   clearActiveGroup();
    clearBattleFX();
    clearPopupMeshes();
    for (const fx of transientFXList) fx.dispose?.();
@@ -2925,21 +2934,30 @@
    }
    for (const tex of textures.values()) tex.dispose();
    textures.clear();
+   rawImages.clear();
+   disposeUltimate();
+   disposeBatch(popupBatch);
+   disposeBatch(trailBatch);
+   popupBatch = trailBatch = null;
    for (const tex of leafTextures.values()) tex.dispose();
    leafTextures.clear();
    mistMat?.dispose();
    dustMat?.dispose();
    dustGeo?.dispose();
-   candlePoolL?.material?.dispose();
-   candlePoolR?.material?.dispose();
    waxHaloMat?.dispose();
    loadingSparkMat?.dispose();
    sharedSheetGeo?.dispose();
    sharedShadowGeo?.dispose();
    sharedPlaneGeo?.dispose();
-   sharedPopupGeo?.dispose();
-   sharedBoxGeo?.dispose();
-   sharedSheetGeo = sharedShadowGeo = sharedPlaneGeo = sharedPopupGeo = sharedBoxGeo = null;
+   sharedSheetGeo = sharedShadowGeo = sharedPlaneGeo = null;
+   dustGeo = dustMat = dustPoints = mistMesh = mistMat = null;
+   waxHaloMat = waxHaloMesh = loadingSparkMat = loadingSparkMesh = null;
+   popupGroup = transientFXGroup = battleFXGroup = ambientGroup = null;
+   candlePoolL = candlePoolR = candleLightL = candleLightR = null;
+   dustCount = lastDrawCalls = 0;
+   layerMode = 'idle';
+   // Snapshot Three's real counters before dropping the renderer, including any leak.
+   if (renderer) disposedMemory = { ...renderer.info.memory };
    renderer?.dispose();
    renderer = null;
    scene = null;
@@ -2952,6 +2970,9 @@
   function init(opts = {}) {
    if (ready) return true;
    reducedMotion = Boolean(opts.reducedMotion);
+   paused = false;
+   dialogOpen = !!document.querySelector('dialog[open]');
+   const initEpoch = generation;
    if (opts.quality === 'low' || opts.quality === 'high') quality = opts.quality;
 
    if (!global.THREE || !global.StageShaders) {
@@ -2996,10 +3017,9 @@
     sharedSheetGeo = new THREE.PlaneGeometry(1, 1, SHEET_SEG_X, SHEET_SEG_Y);
     sharedShadowGeo = new THREE.PlaneGeometry(1, 1, 24, 12);
     sharedPlaneGeo = new THREE.PlaneGeometry(1, 1, 1, 1);
-    sharedPopupGeo = new THREE.PlaneGeometry(1, 1, 1, 1);
-    // Anchor bottom edge at y = 0 so rotation.x folds directly along the paper crease!
-    sharedPopupGeo.translate(0, 0.5, 0);
-    sharedBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+    anchorObserver = new ResizeObserver(invalidateLayout);
+    dialogObserver = new MutationObserver(onVisibilityChange);
+    dialogObserver.observe(document.body, {subtree:true, attributes:true, attributeFilter:['open']});
 
     vw = Math.max(320, Math.round(global.innerWidth || VIRTUAL_W));
     vh = Math.max(320, Math.round(global.innerHeight || VIRTUAL_H));
@@ -3016,7 +3036,7 @@
     setLayerMode('idle');
 
     ensureInlineTexturesLoaded().then(ok => {
-     if (ok && ready) {
+     if (ok && ready && generation === initEpoch) {
       preload([
        'assets/book-cover-front.webp',
        'assets/book-open-shell.webp',
@@ -3028,20 +3048,14 @@
        'assets/popup-tavern-walls.webp',
        'assets/popup-tavern-bar.webp',
        'assets/tavern-keeper.webp',
-       'assets/loading-book-spread.webp',
-       'assets/vista-woods.webp'
+       'assets/loading-book-spread.webp'
       ]);
      }
     });
     return true;
-   } catch (_err) {
-    if (canvas) { canvas.remove(); canvas = null; }
-    renderer = null;
-    scene = null;
-    camera = null;
-    ready = false;
-    mode = 'fallback';
-    applyBodyMode();
+   } catch (err) {
+    console.warn('Stage initialization failed', err);
+    dispose();
     return false;
    }
   }
@@ -3066,7 +3080,11 @@
     portraitInlineReady,
     windImpulse: +windImpulse.toFixed(3),
     viewport: { w: vw, h: vh, dpr },
-    drawCalls: renderer?.info?.render?.calls ?? 0,
+    frameCount, lastSubmitMs, drawCalls: lastDrawCalls,
+    memory: { ...(renderer?.info.memory ?? disposedMemory) },
+    rawImages: rawImages.size, imageKeys: [...rawImages.keys()],
+    leafTextures: leafTextures.size, leafKeys: [...leafTextures.keys()], retiredLeaves: retiredLeaves.size,
+    precompiled: !!ultPool, shards: ultActive && ultPool.batch.visible ? ultPool.batch.count : 0,
     textures: textures.size + leafTextures.size
    };
   }

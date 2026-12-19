@@ -1080,7 +1080,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  position:absolute;left:var(--tx);top:var(--ty);z-index:var(--tz,4);
  transform:translate(-50%,-100%);pointer-events:auto;
  min-width:clamp(74px,8.2vw,126px);padding:0 2px;
- --standee-h:calc(clamp(126px,27.5dvh,252px)*var(--depth,1)*var(--hero-size,1));
+ --standee-h:calc(clamp(126px,min(27.5dvh,18vw),252px)*var(--depth,1)*var(--hero-size,1));
 }
 .tavern-hero.airborne{--fly-shift:calc(var(--standee-h)*.16)}
 .tavern-hero:hover,.tavern-hero.focused,.tavern-hero:focus-within{z-index:20}
@@ -1421,6 +1421,16 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 @media(max-height:560px) and (orientation:landscape){
  .book-tavern .tavern-hero{--standee-h:calc(clamp(82px,21dvh,136px)*var(--depth,1)*var(--hero-size,1))}
+ .book-tavern .keeper-bubble{top:6%;width:39%;padding:7px 10px}
+ .book-tavern .keeper-bubble-head{gap:3px;margin-bottom:2px}
+ .book-tavern .keeper-bubble-body small,.book-tavern .keeper-status-pill{font-size:11px;letter-spacing:0}
+ .book-tavern .keeper-bubble-body p,.book-tavern .bar-note p{font-size:13px;line-height:1.35}
+ .book-tavern .bar-note-wrap{bottom:12%;left:10%;width:37%}
+ .book-tavern .bar-note{padding:6px 10px;max-height:34dvh;overflow:auto}
+ .book-tavern .bar-note-head strong{font-size:16px}
+ .book-tavern .tavern-cast{bottom:6%}
+ .book-tavern .tavern-tag{padding:2px 6px}
+ .book-tavern .tavern-tag b{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){
  .standee-sway,.standee-bounce.is-bouncing,.tavern-keeper-img,.tavern-bustle-sway,.tavern-card-shadow,.hanging-sign-sway,.origami-pine .pine-sway,.exit-arrow-badge,.exit-arrow-glow,.nav-arrow-glow,.depart-walk,.wax-ring,.wax-ring-img,.watch-halo,.desk-candle-glow{animation:none!important}
@@ -2115,7 +2125,9 @@ dialog .plain,dialog .gold{font-size:17px;padding:10px 24px}
  position:fixed;inset:0;width:100%;height:100%;
  display:block;pointer-events:none;z-index:0;
 }
-body.stage-webgl .book-desk.is-book-opening .book-open-base,
+/* WebGL already draws the full landing frame. Hand it off without a second CSS fade. */
+body.stage-webgl .interactive-book.is-open .book-open-base{transition:none}
+body.stage-webgl .book-desk.is-book-opening .book-open-base.is-webgl-hidden,
 body.stage-webgl .book-desk.is-book-opening .book-desk-shadow,
 body.stage-webgl .book-front-cover.is-webgl-hidden .cover-front-img,
 body.stage-webgl .book-front-cover.is-webgl-hidden .cover-page-edge,
@@ -2125,16 +2137,16 @@ body.stage-webgl .book-front-cover.is-webgl-hidden .cover-inside{
 body.stage-webgl .book-desk.is-book-opening .interactive-book.is-open{
  transition:none!important;
 }
-@media(min-aspect-ratio:1001/1000){
+@media(aspect-ratio > 1/1){
  body.stage-webgl .book-desk.is-book-opening .desk-camera.cam-open{
   perspective:none;z-index:auto;
  }
  body.stage-webgl .book-desk.is-book-opening .interactive-book.is-open{
   left:0;right:0;margin-inline:auto;transform:none!important;transform-style:flat;
  }
- body.stage-webgl .book-desk.is-book-opening .book-diorama .origami-pine img,
- body.stage-webgl .book-desk.is-book-opening .book-diorama .tavern-hotspot .tavern-card-img,
- body.stage-webgl .book-desk.is-book-opening .book-diorama .tavern-card-shadow{
+ body.stage-webgl.stage-cutouts .book-desk.is-book-opening .book-diorama .origami-pine img,
+ body.stage-webgl.stage-cutouts .book-desk.is-book-opening .book-diorama .tavern-hotspot .tavern-card-img,
+ body.stage-webgl.stage-cutouts .book-desk.is-book-opening .book-diorama .tavern-card-shadow{
   opacity:0!important;
  }
  body.stage-webgl .book-desk.is-book-opening .book-diorama .origami-fold,
@@ -2152,8 +2164,10 @@ body.stage-webgl .book-loading{
 }
 body.stage-webgl .book-cover .wax-ring,
 body.stage-webgl .book-loading .loading-bar-spark{
- opacity:0!important;
+ opacity:0!important;transition:none;
 }
+body[data-stage-mode="fallback"] .book-cover .wax-ring,
+body[data-stage-mode="fallback"] .book-loading .loading-bar-spark:not(.is-hidden){transition-property:scale,filter}
 body.stage-webgl .scene,
 body.stage-webgl .scene .world{
  isolation:auto;
@@ -2194,7 +2208,7 @@ body.stage-webgl .scene:is(.ch1,.ch2) .world::before{z-index:1}
 body.stage-webgl .scene .stage-props{z-index:4}
 body.stage-webgl .scene .board{z-index:6}
 /* Phase 2: Desktop open-book stacking places WebGL 3D pop-ups/mist/dust at z:10 cleanly between .book-open-base (z:2) and DOM interactive UI (z:14+). */
-@media(min-aspect-ratio:1001/1000){
+@media(aspect-ratio > 1/1){
  body.stage-webgl .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening){
   isolation:auto;
  }
@@ -2216,12 +2230,12 @@ body.stage-webgl .scene .board{z-index:6}
  body.stage-webgl .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .book-diorama{
   z-index:auto;perspective:none;transform-style:flat;
  }
- body.stage-webgl .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .origami-pine img,
- body.stage-webgl .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .tavern-hotspot .tavern-card-img,
- body.stage-webgl .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .tavern-card-shadow,
- body.stage-webgl .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .origami-tavern-walls img,
- body.stage-webgl .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .origami-tavern-bar img,
- body.stage-webgl .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .tavern-keeper-img{
+ body.stage-webgl.stage-cutouts .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .origami-pine img,
+ body.stage-webgl.stage-cutouts .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .tavern-hotspot .tavern-card-img,
+ body.stage-webgl.stage-cutouts .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .tavern-card-shadow,
+ body.stage-webgl.stage-cutouts .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .origami-tavern-walls img,
+ body.stage-webgl.stage-cutouts .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .origami-tavern-bar img,
+ body.stage-webgl.stage-cutouts .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .tavern-keeper-img{
   opacity:0!important;
  }
  /* Keep DOM anchor boxes upright & full-sized for exact WebGL screenToWorld sync and click hitboxes. */

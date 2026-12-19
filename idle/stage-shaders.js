@@ -58,7 +58,11 @@
    float yLift = mix(uBotLift, uTopLift, v);
 
    // Inextensible arc-length integration along s (prevents rubber stretching)
+   #ifdef STAGE_LOW
+   const int STEPS = 14;
+   #else
    const int STEPS = 24;
+   #endif
    float ds = s / float(STEPS);
    float accX = 0.0;
    float accZ = 0.0;
@@ -347,23 +351,27 @@
 
  /* Phase 2: 3D Pop-up cardstock cutout with dual flickering candle illumination (sRGB parity). */
  const POPUP_CARD_VERT = /* glsl */ `
+  attribute vec3 aLayer; // texture index (-2 candle / -1 shadow), opacity, hover or skew
+  varying vec3 vLayer;
   varying vec2 vUv;
   varying vec3 vWorldPos;
   varying vec3 vNormalW;
   void main() {
    vUv = uv;
-   vec4 wp = modelMatrix * vec4(position, 1.0);
+   vLayer = aLayer;
+   vec3 pos = position;
+   if (aLayer.x >= 0.0) pos.y += 0.5;
+   mat4 transform = modelMatrix * instanceMatrix;
+   vec4 wp = transform * vec4(pos, 1.0);
    vWorldPos = wp.xyz;
-   vNormalW = normalize(mat3(modelMatrix) * normal);
+   vNormalW = normalize(mat3(transform) * normal);
    gl_Position = projectionMatrix * viewMatrix * wp;
   }
  `;
 
  const POPUP_CARD_FRAG = /* glsl */ `
-  uniform sampler2D uMap;
-  uniform float uAlpha;
-  uniform float uHover;
-  uniform float uFlipX;
+  uniform sampler2D uMaps[4];
+  varying vec3 vLayer;
   uniform vec3 uAmbient;
   uniform vec3 uCandleLPos;
   uniform vec3 uCandleRPos;
@@ -375,8 +383,23 @@
   varying vec3 vNormalW;
 
   void main() {
-   vec2 uv = vec2(uFlipX < 0.0 ? 1.0 - vUv.x : vUv.x, vUv.y);
-   vec4 tex = texture2D(uMap, uv);
+   // One ordered premultiplied pass. A zero-alpha candle adds light without obscuring paper.
+   if (vLayer.x < -1.5) {
+    float r = length((vUv - 0.5) * 2.0);
+    float glow = exp(-r*r*3.4) * (1.0 - smoothstep(0.15, 1.0, r));
+    gl_FragColor = vec4(vec3(0.98,0.78,0.40) * glow * vLayer.y, 0.0);
+    return;
+   }
+   if (vLayer.x < -0.5) {
+    vec2 p = (vUv - vec2(0.5 + vLayer.z * 0.06, 0.5)) * vec2(2.05,2.15);
+    float a = 1.0 - smoothstep(0.18, 1.0, length(p));
+    gl_FragColor = vec4(0.04,0.025,0.015,1.0) * (a*a*vLayer.y);
+    return;
+   }
+   float uHover = vLayer.z;
+   vec4 tex = vLayer.x < 0.5 ? texture2D(uMaps[0], vUv)
+    : vLayer.x < 1.5 ? texture2D(uMaps[1], vUv)
+    : vLayer.x < 2.5 ? texture2D(uMaps[2], vUv) : texture2D(uMaps[3], vUv);
    if (tex.a < 0.025) discard;
 
    vec3 N = normalize(vNormalW) * (gl_FrontFacing ? 1.0 : -1.0);
@@ -401,32 +424,7 @@
    // Subtle fold-base grounding shadow where cutout meets the book page crease
    float creaseAO = smoothstep(0.0, 0.09, vUv.y);
    col *= mix(0.84, 1.0, creaseAO);
-
-   gl_FragColor = vec4(clamp(col, 0.0, 1.0), tex.a * uAlpha);
-  }
- `;
-
- /* Phase 2: Soft elliptical contact shadow anchored along a pop-up's bottom crease line. */
- const CONTACT_SHADOW_VERT = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-   vUv = uv;
-   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
- `;
-
- const CONTACT_SHADOW_FRAG = /* glsl */ `
-  uniform float uOpacity;
-  uniform float uSkew;
-  varying vec2 vUv;
-  void main() {
-   vec2 p = vUv - vec2(0.5 + uSkew * 0.06, 0.5);
-   p.x *= 2.05;
-   p.y *= 2.15;
-   float r = length(p);
-   float a = smoothstep(1.0, 0.18, r);
-   a = a * a * uOpacity;
-   gl_FragColor = vec4(0.04, 0.025, 0.015, a);
+   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0) * (tex.a * vLayer.y);
   }
  `;
 
@@ -469,7 +467,12 @@
    float v = 0.0;
    float a = 0.5;
    mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
-   for (int i = 0; i < 3; i++) {
+   #ifdef STAGE_LOW
+   const int OCTAVES = 2;
+   #else
+   const int OCTAVES = 3;
+   #endif
+   for (int i = 0; i < OCTAVES; i++) {
     v += a * pnoise(p);
     p = rot * p * 2.04 + vec2(1.7, 9.2);
     a *= 0.5;
@@ -536,18 +539,6 @@
    core = core * core;
    vec3 col = mix(vec3(0.95, 0.76, 0.42), vec3(1.0, 0.90, 0.66), vWarmth);
    gl_FragColor = vec4(col, core * vAlpha * uOpacity);
-  }
- `;
-
- /* Phase 2: Subtle desk candle light pool (low-frequency ±6% warm pulse, never neon). */
- const CANDLE_POOL_FRAG = /* glsl */ `
-  uniform float uOpacity;
-  uniform vec3 uColor;
-  varying vec2 vUv;
-  void main() {
-   float r = length((vUv - 0.5) * 2.0);
-   float glow = exp(-r * r * 3.4) * smoothstep(1.0, 0.15, r);
-   gl_FragColor = vec4(uColor, glow * uOpacity);
   }
  `;
 
@@ -863,12 +854,16 @@
    vec2 refUv = clamp(baseUv + facetDir * refractAmt, 0.008, 0.992);
 
    // Refined stained-glass prism dispersion strictly along crystal fractures
+   #ifdef STAGE_LOW
+   vec3 artCol = texture2D(uBackTex, refUv).rgb;
+   #else
    float disp = (0.0018 + 0.0046 * uShatterPulse) * (0.25 + 0.75 * crackHalo);
    vec2 dispVec = facetDir * disp;
    float rCh = texture2D(uBackTex, clamp(refUv + dispVec, 0.005, 0.995)).r;
    float gCh = texture2D(uBackTex, refUv).g;
    float bCh = texture2D(uBackTex, clamp(refUv - dispVec, 0.005, 0.995)).b;
    vec3 artCol = vec3(rCh, gCh, bCh);
+   #endif
    // Slight depth vignette near the metal frame so stained-glass highlights stay rich & legible
    artCol *= mix(0.82, 0.98, smoothstep(0.025, 0.11, dIn));
 
@@ -923,21 +918,25 @@
 
  /* Phase 3: Physics-driven 3D tumbling stained-glass & cold-gold shards bursting from ultimate card. */
  const ULT_SHARD_VERT = /* glsl */ `
+  attribute float aTint;
+  varying float vTint;
   varying vec2 vUv;
   varying vec3 vNormalW;
   varying vec3 vWorldPos;
   void main() {
    vUv = uv;
-   vec4 wp = modelMatrix * vec4(position, 1.0);
+   vTint = aTint;
+   mat4 transform = modelMatrix * instanceMatrix;
+   vec4 wp = transform * vec4(position, 1.0);
    vWorldPos = wp.xyz;
-   vNormalW = normalize(mat3(modelMatrix) * normal);
+   vNormalW = normalize(mat3(transform) * normal);
    gl_Position = projectionMatrix * viewMatrix * wp;
   }
  `;
 
  const ULT_SHARD_FRAG = /* glsl */ `
   uniform float uAlpha;
-  uniform float uTint;
+  varying float vTint;
   varying vec2 vUv;
   varying vec3 vNormalW;
   varying vec3 vWorldPos;
@@ -957,7 +956,7 @@
    // Distance from triangle/quad rim for crisp cold-gold chamfer outline
    float rim = 1.0 - smoothstep(0.0, 0.16, min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y)));
 
-   vec3 iceGlass = mix(vec3(0.72, 0.82, 0.94), vec3(0.92, 0.85, 0.66), uTint);
+   vec3 iceGlass = mix(vec3(0.72, 0.82, 0.94), vec3(0.92, 0.85, 0.66), vTint);
    vec3 coldGold = vec3(0.97, 0.92, 0.76);
    vec3 col = mix(iceGlass * 0.68, coldGold, clamp(rim * 0.85 + spec1 * 0.85, 0.0, 1.0));
    col += vec3(0.94, 0.97, 1.0) * (spec2 * 0.55 + fres * 0.42);
@@ -968,18 +967,27 @@
  `;
 
  /* Phase 3: Painterly tapered battle projectile light trail (clock-synced to battle speed & pause). */
- const PROJECTILE_TRAIL_FRAG = /* glsl */ `
-  uniform float uHead;
-  uniform float uTail;
-  uniform float uOpacity;
-  uniform vec3 uColorCore;
-  uniform vec3 uColorTail;
+ const PROJECTILE_TRAIL_VERT = /* glsl */ `
+  attribute vec3 aEnvelope;
+  attribute vec3 aCore;
+  attribute vec3 aTail;
+  varying vec3 vEnvelope, vCore, vTail;
   varying vec2 vUv;
-
+  void main() {
+   vUv = uv;
+   vEnvelope = aEnvelope;
+   vCore = aCore;
+   vTail = aTail;
+   gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+  }
+ `;
+ const PROJECTILE_TRAIL_FRAG = /* glsl */ `
+  varying vec3 vEnvelope, vCore, vTail;
+  varying vec2 vUv;
   void main() {
    // vUv.x runs 0 (origin) -> 1 (target); vUv.y runs 0 -> 1 across ribbon width
-   float len = max(0.001, uHead - uTail);
-   float s = (vUv.x - uTail) / len;
+   float len = max(0.001, vEnvelope.x - vEnvelope.y);
+   float s = (vUv.x - vEnvelope.y) / len;
    if (s < 0.0 || s > 1.04) discard;
 
    // Pointed spear-like luminous head tapering smoothly down to feathered tail
@@ -991,8 +999,8 @@
    float core = smoothstep(0.55, 0.0, dy) * smoothstep(0.25, 0.95, s);
    float alongFade = smoothstep(0.0, 0.32, s) * (1.0 - smoothstep(0.92, 1.04, s));
 
-   vec3 col = mix(uColorTail, uColorCore, clamp(core * 0.85 + s * 0.35, 0.0, 1.0));
-   float alpha = crossFade * alongFade * uOpacity * (0.62 + 0.38 * core);
+   vec3 col = mix(vTail, vCore, clamp(core * 0.85 + s * 0.35, 0.0, 1.0));
+   float alpha = crossFade * alongFade * vEnvelope.z * (0.62 + 0.38 * core);
    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.88));
   }
  `;
@@ -1002,16 +1010,14 @@
   pageShadow: { vertex: PAGE_SHADOW_VERT, fragment: PAGE_SHADOW_FRAG },
   coverLeaf: { vertex: COVER_LEAF_VERT, fragment: COVER_LEAF_FRAG },
   popupCard: { vertex: POPUP_CARD_VERT, fragment: POPUP_CARD_FRAG },
-  contactShadow: { vertex: CONTACT_SHADOW_VERT, fragment: CONTACT_SHADOW_FRAG },
   coolMist: { vertex: COOL_MIST_VERT, fragment: COOL_MIST_FRAG },
   warmDust: { vertex: WARM_DUST_VERT, fragment: WARM_DUST_FRAG },
-  candlePool: { vertex: COOL_MIST_VERT, fragment: CANDLE_POOL_FRAG },
   waxHalo: { vertex: COOL_MIST_VERT, fragment: WAX_HALO_FRAG },
   waxBurst: { vertex: COOL_MIST_VERT, fragment: WAX_BURST_FRAG },
   loadingSpark: { vertex: COOL_MIST_VERT, fragment: LOADING_SPARK_FRAG },
   ultVignette: { vertex: COOL_MIST_VERT, fragment: ULT_VIGNETTE_FRAG },
   ultCard: { vertex: ULT_CARD_VERT, fragment: ULT_CARD_FRAG },
   ultShard: { vertex: ULT_SHARD_VERT, fragment: ULT_SHARD_FRAG },
-  projectileTrail: { vertex: COOL_MIST_VERT, fragment: PROJECTILE_TRAIL_FRAG }
+  projectileTrail: { vertex: PROJECTILE_TRAIL_VERT, fragment: PROJECTILE_TRAIL_FRAG }
  });
 })(window);
