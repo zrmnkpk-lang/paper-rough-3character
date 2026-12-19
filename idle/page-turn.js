@@ -80,7 +80,23 @@ window.PaperTurn = (() => {
   const pw = geo.botHalfW * 2;
   const ph = geo.botY - geo.topY;
   if (imgRec && imgRec.ready) {
-   ctx.drawImage(imgRec.img, left, top, pw, ph);
+   if (extra === 'loading-art') {
+    const nw = imgRec.img.naturalWidth, nh = imgRec.img.naturalHeight;
+    ctx.drawImage(imgRec.img, nw * 0.14, nh * 0.11, nw * 0.72, nh * 0.69, left, top, pw, ph);
+   } else if (extra === 'cover-full') {
+    const nw = Math.max(1, imgRec.img.naturalWidth), nh = Math.max(1, imgRec.img.naturalHeight);
+    const srcA = nw / nh, dstA = W / Math.max(1, H);
+    let dw = W, dh = H, dx = 0, dy = 0;
+    if (srcA > dstA) { dh = H; dw = H * srcA; dx = (W - dw) * 0.5; }
+    else { dw = W; dh = W / srcA; dy = (H - dh) * 0.5; }
+    ctx.drawImage(imgRec.img, dx, dy, dw, dh);
+    return;
+   } else if (extra === 'vista-full') {
+    ctx.drawImage(imgRec.img, 0, 0, W, H);
+    return;
+   } else {
+    ctx.drawImage(imgRec.img, left, top, pw, ph);
+   }
   }
   if (extra === 'forest') {
    // Subtle folded-down silhouette of the forest diorama on the turning page
@@ -462,9 +478,15 @@ window.PaperTurn = (() => {
   if (!ctx) { stage.remove(); return null; }
   ctx.scale(dpr, dpr);
 
-  const geo = bookGeometry(W, H, portrait, pageBox);
+  const isArrive = mode === 'arrive';
+  const geo = isArrive
+   ? { spineX: W * 0.5, topY: 0, botY: H, spineTopY: 0, spineBotY: H, topHalfW: W * 0.5, botHalfW: W * 0.5, topLift: portrait ? 0.04 : 0.065, botLift: portrait ? 0.02 : 0.03 }
+   : bookGeometry(W, H, portrait, pageBox);
   const imgForest = loadImg('assets/spread-forest-art.webp');
   const imgFloor = loadImg('assets/spread-tavern-floor.webp');
+  const imgLoading = loadImg('assets/loading-book-spread.webp');
+  const ch = opts.chapter ?? 0;
+  const imgVista = loadImg(ch === 1 ? 'assets/vista-city-nocturne.webp' : ch === 2 ? 'assets/vista-throne-ruins.webp' : 'assets/vista-woods.webp');
   const imgWoods = loadImg('assets/vista-woods.webp');
   loadImg('assets/tavern-building.webp');
   loadImg('assets/popup-tavern-walls.webp');
@@ -474,6 +496,9 @@ window.PaperTurn = (() => {
   const parchmentC = makeLeafCanvas(W, H, geo, 'parchment');
   const forestC = makeLeafCanvas(W, H, geo, 'page', imgForest, 'forest');
   const tavernC = makeLeafCanvas(W, H, geo, 'page', imgFloor, 'tavern');
+  const loadingArtC = imgLoading && imgLoading.ready ? makeLeafCanvas(W, H, geo, 'page', imgLoading, 'loading-art') : parchmentC;
+  const loadingFullC = imgLoading && imgLoading.ready ? makeLeafCanvas(W, H, geo, 'page', imgLoading, 'cover-full') : forestC;
+  const vistaFullC = imgVista && imgVista.ready ? makeLeafCanvas(W, H, geo, 'page', imgVista, 'vista-full') : makeLeafCanvas(W, H, geo, 'page', imgWoods, 'vista-full');
   const woodsC = makeLeafCanvas(W, H, geo, 'page', imgWoods, '');
 
   let dir = 1, duration = 860, sheets = [], stayTransparent = false, underLeft = null, underRight = null;
@@ -521,13 +546,12 @@ window.PaperTurn = (() => {
     { start: 0.16, end: 1.00, dir: 1, flex: 0.98, cornerLag: 0.12, front: parchmentC, back: tavernC, strips: 36 }
    ];
   } else if (mode === 'to-loading') {
-   // Clean single forward parchment turn (no full-screen desk/book image stuffed inside the page!).
-   duration = 560;
+   duration = 620;
    dir = 1;
    underLeft = forestC;
-   underRight = parchmentC;
+   underRight = loadingArtC;
    sheets = [
-    { start: 0.00, end: 0.96, dir: 1, flex: 0.98, cornerLag: 0.11, front: forestC, back: parchmentC, strips: 36 }
+    { start: 0.00, end: 0.96, dir: 1, flex: 0.98, cornerLag: 0.11, front: forestC, back: loadingArtC, strips: 36 }
    ];
   } else if (mode === 'rapid') {
    duration = 760;
@@ -542,12 +566,13 @@ window.PaperTurn = (() => {
     { start: 0.44, end: 1.00, dir: 1, flex: 1.00, cornerLag: 0.11, front: parchmentC, back: woodsC, strips: 34 }
    ];
   } else {
-   duration = 520;
+   duration = 760;
    dir = 1;
-   stayTransparent = true;
+   stayTransparent = false;
+   underLeft = loadingFullC;
+   underRight = null;
    sheets = [
-    { start: 0.00, end: 0.82, dir: 1, flex: 1.06, cornerLag: 0.11, alpha: 0.94, front: parchmentC, back: endpaperC, strips: 32, startProgress: 0.38 },
-    { start: 0.16, end: 1.00, dir: 1, flex: 1.02, cornerLag: 0.12, alpha: 0.82, front: endpaperC, back: parchmentC, strips: 30, startProgress: 0.34 }
+    { start: 0.00, end: 0.82, dir: 1, flex: 0.98, cornerLag: 0.12, alpha: 1.0, front: loadingFullC, back: vistaFullC, strips: 36 }
    ];
   }
 
@@ -647,5 +672,5 @@ window.PaperTurn = (() => {
   return cleanup;
  }
 
- return { preload, play, cancel };
+ return { preload, play, cancel, getGeometry: bookGeometry };
 })();

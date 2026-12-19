@@ -19,7 +19,15 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    assert.equal(await standards.locator('#frames~.frame-grid article').count(),5);
    assert.equal(await standards.locator('#panels+.panel-asset img').evaluate(async im=>{await im.decode();return im.naturalWidth}),1344);
    assert.deepEqual(await standards.locator('.frame-grid img').evaluateAll(async images=>Promise.all(images.map(async im=>{await im.decode();return im.naturalWidth>0}))),[true,true,true,true,true]);
-   assert.equal(await standards.locator('#skills figure img').evaluate(async im=>{await im.decode();return im.naturalWidth}),1586);
+   assert.equal(await standards.locator('#ui #blessings + p + ol li').count(),7);
+   for(const [selector,dimensions] of [['#rewards figure img',[1344,756]],['.reward-sheets img',[832,1248]],['#skills figure img',[1586,992]]]){
+    const images=standards.locator(selector);
+    assert.equal(await images.count(),selector==='.reward-sheets img'?3:1);
+    for(const img of await images.all()){
+     await img.scrollIntoViewIfNeeded();
+     assert.deepEqual(await img.evaluate(async im=>{await im.decode();return [im.naturalWidth,im.naturalHeight]}),dimensions);
+    }
+   }
    assert.equal(await standards.evaluate(()=>document.documentElement.scrollWidth),width);
    assert.equal(await p.locator('#note-text').inputValue(),'尚未提交的技能批注');
    await standards.close();

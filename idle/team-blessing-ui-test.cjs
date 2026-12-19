@@ -10,6 +10,27 @@ const {pathToFileURL}=require('node:url');
    await page.goto(process.env.GAME_URL||pathToFileURL(path.join(__dirname,'index.html')).href);
    await page.locator('.book-cover').waitFor();
    await page.evaluate(()=>{
+    r=P.startSquad('hunter',['hunter','warden','cleric']);r.phase='reward';r.wins=1;
+    r.offer=[{id:'team',i:6,rarity:'common'},{id:'hunter',i:2,lv:5},{id:'team',i:4,rarity:'uncommon'}];
+    selected=r.lead;render();
+   });
+   const reward=page.locator('.reward-page');
+   assert.doesNotMatch(await reward.evaluate(el=>getComputedStyle(el).backgroundImage),/gradient/);
+   assert.equal(await reward.locator('.paper-mini-bookmark').count(),3);
+   assert.equal(await reward.locator('.reward-skill').count(),1);
+   assert.match(await reward.locator('.reward-skill img').getAttribute('src'),/hunter-ult\.webp$/);
+   assert.deepEqual(await reward.locator('.pick').evaluateAll(cards=>cards.map(c=>
+    getComputedStyle(c,'::before').backgroundImage.match(/reward-(\w+)\.png/)[1])),['common','rare','uncommon']);
+   assert.ok(await reward.locator('.reward-skill').evaluate(el=>{
+    const badge=el.getBoundingClientRect(),arch=el.previousElementSibling.getBoundingClientRect();
+    return getComputedStyle(el,'::after').backgroundImage.includes('skill-ring-standard.svg')&&
+     badge.top<arch.bottom&&badge.bottom>arch.bottom&&Math.abs(badge.left+badge.right-arch.left-arch.right)<1;
+   }));
+   await reward.locator('.reward-info').click();
+   assert.equal(await page.locator('dialog p').innerText(),await page.evaluate(()=>P.heroBudget.describe('hunter',2,5).mechanic));
+   await page.locator('[data-cmd="close"]').click();
+   assert.equal(await page.evaluate(()=>r.phase),'reward');
+   await page.evaluate(()=>{
     r=P.startSquad('paladin',['paladin','hunter','cleric']);r.phase='reward';r.wins=1;
     // Render the seven descriptors together to exhaustively check styling and
     // copy. Actual generated offers remain three choices.

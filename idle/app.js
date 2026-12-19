@@ -94,6 +94,17 @@ let r=null,b=null,selected=null,speed=1,paused=false,tick=0,last=0,carry=0,drag=
 const art=(id,pose='idle')=>'assets/heroes/'+id+'-'+pose+'.webp?e1';
 const PM=PaperMotion;
 const lessMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const Stage=window.StageEngine||null;
+if(Stage){
+ Stage.init({reducedMotion:lessMotion.matches});
+ lessMotion.addEventListener?.('change',e=>Stage.setReducedMotion(e.matches));
+}
+const stageCancel=()=>{if(Stage)Stage.cancelTransition();else window.PaperTurn?.cancel()};
+const stageTurn=(host,opts)=>{
+ if(Stage)return Stage.turnPage(null,null,{...opts,host});
+ if(window.PaperTurn)return PaperTurn.play(host,opts);
+ opts.onReveal?.();opts.onDone?.();return null;
+};
 // E atlas, four columns and two rows. Last cell is a transparent gutter.
 const artSlots=Object.freeze({ready:0,strike:1,idle:2,'skill-cast':3,charge:4,cast:5,settle:6,'skill-ready':0,'skill-settle':6});
 const basicSlots=Object.freeze({ready:0,windup:1,strike:2});
@@ -132,6 +143,7 @@ function warmTavern(){
 const warmAtlas=(ids,source)=>ids.map(id=>{const img=new Image;img.decoding='async';img.src=source(id);return img});
 const bookPreloaded=warmAtlas(['desk-bg.webp?v=2','book-cover-front.webp?v=3','interface-ui/wax-seal-ring.webp?v=1','interface-ui/guide-parchment-note.webp?v=3','interface-ui/settings-watch.webp?v=1','interface-ui/loading-tip-note.webp?v=1','interface-ui/loading-bar-frame.webp?v=1','interface-ui/loading-bar-fill.webp?v=1','interface-ui/loading-bar-spark.webp?v=1','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-floor.webp','popup-tavern-walls.webp','popup-tavern-bar.webp','tavern-keeper.webp?v=2','loading-book-spread.webp?v=2','vista-woods.webp'],f=>'assets/'+f);
 if(window.PaperTurn)PaperTurn.preload(['assets/spread-forest-art.webp','assets/tavern-building.webp','assets/spread-tavern-floor.webp','assets/popup-tavern-walls.webp','assets/popup-tavern-bar.webp','assets/loading-book-spread.webp?v=2','assets/vista-woods.webp']);
+if(Stage)Stage.preload(['assets/book-cover-front.webp','assets/book-open-shell.webp','assets/spread-forest-art.webp','assets/tavern-building.webp','assets/popup-pine-left.webp','assets/popup-pine-right.webp','assets/spread-tavern-floor.webp','assets/popup-tavern-walls.webp','assets/popup-tavern-bar.webp','assets/tavern-keeper.webp','assets/vista-woods.webp']);
 const keeperQuotes=Object.freeze({
  frostmage:'「<strong>冰法师塞蕾娜</strong>？她的霜镜魔法可帮了我大忙——大热天连冰窖都省了，弹指就能帮我冻冻酒杯！」',
  warden:'「<strong>夜巡者薇拉</strong>脚步轻得像猫，上回地窖溜进偷酒贼，她弯月刃一闪，贼人全乖乖把酒桶扛回来了。」',
@@ -267,7 +279,7 @@ function coverDeskPropsMarkup(){
  '</button></div>';
 }
 function cover(){
- clearTimeout(flipTimer);enteringTavern=false;window.PaperTurn?.cancel();
+ clearTimeout(flipTimer);enteringTavern=false;stageCancel();Stage?.setScene('cover');
  A.innerHTML='<section class="book-desk book-cover"><div class="desk-bar is-cover-hidden"><div class="bar-group"></div><div class="bar-group bar-right"></div></div>'+
  '<div class="desk-camera cam-cover"><div class="desk-surface" aria-hidden="true"></div>'+
  '<div class="interactive-book is-closed"><div class="book-desk-shadow" aria-hidden="true"></div>'+
@@ -289,7 +301,10 @@ function openBookFromCover(){
  setBookStage('prologue');
  const sec=A.querySelector('.book-cover');
  if(!sec||lessMotion.matches){prologue();return}
- clearTimeout(flipTimer);window.PaperTurn?.cancel();enteringTavern=false;
+ clearTimeout(flipTimer);stageCancel();enteringTavern=false;Stage?.setScene('prologue');
+ // Measure the exact closed cover screen box BEFORE switching classes so WebGL hinges seamlessly from frame 0!
+ const closedCoverRect=Stage?.syncAnchorBox(sec.querySelector('.book-front-cover'))||null;
+ const sealRect=Stage?.syncAnchorBox(sec.querySelector('.wax-seal-hit'))||null;
  const halo=sec.querySelector('.wax-ring');
  if(halo)halo.classList.add('is-unsealing');
  // Keep the EXACT SAME independent 3D book & desk DOM node: pitch camera from vertical -> horizontal & swing cover 180deg!
@@ -308,25 +323,36 @@ function openBookFromCover(){
  sec.querySelectorAll('.book-nav-arrow').forEach(el=>el.classList.add('is-hidden'));
  const cam=sec.querySelector('.desk-camera');
  const bk=sec.querySelector('.interactive-book');
- void sec.offsetWidth;
- requestAnimationFrame(()=>{
-  cam?.classList.remove('cam-cover');cam?.classList.add('cam-open');
-  bk?.classList.remove('is-closed');bk?.classList.add('is-open');
- });
- departTimers.push(setTimeout(()=>{
+ const revealOpen=()=>{
   dio?.classList.remove('is-folded');
   sec.classList.add('is-revealed','is-ready');
   sec.querySelector('.prologue-footer')?.classList.remove('is-hidden');
   sec.querySelectorAll('.book-nav-arrow').forEach(el=>el.classList.remove('is-hidden'));
- },420));
- departTimers.push(setTimeout(()=>{
+ };
+ const finishOpen=()=>{
   sec.classList.remove('is-book-opening');
   sec.querySelector('.book-front-cover')?.remove();
   props?.remove();
- },1060));
+ };
+ if(Stage?.mode==='webgl'){
+  // Snap hidden .book-open-base immediately to final open coordinates so WebGL interpolates closedCoverRect -> exact openRect!
+  bk?.classList.remove('is-closed');bk?.classList.add('is-open');
+  void sec.offsetWidth;
+  requestAnimationFrame(()=>{cam?.classList.remove('cam-cover');cam?.classList.add('cam-open')});
+  Stage.burstWaxSeal({rect:sealRect});
+  Stage.openBook({bookEl:sec.querySelector('.book-open-base'),coverEl:sec.querySelector('.book-front-cover'),closedCoverRect,duration:.98,onReveal:revealOpen,onDone:finishOpen});
+ }else{
+  void sec.offsetWidth;
+  requestAnimationFrame(()=>{
+   cam?.classList.remove('cam-cover');cam?.classList.add('cam-open');
+   bk?.classList.remove('is-closed');bk?.classList.add('is-open');
+  });
+  departTimers.push(setTimeout(revealOpen,420));
+  departTimers.push(setTimeout(finishOpen,1060));
+ }
 }
 function prologue(opts={}){
- clearTimeout(flipTimer);clearDepartTimers();enteringTavern=false;window.PaperTurn?.cancel();
+ clearTimeout(flipTimer);clearDepartTimers();enteringTavern=false;stageCancel();Stage?.setScene('prologue');
  const flip=!lessMotion.matches&&opts.flip?opts.flip:'';
  const opening=flip==='back';
  A.innerHTML='<section class="book-desk book-prologue'+(opening?' is-opening':' is-ready')+'">'+
@@ -341,8 +367,7 @@ function prologue(opts={}){
  if(flip){
   const sec=A.querySelector('.book-prologue'),dio=sec?.querySelector('.book-diorama');
   const unveil=()=>{dio?.classList.remove('is-folded');sec?.classList.remove('is-opening');sec?.classList.add('is-revealed','is-ready');sec?.querySelector('.prologue-footer')?.classList.remove('is-hidden')};
-  if(window.PaperTurn)PaperTurn.play(sec,{mode:flip,revealAt:.64,onReveal:unveil});
-  else unveil();
+  stageTurn(sec,{mode:flip,revealAt:.64,onReveal:unveil});
  }
 }
 function enterTavern(){
@@ -395,13 +420,13 @@ function tavernFigure(id,idx){
  '</button></div>';
 }
 function finishDeparture(){
- clearDepartTimers();window.PaperTurn?.cancel();
+ clearDepartTimers();stageCancel();
  if(!pendingRun)return;
  const next=pendingRun;pendingRun=null;
  r=next;selected=null;render();
- if(!lessMotion.matches&&window.PaperTurn){
+ if(!lessMotion.matches){
   const scene=A.querySelector('.scene');
-  if(scene)PaperTurn.play(scene,{mode:'arrive'});
+  if(scene)stageTurn(scene,{mode:'arrive',chapter:P.stages[r.stage]?.ch??0});
  }
 }
 function collectBattlePreloadUrls(next){
@@ -428,6 +453,7 @@ function applyLoadingProgress(sec,pct){
  const barEl=sec.querySelector('.loading-bar-wrap');
  const fillEl=sec.querySelector('.loading-bar-fill-img');
  const sparkEl=sec.querySelector('.loading-bar-spark');
+ const trackEl=sec.querySelector('.loading-bar-track');
  if(pctEl)pctEl.textContent=Math.round(clamped)+'%';
  if(barEl)barEl.setAttribute('aria-valuenow',String(Math.round(clamped)));
  if(fillEl)fillEl.style.clipPath='inset(0 '+(100-clamped).toFixed(2)+'% 0 0)';
@@ -435,10 +461,11 @@ function applyLoadingProgress(sec,pct){
   sparkEl.style.left=clamped.toFixed(2)+'%';
   sparkEl.classList.toggle('is-hidden',clamped<=0.5||clamped>=99.5);
  }
+ Stage?.setLoadingProgress(clamped,trackEl?Stage.syncAnchorBox(trackEl):null);
 }
 function showLoadingPage(fade=false){
  if(!pendingRun)return;
- clearDepartTimers();window.PaperTurn?.cancel();
+ clearDepartTimers();stageCancel();Stage?.setScene('loading');
  const next=pendingRun,st=P.stages[next.stage];
  const tip=loadingLoreTips[loadingTipIdx%loadingLoreTips.length];loadingTipIdx++;
  const fireflies=[[28,58,0],[35,48,.7],[42,64,1.3],[54,54,.4],[63,62,1.8]].map(([x,y,d])=>'<i class="firefly" style="left:'+x+'%;top:'+y+'%;--delay:'+d+'s"></i>').join('');
@@ -459,6 +486,8 @@ function showLoadingPage(fade=false){
  '</div></div></section>';
  const sec=A.querySelector('.book-loading');
  const urls=collectBattlePreloadUrls(next);
+ const stageVista=st.ch===1?'assets/vista-city-nocturne.webp':st.ch===2?'assets/vista-throne-ruins.webp':'assets/vista-woods.webp';
+ Stage?.preload?.(['assets/loading-book-spread.webp',stageVista]);
  let loaded=0;const total=Math.max(1,urls.length);
  const markDone=()=>{loaded=Math.min(total,loaded+1)};
  for(const src of urls){
@@ -480,6 +509,7 @@ function showLoadingPage(fade=false){
   if(elapsed>=minDuration&&(aFrac>=1||elapsed>=maxWait)){
    finished=true;
    applyLoadingProgress(sec,100);
+   sec.classList.add('is-finishing');
    departTimers.push(setTimeout(finishDeparture,180));
    return;
   }
@@ -492,7 +522,7 @@ function departFromTavern(){
  const next=P.startSquad(squadLeader,squadPicks,leadOffer);
  if(!next)return;
  if(lessMotion.matches){r=next;selected=null;render();return}
- clearTimeout(flipTimer);clearDepartTimers();window.PaperTurn?.cancel();enteringTavern=false;
+ clearTimeout(flipTimer);clearDepartTimers();stageCancel();enteringTavern=false;Stage?.setScene('departure');
  pendingRun=next;
  const trio=next.party.map(p=>p.id);
  const march=distance=>trio.map((id,i)=>{
@@ -509,7 +539,7 @@ function departFromTavern(){
  '<div class="desk-camera cam-open"><div class="desk-surface" aria-hidden="true"></div>'+
  '<div class="interactive-book is-open"><div class="book-desk-shadow" aria-hidden="true"></div>'+
  '<div class="book-body"><div class="book-open-base"><img class="book-shell-img" src="assets/book-open-shell.webp" alt="" draggable="false"><div class="book-spread-art spread-forest" aria-hidden="true"></div><div class="book-spine-crease" aria-hidden="true"></div></div>'+
- '<div class="book-diorama">'+forestDioramaMarkup({departing:true,trail})+'</div></div></div></div>'+
+ '<div class="book-diorama is-folded">'+forestDioramaMarkup({departing:true,trail})+'</div></div></div></div>'+
  '<div class="depart-caption"><p>门扉敞开，<strong>'+trio.map(id=>H[id].title).join(' · ')+'</strong> 依次步出戈多雷酒馆，踏上通往宫外林地的月夜石径……</p></div></section>';
  const sec=A.querySelector('.book-departure');
  // Match the battle's per-role, non-uniform frame holds on the book's walk.
@@ -523,13 +553,13 @@ function departFromTavern(){
    easing:'steps(1,end)'
   })),{duration:seconds*1000,iterations:Infinity,delay:-110*Number(node.parentNode.style.getPropertyValue('--i'))});
  });
- if(window.PaperTurn)PaperTurn.play(sec,{mode:'depart'});
+ const dioDep=sec.querySelector('.book-diorama');
+ stageTurn(sec,{mode:'depart',revealAt:.62,onReveal:()=>dioDep?.classList.remove('is-folded')});
  departTimers.push(setTimeout(()=>sec?.classList.add('phase-near'),780));
  departTimers.push(setTimeout(()=>sec?.classList.add('phase-far'),1980));
  departTimers.push(setTimeout(()=>{
   sec?.classList.add('phase-flip');
-  if(window.PaperTurn)PaperTurn.play(sec,{mode:'to-loading',onDone:()=>showLoadingPage(true)});
-  else showLoadingPage(true);
+  stageTurn(sec,{mode:'to-loading',onDone:()=>showLoadingPage(true)});
  },3000));
  departTimers.push(setTimeout(()=>{if(A.querySelector('.book-departure'))showLoadingPage(true)},3750));
 }
@@ -542,7 +572,7 @@ function exitArrowMarkup(){
 }
 function book(opts={}){
  warmTavern();
- clearTimeout(flipTimer);clearDepartTimers();window.PaperTurn?.cancel();enteringTavern=false;
+ clearTimeout(flipTimer);clearDepartTimers();stageCancel();enteringTavern=false;Stage?.setScene('tavern');
  const flip=!lessMotion.matches&&opts.flip?opts.flip:'';
  const opening=flip==='open'||flip==='enter';
  const noteHero=focusedHero||squadLeader||null;
@@ -565,8 +595,7 @@ function book(opts={}){
  if(flip){
   const sec=A.querySelector('.book-tavern'),dio=sec?.querySelector('.book-diorama');
   const unveil=()=>{dio?.classList.remove('is-folded');sec?.classList.remove('is-opening','is-turning');sec?.classList.add('is-popped','is-ready')};
-  if(window.PaperTurn)PaperTurn.play(sec,{mode:flip,revealAt:flip==='turn'?.58:.66,onReveal:unveil});
-  else unveil();
+  stageTurn(sec,{mode:flip,revealAt:flip==='turn'?.58:.66,onReveal:unveil});
  }
 }
 function bounceHero(id){
@@ -635,17 +664,61 @@ function setSquadLead(id){
 }
 const blessingPercent=amount=>+(amount*100).toFixed(4)+'%';
 const rewardTierLabel={common:'普通',uncommon:'罕见',rare:'稀有'};
+// Temporary illustrations from the skill production board, by upgrade slot.
+const rewardSkillEffects={
+ paladin:['paladin-passive','bulwark','paladin-ult'],
+ nightwatch:['nightwatch-passive','nightwatch-skill','lantern-quake'],
+ ember:['ember-smolder',null,'fire-wave'],
+ druid:['druid-passive','druid-skill','thorn-vines'],
+ blossom:['blossom-passive','blossom-skill','sleep-mist'],
+ cleric:['cleric-passive','cleric-skill','holy-heal']
+};
+function rewardIllustration(id,j,blessing){
+ if(blessing)return '<span class="paper-mini paper-mini-bookmark blessing-art"><img alt="" src="assets/'+blessing.icon+'.webp"></span>';
+ const painted=id==='hunter'||id==='warden',effect=rewardSkillEffects[id]?.[j];
+ const src=painted?'skill-icons-painted/'+id+'-'+['passive','skill','ult'][j]:
+  id==='ember'&&j===1?'projectiles/fire-storybook':effect?'skill-production/'+effect:null;
+ const icon=src?'<img alt="" src="assets/'+src+'.webp">':H[id].moves[j][0][0];
+ return PaperPortrait.miniature(id)+'<span aria-hidden="true" class="reward-skill'+(painted?' painted':'')+'">'+icon+'</span>';
+}
+function rewardCard(o,index){
+ const {id,i:j,lv}=o,team=id==='team',blessing=team?P.blessings[j]:null;
+ const capstone=!team&&lv===HERO_SKILL_CAP,tier=P.offerRarity(o),delta=team?P.blessingDelta(j,tier):0;
+ const growth=team?blessing.label+' +'+blessingPercent(delta):skillUi(id,j,lv);
+ const summary=team?'累计 +'+blessingPercent(P.boostValue(r,j)+delta):
+  'Lv.'+(lv-1)+' → Lv.'+lv+' / '+HERO_SKILL_CAP+(capstone?' · 质变':'');
+ const title=team?blessing.name:H[id].moves[j][0];
+ const content='<span class="reward-tier">'+rewardTierLabel[tier]+'</span>'+
+  '<span class="reward-window">'+rewardIllustration(id,j,blessing)+'</span>'+
+  '<aside><small>'+(team?'队伍赐福 · '+blessing.label:H[id].title+' · '+P.tracks[j])+'</small>'+
+  '<h2>'+title+'</h2><b>'+summary+'</b><p>'+growth+'</p></aside>';
+ return '<div class="reward-choice reward-'+tier+'">'+btn('choose:'+index,content,'pick'+(capstone?' capstone':''))+
+  (team?'':btn('reward-info:'+index,'完整效果','reward-info'))+'</div>';
+}
+const rewardCopyObserver=new ResizeObserver(entries=>{
+ for(const {target} of entries){
+  const more=target.closest('.reward-choice')?.querySelector('.reward-info');
+  if(more)more.hidden=target.scrollHeight<=target.clientHeight;
+ }
+});
+function rewardPage(st){
+ const progress='已过 '+r.wins+' / '+P.stages.length+' 关';
+ A.innerHTML='<section class="cards reward-page">'+
+  header('拾取残页','胜 利　·　'+st.name+' '+(st.boss?'首领':st.n),progress)+
+  '<div class="picks">'+r.offer.map(rewardCard).join('')+'</div>'+
+  '<footer><span>全队恢复最大生命的 20%　·　选择一份'+(st.boss?'稀有':'')+'赐福</span>'+reportStrip(false)+'</footer></section>';
+ if(reports().length)A.querySelector('.game-header').insertAdjacentHTML('beforeend',btn('report','查看战报','plain reward-report'));
+ A.querySelectorAll('.reward-choice p').forEach(p=>rewardCopyObserver.observe(p));
+}
 function cards(){
- const recruit=r.phase==='recruit',late=P.isLate?P.isLate(r):r.wins===16,st=P.stages[r.stage];
- A.innerHTML='<section class="cards">'+header(recruit?'招募同行者':'拾取残页',recruit?'队 伍　'+r.party.length+' / 5':'胜 利　·　'+st.name+' '+(st.boss?'首领':st.n),stageProgress(st))+'<p>'+(recruit?(late?'新伙伴的三条专属成长均从 Lv.1 起步':'从三位英雄中选择一位加入队伍'):'全队恢复最大生命的 20%　·　选择一份'+(st.boss?'稀有':'')+'赐福')+'</p>'+(!recruit?reportStrip():'')+'<div class="picks">'+r.offer.map((o,i)=>{
-  if(recruit){const h=H[o];return btn('join:'+o,img(o)+'<aside><small>'+h.role+'</small><h2>'+h.title+'</h2><p>'+h.name+'</p><b>'+h.moves[2][0]+'</b></aside>','pick')}
-  const {id,i:j,lv}=o,team=id==='team',m=team?null:H[id].moves[j],blessing=team?P.blessings[j]:null;
-  const capstone=!team&&lv===HERO_SKILL_CAP,tier=P.offerRarity(o),delta=team?P.blessingDelta(j,tier):0;
-  const growth=team?blessing.label+' +'+blessingPercent(delta):skillUi(id,j,lv);
-  const summary=team?'累计 +'+blessingPercent(P.boostValue(r,j)+delta):
-    'Lv.'+lv+' / '+HERO_SKILL_CAP+(capstone?' · 质变':'');
-  return btn('choose:'+i,(team?'<img alt="" src="assets/'+blessing.icon+'.webp">':img(id))+'<aside><span class="reward-tier">'+rewardTierLabel[tier]+'</span><small>'+(team?'队伍赐福 · '+blessing.label:H[id].title+' · '+P.tracks[j])+'</small><h2>'+(team?blessing.name:m[0])+'</h2><b>'+summary+'</b><p>'+growth+'</p></aside>','pick reward-'+tier+(capstone?' capstone':''));
- }).join('')+'</div><footer>'+(recruit?'已同行　'+r.party.map(p=>H[p.id].title).join(' · '):'已过 '+r.wins+' / '+P.stages.length+' 关')+'</footer></section>';
+ Stage?.setScene('cards');
+ const st=P.stages[r.stage];
+ if(r.phase!=='recruit')return rewardPage(st);
+ const late=P.isLate?P.isLate(r):r.wins===16;
+ A.innerHTML='<section class="cards">'+header('招募同行者','队 伍　'+r.party.length+' / 5',stageProgress(st))+
+  '<p>'+(late?'新伙伴的三条专属成长均从 Lv.1 起步':'从三位英雄中选择一位加入队伍')+'</p><div class="picks">'+r.offer.map(o=>{
+   const h=H[o];return btn('join:'+o,img(o)+'<aside><small>'+h.role+'</small><h2>'+h.title+'</h2><p>'+h.name+'</p><b>'+h.moves[2][0]+'</b></aside>','pick');
+  }).join('')+'</div><footer>已同行　'+r.party.map(p=>H[p.id].title).join(' · ')+'</footer></section>';
 }
 // Pointed hexagons: one tile per column, three quarters of a tile per row.
 const TILE_HEIGHT=20.8,ROW_STEP=TILE_HEIGHT*.75,FIELD_CENTER=87.8;
@@ -663,7 +736,9 @@ function scenery(ch){
 }
 function field(fight=false){
  warmParty(r.party.map(p=>p.id));
- const st=P.stages[r.stage];b=P.battle(r,{preview:!fight});paused=false;
+ const st=P.stages[r.stage];Stage?.clearBattleFX?.();Stage?.setScene('battle',{chapter:st.ch});
+ Stage?.preload?.(r.party.flatMap(p=>{const cache=p.id==='swordsman'?'?proportion2':'';return ['assets/battle-portraits/'+p.id+'-normal.webp'+cache,'assets/battle-portraits/'+p.id+'-ultimate.webp'+cache]}));
+ b=P.battle(r,{preview:!fight});paused=false;
  visual=0;acting.clear();strikes.clear();ultCards.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(fight||!r.party.some(p=>p.id===selected))selected=null;
  const cells=P.cells.map(c=>{
@@ -674,7 +749,7 @@ function field(fight=false){
  A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(st.name,'第'+['一','二','三'][st.ch]+'章　·　第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关'+(st.boss?'　·　首领战':''),stageProgress(st))+
  '<div class="world"><div class="plate"></div><div class="board" style="'+enemyScaleVars+'">'+(fight?'':cells)+
  b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'"'+(u.ally?'':' data-enemy-art="'+enemyArt(u)+'" data-size="'+P.enemies.bodyClass(P.enemies.cards[u.id])+'" data-tier="'+P.enemies.cards[u.id].tier+'"')+' style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):enemyURL(u))+'"></div>'+(u.ally&&!fight?'<button type="button" class="unit-hit" data-cmd="field-hero:'+u.id+'" data-hero="'+u.id+'" aria-label="选中或交换'+H[u.id].title+'"></button>':'')+meter('life',u.hp/u.max*100)+shieldMeter(u)+(u.ally?'':meter('enemy-rage',u.rage))+'<em class="unit-statuses"></em></div>').join('')+
- '</div>'+scenery(st.ch)+'</div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report','战报','plain'):'')+btn('fight','开始战斗','gold'))+'</div><nav class="roster"><div class="roster-pedestal" aria-hidden="true"><span class="pedestal-wing wing-l">'+pedestalWingSvg('l')+'</span><span class="pedestal-body"><i class="pedestal-trim"></i></span><span class="pedestal-wing wing-r">'+pedestalWingSvg('r')+'</span></div>'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+Array.from({length:5-r.party.length},()=>'<div class="empty">◇</div>').join('')+'</nav></div></section>';
+ '</div>'+scenery(st.ch)+'</div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report','战报','plain'):'')+btn('fight','开始战斗','gold'))+'</div><nav class="roster"><div class="roster-pedestal" aria-hidden="true"><span class="pedestal-wing wing-l">'+pedestalWingSvg('l')+'</span><span class="pedestal-body"><i class="pedestal-trim"></i></span><span class="pedestal-wing wing-r">'+pedestalWingSvg('r')+'</span></div>'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+'</nav></div></section>';
  if(fight){last=performance.now();carry=0;tick=requestAnimationFrame(loop)}
  else highlight();
 }
@@ -696,23 +771,24 @@ function showStage(active=false){
  view(active);
 }
 function render(opts){
- cancelAnimationFrame(tick);window.PaperTurn?.cancel();b=null;paused=false;save();
+ rewardCopyObserver.disconnect();
+ cancelAnimationFrame(tick);stageCancel();b=null;paused=false;save();
  if(!r){if(bookStage==='tavern')book(opts);else if(bookStage==='prologue')prologue(opts);else cover()}else if(r.phase==='deploy')showStage();
- else if(r.phase==='end')A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+reportStrip()+btn('reset','重写旅程','gold')+'</section>';
+ else if(r.phase==='end'){Stage?.setScene('finale');A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+reportStrip()+btn('reset','重写旅程','gold')+'</section>';}
  else cards();
 }
 function popup(markup){
- if(!D.open){visited=paused;paused=true}
+ if(!D.open){visited=paused;paused=true;Stage?.pause()}
  D.innerHTML=markup+btn('close','返回','gold');
  if(!D.open)D.showModal();
 }
-D.onclose=()=>{paused=visited;last=performance.now()};
+D.onclose=()=>{paused=visited;last=performance.now();if(!paused)Stage?.resume()};
 function reports(){return Array.isArray(r?.reports)?r.reports:[]}
 const stat=n=>new Intl.NumberFormat('zh-CN',{maximumFractionDigits:1}).format(Number(n)||0);
-function reportStrip(){
+function reportStrip(showButton=true){
  const z=reports().at(-1);if(!z)return '';
  const rows=z.rows.filter(u=>u.ally), sum=key=>rows.reduce((a,u)=>a+(Number(u[key])||0),0);
- return '<div class="report-strip"><span>我方伤害 <b>'+stat(sum('damage'))+'</b></span><span>治疗 <b>'+stat(sum('healing'))+'</b></span><span>承伤 <b>'+stat(sum('hpLost')+sum('shieldLost'))+'</b></span>'+btn('report','查看战报','plain')+'</div>';
+ return '<div class="report-strip"><span>我方伤害 <b>'+stat(sum('damage'))+'</b></span><span>治疗 <b>'+stat(sum('healing'))+'</b></span><span>承伤 <b>'+stat(sum('hpLost')+sum('shieldLost'))+'</b></span>'+(showButton?btn('report','查看战报','plain'):'')+'</div>';
 }
 function reportView(index=reports().length-1){
  const list=reports(),z=list[index];if(!z||!P.stages[z.stage])return;
@@ -856,12 +932,23 @@ function feedback(e){
  const travel=Boolean(action!=='leader'&&!e.delayed&&!e.projectileResolved&&(anchor||PM.travel(fxId,action))),where=xy(e.dst);
  const still=lessMotion.matches;
  const chest=([x,y],u)=>[x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)],feet=([x,y])=>[x,y-.4];
+ const boardPtToPx=pt=>{const br=board.getBoundingClientRect();return [br.left+br.width*(pt[0]/100),br.top+br.height*(pt[1]/100)]};
+ const trailTheme=(unit,act,k)=>{
+  if(k==='fireball'||unit.id==='ember')return 'fire';
+  if(unit.id==='frostmage')return 'frost';
+  if(unit.id==='cleric'||unit.id==='paladin'||unit.id==='nightwatch')return 'holy';
+  if(unit.id==='druid'||unit.id==='blossom')return 'nature';
+  if(unit.id==='stormcaller'||unit.id==='hunter')return 'wind';
+  if(unit.id==='witchdoctor'||unit.id==='warden')return 'arcane';
+  return act==='ult'?'holy':'steel';
+ };
  let startAt=at+(action?off:0);
  if(kind==='fireball'){
   const aim=e.dst,dur=Math.max(.08,Number(e.travel)||.25);
   scheduled.push({at:startAt,draw:t=>{
    const qPos=chest(xy(q),q),origin=chest(xy(e.src),a),source=PaperNormalShot.source(a);
    origin[0]+=qPos[0]>=origin[0]?1.85:-1.85;
+   if(!still)Stage?.playProjectileTrail({fromPx:boardPtToPx(origin),toPx:boardPtToPx(qPos),duration:dur,theme:'fire',width:34,startClock:t});
    if(!source)return PM.shoot(board,'ember','skill',origin,chest(xy(aim),q),t,dur);
    const shot=PaperNormalShot.shoot(board,origin,()=>chest(xy(q),q),source,t,dur,still);
    shot.node.dataset.spell='fireball';shot.node.dataset.source=String(a.key);shot.node.dataset.target=String(q.key);
@@ -888,7 +975,22 @@ function feedback(e){
  }
  if(['basic','skill','ult'].includes(kind)){
   if(a.ally||kind==='basic')acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
-  if(a.ally&&kind==='ult')ultCards.set(a.key,at);
+  if(a.ally&&kind==='ult'){
+   ultCards.set(a.key,at);
+   if(!still&&Stage?.mode==='webgl'){
+    const slotEl=document.querySelectorAll('.slot')[a.key];
+    const cache=a.id==='swordsman'?'?proportion2':'';
+    Stage.playUltimateCard({
+     id:a.id,
+     title:H[a.id]?.title||'',
+     skillName:skillNames(a,'ult'),
+     normalUrl:'assets/battle-portraits/'+a.id+'-normal.webp'+cache,
+     ultimateUrl:'assets/battle-portraits/'+a.id+'-ultimate.webp'+cache,
+     sourceRect:slotEl?Stage.syncAnchorBox(slotEl):null,
+     duration:1.0
+    });
+   }
+  }
   if(kind==='skill'||kind==='ult')scheduled.push({at:startAt,draw:t=>castName(board,a,kind,t)});
   if(kind==='skill'&&a.ally&&a.id==='nightwatch')scheduled.push({at:startAt,draw:t=>skillLayer(board,'nightwatch-skill',chest(xy(a),a),t,{seconds:.62})});
   if(kind==='ult'&&a.ally&&a.id==='nightwatch')scheduled.push({at:startAt,draw:t=>skillLayer(board,'quake',feet(xy(a)),t,{seconds:.68})});
@@ -915,8 +1017,12 @@ function feedback(e){
    if(!a.ally)enemyBeat(a,source,t+.0001);
    const sprite=a.ally?source.querySelector('.motion-frame'):pic;
    const origin=PaperNormalShot.point(sprite,board,anchor);
+   if(!still&&flight>=.08)Stage?.playProjectileTrail({fromPx:boardPtToPx(origin),toPx:boardPtToPx(chest(xy(q),q)),duration:flight,theme:trailTheme(a,action,kind),width:action==='ult'?30:22,startClock:t});
    shot=PaperNormalShot.shoot(board,origin,()=>chest(xy(q),q),anchor,t,flight,still);
-  }else if(!anchor)shot=PM.shoot(board,fxId,action,from,toward,t,flight);
+  }else if(!anchor){
+   if(!still&&flight>=.08)Stage?.playProjectileTrail({fromPx:boardPtToPx(from),toPx:boardPtToPx(toward),duration:flight,theme:trailTheme(a,action,kind),width:action==='ult'?30:24,startClock:t});
+   shot=PM.shoot(board,fxId,action,from,toward,t,flight);
+  }
   if(shot){
    shot.node.dataset.source=a.key;shot.node.dataset.target=q.key;
    if(shotTiming){
@@ -1083,13 +1189,15 @@ function sync(){
   if(u.ally){
    const s=document.querySelectorAll('.slot')[u.key];s.querySelector('.life i').style.width=hp;
    s.querySelector('.rage i').style.width=u.rage+'%';s.querySelector('small').textContent=Math.floor(u.rage);s.classList.toggle('down',!live);
-   const start=ultCards.get(u.key),elapsed=visual-start,shine=elapsed>=0&&elapsed<2;
+   const ultDur=Stage?.mode==='webgl'&&!lessMotion.matches?1.08:2;
+   const start=ultCards.get(u.key),elapsed=visual-start,shine=elapsed>=0&&elapsed<ultDur;
    s.classList.toggle('ulting',shine);
+   s.classList.toggle('is-ult-ready',live&&u.rage>=82&&!shine);
    if(shine){
     const flicker=.63+.37*(.5+.5*Math.cos(elapsed*Math.PI*6));
     s.style.setProperty('--cast-shine',String(flicker));
-    // Both directions follow the existing two-second battle-clock cue, including pause and speed.
-    const ramp=Math.min(1,elapsed/.24,(2-elapsed)/.24),flip=ramp*ramp*(3-2*ramp);
+    const edge=ultDur<1.5?.18:.24;
+    const ramp=Math.min(1,elapsed/edge,(ultDur-elapsed)/edge),flip=ramp*ramp*(3-2*ramp);
     s.style.setProperty('--card-flip',180*flip+'deg');
     s.style.setProperty('--ult-card-scale',String(lessMotion.matches?(flip>=.5?1.5:1):1+.5*flip));
     s.classList.toggle('glass-up',flip>=.5);
@@ -1110,10 +1218,12 @@ function loop(now){
    carry+=dt;
    while(carry>=.05&&!b.result){b.step();b.events.forEach(feedback);carry-=.05}
    visual=b.time+carry;
-   if(b.result)endAt=Math.max(visual+.63,...scheduled.map(x=>x.at+.38),...[...ultCards.values()].map(at=>at+2),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
+   const ultHold=Stage?.mode==='webgl'&&!lessMotion.matches?1.12:2;
+   if(b.result)endAt=Math.max(visual+.63,...scheduled.map(x=>x.at+.38),...[...ultCards.values()].map(at=>at+ultHold),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
   }else visual+=dt;
   paint();sync();for(const prop of present)prop.follow?.();
  }
+ Stage?.stepBattleClock(visual,paused,speed);
  last=now;
  if(endAt===null||visual<endAt){tick=requestAnimationFrame(loop);return}
  const result=P.summarizeFight(b);if(result){r.reports=[...reports(),result];save()}
@@ -1157,14 +1267,19 @@ document.addEventListener('click',e=>{
   case 'start':departFromTavern();break;
   case 'skip-depart':finishDeparture();break;
   case 'join':if(P.join(r,id)){selected=null;render()}break;
+  case 'reward-info':{
+   const o=r.offer[+id],hero=H[o.id];
+   popup('<small>'+hero.title+' · '+P.tracks[o.i]+'</small><h2>'+hero.moves[o.i][0]+'　Lv.'+o.lv+'</h2><p>'+skillUi(o.id,o.i,o.lv)+'</p>');
+   break;
+  }
   case 'choose':if(P.choose(r,+id)){selected=null;render()}break;
   case 'cell':clickDeployCell(+id);break;
   case 'field-hero':pickDeployHero(id);break;
   case 'slot':if(!A.querySelector('.battle')){pickDeployHero(id);break}
   case 'bio':popup(info(id,r.party.find(p=>p.id===id).skills));break;
   case 'fight':if(r?.phase==='deploy'&&!A.querySelector('.battle')){selected=null;showStage(true)}break;
-  case 'pause':paused=!paused;e.target.textContent=paused?'继续':'暂停';break;
-  case 'speed':speed=speed===1?2:speed===2?3:1;e.target.textContent='×'+speed;break;
+  case 'pause':paused=!paused;e.target.textContent=paused?'继续':'暂停';if(paused)Stage?.pause();else Stage?.resume();break;
+  case 'speed':speed=speed===1?2:speed===2?3:1;e.target.textContent='×'+speed;Stage?.setSpeed(speed);break;
   case 'retry':selected=null;render();break;
   case 'settings':openSettings();break;
   case 'reroll-cover':if(!r){rollLeads();D.close()}break;
@@ -1206,4 +1321,28 @@ document.addEventListener('error',e=>{
  const el=e.target;if(el.tagName!=='IMG'||!el.src.includes('/heroes/'))return;
  el.alt=H[el.src.split('/').pop().split('-')[0]]?.title||'';el.classList.add('draft')
 },true);
+A.addEventListener('pointerover',e=>{
+ if(e.target.closest?.('.tavern-hotspot:not(.is-departing)'))Stage?.setPopupHover('tavern-bldg',true);
+ if(e.target.closest?.('.book-cover .cover-outside'))Stage?.setWaxHalo({hover:true});
+});
+A.addEventListener('pointerout',e=>{
+ const hot=e.target.closest?.('.tavern-hotspot:not(.is-departing)');
+ if(hot&&!hot.contains(e.relatedTarget))Stage?.setPopupHover('tavern-bldg',false);
+ const cov=e.target.closest?.('.book-cover .cover-outside');
+ if(cov&&!cov.contains(e.relatedTarget))Stage?.setWaxHalo({hover:false});
+ const sl=e.target.closest?.('.scene .slot');
+ if(sl&&!sl.contains(e.relatedTarget)){sl.style.removeProperty('--tilt-x');sl.style.removeProperty('--tilt-y');sl.style.removeProperty('--sheen-x')}
+});
+A.addEventListener('pointermove',e=>{
+ if(drag||lessMotion.matches)return;
+ const sl=e.target.closest?.('.scene .slot:not(.ulting)');
+ if(!sl)return;
+ const br=sl.getBoundingClientRect();
+ if(br.width<20||br.height<20)return;
+ const nx=((e.clientX-br.left)/br.width-.5)*2;
+ const ny=((e.clientY-br.top)/br.height-.5)*2;
+ sl.style.setProperty('--tilt-y',(nx*7.5).toFixed(2)+'deg');
+ sl.style.setProperty('--tilt-x',(-ny*6.5).toFixed(2)+'deg');
+ sl.style.setProperty('--sheen-x',((nx*.5+.5)*100).toFixed(1)+'%');
+},{passive:true});
 render();

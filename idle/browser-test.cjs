@@ -65,7 +65,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.deepEqual((await state()).excluded,offered.slice(3));
    const presentation=await page.evaluate(()=>{
      const s=document.querySelector('.scene'),b=document.querySelector('.board'),tray=document.querySelector('.tray'),card=document.querySelector('.slot .card-face');
-     const cardTop=Math.min(...[...s.querySelectorAll('.slot,.empty')].map(x=>x.getBoundingClientRect().top));
+     const cardTop=Math.min(...[...s.querySelectorAll('.slot')].map(x=>x.getBoundingClientRect().top));
      const boardBottom=Math.max(...[...b.querySelectorAll('.cell')].map(x=>x.getBoundingClientRect().bottom));
      return {scale:getComputedStyle(s.querySelector('.roster')).transform,boardTop:(Math.min(...[...b.querySelectorAll('.cell')].map(x=>x.getBoundingClientRect().top))-s.getBoundingClientRect().top)/s.clientHeight,oneScreen:document.documentElement.scrollHeight<=window.innerHeight+1,tray:getComputedStyle(tray).backgroundColor,card:[card.clientWidth,card.clientHeight],portrait:card.querySelector('img').getAttribute('src'),clearance:cardTop-boardBottom};
    });
@@ -77,6 +77,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    const oldRoster=touch?Math.min(157,Math.max(90,height*.15)):Math.min(162,Math.max(86,height*.16));
    assert.ok(presentation.card[0]>30&&Math.abs(presentation.card[1]-(oldRoster-22)*1.3*1.22*1.10)<1,JSON.stringify(presentation));
    assert.match(presentation.portrait,/assets\/battle-portraits\/[a-z]+-normal\.webp/);
+   assert.equal(await page.locator('.scene .roster .empty').count(),0);
+   assert.equal(await page.locator('.scene .roster .slot').count(),3);
+   assert.ok(await page.locator('.scene .roster .slot').evaluateAll(cards=>
+    Math.abs(cards[0].getBoundingClientRect().left+cards.at(-1).getBoundingClientRect().right-innerWidth)<1));
    const faces=await page.locator('.slot').evaluateAll(slots=>slots.map(slot=>({id:slot.dataset.hero,front:slot.querySelector('.card-front img').getAttribute('src'),back:slot.querySelector('.card-back img').getAttribute('src')})));
    for(const {id,front,back} of faces){
     const cache=id==='swordsman'?'?proportion2':'';
