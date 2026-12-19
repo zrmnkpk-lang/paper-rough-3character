@@ -533,7 +533,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  bottom:-3.6dvh;width:min(99.4vw,180dvh);height:min(98.8dvh,70vw);
 }
 .interactive-book.is-closed{
- transform:translateX(-66.25%) translateY(3.4%) scale(.84) rotateX(2deg);
+ transform:translateX(-67.8%) translateY(3.4%) scale(.84) rotateX(2deg);
 }
 .interactive-book.is-open{
  transform:translateX(-50%) translateY(0) scale(1) rotateX(5deg);
@@ -559,7 +559,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 .book-spread-art{
  position:absolute;inset:0;
- clip-path:polygon(13.5% 8.8%,23% 6.6%,34% 6.0%,44.5% 7.4%,50% 10.0%,55.5% 7.4%,66% 6.0%,77% 6.6%,84.6% 8.8%,89.4% 78.6%,74% 77.4%,60% 78.6%,50% 82.6%,40% 78.6%,26% 77.4%,9.0% 78.6%);
+ clip-path:polygon(16.8% 5.9%,22.5% 4.5%,31% 3.0%,39% 2.3%,46.6% 4.2%,50% 8.2%,53.4% 4.2%,61% 2.3%,69% 3.0%,77.5% 4.5%,83.2% 5.9%,89.8% 82.8%,77% 81.5%,62% 82.6%,50% 87.0%,38% 82.6%,23% 81.5%,10.0% 82.8%);
  background-size:cover;background-position:50% 50%;background-repeat:no-repeat;
 }
 .book-spread-art.spread-forest{background-image:url(assets/spread-forest-art.webp)}
@@ -574,9 +574,9 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  pointer-events:none;z-index:3;
 }
 
-/* Physical 3D Front Hardcover Leaf (exact book-cover-front.webp — same object closed & swinging open 180deg!). */
+/* Physical 3D Front Hardcover Leaf (book-cover-front.webp — same object closed & swinging open 180deg!). */
 .book-front-cover{
- position:absolute;left:50%;top:5.2%;width:38.2%;height:84%;
+ position:absolute;left:50%;top:5.2%;width:42%;height:84%;
  transform-origin:3% 50%;transform-style:preserve-3d;z-index:28;
  transition:transform .96s cubic-bezier(.36,.04,.22,1);
 }
@@ -588,6 +588,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 .cover-outside{
  background:transparent;cursor:pointer;pointer-events:auto;
+ isolation:isolate;
  transform:translateZ(2px);
  transition:filter .24s ease;
 }
@@ -615,42 +616,73 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  box-shadow:inset 0 0 0 10px #e8d5ac,inset 0 0 0 12px #b68d5088,inset 18px 0 28px #3c241044;
 }
 .wax-seal-hit{
- position:absolute;left:52.8%;top:61.8%;transform:translate(-50%,-50%);z-index:9;
- width:clamp(108px,32%,176px);aspect-ratio:1;border-radius:50%;
+ position:absolute;left:52%;top:59.8%;transform:translate(-50%,-50%);z-index:10;
+ width:30%;aspect-ratio:1;border-radius:50%;
  display:grid;place-items:center;cursor:pointer;pointer-events:auto;
 }
 .wax-seal-hit:hover{filter:none}
 .wax-ring{
- position:absolute;inset:-6%;border-radius:50%;
- border:1.6px solid #f7d282aa;
- box-shadow:0 0 24px #f7b64288,inset 0 0 18px #ffd47755;
- animation:seal-pulse 2.6s ease-in-out infinite;
- transition:transform .26s ease,border-color .26s ease,box-shadow .26s ease;
+ position:absolute;left:52%;top:59.8%;transform:translate(-50%,-50%);z-index:9;
+ width:56%;aspect-ratio:1/1;pointer-events:none;
+ mix-blend-mode:screen;will-change:opacity,scale,filter;
+ transition:opacity .28s ease-out,scale .28s ease-out,filter .28s ease-out;
 }
-.cover-outside:hover .wax-ring,.wax-seal-hit:focus-visible .wax-ring{
- transform:scale(1.08);border-color:#ffebb3;
- box-shadow:0 0 38px #ffc450cc,inset 0 0 24px #ffe49a88;
+.wax-ring-img{
+ width:100%;height:100%;object-fit:contain;display:block;
+ pointer-events:none;user-select:none;will-change:opacity,scale,rotate;
+ animation:
+  halo-breathe 3.6s cubic-bezier(.45,.05,.55,.95) infinite,
+  halo-spin 48s linear infinite;
 }
-/* Luminous arched golden silk ribbon right below the astrolabe wax seal ("点击火漆开始游戏"). */
+.cover-outside:hover .wax-ring,
+.wax-seal-hit:hover ~ .wax-ring,
+.wax-seal-hit:focus-visible ~ .wax-ring,
+.cover-ribbon:hover ~ .wax-ring,
+.cover-ribbon:focus-visible ~ .wax-ring{
+ opacity:1;scale:1.06;
+ filter:brightness(1.15) drop-shadow(0 0 12px rgba(246,198,102,.45));
+}
+.cover-outside:hover .wax-ring-img,
+.wax-seal-hit:hover ~ .wax-ring .wax-ring-img,
+.wax-seal-hit:focus-visible ~ .wax-ring .wax-ring-img,
+.cover-ribbon:hover ~ .wax-ring .wax-ring-img,
+.cover-ribbon:focus-visible ~ .wax-ring .wax-ring-img{
+ animation-duration:2.2s,24s;
+}
+.wax-ring.is-unsealing{
+ animation:halo-burst .32s cubic-bezier(.22,1,.36,1) forwards;
+}
+.wax-ring.is-unsealing .wax-ring-img{
+ animation:none;opacity:1;scale:1;
+}
+@keyframes halo-breathe{
+ 0%,100%{opacity:.58;scale:.985}
+ 50%{opacity:.92;scale:1.035}
+}
+@keyframes halo-spin{
+ from{rotate:0deg}
+ to{rotate:360deg}
+}
+@keyframes halo-burst{
+ 0%{opacity:1;scale:1.06}
+ 100%{opacity:0;scale:1.32}
+}
+/* Transparent hit target aligned over the painted arched golden ribbon ("点击火漆开始游戏"). */
 .cover-ribbon{
- position:absolute;left:52.8%;top:79.2%;transform:translate(-50%,-50%);z-index:11;
- width:78%;aspect-ratio:340/84;cursor:pointer;pointer-events:auto;
- display:grid;place-items:center;
- filter:drop-shadow(0 6px 14px #060301cc) drop-shadow(0 0 18px #ffc54f77);
- transition:transform .22s ease,filter .22s ease;
+ position:absolute;left:51.6%;top:78.2%;transform:translate(-50%,-50%);z-index:11;
+ width:74%;height:20%;border-radius:18px;cursor:pointer;pointer-events:auto;
+ background:transparent;
+ transition:filter .22s ease,background .22s ease;
 }
-.cover-ribbon:hover,.cover-outside:hover .cover-ribbon,.cover-ribbon:focus-visible{
- transform:translate(-50%,-50%) scale(1.035);
- filter:drop-shadow(0 8px 18px #060301dd) drop-shadow(0 0 28px #ffd468cc);
+.cover-ribbon:hover,.cover-ribbon:focus-visible{
+ background:radial-gradient(ellipse at 50% 50%,#ffdf8a30 0%,transparent 70%);
+ outline:none;
 }
-.cover-ribbon-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.cover-ribbon-text{
- position:relative;z-index:2;margin-top:8%;white-space:nowrap;
- font-size:clamp(15px,2.05vmin,21px);font-weight:800;letter-spacing:.14em;padding-left:.12em;
- color:#2f1707;text-shadow:0 1px 0 #fff5ccbb,0 0 8px #ffe49b88;
+.cover-ribbon:focus-visible{
+ box-shadow:0 0 0 2px #ffebb3cc,0 0 20px #ffc450aa;
 }
 
-/* Interactive Scholar Study Desk Props on Cover (left tied parchment 玩法 note, right glowing clockwork pocket watch 设置, candle glow). */
+/* Interactive Scholar Study Desk Props on Cover (left clean parchment GUI + UI text, right clockwork pocket watch GUI + UI label). */
 .cover-desk-props{
  position:absolute;inset:0;z-index:22;pointer-events:none;
  transition:opacity .38s ease,transform .42s ease;
@@ -666,82 +698,57 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .desk-candle-glow.c-r{left:75.8%;top:12.2%;animation-delay:-1.2s;animation-duration:3.4s}
 
 .desk-prop-guide{
- position:absolute;left:clamp(22px,6.2vw,106px);top:clamp(94px,17.5dvh,164px);
- width:clamp(168px,16.5vw,236px);padding:clamp(14px,1.7dvh,20px) clamp(15px,1.6vw,21px) clamp(15px,1.8dvh,22px);
- transform:rotate(-11deg);transform-origin:16% 18%;pointer-events:auto;cursor:pointer;text-align:left;
- background:linear-gradient(146deg,#ede0bf 0%,#dec99d 54%,#c7ab7a 100%);
- border:1px solid #967749bb;border-radius:3px 5px 4px 6px;
- box-shadow:inset 0 0 18px #7b562955,6px 12px 22px #060301cc;
- transition:transform .24s cubic-bezier(.22,1.25,.36,1),box-shadow .24s ease,filter .24s ease;
+ position:absolute;left:clamp(22px,5.2vw,108px);top:clamp(94px,16.8dvh,156px);
+ display:flex;flex-direction:column;align-items:center;gap:0;
+ pointer-events:auto;cursor:pointer;background:transparent;border:0;padding:0;
+ transition:transform .24s cubic-bezier(.22,1.25,.36,1),filter .24s ease;
 }
 .desk-prop-guide:hover,.desk-prop-guide:focus-visible{
- transform:rotate(-8.5deg) translateY(-4px) scale(1.035);
- box-shadow:inset 0 0 18px #7b562944,8px 16px 28px #060301dd,0 0 20px #ffd57855;
- filter:brightness(1.04);
+ transform:translateY(-4px) scale(1.045);
+ filter:brightness(1.08) drop-shadow(0 0 18px #ffd57866);
+ outline:none;
 }
-.guide-note-pin{
- position:absolute;left:-7px;top:14px;width:20px;height:20px;border-radius:50%;pointer-events:none;
- background:radial-gradient(circle at 36% 32%,#cc3b2f,#8c1916 62%,#500b0a);
- border:1.5px solid #e4836c88;box-shadow:0 3px 6px #070301cc,inset 0 1px 2px #ff9d8666;
+.guide-note-bg{
+ width:clamp(224px,21vw,306px);height:auto;display:block;
+ transform:rotate(-4deg);
+ pointer-events:none;user-select:none;
+ filter:drop-shadow(6px 14px 20px #050201cc);
 }
-.guide-note-pin::before{
- content:'';position:absolute;left:-14px;top:-20px;width:24px;height:28px;
- border:2px solid #cdb794cc;border-radius:50%;transform:rotate(28deg);
- clip-path:inset(0 0 38% 0);filter:drop-shadow(0 2px 2px #090402aa);
-}
-.guide-note-head{
- display:flex;align-items:center;gap:8px;padding-left:10px;margin-bottom:7px;
- color:#351d0e;
-}
-.guide-book-icon{width:clamp(22px,2.2vw,28px);height:auto;flex-shrink:0}
-.guide-note-head strong{
- font-size:clamp(20px,2.35vmin,27px);font-weight:800;letter-spacing:.14em;line-height:1.1;
- text-shadow:0 1px 0 #fff4d299;
-}
-.guide-note-lines{display:flex;flex-direction:column;gap:5px;padding-left:6px;opacity:.52;position:relative}
-.guide-note-lines i{
- display:block;height:2px;border-radius:2px;
- background:linear-gradient(90deg,#52321b,#6d4527aa 65%,transparent);
-}
-.guide-note-lines i:nth-child(1){width:92%}
-.guide-note-lines i:nth-child(2){width:84%}
-.guide-note-lines i:nth-child(3){width:76%}
-.guide-note-lines i:nth-child(4){width:54%}
-.guide-note-glyph{
- position:absolute;right:2px;bottom:-2px;width:28px;height:28px;border-radius:50%;
- border:1px dashed #6b4324aa;
- box-shadow:inset 0 0 0 5px transparent,inset 0 0 0 6px #6b432488;
+.guide-label{
+ position:relative;z-index:2;margin-top:-6px;
+ font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif;
+ font-size:clamp(17px,2.05vmin,22px);font-weight:800;letter-spacing:.22em;padding-left:.18em;
+ color:#fff3cc;text-shadow:0 2px 6px #060301,0 0 8px #060301,0 0 14px #ffc44daa;
 }
 
 .desk-prop-settings{
- position:absolute;right:clamp(24px,8.2vw,138px);top:clamp(94px,16.5dvh,158px);
- display:flex;flex-direction:column;align-items:center;gap:2px;
- pointer-events:auto;cursor:pointer;
+ position:absolute;right:clamp(26px,8.2vw,148px);top:clamp(92px,15.5dvh,148px);
+ display:flex;flex-direction:column;align-items:center;gap:0;
+ pointer-events:auto;cursor:pointer;background:transparent;border:0;padding:0;
  transition:transform .24s cubic-bezier(.22,1.25,.36,1),filter .24s ease;
 }
 .desk-prop-settings:hover,.desk-prop-settings:focus-visible{
- transform:translateY(-3px) scale(1.06);filter:brightness(1.1);
+ transform:translateY(-4px) scale(1.06);
+ filter:brightness(1.12) drop-shadow(0 0 18px #ffd06866);
+ outline:none;
 }
 .watch-halo{
- position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
- width:138%;aspect-ratio:1;border-radius:50%;pointer-events:none;
- background:radial-gradient(circle,#ffdf8666 0,#f5b13d2e 42%,transparent 72%);
+ position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+ width:118%;aspect-ratio:1;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,#ffdf8638 0,#f5b13d1c 44%,transparent 72%);
  animation:seal-pulse 2.8s ease-in-out infinite;
 }
-.cover-watch-svg{
- position:relative;z-index:1;width:clamp(88px,8.8vw,126px);height:auto;display:block;
- filter:drop-shadow(0 8px 16px #060301dd) drop-shadow(0 0 14px #ffc95a77);
+.cover-watch-img{
+ position:relative;z-index:1;width:clamp(118px,11.8vw,172px);height:auto;display:block;
+ pointer-events:none;user-select:none;
+ filter:drop-shadow(0 10px 18px #050201d8);
 }
-.watch-gears-outer{transform-origin:0 0;animation:watch-spin 26s linear infinite}
-.watch-gears-inner{transform-origin:0 0;animation:watch-spin 16s linear infinite reverse}
-.desk-prop-settings:hover .watch-gears-outer{animation-duration:9s}
-.desk-prop-settings:hover .watch-gears-inner{animation-duration:5.5s}
 .watch-label{
- position:relative;z-index:2;margin-top:-6px;
- font-size:clamp(17px,2.05vmin,22px);font-weight:800;letter-spacing:.18em;padding-left:.14em;
+ position:relative;z-index:2;margin-top:-10px;
+ font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif;
+ font-size:clamp(17px,2.05vmin,22px);font-weight:800;letter-spacing:.22em;padding-left:.18em;
  color:#fff3cc;text-shadow:0 2px 6px #060301,0 0 14px #ffc44daa;
 }
-@keyframes watch-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .settings-links{margin:4px 0 6px;font-size:15px;color:#e5cda0}
 .settings-links a{color:#f5d288;text-underline-offset:3px}
 
@@ -907,28 +914,80 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  filter:brightness(1.08);
 }
 
-/* Compact unobtrusive story slip tucked bottom-left on prologue so the tall book dominates the frame. */
+/* Book left/right golden page-turn navigation arrows (replaces top-left 封面/序章/玩法 buttons). */
+.book-nav-arrow{
+ position:absolute;top:50%;transform:translateY(-50%);z-index:26;
+ display:flex;flex-direction:column;align-items:center;gap:5px;
+ background:transparent;border:0;padding:0;cursor:pointer;pointer-events:auto;
+ transition:opacity .32s ease,transform .24s cubic-bezier(.22,1.25,.36,1),filter .24s ease;
+}
+.book-nav-arrow.is-prev{left:clamp(8px,1.5vw,24px)}
+.book-nav-arrow.is-next{right:clamp(8px,1.5vw,24px)}
+.book-nav-arrow.is-hidden{opacity:0;pointer-events:none;transform:translateY(-50%) scale(.88)}
+.nav-arrow-glow{
+ position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);
+ width:96px;height:96px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,#ffe18866 0,#f4a93824 46%,transparent 74%);
+ animation:seal-pulse 2.6s ease-in-out infinite;
+}
+.nav-arrow-badge{
+ position:relative;width:clamp(46px,4.4vw,60px);height:clamp(38px,3.8vw,48px);
+ display:grid;place-items:center;color:#3b1e08;
+ background:linear-gradient(145deg,#fff4c6,#edc162 54%,#c28424);
+ border:2px solid #fff2c2;outline:1px solid #8a561a99;outline-offset:-4px;
+ box-shadow:0 6px 18px #080401cc,0 0 20px #ffc04277;
+ transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;
+}
+.book-nav-arrow.is-prev .nav-arrow-badge{border-radius:24px 12px 12px 24px}
+.book-nav-arrow.is-next .nav-arrow-badge{border-radius:12px 24px 24px 12px}
+.nav-arrow-badge svg{width:clamp(24px,2.3vw,32px);height:auto;fill:currentColor}
+.book-nav-arrow.is-prev .nav-arrow-badge svg{transform:scaleX(-1)}
+.book-nav-arrow:hover .nav-arrow-badge,.book-nav-arrow:focus-visible .nav-arrow-badge{
+ box-shadow:0 8px 24px #080401ee,0 0 32px #ffd460dd;filter:brightness(1.1);
+}
+.book-nav-arrow.is-prev:hover .nav-arrow-badge{transform:translateX(-3px)}
+.book-nav-arrow.is-next:hover .nav-arrow-badge{transform:translateX(3px)}
+.nav-arrow-label{
+ position:relative;white-space:nowrap;padding:2px 9px 3px;border-radius:99px;
+ background:#1b1512e8;border:1px solid #d9ae62aa;color:#faebca;
+ font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif;
+ font-size:clamp(11px,1.25vmin,13px);font-weight:700;letter-spacing:.08em;
+ text-shadow:0 1px 2px #050201;box-shadow:0 3px 10px #060301bb;
+ opacity:.88;transition:opacity .2s ease,border-color .2s ease;
+}
+.book-nav-arrow:hover .nav-arrow-label,.book-nav-arrow:focus-visible .nav-arrow-label{opacity:1;border-color:#f8d98cee}
+
+/* Aged parchment wax-sealed prologue note tucked bottom-left (matching reference layout). */
 .prologue-footer{
- position:absolute;left:clamp(14px,2.2vw,28px);bottom:max(2dvh,12px);z-index:22;
+ position:absolute;left:clamp(10px,1.8vw,28px);bottom:max(1.8dvh,10px);z-index:24;
  pointer-events:none;transition:opacity .38s ease,transform .38s ease;
 }
 .prologue-footer.is-hidden{opacity:0;transform:translateY(12px)}
 .prologue-story{
- pointer-events:auto;width:min(35vw,410px);
- padding:clamp(10px,1.35dvh,15px) clamp(14px,1.7vw,20px);
- background:linear-gradient(135deg,#171216e6,#251811ed);
- border:1.5px solid #cfa767a8;outline:1px solid #6b523466;outline-offset:-5px;border-radius:6px;
- box-shadow:0 8px 24px #070402cc;backdrop-filter:blur(5px);
+ position:relative;pointer-events:auto;width:min(26vw,292px);
+ padding:clamp(18px,2.2dvh,22px) clamp(14px,1.5vw,18px) clamp(12px,1.5dvh,16px);
+ transform:rotate(-1.8deg);transform-origin:15% 85%;
+ background:linear-gradient(155deg,#f3e5c3 0%,#e5cf9f 55%,#cfaf75 100%);
+ border:1px solid #96713f;outline:1px solid #7d592b66;outline-offset:-5px;border-radius:3px 5px 4px 6px;
+ box-shadow:inset 0 0 18px #8c633044,6px 12px 24px #060301d8;
+ color:#2f1708;font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif;
 }
-.prologue-story small{display:block;color:#ecc780;font-size:clamp(12px,1.4vmin,14px);font-weight:700;letter-spacing:.16em}
-.prologue-story h3{margin:3px 0 4px;font-size:clamp(17px,2.1vmin,22px);letter-spacing:.12em;color:#fff3d2;font-weight:700}
-.prologue-story p{font-size:clamp(14px,1.65vmin,16px);line-height:1.55;color:#f3e1bd}
-.prologue-story strong{color:#ffdf94;font-weight:700}
+.prologue-wax-seal{
+ position:absolute;left:50%;top:-14px;transform:translateX(-50%);
+ width:28px;height:28px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle at 36% 32%,#d84536,#961b17 62%,#520b09);
+ border:1.5px solid #eb8d7488;
+ box-shadow:0 3px 8px #070301cc,inset 0 0 0 4px transparent,inset 0 0 0 5px #5e110e88,inset 0 2px 3px #ffa18a55;
+}
+.prologue-story small{display:block;color:#7a441f;font-size:clamp(11px,1.25vmin,13px);font-weight:700;letter-spacing:.12em}
+.prologue-story h3{margin:3px 0 5px;font-size:clamp(15px,1.75vmin,19px);letter-spacing:.06em;color:#241105;font-weight:800;line-height:1.25}
+.prologue-story p{font-size:clamp(12px,1.35vmin,14px);line-height:1.52;color:#4a2b14}
+.prologue-story strong{color:#8a2c18;font-weight:800}
 
 .book-prologue.is-entering .interactive-book{transform:translateX(-50%) scale(1.09) rotateX(6deg);filter:brightness(1.06);transition:transform .28s ease-in,filter .28s ease}
 .book-prologue.is-entering .book-diorama .origami-fold,
 .book-prologue.is-entering .tavern-card-popup{transform:rotateX(55deg) scaleY(.45);opacity:.3;transition:transform .24s ease-in,opacity .24s ease}
-.book-prologue.is-entering .prologue-footer{opacity:0;transform:translateY(10px)}
+.book-prologue.is-entering .prologue-footer,.book-prologue.is-entering .book-nav-arrow{opacity:0;transform:translateY(10px)}
 
 /* 戈多雷酒馆 Interior: 3D multi-layer folded origami walls + plump keeper 戈多雷 + front folded origami oak bar + 6 large heroes! */
 .origami-tavern-walls{
@@ -1194,11 +1253,19 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .book-departure.phase-flip .interactive-book{transform:translateX(-50%) scale(1.06) rotateX(6deg);filter:brightness(.88);transition:transform .55s ease-in,filter .55s ease-in}
 .depart-caption{
  position:absolute;left:50%;bottom:max(2.2dvh,14px);transform:translateX(-50%);z-index:24;
- padding:10px 26px;border-radius:99px;max-width:min(94vw,760px);text-align:center;
- background:linear-gradient(135deg,#181214eb,#261911f0);
- border:1.5px solid #e0b872a8;box-shadow:0 6px 20px #070301cc;backdrop-filter:blur(4px);
+ padding:8px 28px;border-radius:5px;max-width:min(94vw,980px);text-align:center;
+ background:linear-gradient(180deg,#20283bf2 0%,#121826f6 100%);
+ border:1.5px solid #d7ad62cc;outline:1px solid #6b523488;outline-offset:-4px;
+ box-shadow:0 8px 22px #050304dd,inset 0 1px 0 #ffe9ad33;backdrop-filter:blur(4px);
 }
-.depart-caption p{font-size:clamp(15px,1.85vmin,19px);font-weight:600;color:#f7e4be;letter-spacing:.1em}
+.depart-caption::before,.depart-caption::after{
+ content:'';position:absolute;top:50%;width:6px;height:6px;border-radius:50%;
+ transform:translateY(-50%);background:#e7be70;box-shadow:0 0 4px #ffd87a88;
+}
+.depart-caption::before{left:11px}
+.depart-caption::after{right:11px}
+.depart-caption p{font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif;font-size:clamp(13px,1.65vmin,17px);font-weight:600;color:#f5e6c5;letter-spacing:.06em;white-space:nowrap}
+@media(max-aspect-ratio:1/1){.depart-caption p{white-space:normal}}
 .depart-caption strong{color:#ffe296;font-weight:800}
 
 .book-flip-stage{position:absolute;inset:0;z-index:35;pointer-events:none;overflow:hidden;contain:layout paint}
@@ -1261,25 +1328,17 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  .desk-bar .bar-group{gap:5px}
  .desk-bar button{padding:6px 10px;min-width:42px;font-size:13px}
  .book-cover .interactive-book.is-closed{
-  bottom:8dvh;width:214vw;height:66dvh;
-  transform:translateX(-69.1%) translateY(0) scale(1) rotateX(2deg);
+  bottom:13dvh;width:196vw;height:54dvh;
+  transform:translateX(-70.8%) translateY(0) scale(1) rotateX(2deg);
  }
- .book-cover .wax-seal-hit{width:38%}
- .book-cover .cover-ribbon{width:84%}
- .book-cover .cover-ribbon-text{font-size:14px;letter-spacing:.1em}
- .desk-prop-guide{
-  left:12px;top:max(22px,env(safe-area-inset-top));width:128px;
-  padding:9px 10px 10px;transform:rotate(-7deg);
- }
- .guide-note-pin{width:14px;height:14px;left:-5px;top:9px}
- .guide-note-pin::before{display:none}
- .guide-book-icon{width:17px}
- .guide-note-head strong{font-size:16px}
- .guide-note-lines{gap:3px}
- .guide-note-glyph{width:18px;height:18px}
- .desk-prop-settings{right:12px;top:max(8px,env(safe-area-inset-top))}
- .cover-watch-svg{width:68px}
- .watch-label{font-size:14px;margin-top:-3px}
+ .book-cover .wax-seal-hit{width:30%}
+ .book-cover .cover-ribbon{width:76%;height:20%}
+ .desk-prop-guide{left:10px;top:max(14px,env(safe-area-inset-top))}
+ .guide-note-bg{width:154px;transform:rotate(-3deg)}
+ .guide-label{font-size:14px;margin-top:-4px}
+ .desk-prop-settings{right:10px;top:max(14px,env(safe-area-inset-top))}
+ .cover-watch-img{width:88px}
+ .watch-label{font-size:14px;margin-top:-7px;text-shadow:0 2px 6px #060301,0 0 8px #060301,0 0 14px #ffc44daa}
  .desk-candle-glow{display:none}
 
  .book-prologue .interactive-book.is-open{
@@ -1294,10 +1353,18 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  .book-prologue .hanging-sign-board{padding:6px 18px}
  .book-prologue .sign-inner strong{font-size:20px;letter-spacing:.14em}
  .book-prologue .sign-inner small{font-size:11px}
- .book-prologue .prologue-footer{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom))}
- .book-prologue .prologue-story{width:100%;padding:10px 12px}
+ .book-nav-arrow{top:42%}
+ .book-nav-arrow.is-prev{left:6px}
+ .book-nav-arrow.is-next{right:6px}
+ .nav-arrow-glow{width:64px;height:64px}
+ .nav-arrow-badge{width:40px;height:34px}
+ .nav-arrow-badge svg{width:22px}
+ .nav-arrow-label{font-size:10px;padding:1px 6px}
+ .book-tavern .book-nav-arrow.is-prev{top:186px}
+ .book-prologue .prologue-footer{left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom))}
+ .book-prologue .prologue-story{width:100%;transform:none;padding:16px 14px 11px}
  .book-prologue .prologue-story h3{font-size:16px}
- .book-prologue .prologue-story p{font-size:13px}
+ .book-prologue .prologue-story p{font-size:12.5px}
 
  /* Mobile Tavern: clean vertical stack over the dark-oak book frame (zero bottom dock!). */
  .book-tavern{
@@ -1356,7 +1423,8 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  .book-tavern .tavern-hero{--standee-h:calc(clamp(82px,21dvh,136px)*var(--depth,1)*var(--hero-size,1))}
 }
 @media(prefers-reduced-motion:reduce){
- .standee-sway,.standee-bounce.is-bouncing,.tavern-keeper-img,.tavern-bustle-sway,.tavern-card-shadow,.hanging-sign-sway,.origami-pine .pine-sway,.exit-arrow-badge,.exit-arrow-glow,.depart-walk,.watch-gears-outer,.watch-gears-inner,.watch-halo,.desk-candle-glow{animation:none!important}
+ .standee-sway,.standee-bounce.is-bouncing,.tavern-keeper-img,.tavern-bustle-sway,.tavern-card-shadow,.hanging-sign-sway,.origami-pine .pine-sway,.exit-arrow-badge,.exit-arrow-glow,.nav-arrow-glow,.depart-walk,.wax-ring,.wax-ring-img,.watch-halo,.desk-candle-glow{animation:none!important}
+ .wax-ring,.wax-ring-img{opacity:.78;scale:1;transition:none!important}
  .desk-surface,.interactive-book,.book-front-cover,.book-open-base,.origami-fold,.tavern-card-popup,.tavern-standee{transition:none!important}
  .book-diorama.is-folded .origami-fold,.book-diorama.is-folded .tavern-card-popup,.book-diorama.is-folded .tavern-standee{opacity:1;transform:none}
  .book-flip-stage{display:none}
@@ -1824,190 +1892,118 @@ dialog .plain,dialog .gold{font-size:17px;padding:10px 24px}
  .stage-progress{height:22px}
 }
 
-/* Post-departure Pop-Up Storybook Loading Page (embossed navy leather folio, Gothic filigree corners, moon-phase bar & wax-seal lore ribbon). */
+/* 5-Layer Storybook Loading Screen: Layer 0 pure spread -> Layer 1 wax tip note -> Layer 2 leather frame -> Layer 3 clipped gold fill -> Layer 4 screen spark. */
 .book-loading{
- background:url(assets/desk-bg.webp?v=2) center/cover no-repeat #140e0a;
- padding:clamp(10px,1.8dvh,20px) clamp(12px,2vw,26px);
- align-items:center;justify-content:center;
+ position:relative;padding:0;background:#140e0a;overflow:hidden;isolation:isolate;
 }
-.book-loading .desk-bar{top:max(14px,env(safe-area-inset-top));padding:0 clamp(22px,3vw,42px);z-index:30}
-.book-loading .desk-bar button{background:#121a2cd8;border-color:#cfa65eaa;font-size:14px;padding:6px 14px}
-.loading-folio{
- position:relative;width:100%;height:100%;max-width:1480px;max-height:860px;
- display:flex;flex-direction:column;align-items:center;justify-content:space-between;
- padding:clamp(14px,2.2dvh,26px) clamp(20px,3vw,44px) clamp(12px,1.9dvh,22px);
- background:
-  radial-gradient(ellipse at 50% 48%,#22304c 0%,#151f33 58%,#0d1423 100%);
- border:2px solid #8c6e3b;border-radius:4px;
- outline:1.5px solid #cba35d99;outline-offset:-12px;
- box-shadow:inset 0 0 0 18px #121b2e66,inset 0 0 60px #060a14cc,0 18px 42px #050201e6;
- overflow:hidden;isolation:isolate;
+.book-loading.is-entering{
+ animation:loading-fade-in .32s ease-out both;
 }
-.loading-folio::before{
- content:'';position:absolute;inset:16px;pointer-events:none;z-index:0;
- border:1px solid #d4ae6677;
+@keyframes loading-fade-in{from{opacity:.18}to{opacity:1}}
+.loading-backdrop{
+ position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
 }
-.folio-corner{
- position:absolute;width:clamp(34px,4.2vw,56px);aspect-ratio:1;z-index:5;pointer-events:none;
- filter:drop-shadow(0 2px 5px #050307cc);
-}
-.folio-corner.tl{top:-1px;left:-1px}
-.folio-corner.tr{top:-1px;right:-1px;transform:scaleX(-1)}
-.folio-corner.bl{bottom:-1px;left:-1px;transform:scaleY(-1)}
-.folio-corner.br{bottom:-1px;right:-1px;transform:scale(-1)}
-.loading-corner-svg{display:block;width:100%;height:100%}
-.folio-gothic{
- position:absolute;top:14px;width:clamp(120px,16vw,210px);aspect-ratio:1;z-index:1;pointer-events:none;
- opacity:.9;
-}
-.folio-gothic.gothic-l{left:14px}
-.folio-gothic.gothic-r{right:14px;transform:scaleX(-1)}
-.loading-gothic-svg{display:block;width:100%;height:100%}
-
-.loading-brand{
- position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;
- width:auto;max-width:none;text-align:center;flex-shrink:0;
-}
-.loading-brand-row{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.5vw,20px)}
-.loading-sprig{display:block;width:clamp(54px,8.5vw,116px);flex-shrink:0;opacity:.92}
-.loading-sprig.sprig-r{transform:scaleX(-1)}
-.loading-sprig-svg{display:block;width:100%;height:auto}
-.loading-brand h1{
- font-size:clamp(22px,3.3vmin,36px);font-weight:800;letter-spacing:.18em;line-height:1.15;
- color:#f8e2aa;text-shadow:0 2px 8px #070a12,0 0 18px #f5c35844;
- white-space:nowrap;
-}
-.loading-brand small{
- margin-top:3px;font-size:clamp(11px,1.35vmin,14px);font-weight:700;letter-spacing:.28em;
- color:#d7b46e;text-shadow:0 1px 4px #060912;
-}
-
-.loading-book-stage{
- position:relative;z-index:3;flex:1;min-height:0;width:100%;
- display:flex;align-items:center;justify-content:center;
- margin:clamp(4px,.8dvh,10px) 0 clamp(6px,1dvh,12px);
-}
-.loading-book-wrap{
- position:relative;height:100%;max-height:min(68dvh,560px);max-width:min(86%,980px);
- aspect-ratio:1120/661;display:grid;place-items:center;
- animation:loading-book-in .55s cubic-bezier(.22,1.18,.36,1) both;
-}
-.loading-book-img{
- width:100%;height:100%;display:block;object-fit:contain;user-select:none;pointer-events:none;
- filter:drop-shadow(0 18px 28px #050811e0);
+.loading-bg-img{
+ width:100%;height:100%;display:block;object-fit:cover;object-position:50% 50%;
+ user-select:none;pointer-events:none;
 }
 .loading-lantern-glow{
- position:absolute;left:35.5%;top:53%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);
+ position:absolute;left:35.8%;top:57%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);
  pointer-events:none;mix-blend-mode:screen;border-radius:50%;
- background:radial-gradient(circle,#ffe49466 0,#ffa63830 42%,transparent 74%);
+ background:radial-gradient(circle,#ffe49455 0,#ffa63826 42%,transparent 74%);
  animation:hearth-flicker 2.8s ease-in-out infinite alternate;
 }
 .loading-fireflies{position:absolute;inset:0;pointer-events:none}
+.book-loading .desk-bar{top:max(14px,env(safe-area-inset-top));padding:0 clamp(18px,2.6vw,34px);z-index:30}
+.book-loading .desk-bar button{background:#121a2cd8;border-color:#cfa65eaa;font-size:14px;padding:6px 14px}
 
-/* Live Moon-Phase Loading Bar anchored across the lower parchment edge of the open pop-up book. */
-.loading-progress-wrap{
- position:absolute;left:50%;bottom:clamp(-10px,-1.1dvh,-2px);transform:translateX(-50%);z-index:6;
- width:min(76%,640px);display:flex;flex-direction:column;align-items:center;
+/* Layer 1: Blank "长夜贴士" wax-sealed parchment frame (-2deg) + dynamic tip text. */
+.loading-tip-note{
+ position:absolute;left:clamp(14px,1.8vw,28px);bottom:clamp(10px,1.8dvh,24px);z-index:12;
+ width:clamp(214px,20.8vw,296px);aspect-ratio:600/383;
+ transform:rotate(-2deg);transform-origin:18% 82%;
+ filter:drop-shadow(6px 14px 22px #050201d8);pointer-events:none;
 }
-.loading-caption-plate{
- position:relative;z-index:2;margin-bottom:-4px;
- padding:clamp(5px,.8dvh,8px) clamp(22px,3vw,40px) clamp(7px,.95dvh,10px);
- background:linear-gradient(180deg,#252222f2 0%,#171416f8 100%);
- border:1.5px solid #cba25c;border-radius:6px 6px 2px 2px;
- outline:1px solid #7d5d2d88;outline-offset:-4px;
- box-shadow:0 4px 14px #060406cc,inset 0 1px 0 #ffebb033;
+.loading-tip-bg{
+ position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;
+ user-select:none;pointer-events:none;
+}
+.loading-tip-content{
+ position:relative;z-index:2;width:100%;height:100%;
+ padding:17% 13% 11% 13%;
+ display:flex;flex-direction:column;justify-content:center;gap:clamp(2px,.35dvh,4px);
+ font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif;color:#2f1708;text-align:left;
+}
+.loading-tip-content small{
+ font-size:clamp(10px,1.15vmin,13px);font-weight:700;letter-spacing:.12em;color:#7a421e;line-height:1.2;
+}
+.loading-tip-content h3{
+ font-size:clamp(13px,1.55vmin,18px);font-weight:800;letter-spacing:.04em;color:#241105;line-height:1.25;
+}
+.loading-tip-content p{
+ font-size:clamp(10px,1.15vmin,13px);font-weight:600;line-height:1.45;color:#4a2b14;
+}
+
+/* Layer 2: Empty stitched indigo leather & brass frame + top caption text. */
+.loading-bar-wrap{
+ position:absolute;left:50%;bottom:clamp(14px,2.4dvh,28px);transform:translateX(-50%);z-index:14;
+ width:clamp(320px,42.5vw,596px);aspect-ratio:960/197;
+ filter:drop-shadow(0 10px 22px #050307e0);pointer-events:none;
+}
+.loading-bar-frame-img{
+ position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;
+ user-select:none;pointer-events:none;
+}
+.loading-bar-caption{
+ position:absolute;left:15%;right:15%;top:19%;height:31%;z-index:3;
+ display:flex;align-items:center;justify-content:center;
 }
 .loading-status-text{
- font-size:clamp(14px,1.85vmin,19px);font-weight:700;letter-spacing:.12em;
- color:#f7e2b0;text-shadow:0 1px 4px #060405;white-space:nowrap;
+ font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif;
+ font-size:clamp(12px,1.65vmin,20px);font-weight:700;letter-spacing:.08em;
+ color:#f7e4b6;text-shadow:0 1px 4px #060405,0 0 10px #f5c35844;white-space:nowrap;
 }
 .loading-pct{color:#ffe9a4;font-variant-numeric:tabular-nums;margin-left:2px}
-.loading-bar-frame{
- position:relative;width:100%;height:clamp(30px,3.8dvh,38px);border-radius:99px;
- background:linear-gradient(180deg,#1a1719f6 0%,#0f0d10fa 100%);
- border:2.5px solid #c99e53;
- outline:1.5px solid #6b4e24bb;outline-offset:-5px;
- box-shadow:inset 0 3px 10px #040305ee,0 6px 18px #050307dd,0 0 18px #e5a83e33;
- overflow:hidden;
-}
-.loading-bar-fill{
- position:absolute;left:3px;top:3px;bottom:3px;max-width:calc(100% - 6px);border-radius:99px;
- background:linear-gradient(90deg,#8b4d18 0%,#cc8630 38%,#f2c260 78%,#fff6c8 100%);
- box-shadow:0 0 18px #ffc952cc,inset 0 1px 0 #fff9d8aa;
- transition:width 60ms linear;
-}
-.loading-bar-fill::after{
- content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);
- width:18px;height:140%;border-radius:50%;
- background:radial-gradient(circle,#fffef0 0,#ffd56c 45%,transparent 75%);
- filter:blur(1px);
-}
-.loading-moons{
- position:relative;z-index:2;width:100%;height:100%;padding:0 clamp(14px,2.2vw,26px);
- display:flex;align-items:center;justify-content:space-between;
-}
-.loading-moon{
- width:clamp(18px,2.4dvh,24px);height:clamp(18px,2.4dvh,24px);display:grid;place-items:center;
- color:#8f7245;opacity:.68;
- transition:color .24s ease,opacity .24s ease,transform .24s ease,filter .24s ease;
-}
-.loading-moon svg{width:100%;height:100%;display:block}
-.loading-moon.is-lit{
- color:#fff2be;opacity:1;transform:scale(1.1);
- filter:drop-shadow(0 0 7px #ffd266ee);
-}
 
-/* Bottom Crimson Wax-Seal Dark Lore Ribbon ("长夜秘闻"). */
-.loading-lore-bar{
- position:relative;z-index:4;flex-shrink:0;
- display:flex;align-items:center;justify-content:center;
- max-width:min(92%,820px);margin-top:clamp(10px,1.4dvh,16px);
+/* Layer 3 & Layer 4: Exact recessed groove interior (aligned to loading-bar-frame.webp). */
+.loading-bar-track{
+ position:absolute;left:14.58%;top:53.30%;width:70.83%;height:14.21%;z-index:4;
+ overflow:visible;pointer-events:none;
 }
-.loading-wax-seal{
- position:relative;z-index:2;width:clamp(42px,5.2vmin,54px);aspect-ratio:1;
- margin-right:-16px;flex-shrink:0;
- filter:drop-shadow(0 4px 8px #050202dd);
+.loading-bar-fill-img{
+ position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;
+ user-select:none;pointer-events:none;will-change:clip-path;
 }
-.loading-wax-svg{display:block;width:100%;height:100%}
-.loading-lore-ribbon{
- position:relative;z-index:1;
- padding:clamp(7px,1dvh,11px) clamp(24px,3.2vw,42px) clamp(7px,1dvh,11px) clamp(28px,3.4vw,40px);
- background:linear-gradient(90deg,#1d1514f4 0%,#151215f0 50%,#1d1514f4 100%);
- border-top:1.5px solid #c49b56aa;border-bottom:1.5px solid #c49b56aa;
- clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%);
- box-shadow:0 6px 16px #050307bb;
+.loading-bar-spark{
+ position:absolute;top:50%;left:0%;width:15%;aspect-ratio:1;z-index:5;
+ transform:translate(-50%,-50%);object-fit:contain;pointer-events:none;user-select:none;
+ mix-blend-mode:screen;opacity:1;will-change:left,scale,opacity;
+ animation:spark-breathe 1.4s ease-in-out infinite alternate;
+ transition:opacity .22s ease;
 }
-.loading-lore-ribbon p{
- font-size:clamp(13px,1.7vmin,17px);font-weight:600;letter-spacing:.08em;line-height:1.45;
- color:#f3dfb6;text-shadow:0 1px 3px #070405;
+.loading-bar-spark.is-hidden{opacity:0;animation:none}
+@keyframes spark-breathe{
+ 0%{scale:.92}
+ 100%{scale:1.08}
 }
-@keyframes loading-book-in{from{opacity:.25;transform:scale(.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
 
 @media(max-aspect-ratio:1/1){
- .book-loading{padding:10px 8px}
- .loading-folio{padding:14px 12px 14px;outline-offset:-8px}
- .loading-folio::before{inset:10px}
- .book-loading .desk-bar{top:max(16px,env(safe-area-inset-top));padding:0 18px}
- .loading-brand{margin-top:34px}
- .folio-gothic{width:78px;top:10px}
- .folio-gothic.gothic-l{left:10px}
- .folio-gothic.gothic-r{right:10px}
- .loading-sprig{width:34px}
- .loading-brand h1{font-size:19px;letter-spacing:.1em}
- .loading-brand small{font-size:10px;letter-spacing:.18em}
- .loading-book-wrap{max-width:100%;max-height:48dvh}
- .loading-progress-wrap{width:94%;bottom:-14px}
- .loading-status-text{font-size:13px;letter-spacing:.06em}
- .loading-bar-frame{height:28px}
- .loading-moons{padding:0 10px}
- .loading-moon{width:16px;height:16px}
- .loading-lore-bar{margin-top:22px;max-width:98%}
- .loading-wax-seal{width:38px;margin-right:-12px}
- .loading-lore-ribbon{padding:7px 16px 7px 20px;clip-path:none;border-radius:4px;border:1px solid #c49b56aa}
- .loading-lore-ribbon p{font-size:12.5px}
+ .book-loading .desk-bar{top:max(14px,env(safe-area-inset-top));padding:0 14px}
+ .loading-tip-note{
+  left:50%;bottom:calc(clamp(16px,2.4dvh,28px) + min(92vw,420px)*197/960 + 16px);
+  width:min(76vw,300px);transform:translateX(-50%) rotate(-1.5deg);
+ }
+ .loading-tip-content{padding:17% 12% 10% 12%;gap:3px}
+ .loading-tip-content small{font-size:11px}
+ .loading-tip-content h3{font-size:15px}
+ .loading-tip-content p{font-size:12px;line-height:1.45}
+ .loading-bar-wrap{
+  width:min(94vw,440px);bottom:max(16px,env(safe-area-inset-bottom));
+ }
+ .loading-status-text{font-size:13px;letter-spacing:.08em}
 }
 @media(prefers-reduced-motion:reduce){
- .loading-book-wrap,.loading-lantern-glow{animation:none!important}
+ .loading-lantern-glow,.loading-bar-spark{animation:none!important}
 }
 
 /* Rarity and capstone are separate: an ultimate is always rare, a passive can reach Lv.5. */

@@ -72,29 +72,13 @@ const titleSwirlSvg='<svg class="title-swirl" viewBox="0 0 64 20" fill="none" ar
 const progressCurlSvg='<svg class="progress-curl" viewBox="0 0 38 18" fill="none" aria-hidden="true"><path d="M36 9 H14 C9 9, 6 4, 3 5.8 C1 7, 1.5 11.5, 5 12 C8 12.5, 9.5 9.6, 7.2 8.4" stroke="#d3a85d" stroke-width="1.4" stroke-linecap="round"/><circle cx="23" cy="9" r="1.6" fill="#edd08b"/></svg>';
 const settingsCornerSvg='<svg class="settings-corner-svg" viewBox="0 0 212 128" fill="none" aria-hidden="true"><defs><linearGradient id="brassGear" x1="140" y1="16" x2="210" y2="120" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f5dc9b"/><stop offset=".5" stop-color="#c99a4d"/><stop offset="1" stop-color="#7c5522"/></linearGradient><linearGradient id="cornerBg" x1="0" y1="0" x2="212" y2="112" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#282321" stop-opacity=".92"/><stop offset=".6" stop-color="#191c28" stop-opacity=".95"/><stop offset="1" stop-color="#2c2219" stop-opacity=".94"/></linearGradient></defs><path d="M16 0 H212 V114 L198 100 V80 C198 68, 190 60, 178 60 H42 C24 60, 14 48, 14 30 V14 L2 0 Z" fill="url(#cornerBg)" stroke="#c79b52" stroke-width="1.6"/><path d="M22 4 H207 V94 C202 88, 195 72, 182 55 H44 C28 55, 19 46, 19 29 V12 Z" fill="none" stroke="#856330" stroke-width="1" opacity=".8"/><g transform="translate(178 72)" fill="url(#brassGear)" stroke="#23160c" stroke-width="1.2"><path d="M-4-23 h8 l1.8 5.4 a18 18 0 0 1 4.4 1.8 l4.8-2.8 5.6 5.6-2.8 4.8 a18 18 0 0 1 1.8 4.4 l5.4 1.8 v8 l-5.4 1.8 a18 18 0 0 1-1.8 4.4 l2.8 4.8-5.6 5.6-4.8-2.8 a18 18 0 0 1-4.4 1.8 l-1.8 5.4 h-8 l-1.8-5.4 a18 18 0 0 1-4.4-1.8 l-4.8 2.8-5.6-5.6 2.8-4.8 a18 18 0 0 1-1.8-4.4 l-5.4-1.8 v-8 l5.4-1.8 a18 18 0 0 1 1.8-4.4 l-2.8-4.8 5.6-5.6 4.8 2.8 a18 18 0 0 1 4.4-1.8 Z"/><circle r="11.5" fill="#1b1922" stroke="#dcb368" stroke-width="1.5"/><path d="M-11 0 H11 M0-11 V11 M-8-8 L8 8 M8-8 L-8 8" stroke="#c89a4d" stroke-width="2"/><circle r="4.2" fill="#f3d68f" stroke="#22150b" stroke-width="1.1"/></g><g transform="translate(198 106)" fill="url(#brassGear)" stroke="#23160c" stroke-width="1.1"><path d="M-3-14 h6 l1.2 3.4 a11 11 0 0 1 2.8 1.2 l3-1.8 3.6 3.6-1.8 3 a11 11 0 0 1 1.2 2.8 l3.4 1.2 v6 l-3.4 1.2 a11 11 0 0 1-1.2 2.8 l1.8 3-3.6 3.6-3-1.8 a11 11 0 0 1-2.8 1.2 l-1.2 3.4 h-6 l-1.2-3.4 a11 11 0 0 1-2.8-1.2 l-3 1.8-3.6-3.6 1.8-3 a11 11 0 0 1-1.2-2.8 l-3.4-1.2 v-6 l3.4-1.2 a11 11 0 0 1 1.2-2.8 l-1.8-3 3.6-3.6 3 1.8 a11 11 0 0 1 2.8-1.2 Z"/><circle r="6" fill="#1b1922" stroke="#d5ab60" stroke-width="1.2"/><circle r="2.5" fill="#f3d68f"/></g><g transform="translate(196 36)" fill="url(#brassGear)" stroke="#23160c" stroke-width="1"><path d="M-2.5-11 h5 l1 2.6 a8.5 8.5 0 0 1 2.2.9 l2.4-1.4 2.8 2.8-1.4 2.4 a8.5 8.5 0 0 1 .9 2.2 l2.6 1 v5 l-2.6 1 a8.5 8.5 0 0 1-.9 2.2 l1.4 2.4-2.8 2.8-2.4-1.4 a8.5 8.5 0 0 1-2.2.9 l-1 2.6 h-5 l-1-2.6 a8.5 8.5 0 0 1-2.2-.9 l-2.4 1.4-2.8-2.8 1.4-2.4 a8.5 8.5 0 0 1-.9-2.2 l-2.6-1 v-5 l2.6-1 a8.5 8.5 0 0 1 .9-2.2 l-1.4-2.4 2.8-2.8 2.4 1.4 a8.5 8.5 0 0 1 2.2-.9 Z"/><circle r="4.2" fill="#1b1922" stroke="#d7ae62" stroke-width="1"/></g><circle cx="28" cy="14" r="2.2" fill="#e6be72"/><circle cx="32" cy="48" r="2" fill="#c79b52"/></svg>';
 const pedestalWingSvg=s=>'<svg class="pedestal-wing-svg" viewBox="0 0 48 86" preserveAspectRatio="none" fill="none" aria-hidden="true"><defs><linearGradient id="pedWood-'+s+'" x1="0" y1="0" x2="48" y2="86" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5c3f26"/><stop offset=".45" stop-color="#332114"/><stop offset="1" stop-color="#1b110b"/></linearGradient><linearGradient id="pedBrass-'+s+'" x1="0" y1="0" x2="44" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f7de9c"/><stop offset=".5" stop-color="#c89a4d"/><stop offset="1" stop-color="#7c5422"/></linearGradient></defs><path d="M48 6 H30 C21 6, 17 13, 16 24 L11 64 C9 75, 4 81, 0 85 H48 Z" fill="url(#pedWood-'+s+')" stroke="#b88d48" stroke-width="1.6"/><path d="M48 11 H31 C24 11, 21 17, 20 26 L15 65 C14 73, 10 78, 6 82 H48" fill="none" stroke="#6f4e28" stroke-width="1.1"/><path d="M46 10 C32 10, 24 17, 22 30 C20 42, 16 56, 8 72 C14 70, 21 64, 24 55 C26 48, 23 43, 19 45 C16 47, 17 51, 20 51" stroke="url(#pedBrass-'+s+')" stroke-width="2.1" stroke-linecap="round"/><path d="M44 21 C34 21, 29 27, 28 36" stroke="#e4bc72" stroke-width="1.4" stroke-linecap="round"/><circle cx="34" cy="14" r="2.2" fill="#f3d68f" stroke="#22140b" stroke-width=".9"/><circle cx="15" cy="76" r="2.4" fill="#dcb368" stroke="#22140b" stroke-width=".9"/></svg>';
-const coverBookIconSvg='<svg class="guide-book-icon" viewBox="0 0 28 22" fill="none" aria-hidden="true"><path d="M2 4.5 C6 3, 11 3.5, 14 6 C17 3.5, 22 3, 26 4.5 V18.5 C22 17, 17 17.5, 14 20 C11 17.5, 6 17, 2 18.5 Z" stroke="#3c2313" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 6 V19.5 M5.5 8.5 H11 M5.5 11.8 H11 M5.5 15 H10 M17 8.5 H22.5 M17 11.8 H22.5 M18 15 H22.5" stroke="#5a361d" stroke-width="1.2" stroke-linecap="round"/></svg>';
-const coverWatchSvg='<svg class="cover-watch-svg" viewBox="0 0 132 132" fill="none" aria-hidden="true"><defs><linearGradient id="watchRim" x1="16" y1="14" x2="116" y2="118" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff2bf"/><stop offset=".35" stop-color="#d7a855"/><stop offset=".7" stop-color="#8c5e22"/><stop offset="1" stop-color="#e8c273"/></linearGradient><radialGradient id="watchGlass" cx="42%" cy="34%" r="64%"><stop offset="0" stop-color="#3a332b"/><stop offset=".55" stop-color="#1d1a1a"/><stop offset="1" stop-color="#0f0d10"/></radialGradient></defs><circle cx="66" cy="64" r="56" stroke="#ffdf8a" stroke-opacity=".42" stroke-width="1.4"/><path d="M26 101 C18 109, 20 120, 29 124 C38 127, 47 121, 46 112" stroke="url(#watchRim)" stroke-width="4.2" stroke-linecap="round"/><circle cx="66" cy="64" r="48" fill="#171311" stroke="url(#watchRim)" stroke-width="5.5"/><circle cx="66" cy="64" r="41" fill="url(#watchGlass)" stroke="#a87c38" stroke-width="1.5"/><circle cx="66" cy="64" r="35" stroke="#c89a4d" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 4"/><g transform="translate(66 64)"><g class="watch-gears-outer"><g fill="url(#watchRim)" stroke="#23160a" stroke-width=".95"><path d="M-4-27 h8 l1.8 5.4 a21 21 0 0 1 5.2 2.2 l5.2-3 5.6 5.6-3 5.2 a21 21 0 0 1 2.2 5.2 l5.4 1.8 v8 l-5.4 1.8 a21 21 0 0 1-2.2 5.2 l3 5.2-5.6 5.6-5.2-3 a21 21 0 0 1-5.2 2.2 l-1.8 5.4 h-8 l-1.8-5.4 a21 21 0 0 1-5.2-2.2 l-5.2 3-5.6-5.6 3-5.2 a21 21 0 0 1-2.2-5.2 l-5.4-1.8 v-8 l5.4-1.8 a21 21 0 0 1 2.2-5.2 l-3-5.2 5.6-5.6 5.2 3 a21 21 0 0 1 5.2-2.2 Z"/><circle r="15.5" fill="#1b1817" stroke="#e2ba6d" stroke-width="1.4"/></g><path d="M-15 0 H15 M0-15 V15 M-10.6-10.6 L10.6 10.6 M10.6-10.6 L-10.6 10.6" stroke="#c99b4d" stroke-width="2.1"/></g><g class="watch-gears-inner"><path d="M-2.2-10 h4.4 l.9 2.6 a7.5 7.5 0 0 1 2 .8 l2.2-1.3 3.1 3.1-1.3 2.2 a7.5 7.5 0 0 1 .8 2 l2.6.9 v4.4 l-2.6.9 a7.5 7.5 0 0 1-.8 2 l1.3 2.2-3.1 3.1-2.2-1.3 a7.5 7.5 0 0 1-2 .8 l-.9 2.6 h-4.4 l-.9-2.6 a7.5 7.5 0 0 1-2-.8 l-2.2 1.3-3.1-3.1 1.3-2.2 a7.5 7.5 0 0 1-.8-2 l-2.6-.9 v-4.4 l2.6-.9 a7.5 7.5 0 0 1 .8-2 l-1.3-2.2 3.1-3.1 2.2 1.3 a7.5 7.5 0 0 1 2-.8 Z" fill="#f7de9a" stroke="#241509" stroke-width=".9"/><circle r="4.2" fill="#231912" stroke="#f2cf7e" stroke-width="1.2"/></g></g><path d="M35 42 A36 36 0 0 1 82 30" stroke="#fff7d4" stroke-opacity=".35" stroke-width="2.6" stroke-linecap="round"/></svg>';
-const coverRibbonSvg='<svg class="cover-ribbon-svg" viewBox="0 0 340 84" fill="none" aria-hidden="true"><defs><linearGradient id="ribGold" x1="20" y1="12" x2="320" y2="70" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c9933c"/><stop offset=".18" stop-color="#f7de99"/><stop offset=".5" stop-color="#fff0bc"/><stop offset=".82" stop-color="#e3b65d"/><stop offset="1" stop-color="#b9812e"/></linearGradient><linearGradient id="ribTail" x1="0" y1="0" x2="0" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9b6722"/><stop offset="1" stop-color="#5d390e"/></linearGradient></defs><path d="M12 12 L58 24 L48 56 L6 46 L22 30 Z" fill="url(#ribTail)" stroke="#f5d588" stroke-width="1.4" stroke-linejoin="round"/><path d="M328 12 L282 24 L292 56 L334 46 L318 30 Z" fill="url(#ribTail)" stroke="#f5d588" stroke-width="1.4" stroke-linejoin="round"/><path d="M46 21 C116 40, 224 40, 294 21 L286 64 C220 82, 120 82, 54 64 Z" fill="url(#ribGold)" stroke="#fff3c4" stroke-width="1.8" stroke-linejoin="round"/><path d="M54 27 C120 44, 220 44, 286 27 M59 58 C123 74, 217 74, 281 58" stroke="#8f5d1e" stroke-opacity=".55" stroke-width="1.15" stroke-linecap="round"/></svg>';
-const loadingCornerSvg='<svg class="loading-corner-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M2 2 H60 L48 14 H14 V48 L2 60 Z" fill="#8b6935" stroke="#e4c17a" stroke-width="1.6"/><path d="M6 6 H50 L42 14 H14 V42 L6 50 Z" fill="#5e431e" stroke="#b98d48" stroke-width="1"/><circle cx="10" cy="10" r="2.8" fill="#f3d68f" stroke="#241509" stroke-width="1"/><circle cx="42" cy="8" r="2" fill="#e6be72"/><circle cx="8" cy="42" r="2" fill="#e6be72"/></svg>';
-const loadingGothicSvg='<svg class="loading-gothic-svg" viewBox="0 0 220 220" fill="none" aria-hidden="true"><path d="M6 216 V46 C6 20, 24 6, 52 6 H216" stroke="#c8a05a" stroke-width="1.6" opacity=".88"/><path d="M14 216 V52 C14 28, 30 14, 56 14 H216" stroke="#9d793e" stroke-width="1" opacity=".75"/><path d="M14 148 C28 96, 66 56, 120 34 C94 58, 72 96, 60 144 C46 112, 28 118, 14 148 Z" stroke="#cfa861" stroke-width="1.25" opacity=".78"/><path d="M54 14 C84 24, 114 44, 140 72 C110 56, 78 52, 46 58" stroke="#cfa861" stroke-width="1.2" opacity=".72"/><g transform="translate(50 50)" stroke="#dfb96e" stroke-width="1.35" opacity=".85"><circle r="24"/><circle r="19" stroke-width=".9" opacity=".7"/><path d="M0-16 C8-16, 10-6, 4-4 C10-2, 16 0, 16 0 C16 8, 6 10, 4 4 C2 10, 0 16, 0 16 C-8 16, -10 6, -4 4 C-10 2, -16 0, -16 0 C-16-8, -6-10, -4-4 C-2-10, 0-16, 0-16 Z"/></g><g transform="translate(106 32)" stroke="#d5ae63" stroke-width="1.15" opacity=".78"><circle r="13"/><path d="M0-9 C5-9,6-3,2-2 C6-1,9 0,9 0 C9 5,3 6,2 2 C1 6,0 9,0 9 C-5 9,-6 3,-2 2 C-6 1,-9 0,-9 0 C-9-5,-3-6,-2-2 C-1-6,0-9,0-9 Z"/></g><g transform="translate(32 106)" stroke="#d5ae63" stroke-width="1.15" opacity=".78"><circle r="13"/><path d="M0-9 C5-9,6-3,2-2 C6-1,9 0,9 0 C9 5,3 6,2 2 C1 6,0 9,0 9 C-5 9,-6 3,-2 2 C-6 1,-9 0,-9 0 C-9-5,-3-6,-2-2 C-1-6,0-9,0-9 Z"/></g></svg>';
-const loadingSprigSvg='<svg class="loading-sprig-svg" viewBox="0 0 120 34" fill="none" aria-hidden="true"><path d="M118 17 C92 17, 74 8, 48 13 C30 16, 16 24, 4 19" stroke="#dcb368" stroke-width="1.6" stroke-linecap="round"/><path d="M84 14 C74 5, 58 3, 46 8" stroke="#c89d52" stroke-width="1.2" stroke-linecap="round"/><path d="M58 14 C46 25, 28 28, 14 23" stroke="#c89d52" stroke-width="1.15" stroke-linecap="round"/><g fill="#e6c074"><path d="M102 15 C96 7, 86 5, 79 9 C85 15, 93 18, 102 15Z"/><path d="M76 11 C69 4, 59 3, 52 7 C59 13, 68 15, 76 11Z"/><path d="M62 16 C55 24, 45 27, 38 23 C45 17, 54 14, 62 16Z"/><path d="M40 15 C33 9, 23 9, 16 14 C23 19, 32 19, 40 15Z"/><circle cx="110" cy="12" r="1.8"/><circle cx="10" cy="18" r="1.6"/></g></svg>';
-const loadingWaxSvg='<svg class="loading-wax-svg" viewBox="0 0 56 56" fill="none" aria-hidden="true"><defs><radialGradient id="lwOuter" cx="34%" cy="30%" r="70%"><stop offset="0" stop-color="#d44234"/><stop offset=".55" stop-color="#961c18"/><stop offset="1" stop-color="#530b0a"/></radialGradient><radialGradient id="lwInner" cx="42%" cy="38%" r="60%"><stop offset="0" stop-color="#a8241d"/><stop offset="1" stop-color="#610f0e"/></radialGradient></defs><path d="M28 3 C33 2.5,36 6,40 6.5 C44 7,46 11,48.5 13.5 C51.5 16.5,51.5 21,53 25 C54.5 29,52 33,51.5 37 C51 41.5,47.5 44,44.5 47 C41.5 50.5,37 51,33.5 52.5 C29.5 54.5,25 54.5,21 53 C17 51.5,13 50.5,9.8 47.5 C6.5 44.5,5 40.5,3.5 36.5 C1.8 32.5,2.5 27.5,3.8 23.5 C5 19.5,5.8 15,9 12 C12 9.2,16 7.2,20 5.4 C23.5 3.8,24.8 3.2,28 3Z" fill="url(#lwOuter)" stroke="#3d0707" stroke-width="1.4"/><circle cx="28" cy="28" r="18.2" fill="url(#lwInner)" stroke="#df6d5a" stroke-opacity=".7" stroke-width="1.6"/><circle cx="28" cy="28" r="15.5" fill="none" stroke="#420909" stroke-opacity=".65" stroke-width="1"/><path d="M31.5 17.8 A10.6 10.6 0 1 0 31.5 38.2 A8.4 8.4 0 1 1 31.5 17.8 Z" fill="#f5d58c" stroke="#5c130f" stroke-width=".6"/></svg>';
-const loadingMoonPhaseSvgs=Object.freeze([
- '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#17141a" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5 A9.5 9.5 0 0 0 12 21.5 A5.8 9.5 0 0 1 12 2.5 Z" fill="currentColor"/></svg>',
- '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#17141a" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5 A9.5 9.5 0 0 0 12 21.5 A2.2 9.5 0 0 1 12 2.5 Z" fill="currentColor"/></svg>',
- '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#17141a" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5 A9.5 9.5 0 0 0 12 21.5 Z" fill="currentColor"/></svg>',
- '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="#fff6cf" stroke-width="1.5"/></svg>',
- '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#17141a" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5 A9.5 9.5 0 0 1 12 21.5 Z" fill="currentColor"/></svg>',
- '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#17141a" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5 A9.5 9.5 0 0 1 12 21.5 A2.2 9.5 0 0 0 12 2.5 Z" fill="currentColor"/></svg>',
- '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#17141a" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5 A9.5 9.5 0 0 1 12 21.5 A5.8 9.5 0 0 0 12 2.5 Z" fill="currentColor"/></svg>'
-]);
 const loadingLoreTips=Object.freeze([
- '长夜秘闻：每翻过一页残章，戈多雷酒馆的炉火便为同行者多留一分暖意。',
- '长夜秘闻：只有推举为「主将」的英雄会点亮全队主将技，布阵时点队友即可互换站位。',
- '长夜秘闻：每场战斗怒气满百自动绽放大招，留意克制与前排承伤站位。',
- '长夜秘闻：胜出后全队恢复两成生命，阵亡伙伴亦会随书页翻动重返队列。'
+ {title:'执灯同行，方破永夜',body:'翻开每一页残章皆可择取赐福，留意角色站位与大招翻转时机，以暖火驱散长夜。'},
+ {title:'唯主将可鸣全队之令',body:'酒馆中推举的领队会点亮全队主将技；布阵时轻点两位队友即可直接互换站位。'},
+ {title:'怒盈百点，残页绽金',body:'每秒回怒、普攻与受击皆会积蓄怒气，满百自动绽放大招，把握前排承伤节奏。'},
+ {title:'页末回春，故友归列',body:'每战获胜后全队恢复两成最大生命，阵亡伙伴亦会随书页翻动重返冒险队列。'}
 ]);
-let loadingRaf=0;
+let loadingRaf=0,loadingTipIdx=0;
 const demonSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 3.6C3.7 6.5 4.4 9.2 6.3 10.8C5.6 11.9 5.3 13.3 5.6 14.8C6.1 18.2 8.8 20.6 12 20.6C15.2 20.6 17.9 18.2 18.4 14.8C18.7 13.3 18.4 11.9 17.7 10.8C19.6 9.2 20.3 6.5 19.4 3.6C17.8 5.7 16.1 6.9 14.3 7.3C13.6 7.1 12.8 7 12 7C11.2 7 10.4 7.1 9.7 7.3C7.9 6.9 6.2 5.7 4.6 3.6Z"/><path d="M8.1 13.1L11.1 14.4L8.6 15.5Z" fill="#1c0808"/><path d="M15.9 13.1L12.9 14.4L15.4 15.5Z" fill="#1c0808"/><path d="M9.6 17.4L10.8 16.5L12 17.5L13.2 16.5L14.4 17.4" fill="none" stroke="#1c0808" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let departTimers=[],pendingRun=null;
 function clearDepartTimers(){departTimers.forEach(t=>clearTimeout(t));departTimers=[];cancelAnimationFrame(loadingRaf);loadingRaf=0;}
@@ -146,8 +130,8 @@ function warmTavern(){
  if(!lessMotion.matches)for(const id of new Set([...squadPicks,focusedHero]))if(id)motionSheet(walkAtlas(id),'low');
 }
 const warmAtlas=(ids,source)=>ids.map(id=>{const img=new Image;img.decoding='async';img.src=source(id);return img});
-const bookPreloaded=warmAtlas(['desk-bg.webp?v=2','book-cover-front.webp?v=2','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-floor.webp','popup-tavern-walls.webp','popup-tavern-bar.webp','tavern-keeper.webp?v=2','loading-book-spread.webp','vista-woods.webp'],f=>'assets/'+f);
-if(window.PaperTurn)PaperTurn.preload(['assets/spread-forest-art.webp','assets/tavern-building.webp','assets/spread-tavern-floor.webp','assets/popup-tavern-walls.webp','assets/popup-tavern-bar.webp','assets/loading-book-spread.webp','assets/vista-woods.webp']);
+const bookPreloaded=warmAtlas(['desk-bg.webp?v=2','book-cover-front.webp?v=3','interface-ui/wax-seal-ring.webp?v=1','interface-ui/guide-parchment-note.webp?v=3','interface-ui/settings-watch.webp?v=1','interface-ui/loading-tip-note.webp?v=1','interface-ui/loading-bar-frame.webp?v=1','interface-ui/loading-bar-fill.webp?v=1','interface-ui/loading-bar-spark.webp?v=1','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-floor.webp','popup-tavern-walls.webp','popup-tavern-bar.webp','tavern-keeper.webp?v=2','loading-book-spread.webp?v=2','vista-woods.webp'],f=>'assets/'+f);
+if(window.PaperTurn)PaperTurn.preload(['assets/spread-forest-art.webp','assets/tavern-building.webp','assets/spread-tavern-floor.webp','assets/popup-tavern-walls.webp','assets/popup-tavern-bar.webp','assets/loading-book-spread.webp?v=2','assets/vista-woods.webp']);
 const keeperQuotes=Object.freeze({
  frostmage:'「<strong>冰法师塞蕾娜</strong>？她的霜镜魔法可帮了我大忙——大热天连冰窖都省了，弹指就能帮我冻冻酒杯！」',
  warden:'「<strong>夜巡者薇拉</strong>脚步轻得像猫，上回地窖溜进偷酒贼，她弯月刃一闪，贼人全乖乖把酒桶扛回来了。」',
@@ -263,21 +247,22 @@ function forestDioramaMarkup(opts={}){
 function frontCoverMarkup(){
  return '<div class="book-front-cover"><div class="cover-face cover-outside" data-cmd="open-book">'+
  '<span class="cover-page-edge" aria-hidden="true"></span>'+
- '<img class="cover-front-img" src="assets/book-cover-front.webp?v=2" alt="折昼残章封面" draggable="false">'+
- '<button type="button" class="wax-seal-hit" data-cmd="open-book" aria-label="点击火漆印章，翻开书页开始游戏"><span class="wax-ring" aria-hidden="true"></span></button>'+
- '<button type="button" class="cover-ribbon" data-cmd="open-book" aria-label="点击火漆开始游戏">'+coverRibbonSvg+'<span class="cover-ribbon-text">点击火漆开始游戏</span></button>'+
+ '<img class="cover-front-img" src="assets/book-cover-front.webp?v=3" alt="折昼残章封面" draggable="false">'+
+ '<button type="button" class="wax-seal-hit" data-cmd="open-book" aria-label="点击火漆印章，翻开书页开始游戏"></button>'+
+ '<button type="button" class="cover-ribbon" data-cmd="open-book" aria-label="点击火漆开始游戏"></button>'+
+ '<span class="wax-ring wax-halo" aria-hidden="true"><img class="wax-ring-img" src="assets/interface-ui/wax-seal-ring.webp?v=1" alt="" draggable="false"></span>'+
  '</div><div class="cover-face cover-inside" aria-hidden="true"></div></div>';
 }
 function coverDeskPropsMarkup(){
  return '<div class="cover-desk-props">'+
  '<span class="desk-candle-glow c-l" aria-hidden="true"></span><span class="desk-candle-glow c-r" aria-hidden="true"></span>'+
  '<button type="button" class="desk-prop-guide" data-cmd="guide" aria-label="查看游戏玩法说明">'+
- '<span class="guide-note-pin" aria-hidden="true"></span>'+
- '<span class="guide-note-head">'+coverBookIconSvg+'<strong>玩法</strong></span>'+
- '<span class="guide-note-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><em class="guide-note-glyph"></em></span>'+
+ '<img class="guide-note-bg" src="assets/interface-ui/guide-parchment-note.webp?v=3" alt="" aria-hidden="true" draggable="false">'+
+ '<span class="guide-label">玩法</span>'+
  '</button>'+
  '<button type="button" class="desk-prop-settings" data-cmd="settings" aria-label="打开设置">'+
- '<span class="watch-halo" aria-hidden="true"></span>'+coverWatchSvg+
+ '<span class="watch-halo" aria-hidden="true"></span>'+
+ '<img class="cover-watch-img" src="assets/interface-ui/settings-watch.webp?v=1" alt="" aria-hidden="true" draggable="false">'+
  '<span class="watch-label">设置</span>'+
  '</button></div>';
 }
@@ -290,22 +275,37 @@ function cover(){
  '<div class="book-diorama is-folded"></div>'+frontCoverMarkup()+'</div></div></div>'+
  coverDeskPropsMarkup()+'</section>';
 }
+function bookNavArrow(dir,cmd,label){
+ return '<button type="button" class="book-nav-arrow is-'+dir+'" data-cmd="'+cmd+'" aria-label="'+label+'" title="'+label+'">'+
+ '<span class="nav-arrow-glow" aria-hidden="true"></span>'+
+ '<span class="nav-arrow-badge">'+exitArrowSvg+'</span>'+
+ '<span class="nav-arrow-label">'+label+'</span></button>';
+}
+function prologueStoryMarkup(hidden=false){
+ return '<div class="prologue-footer'+(hidden?' is-hidden':'')+'"><article class="prologue-story"><span class="prologue-wax-seal" aria-hidden="true"></span><small>折昼纪事 · 序言</small><h3>白昼折断，暗林灯火未熄</h3><p>永夜漫过林地，唯有喧闹的<strong>戈多雷酒馆</strong>炉火尚温。轻触林间立体酒馆或中世纪吊牌，推门招募同行者。</p></article></div>';
+}
 function openBookFromCover(){
  if(r)return;
  setBookStage('prologue');
  const sec=A.querySelector('.book-cover');
  if(!sec||lessMotion.matches){prologue();return}
  clearTimeout(flipTimer);window.PaperTurn?.cancel();enteringTavern=false;
+ const halo=sec.querySelector('.wax-ring');
+ if(halo)halo.classList.add('is-unsealing');
  // Keep the EXACT SAME independent 3D book & desk DOM node: pitch camera from vertical -> horizontal & swing cover 180deg!
  sec.classList.remove('book-cover');
  sec.classList.add('book-prologue','is-book-opening');
  const bar=sec.querySelector('.desk-bar');
- if(bar){bar.classList.remove('is-cover-hidden');bar.innerHTML='<div class="bar-group">'+btn('cover','封面','plain')+btn('guide','玩法','plain')+'</div><div class="bar-group bar-right"></div>'}
+ if(bar){bar.classList.add('is-cover-hidden');bar.innerHTML=''}
  const props=sec.querySelector('.cover-desk-props');
  if(props)props.classList.add('is-fading');
  const dio=sec.querySelector('.book-diorama');
  if(dio)dio.innerHTML=forestDioramaMarkup();
- sec.insertAdjacentHTML('beforeend','<div class="prologue-footer is-hidden"><article class="prologue-story"><small>折 昼 纪 事　·　序 言</small><h3>白昼折断，暗林灯火未熄</h3><p>永夜漫过林地，唯有喧闹的<strong>戈多雷酒馆</strong>炉火尚温。轻触林间立体酒馆或中世纪吊牌，推门招募同行者。</p></article></div>');
+ sec.insertAdjacentHTML('beforeend',
+  bookNavArrow('prev','cover','返回封面')+
+  bookNavArrow('next','enter-tavern','步入酒馆')+
+  prologueStoryMarkup(true));
+ sec.querySelectorAll('.book-nav-arrow').forEach(el=>el.classList.add('is-hidden'));
  const cam=sec.querySelector('.desk-camera');
  const bk=sec.querySelector('.interactive-book');
  void sec.offsetWidth;
@@ -317,6 +317,7 @@ function openBookFromCover(){
   dio?.classList.remove('is-folded');
   sec.classList.add('is-revealed','is-ready');
   sec.querySelector('.prologue-footer')?.classList.remove('is-hidden');
+  sec.querySelectorAll('.book-nav-arrow').forEach(el=>el.classList.remove('is-hidden'));
  },420));
  departTimers.push(setTimeout(()=>{
   sec.classList.remove('is-book-opening');
@@ -329,12 +330,14 @@ function prologue(opts={}){
  const flip=!lessMotion.matches&&opts.flip?opts.flip:'';
  const opening=flip==='back';
  A.innerHTML='<section class="book-desk book-prologue'+(opening?' is-opening':' is-ready')+'">'+
- '<div class="desk-bar"><div class="bar-group">'+btn('cover','封面','plain')+btn('guide','玩法','plain')+'</div><div class="bar-group bar-right"></div></div>'+
+ '<div class="desk-bar is-cover-hidden"></div>'+
  '<div class="desk-camera cam-open"><div class="desk-surface" aria-hidden="true"></div>'+
  '<div class="interactive-book is-open"><div class="book-desk-shadow" aria-hidden="true"></div>'+
  '<div class="book-body"><div class="book-open-base"><img class="book-shell-img" src="assets/book-open-shell.webp" alt="" draggable="false"><div class="book-spread-art spread-forest" aria-hidden="true"></div><div class="book-spine-crease" aria-hidden="true"></div></div>'+
  '<div class="book-diorama'+(opening?' is-folded':'')+'">'+forestDioramaMarkup()+'</div></div></div></div>'+
- '<div class="prologue-footer'+(opening?' is-hidden':'')+'"><article class="prologue-story"><small>折 昼 纪 事　·　序 言</small><h3>白昼折断，暗林灯火未熄</h3><p>永夜漫过林地，唯有喧闹的<strong>戈多雷酒馆</strong>炉火尚温。轻触林间立体酒馆或中世纪吊牌，推门招募同行者。</p></article></div></section>';
+ bookNavArrow('prev','cover','返回封面')+
+ bookNavArrow('next','enter-tavern','步入酒馆')+
+ prologueStoryMarkup(opening)+'</section>';
  if(flip){
   const sec=A.querySelector('.book-prologue'),dio=sec?.querySelector('.book-diorama');
   const unveil=()=>{dio?.classList.remove('is-folded');sec?.classList.remove('is-opening');sec?.classList.add('is-revealed','is-ready');sec?.querySelector('.prologue-footer')?.classList.remove('is-hidden')};
@@ -402,7 +405,7 @@ function finishDeparture(){
  }
 }
 function collectBattlePreloadUrls(next){
- const st=P.stages[next.stage],urls=new Set(['assets/loading-book-spread.webp']);
+ const st=P.stages[next.stage],urls=new Set(['assets/loading-book-spread.webp?v=2','assets/interface-ui/loading-tip-note.webp?v=1','assets/interface-ui/loading-bar-frame.webp?v=1','assets/interface-ui/loading-bar-fill.webp?v=1','assets/interface-ui/loading-bar-spark.webp?v=1']);
  urls.add(st.ch===1?'assets/vista-city-nocturne.webp?grid2':st.ch===2?'assets/vista-throne-ruins.webp?v=1':'assets/vista-woods.webp');
  for(const p of next.party){
   const cache=p.id==='swordsman'?'?proportion2':'';
@@ -419,27 +422,42 @@ function collectBattlePreloadUrls(next){
  }catch{}
  return [...urls];
 }
-function showLoadingPage(){
+function applyLoadingProgress(sec,pct){
+ const clamped=Math.max(0,Math.min(100,pct));
+ const pctEl=sec.querySelector('.loading-pct');
+ const barEl=sec.querySelector('.loading-bar-wrap');
+ const fillEl=sec.querySelector('.loading-bar-fill-img');
+ const sparkEl=sec.querySelector('.loading-bar-spark');
+ if(pctEl)pctEl.textContent=Math.round(clamped)+'%';
+ if(barEl)barEl.setAttribute('aria-valuenow',String(Math.round(clamped)));
+ if(fillEl)fillEl.style.clipPath='inset(0 '+(100-clamped).toFixed(2)+'% 0 0)';
+ if(sparkEl){
+  sparkEl.style.left=clamped.toFixed(2)+'%';
+  sparkEl.classList.toggle('is-hidden',clamped<=0.5||clamped>=99.5);
+ }
+}
+function showLoadingPage(fade=false){
  if(!pendingRun)return;
  clearDepartTimers();window.PaperTurn?.cancel();
  const next=pendingRun,st=P.stages[next.stage];
- const tip=loadingLoreTips[0];
- const moons=loadingMoonPhaseSvgs.map((svg,i)=>'<span class="loading-moon" data-moon="'+i+'">'+svg+'</span>').join('');
+ const tip=loadingLoreTips[loadingTipIdx%loadingLoreTips.length];loadingTipIdx++;
  const fireflies=[[28,58,0],[35,48,.7],[42,64,1.3],[54,54,.4],[63,62,1.8]].map(([x,y,d])=>'<i class="firefly" style="left:'+x+'%;top:'+y+'%;--delay:'+d+'s"></i>').join('');
- A.innerHTML='<section class="book-desk book-loading" aria-busy="true" aria-label="正在翻开残章加载战斗">'+
+ // 5-layer assembly: Layer 0 pure spread -> Layer 1 tip note -> Layer 2 empty bar frame -> Layer 3 clipped gold fill -> Layer 4 spark bead.
+ A.innerHTML='<section class="book-desk book-loading'+(fade?' is-entering':'')+'" aria-busy="true" aria-label="正在翻开残章加载战斗">'+
+ '<div class="loading-backdrop" aria-hidden="true"><img class="loading-bg-img" src="assets/loading-book-spread.webp?v=2" alt="" draggable="false"><span class="loading-lantern-glow"></span><div class="loading-fireflies">'+fireflies+'</div></div>'+
  '<div class="desk-bar"><div class="bar-group"></div><div class="bar-group bar-right">'+btn('skip-depart','跳过　›','plain')+'</div></div>'+
- '<div class="loading-folio">'+
- '<span class="folio-corner tl" aria-hidden="true">'+loadingCornerSvg+'</span><span class="folio-corner tr" aria-hidden="true">'+loadingCornerSvg+'</span>'+
- '<span class="folio-corner bl" aria-hidden="true">'+loadingCornerSvg+'</span><span class="folio-corner br" aria-hidden="true">'+loadingCornerSvg+'</span>'+
- '<span class="folio-gothic gothic-l" aria-hidden="true">'+loadingGothicSvg+'</span><span class="folio-gothic gothic-r" aria-hidden="true">'+loadingGothicSvg+'</span>'+
- '<header class="loading-brand"><div class="loading-brand-row"><span class="loading-sprig sprig-l" aria-hidden="true">'+loadingSprigSvg+'</span><h1>折昼残章 · 同行之书</h1><span class="loading-sprig sprig-r" aria-hidden="true">'+loadingSprigSvg+'</span></div><small>SHATTERED SOLSTICE</small></header>'+
- '<div class="loading-book-stage"><div class="loading-book-wrap"><img class="loading-book-img" src="assets/loading-book-spread.webp" alt="立体书加载插画" draggable="false"><span class="loading-lantern-glow" aria-hidden="true"></span><div class="loading-fireflies" aria-hidden="true">'+fireflies+'</div></div>'+
- '<div class="loading-progress-wrap"><div class="loading-caption-plate"><span class="loading-status-text">正在翻开残章 · '+st.name+'…… <b class="loading-pct">0%</b></span></div>'+
- '<div class="loading-bar-frame" role="progressbar" aria-label="章节加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="loading-bar-fill" style="width:0%"></span><div class="loading-moons" aria-hidden="true">'+moons+'</div></div></div></div>'+
- '<footer class="loading-lore-bar"><span class="loading-wax-seal" aria-hidden="true">'+loadingWaxSvg+'</span><div class="loading-lore-ribbon"><p>'+tip+'</p></div></footer>'+
- '</div></section>';
+ '<aside class="loading-tip-note" aria-label="长夜贴士">'+
+ '<img class="loading-tip-bg" src="assets/interface-ui/loading-tip-note.webp?v=1" alt="" aria-hidden="true" draggable="false">'+
+ '<div class="loading-tip-content"><small>长夜贴士</small><h3>'+tip.title+'</h3><p>'+tip.body+'</p></div>'+
+ '</aside>'+
+ '<div class="loading-bar-wrap" role="progressbar" aria-label="正在翻开残章 · '+st.name+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">'+
+ '<img class="loading-bar-frame-img" src="assets/interface-ui/loading-bar-frame.webp?v=1" alt="" aria-hidden="true" draggable="false">'+
+ '<div class="loading-bar-caption"><span class="loading-status-text">正在翻开残章…… <b class="loading-pct">0%</b></span></div>'+
+ '<div class="loading-bar-track" aria-hidden="true">'+
+ '<img class="loading-bar-fill-img" src="assets/interface-ui/loading-bar-fill.webp?v=1" alt="" draggable="false" style="clip-path:inset(0 100% 0 0)">'+
+ '<img class="loading-bar-spark is-hidden" src="assets/interface-ui/loading-bar-spark.webp?v=1" alt="" draggable="false" style="left:0%">'+
+ '</div></div></section>';
  const sec=A.querySelector('.book-loading');
- if(!lessMotion.matches&&window.PaperTurn)PaperTurn.play(sec,{mode:'arrive'});
  const urls=collectBattlePreloadUrls(next);
  let loaded=0;const total=Math.max(1,urls.length);
  const markDone=()=>{loaded=Math.min(total,loaded+1)};
@@ -449,10 +467,6 @@ function showLoadingPage(){
   im.onload=settle;im.onerror=settle;im.src=src;
   if(im.complete)settle();
  }
- const pctEl=sec.querySelector('.loading-pct');
- const fillEl=sec.querySelector('.loading-bar-fill');
- const barEl=sec.querySelector('.loading-bar-frame');
- const moonEls=[...sec.querySelectorAll('.loading-moon')];
  const minDuration=1650,maxWait=3200,startAt=performance.now();
  let finished=false;
  const step=now=>{
@@ -462,17 +476,10 @@ function showLoadingPage(){
   const eased=1-Math.pow(1-tFrac,2.4);
   const aFrac=elapsed>=maxWait?1:loaded/total;
   const frac=Math.min(eased,.22+.78*aFrac);
-  const pct=Math.min(100,Math.round(frac*100));
-  if(pctEl)pctEl.textContent=pct+'%';
-  if(fillEl)fillEl.style.width=pct+'%';
-  if(barEl)barEl.setAttribute('aria-valuenow',String(pct));
-  moonEls.forEach((m,i)=>m.classList.toggle('is-lit',pct>=((i+.45)/moonEls.length)*100));
+  applyLoadingProgress(sec,frac*100);
   if(elapsed>=minDuration&&(aFrac>=1||elapsed>=maxWait)){
    finished=true;
-   if(pctEl)pctEl.textContent='100%';
-   if(fillEl)fillEl.style.width='100%';
-   if(barEl)barEl.setAttribute('aria-valuenow','100');
-   moonEls.forEach(m=>m.classList.add('is-lit'));
+   applyLoadingProgress(sec,100);
    departTimers.push(setTimeout(finishDeparture,180));
    return;
   }
@@ -516,15 +523,15 @@ function departFromTavern(){
    easing:'steps(1,end)'
   })),{duration:seconds*1000,iterations:Infinity,delay:-110*Number(node.parentNode.style.getPropertyValue('--i'))});
  });
- if(window.PaperTurn)PaperTurn.play(sec,{mode:'back'});
- departTimers.push(setTimeout(()=>sec?.classList.add('phase-near'),420));
- departTimers.push(setTimeout(()=>sec?.classList.add('phase-far'),1620));
+ if(window.PaperTurn)PaperTurn.play(sec,{mode:'depart'});
+ departTimers.push(setTimeout(()=>sec?.classList.add('phase-near'),780));
+ departTimers.push(setTimeout(()=>sec?.classList.add('phase-far'),1980));
  departTimers.push(setTimeout(()=>{
   sec?.classList.add('phase-flip');
-  if(window.PaperTurn)PaperTurn.play(sec,{mode:'to-loading',onDone:showLoadingPage});
-  else showLoadingPage();
- },2620));
- departTimers.push(setTimeout(()=>{if(A.querySelector('.book-departure'))showLoadingPage()},3480));
+  if(window.PaperTurn)PaperTurn.play(sec,{mode:'to-loading',onDone:()=>showLoadingPage(true)});
+  else showLoadingPage(true);
+ },3000));
+ departTimers.push(setTimeout(()=>{if(A.querySelector('.book-departure'))showLoadingPage(true)},3750));
 }
 function exitArrowMarkup(){
  const ready=squadPicks.length===3&&squadLeader&&squadPicks.includes(squadLeader);
@@ -541,7 +548,7 @@ function book(opts={}){
  const noteHero=focusedHero||squadLeader||null;
  const st=keeperStatus();
  A.innerHTML='<section class="book-desk book-tavern'+(opening?' is-opening':flip==='turn'?' is-turning':' is-ready')+'">'+
- '<div class="desk-bar tavern-topbar"><div class="bar-group">'+btn('cover','封面','plain')+btn('prologue','序章','plain')+btn('guide','玩法','plain')+'</div><div class="bar-group bar-right">'+btn('reset','换一批','plain')+'</div></div>'+
+ '<div class="desk-bar tavern-topbar"><div class="bar-group"></div><div class="bar-group bar-right">'+btn('reset','换一批','plain')+'</div></div>'+
  '<div class="desk-camera cam-open"><div class="desk-surface" aria-hidden="true"></div>'+
  '<div class="interactive-book is-open tavern-book"><div class="book-desk-shadow" aria-hidden="true"></div>'+
  '<div class="book-body"><div class="book-open-base"><img class="book-shell-img" src="assets/book-open-shell.webp" alt="" draggable="false"><div class="book-spread-art spread-tavern-floor" aria-hidden="true"></div><div class="book-spine-crease" aria-hidden="true"></div></div>'+
@@ -553,7 +560,8 @@ function book(opts={}){
  exitArrowMarkup()+
  '<aside class="keeper-bubble" aria-live="polite"><img class="keeper-mini-avatar" src="assets/tavern-keeper.webp?v=2" alt="" draggable="false" aria-hidden="true"><div class="keeper-bubble-body"><div class="keeper-bubble-head"><small>戈多雷酒馆老板 · 戈多雷</small><span class="keeper-status-pill'+(st.ready?' is-ready':'')+'">'+st.text+'</span></div><p class="keeper-quote">'+keeperSpeech(flip==='turn')+'</p></div></aside>'+
  '<div class="bar-note-wrap">'+heroNoteMarkup(noteHero)+'</div>'+
- '</div></div></div></div></section>';
+ '</div></div></div></div>'+
+ bookNavArrow('prev','prologue','返回序言')+'</section>';
  if(flip){
   const sec=A.querySelector('.book-tavern'),dio=sec?.querySelector('.book-diorama');
   const unveil=()=>{dio?.classList.remove('is-folded');sec?.classList.remove('is-opening','is-turning');sec?.classList.add('is-popped','is-ready')};

@@ -35,12 +35,12 @@ window.PaperTurn = (() => {
    const bx = pageBox.left, by = pageBox.top, bw = pageBox.width, bh = pageBox.height;
    return {
     spineX: bx + bw * 0.5,
-    topY: by + bh * 0.048,
-    botY: by + bh * 0.818,
-    spineTopY: by + bh * 0.068,
-    spineBotY: by + bh * 0.850,
-    topHalfW: bw * 0.365,
-    botHalfW: bw * 0.418,
+    topY: by + bh * 0.036,
+    botY: by + bh * 0.832,
+    spineTopY: by + bh * 0.072,
+    spineBotY: by + bh * 0.868,
+    topHalfW: bw * 0.340,
+    botHalfW: bw * 0.402,
     topLift: portrait ? 0.09 : 0.13,
     botLift: portrait ? 0.045 : 0.055
    };
@@ -466,7 +466,6 @@ window.PaperTurn = (() => {
   const imgForest = loadImg('assets/spread-forest-art.webp');
   const imgFloor = loadImg('assets/spread-tavern-floor.webp');
   const imgWoods = loadImg('assets/vista-woods.webp');
-  const imgLoading = loadImg('assets/loading-book-spread.webp');
   loadImg('assets/tavern-building.webp');
   loadImg('assets/popup-tavern-walls.webp');
   loadImg('assets/popup-tavern-bar.webp');
@@ -476,7 +475,6 @@ window.PaperTurn = (() => {
   const forestC = makeLeafCanvas(W, H, geo, 'page', imgForest, 'forest');
   const tavernC = makeLeafCanvas(W, H, geo, 'page', imgFloor, 'tavern');
   const woodsC = makeLeafCanvas(W, H, geo, 'page', imgWoods, '');
-  const loadingC = makeLeafCanvas(W, H, geo, 'page', imgLoading, '');
 
   let dir = 1, duration = 860, sheets = [], stayTransparent = false, underLeft = null, underRight = null;
 
@@ -496,6 +494,15 @@ window.PaperTurn = (() => {
    sheets = [
     { start: 0.00, end: 0.95, dir: 1, flex: 0.98, cornerLag: 0.125, front: forestC, back: tavernC, strips: 40 }
    ];
+  } else if (mode === 'depart') {
+   // Forward page turn from tavern interior to the forest doorway departure scene (never backwards!).
+   duration = 760;
+   dir = 1;
+   underLeft = tavernC;
+   underRight = null;
+   sheets = [
+    { start: 0.00, end: 0.95, dir: 1, flex: 0.98, cornerLag: 0.12, front: tavernC, back: forestC, strips: 38 }
+   ];
   } else if (mode === 'back') {
    duration = 800;
    dir = -1;
@@ -514,14 +521,13 @@ window.PaperTurn = (() => {
     { start: 0.16, end: 1.00, dir: 1, flex: 0.98, cornerLag: 0.12, front: parchmentC, back: tavernC, strips: 36 }
    ];
   } else if (mode === 'to-loading') {
-   duration = 720;
+   // Clean single forward parchment turn (no full-screen desk/book image stuffed inside the page!).
+   duration = 560;
    dir = 1;
    underLeft = forestC;
-   underRight = loadingC;
+   underRight = parchmentC;
    sheets = [
-    { start: 0.00, end: 0.62, dir: 1, flex: 1.02, cornerLag: 0.12, front: forestC, back: parchmentC, strips: 34 },
-    { start: 0.14, end: 0.80, dir: 1, flex: 1.05, cornerLag: 0.13, front: parchmentC, back: endpaperC, strips: 32 },
-    { start: 0.28, end: 1.00, dir: 1, flex: 1.00, cornerLag: 0.11, front: endpaperC, back: loadingC, strips: 36 }
+    { start: 0.00, end: 0.96, dir: 1, flex: 0.98, cornerLag: 0.11, front: forestC, back: parchmentC, strips: 36 }
    ];
   } else if (mode === 'rapid') {
    duration = 760;
