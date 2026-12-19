@@ -2044,8 +2044,9 @@ dialog .plain,dialog .gold{font-size:17px;padding:10px 24px}
 .reward-page .settings-gear-icon{width:16px;height:16px}
 .reward-page .reward-report{position:absolute;right:calc(2vw + 98px);top:6px;z-index:4}
 .reward-page .picks{
- flex-flow:row wrap;align-items:stretch;width:100%;margin:0;gap:36px calc(var(--card-w)*.14);
- padding:clamp(11px,2dvh,25px) 0 0
+ /* Center the complete row below the top ribbon. Auto margins collapse on short screens. */
+ flex:none;flex-flow:row wrap;align-items:stretch;width:100%;margin-block:auto;margin-inline:0;
+ gap:36px calc(var(--card-w)*.14);padding:clamp(11px,2dvh,25px) 0 0
 }
 .reward-page .picks:has(.reward-rare){padding-top:calc(var(--card-w)*.39)}
 .reward-choice{

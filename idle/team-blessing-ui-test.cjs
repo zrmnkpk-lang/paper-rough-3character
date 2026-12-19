@@ -37,10 +37,22 @@ const {pathToFileURL}=require('node:url');
      const b=p.getBoundingClientRect(),c=p.closest('.reward-choice').getBoundingClientRect();
      return {fits:p.scrollHeight<=p.clientHeight+1&&b.bottom<=c.bottom-3,clamp:getComputedStyle(p).webkitLineClamp};
     });
-    return {top:title.top,headerBottom:header.bottom,cardTop:card.top,w:card.width,h:card.height,copy};
+    const group=el.querySelector('.picks').getBoundingClientRect(),bounds=el.getBoundingClientRect();
+    const areaBottom=bounds.bottom-parseFloat(getComputedStyle(el).paddingBottom);
+    return {top:title.top,headerBottom:header.bottom,cardTop:card.top,w:card.width,h:card.height,copy,
+     above:group.top-header.bottom,below:areaBottom-group.bottom};
    });
    assert.ok(Math.abs(layout.top)<=1&&layout.cardTop>=layout.headerBottom&&layout.h>layout.w*1.75,JSON.stringify(layout));
    assert.ok(layout.copy.every(x=>x.fits&&x.clamp==='none'),JSON.stringify(layout));
+   assert.ok(layout.above>=-1&&layout.below>=-1&&Math.abs(layout.above-layout.below)<=1,JSON.stringify(layout));
+   if(width>1000)assert.ok(layout.above>10,'the centered block should not hug the header');
+   await page.evaluate(()=>{r.offer=[{id:'team',i:6,rarity:'common'},{id:'cleric',i:0,lv:1},{id:'team',i:4,rarity:'uncommon'}];render()});
+   const commonLayout=await reward.evaluate(el=>{
+    const group=el.querySelector('.picks').getBoundingClientRect(),heading=el.querySelector('.game-header').getBoundingClientRect();
+    const bottom=el.getBoundingClientRect().bottom-parseFloat(getComputedStyle(el).paddingBottom);
+    return [group.top-heading.bottom,bottom-group.bottom];
+   });
+   assert.ok(commonLayout.every(x=>x>=-1)&&Math.abs(commonLayout[0]-commonLayout[1])<=1,JSON.stringify(commonLayout));
    if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,'reward-'+width+'.png'),fullPage:width===390});
    const longest=await page.evaluate(()=>{
     const options=P.ids.flatMap(id=>[0,1,2].flatMap(i=>[1,2,3,4,5].map(lv=>({id,i,lv}))));
