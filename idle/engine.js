@@ -633,7 +633,7 @@ const Paper = (() => {
      allies.forEach(q=>{
       const ward=shield(u,q,power*scaled,6,'paladin-ult',true),version=ward.generation;
       if(is5(z))immune(u,q,t+2);
-      for(let n=1;n<=3;n++)queue(n*2,()=>{if(q.hp&&ward.generation===version&&ward.left>1e-8&&ward.until>=t-.051)heal(u,q,power*.1*scaled);});
+      for(let n=1;n<=3;n++)queue(n*2,()=>{if(q.hp&&ward.generation===version&&ward.left>1e-8&&ward.until>=t-.051)heal(u,q,power*.1*strength);});
      });return;
     }
     case 'nightwatch':{
