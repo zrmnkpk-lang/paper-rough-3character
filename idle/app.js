@@ -846,9 +846,9 @@ function render(opts){
  else if(r.phase==='end'){Stage?.setScene('finale');Stage?.releaseUnused();A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+reportStrip()+btn('reset','重写旅程','gold')+'</section>';}
  else cards();
 }
-function popup(markup){
+function popup(markup,closeMarkup=btn('close','返回','gold')){
  if(!D.open){visited=paused;paused=true;Stage?.pause();cancelAnimationFrame(tick);cancelAnimationFrame(loadingRaf);A.querySelector('.battle')?.classList.add('is-paused')}
- D.innerHTML=markup+btn('close','返回','gold');
+ D.innerHTML=markup+closeMarkup;
  if(!D.open)D.showModal();
 }
 function resumeClock(){
@@ -884,20 +884,45 @@ function reportStrip(showButton=true){
  return '<div class="report-strip"><span>我方伤害 <b>'+stat(sum('damage'))+'</b></span><span>治疗 <b>'+stat(sum('healing'))+'</b></span><span>承伤 <b>'+stat(sum('hpLost')+sum('shieldLost'))+'</b></span>'+(showButton?btn('report','查看战报','plain'):'')+'</div>';
 }
 function reportView(index=reports().length-1){
- const list=reports(),z=list[index];if(!z||!P.stages[z.stage])return;
- const title=(st,i)=>'第 '+(st.ch+1)+' 章 · '+(st.boss?'首领':('第 '+st.n+' 关'))+' · '+(i.result==='win'?'胜':'败');
- const stage=P.stages[z.stage];
- const options=list.map((q,i)=>'<option value="'+i+'"'+(i===index?' selected':'')+'>第 '+(i+1)+' 场　'+title(P.stages[q.stage]||stage,q)+'</option>').reverse().join('');
- const cell=(a,b='')=>'<td><b>'+stat(a)+'</b>'+b+'</td>';
- const rows=(ally)=>z.rows.filter(q=>q.ally===ally).map(q=>{
-  const name=(ally?H[q.id]?.title:P.names[q.id])||'未知';
-  return '<tr><th scope="row">'+name+(q.alive?'':'<small>倒地</small>')+'</th>'+cell(q.damage)+cell(q.healing)+cell(q.hpLost+q.shieldLost,'<small>生命 '+stat(q.hpLost)+' · 护盾 '+stat(q.shieldLost)+'</small>')+'</tr>';
- }).join('');
- const render=(i)=>{
-  const table=(side,ally)=>'<h3>'+side+'</h3><div class="report-scroll"><table class="report-table"><thead><tr><th scope="col">角色</th><th scope="col">造成伤害</th><th scope="col">有效治疗</th><th scope="col">承受伤害</th></tr></thead><tbody>'+rows(ally)+'</tbody></table></div>';
-  return '<section class="report"><h2>战斗数据</h2><label>选择战斗 <select id="report-index">'+options+'</select></label><p>'+title(stage,i)+' · '+stat(i.time)+' 秒</p>'+table('我方',true)+table('敌方',false)+'<p class="report-note">造成伤害计入打掉的护盾，不计过量伤害。治疗只计实际恢复（含复起），不计战后 20% 回复。</p></section>';
+ const list=reports(),z=list[index],stage=z&&P.stages[z.stage];if(!stage)return;
+ const stageName=st=>'第 '+(st.ch+1)+' 章 · '+(st.boss?'首领':('第 '+st.n+' 关'));
+ const label=(st,i)=>stageName(st)+' · '+(i.result==='win'?'胜':'败');
+ const choices=list.map((q,i)=>'<option value="'+i+'"'+(i===index?' selected':'')+'>第 '+(i+1)+' 场　'+label(P.stages[q.stage]||stage,q)+'</option>').reverse().join('');
+ const columns=[
+  ['damage','造成伤害',u=>u.damage],['heal','有效治疗',u=>u.healing],
+  ['taken','承受伤害',u=>(+u.hpLost||0)+(+u.shieldLost||0)]
+ ];
+ const clean=n=>Math.max(0,Number.isFinite(+n)?+n:0);
+ const display=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:1});
+ const value=n=>display.format(clean(n));
+ // A common scale for both sides makes the same amount the same length.
+ const maxima=columns.map(([,_,measure])=>z.rows.reduce((m,u)=>Math.max(m,clean(measure(u))),0));
+ const metric=(u,[type,_,measure],i)=>{
+  const n=clean(measure(u)),share=maxima[i]?100*n/maxima[i]:0;
+  const detail=i===2?'<small>生命 '+value(u.hpLost)+' · 护盾 '+value(u.shieldLost)+'</small>':'';
+  return '<td'+(i===2?' title="生命 '+value(u.hpLost)+' · 护盾 '+value(u.shieldLost)+'"':'')+'><div class="report-metric report-metric-'+type+'"><span class="report-track" aria-hidden="true"><i style="--report-fill:'+share.toFixed(2)+'%"></i></span><b>'+value(n)+'</b></div>'+detail+'</td>';
  };
- if(D.open)D.innerHTML=render(z)+btn('close','返回','gold');else popup(render(z));
+ const rows=ally=>z.rows.filter(u=>u.ally===ally).map(u=>{
+  const foe=ally?null:P.enemies.cards[u.id],name=(ally?H[u.id]?.title:foe?.name)||'未知';
+  const portrait=ally&&H[u.id]?PaperPortrait.miniature(u.id,'avatar'):foe?PaperEnemyPortrait.miniature(foe,P.enemies.sprite):'';
+  const captain=ally&&u.id===(z.lead??r.lead);
+  return '<tr><th scope="row"><span class="report-unit"><span class="report-avatar">'+portrait+
+   (captain?'<span class="report-captain" aria-label="领队" title="领队">♛</span>':'')+'</span><span>'+name+
+   (foe?.tier==='boss'?'<small>首领</small>':'')+(u.alive?'':'<small>倒地</small>')+
+   '</span></span></th>'+columns.map((column,i)=>metric(u,column,i)).join('')+'</tr>';
+ }).join('');
+ const table=(ally)=>'<section class="report-side '+(ally?'is-ally':'is-foe')+'"><h3><span>'+(ally?'我方':'敌方')+' · 阵营战绩</span></h3>'+
+  '<div class="report-scroll"><table class="report-table" aria-label="'+(ally?'我方战绩':'敌方战绩')+'"><colgroup><col class="report-unit-col"><col span="3"></colgroup>'+
+  '<thead><tr><th scope="col">'+(ally?'英雄':'敌人')+'</th>'+columns.map(([,label])=>'<th scope="col">'+label+'</th>').join('')+'</tr></thead><tbody>'+rows(ally)+'</tbody></table></div></section>';
+ const win=z.result==='win';
+ const result=win?'<img src="assets/report/victory.webp" alt="胜利" class="report-result">':'<span class="report-result report-defeat" aria-label="败北">败</span>';
+ const close='<button type="button" class="report-close" data-cmd="close">返回</button>';
+ const markup='<section class="report" aria-labelledby="report-heading"><header class="report-head"><div class="report-title">'+
+  '<div><h2 id="report-heading" tabindex="-1">战斗数据</h2><p>'+stageName(stage)+' · '+value(z.time)+' 秒</p></div>'+result+'</div>'+
+  '<label class="report-history"><span class="report-visually-hidden">选择战斗</span><select id="report-index">'+choices+'</select></label></header>'+
+  '<div class="report-paper">'+table(true)+table(false)+'</div>'+
+  '<footer class="report-foot"><p class="report-note">造成伤害计入打掉的护盾，不计过量伤害。治疗只计实际恢复（含复起），不计战后 20% 回复。</p>'+close+'</footer></section>';
+ if(D.open)D.innerHTML=markup;else{popup(markup,'');D.querySelector('#report-heading').focus({preventScroll:true});}
 }
 function openSettings(){
  const st=r&&P.stages[r.stage]?P.stages[r.stage]:null;
@@ -1321,7 +1346,7 @@ function loop(now){
  Stage?.stepBattleClock(visual,paused,speed);
  last=now;
  if(endAt===null||visual<endAt){tick=requestAnimationFrame(loop);return}
- const result=P.summarizeFight(b);if(result){r.reports=[...reports(),result];save()}
+ const result=P.summarizeFight(b);if(result){result.lead=r.lead;r.reports=[...reports(),result];save()}
  if(P.win(r,b)){if(D.open)D.close();render()}
  else{A.querySelector('.scene').insertAdjacentHTML('beforeend','<div class="loss"><h1>此页未竟</h1><p>本关进度已保留，试试调整前排站位。</p>'+reportStrip()+btn('retry','重新布阵','gold')+'</div>')}
 }

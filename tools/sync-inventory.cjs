@@ -29,6 +29,7 @@ add('大招图出错时的备用图',per('glass/ult-','.webp'));
 add('头像、书签、普通及玻璃战斗边框',['frames/portrait-avatar.svg','frames/portrait-bookmark.svg','battle-gilt-frame.svg','frames/battle-glass-frame.svg']);
 add('奖励卡底与通用技能框',['interface-ui/reward-common.png','interface-ui/reward-uncommon.png','interface-ui/reward-rare.png','frames/skill-ring-standard.svg']);
 add('奖励选取构图参考（仅规范页）',['review/reward-reference.png']);
+add('战报皮革底板、金属按钮和胜利印章',['report/panel.webp','report/return.webp','report/victory.webp']);
 add('界面点缀',['lantern.webp','moth.webp','sunpillar.webp','interface-ui/continue-key.webp']);
 const shotMaterials=Object.values(require('../idle/projectile-manifest.js').types);
 add('童话绘本普攻投射物（主用 WebP）',shotMaterials.map(q=>q.src.slice(7)));

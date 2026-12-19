@@ -1731,14 +1731,14 @@ dialog:has(.settings-modal)>.gold{display:inline-block;margin:10px auto 0;min-wi
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 1.5L98.5 25.5V74.5L50 98.5L1.5 74.5V25.5Z' fill='none' stroke='%23d7cfc0' stroke-opacity='.3' stroke-dasharray='3 4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 
-/* Reserve full-party clearance for controls. Center only the cards in play and their pedestal. */
+/* Keep a full five-card pedestal and center only the cards actually in play. */
 .scene{
  --card-gap:clamp(5px,1vw,13px);
  --card-w:min(calc(var(--portrait-h)*.60),calc((94vw - var(--card-gap)*4)/5));
  --roster-w:calc(var(--card-w)*5 + var(--card-gap)*4);
 }
 .scene .roster{
- width:max-content;gap:var(--card-gap);overflow:visible;
+ width:var(--roster-w);justify-content:center;gap:var(--card-gap);overflow:visible;
 }
 .scene .roster .slot{flex:none;width:var(--card-w)}
 .roster-pedestal{
