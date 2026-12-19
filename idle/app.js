@@ -906,11 +906,11 @@ function authoredBattleCue(a,kind,action,e){
 }
 const groundCue=new Set(['quake','vines','druid-thorn-aura','nightwatch-quake-hit','sleep','cleric-verdict','healing']);
 const visualInk=id=>'url("assets/skill-production/'+id+'.webp?v=frames1")';
-function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55,strip=null,drop=null,track=null}={}){
+function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55,strip=null,drop=null,track=null,image=null,arc=0}={}){
  const n=document.createElement('span');
  n.className='live-skill-art live-skill-'+type;n.dataset.skillFx=type;n.setAttribute('aria-hidden','true');
  n.style.left=p[0]+'%';n.style.top=p[1]+'%';
- n.style.setProperty('--live-skill-image',visualInk(strip?.[0]||skillPaint[type]||type));
+ n.style.setProperty('--live-skill-image',image?'url('+image+')':visualInk(strip?.[0]||skillPaint[type]||type));
  if(type==='firewave'){
   n.style.height=width+'%';n.style.setProperty('--wave-facing',dst[0]>=p[0]?'1':'-1');
  }
@@ -918,7 +918,7 @@ function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55,strip=null,dro
  const still=lessMotion.matches;
  const frames=dst?[
   {left:p[0]+'%',top:p[1]+'%',opacity:.96,offset:0},
-  {left:(p[0]+dst[0])/2+'%',top:(p[1]+dst[1])/2+'%',opacity:1,offset:.5},
+  {left:(p[0]+dst[0])/2+'%',top:((p[1]+dst[1])/2-arc)+'%',opacity:1,offset:.5},
   {left:dst[0]+'%',top:dst[1]+'%',opacity:.45,offset:1}
  ]:strip?[
   {opacity:1},{opacity:1,offset:.84},{opacity:.55}
@@ -940,19 +940,23 @@ function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55,strip=null,dro
 const liveStatusSpec=[
  ['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
  ['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
- ['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
+ ['haste','急速','haste'],['stealthUntil','潜行','stealth'],['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
 ];
 function syncUnitStatuses(u,el,t){
  const active=liveStatusSpec.filter(([k])=>k==='burn'
   ? (Number(u.burnStacks)>0||Number(u.burn)>t)
   : Number(u[k])>t);
  const row=el.querySelector('.unit-statuses');
- const signature=active.map(([k])=>k).join(' ');
+ const signature=active.map(([k])=>k==='stealthUntil'?k+':'+u.stealthCharges:k).join(' ');
  if(row.dataset.statuses===signature)return;
  row.dataset.statuses=signature;
  row.setAttribute('aria-label',active.map(([,name])=>name).join('、'));
  row.replaceChildren(...active.map(([key,name,asset])=>{
-  const badge=document.createElement(asset?'img':'span');badge.dataset.status=key;badge.title=name;
+  const badge=document.createElement(key==='stealthUntil'?'span':asset?'img':'span');badge.dataset.status=key==='stealthUntil'?'stealth':key;badge.title=name;
+  if(key==='stealthUntil'){
+   const icon=document.createElement('img'),count=document.createElement('b');icon.src='assets/duo-skill-fx/polished/stealth-icon.webp';icon.alt='';count.textContent=String(u.stealthCharges);badge.append(icon,count);
+   badge.title='潜行：剩余 '+u.stealthCharges+' 次';badge.setAttribute('aria-label',badge.title);return badge;
+  }
   if(asset){badge.src='assets/combat-status/polished/icons/'+asset+'.webp';badge.alt=name;badge.draggable=false;}
   else{badge.textContent=name;badge.setAttribute('aria-label',name)}
   return badge;
@@ -978,6 +982,34 @@ function feedback(e){
   return act==='ult'?'holy':'steel';
  };
  let startAt=at+(action?off:0);
+ const duoArt=id=>'assets/duo-skill-fx/polished/'+id+'.webp';
+ const duoCue=(id,p,seconds=.35)=>scheduled.push({at:startAt,draw:t=>skillLayer(board,'duo-'+id,p,t,{seconds,image:duoArt(id)})});
+ if(kind==='haste'){duoCue(e.skill==='hunter.leader'?'quick-string':'shadow-haste',chest(where,q));return;}
+ if(kind==='stealth'){duoCue('stealth-fold',chest(where,q));return;}
+ if(kind==='dodge'){duoCue('dodge-echo',chest(xy(e.src),a));return;}
+ if(kind==='crit'){duoCue('critical-flash',chest(where,q));return;}
+ if(kind==='execution-chain'){duoCue('execution-break',chest(where,q),.38);return;}
+ if(kind==='teleport'){
+  duoCue('vanish-cut',feet(xy(e.src)));
+  duoCue('arrive-cut',feet(where));
+  if(e.skill==='ult')duoCue('execution-slash',chest(xy(q),q),.44);
+  return;
+ }
+ if(kind==='pierce-arrow'||kind==='rain-arrow'){
+  const dst=chest(where,q),seconds=Number(e.travel)||.4;
+  if(kind==='rain-arrow')duoCue('rain-target',feet(where),seconds);
+  scheduled.push({at:startAt,draw:t=>{
+   const source=document.getElementById('u'+a.key);
+   const sprite=source?.querySelector('.motion-frame'),anchor=PaperNormalShot.source(a);
+   const src=sprite&&anchor?PaperNormalShot.point(sprite,board,anchor):chest(xy(e.src),a);
+   const shot=skillLayer(board,'duo-'+kind,src,t,{dst,seconds,arc:kind==='rain-arrow'&&!still?15:0,image:duoArt(kind==='rain-arrow'?'rain-arrow':'piercing-arrow')});
+   const [x1,y1]=boardPtToPx(src),[x2,y2]=boardPtToPx(dst);
+   shot.node.style.setProperty('--duo-arrow-facing',x2>=x1?'1':'-1');
+   shot.node.style.setProperty('--duo-arrow-angle',Math.atan2(y2-y1,Math.abs(x2-x1))*180/Math.PI+'deg');
+   return shot;
+  }});
+  return;
+ }
  if(kind==='fireball'){
   const aim=e.dst,dur=Math.max(.08,Number(e.travel)||.25);
   scheduled.push({at:startAt,draw:t=>{
@@ -1033,7 +1065,7 @@ function feedback(e){
   if(kind==='ult'&&a.ally&&a.id==='nightwatch')scheduled.push({at:startAt,draw:t=>skillLayer(board,'quake',feet(xy(a)),t,{seconds:.68})});
   return;
  }
- if(kind==='hit'&&action==='ult'&&['gunslinger','hunter'].includes(a.id)){
+ if(kind==='hit'&&action==='ult'&&!e.projectileResolved&&['gunslinger','hunter'].includes(a.id)){
   const key=e.cast+':'+q.key, n=strikes.get(key)||0;strikes.set(key,n+1);startAt+=Math.min(n,3)*.075;
  }
  const projectile=kind==='hit'&&travel,from=chest(xy(e.src),a),toward=chest(where,q);
@@ -1069,7 +1101,7 @@ function feedback(e){
   }
   return shot;
  }});
- if(kind==='hit'&&action&&a.reach<2&&!(a.ally&&a.id==='nightwatch'&&action==='ult')){
+ if(kind==='hit'&&action&&a.reach<2&&!(a.ally&&['nightwatch','warden'].includes(a.id)&&action==='ult')){
   const slashKey='blade:'+e.cast+':'+e.v;
   if(!scheduled.some(task=>task.key===slashKey))scheduled.push({at:startAt,key:slashKey,draw:t=>PM.slash(board,fxId,action,from,toward,t)});
  }
@@ -1084,11 +1116,13 @@ function feedback(e){
  const lowFX=PM.isGround(fxId,action||'pulse',kind);
  // Hit events can share a target in a multi-shot. Keep the damage labels,
  // but only one target effect per matching cast and target on a tick.
- const cue=a.ally?authoredBattleCue(a,kind,action,e):null;
+ const hunterImpact=a.ally&&a.id==='hunter'&&kind==='hit'&&['skill','ult'].includes(action);
+ const cue=hunterImpact?'duo-arrow-hit':a.ally?authoredBattleCue(a,kind,action,e):null;
  const signature=(cue||kind)+':'+e.cast+':'+e.v+':'+startAt;
  if(cue!==false&&!(kind==='stun'&&a.id==='frostmage')&&!scheduled.some(task=>task.key===signature))scheduled.push({at:sword?startAt:arrival,key:signature,
   draw:t=>{
    const hitAt=followsLive?xy(q):where;
+   if(hunterImpact)return skillLayer(board,'duo-arrow-hit',chest(hitAt,q),t,{seconds:.35,image:duoArt('arrow-hit')});
    if(cue==='cleric-verdict')return skillLayer(board,cue,feet(hitAt),t,{seconds:1,strip:swordFrames,drop:[-28,-14,0],track:()=>feet(xy(q))});
    if(cue==='druid-thorn-aura')return skillLayer(board,cue,feet(hitAt),t,{seconds:.86,strip:[thornFrames[0],thornFrames[1],thornFrames[1]],track:()=>feet(xy(q))});
    if(cue)return skillLayer(board,cue,groundCue.has(cue)?feet(hitAt):chest(hitAt,q),t,{seconds:cue==='ember-smolder'?.7:cue==='healing'?1.04:.55});

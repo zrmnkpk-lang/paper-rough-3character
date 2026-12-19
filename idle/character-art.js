@@ -192,7 +192,7 @@ function publishedSkillArt(q,id){
 function skillSection(q){
  const skills=skillsFor(q);
  const motionPlan=s=>['hero:hunter','hero:warden'].includes(q.id)&&['leader','passive','skill','ult'].includes(s.slot)?
-  '<a class="skill-standards-link" href="duo-skill-design.html?skill='+encodeURIComponent(q.slug+'.'+s.slot)+'" target="_blank" rel="noopener">动作与特效预案 ↗</a>':'';
+  '<a class="skill-standards-link" href="duo-skill-design.html?skill='+encodeURIComponent(q.slug+'.'+s.slot)+'" target="_blank" rel="noopener">实战已接入 · 查看动作与特效 ↗</a>':'';
 
  if(!skills.length)return '';
  const zoomButton=a=>{

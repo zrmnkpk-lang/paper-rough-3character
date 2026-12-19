@@ -2298,3 +2298,13 @@ body.stage-webgl .scene .board{z-index:6}
 .live-skill-cleric-passive {width:clamp(16px,4.4cqh,34px);aspect-ratio:1;z-index:96;}
 .live-skill-cleric-skill {width:clamp(45px,13cqh,114px);aspect-ratio:.9;z-index:100;}
 .live-skill-healing {width:clamp(35px,10cqh,85px);aspect-ratio:.95;transform:translate(-50%,-73%);opacity:.72;}
+
+/* Duo skill cues use their own painted layers; stealth keeps one HUD badge. */
+.unit-statuses span[data-status=stealth]{display:inline-flex;align-items:center;gap:1px;color:#ecdefd;background:#30223de8;padding:0 2px;}
+.unit-statuses span[data-status=stealth] img{width:clamp(12px,2vmin,17px);height:clamp(12px,2vmin,17px);}
+.unit-statuses span[data-status=stealth] b{padding-right:2px;}
+.live-skill-duo-pierce-arrow,.live-skill-duo-rain-arrow{transform:translate(-50%,-50%) scaleX(var(--duo-arrow-facing,1)) rotate(var(--duo-arrow-angle,0deg));}
+.live-skill-duo-pierce-arrow{width:clamp(42px,12cqh,100px);aspect-ratio:3;}
+.live-skill-duo-rain-arrow{width:clamp(25px,7cqh,60px);aspect-ratio:2.5;}
+.live-skill-duo-rain-target{width:clamp(20px,6cqh,46px);aspect-ratio:2;}
+.live-skill-duo-arrow-hit,.live-skill-duo-critical-flash,.live-skill-duo-shadow-haste,.live-skill-duo-quick-string{width:clamp(22px,8cqh,68px);}

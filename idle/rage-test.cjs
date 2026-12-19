@@ -21,9 +21,9 @@ for(let lv=0;lv<=5;lv++){
 {
  const {b,hero,enemy}=duel('hunter');
  hero.cd=enemy.cd=99;hero.stun=enemy.stun=99;
- for(let i=0;i<200;i++){b.step();assert.equal(b.events.length,0)}
+ for(let i=0;i<200;i++){b.step();assert.equal(b.events.filter(e=>e.kind!=='haste').length,0)}
  close(hero.rage,45);close(enemy.rage,45);
- enemy.stun=0;hero.stun=0;hero.cd=0;enemy.shield=999;b.step();
+ enemy.stun=0;hero.stun=0;hero.cd=0;hero.skill=99;enemy.shield=999;b.step();
  close(enemy.rage,45+n+received);
  enemy.immune=b.time+99;hero.cd=0;b.step();close(enemy.rage,45+2*n+received);
 }
@@ -34,8 +34,9 @@ for(let p=0;p<=P.skillCap;p++){
 {
  const {b,hero,enemy}=duel('hunter');
  enemy.hp=enemy.max=10000;hero.rage=100;hero.cd=0;b.step();
- close(hero.rage,0);close(enemy.rage,n+received);
- assert.equal(b.events.filter(e=>e.kind==='hit'&&e.u===hero.key&&e.v===enemy.key).length,4);
+ close(hero.rage,0);close(enemy.rage,n);hero.cd=99;
+ const impacts=[];for(let i=0;i<36;i++){b.step();impacts.push(...b.events.filter(e=>e.kind==='hit'&&e.u===hero.key&&e.v===enemy.key));}
+ assert.equal(impacts.length,8);close(enemy.rage,37*n+received);
 }
 {
  const {b,hero}=duel('frostmage',5);assert.equal(hero.rage,25);

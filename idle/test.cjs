@@ -137,6 +137,8 @@ for(const id of P.ids){
  assert(!P.pool(r).some(x=>x.id===id));
  for(const kind of ['basic','skill','ult']){
   const b=P.battle(r),u=b.units[0],enemy=b.units.find(x=>!x.ally);
+  // A Lv.5 Shadowstep consumes its opening cast before ordinary action checks.
+  if(id==='warden')for(let j=0;j<24;j++)b.step();
   u.hp*=.5;u.x=enemy.x;u.y=enemy.y+.5;u.cd=0;u.skill=kind==='skill'?0:5;u.rage=kind==='ult'?100:0;
   b.step();assert(b.events.some(e=>e.kind===kind&&e.u===0),id+' '+kind);
   if(kind==='basic'){const count=b.events.filter(e=>e.kind==='hit'&&e.u===0).length;assert(id==='blossom'?count>=1&&count<=3:count===1,id+' basic hit count');}
