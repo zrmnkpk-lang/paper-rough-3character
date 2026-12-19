@@ -3,6 +3,17 @@
 // already projected by the caller; this module has no gameplay state.
 const PaperEmberWave=(()=>{
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), mix=(a,b,t)=>a+(b-a)*t;
+ // Maintain the authored feet-level front through the last game cell. The
+ // visual continues at that screen speed until even the leaning tail is out.
+ const backwardTilt=(dir,weight,flutter)=>-dir*(.47+.25*weight+flutter*.08);
+ function outsideWave(opts,sceneWidth,sceneHeight){
+  const {src,dst,width,seconds}=opts;
+  const d=dst[0]-src[0],dir=Math.sign(d)||1;
+  const right=dir>0?100:0, tail=Math.max(7,width*sceneHeight/Math.max(1,sceneWidth)*1.24);
+  const finish=dir>0?Math.max(dst[0],right+tail):Math.min(dst[0],right-tail);
+  const move=Math.abs(finish-src[0]),rate=Math.abs(d)/Math.max(.05,seconds);
+  return {...opts,dst:[finish,dst[1]],seconds:seconds+Math.max(0,move-Math.abs(d))/Math.max(12,rate)};
+ }
  const rnd=n=>{const x=Math.sin(n*127.1+19.17)*43758.5453;return x-Math.floor(x)};
  const tau=2*Math.PI;
  function glow(c,x,y,w,h,color,opacity=1){
@@ -182,11 +193,11 @@ const PaperEmberWave=(()=>{
    const seed=i*17,s=i/(n-1)*2-1+(rnd(seed+1)-.5)*.041;
    const rootX=f-dir*size*(.025+.45*s*s+.06*rnd(seed+2)),rootY=y+s*b*.50;
    const w=size*(.17+.21*rnd(seed+6)),varH=.19+.31*rnd(seed+4)+.12*Math.abs(Math.sin(2.8*s+.7)),h=size*varH*(1-.57*Math.abs(s)**3);
-   const flutter=Math.sin(tick*8+seed)*.075, tilt=dir*(-.34+.37*rnd(seed+9)+flutter);
+   const tilt=backwardTilt(dir,rnd(seed+9),Math.sin(tick*8+seed));
    if(i%3===1)glow(c,rootX-dir*w*.08,rootY-h*.38,w*.63,h*.61,'#f969243c',arrive*.8);
    plume(c,rootX-dir*w*.33,rootY+h*.025,w*1.08,h*1.15,tilt-.12*dir,tick,seed,arrive*.73,dir<0);
    plume(c,rootX,rootY,w,h,tilt,tick+.09,seed+91,arrive,dir<0);
-   if(i%3!==0)plume(c,rootX-dir*w*.12,rootY+h*.025,w*.83,h*.63,tilt+.22*dir,tick+.23,seed+9,arrive*.82,dir<0);
+   if(i%3!==0)plume(c,rootX-dir*w*.12,rootY+h*.025,w*.83,h*.63,tilt+.13*dir,tick+.23,seed+9,arrive*.82,dir<0);
   }
   sparks(c,f-dir*b*.2,y,-dir*b*.67,b*.64,tick,b,low?13:39,29,arrive);
  }
@@ -204,21 +215,35 @@ const PaperEmberWave=(()=>{
   const pt=p=>[p[0]*w/100,p[1]*h/100];
   render(ctx,kind,t,{...opts,src:pt(opts.src),dst:pt(opts.dst||opts.src),span:opts.width*h/100,anchor:opts.anchor?pt(opts.anchor):null});
  }
+ function projectWave(board,host,opts){
+  const b=board.getBoundingClientRect(),h=host.getBoundingClientRect();
+  const x=p=>(b.left-h.left+p[0]*b.width/100)/Math.max(1,h.width)*100;
+  const y=p=>(b.top-h.top+p[1]*b.height/100)/Math.max(1,h.height)*100;
+  const src=[x(opts.src),y(opts.src)],dst=[x(opts.dst),y(opts.dst)],width=opts.width*b.height/Math.max(1,h.height);
+  return outsideWave({...opts,src,dst,width},h.width,h.height);
+ }
  function attach(board,kind,at,opts){
-  const node=document.createElement('canvas');node.className='ember-combat-canvas ember-combat-'+kind;node.dataset.emberFx=kind;node.setAttribute('aria-hidden','true');board.append(node);
-  const end=at+opts.seconds+(kind==='wave'?.76:0);
-  let elapsed=0,drawn=-1;
+  const wave=kind==='wave', host=wave?(board.closest('.world')||board):board;
+  const node=document.createElement('canvas');node.className='ember-combat-canvas ember-combat-'+kind;node.dataset.emberFx=kind;node.setAttribute('aria-hidden','true');host.append(node);
+  let elapsed=0,drawn=-1,settings=wave?projectWave(board,host,opts):opts;
+  let layout=host.clientWidth+':'+host.clientHeight;
   const a={set currentTime(ms){elapsed=Math.max(0,ms/1000);},cancel(){}};
   const follow=()=>{
-   const frame=Math.round(elapsed*(opts.still?8:opts.low?30:60));
-   if(frame===drawn)return;drawn=frame;
-   draw(node,board,kind,opts,elapsed);
+   const frame=Math.round(elapsed*(opts.still?8:opts.low?30:60)),next=host.clientWidth+':'+host.clientHeight;
+   if(frame===drawn&&next===layout)return;
+   if(wave&&layout!==next)settings=projectWave(board,host,opts);
+   drawn=frame;layout=next;
+   draw(node,host,kind,settings,elapsed);
    node.dataset.emberFrame=String(frame);
-   if(kind==='wave')node.dataset.front=String(mix(opts.src[0],opts.dst[0],clamp(elapsed/opts.seconds)));
+   if(wave){
+    node.dataset.front=String(mix(settings.src[0],settings.dst[0],clamp(elapsed/settings.seconds)));
+    node.dataset.exitTime=String(settings.seconds);
+   }
   };
   follow();
-  return {node,a,t:at,end,follow};
+  return {node,a,t:at,get end(){return at+settings.seconds+(wave?.50:0);},follow};
  }
- return Object.freeze({render,draw,attach});
+ return Object.freeze({render,draw,attach,outsideWave,backwardTilt});
+
 })();
 if(typeof module!=='undefined')module.exports=PaperEmberWave;

@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict');
 const http=require('node:http');
 const fs=require('node:fs');
+const Wave=require('./ember-wave.js');
 const path=require('node:path');
 const {chromium}=require('playwright');
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.svg':'image/svg+xml'};
@@ -11,6 +12,12 @@ const host=http.createServer((req,res)=>{
  if(!f.startsWith(__dirname+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();
  res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);
 });
+for(const [from,to,dir] of [[12,86,1],[88,14,-1]]){
+ const run=Wave.outsideWave({src:[from,45],dst:[to,45],width:40,seconds:.75},1440,900);
+ assert.ok(dir===1?run.dst[0]>100:run.dst[0]<0);
+ assert.ok(Math.abs((run.dst[0]-from)/run.seconds-(to-from)/.75)<1e-8);
+ for(const w of [0,.5,1])assert.ok(dir*Wave.backwardTilt(dir,w,-1)<-.3);
+}
 (async()=>{
  await new Promise(resolve=>host.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
@@ -30,7 +37,15 @@ const host=http.createServer((req,res)=>{
     const front=document.querySelector('[data-ember-fx=wave]'),board=front.parentElement;
     const pixels=front.getContext('2d').getImageData(0,0,front.width,front.height).data;
     let flame=0;for(let i=0;i<pixels.length;i+=4)if(pixels[i]>135&&pixels[i+3]>65)flame++;
-    const movement=+front.dataset.front,screenLeft=xy(src)[0],screenRight=xy(dst)[0];
+    const brect=document.querySelector('.board').getBoundingClientRect(),wrect=board.getBoundingClientRect();
+    const toWorld=x=>(brect.left-wrect.left+x*brect.width/100)/wrect.width*100;
+    const movement=+front.dataset.front,screenLeft=toWorld(xy(src)[0]),screenRight=toWorld(xy(dst)[0]),exitTime=+front.dataset.exitTime;
+    now(.64);
+    const battleEdge=+front.dataset.front;
+    now(exitTime-.02);
+    const exited=+front.dataset.front>100,sceneWide=wrect.width===innerWidth;
+    now(exitTime+.52);
+    const cleaned=!front.isConnected;
     now(.66);
     const hit={u:a.key,v:q.key,action:'ult',kind:'hit',at:.70,src:a,dst:q,amount:6,delta:-6,delayed:true,projectileResolved:true};
     feedback(hit);feedback({...hit,v:v.key,dst:v,dot:true});
@@ -72,11 +87,12 @@ const host=http.createServer((req,res)=>{
     feedback({...act,kind:'taunt',v:stunnedTarget.key,dst:stunnedTarget});
     now(32.28);
     const taunt=[...document.querySelectorAll('[data-skill-fx^=nightwatch]')].map(x=>x.dataset.skillFx).sort();
-    return {flame,impact,rim,movement,screenLeft,screenRight,badges,short,unique,missiles,emberSignatures,states,before,taunt,cleared:first.children.length,width:document.documentElement.scrollWidth};
+    return {flame,impact,rim,movement,battleEdge,exitTime,exited,sceneWide,cleaned,screenLeft,screenRight,badges,short,unique,missiles,emberSignatures,states,before,taunt,cleared:first.children.length,width:document.documentElement.scrollWidth};
    });
    assert.ok(row.flame>200);assert.equal(row.impact,1);assert.equal(row.rim,true);
    // The CSS inline position is the start anchor; Web Animations drives the actual front.
    assert.ok(row.screenLeft<row.movement&&row.movement<row.screenRight);
+   assert.ok(Math.abs(row.battleEdge-row.screenRight)<1);assert.ok(row.exitTime>.64&&row.exited&&row.sceneWide&&row.cleaned);
    assert.deepEqual(row.badges,['sleep','weakness','burn']);assert.equal(row.short,2);assert.equal(row.unique,true);
    assert.equal(row.missiles,2);assert.equal(row.cleared,0);assert.deepEqual(row.emberSignatures,['ember-smolder']);assert.deepEqual(row.states.map(s=>s[0]),[1,2,3]);assert.deepEqual(row.states.map(s=>s[2]),[row.before,row.before,row.before-50]);assert.ok(+row.states[0][1].slice(0,-1)<+row.states[1][1].slice(0,-1));assert.deepEqual(row.taunt,['nightwatch-leader','nightwatch-opening-mark']);assert.equal(row.width,viewport.width);assert.deepEqual(errors,[]);
    await page.close();

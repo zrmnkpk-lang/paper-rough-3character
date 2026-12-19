@@ -83,7 +83,7 @@ function renderStage(s){
    active.slice(0,3).forEach(([x,y])=>show(material,x,y-19,2,17,"bolt"));
    group("ember-smolder",active.slice(0,3),3,-9,11);break;
   case "ember.ult":
-   phaseText=["杖尖聚火 · 火种贴地成弧","弧形焰锋 · 横推战场","撞击爆焰 · 焦痕和余烬散开"];const wave=make("canvas","ember-preview-canvas");wave.setAttribute("aria-hidden","true");e.append(wave);break;
+   phaseText=["杖尖聚火 · 火种贴地成弧","火舌后倾 · 焰锋横推","命中后继续推进 · 火尾扫出画面"];const wave=make("canvas","ember-preview-canvas");wave.setAttribute("aria-hidden","true");e.append(wave);break;
   case "druid.passive":three(friends[2][0],friends[2][1]-14,17);break;
   case "druid.skill":
    phaseText=["藤条贴地长出","脚边环绕持续","近战命中时反刺"];
@@ -118,11 +118,14 @@ function renderStage(s){
  play();
 }
 function stop(){for(const timer of sequenceTimers)clearTimeout(timer);sequenceTimers=[];cancelAnimationFrame(waveFrame);}
+const previewWaveGeometry=stage=>PaperEmberWave.outsideWave({src:[24,65],dst:[85,65],width:61,seconds:.75},stage.clientWidth,stage.clientHeight);
 function drawWavePreview(t){
  const canvas=$(".ember-preview-canvas");if(!canvas)return;
  const stage=$("#stage"),opts={src:[24,65],dst:[85,65],width:61,seconds:.75},still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const extended=previewWaveGeometry(stage);
  if(t<.32){PaperEmberWave.draw(canvas,stage,"charge",{...opts,src:[22,71],anchor:[18,31],width:32,seconds:.32,still},t);return;}
- PaperEmberWave.draw(canvas,stage,"wave",{...opts,still},t-.32);
+ PaperEmberWave.draw(canvas,stage,"wave",{...extended,still},t-.32);
+ canvas.dataset.front=String(extended.src[0]+(extended.dst[0]-extended.src[0])*Math.min(1,(t-.32)/extended.seconds));
  for(const [x,y,start] of [[66,54,.86],[76,80,.99]])if(t>=start&&t<start+.57)PaperEmberWave.draw(canvas,stage,"impact",{...opts,src:[x,y],width:24,seconds:.57,clear:false,still},t-start);
 }
 function frameTo(n,sample=true){
@@ -137,11 +140,11 @@ function play(){
  if($(".ember-preview-canvas")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
   const start=performance.now();let last=0;
   const step=now=>{
-   const t=Math.min(1.8,(now-start)/1000),phase=t<.32?1:t<.99?2:3;
+   const duration=.32+previewWaveGeometry($("#stage")).seconds+.47;
+   const t=Math.min(duration,(now-start)/1000),phase=t<.32?1:t<.99?2:3;
    if(phase!==last){frameTo(phase,false);last=phase;}
    drawWavePreview(t);
-   if(t<1.8)waveFrame=requestAnimationFrame(step);
-   else drawWavePreview(1.04);
+   if(t<duration)waveFrame=requestAnimationFrame(step);
   };
   waveFrame=requestAnimationFrame(step);return;
  }

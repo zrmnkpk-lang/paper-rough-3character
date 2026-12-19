@@ -1255,7 +1255,8 @@ function paint(){
  const pending=[];
  for(const task of scheduled.sort((a,b)=>a.at-b.at)){
   if(task.at>visual){pending.push(task);continue}
-  const p=task.draw(task.at);if(p)present.push(p);
+  const p=task.draw(task.at);
+  if(p){present.push(p);if(endAt!==null&&p.node.dataset.emberFx==='wave')endAt=Math.max(endAt,p.end);}
  }
  scheduled=pending;
  present=present.filter(p=>{if(visual>=p.end){p.a.cancel();p.node.remove();return false}p.a.currentTime=(visual-p.t)*1000;return true});
@@ -1375,7 +1376,7 @@ function loop(now){
   while(carry>=.05&&!b.result){b.step();b.events.forEach(feedback);carry-=.05}
   visual=b.time+carry;
   const ultHold=key=>webglUlts.has(key)&&Stage?.mode==='webgl'&&!lessMotion.matches?1.12:2;
-  if(b.result)endAt=Math.max(visual+.63,...scheduled.map(x=>x.at+.38),...[...ultCards].map(([key,at])=>at+ultHold(key)),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
+  if(b.result)endAt=Math.max(visual+.63,...present.filter(x=>x.node.dataset.emberFx==='wave').map(x=>x.end),...scheduled.map(x=>x.at+.38),...[...ultCards].map(([key,at])=>at+ultHold(key)),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
  }else visual+=dt;
  paint();sync();for(const prop of present)prop.follow?.();
  Stage?.stepBattleClock(visual,paused,speed);
