@@ -38,17 +38,33 @@ const {chromium}=require('playwright');
     const missiles=document.querySelectorAll('[data-spell=fireball]').length;
     Object.assign(q,{burnStacks:0,weakness:0,sleep:0});
     now(1.10);
-    feedback({kind:'leader-visual',u:a.key,v:a.key,action:'leader',delayed:true,at:1.14,src,dst:a});
+
     feedback({kind:'burn',u:a.key,v:q.key,action:'basic',delayed:true,at:1.15,src,dst:q});
     now(1.22);
     const emberSignatures=[...board.querySelectorAll('.live-skill-art')].map(i=>i.dataset.skillFx).sort();
-    return {finite,movement,screenLeft,screenRight,badges,short,unique,missiles,emberSignatures,cleared:first.children.length,width:document.documentElement.scrollWidth};
+    r=P.startSquad('cleric',['cleric','paladin','nightwatch']);field(true);cancelAnimationFrame(tick);
+    const cleric=b.units.find(u=>u.id==='cleric'),target=b.units.find(u=>!u.ally);
+    const prep={kind:'hit',u:cleric.key,v:target.key,action:'leader',at:30,amount:50,delta:-50,src:cleric,dst:target};
+    const before=shown[target.key].hp;
+    feedback(prep);
+    const states=[];
+    for(const t of [30.11,30.44,30.71]){
+     now(t);const sword=document.querySelector('.live-skill-cleric-verdict');
+     states.push([+sword.dataset.fxFrame,sword.style.top,shown[target.key].hp]);
+    }
+    const stunnedTarget=b.units.filter(u=>!u.ally)[1],guard=b.units.find(u=>u.id==='nightwatch');
+    const act={u:guard.key,v:guard.key,action:'leader',at:32,src:guard,dst:guard};
+    feedback({...act,kind:'leader'});
+    feedback({...act,kind:'taunt',v:stunnedTarget.key,dst:stunnedTarget});
+    now(32.28);
+    const taunt=[...document.querySelectorAll('[data-skill-fx^=nightwatch]')].map(x=>x.dataset.skillFx).sort();
+    return {finite,movement,screenLeft,screenRight,badges,short,unique,missiles,emberSignatures,states,before,taunt,cleared:first.children.length,width:document.documentElement.scrollWidth};
    });
    assert.ok(row.finite>.70&&row.finite<.74);
    // The CSS inline position is the start anchor; Web Animations drives the actual front.
    assert.ok(row.screenLeft<row.screenRight);
    assert.deepEqual(row.badges,['sleep','weakness','burn']);assert.equal(row.short,2);assert.equal(row.unique,true);
-   assert.equal(row.missiles,2);assert.equal(row.cleared,0);assert.deepEqual(row.emberSignatures,['ember-smolder','ember-warmth']);assert.equal(row.width,viewport.width);assert.deepEqual(errors,[]);
+   assert.equal(row.missiles,2);assert.equal(row.cleared,0);assert.deepEqual(row.emberSignatures,['ember-smolder']);assert.deepEqual(row.states.map(s=>s[0]),[1,2,3]);assert.deepEqual(row.states.map(s=>s[2]),[row.before,row.before,row.before-50]);assert.ok(+row.states[0][1].slice(0,-1)<+row.states[1][1].slice(0,-1));assert.deepEqual(row.taunt,['nightwatch-leader','nightwatch-opening-mark']);assert.equal(row.width,viewport.width);assert.deepEqual(errors,[]);
    await page.close();
    console.log('skill delivery, status row, and fire wave UI',viewport.width,'PASS');
   }

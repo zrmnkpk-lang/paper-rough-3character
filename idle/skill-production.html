@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>技能制作 · 同行之书</title><link rel="stylesheet" href="skill-production.css?v=distinct1"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>技能制作 · 同行之书</title><link rel="stylesheet" href="skill-production.css?v=frames1"></head>
 <body><main>
-<header class="mast"><div><p class="series">折昼残章 · 同行之书</p><h1>技能制作</h1><p class="sub">6 位英雄 · 24 项独立技能特效</p></div><nav aria-label="关联页面"><a href="#all-effects">24 招一起比较</a><a href="character-art.html">角色美术资产库</a><a href="art-standards.html#skills">技能规范</a><a href="./?balance=official">开发版游戏</a></nav></header>
+<header class="mast"><div><p class="series">折昼残章 · 同行之书</p><h1>技能制作</h1><p class="sub">6 位英雄 · 24 项技能 · 图标与三帧表现分开</p></div><nav aria-label="关联页面"><a href="#all-effects">24 招一起比较</a><a href="character-art.html">角色美术资产库</a><a href="art-standards.html#skills">技能规范</a><a href="./?balance=official">开发版游戏</a></nav></header>
 <nav id="heroes" class="roster" aria-label="英雄"></nav>
 <div class="board"><section class="view" aria-labelledby="view-title"><header class="view-header"><div><p class="series" id="stage-role">英雄特效</p><h2 id="view-title"></h2></div><button type="button" id="replay">重播样片</button></header>
 <div class="stage" id="stage" aria-label="技能效果场景示意"><i class="stage-grid" aria-hidden="true"></i><div id="area" class="area"></div><div id="actors"></div><div id="effects"></div></div>
 <div class="stage-meta"><span id="stage-caption"></span><small>纸片立绘为现有资产。此处用于查看效果和判定，不代表实时战斗。</small></div>
-<nav id="skills" class="skills" aria-label="技能位置"></nav></section>
+<nav id="skills" class="skills" aria-label="技能位置"></nav><div id="frames" class="frame-strip" aria-label="三帧分镜"><button type="button" data-frame="1">第 1 帧</button><button type="button" data-frame="2">第 2 帧</button><button type="button" data-frame="3">第 3 帧</button><span id="frame-label" aria-live="polite"></span></div></section>
 <aside id="sheet" class="sheet" aria-live="polite"></aside></div>
-<section class="sample-shelf"><p class="series">素材分拆</p><h2>该角色的四种技能特效</h2><p>每招独立原件，与头顶状态图标分开。点击技能名切换场景，也可以打开原件核对。</p><div id="samples" class="samples"></div></section>
+<section class="sample-shelf"><p class="series">素材分拆</p><h2>该角色的四招独立素材</h2><p>纯数值技能只显示图标；会出手的技能有独立表现。点击技能名切换场景，也可以打开原件核对。</p><div id="samples" class="samples"></div></section>
 <details id="all-effects" class="sample-shelf"><summary>24 招原件总览</summary><p>每行同一英雄。共用的状态图标不在这张表里。</p><div id="all-samples"></div></details>
-</main><script src="skill-production-data.js?v=skillset2"></script><script src="skill-production.js?v=distinct1"></script></body></html>
+</main><script src="skill-production-data.js?v=skillset2"></script><script src="skill-production.js?v=frames1"></script></body></html>

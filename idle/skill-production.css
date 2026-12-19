@@ -23,3 +23,22 @@
 .effect-overview-row{border-top:1px solid var(--edge);margin-top:10px;padding-top:9px;}
 .effect-overview-row h3{font-size:13px;color:var(--gold);}
 .effect-overview-row button{width:100%;margin-top:6px;padding:5px 3px;font-size:11px;}
+
+.stage [data-phase]{visibility:hidden}
+.stage[data-frame="1"] [data-phase="1"],.stage[data-frame="2"] [data-phase="2"],.stage[data-frame="3"] [data-phase="3"]{visibility:visible}
+.frame-strip{border-top:1px solid var(--edge);display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:9px 10px;font-size:12px}
+.frame-strip[hidden]{display:none}
+.frame-strip button{padding:4px 8px}
+.frame-strip span{color:#e9c998;margin-left:3px}
+.quiet-icon{display:block;width:56px;height:56px;object-fit:contain;margin:10px 0 5px;border:1px solid #948060;border-radius:50%;background:#302924;padding:5px}
+.fx.charge{opacity:.54}
+.fx.afterglow,.fx.quiet-layer{opacity:.64}
+.fx.thorn-aura{height:23%;transform:translate(-50%,-48%);filter:none}
+.fx.slow-heal{opacity:.60;object-position:bottom}
+.fx.body-heal{opacity:.92;filter:none}
+.fx.verdict{height:46%;transform:translate(-50%,-72%);opacity:1}
+.fx.bolt{opacity:1}
+.scene-state{position:absolute;left:var(--x);top:var(--y);width:20px;height:20px;object-fit:contain;transform:translate(-50%,-50%);z-index:6}
+.stage[data-frame="1"] .actor.gesture{transform:translate(-52%,-89%) rotate(-7deg)}
+.stage[data-frame="2"] .actor.gesture{transform:translate(-43%,-94%) rotate(10deg)}
+.stage[data-frame="3"] .actor.gesture{transform:translate(-50%,-89%) rotate(1deg)}

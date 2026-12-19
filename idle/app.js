@@ -751,60 +751,73 @@ function skillProjectile(a,action,source){
 }
 // Authored layers follow simulation time, not an independent CSS clock.
 const skillPaint=Object.freeze({bulwark:'bulwark',quake:'lantern-quake',firewave:'fire-wave',vines:'thorn-vines',sleep:'sleep-mist',healing:'holy-heal'});
-const leaderPaint=Object.freeze({ember:'ember-warmth',paladin:'paladin-leader',nightwatch:'nightwatch-leader',druid:'druid-leader',blossom:'blossom-leader'});
+const swordFrames=['cleric-verdict-1','cleric-verdict-2','cleric-verdict-3'];
+const thornFrames=['druid-thorn-aura-1','druid-thorn-aura-2','druid-thorn-aura-3'];
 function authoredBattleCue(a,kind,action,e){
- if(kind==='leader-visual')return leaderPaint[a.id]||null;
- if(kind==='leader'&&a.id==='nightwatch')return 'nightwatch-leader';
- if(kind==='guard-visual'&&a.id==='paladin')return 'paladin-passive';
  if(a.id==='ember'&&kind==='burn')return 'ember-smolder';
  if(a.id==='paladin'){
   if(kind==='shield')return e.shieldSource==='paladin-ult'?'paladin-ult':'bulwark';
-  if(kind==='ward')return false; // Same ult, same recipient: shield already owns its layer.
+  if(kind==='ward')return false;
  }
  if(a.id==='nightwatch'){
-  if(kind==='shield'&&e.shieldSource==='nightwatch-hit')return 'nightwatch-passive';
-  if(kind==='shield'&&action==='skill')return false; // Taunt owns the targeted short cue.
-  if(kind==='taunt'&&action==='skill')return 'nightwatch-skill';
+  if(kind==='shield'&&e.shieldSource==='nightwatch-hit')return false;
+  if(kind==='shield'&&e.shieldSource==='nightwatch-act')return 'nightwatch-passive';
+  if(kind==='taunt')return action==='leader'?'nightwatch-opening-mark':action==='skill'?'nightwatch-challenge-mark':false;
+  if(kind==='hit'&&action==='ult')return 'nightwatch-quake-hit';
+  if(kind==='stun'&&action==='ult')return false;
  }
  if(a.id==='druid'){
   if(kind==='root')return 'vines';
-  if(kind==='thorns')return 'druid-skill';
+  if(kind==='thorns')return 'druid-thorn-aura';
   if(kind==='shield'&&action==='passive')return 'druid-passive';
  }
  if(a.id==='blossom'){
-  if(kind==='mark'&&action==='basic')return 'blossom-passive';
+  if(kind==='mark'&&action==='basic')return false; // Arrow flight and shared 易伤 icon are the whole cue.
   if(kind==='weakness'&&action==='skill')return 'blossom-skill';
   if(kind==='sleep'&&action==='ult')return 'sleep';
  }
  if(a.id==='cleric'){
-  if(kind==='hit'&&action==='leader')return 'cleric-leader';
+  if(kind==='hit'&&action==='leader')return 'cleric-verdict';
   if(kind==='heal'&&action==='basic')return 'cleric-passive';
   if(['heal','cleanse'].includes(kind)&&action==='skill')return 'cleric-skill';
   if(kind==='regen')return 'healing';
+  if(kind==='heal'&&action==='ult')return false; // Low ongoing glow, not ten separate healing bursts.
  }
  return null;
 }
-const groundCue=new Set(['quake','vines','druid-skill','ember-warmth','sleep']);
-function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55}={}){
+const groundCue=new Set(['quake','vines','druid-thorn-aura','nightwatch-quake-hit','sleep','cleric-verdict','healing']);
+const visualInk=id=>'url("assets/skill-production/'+id+'.webp?v=frames1")';
+function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55,strip=null,drop=null,track=null}={}){
  const n=document.createElement('span');
  n.className='live-skill-art live-skill-'+type;n.dataset.skillFx=type;n.setAttribute('aria-hidden','true');
  n.style.left=p[0]+'%';n.style.top=p[1]+'%';
- n.style.setProperty('--live-skill-image','url("assets/skill-production/'+(skillPaint[type]||type)+'.webp?v=distinct1")');
+ n.style.setProperty('--live-skill-image',visualInk(strip?.[0]||skillPaint[type]||type));
  if(type==='firewave'){
   n.style.height=width+'%';n.style.setProperty('--wave-facing',dst[0]>=p[0]?'1':'-1');
  }
  board.append(n);
- const still=lessMotion.matches, frames=dst?[
-  {left:p[0]+'%',top:p[1]+'%',opacity:.95},
-  {left:dst[0]+'%',top:dst[1]+'%',opacity:.95,offset:.94},
-  {left:dst[0]+'%',top:dst[1]+'%',opacity:0}
- ]:still?[{opacity:.98},{opacity:0}]:[
-  {opacity:.34,scale:'.82'},{opacity:1,scale:'1',offset:.24},{opacity:0,scale:'1.04'}
+ const still=lessMotion.matches;
+ const frames=dst?[
+  {left:p[0]+'%',top:p[1]+'%',opacity:.96,offset:0},
+  {left:(p[0]+dst[0])/2+'%',top:(p[1]+dst[1])/2+'%',opacity:1,offset:.5},
+  {left:dst[0]+'%',top:dst[1]+'%',opacity:.45,offset:1}
+ ]:strip?[
+  {opacity:1},{opacity:1,offset:.84},{opacity:.55}
+ ]:still?[{opacity:1},{opacity:.94},{opacity:.56}]:[
+  {opacity:.38,scale:'.78'},{opacity:1,scale:'1.02',offset:1/3},{opacity:.38,scale:'1.06'}
  ];
- const a=n.animate(frames,{duration:seconds*1000,fill:'both',easing:'linear'});
+ const a=n.animate(frames,{duration:seconds*1000,fill:'both',easing:dst?'linear':'steps(1,end)'});
  a.pause();a.currentTime=0;
- return {node:n,a,t:at,end:at+seconds};
+ let last=-1;
+ const follow=()=>{
+  const phase=still&&drop?2:Math.min(2,Math.floor((a.currentTime||0)/(seconds*1000)*3));
+  if(phase!==last){n.dataset.fxFrame=String(phase+1);if(strip)n.style.setProperty('--live-skill-image',visualInk(strip[phase]));last=phase;}
+  if(track||drop){const at=track?.()||p;n.style.left=at[0]+'%';const y=at[1]+(drop?.[phase]||0);n.style.top=(drop&&phase<2?Math.max(20,y):y)+'%';}
+ };
+ follow();
+ return {node:n,a,t:at,end:at+seconds,follow};
 }
+
 const liveStatusSpec=[
  ['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
  ['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
@@ -830,9 +843,9 @@ function feedback(e){
  const a=b.units[e.u],q=b.units[e.v];if(!a||!q)return;
  const el=document.getElementById('u'+q.key),board=el?.parentNode;if(!board)return;
  const fxId=a.ally?a.id:enemyArt(a);
- const {at,action,kind}=e,off=e.delayed?0:PM.release(action);
+ const {at,action,kind}=e,off=e.delayed||!["basic","skill","ult"].includes(action)?0:PM.release(action);
  const missile=PaperNormalShot.source(a),anchor=action==='basic'?missile:null;
- const travel=Boolean(!e.delayed&&!e.projectileResolved&&(anchor||PM.travel(fxId,action))),where=xy(e.dst);
+ const travel=Boolean(action!=='leader'&&!e.delayed&&!e.projectileResolved&&(anchor||PM.travel(fxId,action))),where=xy(e.dst);
  const still=lessMotion.matches;
  const chest=([x,y],u)=>[x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)],feet=([x,y])=>[x,y-.4];
  let startAt=at+(action?off:0);
@@ -855,10 +868,21 @@ function feedback(e){
   return;
  }
 
+ if(a.ally&&a.id==='nightwatch'&&kind==='leader'){
+  acting.set(a.key,{type:'skill',at,dir:1});
+  scheduled.push({at:startAt,draw:t=>skillLayer(board,'nightwatch-leader',chest(xy(a),a),t,{seconds:.8})});
+  scheduled.push({at:startAt+.12,draw:t=>castName(board,a,'skill',t,H[a.id].leader.split('｜')[0])});
+  return;
+ }
+ if(a.ally&&kind==='thorns-hit'){
+  scheduled.push({at:startAt,draw:t=>skillLayer(board,'druid-thorn-snap',feet(xy(a)),t,{seconds:.35,strip:[thornFrames[1],thornFrames[2],thornFrames[1]],track:()=>feet(xy(a))})});
+  return;
+ }
  if(['basic','skill','ult'].includes(kind)){
   if(a.ally||kind==='basic')acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
   if(a.ally&&kind==='ult')ultCards.set(a.key,at);
   if(kind==='skill'||kind==='ult')scheduled.push({at:startAt,draw:t=>castName(board,a,kind,t)});
+  if(kind==='skill'&&a.ally&&a.id==='nightwatch')scheduled.push({at:startAt,draw:t=>skillLayer(board,'nightwatch-skill',chest(xy(a),a),t,{seconds:.62})});
   if(kind==='ult'&&a.ally&&a.id==='nightwatch')scheduled.push({at:startAt,draw:t=>skillLayer(board,'quake',feet(xy(a)),t,{seconds:.68})});
   return;
  }
@@ -894,11 +918,12 @@ function feedback(e){
   }
   return shot;
  }});
- if(kind==='hit'&&action&&a.reach<2){
+ if(kind==='hit'&&action&&a.reach<2&&!(a.ally&&a.id==='nightwatch'&&action==='ult')){
   const slashKey='blade:'+e.cast+':'+e.v;
   if(!scheduled.some(task=>task.key===slashKey))scheduled.push({at:startAt,key:slashKey,draw:t=>PM.slash(board,fxId,action,from,toward,t)});
  }
- const arrival=startAt+(kind==='hit'?flight:0);
+ const sword=a.ally&&a.id==='cleric'&&kind==='hit'&&action==='leader';
+ const arrival=startAt+(kind==='hit'?flight:0)+(sword?2/3:0);
  const followsLive=Boolean(anchor&&kind==='hit');
  if(e.delta||e.shieldDelta)scheduled.push({at:arrival,draw:()=>{
   const visible=shown[e.v];visible.hp+=e.delta;
@@ -910,15 +935,17 @@ function feedback(e){
  // but only one target effect per matching cast and target on a tick.
  const cue=a.ally?authoredBattleCue(a,kind,action,e):null;
  const signature=(cue||kind)+':'+e.cast+':'+e.v+':'+startAt;
- if(cue!==false&&!(kind==='stun'&&a.id==='frostmage')&&!scheduled.some(task=>task.key===signature))scheduled.push({at:arrival,key:signature,
+ if(cue!==false&&!(kind==='stun'&&a.id==='frostmage')&&!scheduled.some(task=>task.key===signature))scheduled.push({at:sword?startAt:arrival,key:signature,
   draw:t=>{
    const hitAt=followsLive?xy(q):where;
-   if(cue)return skillLayer(board,cue,groundCue.has(cue)?feet(hitAt):chest(hitAt,q),t,{seconds:cue==='ember-warmth'?1.05:cue==='ember-smolder'?.7:.55});
+   if(cue==='cleric-verdict')return skillLayer(board,cue,feet(hitAt),t,{seconds:1,strip:swordFrames,drop:[-28,-14,0],track:()=>feet(xy(q))});
+   if(cue==='druid-thorn-aura')return skillLayer(board,cue,feet(hitAt),t,{seconds:.86,strip:[thornFrames[0],thornFrames[1],thornFrames[1]],track:()=>feet(xy(q))});
+   if(cue)return skillLayer(board,cue,groundCue.has(cue)?feet(hitAt):chest(hitAt,q),t,{seconds:cue==='ember-smolder'?.7:cue==='healing'?1.04:.55});
    return PM.burst(board,fxId,action||'pulse',kind,lowFX?feet(hitAt):chest(hitAt,q),t);
   }});
  if(['heal','hit','revive'].includes(kind))scheduled.push({at:arrival,draw:t=>label(board,followsLive?{...e,dst:q}:e,q,t)});
 }
-function castName(board,u,kind,at){
+function castName(board,u,kind,at,caption){
  const n=document.createElement('span'),actor=document.getElementById('u'+u.key);
  if(!actor)return null;
  // Only the latest cast owns the name slot for this actor.
@@ -929,7 +956,7 @@ function castName(board,u,kind,at){
   }
  }
  n.className='cast-name '+kind;
- n.dataset.actor=String(u.key);n.textContent=skillNames(u,kind);board.appendChild(n);
+ n.dataset.actor=String(u.key);n.textContent=caption||skillNames(u,kind);board.appendChild(n);
  const dur=kind==='ult'?1.05:.82;
  const follow=()=>{
   // Read after units have been positioned and the paper scale for this frame is final.
@@ -1041,6 +1068,8 @@ function sync(){
   shieldBar.title='护盾 '+Math.ceil(visible.shield)+' / '+Math.ceil(visible.shieldPeak);
   el.classList.toggle('has-shield',hasShield);
   el.classList.toggle('is-smoldering',live&&u.burnStacks>0);
+  el.classList.toggle('has-thorn-aura',live&&u.thorns>b.time);
+  el.classList.toggle('has-slow-heal',live&&u.regen>b.time);
   if(!u.ally)el.querySelector('.enemy-rage i').style.width=u.rage+'%';
   syncUnitStatuses(u,el,b.time);
   if(u.ally){

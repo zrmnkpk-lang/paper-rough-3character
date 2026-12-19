@@ -36,18 +36,29 @@ const server=http.createServer((req,res)=>{
     for(const slot of ['leader','passive','skill','ult']){
      await p.locator('[data-slot='+slot+']').click();
      assert.match(p.url(),new RegExp('hero='+id+'.*skill='+slot));
-     assert.equal(await p.locator('#sheet ol li').count(),3);
-     const rows=await p.locator('#effects img').evaluateAll(imgs=>imgs.map(i=>i.getAttribute('src')));
-     assert.ok(rows.length,id+'.'+slot+' has a dedicated effect');
-     const unique=[...new Set(rows)];
-     assert.equal(unique.length,1,id+'.'+slot+' has a single signature source');
-     assert.equal(signatureSources.has(unique[0]),false,id+'.'+slot+' must not copy another skill');
-     signatureSources.add(unique[0]);
-     for(const image of await p.locator('#effects img').all())assert.ok(await image.evaluate(i=>i.decode().then(()=>i.naturalWidth>0,()=>false)),id+'.'+slot+' preview asset decodes');
+     const silent=['paladin.leader','paladin.passive','nightwatch.passive','ember.leader','druid.leader','blossom.leader'].includes(id+'.'+slot);
+     if(silent){
+      assert.equal(await p.locator('#effects img').count(),0);
+      assert.equal(await p.locator('#sheet .quiet-icon').count(),1);
+      assert.equal(await p.locator('#replay').isVisible(),false);
+     }else{
+      assert.equal(await p.locator('#sheet ol li').count(),3);
+      for(const phase of [1,2,3]){
+       await p.locator('#frames [data-frame="'+phase+'"]').click();
+       assert.equal(await p.locator('#stage').getAttribute('data-frame'),String(phase));
+      }
+      const rows=await p.locator('#effects img').all();
+      assert.ok(rows.length,id+'.'+slot);
+      for(const image of rows)assert.ok(await image.evaluate(i=>i.decode().then(()=>i.naturalWidth>0,()=>false)),id+'.'+slot+' asset decodes');
+     }
+     const key=await p.locator('#samples img').nth(['leader','passive','skill','ult'].indexOf(slot)).getAttribute('src');
+     assert.equal(signatureSources.has(key),false,id+'.'+slot+' must not copy another skill');signatureSources.add(key);
     }
     await p.locator('#replay').click();
    }
    assert.equal(signatureSources.size,24);
+   await p.locator('[data-hero=cleric]').click();await p.locator('[data-slot=leader]').click();
+   for(const n of [1,2,3])assert.ok(await p.locator('#effects .verdict[data-phase="'+n+'"][data-asset="cleric-verdict-'+n+'"]').count()>0);
    await p.getByRole('link',{name:'24 招一起比较'}).click();
    assert.equal(await p.locator('#all-samples img').count(),24);
    const proof=await p.evaluate(async()=>{
