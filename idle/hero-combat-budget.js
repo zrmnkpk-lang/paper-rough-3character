@@ -10,9 +10,23 @@ const PaperHeroBudget=(()=>{
   Object.entries({basic:.5*passiveScale,skill:2,ult:5}).map(([slot,base])=>[slot,Object.freeze(factors.map(x=>base*x))])
  ));
  const level=l=>Math.max(0,Math.min(skillCap,Math.floor(Number(l)||0)));
+ const redesign=Object.freeze({
+  ember:['温热｜全队自然怒气每秒额外回复 1 点','叠燃','三簇流火','燎原火浪'],
+  paladin:['晨光礼赞｜全队获得的护盾 +30%','近身壁垒','坚守','群光庇护'],
+  nightwatch:['开场挑战｜开战立即嘲讽全场敌人 5 秒','守夜壁垒','挑战','镇夜震击'],
+  druid:['精灵族庇护｜德鲁伊给精灵的治疗与护盾 +50%','前线护苔','荆棘庇护','荆棘缠绕'],
+  blossom:['先声｜全队施加的控制和减益持续时间 +25%','裂羽','衰风','眠风'],
+  cleric:['恩典清算｜第 30、45 秒以有效治疗的 50% 伤害均分给敌人','圣言余响','速愈','长祝']
+ });
+ const redesignGrowth=l=>[.8,1,4/3,5/3,2,2][level(l)];
+ const blossomVulnerability=l=>[.12,.15,.17,.19,.20,.20][level(l)];
+ const blossomWeakness=l=>[.25,.30,.33,.36,.40,.40][level(l)];
+ const blossomSleep=l=>[2,2.5,3,3.5,4,6][level(l)];
+ const druidVines=l=>[[2,.20],[2.5,.25],[3,1/3],[3.5,5/12],[4,.5],[3,.5]][level(l)];
+ const redesignedCooldown=id=>({nightwatch:15,druid:15})[id]||8;
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
  const isCapstone=l=>level(l)===skillCap;
- const cooldownSeconds=(id,lv)=>{if(typeof id==='object'){lv=id.skills[0];id=id.id}return id==='frostmage'?8-total('basic',lv):8};
+ const cooldownSeconds=(id,lv)=>{if(typeof id==='object'){lv=id.skills[0];id=id.id}return id==='frostmage'?8-total('basic',lv):redesignedCooldown(id)};
  const wardenLeech=l=>.9*total('basic',l)*(isCapstone(l) ? .5:1);
  const damageTaken=(id,l,hpFraction)=>{
   const p=total('basic',l),four=isCapstone(l);
@@ -259,15 +273,60 @@ const PaperHeroBudget=(()=>{
    case 'cleric':return group('全体存活友军',k=>restore(n*(f?.66:1)*k))+(f?'；另复苏最先找到的一名阵亡友军并使其'+restore(n*.34)+'（不超过最大生命），若无人阵亡则治疗生命比例最低的友军':'')+'。';
   }
  }
+ function redesignDescription(id,i,l){
+  if(!redesign[id])return null;
+  const f=isCapstone(l),g=redesignGrowth(l),k=["basic","skill","ult"][i];
+  let mechanic,capstone;
+  switch(id){
+   case 'ember':
+    mechanic=[
+      '每次造成伤害叠加一层持续 2 秒的灼烧，每层独立，累计造成该次有效伤害 '+pct(.20*g)+' 的伤害。',
+      '向当前目标与其半径 3 内至多两名随机敌人各发一颗火球。选 1 人伤害 '+pct(2*g)+'，2 人各 '+pct(1.5*g)+'，3 人各 '+pct(4/3*g)+' 攻击力。冷却 8 秒。',
+      '从自身向敌方后沿水平推出宽 4 单位的火浪，扫到的敌人各受 '+pct(10/3*g)+' 攻击力伤害。'
+    ][i];capstone='尚未指定额外质变';break;
+   case 'paladin':
+    mechanic=[
+      '受到自身 1.6 单位内敌人的伤害降低 30%。',
+      '开战及之后每 8 秒给自己 '+pct(2*g)+' 攻击力的护盾，持续 16 秒。'+(f?'同时给当前生命最低的另一名友军 100% 攻击力的护盾。':''),
+      '为全体友军给予持续 6 秒的护盾；1 人 '+pct(g)+'，2 人各 '+pct(.75*g)+'，3 人以上各 '+pct(2/3*g)+' 攻击力。护盾存在的每位友军每 2 秒各回复 '+pct(.1*g)+' 攻击力生命，最多三次。'+(f?'施加时全队无敌 2 秒。':'')
+    ][i];capstone=['尚未指定额外质变','还给生命最低的另一名友军 100% 攻击力护盾','施加护盾时全队无敌 2 秒'][i];break;
+   case 'nightwatch':
+    mechanic=[
+      '来自自己所嘲讽敌人的伤害降低 20%。此类有效受击有 20% 概率获得 '+pct(.5*g)+' 攻击力护盾，持续 16 秒。',
+      '嘲讽 2 单位内最近的敌人 10 秒；成功则获得 '+pct(g)+' 攻击力护盾，持续 16 秒。冷却 15 秒。',
+      '对自身半径 2.8 内敌人各造成 '+pct(g)+' 攻击力伤害并嘲讽 5 秒；命中前已经被嘲讽的目标额外眩晕 2.5 秒。'
+    ][i];capstone='尚未指定额外质变';break;
+   case 'druid':
+    mechanic=[
+      '每 5 秒给最前方的其他友军 '+pct(g)+' 攻击力护盾，持续 16 秒。'+(f?'并回复 45% 攻击力生命。':''),
+      '给最前方的其他友军回复 '+pct(1.35*g)+' 攻击力生命，并施加荆棘 10 秒；被近战敌人直接击中时，荆棘反刺 '+pct(.45*g)+' 攻击力。冷却 15 秒。'+(f?'额外给第二靠前友军荆棘，每次反刺 37.5%。':''),
+      '全场随机缠绕最多 '+(f?5:3)+' 名敌人 '+sec(druidVines(l)[0])+'，禁普攻不禁技能。'+(f?'与 4 级整招总伤害相同，均分给选中敌人。':'每人累计受到 '+pct(druidVines(l)[1])+' 攻击力的伤害。')
+    ][i];capstone=['套盾时额外治疗 45% 攻击力','荆棘扩至两个最靠前友军','最多缠绕 5 人，减为 3 秒，整招总伤害不变'][i];break;
+   case 'blossom':
+    mechanic=[
+      '普攻使命中目标易伤 '+pct(blossomVulnerability(l))+'，持续 5 秒。'+(f?'普攻分裂到最多三人，每发 50% 普攻伤害；副目标易伤 10%。':''),
+      '使攻击力最高的敌人虚弱 7 秒，造成的伤害降低 '+pct(blossomWeakness(l))+'。冷却 8 秒。'+(f?'开战立即施放一次。':''),
+      '使全场敌人沉睡 '+sec(blossomSleep(l))+'，最多 6 秒；不造成伤害，受伤不会惊醒，仍可净化。'
+    ][i];capstone=['普攻分裂至额外两人，每发 50% 伤害','开战自动施放单体虚弱','沉睡最多 6 秒，无治疗增益'][i];break;
+   case 'cleric':
+    mechanic=[
+      '每次完成普攻为生命比例最低的友军回复 '+pct(.30*g)+' 攻击力生命。'+(f?'自身造成的所有治疗提高 15%。':''),
+      '为生命比例最低的友军立即回复 '+pct(1.8*g)+' 攻击力生命。冷却 8 秒。'+(f?'先清除该目标全部可净化的负面状态。':''),
+      '全队 10 秒内每秒各回复 '+pct(.09*g)+' 攻击力生命。'
+    ][i];capstone=['自身施加的所有治疗 +15%','治疗前清除目标所有可净化的负面状态','尚未指定额外质变'][i];break;
+  }
+  return Object.freeze({mechanic,capstone,budget:total(k,l),level:l});
+ }
  function describe(id,slot,lv){
   const i=typeof slot==='number'?slot:({basic:0,passive:0,skill:1,small:1,ult:2})[slot];
   if(!motifs[id]?.[i])return null;
+  if(redesign[id])return redesignDescription(id,i,level(lv));
   const capstone=motifs[id][i][1],kind=['basic','skill','ult'][i],l=level(lv),budget=total(kind,l),f=isCapstone(l);
   const mechanic=i===0?describeBasic(id,budget,f,l):i===1?describeSkill(id,budget,f)+
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,budget,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,act,run:act,describe});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

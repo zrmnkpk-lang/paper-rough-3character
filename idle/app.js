@@ -665,7 +665,7 @@ function field(fight=false){
  }).join('');
  A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(st.name,'第'+['一','二','三'][st.ch]+'章　·　第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关'+(st.boss?'　·　首领战':''),stageProgress(st))+
  '<div class="world"><div class="plate"></div><div class="board" style="'+enemyScaleVars+'">'+(fight?'':cells)+
- b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'"'+(u.ally?'':' data-enemy-art="'+enemyArt(u)+'" data-size="'+P.enemies.bodyClass(P.enemies.cards[u.id])+'" data-tier="'+P.enemies.cards[u.id].tier+'"')+' style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):enemyURL(u))+'"></div>'+(u.ally&&!fight?'<button type="button" class="unit-hit" data-cmd="field-hero:'+u.id+'" data-hero="'+u.id+'" aria-label="选中或交换'+H[u.id].title+'"></button>':'')+meter('life',u.hp/u.max*100)+shieldMeter(u)+(u.ally?'':meter('enemy-rage',u.rage))+'<em></em></div>').join('')+
+ b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'"'+(u.ally?'':' data-enemy-art="'+enemyArt(u)+'" data-size="'+P.enemies.bodyClass(P.enemies.cards[u.id])+'" data-tier="'+P.enemies.cards[u.id].tier+'"')+' style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):enemyURL(u))+'"></div>'+(u.ally&&!fight?'<button type="button" class="unit-hit" data-cmd="field-hero:'+u.id+'" data-hero="'+u.id+'" aria-label="选中或交换'+H[u.id].title+'"></button>':'')+meter('life',u.hp/u.max*100)+shieldMeter(u)+(u.ally?'':meter('enemy-rage',u.rage))+'<em class="unit-statuses"></em></div>').join('')+
  '</div>'+scenery(st.ch)+'</div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report','战报','plain'):'')+btn('fight','开始战斗','gold'))+'</div><nav class="roster"><div class="roster-pedestal" aria-hidden="true"><span class="pedestal-wing wing-l">'+pedestalWingSvg('l')+'</span><span class="pedestal-body"><i class="pedestal-trim"></i></span><span class="pedestal-wing wing-r">'+pedestalWingSvg('r')+'</span></div>'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+Array.from({length:5-r.party.length},()=>'<div class="empty">◇</div>').join('')+'</nav></div></section>';
  if(fight){last=performance.now();carry=0;tick=requestAnimationFrame(loop)}
  else highlight();
@@ -742,22 +742,85 @@ function guide(){
 // The basic strike uses its authored launcher. For skills only time clearly
 // authored flying attacks; freezes, sigils, floor eruptions and ambiguous VFX
 // retain the old timing and rendering.
-const missileSkills=Object.freeze({hunter:['skill','ult'],gunslinger:['skill','ult'],ember:['skill'],alchemist:['skill'],blossom:['skill']});
+const missileSkills=Object.freeze({hunter:['skill','ult'],gunslinger:['skill','ult'],alchemist:['skill']});
 function skillProjectile(a,action,source){
  if(!source||!['skill','ult'].includes(action))return false;
  if(a.ally)return missileSkills[a.id]?.includes(action)??false;
  const card=P.enemies.cards[a.id];
  return card?.art==='archer'&&['hit','weak','mark'].includes(card[action]?.kind)&&PaperProjectileSpeed.category(source.weapon)==='arrow';
 }
+// Authored layers follow simulation time, not an independent CSS clock.
+const skillPaint=Object.freeze({bulwark:'bulwark',quake:'lantern-quake',firewave:'fire-wave',vines:'thorn-vines',sleep:'sleep-mist',healing:'holy-heal'});
+function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55}={}){
+ const n=document.createElement('span');
+ n.className='live-skill-art live-skill-'+type;n.dataset.skillFx=type;n.setAttribute('aria-hidden','true');
+ n.style.left=p[0]+'%';n.style.top=p[1]+'%';
+ n.style.setProperty('--live-skill-image','url("assets/skill-production/'+skillPaint[type]+'.webp?v=skillset1")');
+ if(type==='firewave'){
+  n.style.height=width+'%';n.style.setProperty('--wave-facing',dst[0]>=p[0]?'1':'-1');
+ }
+ board.append(n);
+ const still=lessMotion.matches, frames=dst?[
+  {left:p[0]+'%',top:p[1]+'%',opacity:.95},
+  {left:dst[0]+'%',top:dst[1]+'%',opacity:.95,offset:.94},
+  {left:dst[0]+'%',top:dst[1]+'%',opacity:0}
+ ]:still?[{opacity:.98},{opacity:0}]:[
+  {opacity:.34,scale:'.82'},{opacity:1,scale:'1',offset:.24},{opacity:0,scale:'1.04'}
+ ];
+ const a=n.animate(frames,{duration:seconds*1000,fill:'both',easing:'linear'});
+ a.pause();a.currentTime=0;
+ return {node:n,a,t:at,end:at+seconds};
+}
+const liveStatusSpec=[
+ ['stun','眩晕','stun'],['sleep','沉睡',''],['taunt','嘲讽','taunt'],['root','缠绕','root'],
+ ['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
+ ['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
+];
+function syncUnitStatuses(u,el,t){
+ const active=liveStatusSpec.filter(([k])=>k==='burn'
+  ? (Number(u.burnStacks)>0||Number(u.burn)>t)
+  : Number(u[k])>t);
+ const row=el.querySelector('.unit-statuses');
+ const signature=active.map(([k])=>k).join(' ');
+ if(row.dataset.statuses===signature)return;
+ row.dataset.statuses=signature;
+ row.setAttribute('aria-label',active.map(([,name])=>name).join('、'));
+ row.replaceChildren(...active.map(([key,name,asset])=>{
+  const badge=document.createElement(asset?'img':'span');badge.dataset.status=key;badge.title=name;
+  if(asset){badge.src='assets/combat-status/polished/icons/'+asset+'.webp';badge.alt=name;badge.draggable=false;}
+  else{badge.textContent=name;badge.setAttribute('aria-label',name)}
+  return badge;
+ }));
+}
 function feedback(e){
- const a=b.units[e.u],q=b.units[e.v],el=document.getElementById('u'+q.key),board=el.parentNode;
+ const a=b.units[e.u],q=b.units[e.v];if(!a||!q)return;
+ const el=document.getElementById('u'+q.key),board=el?.parentNode;if(!board)return;
  const fxId=a.ally?a.id:enemyArt(a);
  const {at,action,kind}=e,off=e.delayed?0:PM.release(action);
  const missile=PaperNormalShot.source(a),anchor=action==='basic'?missile:null;
- const travel=Boolean(!e.delayed&&(anchor||PM.travel(fxId,action))),where=xy(e.dst);
+ const travel=Boolean(!e.delayed&&!e.projectileResolved&&(anchor||PM.travel(fxId,action))),where=xy(e.dst);
  const still=lessMotion.matches;
  const chest=([x,y],u)=>[x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)],feet=([x,y])=>[x,y-.4];
  let startAt=at+(action?off:0);
+ if(kind==='fireball'){
+  const aim=e.dst,dur=Math.max(.08,Number(e.travel)||.25);
+  scheduled.push({at:startAt,draw:t=>{
+   const qPos=chest(xy(q),q),origin=chest(xy(e.src),a),source=PaperNormalShot.source(a);
+   origin[0]+=qPos[0]>=origin[0]?1.85:-1.85;
+   if(!source)return PM.shoot(board,'ember','skill',origin,chest(xy(aim),q),t,dur);
+   const shot=PaperNormalShot.shoot(board,origin,()=>chest(xy(q),q),source,t,dur,still);
+   shot.node.dataset.spell='fireball';shot.node.dataset.source=String(a.key);shot.node.dataset.target=String(q.key);
+   return shot;
+  }});
+  return;
+ }
+ if(kind==='firewave'){
+  const p=xy(e.src),end=xy(e.dst),worldWidth=Number(e.width)||4;
+  const span=Math.abs(xy({x:e.src.x+worldWidth,y:e.src.y})[1]-p[1]);
+  scheduled.push({at:startAt,draw:t=>skillLayer(board,'firewave',p,t,{dst:end,width:span,seconds:Math.max(.12,Number(e.travel)||.62)})});
+  return;
+ }
+
  if(['basic','skill','ult'].includes(kind)){
   if(a.ally||kind==='basic')acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
   if(a.ally&&kind==='ult')ultCards.set(a.key,at);
@@ -806,7 +869,7 @@ function feedback(e){
   const visible=shown[e.v];visible.hp+=e.delta;
   if(e.shieldDelta){visible.shield=Math.max(0,visible.shield+e.shieldDelta);if(e.shieldDelta>0)visible.shieldPeak=visible.shield}
  }});
- if(kind==='vitals')return;
+ if(['vitals','shield-expire','sleep-end','burn-end'].includes(kind))return;
  const lowFX=PM.isGround(fxId,action||'pulse',kind);
  // Hit events can share a target in a multi-shot. Keep the damage labels,
  // but only one target effect per matching cast and target on a tick.
@@ -814,6 +877,9 @@ function feedback(e){
  if(!(kind==='stun'&&a.id==='frostmage')&&!scheduled.some(task=>task.key===signature))scheduled.push({at:arrival,key:signature,
   draw:t=>{
    const hitAt=followsLive?xy(q):where;
+   const key=kind==='sleep'?'sleep':kind==='root'||kind==='thorns'?'vines':fxId==='nightwatch'&&kind==='stun'?'quake':
+    fxId==='paladin'&&(kind==='shield'||kind==='ward')?'bulwark':fxId==='cleric'&&['regen','cleanse'].includes(kind)?'healing':null;
+   if(key)return skillLayer(board,key,key==='vines'||key==='quake'?feet(hitAt):chest(hitAt,q),t);
    return PM.burst(board,fxId,action||'pulse',kind,lowFX?feet(hitAt):chest(hitAt,q),t);
   }});
  if(['heal','hit','revive'].includes(kind))scheduled.push({at:arrival,draw:t=>label(board,followsLive?{...e,dst:q}:e,q,t)});
@@ -834,7 +900,7 @@ function castName(board,u,kind,at){
  const follow=()=>{
   // Read after units have been positioned and the paper scale for this frame is final.
   const bounds=board.getBoundingClientRect(),body=actor.querySelector('.life').getBoundingClientRect();
-  const top=Math.min(body.top,...Array.from(actor.querySelectorAll('.shield-meter:not([hidden]), em:not(:empty)'),el=>el.getBoundingClientRect().top));
+  const top=Math.min(body.top,...Array.from(actor.querySelectorAll('.shield-meter:not([hidden]), em.unit-statuses:not(:empty)'),el=>el.getBoundingClientRect().top));
   const growing=PM.ultScale(kind,visual-at+PM.release(kind))-1;
   n.style.left=(body.left-bounds.left+body.width*.5)+'px';
   n.style.top=(top-bounds.top-7-(lessMotion.matches?0:growing*board.clientHeight*.26))+'px';
@@ -941,10 +1007,7 @@ function sync(){
   shieldBar.title='护盾 '+Math.ceil(visible.shield)+' / '+Math.ceil(visible.shieldPeak);
   el.classList.toggle('has-shield',hasShield);
   if(!u.ally)el.querySelector('.enemy-rage i').style.width=u.rage+'%';
-  const status=u.stun>b.time?'眩晕':u.immune>b.time?'无敌':u.taunt>b.time?'挑衅':u.brace>b.time?'减伤':u.marked>b.time?'易伤':u.anthem>b.time?'鼓舞':'';
-  const labels=(u.weakness>b.time?[status,'虚弱']:[status]).filter(Boolean);
-  const statusLabel=el.querySelector('em'),nextStatus=labels.join(' · ');
-  if(statusLabel.textContent!==nextStatus)statusLabel.textContent=nextStatus;
+  syncUnitStatuses(u,el,b.time);
   if(u.ally){
    const s=document.querySelectorAll('.slot')[u.key];s.querySelector('.life i').style.width=hp;
    s.querySelector('.rage i').style.width=u.rage+'%';s.querySelector('small').textContent=Math.floor(u.rage);s.classList.toggle('down',!live);

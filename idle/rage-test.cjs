@@ -29,7 +29,7 @@ for(let lv=0;lv<=5;lv++){
 }
 for(let p=0;p<=P.skillCap;p++){
  const {b,hero}=duel('ember',0,p);hero.cd=0;b.step();
- close(hero.rage,n+attack+P.heroBudget.total('basic',p)*(p===P.skillCap?.72:1)/.075);
+ close(hero.rage,n+.05+attack); // Warmth adds natural +1/s, not a basic-attack rage rider.
 }
 {
  const {b,hero,enemy}=duel('hunter');
@@ -54,7 +54,7 @@ for(const id of ['hunter','paladin','frostmage']){
   assert.ok(preview.units.every(u=>!u.rage&&!u.shield));
   for(const u of start.units){
    assert.equal(u.rage,u.ally&&id==='frostmage'?25:0);
-   assert.equal(u.shield,u.ally&&id==='paladin'?.15*u.max:0);
+   assert.equal(u.shield,0); // Timed skills start at the open-of-combat tick, not on construction.
    u.rage=99;u.shield=999;
   }
   assert.ok(P.battle(r,{preview:true}).units.every(u=>!u.rage&&!u.shield));
