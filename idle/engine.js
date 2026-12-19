@@ -386,7 +386,7 @@ const Paper = (() => {
    // without letting a weaker, longer effect extend a stronger one.
    const same=list.find(q=>Math.abs(q.strength-strength)<1e-9);
    if(same)same.until=Math.max(same.until,until);else list.push({until,strength});
-   v[kind]=Math.max(v[kind],until);
+   v[kind]=Math.max(v[kind]||0,until);
   }
   const magnitude=(u,kind,fallback)=>u.timed[kind]?refreshed(u,kind):(u[kind]>t?fallback:0);
   const hostility=(u,v)=>u.ally!==v.ally;
