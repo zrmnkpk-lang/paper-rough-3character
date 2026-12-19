@@ -772,7 +772,7 @@ function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55}={}){
  return {node:n,a,t:at,end:at+seconds};
 }
 const liveStatusSpec=[
- ['stun','眩晕','stun'],['sleep','沉睡',''],['taunt','嘲讽','taunt'],['root','缠绕','root'],
+ ['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
  ['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
  ['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
 ];

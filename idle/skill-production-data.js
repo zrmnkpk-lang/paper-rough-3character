@@ -343,7 +343,7 @@ const SkillProduction=[
           "持续靛紫雾",
           "不被伤害叫醒"
         ],
-        "icons": [],
+        "icons": ["sleep"],
         "range": [
           "all"
         ]

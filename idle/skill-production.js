@@ -3,7 +3,7 @@
 const roster=SkillProduction, $=s=>document.querySelector(s);
 const slots={leader:"主战技",passive:"被动",skill:"小技能",ult:"大招"};
 const labels={bulwark:"蓝晶实体盾","lantern-quake":"提灯震击","fire-wave":"水平火浪","thorn-vines":"荆棘缠绕","sleep-mist":"沉睡薄雾","holy-heal":"暖金祝祷"};
-const statuses={taunt:"嘲讽",stun:"眩晕",root:"缠绕",disarm:"禁普攻",burn:"灼烧",weakness:"虚弱",vulnerable:"易伤"};
+const statuses={sleep:"沉睡",taunt:"嘲讽",stun:"眩晕",root:"缠绕",disarm:"禁普攻",burn:"灼烧",weakness:"虚弱",vulnerable:"易伤"};
 const portrait=id=>"assets/heroes/"+id+"-portrait.webp", pose=id=>"assets/heroes/"+id+"-idle.webp", art=id=>"assets/skill-production/"+id+".webp";
 const params=new URLSearchParams(location.search);
 let role=roster.find(h=>h.id===params.get("hero"))||roster[0];
