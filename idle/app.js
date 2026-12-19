@@ -254,7 +254,7 @@ function info(id,skills=[0,0,0]){
  const stats=balanceMode?'<p>试玩基础数值 · 生命 '+h.hp+' · 攻击 '+h.power+' · 射程 '+(id==='gunslinger'&&h.reach===P.fullBoardReach?'全场':h.reach)+' · 间隔 '+Number((h.delay*P.attackIntervalScale).toFixed(4))+' 秒</p>':'';
  return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　对一个敌人造成 100% 攻击力伤害，不含被动和其他增益。</p>'+h.moves.map(([title],i)=>{
   const level=skills[i]??0;
-  return '<details><summary>'+P.tracks[i]+' · '+title+'　Lv.'+level+' / '+HERO_SKILL_CAP+(level===HERO_SKILL_CAP?' · 质变':'')+'</summary><p>'+skillUi(id,i,level)+'</p></details>';
+  return '<details><summary>'+P.tracks[i]+' · '+title+'　Lv.'+level+' / ' +HERO_SKILL_CAP+'</summary><p>'+skillUi(id,i,level)+'</p></details>';
  }).join('');
 }
 function tavernSignMarkup(showSub=true){
@@ -753,7 +753,7 @@ function rewardCard(o,index){
  const capstone=!team&&lv===HERO_SKILL_CAP,tier=P.offerRarity(o),delta=team?P.blessingDelta(j,tier):0;
  const growth=team?blessing.label+' +'+blessingPercent(delta):skillUi(id,j,lv);
  const summary=team?'累计 +'+blessingPercent(P.boostValue(r,j)+delta):
-  'Lv.'+(lv-1)+' → Lv.'+lv+' / '+HERO_SKILL_CAP+(capstone?' · 质变':'');
+  'Lv.'+(lv-1)+' → Lv.'+lv+' / '+HERO_SKILL_CAP;
  const title=team?blessing.name:H[id].moves[j][0];
  const content='<span class="reward-tier">'+rewardTierLabel[tier]+'</span>'+
   '<span class="reward-window">'+rewardIllustration(id,j,blessing)+'</span>'+
@@ -1007,15 +1007,16 @@ function skillLayer(board,type,p,at,{dst=null,seconds=.55,strip=null,drop=null,t
 
 const liveStatusSpec=[
  ['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
- ['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
+ ['overheat','过热',''],['wounded','重伤',''],['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
  ['haste','急速','haste'],['stealthUntil','潜行','stealth'],['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
 ];
 function syncUnitStatuses(u,el,t){
  const active=liveStatusSpec.filter(([k])=>k==='burn'
   ? (Number(u.burnStacks)>0||Number(u.burn)>t)
   : Number(u[k])>t);
+ if(u.heat>0&&!(u.overheat>t))active.push(['heat','热量 '+u.heat+'/'+P.heroBudget.gunslinger.heatCap,'']);
  const row=el.querySelector('.unit-statuses');
- const signature=active.map(([k])=>k==='stealthUntil'?k+':'+u.stealthCharges:k).join(' ');
+ const signature=active.map(([k])=>k==='stealthUntil'?k+':'+u.stealthCharges:k==='heat'?k+':'+u.heat:k).join(' ');
  if(row.dataset.statuses===signature)return;
  row.dataset.statuses=signature;
  row.setAttribute('aria-label',active.map(([,name])=>name).join('、'));
@@ -1035,8 +1036,8 @@ function feedback(e){
  const el=document.getElementById('u'+q.key),board=el?.parentNode;if(!board)return;
  const fxId=a.ally?a.id:enemyArt(a);
  const {at,action,kind}=e,off=e.delayed||!["basic","skill","ult"].includes(action)?0:PM.release(action);
- const missile=PaperNormalShot.source(a),anchor=action==='basic'?missile:null;
- const travel=Boolean(action!=='leader'&&!e.delayed&&!e.projectileResolved&&(anchor||PM.travel(fxId,action))),where=xy(e.dst);
+ const missile=PaperNormalShot.source(a),anchor=action==='basic'||e.fired?missile:null;
+ const travel=Boolean(action!=='leader'&&(!e.delayed||e.fired)&&!e.projectileResolved&&(anchor||PM.travel(fxId,action))),where=xy(e.dst);
  const still=lessMotion.matches;
  const emberOpt={low:Stage?.quality==='low',still};
  const chest=([x,y],u)=>[x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)],feet=([x,y])=>[x,y-.4];
@@ -1146,7 +1147,7 @@ function feedback(e){
   if(kind==='ult'&&a.ally&&a.id==='nightwatch')scheduled.push({at:startAt,draw:t=>skillLayer(board,'quake',feet(xy(a)),t,{seconds:.68})});
   return;
  }
- if(kind==='hit'&&action==='ult'&&!e.projectileResolved&&['gunslinger','hunter'].includes(a.id)){
+ if(kind==='hit'&&action==='ult'&&!e.projectileResolved&&a.id==='hunter'){
   const key=e.cast+':'+q.key, n=strikes.get(key)||0;strikes.set(key,n+1);startAt+=Math.min(n,3)*.075;
  }
  const projectile=kind==='hit'&&travel,from=chest(xy(e.src),a),toward=chest(where,q);
@@ -1165,7 +1166,7 @@ function feedback(e){
    const seq=acting.get(a.key);
    if(a.ally&&seq?.type==='basic')frame(a,source,pic,t+.0001);
    if(!a.ally)enemyBeat(a,source,t+.0001);
-   const sprite=a.ally?source.querySelector('.motion-frame'):pic;
+   const sprite=a.ally?(source.querySelector('.motion-frame')||pic):pic;
    const origin=PaperNormalShot.point(sprite,board,anchor);
    if(!still&&flight>=.08)Stage?.playProjectileTrail({fromPx:boardPtToPx(origin),toPx:boardPtToPx(chest(xy(q),q)),duration:flight,theme:trailTheme(a,action,kind),width:action==='ult'?30:22,startClock:t});
    shot=PaperNormalShot.shoot(board,origin,()=>chest(xy(q),q),anchor,t,flight,still);
@@ -1174,6 +1175,7 @@ function feedback(e){
    shot=PM.shoot(board,fxId,action,from,toward,t,flight);
   }
   if(shot){
+   if(e.ammo)shot.node.dataset.ammo=e.ammo;
    shot.node.dataset.source=a.key;shot.node.dataset.target=q.key;
    if(shotTiming){
     shot.node.dataset.speed=shotTiming.speed;
@@ -1193,7 +1195,7 @@ function feedback(e){
   const visible=shown[e.v];visible.hp+=e.delta;
   if(e.shieldDelta){visible.shield=Math.max(0,visible.shield+e.shieldDelta);if(e.shieldDelta>0)visible.shieldPeak=visible.shield}
  }});
- if(['vitals','shield-expire','sleep-end','burn-end'].includes(kind))return;
+ if(['vitals','shield-expire','sleep-end','burn-end','wounded'].includes(kind))return;
  const lowFX=PM.isGround(fxId,action||'pulse',kind);
  // Hit events can share a target in a multi-shot. Keep the damage labels,
  // but only one target effect per matching cast and target on a tick.

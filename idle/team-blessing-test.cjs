@@ -16,8 +16,9 @@ assert.equal(P.blessingDelta(0,'uncommon'),.0345);
  for(const u of units){
   const m=u.id==='paladin',h=P.heroes[u.id];
   assert.equal(u.max,Math.round(h.hp*(1+.07+(m?.045:0))));
-  near(u.power,h.power*(1+.09+(m?.144:.068)+.12));
+  near(u.power,h.power*(1+.09+(m?.144:.068)));
   near(u.delay,h.delay*P.attackIntervalScale/(m?1:1.17));
+  near(u.reach,h.reach+(m?0:1));
  }
  set(r,.35,.4,.45,.5,.55,.6,.65);assert(P.pool(r).some(q=>q.id==='team'));
 }

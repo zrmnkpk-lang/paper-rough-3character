@@ -11,7 +11,13 @@ const PaperHeroBudget=(()=>{
  ));
  const level=l=>Math.max(0,Math.min(skillCap,Math.floor(Number(l)||0)));
  const duo=Object.freeze({crit:Object.freeze([.15,.1875,.225,.2625,.30,.30]),dodge:.25,critMultiplier:1.5,hunterHaste:.20,hunterHasteSeconds:8,pierceHalfWidth:.34,wardenHaste:.25,wardenHasteSeconds:5});
+ const gunslinger=Object.freeze({
+  extraReach:1,benchmark:5,maxBonus:.15,heatCap:100,heat:Object.freeze({basic:15,skill:20,ult:25}),
+  attackRate:.5,cooling:Object.freeze([7,7,6,4,3,2]),shieldMultiplier:2,woundSeconds:5,
+  charge:Object.freeze({skill:.53,ult:.62})
+ });
  const redesign=Object.freeze({
+  gunslinger:['远距火力｜我方远程英雄（含自身）射程 +1；伤害随实际距离线性提高，5 单位及以上 +15%','枪管过热','快速飞弹','穿甲狙击'],
   hunter:['急弦｜开场全队攻击速度 +20%，持续 8 秒','暴击强化','贯穿','箭雨'],
   warden:['潜行者｜开场其他近战友军潜行 5 秒，最多闪避 3 次伤害','闪避','影步','影袭处决'],
   ember:['温热｜全队自然怒气每秒额外回复 1 点','叠燃','三簇流火','燎原火浪'],
@@ -42,7 +48,6 @@ const PaperHeroBudget=(()=>{
  const damageBonus=(id,l,hits,hpFraction,kind='basic')=>{
   if(kind!=='basic')return 1;
   const p=total('basic',l);
-  if(id==='gunslinger')return 1+(isCapstone(l)?p:hpFraction>.5?2*p:0);
   if(id==='swordsman')return 1+Math.min(5,hits)/5*p*(isCapstone(l) ? .85:1);
   return 1;
  };
@@ -146,7 +151,6 @@ const PaperHeroBudget=(()=>{
     case 'hunter':strike(v,budget*(f ? .7:1));if(f){const q=foes().find(q=>q!==v);strike(q||v,budget*.30)}break;
     case 'ember':many(near(v),(q,k)=>strike(q,budget*k*(f ? .72:1)));
       if(f){const w=foes().find(q=>q!==v);many(near(w||v),(q,k)=>strike(q,budget*k*.28))}break;
-    case 'gunslinger':strike(v,budget*.75);many(f?foes():[v],(q,k)=>vuln(q,budget*.25*k));break;
     case 'frostmage':many(foes().sort(by(q=>-q.power)).slice(0,f?2:1),(q,k)=>hitstun(q,budget*.66*k,budget*.34*k));break;
     case 'cleric':{const q=weak();life(q,budget*(f ? .72:1));if(f)guard(q,budget*.28);break}
    }
@@ -169,7 +173,6 @@ const PaperHeroBudget=(()=>{
    case 'hunter':for(let i=0;i<4;i++){const w=foes()[0];if(!w)break;strike(w,budget*(f ? .76:1)/4);if(f)many(near(w).filter(q=>q!==w),(q,k)=>strike(q,budget*.24/4*k))}break;
    case 'ember':many(foes(),(q,k)=>strike(q,budget*(f ? .72:1)*k));if(f)schedule(2,()=>many(foes(),(q,k)=>strike(q,budget*.28*k)));break;
    case 'paladin':many(team(),(q,k)=>{shield(u,q,q.max*hpShield(budget*(f ? .78:1)*k));if(f)immune(u,q,t+budget*.22*k)});break;
-   case 'gunslinger':{const direct=budget*(f ? .8:1)/3;let reserve=f?budget*.2:0;for(let i=0;i<3;i++){const w=v?.hp?v:foes()[0];if(!w)break;strike(w,direct+(i===2?reserve:0));if(i<2&&reserve&&!w.hp){strike(foes()[0],reserve);reserve=0}}break}
    case 'frostmage':many(foes(),(q,k)=>{hitstun(q,budget*(f ? .56:.68)*k,budget*.32*k);if(f)drain(q,rageAmount(budget*.12*k))});break;
    case 'cleric':{const dead=units.find(q=>q.ally&&!q.hp);many(team(),(q,k)=>life(q,budget*(f ? .66:1)*k));if(f&&dead){dead.hp=Math.min(dead.max,power*budget*.34*H);u.stats.healing+=dead.hp;emit('revive',u,dead,dead.hp)}else if(f)life(weak(),budget*.34);break}
   }
@@ -179,7 +182,6 @@ const PaperHeroBudget=(()=>{
   hunter: [['每第三次普攻释放强化星矢','强化星矢附带短暂眩晕'],['射出一支穿星箭','额外向另一名敌人跳射'],['连续射出四箭','每箭附带范围溅射']],
   ember: [['普攻使自身获得额外怒气','同时分享部分怒气给队友'],['火球命中后范围爆炸','火球跳向另一处并再次爆炸'],['以烈焰打击全场敌人','两秒后再爆燃']],
   paladin: [['自身被动减伤','为其他友军分担一部分伤害'],['打击并眩晕目标','打击及眩晕扩展到附近敌人'],['为全队提供最大生命比例护盾','全队短暂无敌']],
-  gunslinger: [['普攻对半血以上目标额外增伤','所有血量区间均触发'],['打击目标并施加易伤','易伤扩散给全体敌人'],['连续三发火枪射击','提前击杀时追加一发追击']],
   frostmage: [['缩短小技能复用冷却','入场即可使用小技能'],['锁定攻击最高的敌人并眩晕','同时锁定攻击次高者'],['对全体敌人造成伤害并眩晕','同时削减其怒气']],
   cleric: [['普攻治疗最虚弱的队友','改为治疗全队'],['治疗最虚弱的队友','同时给予护盾'],['治疗全队','额外复苏一名阵亡友军，或追加单体治疗']],
   axeman: [['普攻使目标易伤','易伤扩散到附近敌人'],['对目标重击','附加易伤与眩晕'],['攻击目标周围的敌人','自身获得最大生命比例护盾']],
@@ -216,7 +218,6 @@ const PaperHeroBudget=(()=>{
    case 'hunter':case 'stormcaller':return '每第 3 次普攻对目标'+dmg(1+3*n-(f?passiveFlurryStun:0))+(f?'，并'+stunText(passiveFlurryStun):'')+'。';
    case 'ember':return '每次普攻为自己额外回复 '+point(n*(f?.72:1))+(f?'，并让怒气最低的另一名队友回复 '+point(n*.28):'')+'。';
    case 'paladin':return '自身受到的伤害降低 '+pct(1-damageTaken(id,l,1))+(f?'；另替其他友军分担 '+pct(paladinDamageShare)+' 的伤害':'')+'。';
-   case 'gunslinger':return '普攻命中'+(f?'任意':'生命高于一半的')+'目标时'+dmg(damageBonus(id,l,1,1))+'，不与基础普攻伤害重复结算。';
    case 'frostmage':return '小技能的基础冷却由 8 秒缩短至 '+sec(cooldownSeconds(id,l))+(f?'，入场时小技能立即就绪':'')+'。';
    case 'cleric':return f?'每次普攻'+group('全体存活友军',k=>restore(n*k))+'。':'每次普攻为生命比例最低的友军'+restore(n)+'。';
    case 'axeman':return (f?'每次普攻'+group('目标与附近敌人',k=>vulnerable(n*k,2.5)):'每次普攻使目标'+vulnerable(n,2.5))+'。';
@@ -248,7 +249,6 @@ const PaperHeroBudget=(()=>{
    case 'warden':return '突袭剩余生命最低的敌人，'+dmg(n*(f?.82:1))+(f?'，并使自己无敌 '+sec(n*.18):'')+'。';
    case 'hunter':return '对当前目标'+dmg(n*(f?.7:1))+(f?'；再弹射一名其他敌人，'+dmg(n*.3)+'，若无其他目标则打原目标':'')+'。';
    case 'ember':return group('当前目标及其附近敌人',k=>dmg(n*(f?.72:1)*k))+(f?'。跳到另一名敌人处再次爆炸（没有则在原处），'+group('第二次爆炸范围内敌人',k=>dmg(n*.28*k)):'')+'。';
-   case 'gunslinger':return '对当前目标'+dmg(n*.75)+'；'+(f?group('全体敌人',k=>vulnerable(n*.25*k)):'使目标'+vulnerable(n*.25))+'。';
    case 'frostmage':return (f?group('攻击力最高的最多两名敌人',k=>impact(.66,.34,k),2):'对攻击力最高的敌人'+impact(.66,.34))+'。';
    case 'cleric':return '使生命比例最低的友军'+restore(n*(f?.72:1))+(f?'，并'+shieldText(n*.28):'')+'。';
   }
@@ -271,7 +271,6 @@ const PaperHeroBudget=(()=>{
    case 'hunter':return '连续射出 4 支箭，每箭攻击首位存活敌人，'+dmg(n*(f?.76:1)/4)+(f?'。每箭另'+group('主目标附近的其他敌人',k=>dmg(n*.24*k/4)):'')+'。';
    case 'ember':return group('全体敌人',k=>dmg(n*(f?.72:1)*k))+(f?'。2 秒后再次爆燃，'+group('仍存活的敌人',k=>dmg(n*.28*k)):'')+'。';
    case 'paladin':return group('全体友军',k=>hpText(n*(f?.78:1)*k)+(f?'，并无敌 '+sec(n*.22*k):''))+'。';
-   case 'gunslinger':return '连续开火 3 次，每次'+dmg(n*(f?.8:1)/3)+'，击杀则改瞄首位存活敌人'+(f?'；前两枪首次击杀时立即追击另一目标、'+dmg(n*.2)+'，未触发则加到第三枪':'')+'。';
    case 'frostmage':return group('全体敌人',k=>impact(f?.56:.68,.32,k)+(f?'，并'+drainText(n*.12*k):''))+'。';
    case 'cleric':return group('全体存活友军',k=>restore(n*(f?.66:1)*k))+(f?'；另复苏最先找到的一名阵亡友军并使其'+restore(n*.34)+'（不超过最大生命），若无人阵亡则治疗生命比例最低的友军':'')+'。';
   }
@@ -281,6 +280,12 @@ const PaperHeroBudget=(()=>{
   const f=isCapstone(l),g=redesignGrowth(l),k=["basic","skill","ult"][i];
   let mechanic,capstone;
   switch(id){
+   case 'gunslinger':
+    mechanic=[
+     '射程覆盖全场，开战起持续瞄准最远的敌人。普攻、快速飞弹、穿甲狙击分别积累 15、20、25 点热量；达到 100 点时，普攻速度降低 50%，持续 '+sec(gunslinger.cooling[l])+'，冷却完成后清零。',
+     '蓄力后以银制弹单体造成 '+pct(total('skill',l))+' 攻击力的伤害；对现有护盾造成双倍伤害，剩余伤害正常扣生命。冷却 8 秒。',
+     '狙击全场当前生命值最低的敌人，造成 '+pct(total('ult',l))+' 攻击力的伤害。命中存活目标后施加 '+sec(gunslinger.woundSeconds)+' 重伤：无法获得治疗或新护盾。'
+    ][i];capstone='';break;
    case 'hunter':
     mechanic=['自身暴击率 +'+pct(duo.crit[l])+'，暴击伤害 150%。'+(f?'攻击力最高的其他存活友军也获得 +15% 暴击率。':''),
      '沿直线释放贯穿箭，对接触到的敌人各造成 '+pct(total('skill',Math.min(4,l)))+' 攻击力的伤害。冷却 8 秒。'+(f?'命中的敌人额外眩晕 2 秒。':''),
@@ -332,14 +337,14 @@ const PaperHeroBudget=(()=>{
  }
  function describe(id,slot,lv){
   const i=typeof slot==='number'?slot:({basic:0,passive:0,skill:1,small:1,ult:2})[slot];
+  if(redesign[id]&&Number.isInteger(i)&&i>=0&&i<3)return redesignDescription(id,i,level(lv));
   if(!motifs[id]?.[i])return null;
-  if(redesign[id])return redesignDescription(id,i,level(lv));
   const capstone=motifs[id][i][1],kind=['basic','skill','ult'][i],l=level(lv),budget=total(kind,l),f=isCapstone(l);
   const mechanic=i===0?describeBasic(id,budget,f,l):i===1?describeSkill(id,budget,f)+
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,budget,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

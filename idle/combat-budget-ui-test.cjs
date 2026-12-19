@@ -31,7 +31,7 @@ const {pathToFileURL}=require('node:url');
    assert.equal(await reward.nth(0).locator('p').innerText(),await page.evaluate(()=>P.heroBudget.describe('paladin',0,4).mechanic));
    assert.equal(await reward.nth(0).evaluate(el=>el.classList.contains('capstone')),false);
    assert.match(await reward.nth(1).innerText(),/Lv\.5 \/ 5/);
-   assert.match(await reward.nth(1).innerText(),/质变/);
+   assert.doesNotMatch(await reward.nth(1).innerText(),/质变/);
    assert.equal(await reward.nth(0).locator('.reward-tier').textContent(),'普通');
    assert.equal(await reward.nth(1).locator('.reward-tier').textContent(),'罕见');
    assert.doesNotMatch(await reward.nth(1).locator('p').innerText(),stale);
@@ -46,7 +46,7 @@ const {pathToFileURL}=require('node:url');
    assert.equal(await page.evaluate(()=>P.pool(r).some(q=>q.id==='paladin'&&q.i===1)),false,'No Lv.6 hero upgrade after capstone');
    await page.evaluate(()=>popup(info('paladin',r.party[0].skills)));
    const notes=page.locator('dialog details');
-   assert.deepEqual(await notes.locator('summary').allTextContents(),['被动 · 近身壁垒　Lv.3 / 5','小技能 · 坚守　Lv.5 / 5 · 质变','大招 · 群光庇护　Lv.0 / 5']);
+   assert.deepEqual(await notes.locator('summary').allTextContents(),['被动 · 近身壁垒　Lv.3 / 5','小技能 · 坚守　Lv.5 / 5','大招 · 群光庇护　Lv.0 / 5']);
    await notes.nth(1).locator('summary').click();
    assert.match(await notes.nth(1).locator('p').innerText(),/护盾.*16 秒.*另一名友军/);
    assert.equal(await notes.nth(1).locator('p').innerText(),await page.evaluate(()=>P.heroBudget.describe('paladin',1,5).mechanic));
@@ -64,7 +64,7 @@ const {pathToFileURL}=require('node:url');
    assert.deepEqual(await page.locator('#u0 em img').evaluateAll(es=>es.map(el=>el.alt)),['易伤']);
    assert.deepEqual(errors,[]);
    await page.close();
-   console.log(size[0],'hero Lv.5 capstone badge, upgrade text, uncapped team bonus display and weakness HUD verified');
+   console.log(size[0],'hero Lv.5 upgrade without extra label, uncapped team bonus display and weakness HUD verified');
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -2271,6 +2271,9 @@ body.stage-webgl .scene .board{z-index:6}
 .unit em.unit-statuses:empty { display:none; }
 .unit-statuses img { width:clamp(13px,2.3vmin,20px);height:clamp(13px,2.3vmin,20px);object-fit:contain;filter:drop-shadow(0 1px 2px #1b100e); }
 .unit-statuses span {font:700 clamp(9px,1.5vmin,12px)/1.15 system-ui,sans-serif;color:#fff0c5;background:#30241eea;border-radius:3px;padding:1px 3px;box-shadow:0 1px 3px #070301;}
+.unit-statuses span[data-status=wounded] {color:#ffe0e5;background:#751f33ed;}
+.unit-statuses span[data-status=overheat] {color:#fff0d3;background:#95320eed;}
+.unit-statuses span[data-status=heat] {color:#ffe0a3;background:#50331ded;}
 .unit-statuses span[data-status=sleep] {color:#eee6fd;background:#322748ed;}
 .live-skill-art {position:absolute;pointer-events:none;z-index:93;display:block;width:clamp(48px,16cqh,130px);aspect-ratio:1.2;transform:translate(-50%,-50%);background:var(--live-skill-image) center/contain no-repeat;}
 .live-skill-vines,.live-skill-quake {transform:translate(-50%,-78%);}

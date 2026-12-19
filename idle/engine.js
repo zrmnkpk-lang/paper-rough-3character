@@ -3,6 +3,7 @@ const Paper = (() => {
  const enemies=typeof module==='undefined'?PaperEnemies:require('./enemy-data.js');
  const heroBudget=typeof module==='undefined'?HeroCombatBudget:require('./hero-combat-budget.js');
  const {chapterSize}=enemies;
+ const {gunslinger}=heroBudget;
  const heroes = {}, legacyHeroHP=new Map(), defaultHeroHP=new Map();
  const heroHPScale=25/20, fullBoardReach=10; // editable numeric sentinel for Gunslinger
  function hero(id,name,title,role,hp,power,delay,reach,leader,basic,...moves){
@@ -26,10 +27,7 @@ const Paper = (() => {
  ['铁誓','受到伤害降低 14%，每级 +4%','为其他友军分担 20% 伤害'],
  ['裂日','造成 140% 伤害并晕眩 1 秒，每级 +25%','扩展至附近所有敌人'],
  ['晨誓壁垒','全队获得 18% 生命护盾，每级 +4%','全队额外无敌 2 秒']);
- hero('gunslinger','伊凡·铎林','火枪手','全场 · 破甲',345,51,1.25,fullBoardReach,'齐鸣序曲｜全队伤害 +12%','单发',
- ['烬纹','对生命高于一半的敌人伤害 +20%，每级 +6%','目标降至半血以下时也生效'],
- ['碎铜','造成 160% 伤害并使目标易伤 15% 持续 4 秒，每级 +30% 伤害','易伤扩散至全体敌人'],
- ['三烬齐鸣','连续 3 次 145% 攻击，每级每发 +20%','每次击杀额外追加一发']);
+ hero('gunslinger','伊凡·铎林','火枪手','远程 · 狙击',345,51,1.25,fullBoardReach,'','普通弹');
  hero('frostmage','塞蕾娜·霜镜','冰法师','后排 · 控场',330,32,1.03,3.5,'初霜｜全队初始怒气 25','冰棱',
  ['冰脉','小技能冷却缩短 0.5 秒，每级再减 0.4 秒','入场立即施放小技能'],
  ['霜锁','锁定攻击最高的敌人，造成 150% 伤害并眩晕 1.5 秒，每级 +25%','同时锁定攻击次高者'],
@@ -349,9 +347,12 @@ const Paper = (() => {
   }
   for(const p of r.party){
    const h=heroes[p.id],melee=meleeRoster.has(p.id);
-   const power=h.power*(1+boostValue(r,1)+boostValue(r,melee?4:3)+(r.lead==='gunslinger'?.12:0));
+   const power=h.power*(1+boostValue(r,1)+boostValue(r,melee?4:3));
    const delay=h.delay/(1+(melee?0:boostValue(r,6)));
-   const u=spawn(p.id,true,p.cell,maxHP(r,p),power,delay,h.reach);
+   const distanceAura=r.lead==='gunslinger'&&!melee;
+   const u=spawn(p.id,true,p.cell,maxHP(r,p),power,delay,h.reach+(distanceAura?gunslinger.extraReach:0));
+   if(distanceAura)u.distanceAura=true;
+   if(p.id==='gunslinger')Object.assign(u,{boardReach:h.reach===fullBoardReach,heat:0,overheat:0,basicCd:0});
    u.hp=p.hp;u.skills=p.skills.slice();
    // Do not read temporary battle resources from saved party data.
    // Opening bonuses are granted afresh only when combat starts, never on the formation screen.
@@ -394,8 +395,8 @@ const Paper = (() => {
   const level=heroBudget.level,sg=heroBudget.redesignGrowth,is5=heroBudget.isCapstone;
   const clockEps=1e-8;
   const queue=(delay,run,priority=0)=>later.push({at:t+delay,cast,action,credited,run,priority,order:++timerSerial});
-  const hasDebuff=v=>['taunt','stun','sleep','root','weakness','marked','burn'].some(k=>v[k]>t+clockEps);
-  const clean=(u,v)=>{v.timed.weakness=[];v.timed.marked=[];v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.taunts=[];v.sleepEffect=v.vine=null;v.burns=[];emit('cleanse',u,v)};
+  const hasDebuff=v=>['taunt','stun','sleep','root','weakness','marked','burn','wounded'].some(k=>v[k]>t+clockEps);
+  const clean=(u,v)=>{v.timed.weakness=[];v.timed.marked=[];v.wounded=0;v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.taunts=[];v.sleepEffect=v.vine=null;v.burns=[];emit('cleanse',u,v)};
   function boon(kind,u,v,seconds,amount){
    if(!v?.hp)return;
    if(kind==='taunt')return taunt(u,v,seconds);
@@ -427,7 +428,7 @@ const Paper = (() => {
   function stun(u,v,until){if(!v?.hp||v.stunImmune)return;until=t+debuffDuration(u,v,until-t);v.stun=Math.max(v.stun,until);emit('stun',u,v,0,0,{until})}
   function immune(u,v,until){v.immune=Math.max(v.immune,until);emit('ward',u,v,0,0,{until})}
   function shield(u,v,x,seconds,key,replace=false){
-   if(!v?.hp||!(x>0))return null;
+   if(!v?.hp||v.wounded>t+clockEps||!(x>0))return null;
    if(v.ally&&r.lead==='tinkerer')x*=1.25;
    if(v.ally&&r.lead==='paladin')x*=1.3;
    if(u.id==='druid'&&u.ally&&v.ally&&r.lead===u.id&&elfRoster.has(v.id))x*=1.5;
@@ -440,7 +441,7 @@ const Paper = (() => {
    v.shield+=delta;emit('shield',u,v,x,delta,{until:layer?.until,shieldSource:key});return layer;
   }
   function heal(u,v,x){
-   if(!v?.hp||!(x>0))return;
+   if(!v?.hp||v.wounded>t+clockEps||!(x>0))return;
    if(u.id==='cleric'&&u.ally&&is5(u.skills[0]))x*=1.15;
    if(u.id==='druid'&&u.ally&&v.ally&&r.lead===u.id&&elfRoster.has(v.id))x*=1.5;
    const d=Math.min(v.max-v.hp,x*(r.lead==='bard'&&v.ally?1.2:r.lead==='witchdoctor'&&v.ally&&v.hp<v.max*.5?1.35:1));
@@ -479,7 +480,7 @@ const Paper = (() => {
   }
   function rage(u,a){if(u&&u.hp>0)u.rage=Math.min(rageBudget.cap,u.rage+a*(u.ally?1+boostValue(r,2):1))}
   function damage(u,v,x,options={}){
-   const {fixed=false,dot=false,reflect=false,projectileResolved=false}=options;
+   const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo}=options;
    if(!v?.hp||v.immune>t||!(x>0))return 0;
    const targeted=u!==v&&hostility(u,v);
    if(targeted&&v.ally&&(v.stealthUntil>t&&v.stealthCharges>0||v.id==='warden'&&combatRng()<heroBudget.duo.dodge)){
@@ -489,6 +490,7 @@ const Paper = (() => {
    const nearGuard=v.ally&&v.id==='paladin'&&targeted&&gap(u,v)<=1.6+1e-8;
    const nightGuard=v.ally&&v.id==='nightwatch'&&targeted&&activeTaunt(u)===v;
    if(!fixed){
+    if(targeted&&!dot&&!reflect&&u.distanceAura)x*=1+gunslinger.maxBonus*Math.min(1,gap(u,v)/gunslinger.benchmark);
     x*=1+magnitude(u,'anthem',.25);
     x*=1-Math.min(.95,magnitude(u,'weakness',.18));
     x*=1-Math.min(.95,magnitude(v,'brace',.30));
@@ -500,11 +502,11 @@ const Paper = (() => {
    if(nearGuard&&!fixed)x*=.7;
    if(nightGuard&&!fixed)x*=.8;
    if(!fixed){x*=1+magnitude(v,'marked',.18);if(t>45)x*=1+(t-45)*.2;}
-   const absorb=Math.min(x,v.shield);v.shield-=absorb;consumeWards(v,absorb);
-   const actual=Math.min(x-absorb,v.hp);v.hp-=actual;
+   const absorb=Math.min(x*shieldMultiplier,v.shield);v.shield-=absorb;consumeWards(v,absorb);
+   const actual=Math.min(Math.max(0,x-absorb/shieldMultiplier),v.hp);v.hp-=actual;
    v.stats.hpLost+=actual;v.stats.shieldLost+=absorb;u.stats.damage+=actual+absorb;
    if(actual+absorb>0&&(!credited||!credited.has(v.key))){credited?.add(v.key);rage(v,rageBudget.received)}
-   emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect});
+   emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect,fired,ammo});
    const dealt=actual+absorb;
    if(dealt>0){
     if(v.sleep>t&&t+1e-8>=v.sleepEffect?.wakeAt){v.sleep=0;v.sleepEffect=null;emit('wake',u,v);}
@@ -515,6 +517,16 @@ const Paper = (() => {
     }
    }
    return dealt;
+  }
+  const farthest=u=>alive(!u.ally).sort((a,b)=>gap(u,b)-gap(u,a)||a.key-b.key)[0];
+  function addHeat(u,kind){
+   if(u.overheat>t+clockEps)return;
+   u.heat=Math.min(gunslinger.heatCap,u.heat+gunslinger.heat[kind]);
+   if(u.heat===gunslinger.heatCap){
+    u.overheat=t+gunslinger.cooling[heroBudget.level(u.skills[0])];
+    const until=u.overheat;
+    queue(until-t,()=>{u.heat=0;u.overheat=0;},-1);
+   }
   }
   function act(u,v,kind){
    const [p,m,z]=u.skills,id=u.id,foes=()=>alive(!u.ally),team=()=>alive(u.ally),weak=()=>team().sort(low)[0];
@@ -595,7 +607,7 @@ const Paper = (() => {
     if(u.id==='cleric')return urgentCare(u);
    }else{
     if(u.id==='nightwatch')return rangeEnemies(u,2.8)[0];
-    if(u.id==='warden')return lowestEnemy(u);
+    if(u.id==='warden'||u.id==='gunslinger')return lowestEnemy(u);
     if(u.id==='hunter')return alive(!u.ally).sort(by(q=>gap(u,q)))[0];
     if(['druid','blossom','paladin','cleric','ember'].includes(u.id))return alive(!u.ally)[0];
    }
@@ -663,6 +675,27 @@ const Paper = (() => {
   }
   function redesignedAct({u,v,kind,hit,foes,team}){
    const [p,m,z]=u.skills,power=u.power;
+   if(u.id==='gunslinger'){
+    if(kind==='basic'){
+     u.hits++;u.basicCd=u.cd;addHeat(u,kind);hit(v,1,{ammo:'standard'});return;
+    }
+    queue(gunslinger.charge[kind],()=>{
+     if(!u.hp||u.stun>t||u.sleep>t)return;
+     const q=kind==='ult'?lowestEnemy(u):(activeTaunt(u)||farthest(u));
+     if(!q?.hp)return;
+     if(kind==='skill'&&!u.boardReach&&gap(u,q)>u.reach+clockEps)return;
+     addHeat(u,kind);
+     const options={fired:true,ammo:kind==='skill'?'silver':'armor-piercing'};
+     if(kind==='skill')options.shieldMultiplier=gunslinger.shieldMultiplier;
+     else options.onDamage=target=>{
+      if(!target.hp)return;
+      target.wounded=Math.max(target.wounded||0,t+debuffDuration(u,target,gunslinger.woundSeconds));
+      emit('wounded',u,target,0,0,{until:target.wounded});
+     };
+     hit(q,heroBudget.total(kind,kind==='skill'?m:z),options);
+    });
+    return;
+   }
    if(kind==='basic'){
     u.hits++;
     if(u.id==='blossom'){
@@ -724,8 +757,10 @@ const Paper = (() => {
     case 'paladin':{
      const allies=team(),scaled=multiFactor(allies.length)*strength;
      allies.forEach(q=>{
-      const ward=shield(u,q,power*scaled,6,'paladin-ult',true),version=ward.generation;
+      const ward=shield(u,q,power*scaled,6,'paladin-ult',true);
       if(is5(z))immune(u,q,t+2);
+      if(!ward)return;
+      const version=ward.generation;
       for(let n=1;n<=3;n++)queue(n*2,()=>{if(q.hp&&ward.generation===version&&ward.left>clockEps&&q.wards.includes(ward))heal(u,q,power*.1*strength);},n===3?-1:0);
      });return;
     }
@@ -852,7 +887,13 @@ const Paper = (() => {
   function step(dt=.05){
    if(result)return;events.length=0;if(!opened)scripted();
    const end=t+dt;
-   units.forEach(u=>rage(u,(rageBudget.natural+(u.ally&&r.lead==='ember'?1:0))*dt));
+   units.forEach(u=>{
+    rage(u,(rageBudget.natural+(u.ally&&r.lead==='ember'?1:0))*dt);
+    if(u.basicCd!==undefined){
+     const heated=Math.max(0,Math.min(dt,u.overheat-t));
+     u.basicCd-=dt-heated*(1-gunslinger.attackRate);
+    }
+   });
    runScheduled(end);
    advanceFirewaves();
    scripted();
@@ -861,9 +902,9 @@ const Paper = (() => {
     u.cd-=dt;u.skill-=dt;u.walk=false;
     const forced=activeTaunt(u);
     if(!u.hp||u.stun>t||u.sleep>t)continue;
-    const v=forced||alive(!u.ally).sort(by(q=>gap(u,q)))[0];if(!v)continue;
+    const v=forced||(u.ally&&u.id==='gunslinger'?farthest(u):alive(!u.ally).sort(by(q=>gap(u,q)))[0]);if(!v)continue;
     const d=gap(u,v);if(d>1e-8&&u.pose==='idle'){u.facingX=(v.x-u.x)/d;u.facingY=(v.y-u.y)/d;}
-    const inReach=(u.ally&&u.id==='gunslinger'&&u.reach===fullBoardReach)||d<=u.reach;
+    const inReach=u.boardReach||d<=u.reach;
     if(u.cd<=0&&u.ally&&heroBudget.redesign[u.id]){
      let target=null,kind='';
      if(u.rage>=rageBudget.cap-1e-8&&(target=controlReady(u,'ult')))kind='ult';
@@ -881,7 +922,7 @@ const Paper = (() => {
     }else if(u.cd<=0){
      const canUlt=u.rage>=rageBudget.cap-1e-8&&!(u.ally&&independent(u.id,'ult'));
      const canSkill=u.skill<=0&&(u.ally?!independent(u.id,'skill')&&u.id!=='paladin':!enemies.cards[u.id].skill.every);
-     if(canUlt||canSkill||u.root<=t){
+     if(canUlt||canSkill||(u.root<=t&&(u.basicCd??0)<=clockEps)){
       act(u,v,canUlt?'ult':canSkill?'skill':'basic');action='';credited=null;
      }
     }

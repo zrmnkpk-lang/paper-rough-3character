@@ -21,11 +21,12 @@ assert.ok(P.fullBoardReach>=arenaDiagonal);
 function rangeTurn(id,distance,override){
  const r=P.run('paladin');
  r.party=['paladin',id].map((id,i)=>({id,skills:[0,0,0],cell:P.cells.filter(c=>c.ally)[i+5].id,hp:P.heroes[id].hp}));
- const b=P.battle(r), u=b.units.find(u=>u.id===id), q=b.units.find(u=>!u.ally);
+ const prior=P.heroes[id].reach; if(override!==undefined)P.heroes[id].reach=override;
+ let b;try{b=P.battle(r)}finally{P.heroes[id].reach=prior}
+ const u=b.units.find(u=>u.id===id), q=b.units.find(u=>!u.ally);
  for(const actor of b.units){actor.cd=100;actor.stun=100;if(actor!==q&&!actor.ally)actor.hp=0;}
  Object.assign(u,{x:1.74,y:6,cd:0,skill:99,stun:0});
  Object.assign(q,{x:1.74,y:6-distance});
- if(override!==undefined)u.reach=override;
  b.step();
  return [b.events.some(e=>e.kind==='basic'&&e.u===u.key),u.walk];
 }
