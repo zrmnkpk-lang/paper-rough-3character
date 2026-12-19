@@ -617,12 +617,12 @@ const Paper = (() => {
    timed('haste',u,v,t+seconds,value);emit('haste',u,v,0,0,{until:t+seconds,skill});
   }
   function backPoint(u,q){
-   const dx=q.x-u.x,dy=q.y-u.y,d=Math.hypot(dx,dy)||1;
-   const dir=d===1&&!dx&&!dy?[0,-1]:[dx/d,dy/d];
+   // Use the victim's last actual facing, not the angle the assassin approached from.
+   const dir=[-(q.facingX??0),-(q.facingY??1)];
    for(const offset of [0,.55,-.55,1.1,-1.1,.4,-.4]){
     const side=Math.abs(offset)>=.4?.55:.68;
     const p={x:q.x+dir[0]*side-dir[1]*offset,y:q.y+dir[1]*side+dir[0]*offset};
-    if(insideArena(p.x,p.y))return p;
+    if(insideArena(p.x,p.y)&&units.every(v=>v===u||v===q||!v.hp||gap(v,p)>=.55))return p;
    }
    return null;
   }
@@ -646,7 +646,7 @@ const Paper = (() => {
       const ax=q.x-origin.x,ay=q.y-origin.y,along=ax*vx+ay*vy,dist=Math.abs(ax*vy-ay*vx);
       if(!seen.has(q.key)&&along>=start-.09&&along<=end+.09&&dist<=heroBudget.duo.pierceHalfWidth+1e-8){
        seen.add(q.key);
-       hit(q,heroBudget.total('skill',m)*.65,{projectileResolved:true,onDamage:is5(m)?v=>stun(u,v,t+2):null});
+       hit(q,heroBudget.total('skill',Math.min(4,m)),{projectileResolved:true,onDamage:is5(m)?v=>stun(u,v,t+2):null});
       }
      }});
     }
@@ -862,7 +862,8 @@ const Paper = (() => {
     const forced=activeTaunt(u);
     if(!u.hp||u.stun>t||u.sleep>t)continue;
     const v=forced||alive(!u.ally).sort(by(q=>gap(u,q)))[0];if(!v)continue;
-    const d=gap(u,v),inReach=(u.ally&&u.id==='gunslinger'&&u.reach===fullBoardReach)||d<=u.reach;
+    const d=gap(u,v);if(d>1e-8&&u.pose==='idle'){u.facingX=(v.x-u.x)/d;u.facingY=(v.y-u.y)/d;}
+    const inReach=(u.ally&&u.id==='gunslinger'&&u.reach===fullBoardReach)||d<=u.reach;
     if(u.cd<=0&&u.ally&&heroBudget.redesign[u.id]){
      let target=null,kind='';
      if(u.rage>=rageBudget.cap-1e-8&&(target=controlReady(u,'ult')))kind='ult';
