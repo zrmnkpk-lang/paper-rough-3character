@@ -4,7 +4,7 @@ const original={warden:430,hunter:310,ember:300,paladin:725,gunslinger:345,frost
 for(const h of Object.values(P.heroes))assert.equal(h.hp,Math.round(original[h.id]*1.25),h.id);
 const sample=()=>P.startSquad('cleric',['cleric','paladin','hunter']);
 for(const legacy of [true,false]){
- const r=sample();delete r.healthVersion;
+ const r=sample();delete r.healthVersion;delete r.captainRedesignVersion;
  delete r.attributeBoost;
  r.boost=legacy?[2,3,1]:[2,1,3,0,0,2,0];
  if(legacy)delete r.blessingVersion;

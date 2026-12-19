@@ -36,7 +36,7 @@ assert.equal(P.blessingDelta(0,'uncommon'),.0345);
  }finally{[pal.reach,hunt.reach]=old}
 }
 {
- const r=setup('cleric');delete r.blessingVersion;delete r.attributeBoost;r.boost=[2,3,1];
+ const r=setup('cleric');delete r.captainRedesignVersion;delete r.blessingVersion;delete r.attributeBoost;r.boost=[2,3,1];
  const [p,q,dead]=r.party,base=id=>P.heroes[id].hp;
  const former=id=>Math.round(base(id)*1.32);
  p.hp=former(p.id);q.hp=Math.round(former(q.id)*.4);dead.hp=0;
