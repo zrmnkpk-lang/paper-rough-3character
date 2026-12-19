@@ -48,7 +48,7 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
 }
 {
  const {u,others,foes,step,cast}=fixture('druid',{levels:[5,5,5]});
- others[0].y=3;others[0].hp-=100;others[1].y=4;u.y=2;
+ others[0].y=1.5;others[0].hp-=100;others[1].y=4;u.y=2;
  const first=step(100);assert.equal(first.filter(e=>e.kind==='shield').length,1);
  close(others[0].shield,33*2*1.5);close(u.shield,0);close(others[0].stats.healing,0);close(u.stats.healing,33*.45*1.5);
  assert.equal(cast('skill').filter(e=>e.kind==='thorns').length,2);
@@ -151,5 +151,23 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
  assert.ok(expires>=0&&impact>expires,'an equal-deadline projectile cannot consume an expiring ward');
  close(b.events[impact].at,due);
  assert.ok(b.events[impact].amount>0);assert.ok(b.events[impact].shieldDelta===0);
+}
+{
+ const {u,others,step,cast}=fixture('druid',{levels:[5,5,1]});
+ u.y=1.7;others[0].y=2.5;others[1].y=4;u.hp-=250;
+ const passive=step(100);
+ assert.ok(passive.some(e=>e.kind==='shield'&&e.u===u.key&&e.v===u.key));
+ close(u.shield,33*2*1.5);close(u.stats.healing,33*.45*1.5);
+ const skill=cast('skill');
+ assert.deepEqual(skill.filter(e=>e.kind==='thorns').map(e=>e.v),[u.key,others[0].key]);
+ const heal=skill.find(e=>e.kind==='heal');
+ assert.equal(heal.v,u.key);close(heal.delta,33*1.35*2*1.5);
+ close(others[1].thorns,0);
+}
+{
+ const {u,step,cast}=fixture('druid',{levels:[1,5,1],companions:[]});
+ const passive=step(100);
+ assert.ok(passive.some(e=>e.kind==='shield'&&e.v===u.key));
+ assert.deepEqual(cast('skill').filter(e=>e.kind==='thorns').map(e=>e.v),[u.key]);
 }
 console.log('Six hero skill redesigns verified: shielding, taunt, fireball/wave, vines, sleep, healing pulses, and save migration.');

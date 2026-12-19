@@ -579,7 +579,7 @@ const Paper = (() => {
   const urgentCare=u=>alive(u.ally).filter(q=>q.hp<q.max-clockEps||is5(u.skills[1])&&hasDebuff(q)).sort((a,b)=>
    low(a,b)||(b.max-b.hp)-(a.max-a.hp)||(Number(hasDebuff(b))-Number(hasDebuff(a)))||a.key-b.key)[0];
   // The visual horizontal axis is decreasing y for the allied side.
-  const front=(u,count)=>alive(u.ally).filter(q=>q!==u).sort((a,b)=>a.y-b.y||low(a,b)||a.key-b.key).slice(0,count);
+  const front=(u,count)=>alive(u.ally).sort((a,b)=>a.y-b.y||low(a,b)||a.key-b.key).slice(0,count);
   const challenger=u=>alive(!u.ally).filter(q=>!q.tauntImmune&&gap(u,q)<=2+1e-8).sort((a,b)=>gap(u,a)-gap(u,b)||a.key-b.key)[0];
   const rangeEnemies=(u,n)=>alive(!u.ally).filter(q=>gap(u,q)<=n+1e-8);
   const controlReady=(u,kind)=>{
