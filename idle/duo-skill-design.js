@@ -132,23 +132,20 @@
  }
  function teamBuff(t,stealth){
   const allies=[[396,352],[575,352],[754,352]];
+  const bonus=stealth?Math.round(HeroCombatBudget.duo.stealthRate(HeroCombatBudget.duo.stealthSeconds-t)*100):0;
+  const veil=(p,i)=>{
+   fx('stealth-fold',p[0],p[1]-62,135,140,pulse(t,.06+i*.045,.43));
+   if(bonus>0){fx('stealth-icon',p[0]-19,p[1]-148,24);text('+'+bonus+'%',p[0]+17,p[1]-143,'#e0cdf4',12)}
+  };
   actor(stealth?'warden':'hunter',...origin,{});
-  if(!stealth)paintApplication(t,0,'caster',origin,77,141,152,177);
+  if(stealth)veil(origin,0);
+  else paintApplication(t,0,'caster',origin,77,141,152,177);
   allies.forEach((p,i)=>{
    const ranged=i===2;
-   const shot=stealth&&!ranged&&i===0;
-   const spent=shot?[1.05,2.05,3.1].filter(v=>t>=v).length:0;
    ellipse(...p,34,10,'#0b1114aa');
-   dude(ranged?urls.caster:urls.ally,...p,128,false,stealth&&!ranged&&t<.42?.8:1);
-   if(!stealth)paintApplication(t,0,'ally-'+i,p,62,135,140,148);
-   else if(!ranged){
-    fx('stealth-fold',p[0],p[1]-62,135,140,pulse(t,.06+i*.06,.43));
-    if(t>=.10&&t<5&&spent<3){fx('stealth-icon',p[0]-8,p[1]-148,24);text(String(3-spent),p[0]+16,p[1]-143,'#e0cdf4',12)}
-   }
-   if(shot)for(const hit of [1.05,2.05,3.1]){
-    const f=pulse(t,hit,.27);
-    if(f>0){dude(urls.ally,p[0]-13,p[1],128,false,f*.62,-.09,null,true);fx('dodge-echo',p[0],p[1]-61,107,127,f*.55);text('潜行抵挡',p[0],p[1]-176,'#e4c8fa',14)}
-   }
+   dude(ranged?urls.caster:urls.ally,...p,128,false,stealth&&t<.42?.84:1);
+   if(stealth)veil(p,i+1);
+   else paintApplication(t,0,'ally-'+i,p,62,135,140,148);
   });
  }
  function dodge(t){

@@ -485,9 +485,10 @@ const Paper = (() => {
    const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo}=options;
    if(!v?.hp||v.immune>t||!(x>0))return 0;
    const targeted=u!==v&&hostility(u,v);
-   if(targeted&&v.ally&&(v.stealthUntil>t&&v.stealthCharges>0||v.id==='warden'&&combatRng()<heroBudget.duo.dodge)){
-    if(v.stealthUntil>t&&v.stealthCharges>0&&!--v.stealthCharges)v.stealthUntil=0;
-    emit('dodge',v,u,0,0,{charges:v.stealthCharges??0,until:v.stealthUntil??0});return 0;
+   const stealth=heroBudget.duo.stealthRate((v.stealthUntil||0)-t);
+   const dodge=targeted&&v.ally?Math.min(1,stealth+(v.id==='warden'?heroBudget.duo.dodge:0)):0;
+   if(dodge>0&&combatRng()<dodge){
+    emit('dodge',v,u,0,0,{stealthBonus:stealth,until:v.stealthUntil??0});return 0;
    }
    const nearGuard=v.ally&&v.id==='paladin'&&targeted&&gap(u,v)<=1.6+1e-8;
    const nightGuard=v.ally&&v.id==='nightwatch'&&targeted&&activeTaunt(u)===v;
@@ -827,7 +828,7 @@ const Paper = (() => {
     const captain=alive(true).find(q=>q.id===r.lead);
     if(captain?.id==='hunter')skillProc(captain,'leader',()=>{alive(true).forEach(q=>haste(captain,q,heroBudget.duo.hunterHasteSeconds,heroBudget.duo.hunterHaste,'hunter.leader'));});
     if(captain?.id==='warden')skillProc(captain,'leader',()=>{
-     for(const q of alive(true))if(q!==captain&&meleeRoster.has(q.id)){q.stealthUntil=5;q.stealthCharges=3;emit('stealth',captain,q,0,0,{until:5,charges:3});}
+     for(const q of alive(true)){q.stealthUntil=t+heroBudget.duo.stealthSeconds;emit('stealth',captain,q,0,0,{until:q.stealthUntil,dodgeBonus:heroBudget.duo.stealthRate(heroBudget.duo.stealthSeconds)});}
     });
     if(captain?.id==='nightwatch')skillProc(captain,'leader',()=>{emit('leader',captain,captain);alive(false).forEach(q=>taunt(captain,q,5));});
     for(const u of alive(true)){

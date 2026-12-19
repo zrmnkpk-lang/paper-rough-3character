@@ -13,7 +13,8 @@ const PaperHeroBudget=(()=>{
   Object.entries(effectiveBase).map(([slot,base])=>[slot,Object.freeze(factors.map(x=>base*x))])
   ));
  const level=l=>Math.max(0,Math.min(skillCap,Math.floor(Number(l)||0)));
- const duo=Object.freeze({crit:Object.freeze([.15,.1875,.225,.2625,.30,.30]),dodge:.25,critMultiplier:1.5,hunterHaste:.20,hunterHasteSeconds:8,pierceHalfWidth:.34,wardenHaste:.25,wardenHasteSeconds:5});
+ const stealthSeconds=6,stealthRate=remaining=>Math.max(0,Math.min(stealthSeconds,Math.ceil(remaining-1e-8)))/10;
+ const duo=Object.freeze({stealthSeconds,stealthRate,crit:Object.freeze([.15,.1875,.225,.2625,.30,.30]),dodge:.25,critMultiplier:1.5,hunterHaste:.20,hunterHasteSeconds:8,pierceHalfWidth:.34,wardenHaste:.25,wardenHasteSeconds:5});
  const gunslinger=Object.freeze({
   extraReach:1,benchmark:5,maxBonus:.15,heatCap:100,heat:Object.freeze({basic:15,skill:20,ult:25}),
   attackRate:.5,cooling:Object.freeze([7,7,6,4,3,2]),shieldMultiplier:2,woundSeconds:5,
@@ -22,7 +23,7 @@ const PaperHeroBudget=(()=>{
  const redesign=Object.freeze({
   gunslinger:['远距火力｜我方远程英雄（含自身）射程 +1；伤害随实际距离线性提高，5 单位及以上 +15%','枪管过热','快速飞弹','穿甲狙击'],
   hunter:['急弦｜开场全队攻击速度 +20%，持续 8 秒','暴击强化','贯穿','箭雨'],
-  warden:['潜行者｜开场其他近战友军潜行 5 秒，最多闪避 3 次伤害','闪避','影步','影袭处决'],
+  warden:['潜行｜开战全队（含自身）闪避率 +60 个百分点，每秒降低 10 个百分点，第 6 秒消失','闪避','影步','影袭处决'],
   ember:['温热｜全队自然怒气每秒额外回复 1 点','叠燃','三簇流火','燎原火浪'],
   paladin:['晨光礼赞｜全队获得的护盾 +30%','近身壁垒','坚守','群光庇护'],
   nightwatch:['开场挑战｜开战立即嘲讽全场敌人 5 秒','守夜壁垒','挑战','镇夜震击'],

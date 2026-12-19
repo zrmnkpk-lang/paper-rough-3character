@@ -21,7 +21,10 @@ function fixture(id,skills){
 {
  const {u,p,e,foes,step}=fixture('warden',[1,5,5]);
  foes[1].hp=100;foes[1].facingX=1;foes[1].facingY=0;const open=step(13);
- assert.deepEqual(open.filter(e=>e.kind==='stealth').map(e=>e.v),[p.key]);assert.equal(p.stealthCharges,3);assert.ok(!e.stealthCharges&&!u.stealthCharges);
+ assert.deepEqual(open.filter(e=>e.kind==='stealth').map(e=>e.v),[u.key,p.key,e.key]);
+ assert.ok(open.filter(e=>e.kind==='stealth').every(e=>e.at===0&&e.until===6&&e.dodgeBonus===.6));
+ assert.ok([u,p,e].every(x=>x.stealthUntil===6&&!('stealthCharges' in x)));
+ assert.ok(foes.every(x=>!x.stealthUntil));
  assert.equal(open.find(e=>e.kind==='teleport').v,foes[1].key);
  assert.ok(open.some(e=>e.kind==='haste'&&e.skill==='warden.skill'));
  assert.ok(P.insideArena(u.x,u.y));assert.ok(u.x<foes[1].x);assert.ok(Math.hypot(u.x-p.x,u.y-p.y)>=.55);
@@ -37,4 +40,16 @@ function fixture(id,skills){
  assert.equal(q.hp,100,'no execution if there is no safe space behind the edge target');
  assert.deepEqual([u.x,u.y],[at.x,at.y]);
 }
-console.log('Hunter and Assassin combat fixtures passed.');
+{
+ const rate=P.heroBudget.duo.stealthRate;
+ assert.deepEqual([6,5,4,3,2,1,0,-1].map(rate),[.6,.5,.4,.3,.2,.1,0,0]);
+ assert.equal(rate(6-.999),.6);
+ // One deterministic foe rapidly attacks the ranged recipient within one second.
+ // More than three hits can dodge; no counter can exhaust the buff early.
+ const {b,u,p,e,foes,step}=fixture('warden',[1,1,1]);
+ Object.assign(u,{x:.5,y:7,cd:300,stun:300});Object.assign(p,{x:4,y:7});
+ Object.assign(e,{x:1.75,y:4,hp:10000,max:10000});Object.assign(foes[0],{x:1.75,y:3.8,reach:1,stun:0,power:1,skill:300,rage:0});
+ let n=0;for(let i=0;i<17;i++){foes[0].cd=0;n+=step(1).filter(x=>x.kind==='dodge'&&x.u===e.key).length;}
+ assert.ok(n>3);assert.equal(e.stealthUntil,6);assert.equal(rate(e.stealthUntil-b.time),.6);
+}
+console.log('Hunter / Assassin: skill runtime, whole-team stealth steps and no dodge charges verified.');

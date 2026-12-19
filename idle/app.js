@@ -1013,18 +1013,19 @@ const liveStatusSpec=[
 function syncUnitStatuses(u,el,t){
  const active=liveStatusSpec.filter(([k])=>k==='burn'
   ? (Number(u.burnStacks)>0||Number(u.burn)>t)
-  : Number(u[k])>t);
+  : k==='stealthUntil'?P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)>0:Number(u[k])>t);
  if(u.heat>0&&!(u.overheat>t))active.push(['heat','热量 '+u.heat+'/'+P.heroBudget.gunslinger.heatCap,'']);
  const row=el.querySelector('.unit-statuses');
- const signature=active.map(([k])=>k==='stealthUntil'?k+':'+u.stealthCharges:k==='heat'?k+':'+u.heat:k).join(' ');
+ const stealthPercent=Math.round(P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)*100);
+ const signature=active.map(([k])=>k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k).join(' ');
  if(row.dataset.statuses===signature)return;
  row.dataset.statuses=signature;
  row.setAttribute('aria-label',active.map(([,name])=>name).join('、'));
  row.replaceChildren(...active.map(([key,name,asset])=>{
   const badge=document.createElement(key==='stealthUntil'?'span':asset?'img':'span');badge.dataset.status=key==='stealthUntil'?'stealth':key;badge.title=name;
   if(key==='stealthUntil'){
-   const icon=document.createElement('img'),count=document.createElement('b');icon.src='assets/duo-skill-fx/polished/stealth-icon.webp';icon.alt='';count.textContent=String(u.stealthCharges);badge.append(icon,count);
-   badge.title='潜行：剩余 '+u.stealthCharges+' 次';badge.setAttribute('aria-label',badge.title);return badge;
+   const icon=document.createElement('img'),count=document.createElement('b');icon.src='assets/duo-skill-fx/polished/stealth-icon.webp';icon.alt='';count.textContent=stealthPercent+'%';badge.append(icon,count);
+   badge.title='潜行：闪避率 +'+stealthPercent+' 个百分点';badge.setAttribute('aria-label',badge.title);return badge;
   }
   if(asset){badge.src='assets/combat-status/polished/icons/'+asset+'.webp';badge.alt=name;badge.draggable=false;}
   else{badge.textContent=name;badge.setAttribute('aria-label',name)}
