@@ -29,4 +29,12 @@ function fixture(id,skills){
  assert.equal(ult.filter(e=>e.kind==='teleport').length,2);assert.equal(foes[1].hp,0);
  assert.equal(ult.filter(e=>e.kind==='hit'&&e.u===u.key&&e.action==='ult').length,2);
 }
+{
+ const {u,foes,step}=fixture('warden',[1,1,5]);
+ const q=foes[0];Object.assign(q,{x:1.74,y:P.arena.y0,facingX:0,facingY:1,hp:100});
+ const at={x:u.x,y:u.y};Object.assign(u,{cd:0,rage:100});const arc=step(16);
+ assert.equal(arc.filter(e=>e.kind==='teleport').length,0);
+ assert.equal(q.hp,100,'no execution if there is no safe space behind the edge target');
+ assert.deepEqual([u.x,u.y],[at.x,at.y]);
+}
 console.log('Hunter and Assassin combat fixtures passed.');
