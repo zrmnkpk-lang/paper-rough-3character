@@ -20,7 +20,7 @@ const statuses={sleep:"沉睡",taunt:"嘲讽",stun:"眩晕",root:"缠绕",disarm
 const portrait=id=>"assets/heroes/"+id+"-portrait.webp", pose=id=>"assets/heroes/"+id+"-idle.webp", art=id=>id==="ember-fireball"?"assets/projectiles/fire-storybook.webp":id==="blossom-shot"?"assets/projectiles/petal-storybook.webp":"assets/skill-production/"+id+".webp";
 const params=new URLSearchParams(location.search);
 let role=roster.find(h=>h.id===params.get("hero"))||roster[0];
-let sequenceTimers=[],phaseText=[];
+let sequenceTimers=[],phaseText=[],waveFrame=0;
 let slot=Object.hasOwn(slots,params.get("skill")||"")?params.get("skill"):"ult";
 const make=(tag, className, txt)=>{const n=document.createElement(tag);if(className)n.className=className;if(txt)n.textContent=txt;return n;};
 const image=(src,alt,className)=>{const n=make("img",className);n.src=src;n.alt=alt;return n;};
@@ -49,8 +49,8 @@ function renderStage(s){
  const key=role.id+"."+slot, passiveOnly=quiet.has(key), hostile=s.range?.[0];
  const targets=hostile==="all"?foes:hostile==="targets"?foes.slice(0,s.range[1]):hostile==="wave"?foes.filter(x=>x[1]<75):foes.slice(0,3);
  const active=(slot==="ult"||slot==="skill")&&hostile==="circle"?foes.slice(0,1):targets;
- const casting=role.id==="nightwatch"&&!passiveOnly?" gesture":"";
- a.replaceChildren(actor(role.id,...friends[0],"ally"+casting),actor(role.id==="paladin"?"cleric":"paladin",...friends[1],"ally"),actor("hunter",...friends[2],"ally"),...foes.map(([x,y])=>actor("enemy",x,y,"foe")));
+ const emberWave=key==="ember.ult",casting=(role.id==="nightwatch"&&!passiveOnly||emberWave)?" gesture":"";
+ a.replaceChildren(...(emberWave?[actor(role.id,22,70,"ally"+casting),actor("enemy",66,54,"foe"),actor("enemy",76,80,"foe")]:[actor(role.id,...friends[0],"ally"+casting),actor(role.id==="paladin"?"cleric":"paladin",...friends[1],"ally"),actor("hunter",...friends[2],"ally"),...foes.map(([x,y])=>actor("enemy",x,y,"foe"))]));
  e.replaceChildren();
  const material=signatures[role.id][slot];
  const show=(kind,x,y,phase,size,cls)=>e.append(fx(kind,x,y,{phase,size,cls}));
@@ -83,7 +83,7 @@ function renderStage(s){
    active.slice(0,3).forEach(([x,y])=>show(material,x,y-19,2,17,"bolt"));
    group("ember-smolder",active.slice(0,3),3,-9,11);break;
   case "ember.ult":
-   phaseText=["火浪成形","横扫推进","后沿散开"];same(1,34,54,27);same(2,63,54,54,"drive");same(3,84,54,56,"afterglow");break;
+   phaseText=["杖尖聚火 · 火种贴地成弧","弧形焰锋 · 横推战场","撞击爆焰 · 焦痕和余烬散开"];const wave=make("canvas","ember-preview-canvas");wave.setAttribute("aria-hidden","true");e.append(wave);break;
   case "druid.passive":three(friends[2][0],friends[2][1]-14,17);break;
   case "druid.skill":
    phaseText=["藤条贴地长出","脚边环绕持续","近战命中时反刺"];
@@ -117,21 +117,40 @@ function renderStage(s){
  $("#stage").classList.toggle("silent-skill",passiveOnly);
  play();
 }
-function stop(){for(const timer of sequenceTimers)clearTimeout(timer);sequenceTimers=[];}
-function frameTo(n){
+function stop(){for(const timer of sequenceTimers)clearTimeout(timer);sequenceTimers=[];cancelAnimationFrame(waveFrame);}
+function drawWavePreview(t){
+ const canvas=$(".ember-preview-canvas");if(!canvas)return;
+ const stage=$("#stage"),opts={src:[24,65],dst:[85,65],width:61,seconds:.75},still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(t<.32){PaperEmberWave.draw(canvas,stage,"charge",{...opts,src:[22,71],anchor:[18,31],width:32,seconds:.32,still},t);return;}
+ PaperEmberWave.draw(canvas,stage,"wave",{...opts,still},t-.32);
+ for(const [x,y,start] of [[66,54,.86],[76,80,.99]])if(t>=start&&t<start+.57)PaperEmberWave.draw(canvas,stage,"impact",{...opts,src:[x,y],width:24,seconds:.57,clear:false,still},t-start);
+}
+function frameTo(n,sample=true){
  $("#stage").dataset.frame=String(n);
  $("#frame-label").textContent=$("#frames").hidden?"":phaseText[n-1];
  for(const button of $("#frames").querySelectorAll("button"))button.setAttribute("aria-pressed",String(+button.dataset.frame===n));
+ if(sample)drawWavePreview([.20,.75,1.04][n-1]);
 }
 function play(){
  stop();frameTo(1);
  if($("#frames").hidden)return;
+ if($(".ember-preview-canvas")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const start=performance.now();let last=0;
+  const step=now=>{
+   const t=Math.min(1.8,(now-start)/1000),phase=t<.32?1:t<.99?2:3;
+   if(phase!==last){frameTo(phase,false);last=phase;}
+   drawWavePreview(t);
+   if(t<1.8)waveFrame=requestAnimationFrame(step);
+   else drawWavePreview(1.04);
+  };
+  waveFrame=requestAnimationFrame(step);return;
+ }
  sequenceTimers=[setTimeout(()=>frameTo(2),333),setTimeout(()=>frameTo(3),667)];
 }
 function renderSheet(s){
  const q=$("#sheet");q.replaceChildren();
  const key=role.id+"."+slot, silent=quiet.has(key);
- const head=make("p","series",role.name+" · "+slots[slot]);const badge=make("span","pill",silent?"仅技能图标":"三帧分镜");head.append(badge);
+ const head=make("p","series",role.name+" · "+slots[slot]);const badge=make("span","pill",silent?"仅技能图标":key==="ember.ult"?"连续战场特效":"三帧分镜");head.append(badge);
  q.append(head,make("h2",null,s.title),make("p",null,s.base),make("h3",null,"5 级质变"),make("p",null,s.cap??"待定。这里不展示旧版质变。"),make("h3",null,"素材拆件"));
  if(silent){q.append(image(art(signatures[role.id][slot]),s.title+"技能图标","quiet-icon"),make("p",null,"常驻数值生效，不播放战斗提示或额外动画。"));}
  else{const list=make("ol");phaseText.forEach(t=>list.append(make("li",null,t)));q.append(list);}
@@ -140,7 +159,7 @@ function renderSheet(s){
   for(const i of s.icons){const img=image("assets/combat-status/polished/icons/"+i+".webp",statuses[i]);img.title=statuses[i];group.append(img);}q.append(group);
  }
  const footer=make("footer"), artAsset=slot==="leader"?"leader":slot;
- footer.append(link("详细设计稿",role.doc),link("角色资产与批注","character-art.html?character="+encodeURIComponent("hero:"+role.id)+"&asset=skill."+artAsset+".overview"),link(silent?"打开技能图标":"打开本技能特效原件",art(customFrames[key]?.[1]||signatures[role.id][slot])));q.append(footer);
+ footer.append(link("详细设计稿",role.doc),link("角色资产与批注","character-art.html?character="+encodeURIComponent("hero:"+role.id)+"&asset=skill."+artAsset+".overview"),link(silent?"打开技能图标":key==="ember.ult"?"在游戏中查看":"打开本技能特效原件",key==="ember.ult"?"./?balance=official":art(customFrames[key]?.[1]||signatures[role.id][slot])));q.append(footer);
 }
 function render(){
  url();const s=role.skills.find(q=>q.id===slot);renderRoster();

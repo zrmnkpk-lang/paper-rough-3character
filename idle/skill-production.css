@@ -42,3 +42,7 @@
 .stage[data-frame="1"] .actor.gesture{transform:translate(-52%,-89%) rotate(-7deg)}
 .stage[data-frame="2"] .actor.gesture{transform:translate(-43%,-94%) rotate(10deg)}
 .stage[data-frame="3"] .actor.gesture{transform:translate(-50%,-89%) rotate(1deg)}
+
+.ember-preview-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.stage:has(.ember-preview-canvas) .area.wave{display:none;}
+.stage:has(.ember-preview-canvas)[data-frame="3"] .actor.foe{filter:drop-shadow(0 0 2px #f9cd79) drop-shadow(0 0 6px #d66b35aa);}

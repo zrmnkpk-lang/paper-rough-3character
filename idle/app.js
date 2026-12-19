@@ -869,7 +869,7 @@ function skillProjectile(a,action,source){
  return card?.art==='archer'&&['hit','weak','mark'].includes(card[action]?.kind)&&PaperProjectileSpeed.category(source.weapon)==='arrow';
 }
 // Authored layers follow simulation time, not an independent CSS clock.
-const skillPaint=Object.freeze({bulwark:'bulwark',quake:'lantern-quake',firewave:'fire-wave',vines:'thorn-vines',sleep:'sleep-mist',healing:'holy-heal'});
+const skillPaint=Object.freeze({bulwark:'bulwark',quake:'lantern-quake',vines:'thorn-vines',sleep:'sleep-mist',healing:'holy-heal'});
 const swordFrames=['cleric-verdict-1','cleric-verdict-2','cleric-verdict-3'];
 const thornFrames=['druid-thorn-aura-1','druid-thorn-aura-2','druid-thorn-aura-3'];
 function authoredBattleCue(a,kind,action,e){
@@ -906,14 +906,11 @@ function authoredBattleCue(a,kind,action,e){
 }
 const groundCue=new Set(['quake','vines','druid-thorn-aura','nightwatch-quake-hit','sleep','cleric-verdict','healing']);
 const visualInk=id=>'url("assets/skill-production/'+id+'.webp?v=frames1")';
-function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55,strip=null,drop=null,track=null,image=null,arc=0}={}){
+function skillLayer(board,type,p,at,{dst=null,seconds=.55,strip=null,drop=null,track=null,image=null,arc=0}={}){
  const n=document.createElement('span');
  n.className='live-skill-art live-skill-'+type;n.dataset.skillFx=type;n.setAttribute('aria-hidden','true');
  n.style.left=p[0]+'%';n.style.top=p[1]+'%';
  n.style.setProperty('--live-skill-image',image?'url('+image+')':visualInk(strip?.[0]||skillPaint[type]||type));
- if(type==='firewave'){
-  n.style.height=width+'%';n.style.setProperty('--wave-facing',dst[0]>=p[0]?'1':'-1');
- }
  board.append(n);
  const still=lessMotion.matches;
  const frames=dst?[
@@ -970,6 +967,7 @@ function feedback(e){
  const missile=PaperNormalShot.source(a),anchor=action==='basic'?missile:null;
  const travel=Boolean(action!=='leader'&&!e.delayed&&!e.projectileResolved&&(anchor||PM.travel(fxId,action))),where=xy(e.dst);
  const still=lessMotion.matches;
+ const emberOpt={low:Stage?.quality==='low',still};
  const chest=([x,y],u)=>[x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)],feet=([x,y])=>[x,y-.4];
  const boardPtToPx=pt=>{const br=board.getBoundingClientRect();return [br.left+br.width*(pt[0]/100),br.top+br.height*(pt[1]/100)]};
  const trailTheme=(unit,act,k)=>{
@@ -1026,8 +1024,14 @@ function feedback(e){
  if(kind==='firewave'){
   const p=xy(e.src),end=xy(e.dst),worldWidth=Number(e.width)||4;
   const span=Math.abs(xy({x:e.src.x+worldWidth,y:e.src.y})[1]-p[1]);
-  scheduled.push({at:startAt,draw:t=>skillLayer(board,'firewave',p,t,{dst:end,width:span,seconds:Math.max(.12,Number(e.travel)||.62)})});
+  scheduled.push({at:startAt,draw:t=>PaperEmberWave.attach(board,'wave',t,{...emberOpt,src:p,dst:end,width:span,seconds:Math.max(.12,Number(e.travel)||.62)})});
   return;
+ }
+ if(a.ally&&a.id==='ember'&&kind==='hit'&&action==='ult'&&e.projectileResolved&&!e.dot&&!e.reflect){
+  scheduled.push({at:startAt,draw:t=>{
+   q.emberRim=t+.42;
+   return PaperEmberWave.attach(board,'impact',t,{...emberOpt,src:xy(q),width:17,seconds:.57,dir:Math.sign(where[0]-xy(e.src)[0])||1});
+  }});
  }
 
  if(a.ally&&a.id==='nightwatch'&&kind==='leader'){
@@ -1061,6 +1065,12 @@ function feedback(e){
    if(played)webglUlts.add(a.key);else webglUlts.delete(a.key);
   }
   if(kind==='skill'||kind==='ult')scheduled.push({at:startAt,draw:t=>castName(board,a,kind,t)});
+  if(kind==='ult'&&a.ally&&a.id==='ember')scheduled.push({at:at+.12,draw:t=>{
+   const p=xy(a),actor=document.getElementById('u'+a.key);
+   const sprite=actor?.querySelector('.motion-frame'),weapon=PaperNormalShot.source(a);
+   const anchor=sprite&&weapon?PaperNormalShot.point(sprite,board,weapon):[p[0]+3,p[1]-11];
+   return PaperEmberWave.attach(board,'charge',t,{...emberOpt,src:p,anchor,width:21,seconds:.50});
+  }});
   if(kind==='skill'&&a.ally&&a.id==='nightwatch')scheduled.push({at:startAt,draw:t=>skillLayer(board,'nightwatch-skill',chest(xy(a),a),t,{seconds:.62})});
   if(kind==='ult'&&a.ally&&a.id==='nightwatch')scheduled.push({at:startAt,draw:t=>skillLayer(board,'quake',feet(xy(a)),t,{seconds:.68})});
   return;
@@ -1117,7 +1127,7 @@ function feedback(e){
  // Hit events can share a target in a multi-shot. Keep the damage labels,
  // but only one target effect per matching cast and target on a tick.
  const hunterImpact=a.ally&&a.id==='hunter'&&kind==='hit'&&['skill','ult'].includes(action);
- const cue=hunterImpact?'duo-arrow-hit':a.ally?authoredBattleCue(a,kind,action,e):null;
+ const cue=hunterImpact?'duo-arrow-hit':a.ally&&a.id==='ember'&&kind==='hit'&&action==='ult'?false:a.ally?authoredBattleCue(a,kind,action,e):null;
  const signature=(cue||kind)+':'+e.cast+':'+e.v+':'+startAt;
  if(cue!==false&&!(kind==='stun'&&a.id==='frostmage')&&!scheduled.some(task=>task.key===signature))scheduled.push({at:sword?startAt:arrival,key:signature,
   draw:t=>{
@@ -1252,6 +1262,7 @@ function sync(){
   shieldBar.setAttribute('aria-valuenow',hasShield?Math.ceil(visible.shield):0);
   shieldBar.title='护盾 '+Math.ceil(visible.shield)+' / '+Math.ceil(visible.shieldPeak);
   el.classList.toggle('has-shield',hasShield);
+  el.classList.toggle('ember-rim',live&&u.emberRim>visual);
   el.classList.toggle('is-smoldering',live&&u.burnStacks>0);
   el.classList.toggle('has-thorn-aura',live&&u.thorns>b.time);
   el.classList.toggle('has-slow-heal',live&&u.regen>b.time);

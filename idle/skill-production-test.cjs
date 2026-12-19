@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
    p.on('pageerror',e=>errors.push(String(e)));p.on('response',r=>r.status()>=400&&errors.push(r.status()+': '+r.url()));
    await p.goto('http://127.0.0.1:'+server.address().port+'/skill-production.html?hero=ember&skill=ult');
    assert.equal(await p.locator('#view-title').textContent(),cases.ember);
-   assert.equal(await p.locator('.fx.drive').count(),1);
+   assert.equal(await p.locator('.ember-preview-canvas').count(),1);
    assert.equal(await p.locator('.area.wave').count(),1);
    await p.locator('[data-slot=skill]').click();
    assert.equal(await p.locator('.fx.bolt').count(),3);
@@ -48,7 +48,11 @@ const server=http.createServer((req,res)=>{
        assert.equal(await p.locator('#stage').getAttribute('data-frame'),String(phase));
       }
       const rows=await p.locator('#effects img').all();
-      assert.ok(rows.length,id+'.'+slot);
+      if(id==='ember'&&slot==='ult'){
+       const canvas=p.locator('.ember-preview-canvas');
+       await p.locator('#frames [data-frame="2"]').click();
+       assert.ok(await canvas.evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>100)));
+      }else assert.ok(rows.length,id+'.'+slot);
       for(const image of rows)assert.ok(await image.evaluate(i=>i.decode().then(()=>i.naturalWidth>0,()=>false)),id+'.'+slot+' asset decodes');
      }
      const key=await p.locator('#samples img').nth(['leader','passive','skill','ult'].indexOf(slot)).getAttribute('src');
