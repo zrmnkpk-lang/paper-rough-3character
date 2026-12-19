@@ -38,13 +38,17 @@ const {chromium}=require('playwright');
     const missiles=document.querySelectorAll('[data-spell=fireball]').length;
     Object.assign(q,{burnStacks:0,weakness:0,sleep:0});
     now(1.10);
-    return {finite,movement,screenLeft,screenRight,badges,short,unique,missiles,cleared:first.children.length,width:document.documentElement.scrollWidth};
+    feedback({kind:'leader-visual',u:a.key,v:a.key,action:'leader',delayed:true,at:1.14,src,dst:a});
+    feedback({kind:'burn',u:a.key,v:q.key,action:'basic',delayed:true,at:1.15,src,dst:q});
+    now(1.22);
+    const emberSignatures=[...board.querySelectorAll('.live-skill-art')].map(i=>i.dataset.skillFx).sort();
+    return {finite,movement,screenLeft,screenRight,badges,short,unique,missiles,emberSignatures,cleared:first.children.length,width:document.documentElement.scrollWidth};
    });
    assert.ok(row.finite>.70&&row.finite<.74);
    // The CSS inline position is the start anchor; Web Animations drives the actual front.
    assert.ok(row.screenLeft<row.screenRight);
    assert.deepEqual(row.badges,['sleep','weakness','burn']);assert.equal(row.short,2);assert.equal(row.unique,true);
-   assert.equal(row.missiles,2);assert.equal(row.cleared,0);assert.equal(row.width,viewport.width);assert.deepEqual(errors,[]);
+   assert.equal(row.missiles,2);assert.equal(row.cleared,0);assert.deepEqual(row.emberSignatures,['ember-smolder','ember-warmth']);assert.equal(row.width,viewport.width);assert.deepEqual(errors,[]);
    await page.close();
    console.log('skill delivery, status row, and fire wave UI',viewport.width,'PASS');
   }

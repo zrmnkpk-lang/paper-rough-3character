@@ -417,7 +417,7 @@ const Paper = (() => {
     if(layer){delta=Math.max(0,x-layer.left);layer.left+=delta;layer.until=t+seconds;layer.generation++;}
     else{layer={key,left:x,until:t+seconds,generation:1};v.wards.push(layer);}
    }
-   v.shield+=delta;emit('shield',u,v,x,delta,{until:layer?.until});return layer;
+   v.shield+=delta;emit('shield',u,v,x,delta,{until:layer?.until,shieldSource:key});return layer;
   }
   function heal(u,v,x){
    if(!v?.hp||!(x>0))return;
@@ -483,6 +483,7 @@ const Paper = (() => {
    emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect});
    const dealt=actual+absorb;
    if(dealt>0){
+    if(nearGuard&&!fixed&&(v.lastGuardInk??-1)<t-.24){v.lastGuardInk=t;emit('guard-visual',v,v,0,0,{delayed:true});}
     if(v.sleep>t&&t+1e-8>=v.sleepEffect?.wakeAt){v.sleep=0;v.sleepEffect=null;emit('wake',u,v);}
     if(v.hp&&nightGuard&&!dot&&!reflect&&combatRng()<.20)shield(v,v,v.power*.50*sg(v.skills[0]),16,'nightwatch-hit');
     if(v.hp&&u.ally&&u.id==='ember'&&targeted&&!dot&&!reflect&&v.hp>0)burn(u,v,dealt);
@@ -690,6 +691,12 @@ const Paper = (() => {
     opened=true;
     const captain=alive(true).find(q=>q.id===r.lead);
     if(captain?.id==='nightwatch')skillProc(captain,'leader',()=>{emit('leader',captain,captain);alive(false).forEach(q=>taunt(captain,q,5));});
+    // Cosmetic opening cues do not alter combat times, rage, or targeting.
+    if(captain&&['paladin','ember','druid','blossom'].includes(captain.id)){
+     skillProc(captain,'leader',()=>alive(true).forEach(q=>{
+      if(captain.id!=='druid'||elfRoster.has(q.id))emit('leader-visual',captain,q);
+     }));
+    }
     for(const u of alive(true)){
      if(u.id==='blossom'&&is5(u.skills[1])){
       const target=strongest(u);

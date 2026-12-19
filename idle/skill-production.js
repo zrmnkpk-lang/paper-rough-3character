@@ -2,9 +2,17 @@
 (() => {
 const roster=SkillProduction, $=s=>document.querySelector(s);
 const slots={leader:"主战技",passive:"被动",skill:"小技能",ult:"大招"};
-const labels={bulwark:"蓝晶实体盾","lantern-quake":"提灯震击","fire-wave":"水平火浪","thorn-vines":"荆棘缠绕","sleep-mist":"沉睡薄雾","holy-heal":"暖金祝祷"};
+// Every signature owns a primary asset. Status icons are a different namespace.
+const signatures=Object.freeze({
+ paladin:{leader:"paladin-leader",passive:"paladin-passive",skill:"bulwark",ult:"paladin-ult"},
+ nightwatch:{leader:"nightwatch-leader",passive:"nightwatch-passive",skill:"nightwatch-skill",ult:"lantern-quake"},
+ ember:{leader:"ember-warmth",passive:"ember-smolder",skill:"ember-fireball",ult:"fire-wave"},
+ druid:{leader:"druid-leader",passive:"druid-passive",skill:"druid-skill",ult:"thorn-vines"},
+ blossom:{leader:"blossom-leader",passive:"blossom-passive",skill:"blossom-skill",ult:"sleep-mist"},
+ cleric:{leader:"cleric-leader",passive:"cleric-passive",skill:"cleric-skill",ult:"holy-heal"}
+});
 const statuses={sleep:"沉睡",taunt:"嘲讽",stun:"眩晕",root:"缠绕",disarm:"禁普攻",burn:"灼烧",weakness:"虚弱",vulnerable:"易伤"};
-const portrait=id=>"assets/heroes/"+id+"-portrait.webp", pose=id=>"assets/heroes/"+id+"-idle.webp", art=id=>"assets/skill-production/"+id+".webp";
+const portrait=id=>"assets/heroes/"+id+"-portrait.webp", pose=id=>"assets/heroes/"+id+"-idle.webp", art=id=>id==="ember-fireball"?"assets/projectiles/fire-storybook.webp":"assets/skill-production/"+id+".webp";
 const params=new URLSearchParams(location.search);
 let role=roster.find(h=>h.id===params.get("hero"))||roster[0];
 let slot=Object.hasOwn(slots,params.get("skill")||"")?params.get("skill"):"ult";
@@ -39,29 +47,34 @@ function renderStage(s){
  const show=(kind, x,y,o)=>e.append(fx(kind,x,y,o));
  if(["circle","split"].includes(hostile)){area.classList.add("circle");setPos(area,hostile==="split"?foes[0][0]:friends[0][0],hostile==="split"?foes[0][1]:friends[0][1]);area.style.setProperty("--d",(s.range[1]*21)+"%");area.style.setProperty("--h",(s.range[1]*16)+"%");}
  if(hostile==="wave")area.classList.add("wave");
- if(role.id==="paladin"){
-  if(["leader","ult"].includes(slot))friends.forEach(([x,y])=>show("bulwark",x+3,y-18,{size:17}));
-  else show("bulwark",31,48,{size:18});
- }else if(role.id==="nightwatch"){
-  if(slot==="ult")show("lantern-quake",36,67,{size:59});
-  else if(slot==="leader")hostileTargets.forEach(([x,y])=>show("lantern-quake",x,y-3,{size:15}));
-  else show("bulwark",32,47,{size:17});
- }else if(role.id==="ember"){
-  if(slot==="ult")show("fire-wave",80,54,{size:58,cls:"drive"});
-  else if(slot==="skill")active.slice(0,3).forEach(([x,y],i)=>show("fire-wave",x,y-19,{src:"assets/projectiles/fire-storybook.webp",cls:"bolt",delay:.16+i*.13}));
-  else if(slot==="passive")show("fire-wave",57,42,{size:24});
-  else friends.forEach(([x,y])=>show("fire-wave",x,y-15,{size:15}));
- }else if(role.id==="druid"){
-  if(slot==="ult")active.slice(0,3).forEach(([x,y])=>show("thorn-vines",x,y-12));
-  else show(slot==="passive"?"bulwark":"thorn-vines",friends[2][0],friends[2][1]-17);
- }else if(role.id==="blossom"){
-  if(slot==="ult")hostileTargets.forEach(([x,y])=>show("sleep-mist",x,y-5,{size:23}));
-  else if(slot==="passive")show("sleep-mist",57,46,{src:"assets/projectiles/petal-storybook.webp",cls:"bolt",delay:.15,size:16});
-  else show("sleep-mist",58,52,{size:25});
- }else{
-  if(slot==="leader")hostileTargets.forEach(([x,y])=>show("holy-heal",x,y-18,{size:21}));
-  else if(slot==="ult")friends.forEach(([x,y])=>show("holy-heal",x,y-10,{size:23}));
-  else show("holy-heal",friends[1][0],friends[1][1]-13,{size:31});
+ const material=signatures[role.id][slot];
+ const single=(x,y,size,cls)=>show(material,x,y,{size,cls});
+ const across=(positions,dx,dy,size,cls)=>positions.forEach(([x,y])=>single(x+dx,y+dy,size,cls));
+ switch(role.id+"."+slot){
+  case "paladin.leader":across(friends,0,-14,18,"rise");break;
+  case "paladin.passive":single(33,50,12,"tap");break;
+  case "paladin.skill":single(29,46,18,"guard");break;
+  case "paladin.ult":across(friends,0,-9,26,"sanctuary");break;
+  case "nightwatch.leader":single(29,47,26,"beacon");break;
+  case "nightwatch.passive":single(28,50,16,"guard");break;
+  case "nightwatch.skill":single(foes[0][0],foes[0][1]-15,21,"tap");break;
+  case "nightwatch.ult":single(36,67,59,"quake");break;
+  case "ember.leader":across(friends,0,-9,18,"warmth");break;
+  case "ember.passive":single(foes[0][0],foes[0][1]-9,13,"smolder");break;
+  case "ember.skill":active.slice(0,3).forEach(([x,y],i)=>show(material,x,y-19,{cls:"bolt",delay:.14+i*.1}));break;
+  case "ember.ult":single(80,54,58,"drive");break;
+  case "druid.leader":across([friends[0],friends[2]],0,-12,19,"rise");break;
+  case "druid.passive":single(friends[2][0],friends[2][1]-14,17,"guard");break;
+  case "druid.skill":single(friends[2][0],friends[2][1]-6,28,"bramble");break;
+  case "druid.ult":across(active.slice(0,3),0,-6,24,"bind");break;
+  case "blossom.leader":across(friends,0,-11,22,"ribbon");break;
+  case "blossom.passive":single(foes[0][0],foes[0][1]-12,17,"tap");break;
+  case "blossom.skill":single(foes[0][0],foes[0][1]-12,23,"fall");break;
+  case "blossom.ult":across(hostileTargets,0,-5,23,"sleep");break;
+  case "cleric.leader":across(hostileTargets,0,-20,21,"judgment");break;
+  case "cleric.passive":single(friends[1][0],friends[1][1]-13,12,"tap");break;
+  case "cleric.skill":single(friends[1][0],friends[1][1]-14,29,"rescue");break;
+  case "cleric.ult":across(friends,0,-10,23,"blessing");break;
  }
  const gameRange=hostile==="circle"?"自身半径 "+s.range[1]:hostile==="wave"?"水平向前 · 总宽 4":hostile==="split"?"主目标附近半径 3 · 最多三发":hostile==="all"?"敌方全场":hostile==="targets"?"全场选敌 · "+s.range[1]+" 名基础":hostile==="team"?"全体存活友军":"各目标独立表现";
  $("#stage-caption").textContent=gameRange;
@@ -78,17 +91,37 @@ function renderSheet(s){
   for(const i of s.icons){const img=image("assets/combat-status/polished/icons/"+i+".webp",statuses[i]);img.title=statuses[i];group.append(img);}q.append(group);
  }
  const footer=make("footer"), artAsset=slot==="leader"?"leader":slot;
- footer.append(link("详细设计稿",role.doc),link("角色资产与批注","character-art.html?character="+encodeURIComponent("hero:"+role.id)+"&asset=skill."+artAsset+".overview"),link("打开英雄样片原件",art(role.asset)));q.append(footer);
+ footer.append(link("详细设计稿",role.doc),link("角色资产与批注","character-art.html?character="+encodeURIComponent("hero:"+role.id)+"&asset=skill."+artAsset+".overview"),link("打开本技能特效原件",art(signatures[role.id][slot])));q.append(footer);
 }
 function render(){
  url();const s=role.skills.find(q=>q.id===slot);renderRoster();
  $("#stage-role").textContent=role.name+" · "+role.role;$("#view-title").textContent=s.title;
  $("#skills").replaceChildren(...role.skills.map(t=>{const b=btn("",()=>{slot=t.id;render();},"","aria-pressed",t===s);b.dataset.slot=t.id;b.append(make("small",null,slots[t.id]),make("strong",null,t.title));return b;}));
- renderStage(s);renderSheet(s);
+ renderStage(s);renderSheet(s);renderSamples();
 }
-$("#samples").replaceChildren(...roster.map(h=>{
- const card=make("article"), f=make("figure"), links=make("nav");f.append(image(art(h.asset),labels[h.asset]+"样片"));links.append(btn(h.name,()=>{slot="ult";select(h);$("#view-title").scrollIntoView({block:"nearest"});}),link("原件",art(h.asset)));card.append(f,links);return card;
-}));
+function renderSamples(){
+ $("#samples").replaceChildren(...role.skills.map(s=>{
+  const asset=signatures[role.id][s.id],card=make("article"),f=make("figure"),links=make("nav");
+  f.append(image(art(asset),s.title+"特效原件"));links.append(btn(s.title,()=>{slot=s.id;render();$("#view-title").scrollIntoView({block:"nearest"});}),link("原件",art(asset)));
+  card.append(f,links);return card;
+ }));
+}
+const overview=$("#all-effects");
+function allSamples(){
+ const root=$("#all-samples");if(root.childElementCount)return;
+ root.replaceChildren(...roster.map(h=>{
+  const group=make("section","effect-overview-row");group.append(make("h3",null,h.name));
+  const grid=make("div","samples");
+  grid.append(...h.skills.map(s=>{
+   const n=make("article"),f=make("figure"),asset=signatures[h.id][s.id];
+   const pick=btn(slots[s.id]+" · "+s.title,()=>{slot=s.id;select(h);$("#view-title").scrollIntoView({block:"center"});});
+   f.append(image(art(asset),s.title+"独立特效"));n.append(f,pick);return n;
+  }));group.append(grid);return group;
+ }));
+}
+overview.addEventListener("toggle",()=>{if(overview.open)allSamples();});
+document.querySelector('a[href="#all-effects"]').addEventListener("click",()=>{overview.open=true;allSamples();});
+if(location.hash==="#all-effects"){overview.open=true;allSamples();}
 $("#replay").onclick=play;
 render();
 })();

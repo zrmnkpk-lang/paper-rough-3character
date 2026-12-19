@@ -28,6 +28,7 @@ const server=http.createServer((req,res)=>{
    assert.equal(await p.locator('.area.circle').count(),1);
    assert.match(await p.locator('#stage-caption').textContent(),/半径 3/);
    await p.locator('[data-slot=ult]').click();
+   const signatureSources=new Set();
    for(const [id,name] of Object.entries(cases)){
     await p.locator('[data-hero="'+id+'"]').click();
     assert.equal(await p.locator('#view-title').textContent(),name);
@@ -36,9 +37,19 @@ const server=http.createServer((req,res)=>{
      await p.locator('[data-slot='+slot+']').click();
      assert.match(p.url(),new RegExp('hero='+id+'.*skill='+slot));
      assert.equal(await p.locator('#sheet ol li').count(),3);
+     const rows=await p.locator('#effects img').evaluateAll(imgs=>imgs.map(i=>i.getAttribute('src')));
+     assert.ok(rows.length,id+'.'+slot+' has a dedicated effect');
+     const unique=[...new Set(rows)];
+     assert.equal(unique.length,1,id+'.'+slot+' has a single signature source');
+     assert.equal(signatureSources.has(unique[0]),false,id+'.'+slot+' must not copy another skill');
+     signatureSources.add(unique[0]);
+     for(const image of await p.locator('#effects img').all())assert.ok(await image.evaluate(i=>i.decode().then(()=>i.naturalWidth>0,()=>false)),id+'.'+slot+' preview asset decodes');
     }
     await p.locator('#replay').click();
    }
+   assert.equal(signatureSources.size,24);
+   await p.getByRole('link',{name:'24 招一起比较'}).click();
+   assert.equal(await p.locator('#all-samples img').count(),24);
    const proof=await p.evaluate(async()=>{
     const images=[...document.images];await Promise.all(images.map(i=>i.decode().catch(()=>false)));return {missing:images.filter(i=>i.naturalWidth===0).map(i=>i.src),wide:document.documentElement.scrollWidth>innerWidth};
    });
@@ -46,6 +57,6 @@ const server=http.createServer((req,res)=>{
    if(process.env.SHOT&&width===1440){await p.locator('[data-hero=ember]').click();await p.screenshot({path:process.env.SHOT,fullPage:true});}
    await p.close();
   }
-  console.log('Skill production: 3 viewports, 6 heroes, 24 selectors, 3 fireballs, effect and icon loads, deep links');
+  console.log('Skill production: 3 viewports, 6 heroes, 24 selectors with different source art, 3 fireballs, effect and icon loads, deep links');
  }finally{await browser.close();server.close();}
 })().catch(e=>{server.close();console.error(e);process.exitCode=1;});

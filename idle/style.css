@@ -2037,3 +2037,12 @@ dialog .plain,dialog .gold{font-size:17px;padding:10px 24px}
 .live-skill-firewave:before,.live-skill-firewave:after {content:"";position:absolute;left:0;width:100%;height:48%;background:var(--live-skill-image) right center/100% 100% no-repeat;opacity:.88;}
 .live-skill-firewave:before {top:-3%;transform:scaleX(.88);transform-origin:right bottom;}
 .live-skill-firewave:after {bottom:-3%;transform:scaleX(.92);transform-origin:right top;}
+
+/* Skill-owned effect layers. Shared status icons remain separate. */
+.live-skill-ember-smolder {width:clamp(26px,7cqh,68px);aspect-ratio:.72;transform:translate(-50%,-69%);}
+.live-skill-ember-warmth {width:clamp(35px,12cqh,96px);aspect-ratio:1.28;transform:translate(-50%,-83%);}
+.live-skill-paladin-passive,.live-skill-cleric-passive,.live-skill-nightwatch-passive {width:clamp(24px,8cqh,68px);}
+.live-skill-paladin-ult {width:clamp(58px,19cqh,150px);transform:translate(-50%,-49%);}
+.live-skill-druid-skill,.live-skill-sleep {transform:translate(-50%,-74%);}
+.live-skill-cleric-leader {width:clamp(34px,12cqh,110px);aspect-ratio:.7;transform:translate(-50%,-62%);}
+.unit.is-smoldering:after {position:absolute;content:"";pointer-events:none;z-index:3;left:50%;bottom:2cqh;width:clamp(19px,5.3cqh,52px);height:clamp(28px,9.5cqh,80px);transform:translateX(-50%);background:url('assets/skill-production/ember-smolder.webp?v=distinct1') center bottom/contain no-repeat;opacity:.66;}

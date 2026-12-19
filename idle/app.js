@@ -751,11 +751,45 @@ function skillProjectile(a,action,source){
 }
 // Authored layers follow simulation time, not an independent CSS clock.
 const skillPaint=Object.freeze({bulwark:'bulwark',quake:'lantern-quake',firewave:'fire-wave',vines:'thorn-vines',sleep:'sleep-mist',healing:'holy-heal'});
+const leaderPaint=Object.freeze({ember:'ember-warmth',paladin:'paladin-leader',nightwatch:'nightwatch-leader',druid:'druid-leader',blossom:'blossom-leader'});
+function authoredBattleCue(a,kind,action,e){
+ if(kind==='leader-visual')return leaderPaint[a.id]||null;
+ if(kind==='leader'&&a.id==='nightwatch')return 'nightwatch-leader';
+ if(kind==='guard-visual'&&a.id==='paladin')return 'paladin-passive';
+ if(a.id==='ember'&&kind==='burn')return 'ember-smolder';
+ if(a.id==='paladin'){
+  if(kind==='shield')return e.shieldSource==='paladin-ult'?'paladin-ult':'bulwark';
+  if(kind==='ward')return false; // Same ult, same recipient: shield already owns its layer.
+ }
+ if(a.id==='nightwatch'){
+  if(kind==='shield'&&e.shieldSource==='nightwatch-hit')return 'nightwatch-passive';
+  if(kind==='shield'&&action==='skill')return false; // Taunt owns the targeted short cue.
+  if(kind==='taunt'&&action==='skill')return 'nightwatch-skill';
+ }
+ if(a.id==='druid'){
+  if(kind==='root')return 'vines';
+  if(kind==='thorns')return 'druid-skill';
+  if(kind==='shield'&&action==='passive')return 'druid-passive';
+ }
+ if(a.id==='blossom'){
+  if(kind==='mark'&&action==='basic')return 'blossom-passive';
+  if(kind==='weakness'&&action==='skill')return 'blossom-skill';
+  if(kind==='sleep'&&action==='ult')return 'sleep';
+ }
+ if(a.id==='cleric'){
+  if(kind==='hit'&&action==='leader')return 'cleric-leader';
+  if(kind==='heal'&&action==='basic')return 'cleric-passive';
+  if(['heal','cleanse'].includes(kind)&&action==='skill')return 'cleric-skill';
+  if(kind==='regen')return 'healing';
+ }
+ return null;
+}
+const groundCue=new Set(['quake','vines','druid-skill','ember-warmth','sleep']);
 function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55}={}){
  const n=document.createElement('span');
  n.className='live-skill-art live-skill-'+type;n.dataset.skillFx=type;n.setAttribute('aria-hidden','true');
  n.style.left=p[0]+'%';n.style.top=p[1]+'%';
- n.style.setProperty('--live-skill-image','url("assets/skill-production/'+skillPaint[type]+'.webp?v=skillset1")');
+ n.style.setProperty('--live-skill-image','url("assets/skill-production/'+(skillPaint[type]||type)+'.webp?v=distinct1")');
  if(type==='firewave'){
   n.style.height=width+'%';n.style.setProperty('--wave-facing',dst[0]>=p[0]?'1':'-1');
  }
@@ -825,6 +859,7 @@ function feedback(e){
   if(a.ally||kind==='basic')acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
   if(a.ally&&kind==='ult')ultCards.set(a.key,at);
   if(kind==='skill'||kind==='ult')scheduled.push({at:startAt,draw:t=>castName(board,a,kind,t)});
+  if(kind==='ult'&&a.ally&&a.id==='nightwatch')scheduled.push({at:startAt,draw:t=>skillLayer(board,'quake',feet(xy(a)),t,{seconds:.68})});
   return;
  }
  if(kind==='hit'&&action==='ult'&&['gunslinger','hunter'].includes(a.id)){
@@ -873,13 +908,12 @@ function feedback(e){
  const lowFX=PM.isGround(fxId,action||'pulse',kind);
  // Hit events can share a target in a multi-shot. Keep the damage labels,
  // but only one target effect per matching cast and target on a tick.
- const signature=kind+':'+e.cast+':'+e.v+':'+startAt;
- if(!(kind==='stun'&&a.id==='frostmage')&&!scheduled.some(task=>task.key===signature))scheduled.push({at:arrival,key:signature,
+ const cue=a.ally?authoredBattleCue(a,kind,action,e):null;
+ const signature=(cue||kind)+':'+e.cast+':'+e.v+':'+startAt;
+ if(cue!==false&&!(kind==='stun'&&a.id==='frostmage')&&!scheduled.some(task=>task.key===signature))scheduled.push({at:arrival,key:signature,
   draw:t=>{
    const hitAt=followsLive?xy(q):where;
-   const key=kind==='sleep'?'sleep':kind==='root'||kind==='thorns'?'vines':fxId==='nightwatch'&&kind==='stun'?'quake':
-    fxId==='paladin'&&(kind==='shield'||kind==='ward')?'bulwark':fxId==='cleric'&&['regen','cleanse'].includes(kind)?'healing':null;
-   if(key)return skillLayer(board,key,key==='vines'||key==='quake'?feet(hitAt):chest(hitAt,q),t);
+   if(cue)return skillLayer(board,cue,groundCue.has(cue)?feet(hitAt):chest(hitAt,q),t,{seconds:cue==='ember-warmth'?1.05:cue==='ember-smolder'?.7:.55});
    return PM.burst(board,fxId,action||'pulse',kind,lowFX?feet(hitAt):chest(hitAt,q),t);
   }});
  if(['heal','hit','revive'].includes(kind))scheduled.push({at:arrival,draw:t=>label(board,followsLive?{...e,dst:q}:e,q,t)});
@@ -1006,6 +1040,7 @@ function sync(){
   shieldBar.setAttribute('aria-valuenow',hasShield?Math.ceil(visible.shield):0);
   shieldBar.title='护盾 '+Math.ceil(visible.shield)+' / '+Math.ceil(visible.shieldPeak);
   el.classList.toggle('has-shield',hasShield);
+  el.classList.toggle('is-smoldering',live&&u.burnStacks>0);
   if(!u.ally)el.querySelector('.enemy-rage i').style.width=u.rage+'%';
   syncUnitStatuses(u,el,b.time);
   if(u.ally){
