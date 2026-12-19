@@ -350,7 +350,7 @@ const Paper = (() => {
   for(const p of r.party){
    const h=heroes[p.id],melee=meleeRoster.has(p.id);
    const power=h.power*(1+boostValue(r,1)+boostValue(r,melee?4:3)+(r.lead==='gunslinger'?.12:0));
-   const delay=h.delay*(r.lead==='hunter'?.88:1)/(1+(melee?0:boostValue(r,6)));
+   const delay=h.delay/(1+(melee?0:boostValue(r,6)));
    const u=spawn(p.id,true,p.cell,maxHP(r,p),power,delay,h.reach);
    u.hp=p.hp;u.skills=p.skills.slice();
    // Do not read temporary battle resources from saved party data.
@@ -482,6 +482,10 @@ const Paper = (() => {
    const {fixed=false,dot=false,reflect=false,projectileResolved=false}=options;
    if(!v?.hp||v.immune>t||!(x>0))return 0;
    const targeted=u!==v&&hostility(u,v);
+   if(targeted&&v.ally&&(v.stealthUntil>t&&v.stealthCharges>0||v.id==='warden'&&combatRng()<heroBudget.duo.dodge)){
+    if(v.stealthUntil>t&&v.stealthCharges>0&&!--v.stealthCharges)v.stealthUntil=0;
+    emit('dodge',v,u,0,0,{charges:v.stealthCharges??0,until:v.stealthUntil??0});return 0;
+   }
    const nearGuard=v.ally&&v.id==='paladin'&&targeted&&gap(u,v)<=1.6+1e-8;
    const nightGuard=v.ally&&v.id==='nightwatch'&&targeted&&activeTaunt(u)===v;
    if(!fixed){
@@ -510,31 +514,32 @@ const Paper = (() => {
      const th=v.thornEffect;emit('thorns-hit',v,u);damage(th.source,u,th.amount,{reflect:true,projectileResolved:true});
     }
    }
-   if(u.id==='warden'&&u.hp>0&&action==='basic'&&!reflect&&!dot){
-    const other=heroBudget.isCapstone(u.skills[0])?alive(true).filter(q=>q!==u).sort(low)[0]:null;
-    const leech=actual*heroBudget.wardenLeech(u.skills[0])*multiFactor(other?2:1);heal(u,u,leech);
-    if(other)heal(u,other,leech);
-   }
    return dealt;
   }
   function act(u,v,kind){
    const [p,m,z]=u.skills,id=u.id,foes=()=>alive(!u.ally),team=()=>alive(u.ally),weak=()=>team().sort(low)[0];
    const power=u.power;
-   function hit(q,mult,options){
+   function hit(q,mult,options={}){
     if(!q)return;
     let x=power*mult;
     if(u.ally)x*=heroBudget.damageBonus(id,p,u.hits,q.hp/q.max,kind);
-    if(u.ally&&r.lead==='warden'&&q.hp<q.max*.5)x*=1.25;
+    
     if(u.ally&&r.lead==='axeman'&&q.marked>t)x*=1.3;
     if(u.ally&&r.lead==='swordsman'&&kind==='basic'&&u.hits===1)x*=2;
     if(u.ally&&r.lead==='stormcaller'&&q.stun>t)x*=1.25;
+    const archer=alive(u.ally).find(a=>a.id==='hunter');
+    const shared=archer&&is5(archer.skills[0])&&alive(u.ally).filter(q=>q!==archer).sort((a,b)=>b.power-a.power||a.key-b.key)[0]===u;
+    const crit=(u.id==='hunter'?heroBudget.duo.crit[level(p)]:shared?.15:0)+(options.critBonus??0);
+    const rolled=crit>0&&combatRng()<crit;
     const before=q.hp;
-    damage(u,q,x,options);
+    const dealt=damage(u,q,x*(rolled?heroBudget.duo.critMultiplier:1),options);
+    if(rolled&&dealt>0)emit('crit',u,q,dealt,0,{projectileResolved:options.projectileResolved??false});
+    if(options.onDamage&&dealt>0)options.onDamage(q);
     return before-q.hp;
    }
    const area=(a,k)=>{const targets=foes().filter(q=>gap(q,a)<1.6);const multi=multiFactor(targets.length);targets.forEach(q=>hit(q,k*multi))};
    const schedule=queue;
-   u.pose=kind==='ult'?'ult':'attack';u.until=t+castTime[kind];u.cd=Math.max(u.delay,castTime[kind]);
+   u.pose=kind==='ult'?'ult':'attack';u.until=t+castTime[kind];u.cd=Math.max(u.delay/(kind==='basic'?1+magnitude(u,'haste',0):1),castTime[kind]);
    action=kind;cast=++serial;credited=new Set;emit(kind,u,v||u);
    if(!u.ally){
     const card=enemies.cards[id];
@@ -585,16 +590,19 @@ const Paper = (() => {
   const controlReady=(u,kind)=>{
    if(kind==='skill'){
     if(u.id==='nightwatch')return challenger(u);
+    if(u.id==='warden')return lowestEnemy(u);
     if(u.id==='blossom')return strongest(u);
     if(u.id==='druid')return front(u,1)[0];
     if(u.id==='cleric')return urgentCare(u);
    }else{
     if(u.id==='nightwatch')return rangeEnemies(u,2.8)[0];
+    if(u.id==='warden')return lowestEnemy(u);
+    if(u.id==='hunter')return alive(!u.ally).sort(by(q=>gap(u,q)))[0];
     if(['druid','blossom','paladin','cleric','ember'].includes(u.id))return alive(!u.ally)[0];
    }
    return null;
   };
-  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric'].includes(id):!!heroBudget.redesign[id];
+  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden'].includes(id):!!heroBudget.redesign[id];
   function vine(u,v,seconds,total){
    if(!v?.hp||v.rootImmune)return;
    const duration=debuffDuration(u,v,seconds),effect={until:t+duration};
@@ -603,6 +611,56 @@ const Paper = (() => {
     const last=Math.min(n,duration),weight=last-(n-1);
     queue(last,()=>{if(v.vine===effect&&v.hp)damage(u,v,total*weight/duration,{fixed:true,dot:true,projectileResolved:true});});
    }
+  }
+  function lowestEnemy(u){return alive(!u.ally).sort((a,b)=>a.hp-b.hp||a.key-b.key)[0];}
+  function haste(u,v,seconds,value,skill){
+   timed('haste',u,v,t+seconds,value);emit('haste',u,v,0,0,{until:t+seconds,skill});
+  }
+  function backPoint(u,q){
+   const dx=q.x-u.x,dy=q.y-u.y,d=Math.hypot(dx,dy)||1;
+   const dir=d===1&&!dx&&!dy?[0,-1]:[dx/d,dy/d];
+   for(const offset of [0,.55,-.55,1.1,-1.1,.4,-.4]){
+    const side=Math.abs(offset)>=.4?.55:.68;
+    const p={x:q.x+dir[0]*side-dir[1]*offset,y:q.y+dir[1]*side+dir[0]*offset};
+    if(insideArena(p.x,p.y))return p;
+   }
+   return null;
+  }
+  function shadow(u,q,kind){
+   const to=q&&backPoint(u,q);if(!to)return false;
+   const from={x:u.x,y:u.y};u.x=to.x;u.y=to.y;
+   emit('teleport',u,q,0,0,{src:from,dst:to,skill:kind});
+   return true;
+  }
+  function arrowPierce(u,v,m,hit){
+   queue(.53,()=>{
+    if(!u.hp||u.stun>t||u.sleep>t)return;
+    const origin={x:u.x,y:u.y},dx=v.x-u.x,dy=v.y-u.y,d=Math.hypot(dx,dy)||1;
+    const vx=dx/d,vy=dy/d,reach=Math.hypot(arena.x1-arena.x0,arena.y1-arena.y0)+1,speed=12;
+    const shot={x:origin.x+vx*reach,y:origin.y+vy*reach};
+    emit('pierce-arrow',u,v,0,0,{src:origin,dst:shot,travel:reach/speed});
+    const seen=new Set();
+    for(let end=.6;end<=reach+.59;end+=.6){
+     const start=end-.6;
+     queue(end/speed,()=>{for(const q of alive(!u.ally)){
+      const ax=q.x-origin.x,ay=q.y-origin.y,along=ax*vx+ay*vy,dist=Math.abs(ax*vy-ay*vx);
+      if(!seen.has(q.key)&&along>=start-.09&&along<=end+.09&&dist<=heroBudget.duo.pierceHalfWidth+1e-8){
+       seen.add(q.key);
+       hit(q,heroBudget.total('skill',m)*.65,{projectileResolved:true,onDamage:is5(m)?v=>stun(u,v,t+2):null});
+      }
+     }});
+    }
+   });
+  }
+  function arrowRain(u,v,z,hit){
+   for(let i=0;i<8;i++)queue(.62+i*.065,()=>{
+    if(!u.hp||u.stun>t||u.sleep>t)return;
+    const pool=alive(!u.ally);if(!pool.length)return;
+    const q=i===0&&v?.hp?v:pool[Math.floor(combatRng()*pool.length)];
+    const travel=.36+gap(u,q)*.055;
+    emit('rain-arrow',u,q,0,0,{travel,index:i});
+    queue(travel,()=>{if(q.hp)hit(q,.65*sg(z),{projectileResolved:true,critBonus:is5(z)?.20:0});});
+   });
   }
   function redesignedAct({u,v,kind,hit,foes,team}){
    const [p,m,z]=u.skills,power=u.power;
@@ -620,6 +678,8 @@ const Paper = (() => {
    }
    const strength=sg(kind==='skill'?m:z);
    if(kind==='skill')switch(u.id){
+    case 'hunter':return arrowPierce(u,v,m,hit);
+    case 'warden':return queue(.53,()=>{if(!u.hp||u.stun>t||u.sleep>t)return;const q=lowestEnemy(u);if(shadow(u,q,'skill'))haste(u,u,heroBudget.duo.wardenHasteSeconds,heroBudget.duo.wardenHaste,'warden.skill');});
     case 'paladin':return paladinGuard(u);
     case 'nightwatch':{const q=challenger(u);if(q&&taunt(u,q,10))shield(u,u,power*strength,16,'nightwatch-act',true);return}
     case 'druid':{
@@ -650,6 +710,17 @@ const Paper = (() => {
     }
    }
    switch(u.id){
+    case 'hunter':return arrowRain(u,v,z,hit);
+    case 'warden':return queue(.62,()=>{
+     if(!u.hp||u.stun>t||u.sleep>t)return;
+     const q=lowestEnemy(u);
+     if(!shadow(u,q,'ult'))return;
+     hit(q,heroBudget.total('ult',z),{projectileResolved:true});
+     if(is5(z)&&q.hp===0)queue(.4,()=>{
+      const next=lowestEnemy(u);if(!u.hp||u.stun>t||u.sleep>t||!shadow(u,next,'ult'))return;
+      hit(next,heroBudget.total('ult',z),{projectileResolved:true});
+     });
+    });
     case 'paladin':{
      const allies=team(),scaled=multiFactor(allies.length)*strength;
      allies.forEach(q=>{
@@ -717,8 +788,15 @@ const Paper = (() => {
    if(!opened){
     opened=true;
     const captain=alive(true).find(q=>q.id===r.lead);
+    if(captain?.id==='hunter')skillProc(captain,'leader',()=>{alive(true).forEach(q=>haste(captain,q,heroBudget.duo.hunterHasteSeconds,heroBudget.duo.hunterHaste,'hunter.leader'));});
+    if(captain?.id==='warden')skillProc(captain,'leader',()=>{
+     for(const q of alive(true))if(q!==captain&&meleeRoster.has(q.id)){q.stealthUntil=5;q.stealthCharges=3;emit('stealth',captain,q,0,0,{until:5,charges:3});}
+    });
     if(captain?.id==='nightwatch')skillProc(captain,'leader',()=>{emit('leader',captain,captain);alive(false).forEach(q=>taunt(captain,q,5));});
     for(const u of alive(true)){
+     if(u.id==='warden'&&is5(u.skills[1])){
+      const target=lowestEnemy(u);if(target){act(u,target,'skill');action='';credited=null;}
+     }
      if(u.id==='blossom'&&is5(u.skills[1])){
       const target=strongest(u);
       if(target)skillProc(u,'skill',()=>{u.skill=8;emit('skill',u,target);boon('weakness',u,target,7,heroBudget.blossomWeakness(u.skills[1]));});
