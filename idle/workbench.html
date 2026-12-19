@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#191c1d">
+<title>游戏工作台 · 折昼残章</title>
+<style>
+:root{color-scheme:dark;--bg:#191c1d;--panel:#222728;--ink:#f7f1e4;--muted:#c9c2b3;--line:#42484a;--gold:#ebc780;--cis:#afe0cc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#343025 0,transparent 40rem),var(--bg);color:var(--ink);font:1rem/1.65 system-ui,"Microsoft YaHei",sans-serif}a{color:var(--cis)}a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}.wrap{width:min(72rem,100% - 2.5rem);margin:auto}.hero{padding:clamp(2rem,7vw,5rem) 0 1.75rem;border-bottom:1px solid var(--line)}.eyebrow{margin:0;color:var(--gold);letter-spacing:.13em;font-size:.76rem;font-weight:700}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.2rem,7vw,4.75rem);line-height:1.12;letter-spacing:.035em;margin:.5rem 0 1rem;font-family:Georgia,"Songti SC",SimSun,serif}h2{font-size:1.55rem;margin:.1rem 0 .8rem}h3{font-size:1.1rem;margin:.45rem 0 .2rem}.lead,.card p,.notes p,footer{color:var(--muted)}.lead{max-width:38em}.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0 .15rem}.tabs a{padding:.32rem .8rem;border-radius:99rem;border:1px solid var(--line);text-decoration:none}.tabs a:hover{border-color:var(--gold);color:var(--gold)}section{padding:1.75rem 0;scroll-margin-top:1rem}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.card{display:block;min-width:0;padding:.95rem 1rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:.6rem;color:var(--ink);text-decoration:none}.card:hover{border-color:var(--gold)}.card h3 span{color:var(--gold)}.tag{color:var(--cis);font-size:.78rem}.card p{font-size:.9rem}.notes{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:1rem 1.15rem}.notes p+p{margin-top:.6rem}footer{padding:1.3rem 0 2.5rem;border-top:1px solid var(--line);font-size:.9rem}
+@media(max-width:49rem){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:32rem){.wrap{width:calc(100% - 1.5rem)}.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><p class="eyebrow">折昼残章 · 同行之书</p><h1>游戏工作台</h1><p class="lead">一个入口找齐数值、美术和验收。正式游戏、调参草稿与制作样板各自保留，不互相覆盖。</p><nav class="tabs" aria-label="工作台目录"><a href="#play">试玩与数值</a><a href="#art">美术与验收</a><a href="#secondary">专项与样板</a><a href="#archive">旧版与归档</a></nav></header>
+<section id="play" aria-labelledby="play-title"><p class="eyebrow">01 / PLAY &amp; BALANCE</p><h2 id="play-title">试玩与数值</h2><div class="grid"><a class="card" href="./?balance=official"><span class="tag">现行</span><h3>正式规则试玩 <span aria-hidden="true">↗</span></h3><p>使用正式数值，不套用此浏览器的调参草稿。</p></a>
+<a class="card" href="balance.html"><span class="tag">现行</span><h3>基础数值看板 <span aria-hidden="true">↗</span></h3><p>查看和调整生命、攻击、射程、间隔与弹速。草稿仍由原看板管理。</p></a>
+<a class="card" href="enemy-review.html"><span class="tag">现行</span><h3>敌人图鉴 <span aria-hidden="true">↗</span></h3><p>查敌人属性、技能和形态。</p></a></div></section>
+<section id="art" aria-labelledby="art-title"><p class="eyebrow">02 / ART &amp; REVIEW</p><h2 id="art-title">美术与验收</h2><div class="grid"><a class="card" href="character-art.html"><span class="tag">现行</span><h3>角色美术资产库 <span aria-hidden="true">↗</span></h3><p>进入角色和具体资产，沿用原有批注与稳定链接。</p></a>
+<a class="card" href="skill-production.html"><span class="tag">制作</span><h3>技能制作 <span aria-hidden="true">↗</span></h3><p>核对技能图标及三帧分镜；素材验收不代表实装。</p></a>
+<a class="card" href="art-standards.html"><span class="tag">规范</span><h3>通用美术规范 <span aria-hidden="true">↗</span></h3><p>跨角色的界面、战斗与素材拆分规范。</p></a>
+<a class="card" href="duo-motion-review.html"><span class="tag">验收</span><h3>英雄动作对照 <span aria-hidden="true">↗</span></h3><p>验收动作帧和节奏。</p></a>
+<a class="card" href="projectile-review.html"><span class="tag">验收</span><h3>弹道对照 <span aria-hidden="true">↗</span></h3><p>核对发射点、素材、轨迹及命中表现。</p></a>
+<a class="card" href="combat-status-review.html"><span class="tag">验收</span><h3>状态与单次提示 <span aria-hidden="true">↗</span></h3><p>看共享图标和短效样张；样张不等于技能绑定。</p></a></div></section>
+<section id="secondary" aria-labelledby="secondary-title"><p class="eyebrow">03 / REFERENCE</p><h2 id="secondary-title">专项与样板</h2><div class="grid"><a class="card" href="portrait-review.html"><span class="tag">专项</span><h3>英雄立绘专项验收 <span aria-hidden="true">↗</span></h3><p>保留专用的立绘验收流程，与全角色资产库用途不同。</p></a>
+<a class="card" href="enemy-scale-review.html"><span class="tag">专项</span><h3>敌人体型专项对照 <span aria-hidden="true">↗</span></h3><p>以圣骑士为参照核对比例；不替代敌人图鉴。</p></a>
+<a class="card" href="combat-ui-spec.html"><span class="tag">示意</span><h3>战斗 UI 与挂点示意 <span aria-hidden="true">↗</span></h3><p>表现和坐标的验收示意，不是游戏界面。</p></a>
+<a class="card" href="duo-skill-design.html"><span class="tag">提案</span><h3>猎手与夜巡者技能样板 <span aria-hidden="true">↗</span></h3><p>用于比较动作与精绘拆件。样板箭数、效果与实机可能不同。</p></a></div></section>
+<section id="archive" aria-labelledby="archive-title"><p class="eyebrow">04 / ARCHIVE</p><h2 id="archive-title">旧版与归档</h2><div class="notes">
+<p><strong>已替代：</strong>十人首发说明、早期试玩记录、旧战斗卡与旧场景底图不再作为现行依据。需要找回旧材料，走<a href="https://github.com/zrmnkpk-lang/paper-rough-3character/blob/main/docs/%E6%97%A7%E7%A8%BF%E5%BD%92%E6%A1%A3%E7%B4%A2%E5%BC%95.md">旧稿归档索引</a>。</p>
+<p><strong>保留：</strong>根目录<a href="https://zrmnkpk-lang.github.io/paper-rough-3character/">旧动作版</a>是独立玩法和存档；现役备用图也保留，不按文件名判断是否可删。</p>
+<p><strong>维护：</strong>查阅<a href="https://github.com/zrmnkpk-lang/paper-rough-3character/blob/main/docs/%E5%BC%80%E5%8F%91%E4%B8%8E%E5%8F%91%E5%B8%83.md">开发与发布</a>及<a href="https://github.com/zrmnkpk-lang/paper-rough-3character/blob/main/docs/%E8%B5%84%E4%BA%A7%E6%B8%85%E5%8D%95.md">现役资产清单</a>。改动应以现行游戏与对应规范为准。</p>
+</div></section>
+<footer>本页只整理入口，不改写数值草稿、游戏进度或美术批注。</footer>
+</main></body></html>

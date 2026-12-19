@@ -5,6 +5,10 @@
 - **当前版**：[打开游戏](https://zrmnkpk-lang.github.io/paper-rough-3character/idle/)；本地可直接打开 [idle/index.html](idle/index.html)，保留整个 `idle/` 目录即可离线玩。
 - **旧动作版**：[线上旧入口](https://zrmnkpk-lang.github.io/paper-rough-3character/) · [单文件源码](rougework/ashen-vigil.html)。独立玩法和存档，不属于本次清理范围。
 
+## 游戏工作台
+
+- [线上工作台](https://zrmnkpk-lang.github.io/paper-rough-3character/idle/workbench.html) · [本地工作台](idle/workbench.html)：统一进入试玩、数值、美术验收与历史索引。
+
 ## 现行文档
 
 | 要查什么 | 入口 |
