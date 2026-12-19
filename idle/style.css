@@ -2298,3 +2298,38 @@ body.stage-webgl .scene .board{z-index:6}
 .live-skill-cleric-passive {width:clamp(16px,4.4cqh,34px);aspect-ratio:1;z-index:96;}
 .live-skill-cleric-skill {width:clamp(45px,13cqh,114px);aspect-ratio:.9;z-index:100;}
 .live-skill-healing {width:clamp(35px,10cqh,85px);aspect-ratio:.95;transform:translate(-50%,-73%);opacity:.72;}
+
+/* Continue on the study desk, separate from the new-game wax seal. */
+.desk-prop-continue{
+ position:absolute;left:max(clamp(12px,2.2vw,38px),env(safe-area-inset-left));
+ bottom:max(clamp(16px,3dvh,36px),env(safe-area-inset-bottom));
+ display:grid;justify-items:center;width:clamp(122px,min(20vw,33dvh),290px);
+ padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;
+ transition:transform .24s ease;
+}
+.continue-key-img{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+.continue-label{
+ position:relative;margin-top:-12%;font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif;
+ font-size:clamp(18px,3vmin,32px);font-weight:800;letter-spacing:.12em;
+ color:#fff3cc;text-shadow:0 2px 5px #080402,0 0 14px #ffc44dbb;
+}
+.desk-prop-continue:enabled:hover,.desk-prop-continue:focus-visible{
+ transform:translateY(-4px);filter:brightness(1.1) drop-shadow(0 0 10px #ffd06855);
+}
+.desk-prop-continue:focus-visible{outline:2px solid #ffe3a2;outline-offset:2px;border-radius:10px}
+.desk-prop-continue:disabled{cursor:default;opacity:1;filter:none}
+.desk-prop-continue:disabled .continue-key-img{
+ /* The source includes a painted halo; clip to the parchment in the idle state. */
+ clip-path:polygon(24% 15%,30% 11%,38% 12%,45% 15%,56% 14%,64% 17%,76% 17%,84% 20%,84% 26%,82% 37%,82% 48%,79% 60%,79% 74%,77% 83%,74% 89%,69% 89%,65% 88%,58% 88%,48% 86%,42% 87%,34% 85%,26% 85%,22% 82%,15% 80%,16% 72%,18% 67%,18% 61%,20% 54%,19% 49%,21% 42%,21% 35%,23% 28%,23% 23%);
+ filter:grayscale(1) brightness(.60);
+}
+.desk-prop-continue:disabled .continue-label{color:#b4afa8;text-shadow:0 2px 5px #080402}
+.cover-desk-props.is-fading .desk-prop-continue{pointer-events:none}
+@media (orientation:portrait){
+ .desk-prop-continue{left:max(8px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:clamp(100px,29vw,156px)}
+ .continue-label{font-size:clamp(16px,4.5vw,21px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .desk-prop-continue{transition:none}
+ .desk-prop-continue:enabled:hover,.desk-prop-continue:focus-visible{transform:none}
+}

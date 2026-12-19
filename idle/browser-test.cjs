@@ -180,6 +180,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.equal((await state()).party[1].cell,29);
    assert.equal(await page.locator('.scene .slot.chosen,.scene .cell.here').count(),0);
    await page.reload();assert.equal((await state()).party[1].cell,29);
+   await command('continue-game');
    await command('fight');await command('pause');await command('speed');await command('speed');
    await command('pause');await page.waitForTimeout(550);await shot('battle');
    await page.waitForSelector('[data-cmd="choose:0"]',{timeout:18000});await shot('reward');
@@ -195,6 +196,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    // Decode the next encounter before reloading, rather than aborting its first image request.
    await page.locator('.unit.foe img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));
    await page.reload();assert.equal((await state()).reports.length,1);
+   await command('continue-game');
    await command('report');await page.waitForSelector('dialog .report-table');await command('close');
    assert.equal((await state()).stage,1);assert.equal((await state()).phase,'deploy');
    assert.equal(await page.locator('.scene .stage-dot').count(),5);

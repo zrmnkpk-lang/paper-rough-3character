@@ -173,9 +173,28 @@ const keeperQuotes=Object.freeze({
 });
 const img=(id,pose='idle')=>'<img alt="" draggable="false" '+(pose==='idle'?'class="hero-art'+(id==='blossom'?' flying':'')+'" style="'+figureStyle(id)+'" ':'')+'src="'+art(id,pose)+'">';
 const btn=(cmd,text,c='')=>'<button type="button" class="'+c+'" data-cmd="'+cmd+'">'+text+'</button>';
-function save(){try{if(r)storyLocal.setItem(key,JSON.stringify(r));else storyLocal.removeItem(key)}catch{}}
-try{let a=JSON.parse(storyLocal.getItem(key));if(a&&P.migrate)a=P.migrate(a);if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=null}}catch{}
-if(!r){
+const resumablePhases=new Set(['deploy','reward','recruit']);
+function readCampaign(){
+ try{
+  const saved=JSON.parse(storyLocal.getItem(key));
+  if(!saved||!Object.hasOwn(H,saved.lead)||!Number.isInteger(saved.stage)||
+     !Array.isArray(saved.party)||!saved.party.every(p=>p&&Object.hasOwn(H,p.id)&&Array.isArray(p.skills))||
+     !Array.isArray(saved.offer))return null;
+  const a=P.migrate?P.migrate(saved):saved;
+  return P.stages[a.stage]&&(a.phase==='end'||resumablePhases.has(a.phase))?a:null;
+ }catch{return null}
+}
+function writeCampaign(run){
+ try{storyLocal.setItem(key,JSON.stringify(run));return true}catch{return false}
+}
+function save(){return r?writeCampaign(r):false}
+function unfinishedCampaign(){
+ const a=readCampaign();
+ return a&&resumablePhases.has(a.phase)?a:null;
+}
+// Returning to the cover or refreshing must not erase an existing slot.
+if(readCampaign())bookStage='cover';
+{
  try{leadOffer=JSON.parse(storyLocal.getItem(drawKey))||[]}catch{}
  if(!Array.isArray(leadOffer)||new Set(leadOffer).size!==6||leadOffer.length!==6||!leadOffer.every(id=>H[id]))rollLeads();
  else{
@@ -273,6 +292,7 @@ function frontCoverMarkup(){
  '</div><div class="cover-face cover-inside" aria-hidden="true"></div></div>';
 }
 function coverDeskPropsMarkup(){
+ const hasSave=!!unfinishedCampaign();
  return '<div class="cover-desk-props">'+
  '<span class="desk-candle-glow c-l" aria-hidden="true"></span><span class="desk-candle-glow c-r" aria-hidden="true"></span>'+
  '<button type="button" class="desk-prop-guide" data-cmd="guide" aria-label="查看游戏玩法说明">'+
@@ -282,8 +302,12 @@ function coverDeskPropsMarkup(){
  '<button type="button" class="desk-prop-settings" data-cmd="settings" aria-label="打开设置">'+
  '<span class="watch-halo" aria-hidden="true"></span>'+
  '<img class="cover-watch-img" src="assets/interface-ui/settings-watch.webp?v=1" alt="" aria-hidden="true" draggable="false">'+
- '<span class="watch-label">设置</span>'+
- '</button></div>';
+  '<span class="watch-label">设置</span>'+
+  '</button>'+
+  '<button type="button" class="desk-prop-continue" data-cmd="continue-game"'+
+  (hasSave?'':' disabled title="没有未完成的存档"')+'>'+
+  '<img class="continue-key-img" src="assets/interface-ui/continue-key.webp?v=1" alt="" draggable="false">'+
+  '<span class="continue-label">继续游戏</span></button></div>';
 }
 function cover(){
  clearTimeout(flipTimer);enteringTavern=false;stageCancel();Stage?.setScene('cover');Stage?.releaseUnused();
@@ -302,6 +326,31 @@ function bookNavArrow(dir,cmd,label){
 }
 function prologueStoryMarkup(hidden=false){
  return '<div class="prologue-footer'+(hidden?' is-hidden':'')+'"><article class="prologue-story"><span class="prologue-wax-seal" aria-hidden="true"></span><small>折昼纪事 · 序言</small><h3>白昼折断，暗林灯火未熄</h3><p>永夜漫过林地，唯有喧闹的<strong>戈多雷酒馆</strong>炉火尚温。轻触林间立体酒馆或中世纪吊牌，推门招募同行者。</p></article></div>';
+}
+function continueFromCover(){
+ if(r||!A.querySelector('.book-cover:not(.is-opening)'))return;
+ const saved=unfinishedCampaign();
+ if(!saved){cover();return}
+ r=saved;selected=null;setBookStage('cover');render();
+}
+function beginNewCampaign(fromCover){
+ const existing=r||readCampaign();
+ if(existing){
+  try{storyLocal.removeItem(key)}catch{
+   popup('<h2>暂时无法覆盖存档</h2><p>浏览器无法清除现有存档，原进度未改动。</p>');return;
+  }
+ }
+ if(D.open)D.close();
+ r=null;selected=null;
+ if(existing||!fromCover)rollLeads();
+ if(fromCover)openBookFromCover();
+ else{setBookStage('tavern');render({flip:'turn'})}
+}
+function startNewFromCover(){
+ if(r||bookStage!=='cover'||!A.querySelector('.book-cover'))return;
+ if(unfinishedCampaign()){
+  popup('<h2>开始新游戏？</h2><p>开始后会覆盖当前未完成的冒险，旧进度无法恢复。</p>'+btn('confirm-new','确认开始新游戏','plain'));
+ }else beginNewCampaign(true);
 }
 function openBookFromCover(){
  if(r)return;
@@ -537,6 +586,8 @@ function departFromTavern(){
  if(r||pendingRun||squadPicks.length!==3||!squadLeader||!squadPicks.includes(squadLeader))return;
  const next=P.startSquad(squadLeader,squadPicks,leadOffer);
  if(!next)return;
+ // Save at departure, before any optional animation or loading.
+ writeCampaign(next);
  if(lessMotion.matches){r=next;selected=null;render();return}
  clearTimeout(flipTimer);clearDepartTimers();stageCancel();enteringTavern=false;Stage?.setScene('departure');
  pendingRun=next;
@@ -813,6 +864,14 @@ function resumeClock(){
  }
 }
 D.onclose=()=>{paused=visited&&!!A.querySelector('.battle');resumeClock()};
+window.addEventListener('storage',e=>{
+ if(e.key!==null&&e.key!==(balanceNamespace+key))return;
+ const button=A.querySelector('.desk-prop-continue');
+ if(r||bookStage!=='cover'||!button)return;
+ button.disabled=!unfinishedCampaign();
+ if(button.disabled)button.title='没有未完成的存档';
+ else button.removeAttribute('title');
+});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){cancelAnimationFrame(tick);cancelAnimationFrame(loadingRaf)}
  else resumeClock();
@@ -849,13 +908,13 @@ function openSettings(){
   !r?btn('reroll-cover','重抽酒馆六位候选英雄','plain settings-item'):'',
   reports().length?btn('report','查看本局战斗数据','plain settings-item'):'',
   r?btn('reset','重新开始本局（返回酒馆）','plain settings-item'):'',
-  r?btn('exit-cover','退出并返回封面书桌','plain settings-item danger'):''
+  r?btn('exit-cover','返回封面书桌','plain settings-item'):''
  ].filter(Boolean).join('');
  const links=!r?'<p class="settings-links"><a href="enemy-review.html" target="_blank" rel="noopener">敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a> · <a href="balance.html" target="_blank" rel="noopener">数值看板</a></p>':'';
  popup('<div class="settings-modal"><h2>设置</h2><p class="settings-sub">'+sub+'</p><div class="settings-list">'+items+'</div>'+links+'</div>');
 }
 function guide(){
- const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>点击场上英雄或下方卡片选中，再点左侧地块移动；选中时点另一位英雄可交换站位，再次点击当前角色可取消选中，也支持直接拖拽布阵。五排共 32 格：左侧 15 格为我方、右侧 15 格为敌方；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气：活着时每秒 +'+P.rageBudget.natural+'、普攻 +3、有效受击 +1.5，满 100 后下次可行动自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="projectile-review.html" target="_blank" rel="noopener">弹道对照</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'草稿试玩进度独立于正式版；仅改弹速不会重开这套草稿进度。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'每次选择后自动保存至本浏览器。')+'</p>';
+ const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>点击场上英雄或下方卡片选中，再点左侧地块移动；选中时点另一位英雄可交换站位，再次点击当前角色可取消选中，也支持直接拖拽布阵。五排共 32 格：左侧 15 格为我方、右侧 15 格为敌方；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气：活着时每秒 +'+P.rageBudget.natural+'、普攻 +3、有效受击 +1.5，满 100 后下次可行动自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="projectile-review.html" target="_blank" rel="noopener">弹道对照</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'草稿试玩进度独立于正式版；仅改弹速不会重开这套草稿进度。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'布阵、招募和结算进度会自动保存到当前浏览器。回到封面可继续未通关的冒险；若在战斗中离开，回来会从本关布阵开始。')+'</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.blessings.map((b,i)=>b.label+' +'+blessingPercent(P.boostValue(r,i))).join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 // The basic strike uses its authored launcher. For skills only time clearly
@@ -1291,7 +1350,9 @@ document.addEventListener('click',e=>{
  const cmd=e.target.closest('[data-cmd]')?.dataset.cmd;if(!cmd)return;
  const [action,id]=cmd.split(':');
  switch(action){
-  case 'open-book':if(!r)openBookFromCover();break;
+  case 'open-book':startNewFromCover();break;
+  case 'confirm-new':if(!r&&bookStage==='cover')beginNewCampaign(true);break;
+  case 'continue-game':continueFromCover();break;
   case 'prologue':if(!r){setBookStage('prologue');prologue({flip:'back'})}break;
   case 'enter-tavern':enterTavern();break;
   case 'cover':if(!r){setBookStage('cover');cover()}break;
@@ -1328,9 +1389,12 @@ document.addEventListener('click',e=>{
   case 'guide':guide();break;
   case 'report':reportView();break;
   case 'reset':if(r)popup('<h2>重写旅程？</h2><p>当前冒险记录将被替换，并返回酒馆重新挑选 3 位英雄。</p>'+btn('erase','确认重开','plain'));else{rollLeads();setBookStage('tavern');book({flip:'turn'})}break;
-  case 'exit-cover':popup('<h2>退出至封面？</h2><p>将结束当前冒险并返回合拢的书本封面。</p>'+btn('erase-cover','确认退出','plain'));break;
-  case 'erase':D.close();r=null;selected=null;rollLeads();setBookStage('tavern');render({flip:'turn'});break;
-  case 'erase-cover':D.close();r=null;selected=null;rollLeads();setBookStage('cover');render();break;
+  case 'exit-cover':{
+   if(!r)break;
+   if(!save()){popup('<h2>进度未能保存</h2><p>浏览器没有写入当前进度，本局仍保持打开。</p>');break}
+   D.close();r=null;selected=null;setBookStage('cover');render();break;
+  }
+  case 'erase':if(r)beginNewCampaign(false);break;
   case 'close':D.close();break;
  }
 });

@@ -65,6 +65,7 @@ const server=http.createServer(async(req,res)=>{
    for(const k of ['run','offer','squad','stage'])assert.equal(outcome[k],saved[k]);
    await page.getByRole('link',{name:'进入正式版'}).click();
    assert.equal(await page.locator('.balance-trial-banner').count(),0);
+   await page.getByRole('button',{name:'继续游戏'}).click();
    assert.deepEqual(await page.evaluate(()=>[r.stage,r.party[0].hp,P.heroes.ember.hp,P.enemies.cards.hound.hp]),
     [2,official.hero.ember.hp,official.hero.ember.hp,official.enemy.hound.hp]);
    await page.evaluate(()=>localStorage.setItem(PaperBalance.key,'{"hero":{"ember":{"hp":"700"}}}'));
@@ -80,8 +81,10 @@ const server=http.createServer(async(req,res)=>{
    await page.locator('.balance-trial-banner').getByText('已自动应用草稿 · 1 位已调整').waitFor();
    await page.evaluate(()=>{r=P.run('ember');P.join(r,'ember');r.stage=3;r.phase='deploy';save()});
    await page.reload();
+   await page.getByRole('button',{name:'继续游戏'}).click();
    assert.deepEqual(await page.evaluate(()=>[r.stage,r.party[0].hp,P.heroes.ember.hp,localStorage.getItem(key)]),[3,411,411,saved.run]);
    await page.goto(home+'?balance=official');
+   await page.getByRole('button',{name:'继续游戏'}).click();
    assert.deepEqual(await page.evaluate(()=>[r.stage,r.party[0].hp,P.heroes.ember.hp]),[2,official.hero.ember.hp,official.hero.ember.hp]);
    await page.evaluate(()=>PaperBalance.writeDraft(P,{hero:{ember:{hp:412}}}));
    await page.goto(home);
