@@ -906,11 +906,11 @@ function authoredBattleCue(a,kind,action,e){
 }
 const groundCue=new Set(['quake','vines','druid-thorn-aura','nightwatch-quake-hit','sleep','cleric-verdict','healing']);
 const visualInk=id=>'url("assets/skill-production/'+id+'.webp?v=frames1")';
-function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55,strip=null,drop=null,track=null}={}){
+function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55,strip=null,drop=null,track=null,image=null,arc=0}={}){
  const n=document.createElement('span');
  n.className='live-skill-art live-skill-'+type;n.dataset.skillFx=type;n.setAttribute('aria-hidden','true');
  n.style.left=p[0]+'%';n.style.top=p[1]+'%';
- n.style.setProperty('--live-skill-image',visualInk(strip?.[0]||skillPaint[type]||type));
+ n.style.setProperty('--live-skill-image',image?'url('+image+')':visualInk(strip?.[0]||skillPaint[type]||type));
  if(type==='firewave'){
   n.style.height=width+'%';n.style.setProperty('--wave-facing',dst[0]>=p[0]?'1':'-1');
  }
@@ -918,7 +918,7 @@ function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55,strip=null,dro
  const still=lessMotion.matches;
  const frames=dst?[
   {left:p[0]+'%',top:p[1]+'%',opacity:.96,offset:0},
-  {left:(p[0]+dst[0])/2+'%',top:(p[1]+dst[1])/2+'%',opacity:1,offset:.5},
+  {left:(p[0]+dst[0])/2+'%',top:((p[1]+dst[1])/2-arc)+'%',opacity:1,offset:.5},
   {left:dst[0]+'%',top:dst[1]+'%',opacity:.45,offset:1}
  ]:strip?[
   {opacity:1},{opacity:1,offset:.84},{opacity:.55}
@@ -940,7 +940,7 @@ function skillLayer(board,type,p,at,{dst=null,width=0,seconds=.55,strip=null,dro
 const liveStatusSpec=[
  ['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
  ['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
- ['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
+ ['haste','急速','haste'],['stealthUntil','潜行',''],['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
 ];
 function syncUnitStatuses(u,el,t){
  const active=liveStatusSpec.filter(([k])=>k==='burn'
@@ -978,6 +978,29 @@ function feedback(e){
   return act==='ult'?'holy':'steel';
  };
  let startAt=at+(action?off:0);
+ const duoArt=id=>'assets/duo-skill-fx/polished/'+id+'.webp';
+ const duoCue=(id,p,seconds=.35)=>scheduled.push({at:startAt,draw:t=>skillLayer(board,'duo-'+id,p,t,{seconds,image:duoArt(id)})});
+ if(kind==='haste'){duoCue(e.skill==='hunter.leader'?'quick-string':'shadow-haste',chest(where,q));return;}
+ if(kind==='stealth'){duoCue('stealth-fold',chest(where,q));return;}
+ if(kind==='dodge'){duoCue('dodge-echo',chest(xy(e.src),a));return;}
+ if(kind==='crit'){duoCue('critical-flash',chest(where,q));return;}
+ if(kind==='teleport'){
+  duoCue('vanish-cut',feet(xy(e.src)));
+  duoCue('arrive-cut',feet(where));
+  if(e.skill==='ult')duoCue('execution-slash',chest(xy(q),q),.44);
+  return;
+ }
+ if(kind==='pierce-arrow'||kind==='rain-arrow'){
+  const dst=chest(where,q),seconds=Number(e.travel)||.4;
+  if(kind==='rain-arrow')duoCue('rain-target',feet(where),seconds);
+  scheduled.push({at:startAt,draw:t=>{
+   const source=document.getElementById('u'+a.key);
+   const sprite=source?.querySelector('.motion-frame'),anchor=PaperNormalShot.source(a);
+   const src=sprite&&anchor?PaperNormalShot.point(sprite,board,anchor):chest(xy(e.src),a);
+   return skillLayer(board,'duo-'+kind,src,t,{dst,seconds,arc:kind==='rain-arrow'&&!still?15:0,image:duoArt(kind==='rain-arrow'?'rain-arrow':'piercing-arrow')});
+  }});
+  return;
+ }
  if(kind==='fireball'){
   const aim=e.dst,dur=Math.max(.08,Number(e.travel)||.25);
   scheduled.push({at:startAt,draw:t=>{
