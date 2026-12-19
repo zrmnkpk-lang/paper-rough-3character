@@ -82,6 +82,13 @@ const Paper = (() => {
  ['积风','每第三次普攻伤害 +55%，每级 +15%','同时眩晕目标 1 秒'],
  ['逆卷','对目标及附近敌人造成 120% 伤害，每级 +25%，眩晕 0.8 秒','同时清空这些敌人的怒气'],
  ['暴风之眼','全体敌人受到 170% 伤害，每级 +35%，眩晕 1 秒','对仍存活的攻击最高者追加 180% 伤害']);
+ // Update the public-facing title and descriptions without touching base stats or saved skill slots.
+ const elfRoster=new Set(['druid','blossom','hunter','frostmage','warden']);
+ for(const [id,[leader,...names]] of Object.entries(heroBudget.redesign)){
+  heroes[id].leader=leader;
+  heroes[id].moves=names.map((name,i)=>{const d=heroBudget.describe(id,i,1);return [name,d.mechanic,d.capstone]});
+ }
+ for(const id of elfRoster)heroes[id].faction='elf';
  const ids=Object.keys(heroes),chapters=['宫外林地','宫城石板广场','烬冠王庭'],tracks=['被动','小技能','大招'];
  const skillCap=heroBudget.skillCap;
  const rewardTiers=Object.freeze(['common','uncommon','rare']);
@@ -172,21 +179,22 @@ const Paper = (() => {
     blessings.map((b,i)=>Math.round(oldBlessingLevel(r,i)*(b.legacyRate??b.rate)*attributeUnits));
   delete r.boost;
   r.rewardTierVersion=1;
-  if(oldBoosts||oldHealth){
+  const oldCaptain=!r.captainRedesignVersion&&['cleric','nightwatch'].includes(r.lead);
+  if(oldBoosts||oldHealth||oldCaptain){
    // Rescale from the actual previous cap once, preserving wounds and deaths.
    // An explicit local HP draft remains an absolute override, not a scaled stat.
    for(const p of r.party){
     const h=heroes[p.id];
     if(!h||!Number.isFinite(p.hp))continue;
     const melee=meleeRoster.has(p.id);
-    const oldLeader=r.lead==='cleric'?.12:r.lead==='nightwatch'&&(oldBoosts?h.reach<2:melee)?.15:0;
+    const oldLeader=oldCaptain?(r.lead==='cleric'?.12:(oldBoosts?h.reach<2:melee)?.15:0):0;
     const oldBase=oldHealth&&h.hp===defaultHeroHP.get(p.id)?legacyHeroHP.get(p.id):h.hp;
     const oldBlessings=oldBoosts?oldHpLevel*.1:boostValue(r,0)+(melee?boostValue(r,5):0);
     const oldMax=Math.round(oldBase*(1+oldBlessings+oldLeader)),newMax=maxHP(r,p);
     p.hp=p.hp<=0?0:Math.min(newMax,Math.max(1,Math.round(p.hp/Math.max(1,oldMax)*newMax)));
    }
   }
-  r.blessingVersion=1;r.healthVersion=1;
+  r.blessingVersion=1;r.healthVersion=1;r.captainRedesignVersion=1;
   const finish=()=>{
    if(oldRewards&&r.phase==='reward'&&stages[r.stage]?.boss){
     if(r.stage===stages.length-1){r.phase='end';r.offer=[]}
@@ -222,11 +230,10 @@ const Paper = (() => {
  }
  const seedForRun=()=>Math.floor(Math.random()*4294967296);
  const isLate=r=>r.party.length===4&&r.phase==='recruit';
- function run(lead,excluded=[]){return {campaign:3,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,blessingVersion:1,healthVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
+ function run(lead,excluded=[]){return {campaign:3,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,blessingVersion:1,healthVersion:1,captainRedesignVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
  const maxHP=(r,p)=>{
   const melee=meleeRoster.has(p.id);
-  const leader=r.lead==='cleric'?.12:r.lead==='nightwatch'&&melee?.15:0;
-  return Math.round(heroes[p.id].hp*(1+boostValue(r,0)+(melee?boostValue(r,5):0)+leader));
+  return Math.round(heroes[p.id].hp*(1+boostValue(r,0)+(melee?boostValue(r,5):0)));
  };
  function pick(a,rng=Math.random,count=3){
   a=a.slice();const out=[];while(a.length&&out.length<count)out.push(a.splice(Math.floor(rng()*a.length),1)[0]);return out;
@@ -335,9 +342,9 @@ const Paper = (() => {
   const s=r.stage,st=stages[s];
   if(st?.eventType!=='battle')throw new Error('Current stage is not a battle');
   const {n}=st;
-  let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false;
+  let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false,teamHealing=0;const firewaves=[];const settled=new Set();let opened=false;
   function spawn(id,ally,cell,hp,power,delay,reach,big=false){
-   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,power,delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0]};
+   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,power,delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0],sleep:0,root:0,regen:0,thorns:0,burn:0,burnStacks:0,wards:[],burns:[]};
    units.push(u);return u;
   }
   for(const p of r.party){
@@ -348,13 +355,13 @@ const Paper = (() => {
    u.hp=p.hp;u.skills=p.skills.slice();
    // Do not read temporary battle resources from saved party data.
    // Opening bonuses are granted afresh only when combat starts, never on the formation screen.
-   if(!preview&&r.lead==='paladin')u.shield=.15*u.max;
    if(!preview&&r.lead==='frostmage')u.rage=25;
    if(r.lead==='alchemist')u.skill-=2;
    if(p.id==='frostmage'&&heroBudget.isCapstone(p.skills[0]))u.skill=0;
   }
   const occupiedEnemy=new Set(), rng=enemies.seeded(r.enemySeed??101,s);
   const roll=enemies.draw(st,r.party.length,rng);
+  const combatRng=enemies.seeded((r.enemySeed??101)+9363,s);
   const scale=enemies.multiplier(n);
   const lines=[2,4,1,5,3];
   let close=0,far=0;
@@ -365,7 +372,7 @@ const Paper = (() => {
    spawn(card.id,false,cell,card.hp*scale,card.power*scale,card.delay,card.reach,card.tier==='boss');
   }
   const alive=side=>units.filter(q=>q.ally===side&&q.hp>0);
-  function emit(kind,u,v,amount=0,shieldDelta=0){events.push({kind,u:u.key,v:v.key,amount:Math.round(amount),shieldDelta,delayed,delta:kind==='hit'?-amount:['heal','revive','vitals'].includes(kind)?amount:0,action,cast,at:t,src:{x:u.x,y:u.y},dst:{x:v.x,y:v.y}})}
+  function emit(kind,u,v,amount=0,shieldDelta=0,extra={}){events.push({kind,u:u.key,v:v.key,amount:Math.round(amount),shieldDelta,delayed,delta:kind==='hit'?-amount:['heal','revive','vitals'].includes(kind)?amount:0,action,cast,at:t,src:{x:u.x,y:u.y},dst:{x:v.x,y:v.y},...extra})}
   function refreshed(u,kind){
    const live=(u.timed[kind]||[]).filter(q=>q.until>t+1e-8);
    u.timed[kind]=live;
@@ -382,50 +389,118 @@ const Paper = (() => {
    v[kind]=Math.max(v[kind],until);
   }
   const magnitude=(u,kind,fallback)=>u.timed[kind]?refreshed(u,kind):(u[kind]>t?fallback:0);
+  const hostility=(u,v)=>u.ally!==v.ally;
+  const debuffDuration=(u,v,seconds)=>u.ally&&hostility(u,v)&&r.lead==='blossom'?seconds*1.25:seconds;
+  const level=heroBudget.level,sg=heroBudget.redesignGrowth,is5=heroBudget.isCapstone;
+  const queue=(delay,run)=>later.push({at:t+delay,cast,action,credited,run});
+  const clean=(u,v)=>{v.timed.weakness=[];v.timed.marked=[];v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.sleepEffect=v.vine=null;v.burns=[];emit('cleanse',u,v)};
   function boon(kind,u,v,seconds,amount){
    if(!v?.hp)return;
+   if(kind==='taunt'||kind==='weakness')seconds=debuffDuration(u,v,seconds);
    if(kind==='taunt')v.taunt=Math.max(v.taunt,t+seconds);
    else timed(kind,u,v,t+seconds,amount??(kind==='anthem'?.25:kind==='brace'?.30:.18));
-   emit(kind,u,v);
+   emit(kind,u,v,0,0,{until:t+seconds});
   }
-  function taunt(u,v,seconds=3){if(!v?.hp)return;v.forced=u.key;boon('taunt',u,v,seconds)}
+  function taunt(u,v,seconds=3){if(!v?.hp||v.tauntImmune)return false;if(v.forced!==u.key)v.taunt=0;v.forced=u.key;boon('taunt',u,v,seconds);return true}
   function gift(u,v,x){if(!v?.hp)return;rage(v,x);emit('gift',u,v,x)}
-  function mark(u,v,until,amount=.18){if(!v?.hp)return;timed('marked',u,v,until,amount);emit('mark',u,v)}
-  function stun(u,v,until){if(!v?.hp)return;v.stun=Math.max(v.stun,until);emit('stun',u,v)}
-  function immune(u,v,until){v.immune=until;emit('ward',u,v)}
-  function shield(u,v,x){if(r.lead==='tinkerer'&&v.ally)x*=1.25;v.shield+=x;emit('shield',u,v,x,x)}
-  function heal(u,v,x){if(!v||!v.hp)return;let d=Math.min(v.max-v.hp,x*(r.lead==="bard"&&v.ally?1.2:r.lead==="witchdoctor"&&v.ally&&v.hp<v.max*.5?1.35:1));v.hp+=d;u.stats.healing+=d;if(d>=1)emit('heal',u,v,d);else{if(d>0)emit('vitals',u,v,d);if(action==='ult'||!action)emit('blessing',u,v)}}
+  function mark(u,v,until,amount=.18){if(!v?.hp)return;until=t+debuffDuration(u,v,until-t);timed('marked',u,v,until,amount);emit('mark',u,v,0,0,{until})}
+  function stun(u,v,until){if(!v?.hp)return;until=t+debuffDuration(u,v,until-t);v.stun=Math.max(v.stun,until);emit('stun',u,v,0,0,{until})}
+  function immune(u,v,until){v.immune=Math.max(v.immune,until);emit('ward',u,v,0,0,{until})}
+  function shield(u,v,x,seconds,key,replace=false){
+   if(!v?.hp||!(x>0))return null;
+   if(v.ally&&r.lead==='tinkerer')x*=1.25;
+   if(v.ally&&r.lead==='paladin')x*=1.3;
+   if(u.id==='druid'&&u.ally&&v.ally&&r.lead===u.id&&elfRoster.has(v.id))x*=1.5;
+   let delta=x,layer=null;
+   if(seconds){
+    layer=replace&&v.wards.find(w=>w.key===key&&w.until>=t-1e-8);
+    if(layer){delta=Math.max(0,x-layer.left);layer.left+=delta;layer.until=t+seconds;layer.generation++;}
+    else{layer={key,left:x,until:t+seconds,generation:1};v.wards.push(layer);}
+   }
+   v.shield+=delta;emit('shield',u,v,x,delta,{until:layer?.until});return layer;
+  }
+  function heal(u,v,x){
+   if(!v?.hp||!(x>0))return;
+   if(u.id==='cleric'&&u.ally&&is5(u.skills[0]))x*=1.15;
+   if(u.id==='druid'&&u.ally&&v.ally&&r.lead===u.id&&elfRoster.has(v.id))x*=1.5;
+   const d=Math.min(v.max-v.hp,x*(r.lead==='bard'&&v.ally?1.2:r.lead==='witchdoctor'&&v.ally&&v.hp<v.max*.5?1.35:1));
+   v.hp+=d;u.stats.healing+=d;if(u.ally&&v.ally)teamHealing+=d;
+   if(d>=1)emit('heal',u,v,d);else{if(d>0)emit('vitals',u,v,d);if(action==='ult'||!action)emit('blessing',u,v);}
+  }
+  function sleep(u,v,seconds,protectedAll=false){
+   if(!v?.hp||v.sleepImmune)return;
+   const duration=Math.min(6,debuffDuration(u,v,seconds));
+   if(t+duration>=v.sleep){v.sleep=t+duration;v.sleepEffect={wakeAt:protectedAll?Infinity:t+duration/2};}
+   emit('sleep',u,v,0,0,{until:v.sleep});
+  }
+  function consumeWards(v,absorb){
+   let remaining=absorb;
+   for(const w of v.wards.slice().sort((a,b)=>a.until-b.until)){
+    if(!(remaining>0))break;
+    const take=Math.min(w.left,remaining);w.left-=take;remaining-=take;
+   }
+  }
+  function expireWards(){
+   for(const v of units){
+    const expired=v.wards.filter(w=>w.until<=t+1e-8);
+    v.wards=v.wards.filter(w=>w.until>t+1e-8);
+    const delta=-Math.min(v.shield,expired.reduce((n,w)=>n+w.left,0));
+    if(delta){v.shield+=delta;emit('shield-expire',v,v,0,delta);}
+   }
+  }
+  function burn(u,v,dealt){
+   const duration=debuffDuration(u,v,2),layer={until:t+duration};
+   v.burns.push(layer);v.burnStacks=v.burns.length;v.burn=Math.max(v.burn,layer.until);
+   emit('burn',u,v,0,0,{until:v.burn,stacks:v.burnStacks});
+   for(let n=1;n<=2;n++)queue(duration*n/2,()=>{
+    if(v.hp&&v.burns.includes(layer))damage(u,v,dealt*.10*sg(u.skills[0]),{fixed:true,dot:true,projectileResolved:true});
+    if(n===2){v.burns=v.burns.filter(s=>s!==layer);v.burnStacks=v.burns.length;v.burn=v.burns.reduce((m,w)=>Math.max(m,w.until),0);}
+   });
+  }
   function rage(u,a){if(u&&u.hp>0)u.rage=Math.min(rageBudget.cap,u.rage+a*(u.ally?1+boostValue(r,2):1))}
-  function damage(u,v,x,split=false){
-   if(!v||!v.hp||v.immune>t)return;
-   if(!split){
+  function damage(u,v,x,options={}){
+   const {fixed=false,dot=false,reflect=false,projectileResolved=false}=options;
+   if(!v?.hp||v.immune>t||!(x>0))return 0;
+   const targeted=u!==v&&hostility(u,v);
+   const nearGuard=v.ally&&v.id==='paladin'&&targeted&&gap(u,v)<=1.6+1e-8;
+   const nightGuard=v.ally&&v.id==='nightwatch'&&targeted&&u.taunt>t&&u.forced===v.key;
+   if(!fixed){
     x*=1+magnitude(u,'anthem',.25);
     x*=1-Math.min(.95,magnitude(u,'weakness',.18));
     x*=1-Math.min(.95,magnitude(v,'brace',.30));
    }
-   if(v.ally&&!split){
+   if(v.ally&&!fixed){
     if(r.lead==='captain')x*=.9;
-    const guardian=alive(true).find(q=>q.id==='paladin'&&heroBudget.isCapstone(q.skills[0])&&q!==v);
-    if(guardian){const share=heroBudget.paladinDamageShare;damage(u,guardian,x*share,true);x*=1-share}
+    if(v.id==='captain')x*=heroBudget.damageTaken(v.id,v.skills[0],v.hp/v.max);
    }
-   if(v.ally)x*=heroBudget.damageTaken(v.id,v.skills[0],v.hp/v.max);
-   x*=1+magnitude(v,'marked',.18);
-   if(t>45)x*=1+(t-45)*.2;
-   const absorb=Math.min(x,v.shield);v.shield-=absorb;
+   if(nearGuard&&!fixed)x*=.7;
+   if(nightGuard&&!fixed)x*=.8;
+   if(!fixed){x*=1+magnitude(v,'marked',.18);if(t>45)x*=1+(t-45)*.2;}
+   const absorb=Math.min(x,v.shield);v.shield-=absorb;consumeWards(v,absorb);
    const actual=Math.min(x-absorb,v.hp);v.hp-=actual;
    v.stats.hpLost+=actual;v.stats.shieldLost+=absorb;u.stats.damage+=actual+absorb;
    if(actual+absorb>0&&(!credited||!credited.has(v.key))){credited?.add(v.key);rage(v,rageBudget.received)}
-   emit('hit',u,v,actual,-absorb);
-   if(u.id==='warden'&&u.hp>0&&action==='basic'){
+   emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect});
+   const dealt=actual+absorb;
+   if(dealt>0){
+    if(v.sleep>t&&t+1e-8>=v.sleepEffect?.wakeAt){v.sleep=0;v.sleepEffect=null;emit('wake',u,v);}
+    if(v.hp&&nightGuard&&!dot&&!reflect&&combatRng()<.20)shield(v,v,v.power*.50*sg(v.skills[0]),16,'nightwatch-hit');
+    if(v.hp&&u.ally&&u.id==='ember'&&targeted&&!dot&&!reflect&&v.hp>0)burn(u,v,dealt);
+    if(targeted&&!dot&&!reflect&&!u.ally&&!enemies.cards[u.id]?.far&&u.hp&&v.thorns>t&&v.thornEffect){
+     const th=v.thornEffect;emit('thorns-hit',v,u);damage(th.source,u,th.amount,{reflect:true,projectileResolved:true});
+    }
+   }
+   if(u.id==='warden'&&u.hp>0&&action==='basic'&&!reflect&&!dot){
     const other=heroBudget.isCapstone(u.skills[0])?alive(true).filter(q=>q!==u).sort(low)[0]:null;
     const leech=actual*heroBudget.wardenLeech(u.skills[0])*multiFactor(other?2:1);heal(u,u,leech);
     if(other)heal(u,other,leech);
    }
+   return dealt;
   }
   function act(u,v,kind){
    const [p,m,z]=u.skills,id=u.id,foes=()=>alive(!u.ally),team=()=>alive(u.ally),weak=()=>team().sort(low)[0];
-   const power=u.power*(u.ally&&r.lead==='ember'&&kind!=='basic'?1.2:1);
-   function hit(q,mult){
+   const power=u.power;
+   function hit(q,mult,options){
     if(!q)return;
     let x=power*mult;
     if(u.ally)x*=heroBudget.damageBonus(id,p,u.hits,q.hp/q.max,kind);
@@ -434,14 +509,13 @@ const Paper = (() => {
     if(u.ally&&r.lead==='swordsman'&&kind==='basic'&&u.hits===1)x*=2;
     if(u.ally&&r.lead==='stormcaller'&&q.stun>t)x*=1.25;
     const before=q.hp;
-    damage(u,q,x);
-    if(u.ally&&r.lead==='blossom'&&q.marked>t)heal(u,u,(before-q.hp)*.12);
+    damage(u,q,x,options);
     return before-q.hp;
    }
    const area=(a,k)=>{const targets=foes().filter(q=>gap(q,a)<1.6);const multi=multiFactor(targets.length);targets.forEach(q=>hit(q,k*multi))};
-   const schedule=(delay,run)=>later.push({at:t+delay,cast,action,credited,run});
+   const schedule=queue;
    u.pose=kind==='ult'?'ult':'attack';u.until=t+castTime[kind];u.cd=Math.max(u.delay,castTime[kind]);
-   action=kind;cast=++serial;credited=new Set;emit(kind,u,v);
+   action=kind;cast=++serial;credited=new Set;emit(kind,u,v||u);
    if(!u.ally){
     const card=enemies.cards[id];
     function effect(m){
@@ -475,33 +549,206 @@ const Paper = (() => {
    }
    if(kind==='ult')u.rage=0;
    if(kind==='skill')u.skill=heroBudget.smallCooldown(id,p);
-   heroBudget.run({u,v,t,kind,id,p,m,z,power,foes,team,weak,hit,area,mark,stun,heal,shield,
+   if(heroBudget.redesign[id])redesignedAct({u,v,kind,hit,foes,team});
+   else heroBudget.run({u,v,t,kind,id,p,m,z,power,foes,team,weak,hit,area,mark,stun,heal,shield,
     immune,boon,taunt,gift,rage,later,schedule,emit,units,alive,low,by,gap,damage,r});
+   if(kind==='basic')rage(u,rageBudget.attack);
+  }
+  const strongest=u=>alive(!u.ally).sort((a,b)=>b.power-a.power||a.key-b.key)[0];
+  const weakest=side=>alive(side).sort((a,b)=>low(a,b)||(b.max-b.hp)-(a.max-a.hp)||a.key-b.key)[0];
+  // The visual horizontal axis is decreasing y for the allied side.
+  const front=(u,count)=>alive(u.ally).filter(q=>q!==u).sort((a,b)=>a.y-b.y||low(a,b)||a.key-b.key).slice(0,count);
+  const challenger=u=>alive(!u.ally).filter(q=>!q.tauntImmune&&gap(u,q)<=2+1e-8).sort((a,b)=>gap(u,a)-gap(u,b)||a.key-b.key)[0];
+  const rangeEnemies=(u,n)=>alive(!u.ally).filter(q=>gap(u,q)<=n+1e-8);
+  const controlReady=(u,kind)=>{
+   if(kind==='skill'){
+    if(u.id==='nightwatch')return challenger(u);
+    if(u.id==='blossom')return strongest(u);
+    if(u.id==='druid')return front(u,1)[0];
+    if(u.id==='cleric')return alive(u.ally).some(q=>q.hp<q.max||is5(u.skills[1])&&(q.taunt>t||q.stun>t||q.sleep>t||q.root>t||q.weakness>t||q.marked>t||q.burn>t))?weakest(u.ally):null;
+   }else{
+    if(u.id==='nightwatch')return rangeEnemies(u,2.8)[0];
+    if(['druid','blossom','paladin','cleric','ember'].includes(u.id))return alive(!u.ally)[0];
+   }
+   return null;
+  };
+  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric'].includes(id):!!heroBudget.redesign[id];
+  function vine(u,v,seconds,total){
+   if(!v?.hp||v.rootImmune)return;
+   const duration=debuffDuration(u,v,seconds),effect={until:t+duration};
+   v.root=effect.until;v.vine=effect;emit('root',u,v,0,0,{until:v.root});
+   for(let n=1;n<=Math.ceil(duration);n++){
+    const last=Math.min(n,duration),weight=last-(n-1);
+    queue(last,()=>{if(v.vine===effect&&v.hp)damage(u,v,total*weight/duration,{fixed:true,dot:true,projectileResolved:true});});
+   }
+  }
+  function redesignedAct({u,v,kind,hit,foes,team}){
+   const [p,m,z]=u.skills,power=u.power;
    if(kind==='basic'){
-    rage(u,rageBudget.attack);
-    if(r.lead==='druid')heal(u,u,.02*u.max);
+    u.hits++;
+    if(u.id==='blossom'){
+     const targets=[v,...(is5(p)?foes().filter(q=>q!==v&&gap(q,u)<=u.reach+1e-8).sort((a,b)=>gap(a,v)-gap(b,v)||a.key-b.key).slice(0,2):[])];
+     targets.forEach((q,i)=>{
+      const confirmed=q?.hp&&!(q.immune>t);
+      hit(q,is5(p)?.5:1);
+      if(confirmed&&q.hp)mark(u,q,t+5,heroBudget.blossomVulnerability(p)*(i?.5:1));
+     });
+    }else{hit(v,1);if(u.id==='cleric')heal(u,weakest(u.ally),power*.3*sg(p));}
+    return;
+   }
+   const strength=sg(kind==='skill'?m:z);
+   if(kind==='skill')switch(u.id){
+    case 'paladin':return paladinGuard(u);
+    case 'nightwatch':{const q=challenger(u);if(q&&taunt(u,q,10))shield(u,u,power*strength,16,'nightwatch-act',true);return}
+    case 'druid':{
+     const selected=front(u,is5(m)?2:1);
+     heal(u,selected[0],power*1.35*strength);
+     selected.forEach((q,i)=>{q.thorns=t+10;q.thornEffect={source:u,amount:power*(i?.375:.45*strength)};emit('thorns',u,q,0,0,{until:q.thorns});});
+     return;
+    }
+    case 'blossom':{const q=strongest(u);if(q)boon('weakness',u,q,7,heroBudget.blossomWeakness(m));return}
+    case 'cleric':{
+     const q=weakest(u.ally);if(!q)return;
+     if(is5(m))clean(u,q);
+     heal(u,q,power*1.8*strength);return;
+    }
+    case 'ember':{
+     if(!v?.hp)return;
+     const selected=[v,...pick(foes().filter(q=>q!==v&&gap(q,v)<=3+1e-8),combatRng,2)];
+     const multiplier=2*strength*multiFactor(selected.length);
+     queue(.53,()=>{
+      if(!u.hp)return;
+      for(const q of selected)if(q.hp){
+       const travel=Math.max(.08,gap(u,q)/8);
+       emit('fireball',u,q,0,0,{travel});
+       queue(travel,()=>{if(q.hp)hit(q,multiplier,{projectileResolved:true});});
+      }
+     });
+     return;
+    }
+   }
+   switch(u.id){
+    case 'paladin':{
+     const allies=team(),scaled=multiFactor(allies.length)*strength;
+     allies.forEach(q=>{
+      const ward=shield(u,q,power*scaled,6,'paladin-ult',true),version=ward.generation;
+      if(is5(z))immune(u,q,t+2);
+      for(let n=1;n<=3;n++)queue(n*2,()=>{if(q.hp&&ward.generation===version&&ward.left>1e-8&&ward.until>=t-.051)heal(u,q,power*.1*scaled);});
+     });return;
+    }
+    case 'nightwatch':{
+     const selected=rangeEnemies(u,2.8).map(q=>[q,q.taunt>t&&units[q.forced]?.hp>0]);
+     selected.forEach(([q,wasTaunted])=>{hit(q,strength);if(q.hp){taunt(u,q,5);if(wasTaunted)stun(u,q,t+2.5);}});return;
+    }
+    case 'druid':{
+     const choices=foes(),selected=pick(choices,combatRng,is5(z)?5:3);
+     const [seconds,total]=heroBudget.druidVines(z);
+     const per=is5(z)?power*total*Math.min(choices.length,3)/selected.length:power*total;
+     selected.forEach(q=>vine(u,q,seconds,per));return;
+    }
+    case 'blossom':foes().forEach(q=>sleep(u,q,heroBudget.blossomSleep(z),true));return;
+    case 'cleric':{
+     team().forEach(q=>{
+      const effect={until:t+10};q.regenEffect=effect;q.regen=effect.until;emit('regen',u,q,0,0,{until:q.regen});
+      for(let n=1;n<=10;n++)queue(n,()=>{if(q.regenEffect===effect)heal(u,q,power*.09*strength);});
+     });return;
+    }
+    case 'ember':queue(.62,()=>{
+     if(!u.hp)return;
+     const start=u.y,end=arena.y0,travel=Math.max(.1,(start-end)/4);
+     emit('firewave',u,u,0,0,{travel,width:4,src:{x:u.x,y:start},dst:{x:u.x,y:end}});
+     firewaves.push({u,x:u.x,start,end,time:t,travel,front:start,hit,strength,seen:new Set(),action,cast,credited});
+    });return;
+   }
+  }
+  function paladinGuard(u){
+   const l=u.skills[1];shield(u,u,u.power*2*sg(l),16,'paladin-skill',true);
+   const ally=alive(u.ally).filter(q=>q!==u).sort((a,b)=>a.hp-b.hp||a.key-b.key)[0];
+   if(is5(l)&&ally)shield(u,ally,u.power,16,'paladin-capstone',true);
+   u.skill=8;
+  }
+  function skillProc(u,kind,fn){
+   action=kind;cast=++serial;credited=new Set;fn();action='';credited=null;
+  }
+  function advanceFirewaves(){
+   for(let i=firewaves.length-1;i>=0;i--){
+    const w=firewaves[i];
+    const progress=Math.min(1,(t-w.time)/w.travel),next=w.start+(w.end-w.start)*progress;
+    action=w.action;cast=w.cast;credited=w.credited;delayed=true;
+    for(const v of alive(!w.u.ally)){
+     if(!w.seen.has(v.key)&&Math.abs(v.x-w.x)<=2+1e-8&&v.y<=w.front+1e-8&&v.y>=next-1e-8){
+      w.seen.add(v.key);w.hit(v,10/3*w.strength,{projectileResolved:true});
+     }
+    }
+    action='';credited=null;delayed=false;w.front=next;
+    if(progress>=1)firewaves.splice(i,1);
+   }
+  }
+  function scripted(){
+   if(preview)return;
+   if(!opened){
+    opened=true;
+    const captain=alive(true).find(q=>q.id===r.lead);
+    if(captain?.id==='nightwatch')skillProc(captain,'leader',()=>{emit('leader',captain,captain);alive(false).forEach(q=>taunt(captain,q,5));});
+    for(const u of alive(true)){
+     if(u.id==='blossom'&&is5(u.skills[1])){
+      const target=strongest(u);
+      if(target)skillProc(u,'skill',()=>{u.skill=8;emit('skill',u,target);boon('weakness',u,target,7,heroBudget.blossomWeakness(u.skills[1]));});
+     }
+    }
+   }
+   for(const u of alive(true)){
+    if(u.id==='paladin'&&t+1e-8>=(u.nextGuard??0)){
+     u.nextGuard=(u.nextGuard??0)+8;
+     skillProc(u,'skill',()=>{emit('skill',u,u);paladinGuard(u);});
+    }
+    if(u.id==='druid'&&t+1e-8>=(u.nextFoliage??5)){
+     u.nextFoliage=(u.nextFoliage??5)+5;
+     const q=front(u,1)[0];
+     if(q)skillProc(u,'passive',()=>{shield(u,q,u.power*sg(u.skills[0]),16,'druid-foliage',true);if(is5(u.skills[0]))heal(u,q,u.power*.45);});
+    }
+   }
+   if(r.lead==='cleric'){
+    const u=units.find(q=>q.ally&&q.id==='cleric');
+    if(u)for(const second of [30,45])if(t+1e-8>=second&&!settled.has(second)){
+     settled.add(second);
+     const foes=alive(false);
+     if(foes.length&&teamHealing>0)skillProc(u,'leader',()=>{
+      emit('leader',u,u,0,0,{second});const each=teamHealing*.5/foes.length;
+      foes.forEach(q=>damage(u,q,each,{fixed:true,projectileResolved:true}));
+     });
+    }
    }
   }
   function step(dt=.05){
-   if(result)return;events.length=0;t+=dt;
+   if(result)return;events.length=0;if(!opened)scripted();t+=dt;
    // Advance natural rage for all living units before processing initiative.
    // It continues while walking, stunned or casting, but fullness never bypasses action lock.
-   units.forEach(u=>rage(u,rageBudget.natural*dt));
+   units.forEach(u=>rage(u,(rageBudget.natural+(u.ally&&r.lead==='ember'?1:0))*dt));
    const pending=later;later=[];
    for(const e of pending){
     if(e.at>t+1e-8){later.push(e);continue;}
     if(e.cast){cast=e.cast;action=e.action;credited=e.credited;}
     delayed=true;e.run();delayed=false;action='';credited=null;
    }
+   expireWards();
+   advanceFirewaves();
+   scripted();
    for(const u of units){
     if(t>=u.until-1e-7)u.pose='idle';
     u.cd-=dt;u.skill-=dt;u.walk=false;
-    if(!u.hp||u.stun>t)continue;
+    if(!u.hp||u.stun>t||u.sleep>t)continue;
     const forced=units[u.forced];
     if(u.taunt>t&&!forced?.hp)u.taunt=0;
     const v=u.taunt>t?forced:alive(!u.ally).sort(by(q=>gap(u,q)))[0];if(!v)continue;
-    const d=gap(u,v);
-    if(!(u.ally&&u.id==='gunslinger'&&u.reach===fullBoardReach)&&d>u.reach){
+    const d=gap(u,v),inReach=(u.ally&&u.id==='gunslinger'&&u.reach===fullBoardReach)||d<=u.reach;
+    if(u.cd<=0&&u.ally&&heroBudget.redesign[u.id]){
+     let target=null,kind='';
+     if(u.rage>=rageBudget.cap-1e-8&&(target=controlReady(u,'ult')))kind='ult';
+     else if(u.skill<=0&&(target=controlReady(u,'skill')))kind='skill';
+     if(kind){act(u,target,kind);action='';credited=null;continue;}
+    }
+    if(!inReach){
      // Voluntary pursuit must not pull a casting hero after a retreating target.
      // Keep the timers advancing; there is no deferred travel to catch up later.
      if(u.ally&&u.pose!=='idle')continue;
@@ -509,7 +756,13 @@ const Paper = (() => {
      u.x+=(v.x-u.x)*k;u.y+=(v.y-u.y)*k;u.walk=true;
      // Units have no body collision and never shove each other unless moved by a skill.
      constrainArena(u);
-    }else if(u.cd<=0){act(u,v,u.rage>=rageBudget.cap-1e-8?'ult':u.skill<=0&&(u.ally||!enemies.cards[u.id].skill.every)?'skill':'basic');action='';credited=null}
+    }else if(u.cd<=0){
+     const canUlt=u.rage>=rageBudget.cap-1e-8&&!(u.ally&&independent(u.id,'ult'));
+     const canSkill=u.skill<=0&&(u.ally?!independent(u.id,'skill')&&u.id!=='paladin':!enemies.cards[u.id].skill.every);
+     if(canUlt||canSkill||u.root<=t){
+      act(u,v,canUlt?'ult':canSkill?'skill':'basic');action='';credited=null;
+     }
+    }
    }
    if(!alive(false).length)result='win';else if(!alive(true).length||t>=90)result='loss';
   }
