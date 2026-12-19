@@ -5,8 +5,8 @@ const ids=['warden','hunter','ember','paladin','gunslinger','frostmage','cleric'
 const by=f=>(a,b)=>f(a)-f(b),low=by(a=>a.hp/a.max);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
 Budget.tiers.basic.forEach((v,i)=>close(v,[.4,.5,.6,.7,.8,1][i]));
-assert.deepEqual(Budget.tiers.skill,[2,2.5,3,3.5,4,5]);
-assert.deepEqual(Budget.tiers.ult,[5,6.25,7.5,8.75,10,12.5]);
+assert.deepEqual(Budget.tiers.skill,[3,3.75,4.5,5.25,6,7.5]);
+assert.deepEqual(Budget.tiers.ult,[8,10,12,14,16,20]);
 [0,1,.75,2/3,2/3,2/3].forEach((x,n)=>close(Budget.multiFactor(n),x));
 const fake=(id,kind,l,n=3)=>{
  const make=(key,ally)=>({key,ally,hp:500,max:1000,power:50,rage:19,hits:5,skill:0,stats:{healing:0},skills:[l,l,l]});
@@ -36,19 +36,19 @@ for(const id of ids)for(let l=0;l<=Budget.skillCap;l++)for(const [i,k] of ['basi
 for(let l=0;l<=Budget.skillCap;l++)for(let n=1;n<=5;n++){
  const {actions}=fake('axeman','ult',l,n);
  const hits=actions.filter(q=>q.x==='damage'),scale=Budget.multiFactor(n);
- close(hits.reduce((sum,q)=>sum+q.k,0),Budget.total('ult',l)*scale*n*(l===5?.79:1));
- for(const q of new Set(hits.map(x=>x.q)))close(hits.filter(e=>e.q===q).reduce((sum,e)=>sum+e.k,0),Budget.total('ult',l)*scale*(l===5?.79:1));
+ close(hits.reduce((sum,q)=>sum+q.k,0),Budget.authoredTotal('ult',l)*scale*n*(l===5?.79:1));
+ for(const q of new Set(hits.map(x=>x.q)))close(hits.filter(e=>e.q===q).reduce((sum,e)=>sum+e.k,0),Budget.authoredTotal('ult',l)*scale*(l===5?.79:1));
  const sword=fake('swordsman','skill',l,n).actions;
- close(sword.reduce((sum,q)=>sum+q.k,0),Budget.total('skill',l));
+ close(sword.reduce((sum,q)=>sum+q.k,0),Budget.authoredTotal('skill',l));
 }
-assert.equal(Budget.EFFECT_BUDGET.hpAttackRatio,25);
+assert.equal(Budget.EFFECT_BUDGET.hpAttackRatio,30);
 assert.equal(Budget.EFFECT_BUDGET.ragePoint,.075);
 assert.match(Budget.describe('ember','passive',1).mechanic,/累计造成该次有效伤害 20%/);
 const shield=fake('tinkerer','ult',0,1).actions.filter(q=>q.x==='shield');
 assert.equal(shield.length,2);
 for(const a of shield)close(a.k,50*5*.75);
-assert.match(Budget.describe('paladin','ult',1).mechanic,/2 人各 75%/);
-assert.match(Budget.describe('swordsman','skill',5).mechanic,/第一击造成 300% .+第二击造成 200%/);
+assert.match(Budget.describe('paladin','ult',1).mechanic,/2 人各 150%/);
+assert.match(Budget.describe('swordsman','skill',5).mechanic,/第一击造成 450% .+第二击造成 300%/);
 assert.doesNotMatch(Budget.describe('swordsman','skill',4).mechanic,/两次|第一击/);
 assert.equal(Budget.isCapstone(4),false);
 assert.equal(Budget.isCapstone(5),true);

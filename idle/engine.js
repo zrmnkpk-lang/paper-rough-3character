@@ -4,11 +4,11 @@ const Paper = (() => {
  const heroBudget=typeof module==='undefined'?HeroCombatBudget:require('./hero-combat-budget.js');
  const {chapterSize}=enemies;
  const {gunslinger}=heroBudget;
- const heroes = {}, legacyHeroHP=new Map(), defaultHeroHP=new Map();
- const heroHPScale=25/20, fullBoardReach=10; // editable numeric sentinel for Gunslinger
+ const heroes = {}, legacyHeroHP=new Map(), priorHeroHP=new Map(), defaultHeroHP=new Map();
+ const healthVersion=2,heroHPScale=heroBudget.EFFECT_BUDGET.hpAttackRatio/20, fullBoardReach=10; // editable numeric sentinel for Gunslinger
  function hero(id,name,title,role,hp,power,delay,reach,leader,basic,...moves){
    const scaledHP=Math.round(hp*heroHPScale);
-   legacyHeroHP.set(id,hp);defaultHeroHP.set(id,scaledHP);
+   legacyHeroHP.set(id,hp);priorHeroHP.set(id,Math.round(hp*25/20));defaultHeroHP.set(id,scaledHP);
    heroes[id]={id,name,title,role,hp:scaledHP,power,delay,reach,leader,basic,moves};
  }
  hero('warden','薇拉·诺克特','夜巡者','近战 · 收割',430,40,.85,1.15,'夜行令｜全队对半血以下目标伤害 +25%','弯月斩',
@@ -170,7 +170,7 @@ const Paper = (() => {
   }
   r.skillProgressionVersion=1;
   const oldBoosts=Array.isArray(r.boost)&&r.boost.length<blessings.length&&!r.blessingVersion;
-  const oldHealth=!r.healthVersion;
+  const oldHealth=(r.healthVersion||0)<healthVersion;
   const oldHpLevel=oldBlessingLevel(r,0);
   const oldRewards=!r.rewardTierVersion;
   r.attributeBoost=Array.isArray(r.attributeBoost)?blessings.map((_,i)=>safeUnits(r.attributeBoost[i])):
@@ -186,13 +186,13 @@ const Paper = (() => {
     if(!h||!Number.isFinite(p.hp))continue;
     const melee=meleeRoster.has(p.id);
     const oldLeader=oldCaptain?(r.lead==='cleric'?.12:(oldBoosts?h.reach<2:melee)?.15:0):0;
-    const oldBase=oldHealth&&h.hp===defaultHeroHP.get(p.id)?legacyHeroHP.get(p.id):h.hp;
+    const oldBase=oldHealth&&h.hp===defaultHeroHP.get(p.id)?(r.healthVersion?priorHeroHP:legacyHeroHP).get(p.id):h.hp;
     const oldBlessings=oldBoosts?oldHpLevel*.1:boostValue(r,0)+(melee?boostValue(r,5):0);
     const oldMax=Math.round(oldBase*(1+oldBlessings+oldLeader)),newMax=maxHP(r,p);
     p.hp=p.hp<=0?0:Math.min(newMax,Math.max(1,Math.round(p.hp/Math.max(1,oldMax)*newMax)));
    }
   }
-  r.blessingVersion=1;r.healthVersion=1;r.captainRedesignVersion=1;
+  r.blessingVersion=1;r.healthVersion=healthVersion;r.captainRedesignVersion=1;
   const finish=()=>{
    if(oldRewards&&r.phase==='reward'&&stages[r.stage]?.boss){
     if(r.stage===stages.length-1){r.phase='end';r.offer=[]}
@@ -228,7 +228,7 @@ const Paper = (() => {
  }
  const seedForRun=()=>Math.floor(Math.random()*4294967296);
  const isLate=r=>r.party.length===4&&r.phase==='recruit';
- function run(lead,excluded=[]){return {campaign:3,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,blessingVersion:1,healthVersion:1,captainRedesignVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
+ function run(lead,excluded=[]){return {campaign:3,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,blessingVersion:1,healthVersion,captainRedesignVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
  const maxHP=(r,p)=>{
   const melee=meleeRoster.has(p.id);
   return Math.round(heroes[p.id].hp*(1+boostValue(r,0)+(melee?boostValue(r,5):0)));
@@ -429,6 +429,7 @@ const Paper = (() => {
   function immune(u,v,until){v.immune=Math.max(v.immune,until);emit('ward',u,v,0,0,{until})}
   function shield(u,v,x,seconds,key,replace=false){
    if(!v?.hp||v.wounded>t+clockEps||!(x>0))return null;
+   x*=heroBudget.EFFECT_BUDGET.shield*(u.ally&&key!=='nightwatch-hit'?heroBudget.effectScale(action):1);
    if(v.ally&&r.lead==='tinkerer')x*=1.25;
    if(v.ally&&r.lead==='paladin')x*=1.3;
    if(u.id==='druid'&&u.ally&&v.ally&&r.lead===u.id&&elfRoster.has(v.id))x*=1.5;
@@ -442,6 +443,7 @@ const Paper = (() => {
   }
   function heal(u,v,x){
    if(!v?.hp||v.wounded>t+clockEps||!(x>0))return;
+   if(u.ally)x*=heroBudget.effectScale(action);
    if(u.id==='cleric'&&u.ally&&is5(u.skills[0]))x*=1.15;
    if(u.id==='druid'&&u.ally&&v.ally&&r.lead===u.id&&elfRoster.has(v.id))x*=1.5;
    const d=Math.min(v.max-v.hp,x*(r.lead==='bard'&&v.ally?1.2:r.lead==='witchdoctor'&&v.ally&&v.hp<v.max*.5?1.35:1));
@@ -533,7 +535,7 @@ const Paper = (() => {
    const power=u.power;
    function hit(q,mult,options={}){
     if(!q)return;
-    let x=power*mult;
+    let x=power*mult*(u.ally?heroBudget.effectScale(kind):1);
     if(u.ally)x*=heroBudget.damageBonus(id,p,u.hits,q.hp/q.max,kind);
     if(u.ally&&r.lead==='axeman'&&q.marked>t)x*=1.3;
     if(u.ally&&r.lead==='swordsman'&&kind==='basic'&&u.hits===1)x*=2;
@@ -657,7 +659,7 @@ const Paper = (() => {
       const ax=q.x-origin.x,ay=q.y-origin.y,along=ax*vx+ay*vy,dist=Math.abs(ax*vy-ay*vx);
       if(!seen.has(q.key)&&along>=start-.09&&along<=end+.09&&dist<=heroBudget.duo.pierceHalfWidth+1e-8){
        seen.add(q.key);
-       hit(q,heroBudget.total('skill',Math.min(4,m)),{projectileResolved:true,onDamage:is5(m)?v=>stun(u,v,t+2):null});
+       hit(q,heroBudget.authoredTotal('skill',Math.min(4,m)),{projectileResolved:true,onDamage:is5(m)?v=>stun(u,v,t+2):null});
       }
      }});
     }
@@ -692,7 +694,7 @@ const Paper = (() => {
       target.wounded=Math.max(target.wounded||0,t+debuffDuration(u,target,gunslinger.woundSeconds));
       emit('wounded',u,target,0,0,{until:target.wounded});
      };
-     hit(q,heroBudget.total(kind,kind==='skill'?m:z),options);
+     hit(q,heroBudget.authoredTotal(kind,kind==='skill'?m:z),options);
     });
     return;
    }
@@ -717,7 +719,7 @@ const Paper = (() => {
     case 'druid':{
      const selected=front(u,is5(m)?2:1);
      heal(u,selected[0],power*1.35*strength);
-     selected.forEach((q,i)=>{q.thorns=t+10;q.thornEffect={source:u,amount:power*(i?.375:.45*strength)};emit('thorns',u,q,0,0,{until:q.thorns});});
+     selected.forEach((q,i)=>{q.thorns=t+10;q.thornEffect={source:u,amount:power*(i?.375:.45*strength)*heroBudget.effectScale('skill')};emit('thorns',u,q,0,0,{until:q.thorns});});
      return;
     }
     case 'blossom':{const q=strongest(u);if(q)boon('weakness',u,q,7,heroBudget.blossomWeakness(m));return}
@@ -747,11 +749,11 @@ const Paper = (() => {
      if(!u.hp||u.stun>t||u.sleep>t)return;
      const q=lowestEnemy(u);
      if(!shadow(u,q,'ult'))return;
-     hit(q,heroBudget.total('ult',Math.min(4,z)),{projectileResolved:true});
+     hit(q,heroBudget.authoredTotal('ult',Math.min(4,z)),{projectileResolved:true});
      if(is5(z)&&q.hp===0)queue(.4,()=>{
       const next=lowestEnemy(u);if(!u.hp||u.stun>t||u.sleep>t||!shadow(u,next,'ult'))return;
       emit('execution-chain',u,next,0,0,{dst:{x:q.x,y:q.y}});
-      hit(next,heroBudget.total('ult',4)*.5,{projectileResolved:true});
+      hit(next,heroBudget.authoredTotal('ult',4)*.5,{projectileResolved:true});
      });
     });
     case 'paladin':{
@@ -771,7 +773,7 @@ const Paper = (() => {
     case 'druid':{
      const choices=foes(),selected=pick(choices,combatRng,is5(z)?5:3);
      const [seconds,total]=heroBudget.druidVines(z);
-     const per=is5(z)?power*total*Math.min(choices.length,3)/selected.length:power*total;
+     const per=power*total*heroBudget.effectScale('ult')*(is5(z)?Math.min(choices.length,3)/selected.length:1);
      selected.forEach(q=>vine(u,q,seconds,per));return;
     }
     case 'blossom':foes().forEach(q=>sleep(u,q,heroBudget.blossomSleep(z),true));return;

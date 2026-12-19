@@ -6,7 +6,7 @@ assert.equal(Object.keys(E.cards).length,51);
 assert.equal(new Set(Object.values(E.cards).map(c=>E.sprite(c))).size,51);
 assert.equal(P.stages.length,48);
 assert.deepEqual(E.bosses,['bastion','boss','regent']);
-assert.deepEqual(E.bosses.map(id=>[E.cards[id].ch,E.cards[id].far,E.cards[id].hp,E.cards[id].power]),[[0,false,650,24],[1,true,985,36],[2,true,1480,54]]);
+assert.deepEqual(E.bosses.map(id=>[E.cards[id].ch,E.cards[id].far,E.cards[id].hp,E.cards[id].power]),[[0,false,780,24],[1,true,1182,36],[2,true,1776,54]]);
 assert.equal(E.cards.knight.ch,1);assert.equal(E.cards.knight.tier,'weak');
 assert.deepEqual(E.pools[0].weak[0].map(q=>q.id),['lantern-guard','hound','briarling','rootstalker']);
 assert.equal(E.pools[1].weak[0][0].id,'knight');

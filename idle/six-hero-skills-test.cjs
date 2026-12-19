@@ -15,10 +15,10 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
 {
  const {u,others,cast,step}=fixture('paladin',{levels:[1,5,5]});others[0].hp=100;others[1].hp=200;
  const events=step(1);assert.equal(events.filter(e=>e.kind==='shield').length,2);
- close(u.shield,29*4*1.3);close(others[0].shield,29*1.3);close(others[1].shield,0);
+ close(u.shield,29*4*1.3*1.5*1.25);close(others[0].shield,29*1.3*1.5*1.25);close(others[1].shield,0);
  assert.equal(cast('ult').filter(e=>e.kind==='ward').length,3);
  const freshWard=u.wards.find(q=>q.key==='paladin-ult');assert.ok(freshWard?.left>0);
- const life=others[0].hp;step(40);close(others[0].hp-life,29*.2,'heal is not reduced when three targets are shielded');
+ const life=others[0].hp;step(40);close(others[0].hp-life,29*.2*1.6,'heal is not reduced when three targets are shielded');
  const wards=step(80);assert.equal(u.wards.includes(freshWard),false);
  assert.ok(wards.some(e=>e.kind==='shield-expire'&&e.u===u.key));
 }
@@ -28,7 +28,7 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
  foes[1].x=u.x;foes[1].y=u.y-2.7;
  foes[2].x=u.x;foes[2].y=u.y-2.81;
  const ev=cast('skill');assert.equal(ev.find(e=>e.kind==='taunt').v,foes[0].key);
- close(u.shield,28);assert.equal(foes[1].taunt,0);
+ close(u.shield,28*1.5*1.25);assert.equal(foes[1].taunt,0);
  const ult=cast('ult');assert.deepEqual(ult.filter(e=>e.kind==='stun').map(e=>e.v),[foes[0].key]);assert.ok(foes[1].taunt>0);assert.equal(foes[2].taunt,0);
  const opened=fixture('nightwatch');const lead=opened.step(1);assert.equal(lead.filter(e=>e.kind==='taunt').length,3);assert.ok(opened.foes.every(q=>q.taunt===5));
 }
@@ -50,11 +50,11 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
  const {u,others,foes,step,cast}=fixture('druid',{levels:[5,5,5]});
  others[0].y=1.5;others[0].hp-=100;others[1].y=4;u.y=2;
  const first=step(100);assert.equal(first.filter(e=>e.kind==='shield').length,1);
- close(others[0].shield,33*2*1.5);close(u.shield,0);close(others[0].stats.healing,0);close(u.stats.healing,33*.45*1.5);
+ close(others[0].shield,33*2*1.5*1.25);close(u.shield,0);close(others[0].stats.healing,0);close(u.stats.healing,33*.45*1.5);
  assert.equal(cast('skill').filter(e=>e.kind==='thorns').length,2);
  const vine=cast('ult');assert.equal(vine.filter(e=>e.kind==='root').length,3);
  const targets=foes.map(q=>q.hp);const dots=step(61);assert.equal(dots.filter(e=>e.dot).length,9);
- foes.forEach((q,i)=>close(targets[i]-q.hp,33*.5));
+ foes.forEach((q,i)=>close(targets[i]-q.hp,33*.5*1.6));
 }
 {
  const {u,foes,cast,step}=fixture('blossom',{levels:[5,5,4]});
@@ -157,11 +157,11 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
  u.y=1.7;others[0].y=2.5;others[1].y=4;u.hp-=250;
  const passive=step(100);
  assert.ok(passive.some(e=>e.kind==='shield'&&e.u===u.key&&e.v===u.key));
- close(u.shield,33*2*1.5);close(u.stats.healing,33*.45*1.5);
+ close(u.shield,33*2*1.5*1.25);close(u.stats.healing,33*.45*1.5);
  const skill=cast('skill');
  assert.deepEqual(skill.filter(e=>e.kind==='thorns').map(e=>e.v),[u.key,others[0].key]);
  const heal=skill.find(e=>e.kind==='heal');
- assert.equal(heal.v,u.key);close(heal.delta,33*1.35*2*1.5);
+ assert.equal(heal.v,u.key);close(heal.delta,33*1.35*2*1.5*1.5);
  close(others[1].thorns,0);
 }
 {

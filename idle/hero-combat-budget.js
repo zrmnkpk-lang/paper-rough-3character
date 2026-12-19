@@ -2,13 +2,16 @@
 // All coefficients are in the caster's unmodified base-attack units. Slot 0
 // in old saves is the unenhanced base ability.
 const PaperHeroBudget=(()=>{
- const EFFECT_BUDGET=Object.freeze({attack:1,hpAttackRatio:25,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1,stun: .45,markPerSecond:1,smallCooldown:8,ragePoint:.075});
+ const EFFECT_BUDGET=Object.freeze({attack:1,hpAttackRatio:30,activeSkill:3,ultimate:8,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1.25,stun: .45,markPerSecond:1,smallCooldown:8,ragePoint:.075});
  const factors=Object.freeze([1,1.25,1.5,1.75,2,2.5]);
  const skillCap=factors.length-1;
  const passiveScale=.8,passiveFlurryStun=.36*passiveScale,paladinDamageShare=.2*passiveScale;
+ const authoredBase=Object.freeze({basic:.5*passiveScale,skill:2,ult:5});
+ const effectiveBase={...authoredBase,skill:EFFECT_BUDGET.activeSkill,ult:EFFECT_BUDGET.ultimate};
+ const effectScale=kind=>(effectiveBase[kind]||1)/(authoredBase[kind]||1);
  const tiers=Object.freeze(Object.fromEntries(
-  Object.entries({basic:.5*passiveScale,skill:2,ult:5}).map(([slot,base])=>[slot,Object.freeze(factors.map(x=>base*x))])
- ));
+  Object.entries(effectiveBase).map(([slot,base])=>[slot,Object.freeze(factors.map(x=>base*x))])
+  ));
  const level=l=>Math.max(0,Math.min(skillCap,Math.floor(Number(l)||0)));
  const duo=Object.freeze({crit:Object.freeze([.15,.1875,.225,.2625,.30,.30]),dodge:.25,critMultiplier:1.5,hunterHaste:.20,hunterHasteSeconds:8,pierceHalfWidth:.34,wardenHaste:.25,wardenHasteSeconds:5});
  const gunslinger=Object.freeze({
@@ -34,6 +37,7 @@ const PaperHeroBudget=(()=>{
  const druidVines=l=>[[2,.20],[2.5,.25],[3,1/3],[3.5,5/12],[4,.5],[3,.5]][level(l)];
  const redesignedCooldown=id=>({nightwatch:15,druid:15})[id]||8;
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
+ const authoredTotal=(kind,l)=>(authoredBase[kind]??authoredBase.basic)*factors[level(l)];
  const isCapstone=l=>level(l)===skillCap;
  const cooldownSeconds=(id,lv)=>{if(typeof id==='object'){lv=id.skills[0];id=id.id}return id==='frostmage'?8-total('basic',lv):redesignedCooldown(id)};
  const wardenLeech=l=>.9*total('basic',l)*(isCapstone(l) ? .5:1);
@@ -68,7 +72,9 @@ const PaperHeroBudget=(()=>{
    const snapshot=[...new Set(list)].filter(q=>q?.hp);
    const f=spread(snapshot.length);snapshot.forEach(q=>fn(q,f));
   };
-  const budget=total(kind,kind==='basic'?p:kind==='skill'?m:z);
+  // Authoring quantities for utility stay on their original timing/magnitude.
+  // The runtime scales actual damage, healing and shield output once.
+  const budget=authoredTotal(kind,kind==='basic'?p:kind==='skill'?m:z);
   const ult=kind==='ult',f=isCapstone(kind==='basic'?p:kind==='skill'?m:z);
   const near=(a,dist=1.6)=>a?foes().filter(q=>gap(q,a)<dist):[];
   const other=()=>team().filter(q=>q!==u);
@@ -125,7 +131,7 @@ const PaperHeroBudget=(()=>{
     const q=weak();life(q,2*budget*(f ? .8:1));if(f)spendRage(q,2*budget*.2);
    }
    if(id==='nightwatch'&&proc){
-    // HP-scaled guard expressed using the standard 25A benchmark.
+    // HP-scaled guard expressed using the standard 30A benchmark.
     const x=3*budget*(f ? .8:1);shield(u,u,u.max*hpShield(x));
     if(f)cc(v,3*budget*.2);
    }
@@ -199,10 +205,13 @@ const PaperHeroBudget=(()=>{
  const num=n=>(+n.toFixed(2)).toString();
  const pct=n=>num(n*100)+'%';
  const sec=n=>num(n)+' 秒';
- const dmg=n=>'造成 '+pct(n)+' 攻击力的伤害';
- const restore=n=>'回复 '+pct(n*H)+' 攻击力的生命';
- const shieldText=n=>'获得 '+pct(n)+' 攻击力的护盾';
- const hpText=n=>'获得 '+pct(hpShield(n))+' 最大生命值的护盾';
+ const damageLabel=n=>'造成 '+pct(n)+' 攻击力的伤害';
+ const healLabel=n=>'回复 '+pct(n*H)+' 攻击力的生命';
+ const dmg=damageLabel,restore=healLabel;
+ const shieldLabel=n=>'获得 '+pct(n*EFFECT_BUDGET.shield)+' 攻击力的护盾';
+ const shieldText=shieldLabel;
+ const hpLabel=n=>'获得 '+pct(hpShield(n)*EFFECT_BUDGET.shield)+' 最大生命值的护盾';
+ const hpText=hpLabel;
  const stunText=n=>'眩晕 '+sec(stunSeconds(n));
  const point=n=>num(rageGift(n))+' 点怒气';
  const drainText=n=>'削减最多 '+num(rageAmount(n))+' 点怒气';
@@ -233,6 +242,7 @@ const PaperHeroBudget=(()=>{
   }
  }
  function describeSkill(id,n,f){
+  const boost=effectScale('skill'),dmg=x=>damageLabel(x*boost),restore=x=>healLabel(x*boost),shieldText=x=>shieldLabel(x*boost);
   const impact=(d,c,k=1)=>dmg(n*d*k)+'，并'+stunText(n*c*k);
   switch(id){
    case 'alchemist':return '向当前目标'+dmg(n*.62)+'；'+(f?group('目标及附近敌人',k=>stunText(n*.38*k)):'使目标'+stunText(n*.38))+'。';
@@ -254,6 +264,7 @@ const PaperHeroBudget=(()=>{
   }
  }
  function describeUlt(id,n,f){
+  const boost=effectScale('ult'),dmg=x=>damageLabel(x*boost),restore=x=>healLabel(x*boost),shieldText=x=>shieldLabel(x*boost),hpText=x=>hpLabel(x*boost);
   const impact=(d,c,k)=>dmg(n*d*k)+'，并'+stunText(n*c*k);
   switch(id){
    case 'alchemist':return group('全体友军',k=>'回复 '+point(n*(f?.31:.4)*k)+'，并'+increase(n*(f?.44:.6)*k,6))+(f?'。'+group('全体敌人',k=>stunText(n*.25*k)):'')+'。';
@@ -278,6 +289,7 @@ const PaperHeroBudget=(()=>{
  function redesignDescription(id,i,l){
   if(!redesign[id])return null;
   const f=isCapstone(l),g=redesignGrowth(l),k=["basic","skill","ult"][i];
+  const out=(x,kind=k)=>pct(x*effectScale(kind)),ward=(x,kind=k)=>out(x*EFFECT_BUDGET.shield,kind);
   let mechanic,capstone;
   switch(id){
    case 'gunslinger':
@@ -289,7 +301,7 @@ const PaperHeroBudget=(()=>{
    case 'hunter':
     mechanic=['自身暴击率 +'+pct(duo.crit[l])+'，暴击伤害 150%。'+(f?'攻击力最高的其他存活友军也获得 +15% 暴击率。':''),
      '沿直线释放贯穿箭，对接触到的敌人各造成 '+pct(total('skill',Math.min(4,l)))+' 攻击力的伤害。冷却 8 秒。'+(f?'命中的敌人额外眩晕 2 秒。':''),
-     '向空中发射 8 支箭，每支造成 '+pct(.65*redesignGrowth(l))+' 攻击力的伤害。'+(f?'每支箭额外获得 20 个百分点的暴击率。':'')][i];
+     '向空中发射 8 支箭，每支造成 '+out(.65*redesignGrowth(l))+' 攻击力的伤害。'+(f?'每支箭额外获得 20 个百分点的暴击率。':'')][i];
     capstone=['其他攻击力最高友军获得 15% 暴击率','命中眩晕 2 秒','箭雨每箭额外 +20 个百分点暴击率'][i];break;
    case 'warden':
     mechanic=['受到伤害时，有 25% 概率闪避。',
@@ -299,26 +311,26 @@ const PaperHeroBudget=(()=>{
    case 'ember':
     mechanic=[
       '每次造成伤害叠加一层持续 2 秒的灼烧，每层独立，累计造成该次有效伤害 '+pct(.20*g)+' 的伤害。',
-      '向当前目标与其半径 3 内至多两名随机敌人各发一颗火球。选 1 人伤害 '+pct(2*g)+'，2 人各 '+pct(1.5*g)+'，3 人各 '+pct(4/3*g)+' 攻击力。冷却 8 秒。',
-      '从自身向敌方后沿水平推出宽 4 单位的火浪，扫到的敌人各受 '+pct(10/3*g)+' 攻击力伤害。'
+      '向当前目标与其半径 3 内至多两名随机敌人各发一颗火球。选 1 人伤害 '+out(2*g)+'，2 人各 '+out(1.5*g)+'，3 人各 '+out(4/3*g)+' 攻击力。冷却 8 秒。',
+      '从自身向敌方后沿水平推出宽 4 单位的火浪，扫到的敌人各受 '+out(10/3*g)+' 攻击力伤害。'
     ][i];capstone='尚未指定额外质变';break;
    case 'paladin':
     mechanic=[
       '受到自身 1.6 单位内敌人的伤害降低 30%。',
-      '开战及之后每 8 秒给自己 '+pct(2*g)+' 攻击力的护盾，持续 16 秒。'+(f?'同时给当前生命最低的另一名友军 100% 攻击力的护盾。':''),
-      '为全体友军给予持续 6 秒的护盾；1 人 '+pct(g)+'，2 人各 '+pct(.75*g)+'，3 人以上各 '+pct(2/3*g)+' 攻击力。护盾存在的每位友军每 2 秒各回复 '+pct(.1*g)+' 攻击力生命，最多三次。'+(f?'施加时全队无敌 2 秒。':'')
-    ][i];capstone=['尚未指定额外质变','还给生命最低的另一名友军 100% 攻击力护盾','施加护盾时全队无敌 2 秒'][i];break;
+      '开战及之后每 8 秒给自己 '+ward(2*g)+' 攻击力的护盾，持续 16 秒。'+(f?'同时给当前生命最低的另一名友军 '+ward(1)+' 攻击力的护盾。':''),
+      '为全体友军给予持续 6 秒的护盾；1 人 '+ward(g)+'，2 人各 '+ward(.75*g)+'，3 人以上各 '+ward(2/3*g)+' 攻击力。护盾存在的每位友军每 2 秒各回复 '+out(.1*g)+' 攻击力生命，最多三次。'+(f?'施加时全队无敌 2 秒。':'')
+    ][i];capstone=['尚未指定额外质变','还给生命最低的另一名友军 '+ward(1,'skill')+' 攻击力护盾','施加护盾时全队无敌 2 秒'][i];break;
    case 'nightwatch':
     mechanic=[
-      '来自自己所嘲讽敌人的伤害降低 20%。此类有效受击有 20% 概率获得 '+pct(.5*g)+' 攻击力护盾，持续 16 秒。',
-      '嘲讽 2 单位内最近的敌人 10 秒；成功则获得 '+pct(g)+' 攻击力护盾，持续 16 秒。冷却 15 秒。',
-      '对自身半径 2.8 内敌人各造成 '+pct(g)+' 攻击力伤害并嘲讽 5 秒；命中前已经被嘲讽的目标额外眩晕 2.5 秒。'
+      '来自自己所嘲讽敌人的伤害降低 20%。此类有效受击有 20% 概率获得 '+ward(.5*g)+' 攻击力护盾，持续 16 秒。',
+      '嘲讽 2 单位内最近的敌人 10 秒；成功则获得 '+ward(g)+' 攻击力护盾，持续 16 秒。冷却 15 秒。',
+      '对自身半径 2.8 内敌人各造成 '+out(g)+' 攻击力伤害并嘲讽 5 秒；命中前已经被嘲讽的目标额外眩晕 2.5 秒。'
     ][i];capstone='尚未指定额外质变';break;
    case 'druid':
     mechanic=[
-      '每 5 秒给最前方的友军（含自身） '+pct(g)+' 攻击力护盾，持续 16 秒。'+(f?'并回复 45% 攻击力生命。':''),
-      '给最前方的友军（含自身）回复 '+pct(1.35*g)+' 攻击力生命，并施加荆棘 10 秒；被近战敌人直接击中时，荆棘反刺 '+pct(.45*g)+' 攻击力。冷却 15 秒。'+(f?'额外给第二靠前友军荆棘，每次反刺 37.5%。':''),
-      '全场随机缠绕最多 '+(f?5:3)+' 名敌人 '+sec(druidVines(l)[0])+'，禁普攻不禁技能。'+(f?'与 4 级整招总伤害相同，均分给选中敌人。':'每人累计受到 '+pct(druidVines(l)[1])+' 攻击力的伤害。')
+      '每 5 秒给最前方的友军（含自身） '+ward(g)+' 攻击力护盾，持续 16 秒。'+(f?'并回复 45% 攻击力生命。':''),
+      '给最前方的友军（含自身）回复 '+out(1.35*g)+' 攻击力生命，并施加荆棘 10 秒；被近战敌人直接击中时，荆棘反刺 '+out(.45*g)+' 攻击力。冷却 15 秒。'+(f?'额外给第二靠前友军荆棘，每次反刺 '+out(.375)+'。':''),
+      '全场随机缠绕最多 '+(f?5:3)+' 名敌人 '+sec(druidVines(l)[0])+'，禁普攻不禁技能。'+(f?'与 4 级整招总伤害相同，均分给选中敌人。':'每人累计受到 '+out(druidVines(l)[1])+' 攻击力的伤害。')
     ][i];capstone=['套盾时额外治疗 45% 攻击力','荆棘扩至两个最靠前友军','最多缠绕 5 人，减为 3 秒，整招总伤害不变'][i];break;
    case 'blossom':
     mechanic=[
@@ -329,8 +341,8 @@ const PaperHeroBudget=(()=>{
    case 'cleric':
     mechanic=[
       '每次完成普攻为生命比例最低的友军回复 '+pct(.30*g)+' 攻击力生命。'+(f?'自身造成的所有治疗提高 15%。':''),
-      '为生命比例最低的友军立即回复 '+pct(1.8*g)+' 攻击力生命。冷却 8 秒。'+(f?'先清除该目标全部可净化的负面状态。':''),
-      '全队 10 秒内每秒各回复 '+pct(.09*g)+' 攻击力生命。'
+      '为生命比例最低的友军立即回复 '+out(1.8*g)+' 攻击力生命。冷却 8 秒。'+(f?'先清除该目标全部可净化的负面状态。':''),
+      '全队 10 秒内每秒各回复 '+out(.09*g)+' 攻击力生命。'
     ][i];capstone=['自身施加的所有治疗 +15%','治疗前清除目标所有可净化的负面状态','尚未指定额外质变'][i];break;
   }
   return Object.freeze({mechanic,capstone,budget:total(k,l),level:l});
@@ -340,11 +352,12 @@ const PaperHeroBudget=(()=>{
   if(redesign[id]&&Number.isInteger(i)&&i>=0&&i<3)return redesignDescription(id,i,level(lv));
   if(!motifs[id]?.[i])return null;
   const capstone=motifs[id][i][1],kind=['basic','skill','ult'][i],l=level(lv),budget=total(kind,l),f=isCapstone(l);
-  const mechanic=i===0?describeBasic(id,budget,f,l):i===1?describeSkill(id,budget,f)+
-   (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,budget,f);
+  const raw=authoredTotal(kind,l);
+  const mechanic=i===0?describeBasic(id,raw,f,l):i===1?describeSkill(id,raw,f)+
+   (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,raw,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

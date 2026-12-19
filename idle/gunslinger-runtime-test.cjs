@@ -43,7 +43,7 @@ for(const startingShield of [0,50,300]){
  step(.03);
  const e=seen.find(e=>e.kind==='hit');
  assert.equal(e.ammo,'silver');assert.equal(gun.heat,20);assert.ok(e.fired);
- const nominal=2*gun.power*1.15,shield=Math.min(startingShield,nominal*2);
+ const nominal=3*gun.power*1.15,shield=Math.min(startingShield,nominal*2);
  close(-e.shieldDelta,shield);close(-e.delta,nominal-shield/2);
  close(gun.stats.damage,nominal+shield/2);
 }
@@ -55,7 +55,7 @@ for(const startingShield of [0,50,300]){
  step(.62);
  const hit=seen.find(e=>e.kind==='hit'),w=seen.find(e=>e.kind==='wounded');
  assert.equal(hit.v,far.key);assert.equal(hit.ammo,'armor-piercing');assert.equal(gun.heat,25);
- close(-hit.shieldDelta,40);
+ close(-hit.shieldDelta,40);close(-hit.delta,8*gun.power*1.15-40);
  close(far.wounded-w.at,5);assert.ok(!near.wounded);
 }
 for(const [lv,seconds] of [[0,7],[1,7],[2,6],[3,4],[4,3],[5,2]]){

@@ -2311,7 +2311,17 @@ body.stage-webgl .scene .board{z-index:6}
 
 /* Ember's ultimate is a painted scene overlay, not a skill badge or stretched picture. */
 .ember-combat-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:91;}
-.ember-combat-wave{z-index:5;}
+/* Keep the full sweep over near-side standees and the roster artwork.
+   The HUD controls stay above it; only the physical viewport edge is feathered. */
+.ember-combat-wave{
+ z-index:10;
+ -webkit-mask-image:linear-gradient(to bottom,#000 94%,transparent);
+ mask-image:linear-gradient(to bottom,#000 94%,transparent);
+}
+.scene.battle:has(.ember-combat-wave) .world{isolation:auto}
+.scene.battle:has(.ember-combat-wave) .tray{z-index:auto}
+.scene.battle:has(.ember-combat-wave) .tray .roster{z-index:9}
+.scene.battle:has(.ember-combat-wave) .tray .controls{z-index:11}
 .ember-combat-charge{z-index:92;}
 .ember-combat-impact{z-index:94;}
 .unit.ember-rim .actor{filter:drop-shadow(0 0 2px #ffce72) drop-shadow(0 0 7px #f078367a);}

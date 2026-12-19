@@ -154,7 +154,10 @@ function renderSheet(s){
  const q=$("#sheet");q.replaceChildren();
  const key=role.id+"."+slot, silent=quiet.has(key);
  const head=make("p","series",role.name+" · "+slots[slot]);const badge=make("span","pill",silent?"仅技能图标":key==="ember.ult"?"连续战场特效":"三帧分镜");head.append(badge);
- q.append(head,make("h2",null,s.title),make("p",null,s.base),make("h3",null,"5 级质变"),make("p",null,s.cap??"待定。这里不展示旧版质变。"),make("h3",null,"素材拆件"));
+ const gameSlot=slot==="passive"?"basic":slot;
+ const current=slot!=="leader"&&typeof HeroCombatBudget!=="undefined"&&HeroCombatBudget.describe(role.id,gameSlot,1);
+ const max=current&&HeroCombatBudget.describe(role.id,gameSlot,5);
+ q.append(head,make("h2",null,s.title),make("p",null,current?.mechanic||s.base),make("h3",null,"5 级质变"),make("p",null,max?.capstone||s.cap||"待定。这里不展示旧版质变。"),make("h3",null,"素材拆件"));
  if(silent){q.append(image(art(signatures[role.id][slot]),s.title+"技能图标","quiet-icon"),make("p",null,"常驻数值生效，不播放战斗提示或额外动画。"));}
  else{const list=make("ol");phaseText.forEach(t=>list.append(make("li",null,t)));q.append(list);}
  if(s.icons.length){
