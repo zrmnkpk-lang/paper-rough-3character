@@ -15,21 +15,45 @@ const {pathToFileURL}=require('node:url');
     selected=r.lead;render();
    });
    const reward=page.locator('.reward-page');
-   assert.doesNotMatch(await reward.evaluate(el=>getComputedStyle(el).backgroundImage),/gradient/);
+   assert.match(await reward.evaluate(el=>getComputedStyle(el).backgroundImage),/gradient/);
    assert.equal(await reward.locator('.paper-mini-bookmark').count(),3);
    assert.equal(await reward.locator('.reward-skill').count(),1);
    assert.match(await reward.locator('.reward-skill img').getAttribute('src'),/hunter-ult\.webp$/);
    assert.deepEqual(await reward.locator('.pick').evaluateAll(cards=>cards.map(c=>
-    getComputedStyle(c,'::before').backgroundImage.match(/reward-(\w+)\.png/)[1])),['common','rare','uncommon']);
+    getComputedStyle(c,'::before').borderImageSource.match(/reward-(\w+)\.png/)[1])),['common','rare','uncommon']);
    assert.ok(await reward.locator('.reward-skill').evaluate(el=>{
     const badge=el.getBoundingClientRect(),arch=el.previousElementSibling.getBoundingClientRect();
     return getComputedStyle(el,'::after').backgroundImage.includes('skill-ring-standard.svg')&&
      badge.top<arch.bottom&&badge.bottom>arch.bottom&&Math.abs(badge.left+badge.right-arch.left-arch.right)<1;
    }));
-   await reward.locator('.reward-info').click();
-   assert.equal(await page.locator('dialog p').innerText(),await page.evaluate(()=>P.heroBudget.describe('hunter',2,5).mechanic));
-   await page.locator('[data-cmd="close"]').click();
-   assert.equal(await page.evaluate(()=>r.phase),'reward');
+   assert.equal(await reward.locator('.reward-info,footer').count(),0);
+   const full=await page.evaluate(()=>P.heroBudget.describe('hunter',2,5).mechanic);
+   assert.equal(await reward.locator('.reward-choice').nth(1).locator('aside p').innerText(),full);
+   const layout=await reward.evaluate(el=>{
+    const title=el.querySelector('.header-banner-plate').getBoundingClientRect();
+    const header=el.querySelector('.game-header').getBoundingClientRect();
+    const card=el.querySelector('.reward-choice').getBoundingClientRect();
+    const copy=[...el.querySelectorAll('.reward-choice aside p')].map(p=>{
+     const b=p.getBoundingClientRect(),c=p.closest('.reward-choice').getBoundingClientRect();
+     return {fits:p.scrollHeight<=p.clientHeight+1&&b.bottom<=c.bottom-3,clamp:getComputedStyle(p).webkitLineClamp};
+    });
+    return {top:title.top,headerBottom:header.bottom,cardTop:card.top,w:card.width,h:card.height,copy};
+   });
+   assert.ok(Math.abs(layout.top)<=1&&layout.cardTop>=layout.headerBottom&&layout.h>layout.w*1.75,JSON.stringify(layout));
+   assert.ok(layout.copy.every(x=>x.fits&&x.clamp==='none'),JSON.stringify(layout));
+   if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,'reward-'+width+'.png'),fullPage:width===390});
+   const longest=await page.evaluate(()=>{
+    const options=P.ids.flatMap(id=>[0,1,2].flatMap(i=>[1,2,3,4,5].map(lv=>({id,i,lv}))));
+    const ranked=options.map(o=>({o,text:P.heroBudget.describe(o.id,o.i,o.lv).mechanic}))
+      .sort((a,b)=>b.text.length-a.text.length).slice(0,3);
+    r.offer=ranked.map(x=>x.o);render();
+    return ranked.map(x=>x.text);
+   });
+   assert.deepEqual(await reward.locator('.reward-choice p').allInnerTexts(),longest);
+   assert.ok(await reward.locator('.reward-choice p').evaluateAll(els=>els.every(p=>{
+    const b=p.getBoundingClientRect(),c=p.closest('.reward-choice').getBoundingClientRect();
+    return p.scrollHeight<=p.clientHeight+1&&b.bottom<=c.bottom-3;
+   })),'longest current skill descriptions remain visible');
    await page.evaluate(()=>{
     r=P.startSquad('paladin',['paladin','hunter','cleric']);r.phase='reward';r.wins=1;
     // Render the seven descriptors together to exhaustively check styling and

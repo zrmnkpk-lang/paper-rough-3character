@@ -1731,14 +1731,14 @@ dialog:has(.settings-modal)>.gold{display:inline-block;margin:10px auto 0;min-wi
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 1.5L98.5 25.5V74.5L50 98.5L1.5 74.5V25.5Z' fill='none' stroke='%23d7cfc0' stroke-opacity='.3' stroke-dasharray='3 4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 
-/* Reserve full-party clearance for controls. Center only the cards in play and their pedestal. */
+/* Keep a full five-card pedestal and center only the cards actually in play. */
 .scene{
  --card-gap:clamp(5px,1vw,13px);
  --card-w:min(calc(var(--portrait-h)*.60),calc((94vw - var(--card-gap)*4)/5));
  --roster-w:calc(var(--card-w)*5 + var(--card-gap)*4);
 }
 .scene .roster{
- width:max-content;gap:var(--card-gap);overflow:visible;
+ width:var(--roster-w);justify-content:center;gap:var(--card-gap);overflow:visible;
 }
 .scene .roster .slot{flex:none;width:var(--card-w)}
 .roster-pedestal{
@@ -2026,9 +2026,14 @@ dialog .plain,dialog .gold{font-size:17px;padding:10px 24px}
 .cards.reward-page{
  --card-w:clamp(222px,min(28vw,33dvh),310px);
  background:url(assets/book1.webp) center/cover fixed;
- position:relative;overflow-x:clip;gap:0;padding:clamp(16px,4dvh,52px) 10px 14px
+ position:relative;overflow-x:clip;justify-content:flex-start;gap:0;
+ padding:env(safe-area-inset-top,0px) 10px max(22px,env(safe-area-inset-bottom,0px))
 }
-.reward-page .game-header{margin:0;padding:0}
+.reward-page .game-header{margin:0;padding:0;flex:none}
+.reward-page .header-banner{order:-1;margin-top:0}
+.reward-page .header-banner-plate{border-radius:0 0 4px 4px}
+.reward-page .header-sub-wrap{margin-top:3px}
+.reward-page .header-progress-cradle{margin-top:2px}
 .reward-page .header-progress-cradle{font-size:clamp(14px,2vmin,18px);gap:14px;color:#fae4b0;padding-block:5px}
 .reward-page .settings-corner-svg{display:none}
 .reward-page .settings-btn{width:auto;height:auto;top:6px;right:2vw}
@@ -2039,24 +2044,26 @@ dialog .plain,dialog .gold{font-size:17px;padding:10px 24px}
 .reward-page .settings-gear-icon{width:16px;height:16px}
 .reward-page .reward-report{position:absolute;right:calc(2vw + 98px);top:6px;z-index:4}
 .reward-page .picks{
- flex-flow:row wrap;align-items:center;width:100%;margin:0;gap:20px calc(var(--card-w)*.14);
- padding:calc(var(--card-w)*.14) 0 0
+ flex-flow:row wrap;align-items:stretch;width:100%;margin:0;gap:36px calc(var(--card-w)*.14);
+ padding:clamp(11px,2dvh,25px) 0 0
 }
-.reward-page .picks:has(.reward-rare){padding-top:calc(var(--card-w)*.46)}
+.reward-page .picks:has(.reward-rare){padding-top:calc(var(--card-w)*.39)}
 .reward-choice{
- flex:none;width:var(--card-w);aspect-ratio:1/1.59;position:relative;container-type:inline-size;
- transition:transform .18s ease-out
+ display:grid;flex:none;width:var(--card-w);min-height:calc(var(--card-w)*1.79);position:relative;
+ container-type:inline-size;transition:transform .18s ease-out
 }
-.reward-common{--frame:url(assets/interface-ui/reward-common.png);--size:120.23%;--left:-10.12%;--top:-10.4cqw}
-.reward-uncommon{--frame:url(assets/interface-ui/reward-uncommon.png);--size:113.04%;--left:-6.52%;--top:-5.57cqw}
-.reward-rare{--frame:url(assets/interface-ui/reward-rare.png);--size:143.95%;--left:-21.97%;--top:-40.66cqw;aspect-ratio:1/1.64}
+.reward-common{--frame:url(assets/interface-ui/reward-common.png);--size:120.23%;--left:-10.12%;--top:-10.4cqw;--bottom:-10.945cqw;--slice-width:35.26cqw 22.4cqw 30.63cqw}
+.reward-uncommon{--frame:url(assets/interface-ui/reward-uncommon.png);--size:113.04%;--left:-6.52%;--top:-5.57cqw;--bottom:-4.99cqw;--slice-width:33.15cqw 21.06cqw 28.81cqw}
+.reward-rare{--frame:url(assets/interface-ui/reward-rare.png);--size:143.95%;--left:-21.97%;--top:-40.66cqw;--bottom:-11.265cqw;--slice-width:42.22cqw 26.82cqw 36.67cqw}
 .reward-choice .pick{
- position:absolute;inset:0;display:block;background:none;box-shadow:none;outline:none;border:none;padding:0;
+ position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;
+ background:none;box-shadow:none;outline:none;border:none;padding:0 0 9cqw;
  text-align:center;border-radius:3%;color:#362213;animation:none;isolation:isolate
 }
 .reward-choice .pick::before{
- content:"";position:absolute;pointer-events:none;z-index:-1;left:var(--left);top:var(--top);
- width:var(--size);aspect-ratio:2/3;background:var(--frame) center/contain no-repeat;filter:drop-shadow(0 7px 6px #13080488)
+ content:"";position:absolute;pointer-events:none;z-index:-1;left:var(--left);top:var(--top);bottom:var(--bottom);
+ width:var(--size);border-image-source:var(--frame);border-image-slice:244 155 212 155 fill;
+ border-image-width:var(--slice-width);border-image-repeat:stretch;filter:drop-shadow(0 7px 6px #13080488)
 }
 .reward-choice .pick:hover:not(:disabled){transform:none;filter:brightness(1.035)}
 .reward-choice .pick:focus-visible{outline:3px solid #fff0b8;outline-offset:4px}
@@ -2064,7 +2071,7 @@ dialog .plain,dialog .gold{font-size:17px;padding:10px 24px}
  .reward-choice:hover{transform:translateY(-5px)}
 }
 .reward-tier{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.reward-window{display:block;position:absolute;top:8.6%;width:72%;aspect-ratio:7/8;left:14%}
+.reward-window{display:block;position:relative;width:70%;aspect-ratio:7/8;margin:13.6cqw auto 8cqw;flex:none}
 .reward-window .blessing-art{
  background:radial-gradient(ellipse,#2f353b44,#151a27ab),url(assets/book1.webp) 82% center/auto 155%
 }
@@ -2079,7 +2086,7 @@ dialog .plain,dialog .gold{font-size:17px;padding:10px 24px}
 .reward-skill::after{content:"";position:absolute;inset:0;background:url(assets/frames/skill-ring-standard.svg) center/contain no-repeat}
 .reward-skill img{width:75%;height:75%;filter:none}
 .reward-skill.painted img{width:100%;height:100%;clip-path:circle(43%)}
-.reward-choice aside{position:absolute;inset:65.5% 9% auto;display:grid;justify-items:center;gap:1.1cqw}
+.reward-choice aside{width:84%;display:grid;justify-items:center;align-content:start;gap:1.2cqw}
 .reward-choice small{
  display:block;border-block:1px solid #ad8759;color:#583b22;letter-spacing:0;line-height:1.4;
  padding:0 2cqw;font-size:max(12px,5.3cqw);white-space:nowrap;background:#f8e1b455;
@@ -2089,20 +2096,9 @@ dialog .plain,dialog .gold{font-size:17px;padding:10px 24px}
 .reward-choice b{font-size:6.2cqw;line-height:1.15;color:#694126}
 .reward-choice .capstone b{color:#8d291b}
 .reward-choice p{
- width:87%;margin:0;line-height:1.36;font-size:max(13px,5.6cqw);text-wrap:pretty;overflow:hidden;
- display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2
+ display:block;width:100%;margin:1.1cqw 0 0;line-height:1.43;font-size:clamp(14px,5.5cqw,18px);
+ overflow-wrap:anywhere;text-wrap:pretty
 }
-.reward-info{
- position:absolute;bottom:0;left:50%;transform:translate(-50%,50%);font-size:max(13px,5.3cqw);
- color:#ffedbf;background:linear-gradient(#303448,#161b29);border:1px solid #dbb77b;border-radius:3px;
- box-shadow:0 2px 5px #21140688;line-height:1.2;padding:6px 14px;white-space:nowrap
-}
-.reward-page footer{
- margin-top:clamp(30px,5dvh,52px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
- gap:4px 22px;color:#ffebc0;font-size:clamp(13px,1.8vmin,16px);font-weight:400;text-align:center;
- padding:6px 18px;border-block:1px solid #c6a26c;background:#111827ec;box-shadow:0 3px 8px #10090459
-}
-.reward-page .report-strip{font-size:inherit;padding:0}
 @media(max-width:1300px){
  .reward-page .header-vine{width:16vw}
 }
@@ -2111,15 +2107,18 @@ dialog .plain,dialog .gold{font-size:17px;padding:10px 24px}
  .reward-page .header-vine{width:12vw}
 }
 @media(max-width:760px){
- .cards.reward-page{--card-w:min(76vw,276px);justify-content:flex-start;padding-top:14px}
- .reward-page .picks,.reward-page .picks:has(.reward-rare){flex-direction:column;padding:0;gap:38px;margin-top:24px}
+ .cards.reward-page{--card-w:min(78vw,290px)}
+ .reward-page .game-header{display:grid;grid-template-columns:1fr 1fr;align-items:start;row-gap:2px}
+ .reward-page .header-core{grid-column:1/-1;justify-self:center}
+ .reward-page .picks,.reward-page .picks:has(.reward-rare){flex-direction:column;align-items:center;padding-top:9px;gap:24px}
  .reward-page .reward-rare{margin-top:calc(var(--card-w)*.33)}
  .reward-page .header-vine{display:none}
- .reward-page .reward-report{top:0;left:0;min-width:0;font-size:12px;padding:5px 7px}
- .reward-page .settings-btn{top:0;right:0}
+ .reward-page .reward-report,.reward-page .settings-btn{position:static;grid-row:2}
+ .reward-page .reward-report{grid-column:1;justify-self:start;min-width:0;font-size:12px;padding:5px 7px}
+ .reward-page .settings-btn{grid-column:2;justify-self:end}
  .reward-page .settings-face{padding:6px 9px}
- .reward-page footer{padding:6px}
 }
+
 /* Persistent WebGL2 Stage Canvas (single renderer routed between back z:2/10/14 and overlay z:35/48/60). */
 .stage-canvas{
  position:fixed;inset:0;width:100%;height:100%;
@@ -2311,3 +2310,38 @@ body.stage-webgl .scene .board{z-index:6}
 .ember-combat-charge{z-index:92;}
 .ember-combat-impact{z-index:94;}
 .unit.ember-rim .actor{filter:drop-shadow(0 0 2px #ffce72) drop-shadow(0 0 7px #f078367a);}
+
+/* Continue on the study desk, separate from the new-game wax seal. */
+.desk-prop-continue{
+ position:absolute;left:max(clamp(12px,2.2vw,38px),env(safe-area-inset-left));
+ bottom:max(clamp(16px,3dvh,36px),env(safe-area-inset-bottom));
+ display:grid;justify-items:center;width:clamp(122px,min(20vw,33dvh),290px);
+ padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;
+ transition:transform .24s ease;
+}
+.continue-key-img{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+.continue-label{
+ position:relative;margin-top:-12%;font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif;
+ font-size:clamp(18px,3vmin,32px);font-weight:800;letter-spacing:.12em;
+ color:#fff3cc;text-shadow:0 2px 5px #080402,0 0 14px #ffc44dbb;
+}
+.desk-prop-continue:enabled:hover,.desk-prop-continue:focus-visible{
+ transform:translateY(-4px);filter:brightness(1.1) drop-shadow(0 0 10px #ffd06855);
+}
+.desk-prop-continue:focus-visible{outline:2px solid #ffe3a2;outline-offset:2px;border-radius:10px}
+.desk-prop-continue:disabled{cursor:default;opacity:1;filter:none}
+.desk-prop-continue:disabled .continue-key-img{
+ /* The source includes a painted halo; clip to the parchment in the idle state. */
+ clip-path:polygon(24% 15%,30% 11%,38% 12%,45% 15%,56% 14%,64% 17%,76% 17%,84% 20%,84% 26%,82% 37%,82% 48%,79% 60%,79% 74%,77% 83%,74% 89%,69% 89%,65% 88%,58% 88%,48% 86%,42% 87%,34% 85%,26% 85%,22% 82%,15% 80%,16% 72%,18% 67%,18% 61%,20% 54%,19% 49%,21% 42%,21% 35%,23% 28%,23% 23%);
+ filter:grayscale(1) brightness(.60);
+}
+.desk-prop-continue:disabled .continue-label{color:#b4afa8;text-shadow:0 2px 5px #080402}
+.cover-desk-props.is-fading .desk-prop-continue{pointer-events:none}
+@media (orientation:portrait){
+ .desk-prop-continue{left:max(8px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:clamp(100px,29vw,156px)}
+ .continue-label{font-size:clamp(16px,4.5vw,21px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .desk-prop-continue{transition:none}
+ .desk-prop-continue:enabled:hover,.desk-prop-continue:focus-visible{transform:none}
+}
