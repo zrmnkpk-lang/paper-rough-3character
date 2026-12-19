@@ -1,16 +1,24 @@
 'use strict';
 // NODE_PATH=/path/to/node_modules CHROME=/path/to/chromium node skill-live-ui-test.cjs
 const assert=require('node:assert/strict');
-const {pathToFileURL}=require('node:url');
+const http=require('node:http');
+const fs=require('node:fs');
 const path=require('node:path');
 const {chromium}=require('playwright');
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.svg':'image/svg+xml'};
+const host=http.createServer((req,res)=>{
+ const f=path.resolve(__dirname,'.'+new URL(req.url,'http://localhost').pathname);
+ if(!f.startsWith(__dirname+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();
+ res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res);
+});
 (async()=>{
+ await new Promise(resolve=>host.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
  try{
   for(const viewport of [{width:1440,height:950},{width:390,height:844}]){
    const page=await browser.newPage({viewport});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?balance=official');
+   await page.goto('http://127.0.0.1:'+host.address().port+'/index.html?balance=official');
    const row=await page.evaluate(()=>{
     r=P.startSquad('ember',['ember','druid','blossom']);
     field(true);cancelAnimationFrame(tick);
@@ -74,5 +82,5 @@ const {chromium}=require('playwright');
    await page.close();
    console.log('skill delivery, status row, and fire wave UI',viewport.width,'PASS');
   }
- }finally{await browser.close()}
-})().catch(e=>{console.error(e);process.exitCode=1});
+ }finally{await browser.close();host.close()}
+})().catch(e=>{host.close();console.error(e);process.exitCode=1});

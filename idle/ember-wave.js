@@ -38,6 +38,58 @@ const PaperEmberWave=(()=>{
   }
   c.restore();
  }
+
+ // A compact cache of painterly plume cels. Curl the density field as it
+ // rises; break both the silhouette and the warm cores rather than outlining
+ // each tongue. The same bounded atlas is reused at all battlefield scales.
+ const cels=new Map();
+ const atlas=typeof Image==='undefined'?null:new Image();
+ if(atlas){atlas.decoding='async';atlas.src='assets/skill-production/ember-plume-cels.webp?v=1';}
+
+ const palette=[[58,14,11],[113,26,15],[183,44,15],[238,76,21],[255,131,34],[255,181,62],[255,224,131],[255,245,192]];
+ const smooth=(a,b,x)=>{const y=clamp((x-a)/(b-a));return y*y*(3-2*y);};
+ function shade(x,y){
+  const ix=Math.floor(x),iy=Math.floor(y),a=x-ix,b=y-iy;
+  const u=a*a*(3-2*a),v=b*b*(3-2*b),k=ix+171*iy;
+  return mix(mix(rnd(k),rnd(k+1),u),mix(rnd(k+171),rnd(k+172),u),v);
+ }
+ function cel(variant,frame){
+  const key=variant*8+frame;if(cels.has(key))return cels.get(key);
+  const pic=document.createElement('canvas'),w=64,h=92;pic.width=w;pic.height=h;
+  const ctx=pic.getContext('2d'),im=ctx.createImageData(w,h),rgba=im.data;
+  const phase=tau*frame/8,z=variant*23.7;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+   const x=(i+.5)/w*2-1,y=(h-j-.5)/h;
+   const r=Math.sin(y*6.1+phase*.21+z),q=Math.sin(y*10.7+phase+z*.7);
+   const dx=x-(r*.25+q*.13)*y;
+   const n=shade(dx*4+z+y*.31,y*5+.32*Math.sin(phase)),fine=shade(dx*12+z,y*12+Math.cos(phase)*.68);
+   const wid=(.43*(1-y)**.56+.055)*(1+.49*(n-.5));
+   const fork=dx+.31*Math.sin(y*8.4+z)*smooth(.3,.83,y);
+   const signed=Math.max(1-Math.abs(dx)/wid-y*.20, (.76-Math.abs(fork)/(.19+y*.072))*smooth(.19,.54,y));
+   const rough=(n-.53)*.78+(fine-.50)*.40;
+   const density=smooth(-.23,.24,signed+rough)*smooth(0,.13,y)*(1-smooth(.72,.99,y+(fine-.5)*.16));
+   if(density<.008)continue;
+   const hot=clamp(.24+.43*signed+(.74-y)*.17+(n-.48)*.48+(fine-.46)*.23);
+   const a=clamp((hot-.19)*1.38)*7,lo=Math.floor(a),hi=Math.min(7,lo+1);
+   const at=(j*w+i)*4;
+   for(let k=0;k<3;k++)rgba[at+k]=mix(palette[lo][k],palette[hi][k],a-lo);
+   rgba[at+3]=density*(.51+.46*hot)*255;
+  }
+  ctx.putImageData(im,0,0);cels.set(key,pic);return pic;
+ }
+ function plume(c,x,y,w,h,tilt,t,seed,opacity=1,reverse=false){
+  if(h<5||w<4||opacity<.02)return;
+  const clock=t*13+rnd(seed)*24,n=Math.floor(clock),phase=n%8,variant=Math.floor(rnd(seed+6)*4);
+  c.save();c.translate(x,y);c.rotate(tilt);if(reverse)c.scale(-1,1);
+  c.globalAlpha*=opacity;
+  if(atlas?.naturalWidth===512){
+   c.drawImage(atlas,phase*64,variant*92,64,92,-w*.5,-h*.94,w,h);
+  }else if(atlas&&!atlas.complete){
+   // The fallback first frame draws immediately even on a slow asset fetch.
+   tongue(c,0,0,w*.36,h*.85,0,w*.09,1,.6);
+  }else c.drawImage(cel(variant,phase),-w*.5,-h*.94,w,h);
+  c.restore();
+ }
  function sparks(c,x,y,dx,rise,time,scale,count,seed=0,alpha=1){
   c.save();c.lineCap='round';
   for(let i=0;i<count;i++){
@@ -55,7 +107,16 @@ const PaperEmberWave=(()=>{
   glow(c,x,y,w+small(b*.1),b*.29,'#170a08ab',alpha);
  glow(c,x,y,w+small(b*.1),b*.23,'#8e241a3a',alpha);
   const total=low?30:72;
-  c.save();for(let i=0;i<total;i++){
+  c.save();
+  for(let i=0;i<(low?12:24);i++){
+   const r=rnd(i*33+7),q=rnd(i*29+58),sz=(.08+.17*rnd(i*17))*b;
+   const xx=mix(x0,x1,r),yy=y+(q-.5)*b*.56;
+   c.globalAlpha=alpha*(.17+.31*rnd(i+57));c.fillStyle=i%4?'#301b16':'#492016';
+   c.beginPath();c.moveTo(xx-sz*.7,yy+sz*.1);c.lineTo(xx+sz*.4,yy-sz*.19);
+   c.lineTo(xx+sz*.63,yy-sz*.045);c.lineTo(xx+sz*.24,yy+sz*.15);
+   c.lineTo(xx-sz*.3,yy+sz*.20);c.fill();
+  }
+  for(let i=0;i<total;i++){
    const r=rnd(i*6+1),q=rnd(i*5+3),m=rnd(i*11+2),xx=mix(x0,x1,r), yy=y+(q-.5)*b*(.5+.5*r);
    const heat=clamp(1-Math.abs(x1-xx)/(b*1.2));c.globalAlpha=(.22+.63*m)*alpha*(.4+.6*r);
    c.strokeStyle=i%5===0?'#ed6b2e':i%4===0?'#8f3b21':'#301615';
@@ -88,7 +149,7 @@ const PaperEmberWave=(()=>{
   if(kind==='impact'){
    const p=clamp(t/seconds),alpha=Math.pow(1-p,.92),h=b*(.73+.36*p);
    glow(c,sx,sy-b*.27,b*.5,b*.56,'#ff8a1b8d',alpha);
-   for(let i=0;i<6;i++)tongue(c,sx+(i-2.5)*b*.115,sy-b*.06,b*.24,h*(.45+rnd(i+7)*.64),-dir*b*(.21+.13*rnd(i+4)),dir*b*.1,i%3?1:0,alpha);
+   for(let i=0;i<7;i++)plume(c,sx+(i-3)*b*.095,sy-b*.06,b*(.22+.13*rnd(i)),h*(.64+rnd(i+7)*.57),-dir*.29+(i-3)*.12,tick+.2,i*19,alpha,dir<0);
    sparks(c,sx,sy-b*.3,-dir*b*.8,b*.92,tick+.3,b,low?8:18,49,alpha);
    return;
   }
@@ -101,16 +162,31 @@ const PaperEmberWave=(()=>{
   }}
   if(t>seconds){sparks(c,f,y,-dir*b*.42,b*.48,tick,b,low?8:21,81,fade*.73);return;}
   glow(c,f-dir*size*.23,y,size*.41,size*.62,'#ff692b54',arrive);
-  const n=low?13:22;
-  // In world-space the leading contact stays within the existing linear sweep.
-  // The arc sits *behind* that contact; tall flames project over the ground below it.
+  const n=low?12:19;
+  // The front moves with the hit band. The low arcing seam is partially
+  // buried in smoke, with unequal-height plumes and open gaps over it.
+  c.save();c.globalAlpha=arrive*.63;
+  c.lineCap='round';c.lineJoin='round';
+  const seam=c.createLinearGradient(f-dir*size*.51,y,f+dir*size*.02,y);
+  seam.addColorStop(0,'#f65d2600');seam.addColorStop(.37,'#aa3619a3');seam.addColorStop(.74,'#db642cbd');seam.addColorStop(1,'#fabb677f');
+  for(let k=0;k<3;k++){
+   c.strokeStyle=seam;c.lineWidth=size*(.024+k*.018);c.beginPath();
+   for(let i=0;i<=24;i++){
+    const s=i/12-1,x=f-dir*size*(.035+.46*s*s+.07*k+.018*Math.sin(i*3.1+k));
+    const yy=y+s*b*.50+Math.sin(i*2+k)*size*.014;
+    if(i===0)c.moveTo(x,yy);else c.lineTo(x,yy);
+   }c.stroke();
+  }
+  c.restore();
   for(let i=0;i<n;i++){
-   const s=i/(n-1)*2-1,seed=i*17, jitter=Math.sin(tick*11+seed)*.13;
-   const rootX=f-dir*size*(.04+.42*s*s), rootY=y+s*b*.50;
-   const h=size*(.19+.23*rnd(seed+4)+jitter*.44)*(1-.53*Math.abs(s)**3), w=size*(.11+.12*rnd(seed+6)),lean=-dir*size*(.18+.15*rnd(seed+9)),bend=dir*size*(.08+Math.sin(tick*6+seed)*.1);
-   tongue(c,rootX-dir*size*.12,rootY,w*1.4,h*1.37,lean*1.3,bend,0,arrive*.90);
-   tongue(c,rootX,rootY,w,h,lean,bend,1,arrive);
-   if(i%2===0)tongue(c,rootX-dir*size*.14,rootY+size*.016,w*.58,h*.55,lean*.68,bend,1,arrive*.73);
+   const seed=i*17,s=i/(n-1)*2-1+(rnd(seed+1)-.5)*.041;
+   const rootX=f-dir*size*(.025+.45*s*s+.06*rnd(seed+2)),rootY=y+s*b*.50;
+   const w=size*(.17+.21*rnd(seed+6)),varH=.19+.31*rnd(seed+4)+.12*Math.abs(Math.sin(2.8*s+.7)),h=size*varH*(1-.57*Math.abs(s)**3);
+   const flutter=Math.sin(tick*8+seed)*.075, tilt=dir*(-.34+.37*rnd(seed+9)+flutter);
+   if(i%3===1)glow(c,rootX-dir*w*.08,rootY-h*.38,w*.63,h*.61,'#f969243c',arrive*.8);
+   plume(c,rootX-dir*w*.33,rootY+h*.025,w*1.08,h*1.15,tilt-.12*dir,tick,seed,arrive*.73,dir<0);
+   plume(c,rootX,rootY,w,h,tilt,tick+.09,seed+91,arrive,dir<0);
+   if(i%3!==0)plume(c,rootX-dir*w*.12,rootY+h*.025,w*.83,h*.63,tilt+.22*dir,tick+.23,seed+9,arrive*.82,dir<0);
   }
   sparks(c,f-dir*b*.2,y,-dir*b*.67,b*.64,tick,b,low?13:39,29,arrive);
  }
