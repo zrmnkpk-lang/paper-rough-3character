@@ -773,10 +773,7 @@ function cards(){
  const st=P.stages[r.stage];
  if(r.phase!=='recruit')return rewardPage(st);
  const late=P.isLate?P.isLate(r):r.wins===16;
- A.innerHTML='<section class="cards">'+header('招募同行者','队 伍　'+r.party.length+' / 5',stageProgress(st))+
-  '<p>'+(late?'新伙伴的三条专属成长均从 Lv.1 起步':'从三位英雄中选择一位加入队伍')+'</p><div class="picks">'+r.offer.map(o=>{
-   const h=H[o];return btn('join:'+o,img(o)+'<aside><small>'+h.role+'</small><h2>'+h.title+'</h2><p>'+h.name+'</p><b>'+h.moves[2][0]+'</b></aside>','pick');
-  }).join('')+'</div><footer>已同行　'+r.party.map(p=>H[p.id].title).join(' · ')+'</footer></section>';
+ PaperCampRecruit.show(A,{header:header('篝火旁的同行者','队 伍　'+r.party.length+' / 5',stageProgress(st)),party:r.party,offer:r.offer,hero:H,late,lead:r.lead});
 }
 // Pointed hexagons: one tile per column, three quarters of a tile per row.
 const TILE_HEIGHT=20.8,ROW_STEP=TILE_HEIGHT*.75,FIELD_CENTER=87.8;
@@ -1424,7 +1421,16 @@ document.addEventListener('click',e=>{
   case 'depart':
   case 'start':departFromTavern();break;
   case 'skip-depart':finishDeparture();break;
-  case 'join':if(P.join(r,id)){selected=null;render()}break;
+  case 'join':{
+   const finish=()=>{selected=null;render()};
+   if(!r||r.phase!=='recruit')break;
+   if(!PaperCampRecruit.join(A,id,()=>{
+    if(!P.join(r,id))return false;
+    save(); // Resume in deploy even if the browser closes during the walking shot.
+    return true;
+   },finish)&&P.join(r,id))finish();
+   break;
+  }
   case 'choose':if(P.choose(r,+id)){selected=null;render()}break;
   case 'cell':clickDeployCell(+id);break;
   case 'field-hero':pickDeployHero(id);break;
