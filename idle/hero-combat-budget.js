@@ -10,7 +10,10 @@ const PaperHeroBudget=(()=>{
   Object.entries({basic:.5*passiveScale,skill:2,ult:5}).map(([slot,base])=>[slot,Object.freeze(factors.map(x=>base*x))])
  ));
  const level=l=>Math.max(0,Math.min(skillCap,Math.floor(Number(l)||0)));
+ const duo=Object.freeze({crit:Object.freeze([.15,.1875,.225,.2625,.30,.30]),dodge:.25,critMultiplier:1.5,hunterHaste:.20,hunterHasteSeconds:8,pierceHalfWidth:.34,wardenHaste:.25,wardenHasteSeconds:5});
  const redesign=Object.freeze({
+  hunter:['急弦｜开场全队攻击速度 +20%，持续 8 秒','暴击强化','贯穿','箭雨'],
+  warden:['潜行者｜开场其他近战友军潜行 5 秒，最多闪避 3 次伤害','闪避','影步','影袭处决'],
   ember:['温热｜全队自然怒气每秒额外回复 1 点','叠燃','三簇流火','燎原火浪'],
   paladin:['晨光礼赞｜全队获得的护盾 +30%','近身壁垒','坚守','群光庇护'],
   nightwatch:['开场挑战｜开战立即嘲讽全场敌人 5 秒','守夜壁垒','挑战','镇夜震击'],
@@ -278,6 +281,16 @@ const PaperHeroBudget=(()=>{
   const f=isCapstone(l),g=redesignGrowth(l),k=["basic","skill","ult"][i];
   let mechanic,capstone;
   switch(id){
+   case 'hunter':
+    mechanic=['自身暴击率 +'+pct(duo.crit[l])+'，暴击伤害 150%。'+(f?'攻击力最高的其他存活友军也获得 +15% 暴击率。':''),
+     '沿直线释放贯穿箭，对接触到的敌人各造成 '+pct(total('skill',l)*.65)+' 攻击力的伤害。冷却 8 秒。'+(f?'命中的敌人额外眩晕 2 秒。':''),
+     '向空中发射 8 支箭，每支造成 '+pct(.65*redesignGrowth(l))+' 攻击力的伤害。'+(f?'每支箭额外获得 20 个百分点的暴击率。':'')][i];
+    capstone=['其他攻击力最高友军获得 15% 暴击率','命中眩晕 2 秒','箭雨每箭额外 +20 个百分点暴击率'][i];break;
+   case 'warden':
+    mechanic=['受到伤害时，有 25% 概率闪避。',
+     '瞬移到当前生命值最低的敌人身后，攻击速度 +25%，持续 5 秒。冷却 8 秒。'+(f?'开战施放一次。':''),
+     '瞬移到当前生命值最低的敌人身后并重击，造成 '+pct(total('ult',l))+' 攻击力的伤害。'+(f?'首击击杀后最多追加一击。':'')][i];
+    capstone=['暂未指定额外质变','开战立即施放一次','首击击杀后，对合法目标追加一次'][i];break;
    case 'ember':
     mechanic=[
       '每次造成伤害叠加一层持续 2 秒的灼烧，每层独立，累计造成该次有效伤害 '+pct(.20*g)+' 的伤害。',
@@ -326,7 +339,7 @@ const PaperHeroBudget=(()=>{
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,budget,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;
