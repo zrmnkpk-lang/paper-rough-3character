@@ -66,10 +66,38 @@ const crownSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 17.6L5
 const checkSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 12.6L9.7 17.4L19.4 7.1" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const exitArrowSvg='<svg viewBox="0 0 44 28" aria-hidden="true"><path d="M3 14H33" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M23 5L35 14L23 23" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14L13 10.5L18 14L13 17.5Z"/></svg>';
 const signBracketSvg='<svg class="sign-ironwork" viewBox="0 0 280 68" aria-hidden="true"><path d="M12 24 C24 8, 44 8, 54 24 H226 C236 8, 256 8, 268 24" fill="none" stroke="#221914" stroke-width="7" stroke-linecap="round"/><path d="M12 24 C24 8, 44 8, 54 24 H226 C236 8, 256 8, 268 24" fill="none" stroke="#cfa35d" stroke-width="1.7" stroke-linecap="round" opacity=".78"/><path d="M120 24 C126 6, 154 6, 160 24" fill="none" stroke="#221914" stroke-width="5.5"/><circle cx="140" cy="12" r="4.8" fill="#ecc06a" stroke="#20150f" stroke-width="1.6"/><g stroke="#241a15" stroke-width="4.4" fill="none"><line x1="74" y1="24" x2="74" y2="63"/><line x1="206" y1="24" x2="206" y2="63"/></g><g stroke="#d8b06a" stroke-width="1.5" stroke-dasharray="6 4" fill="none"><line x1="74" y1="26" x2="74" y2="61"/><line x1="206" y1="26" x2="206" y2="61"/></g><circle cx="74" cy="24" r="4.8" fill="#cfa056" stroke="#1c120c" stroke-width="1.6"/><circle cx="206" cy="24" r="4.8" fill="#cfa056" stroke="#1c120c" stroke-width="1.6"/><circle cx="74" cy="61" r="4.2" fill="#e2b96c" stroke="#1c120c" stroke-width="1.5"/><circle cx="206" cy="61" r="4.2" fill="#e2b96c" stroke="#1c120c" stroke-width="1.5"/></svg>';
-const gearSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 2.4h3.2l.6 2.3a7.6 7.6 0 0 1 1.9.8l2-1.2 2.3 2.3-1.2 2c.3.6.6 1.2.8 1.9l2.3.6v3.2l-2.3.6a7.6 7.6 0 0 1-.8 1.9l1.2 2-2.3 2.3-2-1.2a7.6 7.6 0 0 1-1.9.8l-.6 2.3h-3.2l-.6-2.3a7.6 7.6 0 0 1-1.9-.8l-2 1.2-2.3-2.3 1.2-2a7.6 7.6 0 0 1-.8-1.9l-2.3-.6v-3.2l2.3-.6c.2-.7.5-1.3.8-1.9l-1.2-2L5.9 4.3l2 1.2c.6-.3 1.2-.6 1.9-.8l.6-2.3Z"/><circle cx="12" cy="12" r="3.4" fill="#1b120d"/></svg>';
+const gearSvg='<svg class="settings-gear-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 2.4h3.2l.6 2.3a7.6 7.6 0 0 1 1.9.8l2-1.2 2.3 2.3-1.2 2c.3.6.6 1.2.8 1.9l2.3.6v3.2l-2.3.6a7.6 7.6 0 0 1-.8 1.9l1.2 2-2.3 2.3-2-1.2a7.6 7.6 0 0 1-1.9.8l-.6 2.3h-3.2l-.6-2.3a7.6 7.6 0 0 1-1.9-.8l-2 1.2-2.3-2.3 1.2-2a7.6 7.6 0 0 1-.8-1.9l-2.3-.6v-3.2l2.3-.6c.2-.7.5-1.3.8-1.9l-1.2-2L5.9 4.3l2 1.2c.6-.3 1.2-.6 1.9-.8l.6-2.3Z"/><circle cx="12" cy="12" r="3.4" fill="#171b27"/></svg>';
+const headerVineSvg=s=>'<svg class="header-vine-svg" viewBox="0 0 260 64" fill="none" aria-hidden="true"><defs><linearGradient id="vineGold-'+s+'" x1="0" y1="0" x2="260" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f7df9d"/><stop offset=".48" stop-color="#d8ac5d"/><stop offset="1" stop-color="#9e7230"/></linearGradient></defs><g stroke="#140e08" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".68"><path d="M258 34 C230 34, 214 14, 184 18 C154 22, 138 42, 104 38 C72 34, 54 18, 26 24 C14 27, 7 33, 4 38"/><path d="M226 24 C216 8, 198 6, 184 12"/><path d="M168 24 C156 10, 136 8, 118 18"/><path d="M126 37 C108 50, 84 52, 62 42"/><path d="M78 30 C64 16, 44 12, 24 14"/></g><g stroke="url(#vineGold-'+s+')" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M258 34 C230 34, 214 14, 184 18 C154 22, 138 42, 104 38 C72 34, 54 18, 26 24 C14 27, 7 33, 4 38"/><path d="M226 24 C216 8, 198 6, 184 12"/><path d="M168 24 C156 10, 136 8, 118 18"/><path d="M126 37 C108 50, 84 52, 62 42"/><path d="M78 30 C64 16, 44 12, 24 14"/><path d="M242 32 C232 45, 214 48, 202 42 C194 38, 196 31, 204 32" stroke-width="1.6"/><path d="M148 30 C140 44, 122 50, 112 45 C106 42, 109 36, 116 37" stroke-width="1.5"/><path d="M54 24 C44 36, 28 42, 16 37 C11 35, 13 30, 19 31" stroke-width="1.4"/></g><g fill="url(#vineGold-'+s+')" stroke="#1b1209" stroke-width=".9"><path d="M244 28 C236 16, 224 12, 214 16 C222 24, 232 30, 244 28Z"/><path d="M214 19 C206 7, 192 4, 182 9 C191 17, 202 22, 214 19Z"/><path d="M196 22 C188 33, 174 38, 164 34 C172 25, 184 20, 196 22Z"/><path d="M168 21 C159 9, 144 6, 134 11 C143 19, 155 24, 168 21Z"/><path d="M142 33 C131 44, 116 49, 104 45 C115 36, 128 31, 142 33Z"/><path d="M114 35 C105 23, 91 19, 80 23 C89 32, 101 37, 114 35Z"/><path d="M90 36 C80 46, 66 50, 55 46 C64 38, 76 34, 90 36Z"/><path d="M68 25 C59 14, 46 10, 35 14 C44 22, 55 27, 68 25Z"/><path d="M40 24 C32 16, 20 15, 11 20 C20 26, 30 28, 40 24Z"/><circle cx="250" cy="24" r="2.2"/><circle cx="177" cy="11" r="2"/><circle cx="122" cy="14" r="1.9"/><circle cx="72" cy="17" r="1.8"/><circle cx="24" cy="31" r="1.6"/><circle cx="6" cy="37" r="1.5"/></g></svg>';
+const titleSwirlSvg='<svg class="title-swirl" viewBox="0 0 64 20" fill="none" aria-hidden="true"><path d="M62 10 H24 C16 10, 12 4, 6 6 C2 7.5, 2.5 13, 7 13.5 C11 14, 13 10.5, 10 8.8" stroke="#e4bf76" stroke-width="1.45" stroke-linecap="round"/><path d="M42 10 C36 10, 32 16, 25 15.5 C21 15.2, 20 12.2, 23 11.4" stroke="#c89c52" stroke-width="1.15" stroke-linecap="round"/><circle cx="51" cy="10" r="1.8" fill="#f3d68e"/></svg>';
+const progressCurlSvg='<svg class="progress-curl" viewBox="0 0 38 18" fill="none" aria-hidden="true"><path d="M36 9 H14 C9 9, 6 4, 3 5.8 C1 7, 1.5 11.5, 5 12 C8 12.5, 9.5 9.6, 7.2 8.4" stroke="#d3a85d" stroke-width="1.4" stroke-linecap="round"/><circle cx="23" cy="9" r="1.6" fill="#edd08b"/></svg>';
+const settingsCornerSvg='<svg class="settings-corner-svg" viewBox="0 0 212 128" fill="none" aria-hidden="true"><defs><linearGradient id="brassGear" x1="140" y1="16" x2="210" y2="120" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f5dc9b"/><stop offset=".5" stop-color="#c99a4d"/><stop offset="1" stop-color="#7c5522"/></linearGradient><linearGradient id="cornerBg" x1="0" y1="0" x2="212" y2="112" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#282321" stop-opacity=".92"/><stop offset=".6" stop-color="#191c28" stop-opacity=".95"/><stop offset="1" stop-color="#2c2219" stop-opacity=".94"/></linearGradient></defs><path d="M16 0 H212 V114 L198 100 V80 C198 68, 190 60, 178 60 H42 C24 60, 14 48, 14 30 V14 L2 0 Z" fill="url(#cornerBg)" stroke="#c79b52" stroke-width="1.6"/><path d="M22 4 H207 V94 C202 88, 195 72, 182 55 H44 C28 55, 19 46, 19 29 V12 Z" fill="none" stroke="#856330" stroke-width="1" opacity=".8"/><g transform="translate(178 72)" fill="url(#brassGear)" stroke="#23160c" stroke-width="1.2"><path d="M-4-23 h8 l1.8 5.4 a18 18 0 0 1 4.4 1.8 l4.8-2.8 5.6 5.6-2.8 4.8 a18 18 0 0 1 1.8 4.4 l5.4 1.8 v8 l-5.4 1.8 a18 18 0 0 1-1.8 4.4 l2.8 4.8-5.6 5.6-4.8-2.8 a18 18 0 0 1-4.4 1.8 l-1.8 5.4 h-8 l-1.8-5.4 a18 18 0 0 1-4.4-1.8 l-4.8 2.8-5.6-5.6 2.8-4.8 a18 18 0 0 1-1.8-4.4 l-5.4-1.8 v-8 l5.4-1.8 a18 18 0 0 1 1.8-4.4 l-2.8-4.8 5.6-5.6 4.8 2.8 a18 18 0 0 1 4.4-1.8 Z"/><circle r="11.5" fill="#1b1922" stroke="#dcb368" stroke-width="1.5"/><path d="M-11 0 H11 M0-11 V11 M-8-8 L8 8 M8-8 L-8 8" stroke="#c89a4d" stroke-width="2"/><circle r="4.2" fill="#f3d68f" stroke="#22150b" stroke-width="1.1"/></g><g transform="translate(198 106)" fill="url(#brassGear)" stroke="#23160c" stroke-width="1.1"><path d="M-3-14 h6 l1.2 3.4 a11 11 0 0 1 2.8 1.2 l3-1.8 3.6 3.6-1.8 3 a11 11 0 0 1 1.2 2.8 l3.4 1.2 v6 l-3.4 1.2 a11 11 0 0 1-1.2 2.8 l1.8 3-3.6 3.6-3-1.8 a11 11 0 0 1-2.8 1.2 l-1.2 3.4 h-6 l-1.2-3.4 a11 11 0 0 1-2.8-1.2 l-3 1.8-3.6-3.6 1.8-3 a11 11 0 0 1-1.2-2.8 l-3.4-1.2 v-6 l3.4-1.2 a11 11 0 0 1 1.2-2.8 l-1.8-3 3.6-3.6 3 1.8 a11 11 0 0 1 2.8-1.2 Z"/><circle r="6" fill="#1b1922" stroke="#d5ab60" stroke-width="1.2"/><circle r="2.5" fill="#f3d68f"/></g><g transform="translate(196 36)" fill="url(#brassGear)" stroke="#23160c" stroke-width="1"><path d="M-2.5-11 h5 l1 2.6 a8.5 8.5 0 0 1 2.2.9 l2.4-1.4 2.8 2.8-1.4 2.4 a8.5 8.5 0 0 1 .9 2.2 l2.6 1 v5 l-2.6 1 a8.5 8.5 0 0 1-.9 2.2 l1.4 2.4-2.8 2.8-2.4-1.4 a8.5 8.5 0 0 1-2.2.9 l-1 2.6 h-5 l-1-2.6 a8.5 8.5 0 0 1-2.2-.9 l-2.4 1.4-2.8-2.8 1.4-2.4 a8.5 8.5 0 0 1-.9-2.2 l-2.6-1 v-5 l2.6-1 a8.5 8.5 0 0 1 .9-2.2 l-1.4-2.4 2.8-2.8 2.4 1.4 a8.5 8.5 0 0 1 2.2-.9 Z"/><circle r="4.2" fill="#1b1922" stroke="#d7ae62" stroke-width="1"/></g><circle cx="28" cy="14" r="2.2" fill="#e6be72"/><circle cx="32" cy="48" r="2" fill="#c79b52"/></svg>';
+const pedestalWingSvg=s=>'<svg class="pedestal-wing-svg" viewBox="0 0 48 86" preserveAspectRatio="none" fill="none" aria-hidden="true"><defs><linearGradient id="pedWood-'+s+'" x1="0" y1="0" x2="48" y2="86" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5c3f26"/><stop offset=".45" stop-color="#332114"/><stop offset="1" stop-color="#1b110b"/></linearGradient><linearGradient id="pedBrass-'+s+'" x1="0" y1="0" x2="44" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f7de9c"/><stop offset=".5" stop-color="#c89a4d"/><stop offset="1" stop-color="#7c5422"/></linearGradient></defs><path d="M48 6 H30 C21 6, 17 13, 16 24 L11 64 C9 75, 4 81, 0 85 H48 Z" fill="url(#pedWood-'+s+')" stroke="#b88d48" stroke-width="1.6"/><path d="M48 11 H31 C24 11, 21 17, 20 26 L15 65 C14 73, 10 78, 6 82 H48" fill="none" stroke="#6f4e28" stroke-width="1.1"/><path d="M46 10 C32 10, 24 17, 22 30 C20 42, 16 56, 8 72 C14 70, 21 64, 24 55 C26 48, 23 43, 19 45 C16 47, 17 51, 20 51" stroke="url(#pedBrass-'+s+')" stroke-width="2.1" stroke-linecap="round"/><path d="M44 21 C34 21, 29 27, 28 36" stroke="#e4bc72" stroke-width="1.4" stroke-linecap="round"/><circle cx="34" cy="14" r="2.2" fill="#f3d68f" stroke="#22140b" stroke-width=".9"/><circle cx="15" cy="76" r="2.4" fill="#dcb368" stroke="#22140b" stroke-width=".9"/></svg>';
+const coverBookIconSvg='<svg class="guide-book-icon" viewBox="0 0 28 22" fill="none" aria-hidden="true"><path d="M2 4.5 C6 3, 11 3.5, 14 6 C17 3.5, 22 3, 26 4.5 V18.5 C22 17, 17 17.5, 14 20 C11 17.5, 6 17, 2 18.5 Z" stroke="#3c2313" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 6 V19.5 M5.5 8.5 H11 M5.5 11.8 H11 M5.5 15 H10 M17 8.5 H22.5 M17 11.8 H22.5 M18 15 H22.5" stroke="#5a361d" stroke-width="1.2" stroke-linecap="round"/></svg>';
+const coverWatchSvg='<svg class="cover-watch-svg" viewBox="0 0 132 132" fill="none" aria-hidden="true"><defs><linearGradient id="watchRim" x1="16" y1="14" x2="116" y2="118" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff2bf"/><stop offset=".35" stop-color="#d7a855"/><stop offset=".7" stop-color="#8c5e22"/><stop offset="1" stop-color="#e8c273"/></linearGradient><radialGradient id="watchGlass" cx="42%" cy="34%" r="64%"><stop offset="0" stop-color="#3a332b"/><stop offset=".55" stop-color="#1d1a1a"/><stop offset="1" stop-color="#0f0d10"/></radialGradient></defs><circle cx="66" cy="64" r="56" stroke="#ffdf8a" stroke-opacity=".42" stroke-width="1.4"/><path d="M26 101 C18 109, 20 120, 29 124 C38 127, 47 121, 46 112" stroke="url(#watchRim)" stroke-width="4.2" stroke-linecap="round"/><circle cx="66" cy="64" r="48" fill="#171311" stroke="url(#watchRim)" stroke-width="5.5"/><circle cx="66" cy="64" r="41" fill="url(#watchGlass)" stroke="#a87c38" stroke-width="1.5"/><circle cx="66" cy="64" r="35" stroke="#c89a4d" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 4"/><g transform="translate(66 64)"><g class="watch-gears-outer"><g fill="url(#watchRim)" stroke="#23160a" stroke-width=".95"><path d="M-4-27 h8 l1.8 5.4 a21 21 0 0 1 5.2 2.2 l5.2-3 5.6 5.6-3 5.2 a21 21 0 0 1 2.2 5.2 l5.4 1.8 v8 l-5.4 1.8 a21 21 0 0 1-2.2 5.2 l3 5.2-5.6 5.6-5.2-3 a21 21 0 0 1-5.2 2.2 l-1.8 5.4 h-8 l-1.8-5.4 a21 21 0 0 1-5.2-2.2 l-5.2 3-5.6-5.6 3-5.2 a21 21 0 0 1-2.2-5.2 l-5.4-1.8 v-8 l5.4-1.8 a21 21 0 0 1 2.2-5.2 l-3-5.2 5.6-5.6 5.2 3 a21 21 0 0 1 5.2-2.2 Z"/><circle r="15.5" fill="#1b1817" stroke="#e2ba6d" stroke-width="1.4"/></g><path d="M-15 0 H15 M0-15 V15 M-10.6-10.6 L10.6 10.6 M10.6-10.6 L-10.6 10.6" stroke="#c99b4d" stroke-width="2.1"/></g><g class="watch-gears-inner"><path d="M-2.2-10 h4.4 l.9 2.6 a7.5 7.5 0 0 1 2 .8 l2.2-1.3 3.1 3.1-1.3 2.2 a7.5 7.5 0 0 1 .8 2 l2.6.9 v4.4 l-2.6.9 a7.5 7.5 0 0 1-.8 2 l1.3 2.2-3.1 3.1-2.2-1.3 a7.5 7.5 0 0 1-2 .8 l-.9 2.6 h-4.4 l-.9-2.6 a7.5 7.5 0 0 1-2-.8 l-2.2 1.3-3.1-3.1 1.3-2.2 a7.5 7.5 0 0 1-.8-2 l-2.6-.9 v-4.4 l2.6-.9 a7.5 7.5 0 0 1 .8-2 l-1.3-2.2 3.1-3.1 2.2 1.3 a7.5 7.5 0 0 1 2-.8 Z" fill="#f7de9a" stroke="#241509" stroke-width=".9"/><circle r="4.2" fill="#231912" stroke="#f2cf7e" stroke-width="1.2"/></g></g><path d="M35 42 A36 36 0 0 1 82 30" stroke="#fff7d4" stroke-opacity=".35" stroke-width="2.6" stroke-linecap="round"/></svg>';
+const coverRibbonSvg='<svg class="cover-ribbon-svg" viewBox="0 0 340 84" fill="none" aria-hidden="true"><defs><linearGradient id="ribGold" x1="20" y1="12" x2="320" y2="70" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c9933c"/><stop offset=".18" stop-color="#f7de99"/><stop offset=".5" stop-color="#fff0bc"/><stop offset=".82" stop-color="#e3b65d"/><stop offset="1" stop-color="#b9812e"/></linearGradient><linearGradient id="ribTail" x1="0" y1="0" x2="0" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9b6722"/><stop offset="1" stop-color="#5d390e"/></linearGradient></defs><path d="M12 12 L58 24 L48 56 L6 46 L22 30 Z" fill="url(#ribTail)" stroke="#f5d588" stroke-width="1.4" stroke-linejoin="round"/><path d="M328 12 L282 24 L292 56 L334 46 L318 30 Z" fill="url(#ribTail)" stroke="#f5d588" stroke-width="1.4" stroke-linejoin="round"/><path d="M46 21 C116 40, 224 40, 294 21 L286 64 C220 82, 120 82, 54 64 Z" fill="url(#ribGold)" stroke="#fff3c4" stroke-width="1.8" stroke-linejoin="round"/><path d="M54 27 C120 44, 220 44, 286 27 M59 58 C123 74, 217 74, 281 58" stroke="#8f5d1e" stroke-opacity=".55" stroke-width="1.15" stroke-linecap="round"/></svg>';
+const loadingCornerSvg='<svg class="loading-corner-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M2 2 H60 L48 14 H14 V48 L2 60 Z" fill="#8b6935" stroke="#e4c17a" stroke-width="1.6"/><path d="M6 6 H50 L42 14 H14 V42 L6 50 Z" fill="#5e431e" stroke="#b98d48" stroke-width="1"/><circle cx="10" cy="10" r="2.8" fill="#f3d68f" stroke="#241509" stroke-width="1"/><circle cx="42" cy="8" r="2" fill="#e6be72"/><circle cx="8" cy="42" r="2" fill="#e6be72"/></svg>';
+const loadingGothicSvg='<svg class="loading-gothic-svg" viewBox="0 0 220 220" fill="none" aria-hidden="true"><path d="M6 216 V46 C6 20, 24 6, 52 6 H216" stroke="#c8a05a" stroke-width="1.6" opacity=".88"/><path d="M14 216 V52 C14 28, 30 14, 56 14 H216" stroke="#9d793e" stroke-width="1" opacity=".75"/><path d="M14 148 C28 96, 66 56, 120 34 C94 58, 72 96, 60 144 C46 112, 28 118, 14 148 Z" stroke="#cfa861" stroke-width="1.25" opacity=".78"/><path d="M54 14 C84 24, 114 44, 140 72 C110 56, 78 52, 46 58" stroke="#cfa861" stroke-width="1.2" opacity=".72"/><g transform="translate(50 50)" stroke="#dfb96e" stroke-width="1.35" opacity=".85"><circle r="24"/><circle r="19" stroke-width=".9" opacity=".7"/><path d="M0-16 C8-16, 10-6, 4-4 C10-2, 16 0, 16 0 C16 8, 6 10, 4 4 C2 10, 0 16, 0 16 C-8 16, -10 6, -4 4 C-10 2, -16 0, -16 0 C-16-8, -6-10, -4-4 C-2-10, 0-16, 0-16 Z"/></g><g transform="translate(106 32)" stroke="#d5ae63" stroke-width="1.15" opacity=".78"><circle r="13"/><path d="M0-9 C5-9,6-3,2-2 C6-1,9 0,9 0 C9 5,3 6,2 2 C1 6,0 9,0 9 C-5 9,-6 3,-2 2 C-6 1,-9 0,-9 0 C-9-5,-3-6,-2-2 C-1-6,0-9,0-9 Z"/></g><g transform="translate(32 106)" stroke="#d5ae63" stroke-width="1.15" opacity=".78"><circle r="13"/><path d="M0-9 C5-9,6-3,2-2 C6-1,9 0,9 0 C9 5,3 6,2 2 C1 6,0 9,0 9 C-5 9,-6 3,-2 2 C-6 1,-9 0,-9 0 C-9-5,-3-6,-2-2 C-1-6,0-9,0-9 Z"/></g></svg>';
+const loadingSprigSvg='<svg class="loading-sprig-svg" viewBox="0 0 120 34" fill="none" aria-hidden="true"><path d="M118 17 C92 17, 74 8, 48 13 C30 16, 16 24, 4 19" stroke="#dcb368" stroke-width="1.6" stroke-linecap="round"/><path d="M84 14 C74 5, 58 3, 46 8" stroke="#c89d52" stroke-width="1.2" stroke-linecap="round"/><path d="M58 14 C46 25, 28 28, 14 23" stroke="#c89d52" stroke-width="1.15" stroke-linecap="round"/><g fill="#e6c074"><path d="M102 15 C96 7, 86 5, 79 9 C85 15, 93 18, 102 15Z"/><path d="M76 11 C69 4, 59 3, 52 7 C59 13, 68 15, 76 11Z"/><path d="M62 16 C55 24, 45 27, 38 23 C45 17, 54 14, 62 16Z"/><path d="M40 15 C33 9, 23 9, 16 14 C23 19, 32 19, 40 15Z"/><circle cx="110" cy="12" r="1.8"/><circle cx="10" cy="18" r="1.6"/></g></svg>';
+const loadingWaxSvg='<svg class="loading-wax-svg" viewBox="0 0 56 56" fill="none" aria-hidden="true"><defs><radialGradient id="lwOuter" cx="34%" cy="30%" r="70%"><stop offset="0" stop-color="#d44234"/><stop offset=".55" stop-color="#961c18"/><stop offset="1" stop-color="#530b0a"/></radialGradient><radialGradient id="lwInner" cx="42%" cy="38%" r="60%"><stop offset="0" stop-color="#a8241d"/><stop offset="1" stop-color="#610f0e"/></radialGradient></defs><path d="M28 3 C33 2.5,36 6,40 6.5 C44 7,46 11,48.5 13.5 C51.5 16.5,51.5 21,53 25 C54.5 29,52 33,51.5 37 C51 41.5,47.5 44,44.5 47 C41.5 50.5,37 51,33.5 52.5 C29.5 54.5,25 54.5,21 53 C17 51.5,13 50.5,9.8 47.5 C6.5 44.5,5 40.5,3.5 36.5 C1.8 32.5,2.5 27.5,3.8 23.5 C5 19.5,5.8 15,9 12 C12 9.2,16 7.2,20 5.4 C23.5 3.8,24.8 3.2,28 3Z" fill="url(#lwOuter)" stroke="#3d0707" stroke-width="1.4"/><circle cx="28" cy="28" r="18.2" fill="url(#lwInner)" stroke="#df6d5a" stroke-opacity=".7" stroke-width="1.6"/><circle cx="28" cy="28" r="15.5" fill="none" stroke="#420909" stroke-opacity=".65" stroke-width="1"/><path d="M31.5 17.8 A10.6 10.6 0 1 0 31.5 38.2 A8.4 8.4 0 1 1 31.5 17.8 Z" fill="#f5d58c" stroke="#5c130f" stroke-width=".6"/></svg>';
+const loadingMoonPhaseSvgs=Object.freeze([
+ '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#17141a" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5 A9.5 9.5 0 0 0 12 21.5 A5.8 9.5 0 0 1 12 2.5 Z" fill="currentColor"/></svg>',
+ '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#17141a" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5 A9.5 9.5 0 0 0 12 21.5 A2.2 9.5 0 0 1 12 2.5 Z" fill="currentColor"/></svg>',
+ '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#17141a" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5 A9.5 9.5 0 0 0 12 21.5 Z" fill="currentColor"/></svg>',
+ '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="#fff6cf" stroke-width="1.5"/></svg>',
+ '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#17141a" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5 A9.5 9.5 0 0 1 12 21.5 Z" fill="currentColor"/></svg>',
+ '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#17141a" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5 A9.5 9.5 0 0 1 12 21.5 A2.2 9.5 0 0 0 12 2.5 Z" fill="currentColor"/></svg>',
+ '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#17141a" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.5 A9.5 9.5 0 0 1 12 21.5 A5.8 9.5 0 0 0 12 2.5 Z" fill="currentColor"/></svg>'
+]);
+const loadingLoreTips=Object.freeze([
+ '长夜秘闻：每翻过一页残章，戈多雷酒馆的炉火便为同行者多留一分暖意。',
+ '长夜秘闻：只有推举为「主将」的英雄会点亮全队主将技，布阵时点队友即可互换站位。',
+ '长夜秘闻：每场战斗怒气满百自动绽放大招，留意克制与前排承伤站位。',
+ '长夜秘闻：胜出后全队恢复两成生命，阵亡伙伴亦会随书页翻动重返队列。'
+]);
+let loadingRaf=0;
 const demonSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 3.6C3.7 6.5 4.4 9.2 6.3 10.8C5.6 11.9 5.3 13.3 5.6 14.8C6.1 18.2 8.8 20.6 12 20.6C15.2 20.6 17.9 18.2 18.4 14.8C18.7 13.3 18.4 11.9 17.7 10.8C19.6 9.2 20.3 6.5 19.4 3.6C17.8 5.7 16.1 6.9 14.3 7.3C13.6 7.1 12.8 7 12 7C11.2 7 10.4 7.1 9.7 7.3C7.9 6.9 6.2 5.7 4.6 3.6Z"/><path d="M8.1 13.1L11.1 14.4L8.6 15.5Z" fill="#1c0808"/><path d="M15.9 13.1L12.9 14.4L15.4 15.5Z" fill="#1c0808"/><path d="M9.6 17.4L10.8 16.5L12 17.5L13.2 16.5L14.4 17.4" fill="none" stroke="#1c0808" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let departTimers=[],pendingRun=null;
-function clearDepartTimers(){departTimers.forEach(t=>clearTimeout(t));departTimers=[];}
+function clearDepartTimers(){departTimers.forEach(t=>clearTimeout(t));departTimers=[];cancelAnimationFrame(loadingRaf);loadingRaf=0;}
 const bodySize=PaperSize;
 const enemyScaleVars=Object.entries(P.enemies.bodyRatios(bodySize.paladin,bodySize.blossom)).map(([k,v])=>'--enemy-'+k+':'+v).join(';');
 const skillNames=(u,k)=>u.ally?H[u.id].moves[k==='ult'?2:1][0]:P.enemies.cards[u.id][k].title;
@@ -78,7 +106,7 @@ const enemyArt=u=>P.enemies.cards[u.id].art;
 const enemyURL=u=>P.enemies.sprite(P.enemies.cards[u.id]);
 const figureStyle=id=>'--hero-size:'+(bodySize[id]||1)+(id==='blossom'?';--hover-lift:6cqh':'');
 
-let r=null,b=null,selected='warden',speed=1,paused=false,tick=0,last=0,carry=0,drag=null,visited=false;
+let r=null,b=null,selected=null,speed=1,paused=false,tick=0,last=0,carry=0,drag=null,draggedAt=-Infinity,visited=false;
 const art=(id,pose='idle')=>'assets/heroes/'+id+'-'+pose+'.webp?e1';
 const PM=PaperMotion;
 const lessMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -118,8 +146,8 @@ function warmTavern(){
  if(!lessMotion.matches)for(const id of new Set([...squadPicks,focusedHero]))if(id)motionSheet(walkAtlas(id),'low');
 }
 const warmAtlas=(ids,source)=>ids.map(id=>{const img=new Image;img.decoding='async';img.src=source(id);return img});
-const bookPreloaded=warmAtlas(['desk-bg.webp','book-cover-front.webp','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-floor.webp','popup-tavern-walls.webp','popup-tavern-bar.webp','tavern-keeper.webp?v=2','vista-woods.webp'],f=>'assets/'+f);
-if(window.PaperTurn)PaperTurn.preload(['assets/spread-forest-art.webp','assets/tavern-building.webp','assets/spread-tavern-floor.webp','assets/popup-tavern-walls.webp','assets/popup-tavern-bar.webp','assets/vista-woods.webp']);
+const bookPreloaded=warmAtlas(['desk-bg.webp?v=2','book-cover-front.webp?v=2','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-floor.webp','popup-tavern-walls.webp','popup-tavern-bar.webp','tavern-keeper.webp?v=2','loading-book-spread.webp','vista-woods.webp'],f=>'assets/'+f);
+if(window.PaperTurn)PaperTurn.preload(['assets/spread-forest-art.webp','assets/tavern-building.webp','assets/spread-tavern-floor.webp','assets/popup-tavern-walls.webp','assets/popup-tavern-bar.webp','assets/loading-book-spread.webp','assets/vista-woods.webp']);
 const keeperQuotes=Object.freeze({
  frostmage:'「<strong>冰法师塞蕾娜</strong>？她的霜镜魔法可帮了我大忙——大热天连冰窖都省了，弹指就能帮我冻冻酒杯！」',
  warden:'「<strong>夜巡者薇拉</strong>脚步轻得像猫，上回地窖溜进偷酒贼，她弯月刃一闪，贼人全乖乖把酒桶扛回来了。」',
@@ -143,7 +171,7 @@ const keeperQuotes=Object.freeze({
 const img=(id,pose='idle')=>'<img alt="" draggable="false" '+(pose==='idle'?'class="hero-art'+(id==='blossom'?' flying':'')+'" style="'+figureStyle(id)+'" ':'')+'src="'+art(id,pose)+'">';
 const btn=(cmd,text,c='')=>'<button type="button" class="'+c+'" data-cmd="'+cmd+'">'+text+'</button>';
 function save(){try{if(r)storyLocal.setItem(key,JSON.stringify(r));else storyLocal.removeItem(key)}catch{}}
-try{let a=JSON.parse(storyLocal.getItem(key));if(a&&P.migrate)a=P.migrate(a);if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=r.lead}}catch{}
+try{let a=JSON.parse(storyLocal.getItem(key));if(a&&P.migrate)a=P.migrate(a);if(a&&H[a.lead]&&a.party.every(p=>H[p.id])&&P.stages[a.stage]){r=a;selected=null}}catch{}
 if(!r){
  try{leadOffer=JSON.parse(storyLocal.getItem(drawKey))||[]}catch{}
  if(!Array.isArray(leadOffer)||new Set(leadOffer).size!==6||leadOffer.length!==6||!leadOffer.every(id=>H[id]))rollLeads();
@@ -158,8 +186,8 @@ if(!r){
   }catch{}
  }
 }
-const settingsBtn=()=>'<button type="button" class="plain settings-btn" data-cmd="settings" aria-label="设置" title="设置（玩法与退出）">'+gearSvg+'<span>设置</span></button>';
-const header=(title,subtitle,extra='')=>'<header class="game-header"><div class="header-core"><small>'+subtitle+'</small><h2>'+title+'</h2>'+extra+'</div>'+settingsBtn()+'</header>';
+const settingsBtn=()=>'<button type="button" class="plain settings-btn" data-cmd="settings" aria-label="设置" title="设置（玩法与退出）">'+settingsCornerSvg+'<span class="settings-face">'+gearSvg+'<span class="settings-label">设置</span></span></button>';
+const header=(title,subtitle,extra='')=>'<header class="game-header"><div class="header-core"><div class="header-sub-wrap"><span class="header-vine vine-l" aria-hidden="true">'+headerVineSvg('l')+'</span><small>'+subtitle+'</small><span class="header-vine vine-r" aria-hidden="true">'+headerVineSvg('r')+'</span></div><div class="header-banner"><span class="banner-tail tail-l" aria-hidden="true"></span><span class="banner-tail tail-r" aria-hidden="true"></span><div class="header-banner-plate"><span class="swirl-l" aria-hidden="true">'+titleSwirlSvg+'</span><h2>'+title+'</h2><span class="swirl-r" aria-hidden="true">'+titleSwirlSvg+'</span></div></div>'+(extra?'<div class="header-progress-cradle"><span class="curl-l" aria-hidden="true">'+progressCurlSvg+'</span>'+extra+'<span class="curl-r" aria-hidden="true">'+progressCurlSvg+'</span></div>':'')+'</div>'+settingsBtn()+'</header>';
 function stageProgress(st){
  const list=P.stages.filter(x=>x.ch===st.ch),total=list.length,win=3;
  const hasMoreLeft=st.n>win+1,hasMoreRight=st.n+win<total;
@@ -233,20 +261,34 @@ function forestDioramaMarkup(opts={}){
  (opts.trail||'');
 }
 function frontCoverMarkup(){
- return '<div class="book-front-cover"><div class="cover-face cover-outside">'+
- '<span class="cover-spine-rib" aria-hidden="true"></span><span class="cover-page-edge" aria-hidden="true"></span>'+
- '<img class="cover-front-img" src="assets/book-cover-front.webp" alt="折昼残章封面" draggable="false">'+
- '<button type="button" class="wax-seal-hit" data-cmd="open-book" aria-label="轻触火漆印章，翻开书页开始游戏"><span class="wax-ring" aria-hidden="true"></span><span class="wax-hint">轻触火漆翻开书页</span></button>'+
+ return '<div class="book-front-cover"><div class="cover-face cover-outside" data-cmd="open-book">'+
+ '<span class="cover-page-edge" aria-hidden="true"></span>'+
+ '<img class="cover-front-img" src="assets/book-cover-front.webp?v=2" alt="折昼残章封面" draggable="false">'+
+ '<button type="button" class="wax-seal-hit" data-cmd="open-book" aria-label="点击火漆印章，翻开书页开始游戏"><span class="wax-ring" aria-hidden="true"></span></button>'+
+ '<button type="button" class="cover-ribbon" data-cmd="open-book" aria-label="点击火漆开始游戏">'+coverRibbonSvg+'<span class="cover-ribbon-text">点击火漆开始游戏</span></button>'+
  '</div><div class="cover-face cover-inside" aria-hidden="true"></div></div>';
+}
+function coverDeskPropsMarkup(){
+ return '<div class="cover-desk-props">'+
+ '<span class="desk-candle-glow c-l" aria-hidden="true"></span><span class="desk-candle-glow c-r" aria-hidden="true"></span>'+
+ '<button type="button" class="desk-prop-guide" data-cmd="guide" aria-label="查看游戏玩法说明">'+
+ '<span class="guide-note-pin" aria-hidden="true"></span>'+
+ '<span class="guide-note-head">'+coverBookIconSvg+'<strong>玩法</strong></span>'+
+ '<span class="guide-note-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><em class="guide-note-glyph"></em></span>'+
+ '</button>'+
+ '<button type="button" class="desk-prop-settings" data-cmd="settings" aria-label="打开设置">'+
+ '<span class="watch-halo" aria-hidden="true"></span>'+coverWatchSvg+
+ '<span class="watch-label">设置</span>'+
+ '</button></div>';
 }
 function cover(){
  clearTimeout(flipTimer);enteringTavern=false;window.PaperTurn?.cancel();
- A.innerHTML='<section class="book-desk book-cover"><div class="desk-bar"><div class="bar-group">'+btn('guide','玩法','plain')+'</div><div class="bar-group bar-right"></div></div>'+
+ A.innerHTML='<section class="book-desk book-cover"><div class="desk-bar is-cover-hidden"><div class="bar-group"></div><div class="bar-group bar-right"></div></div>'+
  '<div class="desk-camera cam-cover"><div class="desk-surface" aria-hidden="true"></div>'+
  '<div class="interactive-book is-closed"><div class="book-desk-shadow" aria-hidden="true"></div>'+
  '<div class="book-body"><div class="book-open-base"><img class="book-shell-img" src="assets/book-open-shell.webp" alt="" draggable="false"><div class="book-spread-art spread-forest" aria-hidden="true"></div><div class="book-spine-crease" aria-hidden="true"></div></div>'+
  '<div class="book-diorama is-folded"></div>'+frontCoverMarkup()+'</div></div></div>'+
- '<div class="cover-cta">'+btn('open-book','翻开书页 · 开始游戏','gold cover-start')+'</div></section>';
+ coverDeskPropsMarkup()+'</section>';
 }
 function openBookFromCover(){
  if(r)return;
@@ -258,8 +300,9 @@ function openBookFromCover(){
  sec.classList.remove('book-cover');
  sec.classList.add('book-prologue','is-book-opening');
  const bar=sec.querySelector('.desk-bar');
- if(bar)bar.innerHTML='<div class="bar-group">'+btn('cover','封面','plain')+btn('guide','玩法','plain')+'</div><div class="bar-group bar-right"></div>';
- sec.querySelector('.cover-cta')?.remove();
+ if(bar){bar.classList.remove('is-cover-hidden');bar.innerHTML='<div class="bar-group">'+btn('cover','封面','plain')+btn('guide','玩法','plain')+'</div><div class="bar-group bar-right"></div>'}
+ const props=sec.querySelector('.cover-desk-props');
+ if(props)props.classList.add('is-fading');
  const dio=sec.querySelector('.book-diorama');
  if(dio)dio.innerHTML=forestDioramaMarkup();
  sec.insertAdjacentHTML('beforeend','<div class="prologue-footer is-hidden"><article class="prologue-story"><small>折 昼 纪 事　·　序 言</small><h3>白昼折断，暗林灯火未熄</h3><p>永夜漫过林地，唯有喧闹的<strong>戈多雷酒馆</strong>炉火尚温。轻触林间立体酒馆或中世纪吊牌，推门招募同行者。</p></article></div>');
@@ -278,6 +321,7 @@ function openBookFromCover(){
  departTimers.push(setTimeout(()=>{
   sec.classList.remove('is-book-opening');
   sec.querySelector('.book-front-cover')?.remove();
+  props?.remove();
  },1060));
 }
 function prologue(opts={}){
@@ -351,17 +395,96 @@ function finishDeparture(){
  clearDepartTimers();window.PaperTurn?.cancel();
  if(!pendingRun)return;
  const next=pendingRun;pendingRun=null;
- r=next;selected=r.lead;render();
+ r=next;selected=null;render();
  if(!lessMotion.matches&&window.PaperTurn){
   const scene=A.querySelector('.scene');
   if(scene)PaperTurn.play(scene,{mode:'arrive'});
  }
 }
+function collectBattlePreloadUrls(next){
+ const st=P.stages[next.stage],urls=new Set(['assets/loading-book-spread.webp']);
+ urls.add(st.ch===1?'assets/vista-city-nocturne.webp?grid2':st.ch===2?'assets/vista-throne-ruins.webp?v=1':'assets/vista-woods.webp');
+ for(const p of next.party){
+  const cache=p.id==='swordsman'?'?proportion2':'';
+  urls.add(art(p.id,'idle'));
+  urls.add(atlas(p.id));
+  urls.add(basicAtlas(p.id));
+  const walk=walkAtlas(p.id);if(walk)urls.add(walk);
+  urls.add('assets/battle-portraits/'+p.id+'-normal.webp'+cache);
+  urls.add('assets/battle-portraits/'+p.id+'-ultimate.webp'+cache);
+ }
+ try{
+  const preview=P.battle(next,{preview:true});
+  for(const u of preview.units)if(!u.ally)urls.add(enemyURL(u));
+ }catch{}
+ return [...urls];
+}
+function showLoadingPage(){
+ if(!pendingRun)return;
+ clearDepartTimers();window.PaperTurn?.cancel();
+ const next=pendingRun,st=P.stages[next.stage];
+ const tip=loadingLoreTips[0];
+ const moons=loadingMoonPhaseSvgs.map((svg,i)=>'<span class="loading-moon" data-moon="'+i+'">'+svg+'</span>').join('');
+ const fireflies=[[28,58,0],[35,48,.7],[42,64,1.3],[54,54,.4],[63,62,1.8]].map(([x,y,d])=>'<i class="firefly" style="left:'+x+'%;top:'+y+'%;--delay:'+d+'s"></i>').join('');
+ A.innerHTML='<section class="book-desk book-loading" aria-busy="true" aria-label="正在翻开残章加载战斗">'+
+ '<div class="desk-bar"><div class="bar-group"></div><div class="bar-group bar-right">'+btn('skip-depart','跳过　›','plain')+'</div></div>'+
+ '<div class="loading-folio">'+
+ '<span class="folio-corner tl" aria-hidden="true">'+loadingCornerSvg+'</span><span class="folio-corner tr" aria-hidden="true">'+loadingCornerSvg+'</span>'+
+ '<span class="folio-corner bl" aria-hidden="true">'+loadingCornerSvg+'</span><span class="folio-corner br" aria-hidden="true">'+loadingCornerSvg+'</span>'+
+ '<span class="folio-gothic gothic-l" aria-hidden="true">'+loadingGothicSvg+'</span><span class="folio-gothic gothic-r" aria-hidden="true">'+loadingGothicSvg+'</span>'+
+ '<header class="loading-brand"><div class="loading-brand-row"><span class="loading-sprig sprig-l" aria-hidden="true">'+loadingSprigSvg+'</span><h1>折昼残章 · 同行之书</h1><span class="loading-sprig sprig-r" aria-hidden="true">'+loadingSprigSvg+'</span></div><small>SHATTERED SOLSTICE</small></header>'+
+ '<div class="loading-book-stage"><div class="loading-book-wrap"><img class="loading-book-img" src="assets/loading-book-spread.webp" alt="立体书加载插画" draggable="false"><span class="loading-lantern-glow" aria-hidden="true"></span><div class="loading-fireflies" aria-hidden="true">'+fireflies+'</div></div>'+
+ '<div class="loading-progress-wrap"><div class="loading-caption-plate"><span class="loading-status-text">正在翻开残章 · '+st.name+'…… <b class="loading-pct">0%</b></span></div>'+
+ '<div class="loading-bar-frame" role="progressbar" aria-label="章节加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="loading-bar-fill" style="width:0%"></span><div class="loading-moons" aria-hidden="true">'+moons+'</div></div></div></div>'+
+ '<footer class="loading-lore-bar"><span class="loading-wax-seal" aria-hidden="true">'+loadingWaxSvg+'</span><div class="loading-lore-ribbon"><p>'+tip+'</p></div></footer>'+
+ '</div></section>';
+ const sec=A.querySelector('.book-loading');
+ if(!lessMotion.matches&&window.PaperTurn)PaperTurn.play(sec,{mode:'arrive'});
+ const urls=collectBattlePreloadUrls(next);
+ let loaded=0;const total=Math.max(1,urls.length);
+ const markDone=()=>{loaded=Math.min(total,loaded+1)};
+ for(const src of urls){
+  const im=new Image();im.decoding='async';
+  const settle=()=>{im.onload=im.onerror=null;markDone()};
+  im.onload=settle;im.onerror=settle;im.src=src;
+  if(im.complete)settle();
+ }
+ const pctEl=sec.querySelector('.loading-pct');
+ const fillEl=sec.querySelector('.loading-bar-fill');
+ const barEl=sec.querySelector('.loading-bar-frame');
+ const moonEls=[...sec.querySelectorAll('.loading-moon')];
+ const minDuration=1650,maxWait=3200,startAt=performance.now();
+ let finished=false;
+ const step=now=>{
+  if(!sec.isConnected||!pendingRun||finished)return;
+  const elapsed=now-startAt;
+  const tFrac=Math.min(1,elapsed/minDuration);
+  const eased=1-Math.pow(1-tFrac,2.4);
+  const aFrac=elapsed>=maxWait?1:loaded/total;
+  const frac=Math.min(eased,.22+.78*aFrac);
+  const pct=Math.min(100,Math.round(frac*100));
+  if(pctEl)pctEl.textContent=pct+'%';
+  if(fillEl)fillEl.style.width=pct+'%';
+  if(barEl)barEl.setAttribute('aria-valuenow',String(pct));
+  moonEls.forEach((m,i)=>m.classList.toggle('is-lit',pct>=((i+.45)/moonEls.length)*100));
+  if(elapsed>=minDuration&&(aFrac>=1||elapsed>=maxWait)){
+   finished=true;
+   if(pctEl)pctEl.textContent='100%';
+   if(fillEl)fillEl.style.width='100%';
+   if(barEl)barEl.setAttribute('aria-valuenow','100');
+   moonEls.forEach(m=>m.classList.add('is-lit'));
+   departTimers.push(setTimeout(finishDeparture,180));
+   return;
+  }
+  loadingRaf=requestAnimationFrame(step);
+ };
+ loadingRaf=requestAnimationFrame(step);
+}
 function departFromTavern(){
  if(r||pendingRun||squadPicks.length!==3||!squadLeader||!squadPicks.includes(squadLeader))return;
  const next=P.startSquad(squadLeader,squadPicks,leadOffer);
  if(!next)return;
- if(lessMotion.matches){r=next;selected=r.lead;render();return}
+ if(lessMotion.matches){r=next;selected=null;render();return}
  clearTimeout(flipTimer);clearDepartTimers();window.PaperTurn?.cancel();enteringTavern=false;
  pendingRun=next;
  const trio=next.party.map(p=>p.id);
@@ -395,13 +518,13 @@ function departFromTavern(){
  });
  if(window.PaperTurn)PaperTurn.play(sec,{mode:'back'});
  departTimers.push(setTimeout(()=>sec?.classList.add('phase-near'),420));
- departTimers.push(setTimeout(()=>sec?.classList.add('phase-far'),1720));
+ departTimers.push(setTimeout(()=>sec?.classList.add('phase-far'),1620));
  departTimers.push(setTimeout(()=>{
   sec?.classList.add('phase-flip');
-  if(window.PaperTurn)PaperTurn.play(sec,{mode:'rapid',onDone:finishDeparture});
-  else finishDeparture();
- },2840));
- departTimers.push(setTimeout(finishDeparture,3720));
+  if(window.PaperTurn)PaperTurn.play(sec,{mode:'to-loading',onDone:showLoadingPage});
+  else showLoadingPage();
+ },2620));
+ departTimers.push(setTimeout(()=>{if(A.querySelector('.book-departure'))showLoadingPage()},3480));
 }
 function exitArrowMarkup(){
  const ready=squadPicks.length===3&&squadLeader&&squadPicks.includes(squadLeader);
@@ -534,24 +657,28 @@ function field(fight=false){
  warmParty(r.party.map(p=>p.id));
  const st=P.stages[r.stage];b=P.battle(r,{preview:!fight});paused=false;
  visual=0;acting.clear();strikes.clear();ultCards.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
- if(!r.party.some(p=>p.id===selected))selected=r.lead;
+ if(fight||!r.party.some(p=>p.id===selected))selected=null;
  const cells=P.cells.map(c=>{
   const side=c.neutral?'neutral':c.ally?'ally':'enemy';
   const name=c.neutral?'中立地块，不可布阵':(c.ally?'我方':'敌方')+'第'+c.row+'排第'+(1+c.col%4)+'列';
   return '<button class="cell '+side+'" data-cmd="cell:'+c.id+'" data-cell="'+c.id+'" aria-label="'+name+'" style="'+loc(c)+';height:'+TILE_HEIGHT+'%" '+(side==='ally'?'':'disabled')+'></button>';
  }).join('');
  A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(st.name,'第'+['一','二','三'][st.ch]+'章　·　第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关'+(st.boss?'　·　首领战':''),stageProgress(st))+
- '<div class="world"><div class="plate"></div><div class="board" style="'+enemyScaleVars+'">'+(fight?'':cells+'<div class="line"></div><div class="side-label ally-label">我方</div><div class="side-label foe-label">敌方</div>')+
- b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'"'+(u.ally?'':' data-enemy-art="'+enemyArt(u)+'" data-size="'+P.enemies.bodyClass(P.enemies.cards[u.id])+'" data-tier="'+P.enemies.cards[u.id].tier+'"')+' style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):enemyURL(u))+'"></div>'+meter('life',u.hp/u.max*100)+shieldMeter(u)+(u.ally?'':meter('enemy-rage',u.rage))+'<em></em></div>').join('')+
- '</div>'+scenery(st.ch)+'</div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report','战报','plain'):'')+btn('fight','开始战斗','gold'))+'</div><nav class="roster">'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+Array.from({length:5-r.party.length},()=>'<div class="empty">◇</div>').join('')+'</nav></div></section>';
+ '<div class="world"><div class="plate"></div><div class="board" style="'+enemyScaleVars+'">'+(fight?'':cells)+
+ b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'"'+(u.ally?'':' data-enemy-art="'+enemyArt(u)+'" data-size="'+P.enemies.bodyClass(P.enemies.cards[u.id])+'" data-tier="'+P.enemies.cards[u.id].tier+'"')+' style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):enemyURL(u))+'"></div>'+(u.ally&&!fight?'<button type="button" class="unit-hit" data-cmd="field-hero:'+u.id+'" data-hero="'+u.id+'" aria-label="选中或交换'+H[u.id].title+'"></button>':'')+meter('life',u.hp/u.max*100)+shieldMeter(u)+(u.ally?'':meter('enemy-rage',u.rage))+'<em></em></div>').join('')+
+ '</div>'+scenery(st.ch)+'</div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report','战报','plain'):'')+btn('fight','开始战斗','gold'))+'</div><nav class="roster"><div class="roster-pedestal" aria-hidden="true"><span class="pedestal-wing wing-l">'+pedestalWingSvg('l')+'</span><span class="pedestal-body"><i class="pedestal-trim"></i></span><span class="pedestal-wing wing-r">'+pedestalWingSvg('r')+'</span></div>'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+Array.from({length:5-r.party.length},()=>'<div class="empty">◇</div>').join('')+'</nav></div></section>';
  if(fight){last=performance.now();carry=0;tick=requestAnimationFrame(loop)}
  else highlight();
 }
 function highlight(){
- const p=r.party.find(q=>q.id===selected);
- document.querySelectorAll('.slot').forEach(el=>el.classList.toggle('chosen',el.dataset.hero===selected));
- document.querySelectorAll('.cell').forEach(el=>el.classList.toggle('here',+el.dataset.cell===p.cell));
- document.getElementById('hint').textContent=H[selected].title+' · 拖动书签或点选左侧绿格';
+ const p=selected?r?.party.find(q=>q.id===selected):null;
+ const sec=A.querySelector('.scene');
+ if(sec)sec.classList.toggle('has-selection',!!p);
+ document.querySelectorAll('.slot').forEach(el=>el.classList.toggle('chosen',!!p&&el.dataset.hero===p.id));
+ document.querySelectorAll('.unit.friend').forEach(el=>el.classList.toggle('is-selected',!!p&&el.dataset.hero===p.id));
+ document.querySelectorAll('.cell').forEach(el=>el.classList.toggle('here',!!p&&+el.dataset.cell===p.cell));
+ const hint=document.getElementById('hint');
+ if(hint)hint.textContent=p?H[p.id].title+' · 点地块移动 / 点队友交换':'点英雄或卡片选中，再点地块布阵';
 }
 const stageViews=Object.freeze({battle:field});
 function showStage(active=false){
@@ -600,14 +727,16 @@ function openSettings(){
  const sub=st?'当前：第'+['一','二','三'][st.ch]+'章 '+st.name+' · 第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关':'折昼残章 · 同行之书';
  const items=[
   btn('guide','玩法说明与队伍详情','plain settings-item'),
+  !r?btn('reroll-cover','重抽酒馆六位候选英雄','plain settings-item'):'',
   reports().length?btn('report','查看本局战斗数据','plain settings-item'):'',
   r?btn('reset','重新开始本局（返回酒馆）','plain settings-item'):'',
   r?btn('exit-cover','退出并返回封面书桌','plain settings-item danger'):''
  ].filter(Boolean).join('');
- popup('<div class="settings-modal"><h2>设置</h2><p class="settings-sub">'+sub+'</p><div class="settings-list">'+items+'</div></div>');
+ const links=!r?'<p class="settings-links"><a href="enemy-review.html" target="_blank" rel="noopener">敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a> · <a href="balance.html" target="_blank" rel="noopener">数值看板</a></p>':'';
+ popup('<div class="settings-modal"><h2>设置</h2><p class="settings-sub">'+sub+'</p><div class="settings-list">'+items+'</div>'+links+'</div>');
 }
 function guide(){
- const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>拖动下方书签到绿色格子，或点书签再点格子。占用时两人交换。五排共 32 格：绿格为我方、红格为敌方，各 15 格；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气：活着时每秒 +'+P.rageBudget.natural+'、普攻 +3、有效受击 +1.5，满 100 后下次可行动自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="projectile-review.html" target="_blank" rel="noopener">弹道对照</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'草稿试玩进度独立于正式版；仅改弹速不会重开这套草稿进度。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'每次选择后自动保存至本浏览器。')+'</p>';
+ const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>点击场上英雄或下方卡片选中，再点左侧地块移动；选中时点另一位英雄可交换站位，再次点击当前角色可取消选中，也支持直接拖拽布阵。五排共 32 格：左侧 15 格为我方、右侧 15 格为敌方；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气：活着时每秒 +'+P.rageBudget.natural+'、普攻 +3、有效受击 +1.5，满 100 后下次可行动自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="projectile-review.html" target="_blank" rel="noopener">弹道对照</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'草稿试玩进度独立于正式版；仅改弹速不会重开这套草稿进度。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'每次选择后自动保存至本浏览器。')+'</p>';
  popup(intro+(r?'<h3>队伍加成</h3><p>'+P.blessings.map((b,i)=>b.label+' +'+blessingPercent(P.boostValue(r,i))).join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 // The basic strike uses its authored launcher. For skills only time clearly
@@ -856,9 +985,28 @@ function loop(now){
  if(P.win(r,b)){if(D.open)D.close();render()}
  else{A.querySelector('.scene').insertAdjacentHTML('beforeend','<div class="loss"><h1>此页未竟</h1><p>本关进度已保留，试试调整前排站位。</p>'+reportStrip()+btn('retry','重新布阵','gold')+'</div>')}
 }
-function put(cell){if(P.place(r,selected,cell))render()}
+function put(cell){
+ if(!selected)return;
+ if(P.place(r,selected,cell)){selected=null;render()}
+}
+function pickDeployHero(id){
+ if(!r||r.phase!=='deploy'||A.querySelector('.battle'))return;
+ const hero=r.party.find(p=>p.id===id);
+ if(!hero)return;
+ if(!selected){selected=id;highlight();return}
+ if(selected===id){selected=null;highlight();return}
+ put(hero.cell);
+}
+function clickDeployCell(cell){
+ if(!r||r.phase!=='deploy'||A.querySelector('.battle'))return;
+ const occupant=r.party.find(p=>p.cell===cell);
+ if(!selected){if(occupant){selected=occupant.id;highlight()}return}
+ if(occupant&&occupant.id===selected){selected=null;highlight();return}
+ put(cell);
+}
 D.addEventListener('change',e=>{if(e.target.id==='report-index'){reportView(+e.target.value);D.querySelector('#report-index')?.focus()}});
 document.addEventListener('click',e=>{
+ if(draggedAt>=0&&performance.now()-draggedAt<120)return;
  const cmd=e.target.closest('[data-cmd]')?.dataset.cmd;if(!cmd)return;
  const [action,id]=cmd.split(':');
  switch(action){
@@ -873,41 +1021,50 @@ document.addEventListener('click',e=>{
   case 'depart':
   case 'start':departFromTavern();break;
   case 'skip-depart':finishDeparture();break;
-  case 'join':if(P.join(r,id))render();break;
-  case 'choose':if(P.choose(r,+id))render();break;
-  case 'cell':put(+id);break;
-  case 'slot':if(!A.querySelector('.battle')){selected=id;highlight();break}
+  case 'join':if(P.join(r,id)){selected=null;render()}break;
+  case 'choose':if(P.choose(r,+id)){selected=null;render()}break;
+  case 'cell':clickDeployCell(+id);break;
+  case 'field-hero':pickDeployHero(id);break;
+  case 'slot':if(!A.querySelector('.battle')){pickDeployHero(id);break}
   case 'bio':popup(info(id,r.party.find(p=>p.id===id).skills));break;
-  case 'fight':if(r?.phase==='deploy'&&!A.querySelector('.battle'))showStage(true);break;
+  case 'fight':if(r?.phase==='deploy'&&!A.querySelector('.battle')){selected=null;showStage(true)}break;
   case 'pause':paused=!paused;e.target.textContent=paused?'继续':'暂停';break;
   case 'speed':speed=speed===1?2:speed===2?3:1;e.target.textContent='×'+speed;break;
-  case 'retry':render();break;
+  case 'retry':selected=null;render();break;
   case 'settings':openSettings();break;
+  case 'reroll-cover':if(!r){rollLeads();D.close()}break;
   case 'guide':guide();break;
   case 'report':reportView();break;
   case 'reset':if(r)popup('<h2>重写旅程？</h2><p>当前冒险记录将被替换，并返回酒馆重新挑选 3 位英雄。</p>'+btn('erase','确认重开','plain'));else{rollLeads();setBookStage('tavern');book({flip:'turn'})}break;
   case 'exit-cover':popup('<h2>退出至封面？</h2><p>将结束当前冒险并返回合拢的书本封面。</p>'+btn('erase-cover','确认退出','plain'));break;
-  case 'erase':D.close();r=null;rollLeads();setBookStage('tavern');render({flip:'turn'});break;
-  case 'erase-cover':D.close();r=null;rollLeads();setBookStage('cover');render();break;
+  case 'erase':D.close();r=null;selected=null;rollLeads();setBookStage('tavern');render({flip:'turn'});break;
+  case 'erase-cover':D.close();r=null;selected=null;rollLeads();setBookStage('cover');render();break;
   case 'close':D.close();break;
  }
 });
 A.addEventListener('pointerdown',e=>{
- const s=e.target.closest('.slot');if(!s||A.querySelector('.battle')||e.button!==0)return;
- selected=s.dataset.hero;highlight();s.setPointerCapture(e.pointerId);
- drag={x:e.clientX,y:e.clientY,p:e.pointerId};
+ const s=e.target.closest('.slot,.unit-hit');if(!s||A.querySelector('.battle')||e.button!==0)return;
+ s.setPointerCapture(e.pointerId);
+ drag={id:s.dataset.hero,x:e.clientX,y:e.clientY,p:e.pointerId};
 });
 // During a drag, the friendly tile can be reached beneath the floating card artwork.
 function target(e){return document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.matches('.cell.ally'))}
 document.addEventListener('pointermove',e=>{
  if(!drag||drag.p!==e.pointerId)return;
  if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){
-  drag.ghost=new Image();drag.ghost.className='ghost';drag.ghost.src=art(selected);document.body.appendChild(drag.ghost);
+  selected=drag.id;highlight();
+  drag.ghost=new Image();drag.ghost.className='ghost';drag.ghost.src=art(drag.id);document.body.appendChild(drag.ghost);
  }
  if(drag.ghost){drag.ghost.style.cssText='left:'+e.clientX+'px;top:'+e.clientY+'px';drag.focus?.classList.remove('over');drag.focus=target(e);drag.focus?.classList.add('over')}
 });
 function release(e){
- if(drag&&drag.p===e.pointerId){const old=drag;drag=null;old.focus?.classList.remove('over');old.ghost?.remove();const c=target(e);if(e.type==='pointerup'&&old.ghost&&c)put(+c.dataset.cell)}
+ if(!drag||drag.p!==e.pointerId)return;
+ const old=drag;drag=null;old.focus?.classList.remove('over');old.ghost?.remove();
+ if(!old.ghost)return;
+ draggedAt=performance.now();
+ const c=target(e),p=r?.party.find(q=>q.id===old.id);
+ if(e.type==='pointerup'&&c&&p&&+c.dataset.cell!==p.cell){selected=old.id;put(+c.dataset.cell)}
+ else{selected=null;highlight()}
 }
 document.addEventListener('pointerup',release);document.addEventListener('pointercancel',release);
 document.addEventListener('error',e=>{

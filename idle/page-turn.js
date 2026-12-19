@@ -466,6 +466,7 @@ window.PaperTurn = (() => {
   const imgForest = loadImg('assets/spread-forest-art.webp');
   const imgFloor = loadImg('assets/spread-tavern-floor.webp');
   const imgWoods = loadImg('assets/vista-woods.webp');
+  const imgLoading = loadImg('assets/loading-book-spread.webp');
   loadImg('assets/tavern-building.webp');
   loadImg('assets/popup-tavern-walls.webp');
   loadImg('assets/popup-tavern-bar.webp');
@@ -475,6 +476,7 @@ window.PaperTurn = (() => {
   const forestC = makeLeafCanvas(W, H, geo, 'page', imgForest, 'forest');
   const tavernC = makeLeafCanvas(W, H, geo, 'page', imgFloor, 'tavern');
   const woodsC = makeLeafCanvas(W, H, geo, 'page', imgWoods, '');
+  const loadingC = makeLeafCanvas(W, H, geo, 'page', imgLoading, '');
 
   let dir = 1, duration = 860, sheets = [], stayTransparent = false, underLeft = null, underRight = null;
 
@@ -510,6 +512,16 @@ window.PaperTurn = (() => {
    sheets = [
     { start: 0.00, end: 0.84, dir: 1, flex: 1.02, cornerLag: 0.13, front: tavernC, back: parchmentC, strips: 36 },
     { start: 0.16, end: 1.00, dir: 1, flex: 0.98, cornerLag: 0.12, front: parchmentC, back: tavernC, strips: 36 }
+   ];
+  } else if (mode === 'to-loading') {
+   duration = 720;
+   dir = 1;
+   underLeft = forestC;
+   underRight = loadingC;
+   sheets = [
+    { start: 0.00, end: 0.62, dir: 1, flex: 1.02, cornerLag: 0.12, front: forestC, back: parchmentC, strips: 34 },
+    { start: 0.14, end: 0.80, dir: 1, flex: 1.05, cornerLag: 0.13, front: parchmentC, back: endpaperC, strips: 32 },
+    { start: 0.28, end: 1.00, dir: 1, flex: 1.00, cornerLag: 0.11, front: endpaperC, back: loadingC, strips: 36 }
    ];
   } else if (mode === 'rapid') {
    duration = 760;

@@ -182,6 +182,49 @@ for(const [id,fx] of Object.entries({alchemist:'gift',blossom:'mark',witchdoctor
  const b=P.battle(r),u=b.units[0],q=b.units[3];u.hp/=2;u.x=q.x;u.y=q.y+.5;u.cd=0;u.rage=100;
  assert(u.reach>2);b.step();assert(b.events.some(e=>e.u===0&&e.kind===fx),id);
 }
+// Units have no body collision, never push other units, and are never stuck behind same-row teammates.
+{
+ const r=P.startSquad('paladin',['paladin','swordsman','ember']);
+ const b=P.battle(r);
+ const [front,back,ranged]=b.units.filter(u=>u.ally);
+ const foes=b.units.filter(u=>!u.ally);
+ const foe=foes[0];
+ for(const extra of foes.slice(1))extra.hp=0;
+ const laneX=2.61;
+ Object.assign(foe,{x:laneX,y:1.0,hp:1e5,max:1e5,cd:99,skill:99,rage:0});
+ Object.assign(front,{x:laneX,y:2.0,hp:1e5,max:1e5,cd:99,skill:99,rage:0});
+ Object.assign(back,{x:laneX,y:4.25,hp:1e5,max:1e5,cd:0,skill:99,rage:0});
+ Object.assign(ranged,{x:laneX,y:3.0,hp:1e5,max:1e5,cd:99,skill:99,rage:0});
+ const frontStart=[front.x,front.y],rangedStart=[ranged.x,ranged.y],foeStart=[foe.x,foe.y];
+ let backHit=false;
+ for(let i=0;i<80;i++){
+  b.step();
+  if(b.events.some(e=>e.u===back.key&&e.v===foe.key&&e.kind==='hit'))backHit=true;
+  assert.deepEqual([front.x,front.y],frontStart,'front ally must never be pushed by passing teammate');
+  assert.deepEqual([ranged.x,ranged.y],rangedStart,'ranged ally must never be pushed by passing teammate');
+  assert.deepEqual([foe.x,foe.y],foeStart,'enemy must never be pushed by unit proximity');
+ }
+ assert.ok(backHit,'same-row melee ally behind another ally must walk through and reach target');
+ assert.ok(Math.hypot(back.x-foe.x,back.y-foe.y)<=back.reach+1e-6);
+ // Overlapping at exact same coordinates must not shove either unit or produce NaN.
+ Object.assign(back,{x:front.x,y:front.y,cd:99});
+ b.step();
+ assert.deepEqual([front.x,front.y],frontStart);
+ assert.deepEqual([back.x,back.y],frontStart);
+}
+// Every playable cell pair reaches melee attack range cleanly without getting trapped on arena edges.
+{
+ const r=P.startSquad('swordsman',['swordsman','ember','hunter']);
+ for(const a of P.cells)for(const z of P.cells){
+  const b=P.battle(r),u=b.units[0],foes=b.units.filter(q=>!q.ally),v=foes[0];
+  for(const q of b.units)if(q!==u&&q!==v)q.hp=0;
+  Object.assign(u,{x:a.x,y:a.y,cd:99,skill:99,rage:0,hp:1e5,max:1e5});
+  Object.assign(v,{x:z.x,y:z.y,cd:99,skill:99,rage:0,hp:1e5,max:1e5});
+  for(let i=0;i<160&&Math.hypot(u.x-v.x,u.y-v.y)>u.reach;i++)b.step();
+  assert.ok(Math.hypot(u.x-v.x,u.y-v.y)<=u.reach+1e-6,`stuck from cell ${a.id} to ${z.id}`);
+  assert.ok(P.insideArena(u.x,u.y));
+ }
+}
 
 {
  const fresh=P.startSquad('paladin',['paladin','ember','frostmage']);

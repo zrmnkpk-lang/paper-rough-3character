@@ -507,16 +507,9 @@ const Paper = (() => {
      if(u.ally&&u.pose!=='idle')continue;
      const k=Math.min(d-u.reach+.01,dt*(u.reach<2?1.45:1))/d;
      u.x+=(v.x-u.x)*k;u.y+=(v.y-u.y)*k;u.walk=true;
+     // Units have no body collision and never shove each other unless moved by a skill.
+     constrainArena(u);
     }else if(u.cd<=0){act(u,v,u.rage>=rageBudget.cap-1e-8?'ult':u.skill<=0&&(u.ally||!enemies.cards[u.id].skill.every)?'skill':'basic');action='';credited=null}
-    // Check again after act(): overlap separation also moved the caster on
-    // the *first* tick. Do not undo explicit ability effects or move other units.
-    if(u.ally&&u.pose!=='idle')continue;
-    for(const q of units)if(q!==u&&q.hp){
-     const a=gap(u,q);if(a<.74){
-      const k=(.74-a)*.3/(a||1);u.x+=(a?u.x-q.x:u.key>q.key?1:-1)*k;u.y+=(u.y-q.y)*k;
-     }
-    }
-    constrainArena(u);
    }
    if(!alive(false).length)result='win';else if(!alive(true).length||t>=90)result='loss';
   }

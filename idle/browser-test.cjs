@@ -15,9 +15,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    const shot=async n=>{if(process.env.SHOTS){await page.waitForTimeout(400);await page.screenshot({path:path.join(process.env.SHOTS,n+width+'.png')})}};
    const state=async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('paper-dawn/party-v1')));
    assert.equal(await page.locator('.book-cover').count(),1);
+   assert.equal(await page.locator('.desk-prop-guide[data-cmd="guide"]').count(),1);
+   assert.equal(await page.locator('.desk-prop-settings[data-cmd="settings"]').count(),1);
+   assert.equal(await page.locator('.cover-ribbon[data-cmd="open-book"]').count(),1);
    const coverFit=await page.evaluate(()=>{const c=document.querySelector('.book-cover').getBoundingClientRect();return {w:c.width,h:c.height,vw:window.innerWidth,vh:window.innerHeight,oneScreen:document.documentElement.scrollHeight<=window.innerHeight+1}});
    assert.ok(Math.abs(coverFit.w-coverFit.vw)<=1&&Math.abs(coverFit.h-coverFit.vh)<=1&&coverFit.oneScreen,JSON.stringify(coverFit));
-   await shot('cover');await command('open-book');
+   await shot('cover');await act('.wax-seal-hit');
    assert.equal(await page.locator('.book-prologue').count(),1);
    assert.equal(await page.locator('.tavern-hotspot').count(),1);
    assert.equal(await page.locator('.origami-pine').count(),3);
@@ -46,6 +49,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    await page.waitForSelector('.book-departure');
    assert.equal(await page.locator('.depart-near').count(),3);
    assert.equal(await page.locator('.depart-far').count(),3);
+   await page.waitForSelector('.book-loading',{timeout:6000});
+   assert.equal(await page.locator('.book-loading .loading-moon').count(),7);
    await page.waitForSelector('.scene',{timeout:8000});
    assert.equal((await state()).lead,offered[1]);
    assert.deepEqual((await state()).excluded,offered.slice(3));
@@ -125,6 +130,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    const ratio={human:1,beast:2/3,flying:.8,large:1.25,boss:1.5};
    for(const foe of split.foes)assert.ok(Math.abs(foe.height-split.standard*ratio[foe.kind])<1,JSON.stringify({foe,split}));
    assert.match(await page.locator('.scene header small').innerText(),/第 1 \/ 16 关/);
+   assert.equal(await page.locator('.scene .header-vine').count(),2);
+   assert.equal(await page.locator('.scene .side-label').count(),0);
+   assert.equal(await page.locator('.scene .roster-pedestal').count(),1);
    assert.equal(await page.locator('.scene .stage-progress').count(),1);
    assert.equal(await page.locator('.scene .stage-slot').count(),7);
    assert.equal(await page.locator('.scene .stage-dot').count(),4);
@@ -136,7 +144,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.equal(await page.locator('dialog .settings-modal [data-cmd="reset"]').count(),1);
    assert.equal(await page.locator('dialog .settings-modal [data-cmd="exit-cover"]').count(),1);
    await command('close');
-   const id=(await state()).party[1].id;
+   const partyBefore=(await state()).party;
+   const id0=partyBefore[0].id,id=partyBefore[1].id,c0=partyBefore[0].cell,c1=partyBefore[1].cell;
+   assert.equal(await page.locator('.scene .slot.chosen,.scene .cell.here').count(),0);
+   await act('[data-cmd="field-hero:'+id0+'"]');
+   assert.equal(await page.locator('.scene .slot.chosen[data-hero="'+id0+'"]').count(),1);
+   assert.equal(await page.locator('.scene .unit.friend.is-selected[data-hero="'+id0+'"]').count(),1);
+   await act('[data-cmd="field-hero:'+id0+'"]');
+   assert.equal(await page.locator('.scene .slot.chosen,.scene .cell.here').count(),0);
+   await act('[data-cmd="slot:'+id0+'"]');
+   await act('[data-cmd="field-hero:'+id+'"]');
+   const swapped=(await state()).party;
+   assert.equal(swapped[0].cell,c1);assert.equal(swapped[1].cell,c0);
+   assert.equal(await page.locator('.scene .slot.chosen,.scene .cell.here').count(),0);
    if(touch){await command('slot:'+id);await command('cell:29')}
    else{
     await page.locator('[data-cmd="slot:'+id+'"]').scrollIntoViewIfNeeded();
@@ -145,6 +165,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     await page.mouse.move(d.x+d.width/2,d.y+d.height/2,{steps:12});await page.mouse.up();
    }
    assert.equal((await state()).party[1].cell,29);
+   assert.equal(await page.locator('.scene .slot.chosen,.scene .cell.here').count(),0);
    await page.reload();assert.equal((await state()).party[1].cell,29);
    await command('fight');await command('pause');await command('speed');await command('speed');
    await command('pause');await page.waitForTimeout(550);await shot('battle');
