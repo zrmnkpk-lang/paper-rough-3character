@@ -763,8 +763,10 @@ function rewardCard(o,index){
 }
 function rewardPage(st){
  const progress='已过 '+r.wins+' / '+P.stages.length+' 关';
+ const fifthRecruit=r.wins===P.chapterSize+6&&r.party.length===4;
  A.innerHTML='<section class="cards reward-page">'+
   header('拾取残页','胜 利　·　'+st.name+' '+(st.boss?'首领':st.n),progress)+
+  (fifthRecruit?'<p class="reward-camp-next">选完赐福后，前往篝火招募第五位同行者。</p>':'')+
   '<div class="picks">'+r.offer.map(rewardCard).join('')+'</div></section>';
  if(reports().length)A.querySelector('.game-header').insertAdjacentHTML('beforeend',btn('report','查看战报','plain reward-report'));
 }

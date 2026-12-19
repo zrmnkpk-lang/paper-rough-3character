@@ -62,3 +62,10 @@
  .camp-note{padding:0 12px;}
 }
 @media(prefers-reduced-motion:reduce){.camp-spotlight{animation:none;}.camp-candidate .camp-tag,.camp-recruit[data-joining=yes] .camp-candidate{transition:none;}}
+
+/* Chapter-two reward is a separate screen before the fifth recruit. */
+.cards.reward-page > .reward-camp-next{
+ margin:8px auto 0;padding:4px 12px;text-align:center;color:#ffe3aa;
+ font-size:clamp(13px,1.8vmin,16px);line-height:1.4;font-weight:600;
+ background:#161214d9;border:1px solid #8d6b44;border-radius:4px;
+}
