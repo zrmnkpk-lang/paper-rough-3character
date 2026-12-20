@@ -1030,14 +1030,23 @@ function syncUnitStatuses(u,el,t){
  for(const [potion,spec] of Object.entries(alchemyPotionSpec)){
   const effect=u.alchemyEffects?.[potion];if(effect?.left>0)active.push(['alchemy-'+potion,spec.name+'：'+spec.tip(effect.amount),spec.art]);
  }
+ const rumKit=P.heroBudget.captain,rumCount=u.rum?.reduce((n,layer)=>n+Number(layer.until>t+1e-8),0)||0;
+ const rumFull=rumCount>=rumKit.rumCap;
+ if(rumCount>0)active.push(['rum','朗姆酒 '+rumCount+' / '+rumKit.rumCap+'：'+(u.summon?'受到伤害降低（机械不回血）':'减伤与持续回复')+(rumFull&&!u.summon?'；普攻有 '+Math.round(rumKit.missChance*100)+'% 概率打空，技能不受影响':''),'rum.svg']);
  const row=el.querySelector('.unit-statuses');
  const stealthPercent=Math.round(P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)*100);
- const signature=active.map(([k])=>k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k==='chillUntil'?k+':'+u.chill:k.startsWith('alchemy-')?k+':'+u.alchemyEffects[k.slice(8)].amount:k).join(' ');
+ const signature=active.map(([k])=>k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k==='chillUntil'?k+':'+u.chill:k==='rum'?k+':'+rumCount:k.startsWith('alchemy-')?k+':'+u.alchemyEffects[k.slice(8)].amount:k).join(' ');
  if(row.dataset.statuses===signature)return;
  row.dataset.statuses=signature;
  row.setAttribute('aria-label',active.map(([,name])=>name).join('、'));
  row.replaceChildren(...active.map(([key,name,asset])=>{
-  const badge=document.createElement(['stealthUntil','chillUntil'].includes(key)?'span':asset?'img':'span');badge.dataset.status=key==='stealthUntil'?'stealth':key==='chillUntil'?'chill':key;
+  const badge=document.createElement(['stealthUntil','chillUntil','rum'].includes(key)?'span':asset?'img':'span');badge.dataset.status=key==='stealthUntil'?'stealth':key==='chillUntil'?'chill':key;
+  if(key==='rum'){
+   const icon=document.createElement('img'),count=document.createElement('b');
+   icon.src='assets/combat-status/polished/icons/rum.svg';icon.alt='';icon.draggable=false;
+   count.textContent=String(rumCount);badge.append(icon,count);
+   badge.dataset.full=String(rumFull&&!u.summon);badge.title=name;badge.setAttribute('aria-label',name);return badge;
+  }
   if(key==='chillUntil'){
    const icon=document.createElement('img'),count=document.createElement('b');icon.src='assets/combat-status/polished/icons/chill.svg';icon.alt='';
    count.textContent=String(u.chill);badge.append(icon,count);
@@ -1066,6 +1075,7 @@ function liveBattleEffect(draw,a,q,e){
  if(kind==='dodge'){source('warden-dodge',.55,{to:xy(q)});return true}
  if(kind==='crit'){if(a.ally)target('hunter-critical',.44);return false}
  if(!a.ally)return false;
+ if(id==='captain'&&((['hit','stun'].includes(kind)&&action==='ult')||kind==='heal'))return true;
  if(id==='alchemist'&&kind==='hit'&&(e.alchemyPotion||action==='ult'))return true;
  if(id==='frostmage'){
   if(kind==='ice-chill'){if(e.fresh)target('ice-chill',.52);return true;}
@@ -1191,6 +1201,25 @@ function feedback(e){
     cue,id:a.id,potion:opts.potion,key:(e.cast||0)*641+u.key*7+(e.index??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };
+ if(kind==='captainShip'){
+  const {start,end,width,duration}=e,from=xy(start),to=xy(end);
+  const dx=end.x-start.x,dy=end.y-start.y,n=Math.hypot(dx,dy)||1;
+  const edge=xy({x:start.x+dy*width/(2*n),y:start.y-dx*width/(2*n)});
+  scheduled.push({at,inkEnd:at+duration,draw:t=>{
+   PaperBattleInk.add(board,{cue:'captain-ship',id:a.id,key:e.cast,size:1,p:from,from,to,edge,
+    dir:Math.sign(to[0]-from[0])||1,moving:true,overscan:true,t,end:t+duration,finish:true});
+   return null;
+  }});
+  return;
+ }
+ if(kind==='captainShipHit'){ink('captain-ship-hit',q,.54,{p:where,follow:false},at);return;}
+ if(kind==='rumChant'){ink('captain-toast',a,.88,{p:xy(e.src),anchor:()=>xy(a)},at);return;}
+ if(kind==='rumApply'){
+  // The third pour has its own burst; do not hide it under a second identical sip.
+  ink('captain-rum',q,.59,{p:where,anchor:()=>xy(q),replace:'rum:'+q.key},at);
+  return;
+ }
+ if(kind==='rumBurst'){ink('captain-rum-burst',q,.80,{p:where,anchor:()=>xy(q),replace:'rum:'+q.key},at);return;}
  if(kind==='alchemyMix'||kind==='alchemyBottle'||kind==='alchemyBomb'){
   const mixing=kind==='alchemyMix',bomb=kind==='alchemyBomb';
   const seconds=Math.max(.10,Number(mixing?e.duration:e.flight)||.24);
@@ -1337,7 +1366,7 @@ function feedback(e){
  if(kind==='hit'&&action==='ult'&&!e.projectileResolved&&a.id==='hunter'){
   const key=e.cast+':'+q.key, n=strikes.get(key)||0;strikes.set(key,n+1);startAt+=Math.min(n,3)*.075;
  }
- const projectile=kind==='hit'&&travel,from=chest(xy(e.src),a),toward=chest(where,q);
+ const projectile=['hit','rumMiss'].includes(kind)&&travel,from=chest(xy(e.src),a),toward=chest(where,q);
  const material=projectile&&(anchor||!still&&skillProjectile(a,action,missile))?missile.weapon:null;
  const override=(a.ally?H[a.id]:P.enemies.cards[a.id])?.projectileSpeed;
  const shotTiming=material?PaperProjectileSpeed.sample(material,e.src,e.dst,{cast:e.cast,source:(a.ally?'hero:':'enemy:')+a.id+':'+a.key,override,reduced:still}):null;
@@ -1375,12 +1404,17 @@ function feedback(e){
   }
   return shot;
  }});
- if(!owned&&kind==='hit'&&action&&a.reach<2&&!(a.ally&&['nightwatch','warden'].includes(a.id)&&action==='ult')){
+ if(!owned&&['hit','rumMiss'].includes(kind)&&action&&a.reach<2&&!(a.ally&&['nightwatch','warden'].includes(a.id)&&action==='ult')){
   const slashKey='blade:'+e.cast+':'+e.v;
   if(!scheduled.some(task=>task.key===slashKey))scheduled.push({at:startAt,key:slashKey,draw:t=>PM.slash(board,fxId,action,from,toward,t)});
  }
  const sword=a.ally&&a.id==='cleric'&&kind==='hit'&&action==='leader';
- const arrival=startAt+(kind==='hit'?flight:0)+(sword?1.05*.58:0);
+ const arrival=startAt+(['hit','rumMiss'].includes(kind)?flight:0)+(sword?1.05*.58:0);
+ if(kind==='rumMiss'){
+  ink('captain-rum-miss',q,.43,{p:xy(q),anchor:()=>xy(q)},arrival);
+  scheduled.push({at:arrival,draw:t=>label(board,{...e,amount:'打空',dst:q},q,t)});
+  return;
+ }
  const followsLive=Boolean(anchor&&kind==='hit');
  if(e.delta||e.shieldDelta)scheduled.push({at:arrival,draw:()=>{
   const visible=shown[e.v];visible.hp+=e.delta;
@@ -1427,7 +1461,7 @@ function castName(board,u,kind,at,caption){
 }
 function label(board,e,w,at){
  const heal=e.kind==='heal'||e.kind==='revive',n=document.createElement('span');
- n.className='float '+(heal?'heal':'hit');n.style.cssText=loc(e.dst);
+ n.className='float '+(heal?'heal':e.kind==='rumMiss'?'rum-miss':'hit');n.style.cssText=loc(e.dst);
  n.style.marginLeft=((e.u%3)-1)*12+'px';
  n.textContent=heal?'+'+e.amount:e.amount||'格挡';
  board.appendChild(n);

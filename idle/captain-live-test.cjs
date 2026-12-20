@@ -1,0 +1,78 @@
+'use strict';
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),path=require('node:path');
+const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.join(__dirname,'index.html')).href+'?balance=official';
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox','--allow-file-access-from-files']});
+ try{
+  for(const width of [1440,390]){
+   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:width===390?'reduce':'no-preference'}),errs=[];
+   page.on('pageerror',error=>errs.push(error.message));await page.goto(url);
+   assert.equal(await page.evaluate(()=>typeof PaperLiveInk.captain),'function');
+   const result=await page.evaluate(async()=>{
+    r=P.startSquad('captain',['captain','cleric','ember']);r.enemySeed=23;
+    r.party.find(q=>q.id==='captain').skills=[1,1,5];
+    field(true);cancelAnimationFrame(tick);
+    const u=b.units.find(q=>q.id==='captain'),friends=b.units.filter(q=>q.ally&&q!==u),foes=b.units.filter(q=>!q.ally);
+    for(const q of b.units)Object.assign(q,{hp:100000,max:100000,reach:20,cd:200,skill:200,rage:0});
+    Object.assign(u,{x:2.6,y:4.20});Object.assign(friends[0],{x:1.10,y:5.60,hp:60000});Object.assign(friends[1],{x:4.11,y:5.70});
+    foes.forEach((q,i)=>Object.assign(q,{x:[2.60,1.10,4.11][i],y:[3.20,1.80,.80][i]}));
+    const events=[],pixels={},seen=new Set(),rays=[],positions=[];
+    const realAdd=PaperBattleInk.add,realPaint=PaperLiveInk.captain;
+    PaperBattleInk.add=(board,props)=>{
+     if(props.cue==='captain-ship')rays.push({from:props.from,to:props.to,edge:props.edge});
+     return realAdd(board,props);
+    };
+    PaperLiveInk.captain=(ctx,f)=>{
+     if(f.cue==='captain-ship')positions.push(f.p);
+     return realPaint(ctx,f);
+    };
+    function run(to){
+     while(b.time<to-1e-7){
+      b.step();events.push(...b.events);b.events.forEach(feedback);
+      visual=b.time;paint();sync();for(const f of present)f.follow?.();
+      const cv=document.querySelector('.battle-ink'),cues=cv?.dataset.inkCues?.split(' ').filter(Boolean)||[];
+      for(const cue of cues)seen.add(cue);
+      if(!cues.length)continue;
+      const data=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0,water=0;
+      for(let j=0;j<data.length;j+=32)if(data[j+3]>50){n++;if(data[j+1]>data[j]+15&&data[j+2]>data[j]+17)water++;}
+      for(const cue of cues)pixels[cue]=Math.max(pixels[cue]||0,cue==='captain-ship'?water:n);
+     }
+    }
+    function cast(caster,kind){
+     caster.cd=0;caster.rage=kind==='ult'?100:0;caster.skill=kind==='skill'?0:200;
+     run(b.time+.05);caster.cd=200;
+    }
+    run(.08);
+    const badge=()=>document.querySelector('#u'+u.key+' [data-status="rum"]');
+    await badge().querySelector('img').decode();
+    const states=[{count:badge().innerText,full:badge().dataset.full}];
+    cast(u,'skill');run(b.time+.50);states.push({count:badge().innerText,full:badge().dataset.full});
+    cast(u,'skill');run(b.time+.50);states.push({count:badge().innerText,full:badge().dataset.full,title:badge().title});
+    for(let i=0;i<20&&!events.some(e=>e.kind==='rumMiss');i++){cast(u,'basic');run(b.time+.03);}
+    run(b.time+.35);
+    cast(u,'ult');run(b.time+.62);
+    const ship=events.find(e=>e.kind==='captainShip');
+    run(ship.at+.57*ship.duration);
+    window.captainProof={finish:()=>{
+     run(ship.at+ship.duration+.35);
+     return {screen:document.documentElement.scrollWidth,cues:[...seen],pixels,states,positions,rays,from:xy(ship.start),to:xy(ship.end),width:ship.width,
+      hit:events.filter(e=>e.kind==='captainShipHit').map(e=>e.v),buff:events.filter(e=>e.kind==='rumApply'&&e.action==='ult').map(e=>e.v),
+      expectedHit:foes.slice(0,2).map(q=>q.key),expectedBuff:[friends[0].key,u.key],miss:events.some(e=>e.kind==='rumMiss')};
+    }};
+    return document.querySelector('.battle-ink')?.dataset.inkCues;
+   });
+   assert.match(result,/captain-ship/);
+   if(process.env.CAPTAIN_SHOTS)await page.screenshot({path:process.env.CAPTAIN_SHOTS+'-'+width+'.png'});
+   const final=await page.evaluate(()=>window.captainProof.finish());
+   for(const cue of ['captain-ship','captain-ship-hit','captain-rum','captain-toast','captain-rum-burst','captain-rum-miss'])
+    assert(final.cues.includes(cue)&&final.pixels[cue]>(cue==='captain-ship'?140:1),cue+': '+JSON.stringify(final));
+   assert.deepEqual(final.states.map(s=>[s.count,s.full]),[['1','false'],['2','false'],['3','true']]);assert.match(final.states[2].title,/20%.*打空/);
+   assert.equal(final.width,3);assert.equal(final.rays.length,1);assert.deepEqual(final.rays[0].from,final.from);assert.deepEqual(final.rays[0].to,final.to);
+   assert(final.positions.at(-1)[0]>final.positions[0][0]+100,'ship crossed the field in actual drawn frames');
+   assert.deepEqual(final.hit,final.expectedHit);assert.deepEqual(final.buff,final.expectedBuff);assert(final.miss);
+   assert.equal(final.screen,width);assert.deepEqual(errs,[]);
+   console.log(width+'px: one moving nautical silhouette, radar-bounded wake, actual hit and rum arrivals, stacked tooltip, toast/heal/miss pixels PASS');
+   await page.close();
+  }
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

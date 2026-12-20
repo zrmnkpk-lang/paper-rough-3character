@@ -1,0 +1,81 @@
+'use strict';
+const a=require('node:assert/strict'),P=require('./engine.js'),K=P.heroBudget.captain;
+const near=(x,y,msg='')=>a.ok(Math.abs(x-y)<1e-6,msg+' '+x+' != '+y);
+function scene({lead='captain',levels=[1,1,1],ids=['captain','cleric','ember'],preview=false,seed=23}={}){
+ const r=P.startSquad(lead,ids);r.enemySeed=seed;
+ r.party.find(x=>x.id==='captain').skills=levels.slice();
+ const b=P.battle(r,{preview}),u=b.units.find(x=>x.id==='captain'),foes=b.units.filter(q=>!q.ally),friends=b.units.filter(q=>q.ally&&q!==u);
+ for(const q of b.units)Object.assign(q,{hp:1e5,max:1e5,reach:20,cd:200,skill:200,rage:0});
+ Object.assign(u,{x:2.6,y:4.2});
+ friends.forEach((q,i)=>Object.assign(q,{x:2.6+i*.9,y:5.15+i*.4}));
+ foes.forEach((q,i)=>Object.assign(q,{x:2.6+i*.2,y:3.2-i*.8}));
+ const run=d=>{const out=[];for(let i=0;i<Math.round(d/.05);i++){b.step();out.push(...b.events);}return out};
+ const cast=(kind,caster=u)=>{caster.cd=0;caster.rage=kind==='ult'?100:0;caster.skill=kind==='skill'?0:200;const events=run(.05);caster.cd=200;return events;};
+ return {r,b,u,foes,friends,run,cast};
+}
+{ // Opening is one-shot, absent in formation and under another leader.
+ for(const [lead,preview,n] of [['captain',false,3],['captain',true,0],['cleric',false,0]]){
+  const s=scene({lead,preview}),ev=s.run(.05);
+  a.equal(ev.filter(e=>e.kind==='rumApply'&&e.action==='leader').length,n);
+  a.equal(s.run(.9).filter(e=>e.kind==='rumApply').length,0);
+ }
+}
+{
+ const {b,u,friends,foes,run,cast}=scene();run(.05);
+ const [weak,other]=friends;
+ Object.assign(weak,{max:1e5,hp:5e4});Object.assign(other,{max:60000,hp:45000});
+ const q=foes[0];q.power=40;q.cd=0;
+ const old=u.hp;run(.05);near(old-u.hp,38,'one layer reduces incoming damage by 5%');
+ const begin=cast('skill');a.ok(begin.some(e=>e.kind==='skill'));near(u.skill,8);
+ const chanted=run(.50);
+ a.deepEqual(chanted.filter(e=>e.kind==='rumApply').map(e=>e.v),[u.key,weak.key]);
+ a.equal(u.rum.length,2);a.equal(other.rum.length,1);
+ near(u.rum[0].until,10);a.ok(u.rum[1].until>10);
+ const oldWeak=weak.hp;run(.55);near(weak.hp-oldWeak,u.power*.06,'first rum heal tick');
+ const getThird=cast('skill').concat(run(.55));
+ a.equal(getThird.filter(e=>e.kind==='rumBurst').length,2);
+ const actual=getThird.find(e=>e.kind==='heal'&&e.v===weak.key&&e.action==='skill'&&e.amount>20);
+ a.ok(actual);near(actual.delta,u.power*1.3,'third layer burst, unaffected by skill heal normalization');
+ a.equal(u.rum.length,3);a.equal(weak.rum.length,3);
+ const repeated=cast('skill').concat(run(.55));a.ok(!repeated.some(e=>e.kind==='rumBurst'),'refreshing a full stack cannot burst again');
+ a.equal(u.rum.length,3);a.ok(u.rum.every(x=>x.until>10));
+ run(10);a.ok(u.rum.every(layer=>layer.until<=b.time));
+}
+for(const [lv,cd] of [[1,8],[2,7],[3,6],[4,5],[5,4.5]]){
+ const {u,cast,friends,run}=scene({levels:[5,lv,1]});friends.forEach(q=>q.hp=0);
+ cast('skill');near(u.skill,cd);const chant=run(.55).filter(e=>e.kind==='rumApply'&&e.action==='skill');
+ a.deepEqual(chant.map(e=>e.v),[u.key]);
+}
+{
+ const {u,friends,foes,run,cast}=scene({levels:[1,1,5]});
+ Object.assign(friends[0],{x:1.10,y:5.6});
+ Object.assign(friends[1],{x:4.11,y:5.7});
+ foes.forEach((f,i)=>Object.assign(f,{x:[2.6,1.10,4.11][i],y:[3.2,1.8,.8][i]}));
+ cast('ult');const events=run(3.2),route=events.find(e=>e.kind==='captainShip');
+ near(route.width,3);near(route.start.x,u.x);near(route.start.y,6.2);a.ok(route.end.y<P.arena.y0);
+ const hit=events.filter(e=>e.kind==='hit'&&e.action==='ult'),round=events.filter(e=>e.kind==='rumApply'&&e.action==='ult');
+ a.deepEqual(hit.map(e=>e.v),foes.slice(0,2).map(q=>q.key),'exact cross-lane edge included; outside excluded');
+ a.ok(hit.every(e=>e.amount===u.power*6));a.ok(hit[0].at>route.at&&hit[1].at>hit[0].at);
+ a.deepEqual(round.map(e=>e.v),[friends[0].key,u.key]);a.ok(round[0].at<hit[0].at);
+ events.filter(e=>e.kind==='stun').forEach(e=>near(e.until-e.at,2.5));
+}
+let misses=0;
+for(let seed=1;seed<=96;seed++){
+ const {cast,run,u,foes}=scene({seed});run(.05);
+ for(let i=0;i<2;i++){cast('skill');run(.5);}
+ a.equal(u.rum.length,3);const q=foes[0],old=q.hp,ev=cast('basic');
+ if(ev.some(e=>e.kind==='rumMiss')){
+  misses++;near(q.hp,old);a.ok(!ev.some(e=>e.kind==='hit'));near(u.rage,3.225);
+ }else near(old-q.hp,u.power);
+}
+a.ok(misses>10&&misses<28,'roughly 20% of 96 distinct deterministic seeds');
+{
+ const {b,u,friends,run,cast}=scene({ids:['captain','tinkerer','cleric']});
+ const [tink,cleric]=friends;cast('ult',tink);run(.7);const tower=b.units.find(q=>q.summon==='tower');a.ok(tower);
+ Object.assign(tower,{x:u.x,y:5.5,hp:1,cd:200});cleric.hp-=1000;
+ cast('skill');const chant=run(.55).filter(e=>e.kind==='rumApply'&&e.action==='skill');a.deepEqual(chant.map(e=>e.v),[u.key,cleric.key]);
+ cast('ult');const out=run(2.25);
+ a.ok(out.some(e=>e.kind==='rumApply'&&e.v===tower.key));
+ a.equal(tower.hp,1);a.ok(!out.some(e=>e.kind==='heal'&&e.v===tower.key));
+}
+console.log('Captain: opener, independent 10 s layers/healing, one burst on stacking, fixed basic miss, cooldown progression, exact moving route, and unhealable constructs passed.');

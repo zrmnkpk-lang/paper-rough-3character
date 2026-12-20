@@ -3,7 +3,7 @@ const Paper = (() => {
  const enemies=typeof module==='undefined'?PaperEnemies:require('./enemy-data.js');
  const heroBudget=typeof module==='undefined'?HeroCombatBudget:require('./hero-combat-budget.js');
  const {chapterSize}=enemies;
- const {gunslinger,wind,ice,mech,alchemy}=heroBudget;
+ const {gunslinger,wind,ice,mech,alchemy,captain:captainKit}=heroBudget;
  const heroes = {}, legacyHeroHP=new Map(), priorHeroHP=new Map(), defaultHeroHP=new Map();
  const healthVersion=2,heroHPScale=heroBudget.EFFECT_BUDGET.hpAttackRatio/20, fullBoardReach=10; // editable numeric sentinel for Gunslinger
  function hero(id,name,title,role,hp,power,delay,reach,leader,basic,...moves){
@@ -56,10 +56,7 @@ const Paper = (() => {
  ['不眠','每三次普攻获得最大生命 7% 的护盾，每级 +2%','同时眩晕目标 1 秒'],
  ['鸣钟','单体造成 145% 伤害，每级 +25%，嘲讽目标 3 秒','嘲讽扩展至全体敌人'],
  ['长夜禁行','周围敌人受到 170% 伤害，每级 +30%，眩晕 2 秒','额外获得最大生命 25% 的护盾']);
- hero('captain','罗安·潮生','船长','近战 · 控制与减伤',620,35,1.13,1.2,'同舟｜全队受到的伤害降低 10%','浪斩',
- ['稳舵','自身受到伤害降低 10%，每级 +3%','半血以下再降低 20%'],
- ['抛锚','命中目标造成 150% 伤害，每级 +30%，眩晕 1.5 秒','伤害与眩晕扩展至目标周围'],
- ['破浪号令','全队受到的伤害降低 30%，持续 3 秒，每级延长 0.5 秒','额外眩晕全体敌人 1 秒']);
+ hero('captain','罗安·潮生','船长','近战 · 减伤与回复',620,35,1.13,1.2,'','浪斩');
  hero('alchemist','妮珂·铜蓝','炼金学徒','半远程 · 炼药与减益',425,33,1,2.2,'','试剂弹');
  hero('blossom','莉露·露蕊','精灵花仙','远程 · 减益与治疗',320,30,.98,3.5,'花信｜全队攻击易伤目标时回复实际伤害的 12%','花针',
  ['萎香','普攻施加 15% 易伤，持续 1 秒，每级延长 0.4 秒','同时治疗最虚弱友军，回复攻击力的 40%'],
@@ -341,7 +338,7 @@ const Paper = (() => {
   const s=r.stage,st=stages[s];
   if(st?.eventType!=='battle')throw new Error('Current stage is not a battle');
   const {n}=st;
-  let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false,teamHealing=0,timerSerial=0,tauntSerial=0;const firewaves=[],gusts=[];const settled=new Set();let opened=false;
+  let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false,teamHealing=0,timerSerial=0,tauntSerial=0;const firewaves=[],gusts=[],ships=[];const settled=new Set();let opened=false;
   function spawn(id,ally,cell,hp,power,delay,reach,big=false){
    const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,power,delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,taunts:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0],sleep:0,root:0,regen:0,thorns:0,burn:0,burnStacks:0,wards:[],burns:[]};
    units.push(u);return u;
@@ -363,6 +360,7 @@ const Paper = (() => {
   const combatRng=enemies.seeded((r.enemySeed??101)+9363,s);
   const brewRng=enemies.seeded((r.enemySeed??101)+23197,s);
   const bottleTargetsRng=enemies.seeded((r.enemySeed??101)+27821,s);
+  const rumRng=enemies.seeded((r.enemySeed??101)+34109,s);
   const scale=enemies.multiplier(n);
   const lines=[2,4,1,5,3];
   let close=0,far=0;
@@ -524,10 +522,7 @@ const Paper = (() => {
     x*=1-Math.min(.95,magnitude(u,'weakness',.18));
     x*=1-Math.min(.95,magnitude(v,'brace',.30));
    }
-   if(v.ally&&!fixed){
-    if(r.lead==='captain')x*=.9;
-    if(v.id==='captain')x*=heroBudget.damageTaken(v.id,v.skills[0],v.hp/v.max);
-   }
+   if(v.ally&&!fixed)x*=1-liveRum(v).reduce((total,layer)=>total+captainKit.mitigation[layer.rank],0);
    if(targeted&&action==='basic'&&!dot&&!reflect)x*=1-alchemyEffect(u,'frailty');
    if(nearGuard&&!fixed)x*=.7;
    if(nightGuard&&!fixed)x*=.8;
@@ -570,8 +565,13 @@ const Paper = (() => {
   function act(u,v,kind){
    const [p,m,z]=u.skills,id=u.id,foes=()=>alive(!u.ally),team=()=>members(u.ally),weak=()=>team().sort(low)[0];
    const power=u.power;
+   const missed=kind==='basic'&&u.ally&&liveRum(u).length>=captainKit.rumCap&&rumRng()<captainKit.missChance;
    function hit(q,mult,options={}){
     if(!q)return;
+    if(missed){
+     if(q.hp>0)emit('rumMiss',u,q,0,0,{projectileResolved:options.projectileResolved===true,alchemyPotion:options.alchemyPotion});
+     return 0;
+    }
     let x=power*mult*(u.ally?heroBudget.effectScale(kind):1);
     if(u.ally)x*=heroBudget.damageBonus(id,p,u.hits,q.hp/q.max,kind);
     if(u.ally&&r.lead==='axeman'&&q.marked>t)x*=1.3;
@@ -622,10 +622,10 @@ const Paper = (() => {
     return;
    }
    if(kind==='ult')u.rage=0;
-   if(kind==='skill')u.skill=heroBudget.smallCooldown(id,id==='alchemist'?m:p);
-   if(heroBudget.redesign[id])redesignedAct({u,v,kind,hit,foes,team});
+   if(kind==='skill')u.skill=heroBudget.smallCooldown(id,id==='alchemist'||id==='captain'?m:p);
+   if(heroBudget.redesign[id])redesignedAct({u,v,kind,hit,foes,team,missed});
    else heroBudget.run({u,v,t,kind,id,p,m,z,power,foes,team,weak,hit,area,mark,stun,heal,shield,
-    immune,boon,taunt,gift,rage,later,schedule,emit,units,alive,low,by,gap,damage,r});
+    immune,boon,taunt,gift,rage,later,schedule,emit,units,alive,low,by,gap,damage,r,missed});
    if(kind==='basic')rage(u,rageBudget.attack);
    if(kind==='ult'&&r.lead==='alchemist'&&u.hp&&!u.summon){
     // Refund, not a generic rage gift: blessings cannot increase the fixed 20 points.
@@ -650,16 +650,17 @@ const Paper = (() => {
     if(u.id==='blossom')return strongest(u);
     if(u.id==='druid')return front(u,1,false)[0];
     if(u.id==='cleric')return urgentCare(u);
+    if(u.id==='captain')return u;
     if(['stormcaller','frostmage','tinkerer','alchemist'].includes(u.id))return activeTaunt(u)||alive(!u.ally).sort(by(q=>gap(u,q)))[0];
    }else{
     if(u.id==='nightwatch')return rangeEnemies(u,2.8)[0];
     if(u.id==='warden'||u.id==='gunslinger')return lowestEnemy(u);
-    if(u.id==='hunter'||u.id==='alchemist')return alchemyNearest(u);
+    if(u.id==='hunter'||u.id==='alchemist'||u.id==='captain')return alchemyNearest(u);
     if(['druid','blossom','paladin','cleric','ember','stormcaller','frostmage','tinkerer'].includes(u.id))return alive(!u.ally)[0];
    }
    return null;
   };
-  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden','stormcaller','frostmage','tinkerer','alchemist'].includes(id):!!heroBudget.redesign[id];
+  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden','stormcaller','frostmage','tinkerer','alchemist','captain'].includes(id):!!heroBudget.redesign[id];
   function vine(u,v,seconds,total){
    if(!v?.hp||v.rootImmune)return;
    const duration=debuffDuration(u,v,seconds),effect={until:t+duration};
@@ -1013,9 +1014,94 @@ const Paper = (() => {
     });
    });
   }
-  function redesignedAct({u,v,kind,hit,foes,team}){
+  function liveRum(v){
+   if(v.rum)v.rum=v.rum.filter(layer=>layer.until>t+clockEps);
+   return v.rum??[];
+  }
+  function rumPulse(v,layer){
+   if(!v.hp||!v.rum?.includes(layer)||t>layer.until+clockEps)return;
+   const u=layer.source;
+   if(v.hp<v.max-clockEps)heal(u,v,u.power*captainKit.healPerSecond[layer.rank]/heroBudget.effectScale(action));
+   if(v.hp)queue(1,()=>rumPulse(v,layer),-1);
+  }
+  function serveRum(u,v){
+   if(!v?.hp||!v.ally)return;
+   const layers=liveRum(v),rank=level(u.skills[0]),until=t+captainKit.rumSeconds;
+   const wasFull=layers.length>=captainKit.rumCap;
+   if(wasFull){
+    const oldest=layers.reduce((best,current)=>current.until<best.until?current:best);
+    oldest.until=until;oldest.rank=rank;oldest.source=u;
+   }else{
+    const layer={until,rank,source:u};
+    layers.push(layer);v.rum=layers;
+    if(!v.summon)queue(1,()=>rumPulse(v,layer),-1);
+   }
+   const burst=!wasFull&&layers.length===captainKit.rumCap&&!v.summon;
+   emit('rumApply',u,v,layers.length,0,{until,burst});
+   if(burst){
+    const amount=u.power*captainKit.burstHeal[rank];
+    emit('rumBurst',u,v,amount);
+    heal(u,v,amount/heroBudget.effectScale(action));
+   }
+  }
+  function captainAct(u,v,kind,hit){
+   if(kind==='basic'){u.hits++;hit(v,1);return;}
+   if(kind==='skill'){
+    queue(.44,()=>{
+     if(hardStopped(u))return;
+     const ally=members(u.ally).filter(q=>q!==u).sort((a,b)=>low(a,b)||a.key-b.key)[0];
+     emit('rumChant',u,ally||u);
+     serveRum(u,u);if(ally)serveRum(u,ally);
+    });
+    return;
+   }
+   queue(.60,()=>{
+    if(hardStopped(u))return;
+    const target=v?.hp?v:alchemyNearest(u);if(!target)return;
+    const d=gap(u,target),dx=d>clockEps?(target.x-u.x)/d:0,dy=d>clockEps?(target.y-u.y)/d:-1;
+    const start={x:u.x-captainKit.rear*dx,y:u.y-captainKit.rear*dy};
+    const xExit=dx>clockEps?(arena.x1-u.x)/dx:dx<-clockEps?(arena.x0-u.x)/dx:Infinity;
+    const yExit=dy>clockEps?(arena.y1-u.y)/dy:dy<-clockEps?(arena.y0-u.y)/dy:Infinity;
+    const reach=captainKit.rear+Math.max(0,Math.min(xExit,yExit))+2.15;
+    const end={x:start.x+reach*dx,y:start.y+reach*dy},duration=Math.max(1.2,reach/5.6),rank=level(u.skills[2]);
+    const route={u,start,dx,dy,reach,duration,time:t,head:0,seen:new Set(),prior:new Map(),action,cast,credited,hit,rank};
+    for(const q of units)if(q.hp)route.prior.set(q.key,shipCoords(route,q));
+    ships.push(route);
+    emit('captainShip',u,u,0,0,{start,end,width:captainKit.shipWidth,duration,src:start,dst:end});
+   });
+  }
+  function shipCoords(route,q){
+   const x=q.x-route.start.x,y=q.y-route.start.y;
+   return [x*route.dx+y*route.dy,x*route.dy-y*route.dx];
+  }
+  function advanceShips(){
+   for(let i=ships.length-1;i>=0;i--){
+    const w=ships[i],progress=Math.min(1,(t-w.time)/w.duration),head=w.reach*progress;
+    if(head<=clockEps)continue;
+    action=w.action;cast=w.cast;credited=w.credited;delayed=true;
+    for(const q of units){
+     if(!q.hp||w.seen.has(q.key))continue;
+     const now=shipCoords(w,q),old=w.prior.get(q.key)||now;
+     w.prior.set(q.key,now);
+     const along=interval(old[0]-w.head,now[0]-head,-.9,0);
+     const cross=interval(old[1],now[1],-captainKit.shipWidth/2,captainKit.shipWidth/2);
+     const path=interval(old[0],now[0],0,w.reach);
+     if(!along||!cross||!path||Math.max(along[0],cross[0],path[0])>Math.min(along[1],cross[1],path[1])+clockEps)continue;
+     w.seen.add(q.key);
+     if(q.ally){serveRum(w.u,q);continue;}
+     if(q.immune>t)continue;
+     emit('captainShipHit',w.u,q);
+     w.hit(q,captainKit.shipDamage[w.rank]/heroBudget.effectScale('ult'),{projectileResolved:true});
+     if(q.hp)stun(w.u,q,t+captainKit.shipStun[w.rank]);
+    }
+    action='';credited=null;delayed=false;w.head=head;
+    if(progress>=1)ships.splice(i,1);
+   }
+  }
+  function redesignedAct({u,v,kind,hit,foes,team,missed}){
    const [p,m,z]=u.skills,power=u.power;
    if(u.id==='alchemist')return chemistry(u,v,kind,hit);
+   if(u.id==='captain')return captainAct(u,v,kind,hit);
    if(u.id==='tinkerer'){
     if(kind==='basic'){u.hits++;hit(v,1);return;}
     return construct(u,v,kind,m,z);
@@ -1056,7 +1142,7 @@ const Paper = (() => {
     if(u.id==='blossom'){
      const targets=[v,...(is5(p)?foes().filter(q=>q!==v&&gap(q,u)<=u.reach+1e-8).sort((a,b)=>gap(a,v)-gap(b,v)||a.key-b.key).slice(0,2):[])];
      targets.forEach((q,i)=>{
-      const confirmed=q?.hp&&!(q.immune>t);
+      const confirmed=!missed&&q?.hp&&!(q.immune>t);
       hit(q,is5(p)?.5:1);
       if(confirmed&&q.hp)mark(u,q,t+5,heroBudget.blossomVulnerability(p)*(i?.5:1));
      });
@@ -1187,6 +1273,7 @@ const Paper = (() => {
     if(captain?.id==='warden')skillProc(captain,'leader',()=>{
      for(const q of alive(true)){q.stealthUntil=t+heroBudget.duo.stealthSeconds;emit('stealth',captain,q,0,0,{until:q.stealthUntil,dodgeBonus:heroBudget.duo.stealthRate(heroBudget.duo.stealthSeconds)});}
     });
+    if(captain?.id==='captain')skillProc(captain,'leader',()=>{for(const q of alive(true))serveRum(captain,q);});
     if(captain?.id==='nightwatch')skillProc(captain,'leader',()=>{emit('leader',captain,captain);alive(false).forEach(q=>taunt(captain,q,5));});
     for(const u of members(true)){
      if(u.id==='frostmage'&&is5(u.skills[1])){
@@ -1262,7 +1349,7 @@ const Paper = (() => {
     }
    });
    runScheduled(end);
-   advanceFirewaves();advanceWind();
+   advanceFirewaves();advanceWind();advanceShips();
    scripted();
    for(const u of units){
     if(t>=u.until-1e-7)u.pose='idle';

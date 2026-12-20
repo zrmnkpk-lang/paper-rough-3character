@@ -1,3 +1,14 @@
 .battle-ink{position:absolute;z-index:97;pointer-events:none;display:block;contain:strict;}
 .ink-fireball-carrier{opacity:0!important;}
 .unit .unit-statuses img[data-status^="alchemy-"]{transform:none}
+
+/* Rum uses its own three-layer status badge rather than reusing healing. */
+.unit-statuses span[data-status=rum]{
+ display:inline-flex;align-items:center;gap:2px;padding:0 3px 0 1px;
+ color:#ffecaf;background:#51331fe8;outline:1px solid #bd8c48ab;
+}
+.unit-statuses span[data-status=rum] img{width:clamp(12px,2vmin,17px);height:clamp(12px,2vmin,17px);transform:none}
+.unit-statuses span[data-status=rum][data-full=true]{
+ color:#fff6ce;background:#7d492ee8;outline:1px solid #f9cc7d;box-shadow:0 0 4px #ffaa7580;
+}
+.float.rum-miss{color:#ffe7ad;font-size:clamp(12px,2.2vmin,16px);text-shadow:0 1px 2px #612d22,0 0 5px #362425;}

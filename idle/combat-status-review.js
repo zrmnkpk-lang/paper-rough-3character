@@ -9,7 +9,8 @@ const skillIcons=[
  {id:'attack-slow',label:'攻击速度降低',status:true,shape:'青银剑与下箭头。降低普攻频率，不改变移速；施加提示随具体技能播放。'},
  {id:'rage-suppressed',label:'自然回怒降低',status:true,shape:'暗金火焰与下箭头。降低自然怒气回复，不影响攻击或受击回怒。'},
  {id:'shield-erosion',label:'蚀盾',status:true,shape:'正在溶蚀的盾。只降低之后获得的护盾量，不削掉原有护盾。'},
- {id:'rage-drain',label:'冷却药剂',status:true,shape:'冷色小瓶与向下箭头。每秒扣除当前怒气，而非降低自然回怒速度。'}
+ {id:'rage-drain',label:'冷却药剂',status:true,shape:'冷色小瓶与向下箭头。每秒扣除当前怒气，而非降低自然回怒速度。'},
+ {id:'rum',label:'朗姆酒',status:true,shape:'琥珀酒瓶。实战显示 1–3 层，每层减伤并持续回血；满 3 层时有 20% 概率普攻打空。'}
 ];
 const iconList=[...A.assets.filter(a=>a.status),...skillIcons];
 const iconFile=id=>dir+'polished/icons/'+id+(skillIcons.some(x=>x.id===id)?'.svg':'.webp')+(['vulnerable','taunt'].includes(id)?'?shape3':'');
