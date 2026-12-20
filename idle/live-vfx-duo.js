@@ -139,16 +139,16 @@
    case 'hunter-rain':{
     // Trace *behind the same physical arrow*. The visible carrier and this
     // paint wake share endpoints, elapsed time and parabola; no extra arrows.
-    const rain=cue==='hunter-rain',span=rain?.18:.43,arc=fx.h*(fx.bonus||0)*.01;
+    const rain=cue==='hunter-rain',span=rain?.29:.43,arc=fx.h*(fx.bonus||0)*.01;
     const path=q=>[mix(src[0],dst[0],q),mix(src[1],dst[1],q)-4*arc*q*(1-q)];
-    const strength=envelope(t,.06,.85)*(rain?.7:1);
+    const strength=envelope(t,.06,.85);
     for(let i=0;i<8;i++){
      const a=i/8,v=(i+1)/8,h=path(Math.max(0,t-span*a)),l=path(Math.max(0,t-span*v));
      if(Math.hypot(h[0]-l[0],h[1]-l[1])<.2)continue;
-     const size=b*(rain?.017:.042)*(1-a*.91),op=strength*(1-a*.94);
-     line(c,l,h,size*2.4,rain?'#50853a':'#be8b53',op*.33);
-     line(c,l,h,size,rain?'#9ddd65':'#f3d293',op*.88);
-     if(i<3)line(c,l,h,Math.max(.65,size*.41),rain?'#e4ffc7':'#fff0c4',op);
+     const size=b*(rain?.030:.042)*(1-a*.91),op=strength*(1-a*.94);
+     line(c,l,h,size*2.4,rain?'#62a741':'#be8b53',op*(rain?.54:.33));
+     line(c,l,h,size,rain?'#a9eb65':'#f3d293',op*.97);
+     if(i<3)line(c,l,h,Math.max(.65,size*.41),rain?'#d8ffa0':'#fff0c4',op);
     }
     if(!rain&&t>.12&&t<.85){
      const dir=Math.atan2(dst[1]-src[1],dst[0]-src[0]),h=path(t);

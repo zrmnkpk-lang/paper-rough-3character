@@ -195,7 +195,6 @@
    case 'gunslinger-wound':wounded(c,f);break;
    case 'hunter-haste':haste(c,f);break;
    case 'hunter-pierce':arrowWake(c,f,p,false);break;
-   case 'hunter-rain':arrowWake(c,f,p,true);break;
    case 'alchemy-potion-hold':potionHold(c,f);break;
    case 'alchemy-coolant-tick':coolantTick(c,f,p);break;
    case 'mech-deploy':clockwork(c,f,p);break;

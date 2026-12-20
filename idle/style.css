@@ -2267,7 +2267,7 @@ body.stage-webgl .scene .board{z-index:6}
 .live-skill-art {position:absolute;pointer-events:none;z-index:93;display:block;width:clamp(48px,16cqh,130px);aspect-ratio:1.2;transform:translate(-50%,-50%);background:var(--live-skill-image) center/contain no-repeat;}
 .live-skill-duo-pierce-arrow,.live-skill-duo-rain-arrow{transform:translate(-50%,-50%) scaleX(var(--duo-arrow-facing,1)) rotate(var(--duo-arrow-angle,0deg));}
 .live-skill-duo-pierce-arrow{width:clamp(42px,12cqh,100px);aspect-ratio:3;}
-.live-skill-duo-rain-arrow{width:clamp(25px,7cqh,60px);aspect-ratio:2.5;}
+.live-skill-duo-rain-arrow{width:clamp(25px,7cqh,60px);aspect-ratio:2.5;filter:drop-shadow(0 0 2px #74ba42c9);}
 
 
 /* Ember's ultimate is a painted scene overlay, not a skill badge or stretched picture. */
