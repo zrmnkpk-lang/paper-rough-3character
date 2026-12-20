@@ -132,7 +132,9 @@ const PaperEnglishUI=(()=>{
 画面品质|Graphics Quality
 高清|High
 流畅|Performance
-重新开始|Restart Adventure
+重开本关|Restart Stage
+重新开始本关？|Restart this stage?
+沿用当前阵容和入关时的生命，从头重打这一关。此前的关卡和强化都会保留。|Replay this stage with the same party and the HP you had when you entered. Cleared stages and upgrades are kept.
 回到首页|Save & Return to Cover
 重抽酒馆候选英雄|Refresh Tavern Guests
 当前：|Current:

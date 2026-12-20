@@ -155,7 +155,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.equal(await page.locator('.scene header [data-cmd="guide"],.scene header [data-cmd="reset"]').count(),0);
    await command('settings');await page.waitForSelector('dialog .settings-modal');
    assert.equal(await page.locator('dialog .settings-modal [data-cmd="guide"]').count(),1);
-   assert.equal(await page.locator('dialog .settings-modal [data-cmd="reset"]').count(),1);
+   assert.equal(await page.locator('dialog .settings-modal [data-cmd="restart-stage"]').count(),1);
    assert.equal(await page.locator('dialog .settings-modal [data-cmd="exit-cover"]').count(),1);
    await command('close');
    const partyBefore=(await state()).party;

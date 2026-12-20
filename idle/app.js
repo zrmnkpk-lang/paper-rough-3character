@@ -1052,13 +1052,15 @@ const settingsIcons={
  book:settingsIcon('<path d="M5 4h12a2 2 0 0 1 2 2v13H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m-2 13c0-1 1-2 2-2h13M8 8h7m-7 3h5"/>'),
  report:settingsIcon('<path d="M4 4v16h16M8 15l4-6 4 3 3-6"/>')
 };
+function canRestartStage(){return !skillPreview&&r?.phase==='deploy'&&!!A.querySelector('.scene')}
 function openSettings(){
  const st=r&&P.stages[r.stage]?P.stages[r.stage]:null;
  const sub=st?'第'+['一','二','三'][st.ch]+'章 '+stageTitle(st)+' · 第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关':'旅者之书：戈多雷的酒馆';
  const segment=Stage?'<div class="settings-quality"><span id="settings-quality-label">画面品质</span><div class="settings-segments" role="group" aria-labelledby="settings-quality-label">'+
   ['high','low'].map((q,i)=>'<button type="button" data-cmd="stage-quality:'+q+'" aria-pressed="'+(Stage.quality===q)+'">'+['高清','流畅'][i]+'</button>').join('')+'</div></div>':'';
- const actions=r?'<div class="settings-actions">'+
-  '<button type="button" class="settings-action settings-reset" data-cmd="reset">'+settingsIcons.restart+'重新开始</button>'+
+ const restartable=canRestartStage();
+ const actions=r?'<div class="settings-actions'+(restartable?'':' settings-single')+'">'+
+  (restartable?'<button type="button" class="settings-action settings-reset" data-cmd="restart-stage">'+settingsIcons.restart+'重开本关</button>':'')+
   '<button type="button" class="settings-action settings-home" data-cmd="exit-cover">'+settingsIcons.home+'回到首页</button></div>'
   :'<div class="settings-actions settings-single"><button type="button" class="settings-action settings-reset" data-cmd="reroll-cover">'+settingsIcons.restart+'重抽酒馆候选英雄</button></div>';
  const links=!r&&!EN?'<nav class="settings-resources" aria-label="开发查阅"><a href="enemy-review.html" target="_blank" rel="noopener">敌人图鉴</a><a href="character-art.html" target="_blank" rel="noopener">美术资产库</a><a href="balance.html" target="_blank" rel="noopener">数值看板</a></nav>':'';
@@ -2105,13 +2107,20 @@ document.addEventListener('click',e=>{
   case 'reroll-cover':if(!r){rollLeads();D.close()}break;
   case 'guide':guide();break;
   case 'report':reportView();break;
-  case 'reset':if(r)confirmDialog('重写旅程？','当前冒险记录将被替换，并返回酒馆重新挑选 3 位英雄。','erase','确认重开');else{rollLeads();setBookStage('tavern');book({flip:'turn'})}break;
+  case 'reset':if(r?.phase==='end')confirmDialog('重写旅程？','当前冒险记录将被替换，并返回酒馆重新挑选 3 位英雄。','erase','确认重开');else if(!r){rollLeads();setBookStage('tavern');book({flip:'turn'})}break;
+  case 'restart-stage':if(canRestartStage())confirmDialog('重新开始本关？','沿用当前阵容和入关时的生命，从头重打这一关。此前的关卡和强化都会保留。','confirm-stage-restart','重开本关');break;
+  case 'confirm-stage-restart':{
+   if(!canRestartStage()||!D.open||D.dataset.bookDialog!=='confirm')break;
+   // r is the stage-entry checkpoint; the live battle owns its own mutable units.
+   // Rebuild from r, not the currently wounded actors, and keep the same enemy seed.
+   cancelAnimationFrame(tick);visited=false;D.close();selected=null;showStage(true);break;
+  }
   case 'exit-cover':{
    if(!r)break;
    if(!save()){noticeDialog('进度未能保存','浏览器没有写入当前进度，本局仍保持打开。');break}
    D.close();r=null;selected=null;setBookStage('cover');render();break;
   }
-  case 'erase':if(r)beginNewCampaign(false);break;
+  case 'erase':if(r?.phase==='end')beginNewCampaign(false);break;
   case 'close':D.close();break;
  }
 });

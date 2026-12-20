@@ -31,8 +31,8 @@ const url=process.env.SETTINGS_LIVE_URL||require('node:url').pathToFileURL(path.
    });
    assert(bounds[0]>=0&&bounds[1]<=width&&bounds[2]>=0&&bounds[3]<=height&&bounds[4]<=height&&bounds[5]===width,JSON.stringify(bounds));
    if(process.env.SETTINGS_SHOTS)await page.screenshot({path:process.env.SETTINGS_SHOTS+'-'+width+'.png'});
-   await menu.getByRole('button',{name:'重新开始',exact:true}).click();
-   await modal.getByRole('heading',{name:'重写旅程？'}).waitFor();
+   await menu.getByRole('button',{name:'重开本关',exact:true}).click();
+   await modal.getByRole('heading',{name:'重新开始本关？'}).waitFor();
    assert.ok(await page.evaluate(()=>!!r&&r.stage===0));
    await modal.getByRole('button',{name:'返回',exact:true}).click();
    await page.evaluate(()=>field(true));await page.getByRole('button',{name:'设置',exact:true}).click();
