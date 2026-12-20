@@ -1536,7 +1536,7 @@ const Paper = (() => {
     }
     case 'ember':queue(.62,()=>{
      if(!u.hp)return;
-     const start=u.y,end=arena.y0,travel=Math.max(.1,(start-end)/4);
+     const start=u.y,end=arena.y0,travel=Math.max(.1,(start-end)/4)/1.5;
      emit('firewave',u,u,0,0,{travel,width:4,src:{x:u.x,y:start},dst:{x:u.x,y:end}});
      firewaves.push({u,x:u.x,start,end,time:t,travel,front:start,hit,strength,seen:new Set(),prior:new Map(foes().map(q=>[q.key,{x:q.x,y:q.y}])),action,cast,credited});
     });return;

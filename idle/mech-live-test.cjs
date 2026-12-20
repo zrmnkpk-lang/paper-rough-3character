@@ -7,6 +7,7 @@ const url=process.env.MECH_LIVE_URL||require('node:url').pathToFileURL(path.join
   for(const [width,height,level] of [[1440,950,5],[390,844,1]]){
    const page=await browser.newPage({viewport:{width,height}}),errs=[];
    page.on('pageerror',e=>errs.push(e.message));await page.goto(url);
+   if(process.env.MECH_SHOTS)await page.exposeFunction('mechBeforeDestruction',()=>page.screenshot({path:process.env.MECH_SHOTS+'-pair-'+width+'.png'}));
    const result=await page.evaluate(async level=>{
     r=P.startSquad('tinkerer',['tinkerer','cleric','paladin']);r.enemySeed=23;
     field(true);cancelAnimationFrame(tick);
@@ -37,11 +38,32 @@ const url=process.env.MECH_LIVE_URL||require('node:url').pathToFileURL(path.join
     const tower=document.querySelector('[data-mech=tower] .mech-head img'),guard=document.querySelector('[data-mech=guard] img');
     await Promise.all([tower.decode(),guard.decode()]);
     const art=[tower.naturalWidth,guard.naturalWidth];
+    const rect=el=>el.getBoundingClientRect();
+    const hero=document.querySelector('#u'+b.units[2].key),baseline=rect(hero.querySelector('.actor>img')).height;
+    const footprint=[...document.querySelectorAll('.mech-unit')].map(el=>{
+     const body=rect(el.querySelector('.mech-body')),unit=rect(el),life=rect(el.querySelector('.life'));
+     const sprite=el.querySelector('.mech-base');
+     return {h:body.height,ratio:body.width/body.height,artRatio:sprite.naturalWidth/sprite.naturalHeight,
+      xError:Math.abs(body.left+body.width/2-unit.left-unit.width/2),baseError:Math.abs(unit.bottom-body.bottom),
+      healthGap:body.top-life.bottom};
+    });
+    if(footprint.some(x=>!Number.isFinite(x.artRatio))){
+     await Promise.all([...document.querySelectorAll('.mech-base')].map(im=>im.decode()));
+     footprint.forEach((x,i)=>{const im=document.querySelectorAll('.mech-base')[i];x.artRatio=im.naturalWidth/im.naturalHeight;});
+    }
+    if(window.mechBeforeDestruction)await window.mechBeforeDestruction();
+
     const g=b.units.find(q=>q.summon==='guard');g.hp=1;foes[0].cd=0;foes[0].skill=200;foes[0].rage=0;run(4.1);
-    return {cues:[...cues],pixels,poses:[...poses],art,towers:points.size,fixed:[...points.values()].every(s=>s.size===1),slots:document.querySelectorAll('.slot').length,events:events.filter(e=>e.kind==='hit'&&b.units[e.u]?.summon==='tower').length,width:document.documentElement.scrollWidth};
+    return {cues:[...cues],pixels,poses:[...poses],art,towers:points.size,fixed:[...points.values()].every(s=>s.size===1),baseline,footprint,slots:document.querySelectorAll('.slot').length,events:events.filter(e=>e.kind==='hit'&&b.units[e.u]?.summon==='tower').length,width:document.documentElement.scrollWidth};
    },level);
    for(const cue of ['mech-deploy','mech-taunt','mech-shot','mech-muzzle','mech-impact','mech-burst'])
     assert(result.cues.includes(cue)&&result.pixels[cue]>0,cue+': '+JSON.stringify(result));
+   assert.ok(result.baseline>0);
+   for(const m of result.footprint){
+    assert.ok(m.h*.98>=result.baseline,'opaque art should match or exceed a neutral hero '+JSON.stringify({m,baseline:result.baseline}));
+    assert.ok(Math.abs(m.ratio-m.artRatio)<.004,'preserve art aspect ratio');
+    assert.ok(m.xError<1&&m.baseError<1&&m.healthGap>0,'feet, health and center stay anchored '+JSON.stringify(m));
+   }
    assert(result.art.every(x=>x>0));assert(result.poses.includes('aim')&&result.poses.includes('recoil')&&result.poses.includes('return'));
    assert(result.fixed&&result.events>0);assert.equal(result.towers,level===5?2:1);assert.equal(result.slots,3);
    assert.equal(result.width,width);assert.deepEqual(errs,[]);

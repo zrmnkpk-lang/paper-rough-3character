@@ -44,7 +44,12 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
  const more=step(60);assert.equal(more.filter(e=>e.kind==='hit'&&e.dot).length+fly.filter(e=>e.kind==='hit'&&e.dot).length,6);assert.equal(first.burnStacks,0);
  first.x=u.x-2;foes[1].x=u.x+2.01;foes[2].y=u.y+.1;
  cast('ult');const wave=step(50);const event=wave.find(e=>e.kind==='firewave');assert.equal(event.width,4);assert.equal(event.src.x,event.dst.x);assert.ok(event.src.y>event.dst.y);
- assert.deepEqual(wave.filter(e=>e.kind==='hit'&&!e.dot).map(e=>e.v),[first.key]);assert.ok(b.time>0);
+ close(event.travel,Math.max(.1,(event.src.y-event.dst.y)/4)/1.5);
+ const hits=wave.filter(e=>e.kind==='hit'&&!e.dot);
+ assert.deepEqual(hits.map(e=>e.v),[first.key]);
+ const arrival=event.at+event.travel*(event.src.y-first.y)/(event.src.y-event.dst.y);
+ assert.ok(hits[0].at>=arrival-1e-8&&hits[0].at<=arrival+.05+1e-8);
+ assert.ok(b.time>0);
 }
 {
  const {u,others,foes,step,cast}=fixture('druid',{levels:[5,5,5]});
@@ -118,7 +123,7 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
 }
 {
  const {b,u,foes,cast,step}=fixture('ember');
- const q=foes[0];q.x=u.x;q.y=u.y-.44;
+ const q=foes[0];q.x=u.x;q.y=u.y-.65;
  foes.slice(1).forEach(v=>v.y=u.y+.25);
  cast('ult');assert.ok(step(13).some(e=>e.kind==='firewave'));
  // Move through the old front between two ticks. Point-only collision misses it.

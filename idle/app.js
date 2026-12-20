@@ -1532,7 +1532,7 @@ function feedback(e){
  if(kind==='firewave'){
   const p=xy(e.src),end=xy(e.dst),worldWidth=Number(e.width)||4;
   const span=Math.abs(xy({x:e.src.x+worldWidth,y:e.src.y})[1]-p[1]);
-  scheduled.push({at:startAt,draw:t=>PaperEmberWave.attach(board,'wave',t,{...emberOpt,src:p,dst:end,width:span,seconds:Math.max(.12,Number(e.travel)||.62)})});
+  scheduled.push({at:startAt,draw:t=>PaperEmberWave.attach(board,'wave',t,{...emberOpt,src:p,dst:end,width:span,seconds:Number(e.travel)>0?Number(e.travel):.62})});
   return;
  }
  if(a.ally&&a.id==='ember'&&kind==='hit'&&action==='ult'&&e.projectileResolved&&!e.dot&&!e.reflect){

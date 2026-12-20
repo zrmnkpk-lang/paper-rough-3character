@@ -2350,10 +2350,14 @@ body.stage-webgl .scene .board{z-index:6}
 
 /* Fixed clockwork standees: only the hinged upper turret moves. */
 .board .unit.mech-unit{
- width:clamp(57px,14cqh,123px);height:clamp(60px,16cqh,132px);
+ /* The hero reference already tracks desktop, portrait and actor zoom. */
+ --mech-height:calc(var(--standee-height)*1.08);
+ --mech-ratio:calc(428 / 540);
+ width:calc(var(--mech-height)*var(--mech-ratio));height:var(--mech-height);
  min-width:0;overflow:visible;--mech-face:1;--mech-tilt:0rad;--mech-kick:0px;
 }
-.board .mech-unit .mech-body{inset:0;overflow:visible;transform:none;animation:none;height:100%;width:100%;}
+.board .unit.mech-tower{--mech-ratio:calc(530 / 536);}
+.board .mech-unit .mech-body{inset:0;overflow:visible;transform:none;translate:none;animation:none;height:100%;width:100%;}
 .mech-body .mech-base,.mech-head img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transform:none;filter:drop-shadow(0 3px 2px #1a110c8c);}
 .mech-tower .mech-body .mech-base{clip-path:inset(42% 0 0);}
 .mech-head{position:absolute;inset:0;display:block;transform-origin:40% 44%;transform:translateX(var(--mech-kick)) scaleX(var(--mech-face)) rotate(var(--mech-tilt));transition:transform .07s linear;}
