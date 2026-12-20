@@ -527,7 +527,7 @@ const Paper = (() => {
    u.heat=Math.min(gunslinger.heatCap,u.heat+gunslinger.heat[kind]);
    if(u.heat===gunslinger.heatCap){
     u.overheat=t+gunslinger.cooling[heroBudget.level(u.skills[0])];
-    const until=u.overheat;
+    const until=u.overheat;emit('overheat',u,u,0,0,{until});
     queue(until-t,()=>{u.heat=0;u.overheat=0;},-1);
    }
   }
@@ -643,6 +643,7 @@ const Paper = (() => {
   function shadow(u,q,kind){
    const to=q&&backPoint(u,q);if(!to)return false;
    const from={x:u.x,y:u.y};u.x=to.x;u.y=to.y;
+   const d=gap(u,q)||1;u.facingX=(q.x-u.x)/d;u.facingY=(q.y-u.y)/d;
    emit('teleport',u,q,0,0,{src:from,dst:to,skill:kind});
    return true;
   }
@@ -753,7 +754,7 @@ const Paper = (() => {
      hit(q,heroBudget.authoredTotal('ult',Math.min(4,z)),{projectileResolved:true});
      if(is5(z)&&q.hp===0)queue(.4,()=>{
       const next=lowestEnemy(u);if(!u.hp||u.stun>t||u.sleep>t||!shadow(u,next,'ult'))return;
-      emit('execution-chain',u,next,0,0,{dst:{x:q.x,y:q.y}});
+      emit('execution-chain',u,next,0,0,{previousDst:{x:q.x,y:q.y}});
       hit(next,heroBudget.authoredTotal('ult',4)*.5,{projectileResolved:true});
      });
     });

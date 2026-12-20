@@ -942,41 +942,6 @@ function skillProjectile(a,action,source){
 }
 // Authored layers follow simulation time, not an independent CSS clock.
 const skillPaint=Object.freeze({bulwark:'bulwark',quake:'lantern-quake',vines:'thorn-vines',sleep:'sleep-mist',healing:'holy-heal'});
-const swordFrames=['cleric-verdict-1','cleric-verdict-2','cleric-verdict-3'];
-const thornFrames=['druid-thorn-aura-1','druid-thorn-aura-2','druid-thorn-aura-3'];
-function authoredBattleCue(a,kind,action,e){
- if(a.id==='ember'&&kind==='burn')return 'ember-smolder';
- if(a.id==='paladin'){
-  if(kind==='shield')return e.shieldSource==='paladin-ult'?'paladin-ult':'bulwark';
-  if(kind==='ward')return false;
- }
- if(a.id==='nightwatch'){
-  if(kind==='shield'&&e.shieldSource==='nightwatch-hit')return false;
-  if(kind==='shield'&&e.shieldSource==='nightwatch-act')return 'nightwatch-passive';
-  if(kind==='taunt')return action==='leader'?'nightwatch-opening-mark':action==='skill'?'nightwatch-challenge-mark':false;
-  if(kind==='hit'&&action==='ult')return 'nightwatch-quake-hit';
-  if(kind==='stun'&&action==='ult')return false;
- }
- if(a.id==='druid'){
-  if(kind==='root')return 'vines';
-  if(kind==='thorns')return 'druid-thorn-aura';
-  if(kind==='shield'&&action==='passive')return 'druid-passive';
- }
- if(a.id==='blossom'){
-  if(kind==='mark'&&action==='basic')return false; // Arrow flight and shared 易伤 icon are the whole cue.
-  if(kind==='weakness'&&action==='skill')return 'blossom-skill';
-  if(kind==='sleep'&&action==='ult')return 'sleep';
- }
- if(a.id==='cleric'){
-  if(kind==='hit'&&action==='leader')return 'cleric-verdict';
-  if(kind==='heal'&&action==='basic')return 'cleric-passive';
-  if(['heal','cleanse'].includes(kind)&&action==='skill')return 'cleric-skill';
-  if(kind==='regen')return 'healing';
-  if(kind==='heal'&&action==='ult')return false; // Low ongoing glow, not ten separate healing bursts.
- }
- return null;
-}
-const groundCue=new Set(['quake','vines','druid-thorn-aura','nightwatch-quake-hit','sleep','cleric-verdict','healing']);
 const visualInk=id=>'url("assets/skill-production/'+id+'.webp?v=frames1")';
 function skillLayer(board,type,p,at,{dst=null,seconds=.55,strip=null,drop=null,track=null,image=null,arc=0}={}){
  const n=document.createElement('span');
@@ -1033,6 +998,79 @@ function syncUnitStatuses(u,el,t){
   return badge;
  }));
 }
+// Map actual battle events to in-world layers. No gameplay checks live here.
+function liveBattleEffect(draw,a,q,e){
+ const {kind,action}=e,id=a.id;
+ const track=(u,gate)=>({anchor:()=>xy(u),active:()=>u.hp>0&&(!gate||gate())});
+ const target=(cue,seconds=.66,opts={})=>draw(cue,q,seconds,{...(opts.follow===false?{}:track(q)),...opts});
+ const source=(cue,seconds=.66,opts={})=>draw(cue,a,seconds,{...track(a),...opts});
+ const hold=(cue,stat)=>target(cue,Math.max(.12,(e.until||e.at+.65)-e.at),{
+  lingering:true,
+  ...track(q,()=>stat==='burn'?q.burnStacks>0:q[stat]>b.time-1e-7),replace:stat+':'+q.key,settle:['thorns','root'].includes(stat)
+ });
+ if(kind==='thorns-hit'){source('druid-thorn-snap',.62,{to:xy(q)});return true}
+ if(kind==='dodge'){source('warden-dodge',.55,{to:xy(q)});return true}
+ if(kind==='crit'){if(a.ally)target('hunter-critical',.44);return false}
+ if(!a.ally)return false;
+ if(id==='warden'){
+  if(kind==='stealth'){hold('warden-stealth','stealthUntil');return true}
+  if(kind==='haste')return true; // The shadowstep itself shows the buff; the status stays in the HUD.
+  if(kind==='teleport'){
+   const exec=e.skill==='ult';
+   const seq=acting.get(a.key);if(seq)seq.dir=Math.sign(xy(q)[0]-xy(e.dst)[0])||seq.dir;
+   draw(exec?'warden-execution':'warden-step',a,exec?.81:.67,{p:exec?xy(q):xy(e.dst),follow:false});
+   return true;
+  }
+  if(kind==='execution-chain'){target('warden-execution-kill',.62,{follow:false});return true}
+  if(kind==='hit'&&action==='ult')return true;
+ }
+ if(id==='hunter'){
+  if(kind==='haste'){target('hunter-haste',.75);return true}
+  if(kind==='pierce-arrow'){source('hunter-pierce',Math.max(.35,e.travel),{p:xy(e.src),follow:false});return false}
+  if(kind==='rain-arrow'){target('hunter-rain',Math.max(.34,e.travel),{follow:false});return false}
+  if(kind==='hit'&&['skill','ult'].includes(action)){target('hunter-impact',.48,{follow:false});return true}
+ }
+ if(id==='gunslinger'){
+  if(kind==='overheat'){source('gunslinger-overheat',Math.max(.7,e.until-e.at),{replace:'heat:'+a.key});return true}
+  if(kind==='hit'&&e.fired&&['skill','ult'].includes(action)){target('gunslinger-impact',.70,{follow:false});return true}
+  if(kind==='hit'&&e.projectileResolved&&e.ammo&&action!=='basic'){target('gunslinger-impact',.70,{follow:false});return true}
+ }
+ if(id==='ember'){
+  if(kind==='burn'){hold('ember-burn','burn');return true}
+  if(kind==='hit'&&action==='skill'&&e.projectileResolved){target('ember-orb-hit',.62,{follow:false});return true}
+ }
+ if(id==='paladin'){
+  if(kind==='shield'){if(e.shieldDelta>0)target(e.shieldSource==='paladin-ult'?'paladin-dome':'paladin-ward',e.shieldSource==='paladin-ult'?1.45:1.05,{replace:'palward:'+q.key});return true}
+  if(kind==='ward')return true;
+  if(kind==='heal'&&action==='ult'){target('paladin-mend',.86);return true}
+ }
+ if(id==='nightwatch'){
+  if(kind==='leader'){source('nightwatch-opening',1.10,{radius:3.8});return true}
+  if(kind==='taunt'){if(action!=='ult')target('nightwatch-mark',.72);return true}
+  if(kind==='shield'){if(e.shieldDelta>0)target('nightwatch-shield',.82,{replace:'nwshield:'+q.key});return true}
+  if(kind==='hit'&&action==='ult'){target('nightwatch-quake-hit',.62,{follow:false});return true}
+  if(kind==='stun'&&action==='ult')return true;
+ }
+ if(id==='druid'){
+  if(kind==='root'){hold('druid-vines','root');return true}
+  if(kind==='thorns'){hold('druid-thorn-aura','thorns');return true}
+  if(kind==='shield'&&e.shieldSource==='druid-foliage'){if(e.shieldDelta>0)target('druid-shield',1.05);return true}
+  if(kind==='heal'&&['passive','skill'].includes(action)){target('druid-heal',.80);return true}
+ }
+ if(id==='blossom'){
+  if(kind==='mark'&&action==='basic')return true;
+  if(kind==='weakness'&&action==='skill'){target('blossom-weak',.9);return true}
+  if(kind==='sleep'&&action==='ult'){hold('blossom-sleep-target','sleep');return true}
+ }
+ if(id==='cleric'){
+  if(kind==='hit'&&action==='leader'){target('cleric-verdict',1.05,{follow:false});return true}
+  if(kind==='heal'&&action==='basic'){target('cleric-passive',.45);return true}
+  if(['heal','cleanse'].includes(kind)&&action==='skill'){target('cleric-skill',.92,{replace:'cleric-quick:'+q.key});return true}
+  if(kind==='regen'){hold('cleric-regen','regen');return true}
+  if(['heal','blessing'].includes(kind)&&action==='ult')return true;
+ }
+ return false;
+}
 function feedback(e){
  const a=b.units[e.u],q=b.units[e.v];if(!a||!q)return;
  const el=document.getElementById('u'+q.key),board=el?.parentNode;if(!board)return;
@@ -1055,21 +1093,22 @@ function feedback(e){
  };
  let startAt=at+(action?off:0);
  const duoArt=id=>'assets/duo-skill-fx/polished/'+id+'.webp';
- const duoCue=(id,p,seconds=.35)=>scheduled.push({at:startAt,draw:t=>skillLayer(board,'duo-'+id,p,t,{seconds,image:duoArt(id)})});
- if(kind==='haste'){duoCue(e.skill==='hunter.leader'?'quick-string':'shadow-haste',chest(where,q));return;}
- if(kind==='stealth'){duoCue('stealth-fold',chest(where,q));return;}
- if(kind==='dodge'){duoCue('dodge-echo',chest(xy(e.src),a));return;}
- if(kind==='crit'){duoCue('critical-flash',chest(where,q));return;}
- if(kind==='execution-chain'){duoCue('execution-break',chest(where,q),.38);return;}
- if(kind==='teleport'){
-  duoCue('vanish-cut',feet(xy(e.src)));
-  duoCue('arrive-cut',feet(where));
-  if(e.skill==='ult')duoCue('execution-slash',chest(xy(q),q),.44);
-  return;
- }
+ const impactKey='flight:'+e.cast+':'+e.u+':'+e.v;
+ const ink=(cue,u,seconds,opts={},when=startAt)=>{
+  if(['burn','crit'].includes(kind))when=Math.max(when,strikes.get(impactKey)||0);
+  if(cue==='gunslinger-impact'&&e.fired&&missile)when+=PaperProjectileSpeed.sample(missile.weapon,e.src,e.dst,{cast:e.cast,source:'hero:'+a.id+':'+a.key,override:H[a.id]?.projectileSpeed,reduced:still}).seconds;
+  const snapshot=opts.p??xy(u===a?e.src:e.dst),from=opts.from??xy(e.src),to=opts.to??xy(e.dst);
+  const dir=Math.sign(to[0]-from[0])||1;
+  const anchor=opts.follow===false?null:opts.anchor;
+  scheduled.push({at:when,inkEnd:opts.lingering?0:when+Math.min(1.18,seconds),draw:t=>{
+   PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,active:opts.active,replace:opts.replace,settle:opts.settle,radius:opts.radius,size:u.ally?(bodySize[u.id]||1):1,
+    cue,id:a.id,key:(e.cast||0)*641+u.key*7+(e.index??0),finish:!opts.lingering,t,end:t+seconds});
+  }});
+ };
+ const owned=liveBattleEffect(ink,a,q,e);
+ if(['haste','stealth','dodge','crit','execution-chain','teleport','thorns-hit','overheat'].includes(kind))return;
  if(kind==='pierce-arrow'||kind==='rain-arrow'){
   const dst=chest(where,q),seconds=Number(e.travel)||.4;
-  if(kind==='rain-arrow')duoCue('rain-target',feet(where),seconds);
   scheduled.push({at:startAt,draw:t=>{
    const source=document.getElementById('u'+a.key);
    const sprite=source?.querySelector('.motion-frame'),anchor=PaperNormalShot.source(a);
@@ -1085,12 +1124,14 @@ function feedback(e){
  if(kind==='fireball'){
   const aim=e.dst,dur=Math.max(.08,Number(e.travel)||.25);
   scheduled.push({at:startAt,draw:t=>{
-   const qPos=chest(xy(q),q),origin=chest(xy(e.src),a),source=PaperNormalShot.source(a);
-   origin[0]+=qPos[0]>=origin[0]?1.85:-1.85;
-   if(!still)Stage?.playProjectileTrail({fromPx:boardPtToPx(origin),toPx:boardPtToPx(qPos),duration:dur,theme:'fire',width:34,startClock:t});
-   if(!source)return PM.shoot(board,'ember','skill',origin,chest(xy(aim),q),t,dur);
+   const qPos=chest(xy(q),q),source=PaperNormalShot.source(a);
+   const sprite=document.querySelector('#u'+a.key+' .motion-frame');
+   const fallback=chest(xy(e.src),a);
+   const origin=sprite&&source?PaperNormalShot.point(sprite,board,source):[fallback[0]+(qPos[0]>=fallback[0]?1.85:-1.85),fallback[1]];
+   PaperBattleInk.add(board,{cue:'ember-orb',id:a.id,p:origin,from:origin,to:qPos,toAnchor:()=>chest(xy(q),q),dir:Math.sign(qPos[0]-origin[0]),size:1,key:e.cast*19+q.key,t,end:t+dur});
+   if(!still)Stage?.playProjectileTrail({fromPx:boardPtToPx(origin),toPx:boardPtToPx(qPos),duration:dur,theme:'fire',width:22,startClock:t});
    const shot=PaperNormalShot.shoot(board,origin,()=>chest(xy(q),q),source,t,dur,still);
-   shot.node.dataset.spell='fireball';shot.node.dataset.source=String(a.key);shot.node.dataset.target=String(q.key);
+   shot.node.classList.add('ink-fireball-carrier');shot.node.dataset.spell='fireball';shot.node.dataset.source=String(a.key);shot.node.dataset.target=String(q.key);
    return shot;
   }});
   return;
@@ -1110,12 +1151,7 @@ function feedback(e){
 
  if(a.ally&&a.id==='nightwatch'&&kind==='leader'){
   acting.set(a.key,{type:'skill',at,dir:1});
-  scheduled.push({at:startAt,draw:t=>skillLayer(board,'nightwatch-leader',chest(xy(a),a),t,{seconds:.8})});
   scheduled.push({at:startAt+.12,draw:t=>castName(board,a,'skill',t,H[a.id].leader.split('｜')[0])});
-  return;
- }
- if(a.ally&&kind==='thorns-hit'){
-  scheduled.push({at:startAt,draw:t=>skillLayer(board,'druid-thorn-snap',feet(xy(a)),t,{seconds:.35,strip:[thornFrames[1],thornFrames[2],thornFrames[1]],track:()=>feet(xy(a))})});
   return;
  }
  if(['basic','skill','ult'].includes(kind)){
@@ -1145,8 +1181,17 @@ function feedback(e){
    const anchor=sprite&&weapon?PaperNormalShot.point(sprite,board,weapon):[p[0]+3,p[1]-11];
    return PaperEmberWave.attach(board,'charge',t,{...emberOpt,src:p,anchor,width:21,seconds:.50});
   }});
-  if(kind==='skill'&&a.ally&&a.id==='nightwatch')scheduled.push({at:startAt,draw:t=>skillLayer(board,'nightwatch-skill',chest(xy(a),a),t,{seconds:.62})});
-  if(kind==='ult'&&a.ally&&a.id==='nightwatch')scheduled.push({at:startAt,draw:t=>skillLayer(board,'quake',feet(xy(a)),t,{seconds:.68})});
+  if(a.ally&&a.id==='nightwatch'){
+   if(kind==='skill')ink('nightwatch-challenge',a,.82,{p:xy(e.src)});
+   if(kind==='ult')ink('nightwatch-quake',a,1.16,{p:xy(e.src),radius:2.8});
+  }
+  if(a.ally&&a.id==='blossom'&&kind==='ult'){
+   const sceneCenter=xy({x:(P.arena.x0+P.arena.x1)/2,y:(P.arena.y0+P.arena.y1)/2});
+   ink('blossom-sleep',a,1.45,{p:sceneCenter,radius:4.2,follow:false});
+  }
+  if(a.ally&&a.id==='ember'&&kind==='skill')ink('ember-orb-cast',a,.52,{p:xy(e.src)},at+.09);
+  if(a.ally&&a.id==='gunslinger'&&['skill','ult'].includes(kind))
+   ink(kind==='skill'?'gunslinger-silver':'gunslinger-sniper',a,.8,{p:xy(e.src)},at+.15);
   return;
  }
  if(kind==='hit'&&action==='ult'&&!e.projectileResolved&&a.id==='hunter'){
@@ -1157,6 +1202,10 @@ function feedback(e){
  const override=(a.ally?H[a.id]:P.enemies.cards[a.id])?.projectileSpeed;
  const shotTiming=material?PaperProjectileSpeed.sample(material,e.src,e.dst,{cast:e.cast,source:(a.ally?'hero:':'enemy:')+a.id+':'+a.key,override,reduced:still}):null;
  const flight=shotTiming?.seconds??(projectile&&!still?PM.flight(action):0);
+ if(kind==='hit'&&flight>0){
+  strikes.set(impactKey,startAt+flight);
+  if(strikes.size>384)strikes.delete(strikes.keys().next().value);
+ }
  if(projectile)scheduled.push({at:startAt,draw:t=>{
   const source=document.getElementById('u'+a.key);
   const pic=source?.querySelector('.actor > img');
@@ -1186,12 +1235,12 @@ function feedback(e){
   }
   return shot;
  }});
- if(kind==='hit'&&action&&a.reach<2&&!(a.ally&&['nightwatch','warden'].includes(a.id)&&action==='ult')){
+ if(!owned&&kind==='hit'&&action&&a.reach<2&&!(a.ally&&['nightwatch','warden'].includes(a.id)&&action==='ult')){
   const slashKey='blade:'+e.cast+':'+e.v;
   if(!scheduled.some(task=>task.key===slashKey))scheduled.push({at:startAt,key:slashKey,draw:t=>PM.slash(board,fxId,action,from,toward,t)});
  }
  const sword=a.ally&&a.id==='cleric'&&kind==='hit'&&action==='leader';
- const arrival=startAt+(kind==='hit'?flight:0)+(sword?2/3:0);
+ const arrival=startAt+(kind==='hit'?flight:0)+(sword?1.05*.58:0);
  const followsLive=Boolean(anchor&&kind==='hit');
  if(e.delta||e.shieldDelta)scheduled.push({at:arrival,draw:()=>{
   const visible=shown[e.v];visible.hp+=e.delta;
@@ -1201,16 +1250,11 @@ function feedback(e){
  const lowFX=PM.isGround(fxId,action||'pulse',kind);
  // Hit events can share a target in a multi-shot. Keep the damage labels,
  // but only one target effect per matching cast and target on a tick.
- const hunterImpact=a.ally&&a.id==='hunter'&&kind==='hit'&&['skill','ult'].includes(action);
- const cue=hunterImpact?'duo-arrow-hit':a.ally&&a.id==='ember'&&kind==='hit'&&action==='ult'?false:a.ally?authoredBattleCue(a,kind,action,e):null;
+ const cue=owned||a.ally&&a.id==='ember'&&kind==='hit'&&action==='ult'?false:null;
  const signature=(cue||kind)+':'+e.cast+':'+e.v+':'+startAt;
  if(cue!==false&&!(kind==='stun'&&a.id==='frostmage')&&!scheduled.some(task=>task.key===signature))scheduled.push({at:sword?startAt:arrival,key:signature,
   draw:t=>{
    const hitAt=followsLive?xy(q):where;
-   if(hunterImpact)return skillLayer(board,'duo-arrow-hit',chest(hitAt,q),t,{seconds:.35,image:duoArt('arrow-hit')});
-   if(cue==='cleric-verdict')return skillLayer(board,cue,feet(hitAt),t,{seconds:1,strip:swordFrames,drop:[-28,-14,0],track:()=>feet(xy(q))});
-   if(cue==='druid-thorn-aura')return skillLayer(board,cue,feet(hitAt),t,{seconds:.86,strip:[thornFrames[0],thornFrames[1],thornFrames[1]],track:()=>feet(xy(q))});
-   if(cue)return skillLayer(board,cue,groundCue.has(cue)?feet(hitAt):chest(hitAt,q),t,{seconds:cue==='ember-smolder'?.7:cue==='healing'?1.04:.55});
    return PM.burst(board,fxId,action||'pulse',kind,lowFX?feet(hitAt):chest(hitAt,q),t);
   }});
  if(['heal','hit','revive'].includes(kind))scheduled.push({at:arrival,draw:t=>label(board,followsLive?{...e,dst:q}:e,q,t)});
@@ -1365,6 +1409,7 @@ function sync(){
    }
   }
  }
+ const board=A.querySelector('.board');if(board)PaperBattleInk.draw(board,visual,lessMotion.matches,Stage?.quality==='low');
  document.getElementById('time').textContent=Math.floor(b.time/60)+':'+String(Math.floor(b.time%60)).padStart(2,'0')+(b.time>=45?' · 决战':'');
 }
 function loop(now){
@@ -1377,7 +1422,7 @@ function loop(now){
   while(carry>=.05&&!b.result){b.step();b.events.forEach(feedback);carry-=.05}
   visual=b.time+carry;
   const ultHold=key=>webglUlts.has(key)&&Stage?.mode==='webgl'&&!lessMotion.matches?1.12:2;
-  if(b.result)endAt=Math.max(visual+.63,...present.filter(x=>x.node.dataset.emberFx==='wave').map(x=>x.end),...scheduled.map(x=>x.at+.38),...[...ultCards].map(([key,at])=>at+ultHold(key)),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
+  if(b.result)endAt=Math.max(visual+.63,...present.filter(x=>x.node.dataset.emberFx==='wave').map(x=>x.end),...scheduled.map(x=>Math.max(x.at+.38,x.inkEnd||0)),...PaperBattleInk.endings(A.querySelector('.board'),visual),...[...ultCards].map(([key,at])=>at+ultHold(key)),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
  }else visual+=dt;
  paint();sync();for(const prop of present)prop.follow?.();
  Stage?.stepBattleClock(visual,paused,speed);

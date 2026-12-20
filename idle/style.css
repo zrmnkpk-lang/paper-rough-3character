@@ -2256,28 +2256,6 @@ body.stage-webgl .scene .board{z-index:6}
 .unit-statuses span[data-status=heat] {color:#ffe0a3;background:#50331ded;}
 .unit-statuses span[data-status=sleep] {color:#eee6fd;background:#322748ed;}
 .live-skill-art {position:absolute;pointer-events:none;z-index:93;display:block;width:clamp(48px,16cqh,130px);aspect-ratio:1.2;transform:translate(-50%,-50%);background:var(--live-skill-image) center/contain no-repeat;}
-.live-skill-vines,.live-skill-quake {transform:translate(-50%,-78%);}
-
-/* Skill-owned effect layers. Shared status icons remain separate. */
-.live-skill-ember-smolder {width:clamp(26px,7cqh,68px);aspect-ratio:.72;transform:translate(-50%,-69%);}
-.live-skill-ember-warmth {width:clamp(35px,12cqh,96px);aspect-ratio:1.28;transform:translate(-50%,-83%);}
-.live-skill-paladin-passive,.live-skill-cleric-passive,.live-skill-nightwatch-passive {width:clamp(24px,8cqh,68px);}
-.live-skill-paladin-ult {width:clamp(58px,19cqh,150px);transform:translate(-50%,-49%);}
-.live-skill-druid-skill,.live-skill-sleep {transform:translate(-50%,-74%);}
-.live-skill-cleric-leader {width:clamp(34px,12cqh,110px);aspect-ratio:.7;transform:translate(-50%,-62%);}
-.unit.is-smoldering:after {position:absolute;content:"";pointer-events:none;z-index:3;left:50%;bottom:2cqh;width:clamp(19px,5.3cqh,52px);height:clamp(28px,9.5cqh,80px);transform:translateX(-50%);background:url('assets/skill-production/ember-smolder.webp?v=distinct1') center bottom/contain no-repeat;opacity:.66;}
-
-/* Feet-bound persistent effects stay under the figure during the status window. */
-.unit.has-thorn-aura::before,.unit.has-slow-heal::before{position:absolute;content:"";pointer-events:none;z-index:1;left:50%;bottom:-1.7cqh;transform:translateX(-50%);width:clamp(56px,17cqh,126px);height:clamp(22px,6cqh,50px);background:url('assets/skill-production/druid-thorn-aura-2.webp?v=frames1') center/contain no-repeat;opacity:.90;}
-.unit.has-slow-heal::before{bottom:-.6cqh;width:clamp(30px,12cqh,88px);height:clamp(30px,10cqh,90px);background-image:url('assets/skill-production/holy-heal.webp?v=frames1');opacity:.44;}
-.live-skill-druid-thorn-aura,.live-skill-druid-thorn-snap{width:clamp(56px,17cqh,126px);aspect-ratio:2.25;transform:translate(-50%,-57%);}
-.live-skill-nightwatch-opening-mark,.live-skill-nightwatch-challenge-mark {width:clamp(32px,10cqh,86px);}
-.live-skill-nightwatch-quake-hit {width:clamp(38px,12cqh,96px);aspect-ratio:1.3;transform:translate(-50%,-73%);}
-.live-skill-cleric-verdict {width:clamp(40px,12cqh,116px);aspect-ratio:.95;transform:translate(-50%,-88%);z-index:105;}
-.live-skill-cleric-passive {width:clamp(16px,4.4cqh,34px);aspect-ratio:1;z-index:96;}
-.live-skill-cleric-skill {width:clamp(45px,13cqh,114px);aspect-ratio:.9;z-index:100;}
-.live-skill-healing {width:clamp(35px,10cqh,85px);aspect-ratio:.95;transform:translate(-50%,-73%);opacity:.72;}
-
 /* Duo skill cues use their own painted layers; stealth keeps one HUD badge. */
 .unit-statuses span[data-status=stealth]{display:inline-flex;align-items:center;gap:1px;color:#ecdefd;background:#30223de8;padding:0 2px;}
 .unit-statuses span[data-status=stealth] img{width:clamp(12px,2vmin,17px);height:clamp(12px,2vmin,17px);}
@@ -2285,8 +2263,6 @@ body.stage-webgl .scene .board{z-index:6}
 .live-skill-duo-pierce-arrow,.live-skill-duo-rain-arrow{transform:translate(-50%,-50%) scaleX(var(--duo-arrow-facing,1)) rotate(var(--duo-arrow-angle,0deg));}
 .live-skill-duo-pierce-arrow{width:clamp(42px,12cqh,100px);aspect-ratio:3;}
 .live-skill-duo-rain-arrow{width:clamp(25px,7cqh,60px);aspect-ratio:2.5;}
-.live-skill-duo-rain-target{width:clamp(20px,6cqh,46px);aspect-ratio:2;}
-.live-skill-duo-arrow-hit,.live-skill-duo-critical-flash,.live-skill-duo-shadow-haste,.live-skill-duo-quick-string{width:clamp(22px,8cqh,68px);}
 
 
 /* Ember's ultimate is a painted scene overlay, not a skill badge or stretched picture. */

@@ -26,7 +26,7 @@ const {pathToFileURL}=require('node:url'), {chromium}=require('playwright');
     }
     const h=scene('hunter');h.run(.05);
     const haste=!!document.querySelector('#u'+h.hunter.key+' [data-status=haste]');
-    const hasteArt=!!document.querySelector('[data-skill-fx="duo-quick-string"]');
+    const hasteArt=!!document.querySelector('[data-ink-cues~="hunter-haste"]');
     h.hunter.cd=0;h.hunter.skill=20;h.hunter.rage=100;h.run(1.2);
     const rain=events.filter(e=>e.kind==='rain-arrow').length;
     const rainArt=!!document.querySelector('[data-skill-fx="duo-rain-arrow"]');
@@ -39,7 +39,7 @@ const {pathToFileURL}=require('node:url'), {chromium}=require('playwright');
     const ownStealth=document.querySelector('#u'+w.warden.key+' [data-status=stealth] b')?.textContent;
     w.warden.cd=0;w.warden.skill=0;w.run(.75);
     const shadow=events.some(e=>e.kind==='teleport');
-    const arriveArt=!!document.querySelector('[data-skill-fx="duo-arrive-cut"]');
+    const arriveArt=!!document.querySelector('[data-ink-cues~="warden-step"]');
     w.run(1.05);const nextStealth=document.querySelector('#u'+w.hunter.key+' [data-status=stealth] b')?.textContent;
     w.run(6.05);const expiredStealth=document.querySelectorAll('[data-status=stealth]').length;
     return {haste,hasteArt,rain,rainArt,piercing,pierceArt,stealth,ownStealth,rangedStealth,nextStealth,expiredStealth,shadow,arriveArt,width:document.documentElement.scrollWidth};
