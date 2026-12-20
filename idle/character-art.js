@@ -183,13 +183,12 @@ function skillsFor(q){
  return library.forCharacter(q.id).map(s=>({...s,icon:aa.get(s.iconId),copyAsset:aa.get(s.copyId),overview:aa.get(s.overviewId),
   frames:s.frames.map(f=>({...aa.get(f.id),...f,alt:s.name+' · '+f.label}))}));
 }
-// Keep retired art IDs for historical notes; do not present line art as finished assets.
+// Shared live icon path, including the separate basic-attack slot.
 function publishedSkillArt(q,id){
- const slot=/^skill\.(leader|passive|skill|ult)\.icon$/.exec(id)?.[1];
- const painted=['hero:hunter','hero:warden'].includes(q.id)||(q.id==='hero:tinkerer'&&(slot==='skill'||slot==='ult'));
- return slot&&painted
-  ?'assets/skill-icons-painted/'+q.slug+'-'+slot+'.webp':null;
+ const slot=/^skill\.(leader|main|passive|skill|ult)\.icon$/.exec(id)?.[1];
+ return slot&&typeof PaperRoleArt!=='undefined'?PaperRoleArt.url(q.id,slot):null;
 }
+
 function skillSection(q){
  const skills=skillsFor(q);
  const motionPlan=s=>['hero:hunter','hero:warden'].includes(q.id)&&['leader','passive','skill','ult'].includes(s.slot)?
@@ -212,7 +211,7 @@ function skillSection(q){
     '<p><strong>Lv.'+v.level+'</strong>　'+esc(v.mechanic)+'</p>').join('')+'</details>':'');
  };
  const feedback=(a,l)=>a?.id?'<button class="skill-note" data-scope="'+esc(a.id)+'" data-jump="yes" type="button">'+esc(l)+'</button>':'';
- return '<section id="skill-section" data-asset-group="skill"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><a class="skill-standards-link" href="art-standards.html#skills" target="_blank" rel="noopener">通用出图标准 ↗</a><span>旧线稿已下架，未重绘的技能标为待精绘</span></div></header>'+skills.map(s=>'<article class="skill-panel" data-asset="'+esc(s.overview.id)+'"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':'现役机制 · 特效示意')+'</span></div><div class="skill-title-row"><h3>'+esc(s.name)+'</h3><button class="skill-overview" type="button" data-scope="'+esc(s.overview.id)+'" data-jump="yes" aria-label="批注技能：'+esc(s.label+' · '+s.name)+'">批注技能<span class="skill-review-count" hidden></span></button></div><p>'+esc(s.copy)+'</p>' +mechanics(s)+feedback(s.copyAsset,'批注文案')+motionPlan(s)+'</div></div>'+frameNotes(s)+'</article>').join('')+'</section>';
+ return '<section id="skill-section" data-asset-group="skill"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><a class="skill-standards-link" href="art-standards.html#skills" target="_blank" rel="noopener">通用出图标准 ↗</a><a class="skill-standards-link" href="skill-art-index.html">全英雄技能索引 ↗</a></div></header>'+skills.map(s=>'<article class="skill-panel" id="'+esc(s.overview.id.replaceAll('.','-'))+'" data-asset="'+esc(s.overview.id)+'"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':q.kind==='hero'?'实战图标 · 分镜可批注':'现役机制 · 特效示意')+'</span></div><div class="skill-title-row"><h3>'+esc(s.name)+'</h3><button class="skill-overview" type="button" data-scope="'+esc(s.overview.id)+'" data-jump="yes" aria-label="批注技能：'+esc(s.label+' · '+s.name)+'">批注技能<span class="skill-review-count" hidden></span></button></div><p>'+esc(s.copy)+'</p>' +mechanics(s)+feedback(s.copyAsset,'批注文案')+motionPlan(s)+'</div></div>'+frameNotes(s)+'</article>').join('')+'</section>';
 }
 function showZoom(id){
  const target=assets(q).find(a=>keyOf(a)===id);
@@ -354,3 +353,5 @@ document.addEventListener('error', event=>{
  delete img.dataset.fallbackSrc;
  img.src=fallback;
 },true);
+
+if(/^#skill-(leader|main|passive|skill|ult)-overview$/.test(location.hash))requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'}));

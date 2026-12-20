@@ -4,6 +4,7 @@ const PaperSkillLibrary=(()=>{
  const P=node?require('./engine.js'):(typeof Paper==='undefined'?null:Paper);
  const visual=node?require('./skill-visual.js'):PaperSkillVisual;
  const hero=node?require('./skill-hero-data.js'):PaperHeroSkills;
+ const roleArt=node?require('./skill-role-art.js'):(typeof PaperRoleArt==='undefined'?null:PaperRoleArt);
  const enemy=node?require('./skill-enemy-data.js'):PaperEnemySkills;
  const overrides=node?require('./skill-visual-overrides.js'):PaperSkillVisualOverrides;
  const slots=Object.freeze({leader:'队长技能',main:'普攻',passive:'被动技能',skill:'小技能',ult:'大招'});
@@ -82,15 +83,16 @@ const PaperSkillLibrary=(()=>{
   const out=forCharacter(id).flatMap(row=>{
    const leader=row.slot==='leader',copyPath=leader?'engine.js':skillDataPath(id);
    const logicPath=leader?'skill-library-data.js':id.startsWith('hero:')?'hero-combat-budget.js':'enemy-data.js';
+   const artUrl=roleArt?.url(id,row.slot);
    const asset=(assetId,part,label,phase)=>({
     id:assetId,key:assetId,label:row.label+' · '+row.name+' · '+label,kind:part,group:'skill',skillSlot:row.slot,
     sourceKey:id+'/'+assetId,
-    path:part==='skill-copy'?copyPath:'skill-visual-overrides.js',
+    path:part==='skill-copy'?copyPath:part==='skill-icon'&&artUrl?artUrl:'skill-visual-overrides.js',
     relatedPaths:part==='skill-copy'?[]:[copyPath,'skill-visual.js'],
-    url:node||part==='skill-copy'?'':uri(paint(id,assetId)),
+    url:part==='skill-icon'&&artUrl?artUrl:node||part==='skill-copy'?'':uri(paint(id,assetId)),
     ...(phase?{phase}:{}),
     ...(part==='skill-copy'?{text:row.copy}:{}),
-    ...(part!=='skill-copy'?{fileName:id.replace(':','-')+'-'+assetId.replaceAll('.','-')+'.svg'}:{})
+    ...(part!=='skill-copy'?{fileName:part==='skill-icon'&&artUrl?artUrl.split('/').at(-1):id.replace(':','-')+'-'+assetId.replaceAll('.','-')+'.svg'}:{})
    });
    const overview={
     id:row.overviewId,key:row.overviewId,label:row.label+' · '+row.name+' · 整招',

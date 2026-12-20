@@ -200,3 +200,5 @@ body.art-library{--art-line:#494139;--art-panel:#211f1e;--art-quiet:#bcb1a2;--ar
 .library-head .active-library-tab{border-color:#b59363;color:#ffe0aa}
 .skill-art-wait{display:grid;place-items:center;min-height:76px;border:1px dashed #695a4e;border-radius:8px;color:#d4c0a9;font-size:12px}
 .skill-review-frames{margin:0 12px 12px}.skill-review-frames>summary{color:#e7c78c;font-size:13px}.skill-review-frames .skill-frame figcaption{padding:8px 10px}
+
+.skill-icon .skill-art-focus img{clip-path:circle(44%);object-fit:cover}.skill-icon .skill-art-focus::after{content:'';position:absolute;inset:0;background:url(assets/frames/skill-ring-standard.svg) center/contain no-repeat;pointer-events:none}.skill-panel[id]{scroll-margin-top:16px}

@@ -105,11 +105,26 @@ function impact(c,f,x,y,p,k){
   stroke(c,x-b*.10,Y+d*.62,x+b*.09,Y-d*.65,1.6,white,s);
  }
 }
-const family=new Set(['ice-field','ice-field-tick','ice-chill','ice-freeze','ice-shatter','ice-cooling','ice-cooling-tick']);
+// The grounded caster gets its own low, cool condensation helix. This is
+// independent of the locked battlefield center; neither layer grants new hits.
+function channelBody(c,f,x,y,p,k){
+ const b=f.body,t=f.still?.75:f.age,fade=cl(p*14+.06)*cl((1-p)*16+.03);
+ const N=f.low?8:13;
+ glow(c,x,y-b*.08,b*.37,b*.16,cyan,fade*.25);
+ for(let i=0;i<N;i++){
+  const j=k+19*i,seed=hash(j),theta=TAU*(i/N+t*.31),rise=(seed+t*.74)%1;
+  const a=fade*(.24+.60*hash(j+4))*Math.sin(rise*Math.PI)**.7;
+  const xx=x+Math.cos(theta)*b*(.20+rise*.19),yy=y-b*(.05+rise*.67)+Math.sin(theta)*b*.075;
+  if(i%3===0)crystal(c,xx,yy,b*(.018+seed*.023),b*(.045+seed*.043),theta*.38,a);
+  else stroke(c,xx,yy,xx-Math.sin(theta)*b*.085,yy+b*.053,Math.max(.65,b*.011),i%2?cyan:white,a);
+ }
+}
+const family=new Set(['ice-channel-body','ice-field','ice-field-tick','ice-chill','ice-freeze','ice-shatter','ice-cooling','ice-cooling-tick']);
 cues.ice=(c,f)=>{
  if(!family.has(f.cue))return false;
  const [x,y]=f.p,p=cl(f.phase),k=f.key||1;
- if(f.cue==='ice-field')snowfield(c,f,x,y,p,k);
+ if(f.cue==='ice-channel-body')channelBody(c,f,x,y,p,k);
+ else if(f.cue==='ice-field')snowfield(c,f,x,y,p,k);
  else if(f.cue==='ice-freeze')encase(c,f,x,y,p,k);
  else if(f.cue==='ice-cooling')cooling(c,f,x,y,p,k);
  else impact(c,f,x,y,p,k);

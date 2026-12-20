@@ -4,6 +4,15 @@ const A=PaperCombatStatus,$=s=>document.querySelector(s),dir='assets/combat-stat
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const q=new URLSearchParams(location.search);
 const skillIcons=[
+ {id:'invulnerable',label:'无敌',status:true,shape:'透明护甲环抱亮点，持续期间免受伤害。'},
+ {id:'wounded',label:'重伤',status:true,shape:'裂口与包扎带，表示治疗失效。'},
+ {id:'overheat',label:'过热',status:true,shape:'炽热的炉芯，表示暂时降低开火频率。'},
+ {id:'damage-reduction',label:'减伤',status:true,shape:'盾上双折线，表示受到伤害降低，不是额外护盾量。'},
+ {id:'damage-up',label:'鼓舞',status:true,shape:'暖色斜刃，表示造成伤害增加；与提升攻击力区分。'},
+ {id:'thorn-ward',label:'荆棘庇护',status:true,shape:'绿色荆棘围住护符，受到近战攻击时反伤。'},
+ {id:'steady-heal',label:'持续治疗',status:true,shape:'嫩芽与药滴，表示按时回复，不是瞬时回血。'},
+ {id:'sword-guard',label:'反击架势',status:true,shape:'交合剑锋，表示有机会格挡并立即反击。'},
+
  {id:'attack-up',label:'攻击提高',status:true,shape:'金色剑尖与上箭头。提升攻击力，和提高普攻频率的急速分别显示。'},
  {id:'chill',label:'寒意',status:true,shape:'青蓝冰晶。实战附有层数；累计 100 点触发冻结。'},
  {id:'ice-cooling',label:'极速冷却',status:true,shape:'冰晶沙漏，表示定时寒霜伤害，不代表目标已冻结。'},

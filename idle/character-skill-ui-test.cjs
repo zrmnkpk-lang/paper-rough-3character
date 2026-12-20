@@ -24,14 +24,14 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    const decoded=await page.evaluate(async()=>{
     const imgs=[...document.querySelectorAll('#skill-section img')];
     await Promise.all(imgs.map(i=>i.decode()));
-    return {n:imgs.length,w:document.documentElement.scrollWidth,allPainted:imgs.every(i=>i.src.includes('/skill-icons-painted/'))};
+    return {n:imgs.length,w:document.documentElement.scrollWidth,allPainted:imgs.every(i=>i.src.includes('/skill-icons-role/'))};
    });
-   assert.deepEqual(decoded,{n:4,w:width,allPainted:true});
+   assert.deepEqual(decoded,{n:5,w:width,allPainted:true});
    assert.equal(await page.locator('.scope [data-scope="skill.main.fx.release"][aria-pressed=true]').count(),1);
    const t=page.locator('[data-asset="skill.main.fx.release"]'),painted=page.locator('[data-asset="skill.ult.icon"]');
    await painted.locator('[data-zoom]').click();
    assert.ok(await page.locator('#skill-zoom').isVisible());
-   assert.match(await page.locator('#zoom-image').getAttribute('src'),/warden-ult\.webp$/);
+   assert.match(await page.locator('#zoom-image').getAttribute('src'),/warden-ult\.svg$/);
    await page.keyboard.press('Escape');
    assert.equal(await page.locator('#skill-zoom').isVisible(),false);
    await t.locator('[data-scope]').click();
@@ -44,9 +44,9 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    assert.equal(await page.locator('.skill-overview').count(),5);
    const leader=page.locator('[data-asset="skill.leader.overview"]'),basic=page.locator('[data-asset="skill.main.overview"]');
    assert.match(await leader.locator('.skill-class').innerText(),/队长技能/);
-   assert.match(await leader.innerText(),/潜行者.*仅选为队长时生效.*闪避 3 次/s);
+   assert.match(await leader.innerText(),/潜行.*仅选为队长时生效.*60 个百分点/s);
    assert.match(await basic.locator('.skill-class').innerText(),/普攻/);
-   assert.doesNotMatch(await basic.innerText(),/潜行者/);
+   assert.doesNotMatch(await basic.innerText(),/队长技能/);
    for(const [slot,text] of [['leader','队长：调整增伤触发'],['main','普攻：调整动作'],['skill','小技能：缩短冷却'],['ult','大招：调整作用人数']]){
     const panel=page.locator('[data-asset="skill.'+slot+'.overview"]');
     await panel.locator('.skill-overview').click();

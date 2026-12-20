@@ -136,8 +136,11 @@ function poseSlot(id,pose,type){
 const webglUlts=new Set();
 let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map,ultCards=new Map;
 const atlas=id=>'assets/heroes/'+id+'-motion.webp?e1';
+const hunterRainRelease='assets/heroes/hunter-rain-release.webp?v=1';
+const hunterUpBow=Object.freeze({x:333/512,y:78/320});
 const basicAtlas=id=>PaperDuo.frame(id,'basic',0)?.src||'assets/heroes/'+id+'-basic.webp';
 const walkAtlas=id=>PaperDuo.frame(id,'walk',0)?.src;
+const frostHoldAtlas='assets/heroes/frostmage-ult-hold.webp?v=icehold1';
 const walkTracks=new WeakMap(), motionImages=new Map(), maxHeroSheets=24;
 function motionSheet(src,priority='auto'){
  if(!src)return null;
@@ -156,7 +159,8 @@ function motionSheet(src,priority='auto'){
 }
 const motionIsReady=img=>Boolean(img?.complete&&img.naturalWidth>0);
 const warmParty=(ids,walk=!lessMotion.matches)=>ids.flatMap(id=>[
- motionSheet(atlas(id)),motionSheet(basicAtlas(id)),...(walk?[motionSheet(walkAtlas(id))]:[])
+ motionSheet(atlas(id)),motionSheet(basicAtlas(id)),...(walk?[motionSheet(walkAtlas(id))]:[]),
+ ...(id==='frostmage'?[motionSheet(frostHoldAtlas)]:[])
 ]).filter(Boolean);
 function warmTavern(){
  if(!lessMotion.matches)for(const id of new Set([...squadPicks,focusedHero]))if(id)motionSheet(walkAtlas(id),'low');
@@ -262,12 +266,16 @@ function skillUi(id,slot,level){
  const detail=P.heroBudget?.describe?.(id,slot,level);
  return escapeSkillText(detail?.mechanic||'当前技能说明暂不可用。');
 }
+const heroSkillBadge=(id,slot)=>{
+ const url=typeof PaperRoleArt==='undefined'?null:PaperRoleArt.url(id,slot);
+ return url?'<img width="23" height="23" class="inline-skill-badge" alt="" src="'+url+'">':'';
+};
 function info(id,skills=[0,0,0]){
  const h=H[id],memo=keeperQuotes[id]?'<p class="keeper-memo"><small>戈多雷闲话</small>'+keeperQuotes[id]+'</p>':'';
  const stats=balanceMode?'<p>试玩基础数值 · 生命 '+h.hp+' · 攻击 '+h.power+' · 射程 '+(id==='gunslinger'&&h.reach===P.fullBoardReach?'全场':h.reach)+' · 间隔 '+Number((h.delay*P.attackIntervalScale).toFixed(4))+' 秒</p>':'';
- return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　对一个敌人造成 100% 攻击力伤害，不含被动和其他增益。</p>'+h.moves.map(([title],i)=>{
+ return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">'+heroSkillBadge(id,'leader')+'主将 · '+h.leader+'</p><p>'+heroSkillBadge(id,'main')+'普攻 · '+h.basic+'　对一个敌人造成 100% 攻击力伤害，不含被动和其他增益。</p>'+h.moves.map(([title],i)=>{
   const level=skills[i]??0;
-  return '<details><summary>'+P.tracks[i]+' · '+title+'　Lv.'+level+' / ' +HERO_SKILL_CAP+'</summary><p>'+skillUi(id,i,level)+'</p></details>';
+  return '<details><summary>'+heroSkillBadge(id,['passive','skill','ult'][i])+P.tracks[i]+' · '+title+'　Lv.'+level+' / ' +HERO_SKILL_CAP+'</summary><p>'+skillUi(id,i,level)+'</p></details>';
  }).join('')+(id==='tinkerer'?'<p><a href="mechanical-review.html" target="_blank" rel="noopener">查看两张机械造物卡</a></p>':'');
 }
 function tavernSignMarkup(showSub=true){
@@ -754,6 +762,8 @@ const rewardSkillEffects={
 };
 function rewardIllustration(id,j,blessing){
  if(blessing)return '<span class="paper-mini paper-mini-bookmark blessing-art"><img alt="" src="assets/'+blessing.icon+'.webp"></span>';
+ const finalIcon=typeof PaperRoleArt==='undefined'?null:PaperRoleArt.url(id,['passive','skill','ult'][j]);
+ if(finalIcon)return PaperPortrait.miniature(id)+'<span aria-hidden="true" class="reward-skill painted"><img alt="" src="'+finalIcon+'"></span>';
  const painted=id==='hunter'||id==='warden'||(id==='tinkerer'&&(j===1||j===2)),effect=rewardSkillEffects[id]?.[j];
  const src=painted?'skill-icons-painted/'+id+'-'+['passive','skill','ult'][j]:
   id==='ember'&&j===1?'projectiles/fire-storybook':effect?'skill-production/'+effect:null;
@@ -1034,8 +1044,8 @@ function swordReflection(board,point,dir,t,beat,counter=false){
 }
 const liveStatusSpec=[
  ['frozen','冻结','freeze'],['chillUntil','寒意','chill.svg'],['iceCooling','极速冷却','ice-cooling.svg'],['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
- ['overheat','过热',''],['wounded','重伤',''],['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
- ['swordGuardUntil','反击架势','sword-guard.svg'],['haste','急速','haste'],['bardAttack','攻击提高','attack-up.svg'],['moveSlow','移动减速','slow'],['attackSlow','攻击速度降低','attack-slow.svg'],['rageSuppressed','自然回怒每秒 −3','rage-suppressed.svg'],['stealthUntil','潜行','stealth'],['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
+ ['overheat','过热','overheat.svg'],['wounded','重伤','wounded.svg'],['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
+ ['swordGuardUntil','反击架势','sword-guard.svg'],['haste','急速','haste'],['bardAttack','攻击提高','attack-up.svg'],['moveSlow','移动减速','slow'],['attackSlow','攻击速度降低','attack-slow.svg'],['rageSuppressed','自然回怒每秒 −3','rage-suppressed.svg'],['stealthUntil','潜行','stealth'],['immune','无敌','invulnerable.svg'],['brace','减伤','damage-reduction.svg'],['anthem','鼓舞','damage-up.svg'],['thorns','荆棘庇护','thorn-ward.svg'],['regen','持续治疗','steady-heal.svg']
 ];
 const alchemyPotionSpec=Object.freeze({
  corrosive:{name:P.heroBudget.alchemy.names.corrosive,art:'shield-erosion.svg',tip:n=>'获得护盾量 −'+Math.round(n*100)+'%'},
@@ -1048,12 +1058,12 @@ function syncUnitStatuses(u,el,t){
  const active=liveStatusSpec.filter(([k])=>k==='burn'
   ? (Number(u.burnStacks)>0||Number(u.burn)>t)
   : k==='stealthUntil'?P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)>0:Number(u[k])>t);
- if(u.swordFlurry&&!(u.immune>t))active.push(['immune','无敌','']);
+ if(u.swordFlurry&&!(u.immune>t))active.push(['immune','无敌','invulnerable.svg']);
  if(u.heat>0&&!(u.overheat>t))active.push(['heat','热量 '+u.heat+'/'+P.heroBudget.gunslinger.heatCap,'']);
  const witchStacks=Number(u.witchPoisonUntil)>t?Math.max(0,Number(u.witchPoisonStacks)||0):0,
   toxinAmount=u.alchemyEffects?.toxin?.left>0?u.alchemyEffects.toxin.amount:0;
  if(witchStacks)active.push(['poison','中毒：巫医毒素 '+witchStacks+' 层'+(toxinAmount>0?'；另有毒性药剂（独立结算）':''),'poison']);
- if(u.witchRegen?.until>t)active.push(['witchRegen','回春：持续治疗；受针对性攻击时可反施毒','']);
+ if(u.witchRegen?.until>t)active.push(['witchRegen','回春：持续治疗；受针对性攻击时可反施毒','steady-heal.svg']);
  for(const [potion,spec] of Object.entries(alchemyPotionSpec)){
   if(potion==='toxin'&&witchStacks)continue;
   const effect=u.alchemyEffects?.[potion];if(effect?.left>0)active.push(['alchemy-'+potion,spec.name+'：'+spec.tip(effect.amount),spec.art]);
@@ -1074,7 +1084,6 @@ function syncUnitStatuses(u,el,t){
    icon.src='assets/combat-status/polished/icons/poison.webp';icon.alt='';icon.draggable=false;count.textContent=String(witchStacks);
    badge.title=name;badge.setAttribute('aria-label',name);badge.append(icon,count);return badge;
   }
-  if(key==='witchRegen'){badge.title=name;badge.textContent='回春';badge.setAttribute('aria-label',name);return badge;}
   if(key==='rum'){
    const icon=document.createElement('img'),count=document.createElement('b');
    icon.src='assets/combat-status/polished/icons/rum.svg';icon.alt='';icon.draggable=false;
@@ -1126,7 +1135,9 @@ function liveBattleEffect(draw,a,q,e){
   if(kind==='ice-cooling-tick'){target('ice-cooling-tick',.49,{follow:false});return true;}
   if(kind==='ice-field'){
    const field=a.iceChannel;
-   draw('ice-field',a,e.duration,{p:xy(e.dst),radius:e.radius,follow:false,lingering:true,active:()=>a.hp>0&&a.iceChannel===field});
+   const active=()=>a.hp>0&&a.iceChannel===field;
+   draw('ice-field',a,e.duration,{p:xy(e.dst),radius:e.radius,follow:false,lingering:true,active});
+   source('ice-channel-body',e.duration,{p:xy(a),lingering:true,active,replace:'ice-channel-body:'+a.key});
    return true;
   }
   if(kind==='ice-field-tick'){target('ice-field-tick',.50,{follow:false});return true;}
@@ -1161,15 +1172,15 @@ function liveBattleEffect(draw,a,q,e){
   if(kind==='hit'&&action==='ult')return true;
  }
  if(id==='hunter'){
-  if(kind==='haste'){target('hunter-haste',.75);return true}
-  if(kind==='pierce-arrow'){source('hunter-pierce',Math.max(.35,e.travel),{p:xy(e.src),follow:false});return false}
-  if(kind==='rain-arrow'){target('hunter-rain',Math.max(.34,e.travel),{follow:false});return false}
+  if(kind==='haste'){hold('hunter-haste','haste');return true}
   if(kind==='hit'&&['skill','ult'].includes(action)){target('hunter-impact',.48,{follow:false});return true}
  }
  if(id==='gunslinger'){
-  if(kind==='overheat'){source('gunslinger-overheat',Math.max(.7,e.until-e.at),{replace:'heat:'+a.key});return true}
-  if(kind==='hit'&&e.fired&&['skill','ult'].includes(action)){target('gunslinger-impact',.70,{follow:false});return true}
-  if(kind==='hit'&&e.projectileResolved&&e.ammo&&action!=='basic'){target('gunslinger-impact',.70,{follow:false});return true}
+  if(kind==='overheat'){source('gunslinger-overheat',Math.max(.12,e.until-e.at),{...track(a,()=>a.overheat>b.time),lingering:true,replace:'heat:'+a.key});return true}
+  if(kind==='wounded'){hold('gunslinger-wound','wounded');return true}
+  if(kind==='hit'&&e.ammo&&['skill','ult'].includes(action)){
+   target('gunslinger-impact',.61,{bonus:e.ammo==='armor-piercing'?2:e.shieldDelta<0?1:0,active:()=>true});return true;
+  }
  }
  if(id==='ember'){
   if(kind==='burn'){hold('ember-burn','burn');return true}
@@ -1177,7 +1188,7 @@ function liveBattleEffect(draw,a,q,e){
  }
  if(id==='paladin'){
   if(kind==='shield'){if(e.shieldDelta>0)target(e.shieldSource==='paladin-ult'?'paladin-dome':'paladin-ward',e.shieldSource==='paladin-ult'?1.45:1.05,{replace:'palward:'+q.key});return true}
-  if(kind==='ward')return true;
+  if(kind==='ward'){hold('paladin-invulnerable','immune');return true;}
   if(kind==='heal'&&action==='ult'){target('paladin-mend',.86);return true}
  }
  if(id==='nightwatch'){
@@ -1194,7 +1205,7 @@ function liveBattleEffect(draw,a,q,e){
   if(kind==='heal'&&['passive','skill'].includes(action)){target('druid-heal',.80);return true}
  }
  if(id==='blossom'){
-  if(kind==='mark'&&action==='basic')return true;
+  if(kind==='mark'&&action==='basic'){target('blossom-petal-mark',.56,{p:xy(e.dst),replace:'petal-mark:'+q.key});return true;}
   if(kind==='weakness'&&action==='skill'){target('blossom-weak',.9);return true}
   if(kind==='sleep'&&action==='ult'){hold('blossom-sleep-target','sleep');return true}
  }
@@ -1203,7 +1214,7 @@ function liveBattleEffect(draw,a,q,e){
   if(kind==='heal'&&action==='basic'){target('cleric-passive',.45);return true}
   if(['heal','cleanse'].includes(kind)&&action==='skill'){target('cleric-skill',.92,{replace:'cleric-quick:'+q.key});return true}
   if(kind==='regen'){hold('cleric-regen','regen');return true}
-  if(['heal','blessing'].includes(kind)&&action==='ult')return true;
+  if(['heal','vitals','blessing'].includes(kind)&&action==='ult'){if((kind==='heal'||kind==='vitals')&&e.delta>0)target('cleric-regen-pulse',.42);return true;}
  }
  return false;
 }
@@ -1232,8 +1243,9 @@ function feedback(e){
  const duoArt=id=>'assets/duo-skill-fx/polished/'+id+'.webp';
  const impactKey='flight:'+e.cast+':'+e.u+':'+e.v;
  const ink=(cue,u,seconds,opts={},when=startAt)=>{
-  if(['burn','crit','attackSlow','ice-chill','ice-freeze','ice-shatter'].includes(kind)||kind==='witchPoison'&&!e.retaliate)when=Math.max(when,strikes.get(impactKey)||0);
+  if(cue==='blossom-petal-mark'||['burn','crit','attackSlow','ice-chill','ice-freeze','ice-shatter'].includes(kind)||kind==='witchPoison'&&!e.retaliate)when=Math.max(when,strikes.get(impactKey)||0);
   if(cue==='gunslinger-impact'&&e.fired&&missile)when+=PaperProjectileSpeed.sample(missile.weapon,e.src,e.dst,{cast:e.cast,source:'hero:'+a.id+':'+a.key,override:H[a.id]?.projectileSpeed,reduced:still}).seconds;
+  if(cue==='gunslinger-wound')when=Math.max(when,strikes.get(impactKey)||0);
   const snapshot=opts.p??xy(u===a?e.src:e.dst),from=opts.from??xy(e.src),to=opts.to??xy(e.dst);
   const dir=opts.dir||Math.sign(to[0]-from[0])||1;
   const anchor=opts.follow===false?null:opts.anchor;
@@ -1378,11 +1390,19 @@ function feedback(e){
   }});
   return;
  }
- if(kind==='alchemyApply'){ink('alchemy-apply',q,.68,{potion:e.potion,anchor:()=>xy(q),active:()=>q.hp>0},at);return;}
+ if(kind==='alchemyApply'){
+  ink('alchemy-apply',q,.68,{potion:e.potion,anchor:()=>xy(q),active:()=>q.hp>0},at);
+  ink('alchemy-potion-hold',q,Math.max(.12,(e.until||at+.65)-at),{
+   potion:e.potion,anchor:()=>xy(q),active:()=>q.hp>0&&q.alchemyEffects?.[e.potion]?.until>b.time,
+   replace:'alchemy-pot:'+q.key+':'+e.potion,lingering:true
+  },at);
+  return;
+ }
  if(kind==='alchemyBlast'){ink('alchemy-blast',q,1.08,{p:where,radius:e.radius,follow:false},at);return;}
  if(kind==='alchemyRefund'){ink('alchemy-refund',q,.62,{anchor:()=>xy(q),active:()=>q.hp>0},at);return;}
- if(kind==='alchemyBrew'||kind==='alchemyDrain')return;
- if(kind==='mech-spawn'){ink('mech-deploy',q,.8,{follow:false},at);return;}
+ if(kind==='alchemyDrain'){ink('alchemy-coolant-tick',q,.40,{anchor:()=>xy(q),active:()=>q.hp>0,replace:'alchemy-drain:'+q.key},at);return;}
+ if(kind==='alchemyBrew')return;
+ if(kind==='mech-spawn'){ink('mech-deploy',q,.8,{follow:false,bonus:e.type==='tower'?1:0},at);return;}
  if(kind==='mech-expire'){
   scheduled.push({at,draw:()=>{if(shown[a.key])shown[a.key].hp=0;}});
   if(e.reason==='expired')ink('mech-expire',a,.68,{follow:false},at);
@@ -1413,13 +1433,24 @@ function feedback(e){
  if(kind==='pierce-arrow'||kind==='rain-arrow'){
   const dst=chest(where,q),seconds=Number(e.travel)||.4;
   scheduled.push({at:startAt,draw:t=>{
-   const source=document.getElementById('u'+a.key);
-   const sprite=source?.querySelector('.motion-frame'),anchor=PaperNormalShot.source(a);
+   const source=document.getElementById('u'+a.key),rain=kind==='rain-arrow',arch=rain&&!still?15:0;
+   const picture=source?.querySelector('.actor > img');
+   if(source&&picture&&acting.has(a.key))frame(a,source,picture,t+.0001);
+   const sprite=source?.querySelector('.motion-frame'),anchor=rain&&sprite?.dataset.sheet==='rain-release'?hunterUpBow:PaperNormalShot.source(a);
    const src=sprite&&anchor?PaperNormalShot.point(sprite,board,anchor):chest(xy(e.src),a);
-   const shot=skillLayer(board,'duo-'+kind,src,t,{dst,seconds,arc:kind==='rain-arrow'&&!still?15:0,image:duoArt(kind==='rain-arrow'?'rain-arrow':'piercing-arrow')});
-   const [x1,y1]=boardPtToPx(src),[x2,y2]=boardPtToPx(dst);
-   shot.node.style.setProperty('--duo-arrow-facing',x2>=x1?'1':'-1');
-   shot.node.style.setProperty('--duo-arrow-angle',Math.atan2(y2-y1,Math.abs(x2-x1))*180/Math.PI+'deg');
+   const shot=skillLayer(board,'duo-'+kind,src,t,{dst,seconds,arc:arch,image:duoArt(rain?'rain-arrow':'piercing-arrow')});
+   shot.node.classList.add('hunter-bow-carrier');shot.node.dataset.source=String(a.key);shot.node.dataset.target=String(q.key);
+   const [x1,y1]=boardPtToPx(src),[x2,y2]=boardPtToPx(dst),rise=board.getBoundingClientRect().height*arch*.02;
+   const direction=Math.sign(x2-x1)||1,existing=shot.follow;
+   shot.node.style.setProperty('--duo-arrow-facing',String(direction));
+   shot.follow=()=>{
+    existing?.();
+    const progress=(shot.a.currentTime||0)/(seconds*1000);
+    shot.node.style.setProperty('--duo-arrow-angle',Math.atan2(y2-y1+(progress>=.5?rise:-rise),Math.max(.1,Math.abs(x2-x1)))*180/Math.PI+'deg');
+   };
+   shot.follow();
+   PaperBattleInk.add(board,{cue:rain?'hunter-rain':'hunter-pierce',id:a.id,p:src,from:src,to:dst,dir:direction,
+    key:(e.cast||0)*37+(e.index||0),size:bodySize[a.id]||1,t,end:t+seconds,overscan:true});
    return shot;
   }});
   return;
@@ -1460,6 +1491,7 @@ function feedback(e){
  if(['basic','skill','ult'].includes(kind)){
   if(a.ally||kind==='basic')acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
   if(a.ally&&kind==='ult'){
+   if(a.id==='hunter')motionSheet(hunterRainRelease);
    let played=false;
    if(!still&&Stage?.mode==='webgl'){
     const slotEl=document.querySelectorAll('.slot')[a.key];
@@ -1495,7 +1527,9 @@ function feedback(e){
   if(a.ally&&a.id==='axeman'&&kind==='skill')ink('axe-windup',a,.43,{anchor:()=>xy(a),active:()=>a.hp>0&&Math.max(a.stun||0,a.frozen||0,a.sleep||0)<=b.time},at+.025);
   if(a.ally&&a.id==='ember'&&kind==='skill')ink('ember-orb-cast',a,.52,{p:xy(e.src)},at+.09);
   if(a.ally&&a.id==='gunslinger'&&['skill','ult'].includes(kind))
-   ink(kind==='skill'?'gunslinger-silver':'gunslinger-sniper',a,.8,{p:xy(e.src)},at+.15);
+   ink(kind==='skill'?'gunslinger-silver':'gunslinger-sniper',a,P.heroBudget.gunslinger.charge[kind],{
+    anchor:()=>xy(a),active:()=>a.hp>0&&Math.max(a.stun||0,a.frozen||0,a.sleep||0)<=b.time
+   },at);
   return;
  }
  if(kind==='hit'&&action==='ult'&&!e.projectileResolved&&a.id==='hunter'){
@@ -1525,6 +1559,11 @@ function feedback(e){
    const origin=PaperNormalShot.point(sprite,board,anchor);
    if(!still&&flight>=.08)Stage?.playProjectileTrail({fromPx:boardPtToPx(origin),toPx:boardPtToPx(chest(xy(q),q)),duration:flight,theme:trailTheme(a,action,kind),width:action==='ult'?30:22,startClock:t});
    shot=PaperNormalShot.shoot(board,origin,()=>chest(xy(q),q),anchor,t,flight,still);
+   if(a.ally&&a.id==='gunslinger'&&e.fired){
+    const to=chest(xy(q),q),heavy=e.ammo==='armor-piercing';
+    PaperBattleInk.add(board,{cue:heavy?'gunslinger-muzzle-heavy':'gunslinger-muzzle-silver',id:a.id,p:origin,from:origin,to,
+     dir:Math.sign(to[0]-origin[0])||1,key:(e.cast||0)*17,size:bodySize[a.id]||1,t,end:t+(heavy?.32:.22),finish:true});
+   }
   }else if(!anchor){
    if(!still&&flight>=.08)Stage?.playProjectileTrail({fromPx:boardPtToPx(from),toPx:boardPtToPx(toward),duration:flight,theme:trailTheme(a,action,kind),width:action==='ult'?30:24,startClock:t});
    shot=PM.shoot(board,fxId,action,from,toward,t,flight);
@@ -1661,20 +1700,27 @@ function frame(u,el,pic,sample=visual){
  }
  const heldChord=u.id==='bard'&&u.bardChord&&u.hp>0;
  if(u.iceChannel||heldChord){pose='cast';drawing=null;}
+ const heldIce=u.id==='frostmage'&&u.hp>0&&u.iceChannel;
+ if(heldIce){
+  pose='cast';
+  drawing={src:frostHoldAtlas,cols:2,rows:1,cell:still?0:Math.floor((sample+.00001)*1.8)%2};
+ }
  const action=u.iceChannel||spin||heldChord?'ult':seq?.type||(drawing?'walk':'');
- if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==action){
-  const n=drawing?.cell??poseSlot(u.id,pose,seq?.type),isBasic=action==='basic';
-  const cols=drawing?.cols??(isBasic?3:PaperGrid.cols),rows=drawing?.rows??(isBasic?1:PaperGrid.rows);
-  const src=drawing?.src||(isBasic?basicAtlas(u.id):atlas(u.id));
+ if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==action||
+  (heldIce&&(layer.dataset.src!==frostHoldAtlas||layer.dataset.cell!==String(drawing.cell)))){
+  const upcast=u.id==='hunter'&&action==='ult'&&pose==='cast';
+  const n=upcast?0:(drawing?.cell??poseSlot(u.id,pose,seq?.type)),isBasic=action==='basic';
+  const cols=upcast?1:(drawing?.cols??(isBasic?3:PaperGrid.cols)),rows=upcast?1:(drawing?.rows??(isBasic?1:PaperGrid.rows));
+  const src=upcast?hunterRainRelease:(drawing?.src||(isBasic?basicAtlas(u.id):atlas(u.id)));
   if(layer.dataset.src!==src){
    layer.dataset.src=src;layer.style.backgroundImage='url("'+src+'")';motionSheet(src);
   }
   layer.style.backgroundSize=(100*cols)+'% '+(100*rows)+'%';
-  layer.dataset.sheet=action==='walk'?'walk':isBasic?'basic':'motion';
+  layer.dataset.sheet=heldIce?'channel':upcast?'rain-release':action==='walk'?'walk':isBasic?'basic':'motion';
   layer.dataset.attackMode=u.reach<2?'melee':'ranged';
   layer.dataset.motion=pose;layer.dataset.facing=dir;layer.dataset.action=action;
   layer.dataset.cell=String(n);
-  layer.style.backgroundPosition=(n%cols)*100/(cols-1)+'% '+(rows===1?0:Math.floor(n/cols)*100/(rows-1))+'%';
+  layer.style.backgroundPosition=(cols===1?0:(n%cols)*100/(cols-1))+'% '+(rows===1?0:Math.floor(n/cols)*100/(rows-1))+'%';
   layer.style.setProperty('--facing',dir);
  }
  // Keep a static paper figure until a slow request resolves, without

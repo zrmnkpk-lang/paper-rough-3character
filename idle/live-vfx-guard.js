@@ -225,7 +225,27 @@ function verdict(c,x,y,h,t,k){
   }
  }
 }
+// The immune flash is a thin standing pale pane, not a second shield dome.
+function invulnerable(c,x,y,h,t,k){
+ const appear=Math.min(1,t*9),out=1-Math.pow(t,5),a=appear*out;
+ const center=y-h*.49,rw=h*.38,rh=h*.46,w=h*.016;
+ for(let side of [-1,1]){
+  const dx=side*rw,z=side*h*.052;
+  c.save();c.translate(x+dx,center);
+  const fill=c.createLinearGradient(-h*.12,0,h*.12,0);
+  fill.addColorStop(0,rgb('186,214,235',0));fill.addColorStop(.49,rgb('211,227,246',a*.42));fill.addColorStop(1,rgb('255,238,189',0));
+  c.fillStyle=fill;c.beginPath();c.moveTo(z,-rh);c.lineTo(-z,rh);c.lineTo(-z+side*h*.13,rh*.7);c.lineTo(z+side*h*.12,-rh*.72);c.closePath();c.fill();
+  line(c,[[z,-rh],[-z,rh]],rgb('239,249,255',a*.86),w);
+  c.restore();
+ }
+ for(let i=0;i<8;i++){
+  const e=noise(i,k),f=noise(i+41,k),m=(t*(.29+e*.6)+f)%1;
+  const dx=(i%2?1:-1)*h*(.09+.40*e),py=y-h*(.13+.85*m);
+  mote(c,x+dx,py,h*(.021+e*.016),i%3?'221,237,255':ivory,a*Math.sin(Math.PI*m),PI/4);
+ }
+}
 const handlers={
+ 'paladin-invulnerable':invulnerable,
  'paladin-ward':(c,x,y,h,t,k)=>ward(c,x,y,h,t,k,false),
  'paladin-dome':(c,x,y,h,t,k)=>ward(c,x,y,h,t,k,true),
  'paladin-mend':(c,x,y,h,t,k)=>mend(c,x,y,h,t,k,'paladin-mend'),
