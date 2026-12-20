@@ -857,6 +857,7 @@ const Paper = (() => {
   }
   function iceCooling(u,m,hit,foes){
    const targets=foes().sort(by(q=>gap(u,q))).slice(0,2);
+   const multiplier=heroBudget.iceTick('skill',m,targets.length)/heroBudget.effectScale('skill');
    for(const q of targets){
     const active={source:u.key,until:t+ice.coolingSeconds};
     q.iceCoolingEffect=active;q.iceCooling=active.until;
@@ -864,7 +865,7 @@ const Paper = (() => {
     for(let i=1;i<=ice.coolingSeconds;i++)queue(i,()=>{
      if(!q.hp||q.iceCoolingEffect!==active)return;
      const before=q.hp+q.shield;
-     hit(q,ice.coolingDamage*sg(m)/heroBudget.effectScale('skill'),{projectileResolved:true,dot:true});
+     hit(q,multiplier,{projectileResolved:true,dot:true});
      if(before>q.hp+q.shield)emit('ice-cooling-tick',u,q);
      if(i===ice.coolingSeconds&&q.iceCoolingEffect===active){
       q.iceCooling=0;q.iceCoolingEffect=null;
@@ -885,7 +886,7 @@ const Paper = (() => {
      const inside=foes().filter(q=>gap(center,q)<=ice.fieldRadius+clockEps);
      for(const q of inside){
       const before=q.hp+q.shield;
-      hit(q,ice.fieldDamage*sg(z)/heroBudget.effectScale('ult'),{projectileResolved:true,dot:true});
+      hit(q,heroBudget.iceTick('ult',z,inside.length)/heroBudget.effectScale('ult'),{projectileResolved:true,dot:true});
       if(before>q.hp+q.shield)emit('ice-field-tick',u,q);
      }
      if(i===seconds&&u.iceChannel===channel)u.iceChannel=null;
