@@ -39,8 +39,8 @@ for(let p=0;p<=P.skillCap;p++){
  assert.equal(impacts.length,8);close(enemy.rage,37*n+received);
 }
 {
- const {b,hero}=duel('frostmage',5);assert.equal(hero.rage,25);
- hero.rage=99;hero.cd=0;b.step();assert.equal(hero.rage,100);
+ const {b,hero}=duel('frostmage',5);assert.equal(hero.rage,0);
+ hero.rage=99;hero.cd=99;for(let i=0;i<4;i++)b.step();assert.equal(hero.rage,100);
  hero.cd=0;b.step();assert.equal(hero.rage,0);assert(b.events.some(e=>e.kind==='ult'));
 }
 console.log('Natural rage, 3/1.5, both sides, Lv0–5 bonuses, passive gains, shields, immunity and multihit dedupe OK');
@@ -54,7 +54,7 @@ for(const id of ['hunter','paladin','frostmage']){
   const preview=P.battle(r,{preview:true}),start=P.battle(r);
   assert.ok(preview.units.every(u=>!u.rage&&!u.shield));
   for(const u of start.units){
-   assert.equal(u.rage,u.ally&&id==='frostmage'?25:0);
+   assert.equal(u.rage,0);
    assert.equal(u.shield,0); // Timed skills start at the open-of-combat tick, not on construction.
    u.rage=99;u.shield=999;
   }

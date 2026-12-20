@@ -31,7 +31,14 @@ const PaperHeroBudget=(()=>{
   chillThreshold:100,chillSeconds:15,chillGain:Object.freeze([8,10,12,14,16,16]),
   freezeSeconds:Object.freeze([2.5,3,3.3,3.6,4,4]),shatterDamage:2
  });
+ const mech=Object.freeze({
+  ascension:Object.freeze([.08,.10,.1333333333,.1666666667,.20,.20]),extraLife:5,
+  guardHP:Object.freeze([.20,.25,.30,.35,.40,.40]),guardRadius:2,guardTaunt:5,guardLife:30,guardCooldown:15,
+  guardBlastRadius:2.8,guardBlastDamage:2,
+  towerPower:Object.freeze([.4,.5,.65,.8,1,1]),towerHP:.10,towerLife:25,doubleLife:15,towerSpeed:20,windup:.31
+ });
  const redesign=Object.freeze({
+  tinkerer:['精工｜全队技能与被动产生的护盾 +25%','机械飞升','机械造物·嘲讽机甲','机械造物·炮台机甲'],
   frostmage:['霜律｜全队（含自己）小技能冷却缩短 20%','寒意','极速冷却','极寒领域'],
   stormcaller:['乘风而起｜开场狂风掠过战场：友军攻速 +15%，敌军移速 −15%，持续 6 秒','逆风侵蚀','穿阵劲风','涡旋'],
   gunslinger:['远距火力｜我方远程英雄（含自身）射程 +1；伤害随实际距离线性提高，5 单位及以上 +15%','枪管过热','快速飞弹','穿甲狙击'],
@@ -49,7 +56,7 @@ const PaperHeroBudget=(()=>{
  const blossomWeakness=l=>[.25,.30,.33,.36,.40,.40][level(l)];
  const blossomSleep=l=>[2,2.5,3,3.5,4,6][level(l)];
  const druidVines=l=>[[2,.20],[2.5,.25],[3,1/3],[3.5,5/12],[4,.5],[3,.5]][level(l)];
- const redesignedCooldown=id=>({nightwatch:15,druid:15})[id]||8;
+ const redesignedCooldown=id=>({nightwatch:15,druid:15,tinkerer:mech.guardCooldown})[id]||8;
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
  const authoredTotal=(kind,l)=>(authoredBase[kind]??authoredBase.basic)*factors[level(l)];
  const isCapstone=l=>level(l)===skillCap;
@@ -306,6 +313,12 @@ const PaperHeroBudget=(()=>{
   const out=(x,kind=k)=>pct(x*effectScale(kind)),ward=(x,kind=k)=>out(x*EFFECT_BUDGET.shield,kind);
   let mechanic,capstone;
   switch(id){
+   case 'tinkerer':
+    if(i===0){mechanic='自身最大生命和攻击力各提高 '+pct(mech.ascension[level(l)])+'。';capstone='自身召出的嘲讽机甲和炮台各延长 5 秒。';}
+    if(i===1){mechanic='在最近敌人身后约 1 单位处放置固定嘲讽机甲，生命为巧匠最大生命的 '+pct(mech.guardHP[level(l)])+'。登场嘲讽半径 2 内敌人 5 秒；存在 30 秒或直到被摧毁。基础冷却 15 秒。';capstone='到时消失或被摧毁时，对半径 2.8 内敌人造成巧匠 200% 攻击力的伤害。';}
+    if(i===2){mechanic='在身后约 1 单位处放置 '+(f?'两座固定炮台，各持续 15 秒':'一座固定炮台，持续 25 秒')+'。每座拥有巧匠 '+pct(mech.towerPower[level(l)])+' 攻击力和 '+pct(mech.towerHP)+' 最大生命，可攻击全场敌人，使用巧匠的基础攻击间隔。';capstone='改为召唤两座炮台；每座基础持续时间由 25 秒降至 15 秒。';}
+    break;
+
    case 'frostmage':
     if(i===0){mechanic='每次造成有效伤害，施加 '+ice.chillGain[level(l)]+' 点寒意，持续 15 秒；后续命中刷新。寒意满 100 点扣除 100 点、保留余量，使目标冻结 '+sec(ice.freezeSeconds[level(l)])+'。';capstone='触发冻结时额外造成 200% 攻击力伤害；这次伤害不叠寒意。';}
     if(i===1){mechanic='对最近的最多 2 名敌人施加极速冷却 6 秒。每秒造成 '+pct(ice.coolingDamage*g)+' 攻击力伤害，并叠加一次寒意。基础冷却 12 秒。';capstone='战斗开始时立即释放一次，此次施法进入正常冷却。';}
@@ -383,7 +396,7 @@ const PaperHeroBudget=(()=>{
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,raw,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,mech,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

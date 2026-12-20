@@ -268,7 +268,7 @@ function info(id,skills=[0,0,0]){
  return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">主将 · '+h.leader+'</p><p>普攻 · '+h.basic+'　对一个敌人造成 100% 攻击力伤害，不含被动和其他增益。</p>'+h.moves.map(([title],i)=>{
   const level=skills[i]??0;
   return '<details><summary>'+P.tracks[i]+' · '+title+'　Lv.'+level+' / ' +HERO_SKILL_CAP+'</summary><p>'+skillUi(id,i,level)+'</p></details>';
- }).join('');
+ }).join('')+(id==='tinkerer'?'<p><a href="mechanical-review.html" target="_blank" rel="noopener">查看两张机械造物卡</a></p>':'');
 }
 function tavernSignMarkup(showSub=true){
  return '<span class="tavern-hanging-sign" aria-hidden="true">'+signBracketSvg+
@@ -803,6 +803,32 @@ function scenery(ch){
  return '<div class="stage-props" aria-hidden="true">'+['left','right'].map(side=>
   '<img class="prop prop-'+side+'" src="assets/scenery/'+theme+'-'+side+'.webp" alt="" draggable="false" decoding="async">').join('')+'</div>';
 }
+const mechAsset=type=>'assets/constructs/'+type+'.webp?v=1';
+function ensureMech(u,board=A.querySelector('.board')){
+ let node=document.getElementById('u'+u.key);
+ if(node||!u.summon||!board)return node;
+ const type=u.summon, name=type==='guard'?'嘲讽机甲':'炮台机甲', art=mechAsset(type);
+ node=document.createElement('div');node.id='u'+u.key;
+ node.className='unit friend mech-unit mech-'+type;node.dataset.mech=type;
+ node.style.cssText=unitLoc(u);node.setAttribute('aria-label',name);
+ const head=type==='tower'?'<span class="mech-head"><img alt="" draggable="false" src="'+art+'"><i class="mech-muzzle-anchor"></i></span>':'';
+ node.innerHTML='<div class="actor mech-body"><img class="mech-base" draggable="false" alt="'+name+'" src="'+art+'">'+head+'</div>'+
+  meter('life',100)+shieldMeter(u)+'<em class="unit-statuses"></em><span class="mech-label">'+name+'</span>';
+ board.append(node);shown[u.key]={...u,shieldPeak:u.shield};
+ return node;
+}
+function syncMechArt(u,node,t){
+ const aim=u.mechAim;
+ if(!aim)return;
+ const p=xy(u),d=aim.dest,dy=d[1]-p[1],dx=d[0]-p[0],shot=aim.shot,elapsed=shot===null?0:t-shot;
+ const active=shot===null?'aim':elapsed<.17?'recoil':elapsed<.36?'return':'idle';
+ const effort=active==='aim'?.52:active==='recoil'?1:active==='return'?Math.max(0,(.36-elapsed)/.19):0;
+ const recoil=active==='recoil'||active==='return'?Math.max(0,1-elapsed/.36)*7:0;
+ node.dataset.mechPose=active;node.dataset.mechFacing=dx<0?'left':'right';
+ node.style.setProperty('--mech-face',dx<0?-1:1);
+ node.style.setProperty('--mech-tilt',Math.max(-.27,Math.min(.27,Math.atan2(dy,Math.max(3,Math.abs(dx)))))*effort+'rad');
+ node.style.setProperty('--mech-kick',(dx<0?1:-1)*(lessMotion.matches?0:recoil)+'px');
+}
 function field(fight=false){
  warmParty(r.party.map(p=>p.id));
  const st=P.stages[r.stage];Stage?.clearBattleFX?.();Stage?.setScene('battle',{chapter:st.ch});
@@ -1121,7 +1147,8 @@ function liveBattleEffect(draw,a,q,e){
 }
 function feedback(e){
  const a=b.units[e.u],q=b.units[e.v];if(!a||!q)return;
- const el=document.getElementById('u'+q.key),board=el?.parentNode;if(!board)return;
+ const board=A.querySelector('.board');if(!board)return;
+ const el=ensureMech(q,board);ensureMech(a,board);if(!el)return;
  const fxId=a.ally?a.id:enemyArt(a);
  const {at,action,kind}=e,off=e.delayed||!["basic","skill","ult"].includes(action)?0:PM.release(action);
  const missile=PaperNormalShot.source(a),anchor=action==='basic'||e.fired?missile:null;
@@ -1153,7 +1180,33 @@ function feedback(e){
     cue,id:a.id,key:(e.cast||0)*641+u.key*7+(e.index??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };
- const owned=liveBattleEffect(ink,a,q,e);
+ if(kind==='mech-spawn'){ink('mech-deploy',q,.8,{follow:false},at);return;}
+ if(kind==='mech-expire'){
+  scheduled.push({at,draw:()=>{if(shown[a.key])shown[a.key].hp=0;}});
+  if(e.reason==='expired')ink('mech-expire',a,.68,{follow:false},at);
+  return;
+ }
+ if(kind==='mech-burst'){ink('mech-burst',a,.93,{follow:false,radius:e.radius},at);return;}
+ if(kind==='mech-taunt-pulse'){ink('mech-taunt',a,.81,{follow:false,radius:e.radius},at);return;}
+ if(kind==='taunt'&&a.summon){ink('mech-impact',q,.44,{p:chest(where,q),follow:false},at);return;}
+ if(kind==='mech-aim'){a.mechAim={dest:where,shot:null};return;}
+ if(kind==='mech-shot'){
+  a.mechAim={dest:where,shot:at};
+  scheduled.push({at,inkEnd:at+e.travel+.38,draw:t=>{
+   const actor=document.getElementById('u'+a.key);
+   if(!actor)return null;
+   syncMechArt(a,actor,visual);
+   const muzzle=actor.querySelector('.mech-muzzle-anchor').getBoundingClientRect(),br=board.getBoundingClientRect();
+   const origin=[(muzzle.left-br.left)*100/br.width,(muzzle.top-br.top)*100/br.height],to=chest(xy(q),q);
+   const common={id:a.id,key:e.cast,from:origin,to,dir:Math.sign(to[0]-origin[0]),size:.75,t,finish:true};
+   PaperBattleInk.add(board,{...common,cue:'mech-muzzle',p:origin,end:t+.28});
+   PaperBattleInk.add(board,{...common,cue:'mech-shot',p:origin,moving:true,toAnchor:()=>chest(xy(q),q),end:t+e.travel});
+   return null;
+  }});
+  return;
+ }
+ if(kind==='mech-impact'){ink('mech-impact',q,.44,{p:chest(where,q),follow:false},at);return;}
+ const owned=(a.summon&&kind==='hit')||liveBattleEffect(ink,a,q,e);
  if(['haste','stealth','dodge','crit','execution-chain','teleport','thorns-hit','overheat'].includes(kind))return;
  if(kind==='pierce-arrow'||kind==='rain-arrow'){
   const dst=chest(where,q),seconds=Number(e.travel)||.4;
@@ -1418,12 +1471,12 @@ function enemyBeat(u,el,sample=visual){
 }
 function sync(){
  for(const u of b.units){
-  const el=document.getElementById('u'+u.key),pic=el.querySelector('img');
+  const el=ensureMech(u);if(!el)continue;const pic=el.querySelector('img');
   el.style.cssText=unitLoc(u);
   const visible=shown[u.key];
   const live=visible.hp>.001;
   el.classList.toggle('dead',!live);el.classList.toggle('moving',u.walk&&live);
-  if(u.ally)frame(u,el,pic);else enemyBeat(u,el);
+  if(u.summon)syncMechArt(u,el,visual);else if(u.ally)frame(u,el,pic);else enemyBeat(u,el);
   const hp=100*Math.max(0,Math.min(1,visible.hp/u.max))+'%';
   el.querySelector('.life i').style.width=hp;
   const shieldBar=el.querySelector('.shield-meter'),hasShield=visible.shield>.001;
@@ -1439,7 +1492,7 @@ function sync(){
   el.classList.toggle('has-slow-heal',live&&u.regen>b.time);
   if(!u.ally)el.querySelector('.enemy-rage i').style.width=u.rage+'%';
   syncUnitStatuses(u,el,b.time);
-  if(u.ally){
+  if(u.ally&&!u.summon){
    const s=document.querySelectorAll('.slot')[u.key];s.querySelector('.life i').style.width=hp;
    s.querySelector('.rage i').style.width=u.rage+'%';s.querySelector('small').textContent=Math.floor(u.rage);s.classList.toggle('down',!live);
    const ultDur=webglUlts.has(u.key)&&Stage?.mode==='webgl'&&!lessMotion.matches?1.08:2;

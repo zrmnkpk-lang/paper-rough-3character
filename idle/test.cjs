@@ -138,8 +138,8 @@ for(const id of P.ids){
  assert(!P.pool(r).some(x=>x.id===id));
  for(const kind of ['basic','skill','ult']){
   const b=P.battle(r),u=b.units[0],enemy=b.units.find(x=>!x.ally);
-  // A Lv.5 Shadowstep consumes its opening cast before ordinary action checks.
-  if(id==='warden')for(let j=0;j<24;j++)b.step();
+  // Lv.5 Shadowstep and Rapid Cooling consume their opening casts before ordinary action checks.
+  if(id==='warden'||id==='frostmage')for(let j=0;j<24;j++)b.step();
   u.hp*=.5;u.x=enemy.x;u.y=enemy.y+.5;u.cd=0;u.skill=kind==='skill'?0:5;u.rage=kind==='ult'?100:0;
   b.step();assert(b.events.some(e=>e.kind===kind&&e.u===0),id+' '+kind);
   if(kind==='basic'){const count=b.events.filter(e=>e.kind==='hit'&&e.u===0).length;assert(id==='blossom'?count>=1&&count<=3:count===1,id+' basic hit count');}
@@ -180,10 +180,12 @@ assert.equal(P.ids.length,18);
   assert(P.join(r,r.offer[0],rand));
  }
 }
-for(const [id,fx] of Object.entries({alchemist:'gift',blossom:'sleep',witchdoctor:'heal',tinkerer:'shield',stormcaller:'hit'})){
+for(const [id,fx] of Object.entries({alchemist:'gift',blossom:'sleep',witchdoctor:'heal',tinkerer:'mech-spawn',stormcaller:'wind-vortex'})){
  const r=P.run(id);P.join(r,id);P.join(r,r.offer[0]);P.join(r,r.offer[0]);r.party[0].skills=[3,3,3];
  const b=P.battle(r),u=b.units[0],q=b.units[3];u.hp/=2;u.x=q.x;u.y=q.y+.5;u.cd=0;u.rage=100;
- assert(u.reach>2);b.step();assert(b.events.some(e=>e.u===0&&e.kind===fx),id);
+ assert(u.reach>2);
+ const seen=[];for(let t=0;t<15;t++){b.step();seen.push(...b.events);}
+ assert(seen.some(e=>e.u===0&&e.kind===fx),id);
 }
 // Units have no body collision, never push other units, and are never stuck behind same-row teammates.
 {
@@ -259,9 +261,10 @@ for(const [id,fx] of Object.entries({alchemist:'gift',blossom:'sleep',witchdocto
  assert.deepEqual(old.party[0].skills,[1,5,4]);
  const frost=fresh.party.find(p=>p.id==='frostmage');
  for(const level of [4,5]){
-  frost.skills[0]=level;
-  const unit=P.battle(fresh).units.find(u=>u.id==='frostmage');
-  assert.equal(unit.skill,level===5?0:3.5,'only Lv.5 unlocks ready-on-entry');
+  frost.skills[1]=level;
+  const fight=P.battle(fresh),unit=fight.units.find(u=>u.id==='frostmage');
+  assert.equal(unit.skill,3.5,'formations preserve the base pre-combat timer');
+  fight.step();assert.equal(fight.events.some(e=>e.kind==='ice-cooling'&&e.u===unit.key),level===5,'only Lv.5 Rapid Cooling opens with an actual cast');
  }
  console.log('Hero upgrades 1→5, old capstone migration, pending reward, and Lv.5 opening proc verified.');
 }

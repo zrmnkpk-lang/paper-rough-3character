@@ -1058,74 +1058,11 @@ const PaperHeroSkills = {
     }
   },
   "hero:tinkerer": {
-    "main": {
-      "name": "铆钉",
-      "copy": "用手边的工具，砸中没来得及闪开的人。",
-      "mechanic": "远程单体，100%攻击伤害；当前出手立绘为掷扳手。",
-      "status": "live",
-      "motif": "tool",
-      "palette": [
-        "#f2d59e",
-        "#bc9168",
-        "#6a6054"
-      ],
-      "phases": [
-        "调转手中扳手",
-        "工具沿短弧旋转",
-        "命中震落铜色小铆片"
-      ]
-    },
-    "passive": {
-      "name": "补片",
-      "copy": "每两次出击，就能腾出一片材料补给友军。",
-      "mechanic": "现役机制与倍率从战斗规则读取。",
-      "status": "live",
-      "motif": "ward",
-      "palette": [
-        "#f2d59e",
-        "#bc9168",
-        "#6a6054"
-      ],
-      "phases": [
-        "零件在腰包中对齐",
-        "铜片拼向虚弱友军",
-        "满级回片护住巧匠"
-      ]
-    },
-    "skill": {
-      "name": "棘轮夹",
-      "copy": "地面上一合一响，就是一只锁足的机关。",
-      "mechanic": "现役机制与倍率从战斗规则读取。",
-      "status": "live",
-      "motif": "tool",
-      "palette": [
-        "#f2d59e",
-        "#bc9168",
-        "#6a6054"
-      ],
-      "phases": [
-        "齿轮张开棘齿",
-        "扳机咬合目标",
-        "满级副轮卡住另一人"
-      ]
-    },
-    "ult": {
-      "name": "折叠城垒",
-      "copy": "一叠薄板展开，转眼立成护城墙。",
-      "mechanic": "现役机制与倍率从战斗规则读取。",
-      "status": "live",
-      "motif": "ward",
-      "palette": [
-        "#f2d59e",
-        "#bc9168",
-        "#6a6054"
-      ],
-      "phases": [
-        "放下紧扣的折板",
-        "多块护板逐格展开",
-        "满级榫点亮起减伤外框"
-      ]
-    }
+    "leader": {"name":"精工","copy":"沿用巧匠的护层工艺。","mechanic":"全队技能与被动产生的护盾 +25%，含机甲可获得的护盾。","status":"live","motif":"gear","palette":["#ffe8ae","#ad7444","#37301f"],"phases":["纯数值","护盾增幅","常驻"]},
+    "main": {"name":"铆钉","copy":"将手中扳手向目标掷出。","mechanic":"100% 攻击力单体伤害。","status":"live","motif":"gear","palette":["#ffdf95","#c99553","#4d3943"],"phases":["举起扳手","向前挥","扳手脱手飞出"]},
+    "passive": {"name":"机械飞升","copy":"更结实的骨架和更强的工艺。","mechanic":"提高自身生命和攻击力，满级延长两种造物存续 5 秒。","status":"live","motif":"gear","palette":["#ffe4ac","#c78c5d","#664d33"],"phases":["角色属性增长","开战无额外提示","满级延长造物寿命"]},
+    "skill": {"name":"机械造物·嘲讽机甲","copy":"在敌人身后竖起机械重盾。","mechanic":"固定、可摧毁；登场嘲讽，满级移除时爆开。","status":"live","motif":"gear","palette":["#ffdda0","#a86041","#513e37"],"phases":["闭合甲片落位","重盾展开，警示气浪","装置退场，满级碎甲爆炸"]},
+    "ult": {"name":"机械造物·炮台机甲","copy":"身后展开一座全场瞄准的固定炮台。","mechanic":"炮台有独立生命、朝向和开火间隔；满级两座但持续更短。","status":"live","motif":"gear","palette":["#d3ecbf","#ab855b","#315453"],"phases":["基座展开","炮头瞄准","炮口闪光与后坐，底座不动"]}
   },
   "hero:stormcaller": {
     "leader": {"name":"乘风而起","copy":"狂风自左向右扫过战场。","mechanic":"开场使友军攻速 +15%、敌军移速 −15%，持续 6 秒。","status":"live","motif":"wind","palette":["#e5faff","#81aeb8","#465a6b"],"phases":["左缘凝起风压","斜卷尘叶扫过两军","己方风纹上扬，敌方脚边风纹绊落"]},
