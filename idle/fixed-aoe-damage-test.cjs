@@ -11,14 +11,14 @@ function fixture(stage,id){
  for(const q of b.units)Object.assign(q,{hp:1e4,max:1e4,power:100,cd:200,skill:200,rage:0,reach:20,x:2.6,y:q.ally?4:2,nextGuard:200});
  return {b,heroes:b.units.filter(q=>q.ally),foes:b.units.filter(q=>!q.ally)};
 }
-for(const rank of [4,5])for(let n=1;n<=5;n++){
+for(const rank of [0,1,2,3,4,5])for(let n=1;n<=5;n++){
  const {b,heroes:[druid],foes}=fixture(47);
  assert(foes.length>=5);foes.slice(n).forEach(q=>{q.hp=0});
  druid.skills[2]=rank;druid.rage=100;druid.cd=0;
  b.step();const caught=b.events.filter(e=>e.kind==='root'&&e.u===druid.key);
  assert.equal(caught.length,Math.min(n,rank===5?5:3));
  const dot=[];while(b.time<4.7){b.step();dot.push(...b.events.filter(e=>e.kind==='hit'&&e.dot&&e.u===druid.key));}
- for(const q of foes.slice(0,n))eq(dot.filter(e=>e.v===q.key).reduce((sum,e)=>sum-e.delta,0),caught.some(e=>e.v===q.key)?(rank===5?48:80):0);
+ for(const q of foes.slice(0,n))eq(dot.filter(e=>e.v===q.key).reduce((sum,e)=>sum-e.delta,0),caught.some(e=>e.v===q.key)?[200,250,300,350,400,240][rank]:0);
 }
 for(const {id,stage,slot,amount,cap} of [
  {id:'marsh-caller',stage:0,slot:'skill',amount:225,cap:2},

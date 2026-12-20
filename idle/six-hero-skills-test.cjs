@@ -29,7 +29,7 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
  foes[2].x=u.x;foes[2].y=u.y-2.81;
  const ev=cast('skill');assert.equal(ev.find(e=>e.kind==='taunt').v,foes[0].key);
  close(u.shield,28*1.5*1.25);assert.equal(foes[1].taunt,0);
- const ult=cast('ult');assert.deepEqual(ult.filter(e=>e.kind==='stun').map(e=>e.v),[foes[0].key]);assert.ok(foes[1].taunt>0);assert.equal(foes[2].taunt,0);
+ const ult=cast('ult');assert.equal(ult.filter(e=>e.kind==='hit').length,2);ult.filter(e=>e.kind==='hit').forEach(e=>close(-e.delta,28*3.4375));assert.deepEqual(ult.filter(e=>e.kind==='stun').map(e=>e.v),[foes[0].key]);assert.ok(foes[1].taunt>0);assert.equal(foes[2].taunt,0);
  const opened=fixture('nightwatch');const lead=opened.step(1);assert.equal(lead.filter(e=>e.kind==='taunt').length,3);assert.ok(opened.foes.every(q=>q.taunt===5));
 }
 {
@@ -59,7 +59,7 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
  assert.equal(cast('skill').filter(e=>e.kind==='thorns').length,2);
  const vine=cast('ult');assert.equal(vine.filter(e=>e.kind==='root').length,3);
  const targets=foes.map(q=>q.hp);const dots=step(61);assert.equal(dots.filter(e=>e.dot).length,9);
- foes.forEach((q,i)=>close(targets[i]-q.hp,33*.48));
+ foes.forEach((q,i)=>close(targets[i]-q.hp,33*2.4));
 }
 {
  const {u,foes,cast,step}=fixture('blossom',{levels:[5,5,4]});
@@ -67,6 +67,18 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
  const sleep=cast('ult');assert.equal(sleep.filter(e=>e.kind==='sleep').length,3);assert.equal(sleep.filter(e=>e.kind==='hit').length,0);
  const improved=fixture('blossom',{levels:[1,1,5]});improved.cast('ult');close(improved.foes[0].sleep-improved.b.time,6,'Lv5 sleep capped at 6 even as captain');
  const until=foes[0].sleep;foes[0].y=2;cast('basic');assert.equal(foes[0].sleep,until);assert.ok(u.hp>0);
+}
+{
+ const {u,others,cast,step}=fixture('cleric',{captain:'warden',levels:[0,0,0]});
+ const target=others[0];target.hp=100;target.max=1500;
+ const now=target.hp;const heal=cast('skill').find(e=>e.kind==='heal');
+ assert.equal(heal.v,target.key);close(target.hp-now,u.power*2.7);
+ [u,...others].forEach(q=>{q.hp=100;q.max=1500;});
+ cast('ult');const events=step(200);
+ for(const q of [u,...others]){
+  const ticks=events.filter(e=>e.kind==='heal'&&e.u===u.key&&e.v===q.key);
+  assert.equal(ticks.length,10);close(ticks.reduce((sum,e)=>sum+e.delta,0),u.power*2.4);
+ }
 }
 {
  const {u,others,cast,step}=fixture('cleric',{levels:[5,5,1]});

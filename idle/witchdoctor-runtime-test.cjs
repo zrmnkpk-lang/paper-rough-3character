@@ -32,7 +32,7 @@ for(const lead of ['ember','witchdoctor']){
  // Basic hit gains no DoT bonus and ultimate direct likewise.
  const before=q.hp;
  cast(w,'ult');run(.7);
- close(before-q.hp,150);
+ close(before-q.hp,225);
 }
 {
  const {w,allies,foes,run,cast}=scene();
@@ -63,11 +63,11 @@ for(const rank of [1,5]){
  const prev=q.hp;cast(w,'ult');
  const list=run(.7),bursts=list.filter(e=>e.kind==='witchBurst');
  a.equal(new Set(bursts.map(ev=>ev.v)).size,3);
- close(prev-q.hp,(rank===5?300:150)+15*(200/6)*1.35);
+ close(prev-q.hp,(rank===5?450:225)+15*(200/6)*1.35);
  a.ok(q.witchPoisons.includes(foreign));a.equal(q.alchemyEffects.toxin,alchemy);
  a.equal(q.witchPoisons.filter(layer=>layer.source===w).length,rank===5?3:0);
  run(1);
- close(prev-q.hp,(rank===5?300+3*24*1.35:150)+15*(200/6)*1.35);
+ close(prev-q.hp,(rank===5?450+3*24*1.35:225)+15*(200/6)*1.35);
 }
 {
  const choices=[];

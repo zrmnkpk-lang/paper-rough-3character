@@ -785,7 +785,7 @@ const Paper = (() => {
       const ax=q.x-origin.x,ay=q.y-origin.y,along=ax*vx+ay*vy,dist=Math.abs(ax*vy-ay*vx);
       if(!seen.has(q.key)&&along>=start-.09&&along<=end+.09&&dist<=heroBudget.duo.pierceHalfWidth+1e-8){
        seen.add(q.key);
-       hit(q,heroBudget.authoredTotal('skill',Math.min(4,m)),{projectileResolved:true,onDamage:is5(m)?v=>stun(u,v,t+2):null});
+       hit(q,heroBudget.hunterPierceDamage(m)/heroBudget.effectScale('skill'),{projectileResolved:true,onDamage:is5(m)?v=>stun(u,v,t+2):null});
       }
      }});
     }
@@ -798,7 +798,7 @@ const Paper = (() => {
     const q=i===0&&v?.hp?v:pool[Math.floor(combatRng()*pool.length)];
     const travel=.36+gap(u,q)*.055;
     emit('rain-arrow',u,q,0,0,{travel,index:i});
-    queue(travel,()=>{if(q.hp)hit(q,.65*sg(z),{projectileResolved:true,critBonus:is5(z)?.20:0});});
+    queue(travel,()=>{if(q.hp)hit(q,heroBudget.hunterRainDamage(z)/heroBudget.effectScale('ult'),{projectileResolved:true,critBonus:is5(z)?.20:0});});
    });
   }
   const windPosition=q=>({x:q.x,y:q.y});
@@ -1479,7 +1479,7 @@ const Paper = (() => {
     case 'cleric':{
      const q=v;if(!q?.hp)return;
      if(is5(m)&&hasDebuff(q))clean(u,q);
-     heal(u,q,power*1.8*strength);return;
+     heal(u,q,power*heroBudget.support.clericBurst*strength);return;
     }
     case 'ember':{
      if(!v?.hp)return;
@@ -1521,7 +1521,7 @@ const Paper = (() => {
     }
     case 'nightwatch':{
      const selected=rangeEnemies(u,2.8).map(q=>[q,Boolean(activeTaunt(q))]);
-     selected.forEach(([q,wasTaunted])=>{hit(q,strength);if(q.hp){taunt(u,q,5);if(wasTaunted)stun(u,q,t+2.5);}});return;
+     selected.forEach(([q,wasTaunted])=>{hit(q,heroBudget.support.nightwatchQuake*strength);if(q.hp){taunt(u,q,5);if(wasTaunted)stun(u,q,t+2.5);}});return;
     }
     case 'druid':{
      const choices=foes(),selected=pick(choices,combatRng,is5(z)?5:3);
@@ -1533,14 +1533,14 @@ const Paper = (() => {
     case 'cleric':{
      team().forEach(q=>{
       const duration=buffDuration(q,10),effect={until:t+duration};q.regenEffect=effect;q.regen=effect.until;emit('regen',u,q,0,0,{until:q.regen});
-      buffTicks(duration,1,(fraction)=>{if(q.regenEffect===effect)heal(u,q,power*.09*strength*fraction);});
+      buffTicks(duration,1,(fraction)=>{if(q.regenEffect===effect)heal(u,q,power*heroBudget.support.clericRegenTick*strength*fraction);});
      });return;
     }
     case 'ember':queue(.62,()=>{
      if(!u.hp)return;
      const start=u.y,end=arena.y0,travel=Math.max(.1,(start-end)/4)/1.5;
      emit('firewave',u,u,0,0,{travel,width:4,src:{x:u.x,y:start},dst:{x:u.x,y:end}});
-     firewaves.push({u,x:u.x,start,end,time:t,travel,front:start,hit,strength,seen:new Set(),prior:new Map(foes().map(q=>[q.key,{x:q.x,y:q.y}])),action,cast,credited});
+     firewaves.push({u,x:u.x,start,end,time:t,travel,front:start,hit,multiplier:heroBudget.emberWaveDamage(z)/heroBudget.effectScale('ult'),seen:new Set(),prior:new Map(foes().map(q=>[q.key,{x:q.x,y:q.y}])),action,cast,credited});
     });return;
    }
   }
@@ -1566,7 +1566,7 @@ const Paper = (() => {
      const f=Math.abs(right-left)<clockEps?1:Math.max(0,Math.min(1,-left/(right-left)));
      const x=old.x+(v.x-old.x)*f;
      if(Math.abs(x-w.x)<=2+clockEps){
-      w.seen.add(v.key);w.hit(v,10/3*w.strength,{projectileResolved:true});
+      w.seen.add(v.key);w.hit(v,w.multiplier,{projectileResolved:true});
      }
     }
     action='';credited=null;delayed=false;w.front=next;
