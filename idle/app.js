@@ -369,7 +369,7 @@ function beginNewCampaign(fromCover){
  const existing=r||readCampaign();
  if(existing){
   try{storyLocal.removeItem(key)}catch{
-   popup('<h2>暂时无法覆盖存档</h2><p>浏览器无法清除现有存档，原进度未改动。</p>');return;
+   noticeDialog('暂时无法覆盖存档','浏览器无法清除现有存档，原进度未改动。');return;
   }
  }
  if(D.open)D.close();
@@ -381,7 +381,7 @@ function beginNewCampaign(fromCover){
 function startNewFromCover(){
  if(r||bookStage!=='cover'||!A.querySelector('.book-cover'))return;
  if(unfinishedCampaign()){
-  popup('<h2>开始新游戏？</h2><p>开始后会覆盖当前未完成的冒险，旧进度无法恢复。</p>'+btn('confirm-new','确认开始新游戏','plain'));
+  confirmDialog('开始新游戏？','开始后会覆盖当前未完成的冒险，旧进度无法恢复。','confirm-new','确认开始新游戏');
  }else beginNewCampaign(true);
 }
 function openBookFromCover(){
@@ -896,10 +896,32 @@ function render(opts){
  else if(r.phase==='end'){Stage?.setScene('finale');Stage?.releaseUnused();A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+reportStrip()+btn('reset','重写旅程','gold')+'</section>';}
  else cards();
 }
-function popup(markup,closeMarkup=btn('close','返回','gold')){
- if(!D.open){visited=paused;paused=true;Stage?.pause();cancelAnimationFrame(tick);cancelAnimationFrame(loadingRaf);A.querySelector('.battle')?.classList.add('is-paused')}
- D.innerHTML=markup+closeMarkup;
- if(!D.open)D.showModal();
+const bookDivider='<div class="book-dialog-rule" aria-hidden="true"><i></i><b>☽</b><i></i></div>';
+function bookDialogButton(cmd,label,tone='gold'){
+ return '<button type="button" class="book-dialog-btn is-'+tone+'" data-cmd="'+cmd+'">'+label+'</button>';
+}
+function bookDialogFrame(contents){
+ return '<section class="book-dialog-frame"><span class="book-dialog-wax" aria-hidden="true"></span>'+contents+'</section>';
+}
+function bookDialogActions(...buttons){return '<div class="book-dialog-actions">'+buttons.join('')+'</div>'}
+function popup(markup, closeMarkup=bookDialogButton('close','返回'), variant='reading'){
+ const alreadyOpen=D.open;
+ if(!alreadyOpen){visited=paused;paused=true;Stage?.pause();cancelAnimationFrame(tick);cancelAnimationFrame(loadingRaf);A.querySelector('.battle')?.classList.add('is-paused')}
+ D.dataset.bookDialog=variant;
+ D.innerHTML=bookDialogFrame('<div class="book-dialog-copy">'+markup+'</div>'+(closeMarkup?bookDialogActions(closeMarkup):''));
+ const heading=D.querySelector('h1,h2,h3');
+ if(heading){heading.id||='book-dialog-heading';heading.tabIndex=-1;D.setAttribute('aria-labelledby',heading.id)}
+ else {D.removeAttribute('aria-labelledby');}
+ const safe=D.querySelector(variant==='confirm'?'[data-cmd=close]':'[autofocus]');
+ if(!alreadyOpen)D.showModal();
+ (safe||heading)?.focus({preventScroll:true});
+ if(alreadyOpen)D.scrollTop=0;
+}
+function confirmDialog(title,message,cmd,label){
+ popup('<h2>'+title+'</h2>'+bookDivider+'<p>'+message+'</p>'+bookDialogActions(bookDialogButton(cmd,label,'red'),bookDialogButton('close','返回')),'','confirm');
+}
+function noticeDialog(title,message){
+ popup('<h2>'+title+'</h2>'+bookDivider+'<p>'+message+'</p>',bookDialogButton('close','返回'),'notice');
 }
 function resumeClock(){
  if(paused||document.hidden||D.open)return;
@@ -972,7 +994,7 @@ function reportView(index=reports().length-1){
   '<label class="report-history"><span class="report-visually-hidden">选择战斗</span><select id="report-index">'+choices+'</select></label></header>'+
   '<div class="report-paper">'+table(true)+table(false)+'</div>'+
   '<footer class="report-foot"><p class="report-note">造成伤害计入打掉的护盾，不计过量伤害。治疗只计实际恢复（含复起），不计战后 20% 回复。</p>'+close+'</footer></section>';
- if(D.open)D.innerHTML=markup;else{popup(markup,'');D.querySelector('#report-heading').focus({preventScroll:true});}
+ popup(markup,'','report');
 }
 const settingsIcon=(path)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 const settingsIcons={
@@ -984,7 +1006,6 @@ const settingsIcons={
 function openSettings(){
  const st=r&&P.stages[r.stage]?P.stages[r.stage]:null;
  const sub=st?'第'+['一','二','三'][st.ch]+'章 '+st.name+' · 第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关':'旅者之书：戈多雷的酒馆';
- const corners=['nw','ne','se','sw'].map(pos=>'<span class="settings-corner settings-'+pos+'" aria-hidden="true"></span>').join('');
  const segment=Stage?'<div class="settings-quality"><span id="settings-quality-label">画面品质</span><div class="settings-segments" role="group" aria-labelledby="settings-quality-label">'+
   ['high','low'].map((q,i)=>'<button type="button" data-cmd="stage-quality:'+q+'" aria-pressed="'+(Stage.quality===q)+'">'+['高清','流畅'][i]+'</button>').join('')+'</div></div>':'';
  const actions=r?'<div class="settings-actions">'+
@@ -993,13 +1014,13 @@ function openSettings(){
   :'<div class="settings-actions settings-single"><button type="button" class="settings-action settings-reset" data-cmd="reroll-cover">'+settingsIcons.restart+'重抽酒馆候选英雄</button></div>';
  const links=!r?'<nav class="settings-resources" aria-label="开发查阅"><a href="enemy-review.html" target="_blank" rel="noopener">敌人图鉴</a><a href="character-art.html" target="_blank" rel="noopener">美术资产库</a><a href="balance.html" target="_blank" rel="noopener">数值看板</a></nav>':'';
  const shortcut=(cmd,copy,icon)=>'<button type="button" class="settings-shortcut" data-cmd="'+cmd+'">'+icon+copy+'<span aria-hidden="true">›</span></button>';
- popup('<section class="settings-modal" aria-labelledby="settings-heading">'+corners+'<span class="settings-wax" aria-hidden="true"></span>'+
+ popup('<section class="settings-modal" aria-labelledby="settings-heading">'+
   '<h2 id="settings-heading" tabindex="-1">设置</h2><div class="settings-ribbon"><span>'+(st?'当前：':'')+sub+'</span></div>'+
   '<div class="settings-inset"><h3>画面与辅助</h3>'+segment+
   shortcut('guide','玩法说明与队伍详情',settingsIcons.book)+
   (reports().length?shortcut('report','本局战斗数据',settingsIcons.report):'')+'</div>'+
   '<div class="settings-divider" aria-hidden="true"><span>☽</span><i></i><span>☾</span></div>'+
-  actions+links+'<button type="button" class="settings-action settings-back" data-cmd="close">返回</button></section>','');
+  actions+links+'<button type="button" class="settings-action settings-back" data-cmd="close">返回</button></section>','','settings');
  D.querySelector('#settings-heading')?.focus({preventScroll:true});
 }
 function guide(){
@@ -1217,7 +1238,7 @@ function liveBattleEffect(draw,a,q,e){
  }
  if(id==='hunter'){
   if(kind==='haste'){hold('hunter-haste','haste');return true}
-  if(kind==='hit'&&['skill','ult'].includes(action)){target(action==='ult'?'hunter-rain-land':'hunter-impact',.48,{follow:false});return true}
+  if(kind==='hit'&&['skill','ult'].includes(action)){target(action==='ult'?'hunter-rain-land':'hunter-impact',action==='ult'?.62:.48,{follow:false});return true}
  }
  if(id==='gunslinger'){
   if(kind==='overheat'){source('gunslinger-overheat',Math.max(.12,e.until-e.at),{...track(a,()=>a.overheat>b.time),lingering:true,replace:'heat:'+a.key});return true}
@@ -1886,7 +1907,7 @@ function loop(now){
  if(endAt===null||visual<endAt){tick=requestAnimationFrame(loop);return}
  const result=P.summarizeFight(b);if(result){result.lead=r.lead;r.reports=[...reports(),result];save()}
  if(P.win(r,b)){if(D.open)D.close();render()}
- else{A.querySelector('.scene').insertAdjacentHTML('beforeend','<div class="loss"><h1>此页未竟</h1><p>本关进度已保留，试试调整前排站位。</p>'+reportStrip()+btn('retry','重新布阵','gold')+'</div>')}
+ else{A.querySelector('.scene').insertAdjacentHTML('beforeend','<div class="loss book-dialog-loss" role="region" aria-label="战斗结果">'+bookDialogFrame('<h2>此页未竟</h2>'+bookDivider+'<p>本关进度已保留，试试调整前排站位。</p>'+bookDialogActions(bookDialogButton('report','查看战报','blue'),bookDialogButton('retry','重新布阵')) )+'</div>')}
 }
 function put(cell){
  if(!selected)return;
@@ -1956,10 +1977,10 @@ document.addEventListener('click',e=>{
   case 'reroll-cover':if(!r){rollLeads();D.close()}break;
   case 'guide':guide();break;
   case 'report':reportView();break;
-  case 'reset':if(r)popup('<h2>重写旅程？</h2><p>当前冒险记录将被替换，并返回酒馆重新挑选 3 位英雄。</p>'+btn('erase','确认重开','plain'));else{rollLeads();setBookStage('tavern');book({flip:'turn'})}break;
+  case 'reset':if(r)confirmDialog('重写旅程？','当前冒险记录将被替换，并返回酒馆重新挑选 3 位英雄。','erase','确认重开');else{rollLeads();setBookStage('tavern');book({flip:'turn'})}break;
   case 'exit-cover':{
    if(!r)break;
-   if(!save()){popup('<h2>进度未能保存</h2><p>浏览器没有写入当前进度，本局仍保持打开。</p>');break}
+   if(!save()){noticeDialog('进度未能保存','浏览器没有写入当前进度，本局仍保持打开。');break}
    D.close();r=null;selected=null;setBookStage('cover');render();break;
   }
   case 'erase':if(r)beginNewCampaign(false);break;

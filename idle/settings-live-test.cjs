@@ -22,7 +22,7 @@ const url=process.env.SETTINGS_LIVE_URL||require('node:url').pathToFileURL(path.
    assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'打开设置');
    await page.evaluate(()=>{r=P.startSquad('druid',['druid','warden','ember']);r.enemySeed=23;field(false);});
    await page.getByRole('button',{name:'设置',exact:true}).click();await menu.waitFor();
-   assert.equal(await menu.locator('.settings-corner').count(),4);
+   assert.equal(await modal.locator('.book-dialog-wax').count(),1);
    assert.match(await menu.locator('.settings-ribbon').innerText(),/宫外林地.*1 \/ 16 关/);
    assert.equal(await modal.evaluate(el=>el.matches(':modal')),true);
    const bounds=await menu.evaluate(el=>{
