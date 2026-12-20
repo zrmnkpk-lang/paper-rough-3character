@@ -711,10 +711,10 @@
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#f5dea6';
     ctx.font = '700 ' + Math.round(H * 0.056) + 'px "Noto Serif CJK SC","Songti SC",Georgia,serif';
-    ctx.fillText('折 昼 残 章', W * 0.5, cy0 + ch * 0.39);
+    ctx.fillText(document.documentElement.lang==='en'?'TRAVELER’S BOOK':'折 昼 残 章', W * 0.5, cy0 + ch * 0.39);
     ctx.fillStyle = 'rgba(218, 182, 114, 0.86)';
     ctx.font = '600 ' + Math.round(H * 0.022) + 'px Georgia,"Noto Serif CJK SC",serif';
-    ctx.fillText('·  序  ·   暗 林 灯 火  ·', W * 0.5, cy0 + ch * 0.74);
+    ctx.fillText(document.documentElement.lang==='en'?'·   PROLOGUE   ·':'·  序  ·   暗 林 灯 火  ·', W * 0.5, cy0 + ch * 0.74);
 
     // Outer gilt leather tooling lines + ornate corner diamonds
     ctx.strokeStyle = 'rgba(212, 170, 92, 0.82)';

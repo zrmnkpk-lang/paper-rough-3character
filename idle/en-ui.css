@@ -1,0 +1,45 @@
+/* English type allowances; geometry, hit areas, and board anchors stay shared. */
+.english-bookplate {
+ position:absolute;z-index:2;inset:21.5% 21% auto 24%;height:16%;
+ display:grid;align-content:center;justify-items:center;gap:4%;text-align:center;
+ color:#ffe0a0;background:radial-gradient(ellipse at 50% 45%,#202328,#161b23 67%,#151a23 85%);
+ border-block:1px solid #b88e4f;box-shadow:0 0 12px #161b23;
+ font:700 clamp(15px,2.7vw,34px)/.98 Georgia,serif;
+ text-shadow:0 2px 2px #000;
+ pointer-events:none;
+}
+.english-bookplate small{font-size:.39em;letter-spacing:.11em;color:#e7b972}
+[lang=en] .cover-ribbon::after{
+ content:'OPEN THE BOOK';position:absolute;inset:41% 12% auto;
+ display:grid;place-items:center;min-height:17%;
+ font:700 clamp(8px,1.45vw,17px)/1.15 Georgia,serif;letter-spacing:.09em;
+ color:#352112;background:linear-gradient(180deg,#e6ba63,#e5ba68 65%,#d6a94e);
+ box-shadow:0 0 5px 2px #dbaa58;border-radius:20%;
+}
+.english-entry{
+ position:absolute;z-index:24;bottom:max(12px,env(safe-area-inset-bottom));left:50%;
+ display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap;
+ transform:translateX(-50%);padding:6px 12px;background:#131621e6;border:1px solid #8e673c;
+ border-radius:7px;color:#e9d1a0;box-shadow:0 3px 20px #100902aa;
+}
+.english-entry a{font-size:12px;color:#e9d1a0;text-decoration:underline}
+.english-entry button{font-size:14px;padding:7px 12px}
+.english-entry small{font-size:9px;letter-spacing:.09em}
+[lang=en] .scene .lead::after{content:'♛'}
+[lang=en] .reward-choice .reward-changes{overflow-wrap:anywhere}
+[lang=en] .keeper-status-pill{letter-spacing:0;white-space:normal}
+[lang=en] .keeper-bubble-head small,[lang=en] .keeper-quote{letter-spacing:0}
+[lang=en] .guide-label,[lang=en] .watch-label,[lang=en] .continue-label{font-size:clamp(11px,2.1vw,22px);letter-spacing:0;white-space:nowrap}
+[lang=en] .settings-shortcut,[lang=en] .settings-action{letter-spacing:0}
+[lang=en] .english-report-result{height:auto;width:auto;padding:.35em .65em;color:#f0cf88;font:700 clamp(19px,3.6vw,48px)/1 Georgia,serif}
+[lang=en] .how-to-play p{line-height:1.48}
+[lang=en] .report-result.english-report-result{background:none}
+@media(max-width:660px){
+ .english-entry{gap:8px;bottom:max(6px,env(safe-area-inset-bottom));padding:4px 8px}
+ .english-entry small{display:none}
+ .english-entry button{font-size:13px;min-height:34px}
+ .english-bookplate{font-size:clamp(13px,4.55vw,26px)}
+ [lang=en] .cover-ribbon::after{font-size:clamp(8px,2.35vw,13px)}
+ [lang=en] .keeper-bubble-head small{font-size:8px}
+ [lang=en] .keeper-quote{line-height:1.2}
+}

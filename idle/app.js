@@ -1,8 +1,13 @@
 'use strict';
 const P=Paper,A=document.querySelector('#app'),D=document.querySelector('#help');
+const English=typeof PaperEnglishUI==='undefined'?null:PaperEnglishUI,EN=!!English;
+const worldEN=EN?PaperEnglishWorld:null,heroesEN=EN?PaperEnglishHeroes:null;
+const stageTitle=st=>worldEN?.chapters[st.ch]??st.name;
+const foeTitle=id=>worldEN?.enemies[id]?.name??P.names[id];
+const blessingUI=i=>worldEN?{...P.blessings[i],...worldEN.blessings[i]}:P.blessings[i];
 const skillPreview=PaperSkillPreview.parse(location.search);
 let previewHero=null,previewStart=0,previewEnd=0,previewRank=1,previewArmed=false;
-const balanceOption=new URLSearchParams(location.search).get('balance');
+const balanceOption=EN?'official':new URLSearchParams(location.search).get('balance');
 const manualBalance=balanceOption==='draft';
 const selectedBalance=manualBalance||balanceOption===null&&PaperBalance.getAutoApply()?PaperBalance.inspectDraft(P):null;
 const autoBalance=balanceOption===null&&selectedBalance?.state==='ok'&&
@@ -44,7 +49,10 @@ if(balanceMode){
  }
  document.body.prepend(banner);
 }
-const key='paper-dawn/party-v1',drawKey=key+'/lead-offer',squadKey=key+'/squad-draft',stageKey=key+'/book-stage',H=P.heroes;
+const key=EN?'paper-dawn/party-en-v1':'paper-dawn/party-v1',drawKey=key+'/lead-offer',squadKey=key+'/squad-draft',stageKey=key+'/book-stage';
+const H=EN?Object.fromEntries(Object.entries(P.heroes).map(([id,h])=>{
+ const copy=heroesEN[id];return [id,{...h,...copy,moves:h.moves.map((move,i)=>[copy.skills[i].name,...move.slice(1)])}];
+})):P.heroes;
 let leadOffer=[],squadPicks=[],squadLeader=null,focusedHero=null,bookStage='cover',flipTimer=0,enteringTavern=false;
 function saveDraft(){
  try{storyLocal.setItem(squadKey,JSON.stringify({picks:squadPicks,lead:squadLeader}))}catch{}
@@ -100,7 +108,7 @@ let departTimers=[],pendingRun=null;
 function clearDepartTimers(){departTimers.forEach(t=>clearTimeout(t));departTimers=[];cancelAnimationFrame(loadingRaf);loadingRaf=0;loadingStep=null;}
 const bodySize=PaperSize;
 const enemyScaleVars=Object.entries(P.enemies.bodyRatios(bodySize.paladin,bodySize.blossom)).map(([k,v])=>'--enemy-'+k+':'+v).join(';');
-const skillNames=(u,k)=>u.ally?H[u.id].moves[k==='ult'?2:1][0]:P.enemies.cards[u.id][k].title;
+const skillNames=(u,k)=>u.ally?H[u.id].moves[k==='ult'?2:1][0]:worldEN?.enemies[u.id]?.[k]??P.enemies.cards[u.id][k].title;
 
 const enemyArt=u=>P.enemies.cards[u.id].art;
 const enemyURL=u=>P.enemies.sprite(P.enemies.cards[u.id]);
@@ -279,6 +287,8 @@ const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-he
 const HERO_SKILL_CAP=P.skillCap;
 const escapeSkillText=value=>String(value??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function skillUi(id,slot,level){
+ const enSkill=heroesEN?.[id]?.skills[slot];
+ if(enSkill)return escapeSkillText(enSkill.describe?.(level,P.heroBudget)??enSkill.description);
  const text=typeof PaperSkillCopy==='undefined'?P.heroBudget.describe(id,slot,level)?.mechanic:
   PaperSkillCopy.brief(P.heroBudget,id,slot,level);
  return escapeSkillText(text||'当前技能说明暂不可用。');
@@ -288,7 +298,7 @@ const heroSkillBadge=(id,slot)=>{
  return url?'<img width="23" height="23" class="inline-skill-badge" alt="" src="'+url+'">':'';
 };
 function info(id,skills=[0,0,0]){
- const h=H[id],leaderText=typeof PaperSkillCopy==='undefined'?h.leader:PaperSkillCopy.leader(id,h.leader),memo=keeperQuotes[id]?'<p class="keeper-memo"><small>戈多雷闲话</small>'+keeperQuotes[id]+'</p>':'';
+ const h=H[id],leaderText=EN?h.leader.replace('｜',': '):typeof PaperSkillCopy==='undefined'?h.leader:PaperSkillCopy.leader(id,h.leader),memo=!EN&&keeperQuotes[id]?'<p class="keeper-memo"><small>戈多雷闲话</small>'+keeperQuotes[id]+'</p>':'';
  const stats=balanceMode?'<p>试玩基础数值 · 生命 '+h.hp+' · 攻击 '+h.power+' · 射程 '+(id==='gunslinger'&&h.reach===P.fullBoardReach?'全场':h.reach)+' · 间隔 '+Number((h.delay*P.attackIntervalScale).toFixed(4))+' 秒</p>':'';
  return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">'+heroSkillBadge(id,'leader')+'主将 · '+escapeSkillText(leaderText)+'</p><p>'+heroSkillBadge(id,'main')+'普攻 · '+h.basic+'　造成 100% 攻击力伤害。</p>'+h.moves.map(([title],i)=>{
   const level=skills[i]??0;
@@ -323,6 +333,7 @@ function forestDioramaMarkup(opts={}){
 function frontCoverMarkup(){
  return '<div class="book-front-cover"><div class="cover-face cover-outside" data-cmd="open-book">'+
  '<span class="cover-page-edge" aria-hidden="true"></span>'+
+ (EN?'<div class="english-bookplate" aria-hidden="true"><span>TRAVELER’S BOOK</span><small>GODORE’S TAVERN</small></div>':'')+
  '<img class="cover-front-img" src="assets/book-cover-traveler.webp" alt="旅者之书：戈多雷的酒馆封面" draggable="false">'+
  '<button type="button" class="wax-seal-hit" data-cmd="open-book" aria-label="点击火漆印章，翻开书页开始游戏"></button>'+
  '<button type="button" class="cover-ribbon" data-cmd="open-book" aria-label="点击火漆开始游戏"></button>'+
@@ -354,7 +365,7 @@ function cover(){
  '<div class="interactive-book is-closed"><div class="book-desk-shadow" aria-hidden="true"></div>'+
  '<div class="book-body"><div class="book-open-base"><img class="book-shell-img" src="assets/book-open-shell.webp" alt="" draggable="false"><div class="book-spread-art spread-forest" aria-hidden="true"></div><div class="book-spine-crease" aria-hidden="true"></div></div>'+
  '<div class="book-diorama is-folded"></div>'+frontCoverMarkup()+'</div></div></div>'+
- coverDeskPropsMarkup()+'</section>';
+ coverDeskPropsMarkup()+(EN?'<nav class="english-entry" aria-label="Languages and start"><a href="./?balance=official" lang="zh-CN">简体中文</a><button type="button" class="gold" data-cmd="open-book">Open the Book</button><small>FREE BROWSER PROTOTYPE</small></nav>':'')+'</section>';
 }
 function bookNavArrow(dir,cmd,label){
  return '<button type="button" class="book-nav-arrow is-'+dir+'" data-cmd="'+cmd+'" aria-label="'+label+'" title="'+label+'">'+
@@ -481,6 +492,13 @@ function keeperStatus(){
  return {text:'3 / 3 齐备 · 点右侧门箭出发',ready:true};
 }
 function keeperSpeech(freshTurn=false){
+ if(EN){
+  const count=squadPicks.length,guest=H[focusedHero],lead=H[squadLeader]?.title;
+  if(count===3)return 'Your party is ready. Follow the gold arrow to set out.';
+  if(guest)return '<strong>'+guest.title+'</strong> · '+guest.role+'. Use the check mark to recruit, or the crown to make this guest your leader.';
+  if(count)return '<strong>'+lead+'</strong> will lead. Choose '+(3-count)+(count===1?' more companions.':' more companion.');
+  return 'Welcome, traveler. Look over the six guests and choose three companions for the road.';
+ }
  if(focusedHero&&keeperQuotes[focusedHero])return keeperQuotes[focusedHero];
  const n=squadPicks.length,lead=squadLeader?H[squadLeader].title:'';
  if(freshTurn)return '「又来了一批避雨的夜行客！点点他们，听我戈多雷给你唠唠这六位都有什么绝活儿，挑<strong>三位同行者</strong>从右侧出门吧！」';
@@ -574,7 +592,7 @@ function showLoadingPage(fade=false){
  '<img class="loading-tip-bg" src="assets/interface-ui/loading-tip-note.webp?v=1" alt="" aria-hidden="true" draggable="false">'+
  '<div class="loading-tip-content"><small>长夜贴士</small><h3>'+tip.title+'</h3><p>'+tip.body+'</p></div>'+
  '</aside>'+
- '<div class="loading-bar-wrap" role="progressbar" aria-label="正在翻开残章 · '+st.name+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">'+
+ '<div class="loading-bar-wrap" role="progressbar" aria-label="正在翻开残章 · '+stageTitle(st)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">'+
  '<img class="loading-bar-frame-img" src="assets/interface-ui/loading-bar-frame.webp?v=1" alt="" aria-hidden="true" draggable="false">'+
  '<div class="loading-bar-caption"><span class="loading-status-text">正在翻开残章…… <b class="loading-pct">0%</b></span></div>'+
  '<div class="loading-bar-track" aria-hidden="true">'+
@@ -788,11 +806,11 @@ function rewardIllustration(id,j,blessing){
  return PaperPortrait.miniature(id)+'<span aria-hidden="true" class="reward-skill'+(painted?' painted':'')+'">'+icon+'</span>';
 }
 function rewardCard(o,index){
- const {id,i:j,lv}=o,team=id==='team',blessing=team?P.blessings[j]:null;
+ const {id,i:j,lv}=o,team=id==='team',blessing=team?blessingUI(j):null;
  const capstone=!team&&lv===HERO_SKILL_CAP,tier=P.offerRarity(o),delta=team?P.blessingDelta(j,tier):0;
  const from=team?P.boostValue(r,j):r.party.find(p=>p.id===id)?.skills?.[j]??0;
  const upgrade=team?null:P.heroBudget.nextUpgrade(id,j,from);
- const growth=team?[blessing.label+' '+blessingPercent(from)+' → '+blessingPercent(from+delta)]:
+ const growth=team?[blessing.label+' '+blessingPercent(from)+' → '+blessingPercent(from+delta)]:EN?English.upgrades(P,H,id,j,from,lv,upgrade,PaperSkillCopy):
   typeof PaperSkillCopy==='undefined'?[]:PaperSkillCopy.changes(P.heroBudget,id,j,upgrade);
  const growthMarkup=growth.map(line=>'<span class="reward-change">'+escapeSkillText(line)+'</span>').join('');
  const title=team?blessing.name:H[id].moves[j][0];
@@ -806,7 +824,7 @@ function rewardPage(st){
  const progress='已过 '+r.wins+' / '+P.stages.length+' 关';
  const fifthRecruit=r.wins===P.chapterSize+6&&r.party.length===4;
  A.innerHTML='<section class="cards reward-page">'+
-  header('拾取残页','胜 利　·　'+st.name+' '+(st.boss?'首领':st.n),progress)+
+  header('拾取残页','胜 利　·　'+stageTitle(st)+' '+(st.boss?'首领':st.n),progress)+
   (fifthRecruit?'<p class="reward-camp-next">选完赐福后，前往篝火招募第五位同行者。</p>':'')+
   '<div class="picks">'+r.offer.map(rewardCard).join('')+'</div></section>';
  if(reports().length)A.querySelector('.game-header').insertAdjacentHTML('beforeend',btn('report','查看战报','plain reward-report'));
@@ -895,9 +913,9 @@ function field(fight=false){
   const name=c.neutral?'中立地块，不可布阵':(c.ally?'我方':'敌方')+'第'+c.row+'排第'+(1+c.col%4)+'列';
   return '<button class="cell '+side+'" data-cmd="cell:'+c.id+'" data-cell="'+c.id+'" aria-label="'+name+'" style="'+loc(c)+';height:'+TILE_HEIGHT+'%" '+(side==='ally'?'':'disabled')+'></button>';
  }).join('');
- A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(st.name,'第'+['一','二','三'][st.ch]+'章　·　第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关'+(st.boss?'　·　首领战':''),stageProgress(st))+
+ A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(stageTitle(st),'第'+['一','二','三'][st.ch]+'章　·　第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关'+(st.boss?'　·　首领战':''),stageProgress(st))+
  '<div class="world"><div class="plate"></div><div class="board" style="'+enemyScaleVars+'">'+(fight?'':cells)+
- b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'"'+(u.ally?'':' data-enemy-art="'+enemyArt(u)+'" data-size="'+P.enemies.bodyClass(P.enemies.cards[u.id])+'" data-tier="'+P.enemies.cards[u.id].tier+'"')+' style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):enemyURL(u))+'"></div>'+(u.ally&&!fight?'<button type="button" class="unit-hit" data-cmd="field-hero:'+u.id+'" data-hero="'+u.id+'" aria-label="选中或交换'+H[u.id].title+'"></button>':'')+meter('life',u.hp/u.max*100)+shieldMeter(u)+(u.ally?'':meter('enemy-rage',u.rage))+'<em class="unit-statuses"></em></div>').join('')+
+ b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'"'+(u.ally?'':' data-enemy-art="'+enemyArt(u)+'" data-size="'+P.enemies.bodyClass(P.enemies.cards[u.id])+'" data-tier="'+P.enemies.cards[u.id].tier+'"')+' style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:foeTitle(u.id))+'" src="'+(u.ally?art(u.id):enemyURL(u))+'"></div>'+(u.ally&&!fight?'<button type="button" class="unit-hit" data-cmd="field-hero:'+u.id+'" data-hero="'+u.id+'" aria-label="选中或交换'+H[u.id].title+'"></button>':'')+meter('life',u.hp/u.max*100)+shieldMeter(u)+(u.ally?'':meter('enemy-rage',u.rage))+'<em class="unit-statuses"></em></div>').join('')+
  '</div>'+scenery(st.ch)+'</div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report','战报','plain'):'')+btn('fight','开始战斗','gold'))+'</div><nav class="roster"><div class="roster-pedestal" aria-hidden="true"><span class="pedestal-wing wing-l">'+pedestalWingSvg('l')+'</span><span class="pedestal-body"><i class="pedestal-trim"></i></span><span class="pedestal-wing wing-r">'+pedestalWingSvg('r')+'</span></div>'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+'</nav></div></section>';
  if(fight){last=performance.now();carry=0;tick=requestAnimationFrame(loop)}
  else highlight();
@@ -1004,7 +1022,7 @@ function reportView(index=reports().length-1){
   return '<td'+(i===2?' title="生命 '+value(u.hpLost)+' · 护盾 '+value(u.shieldLost)+'"':'')+'><div class="report-metric report-metric-'+type+'"><span class="report-track" aria-hidden="true"><i style="--report-fill:'+share.toFixed(2)+'%"></i></span><b>'+value(n)+'</b></div>'+detail+'</td>';
  };
  const rows=ally=>z.rows.filter(u=>u.ally===ally).map(u=>{
-  const foe=ally?null:P.enemies.cards[u.id],name=(ally?H[u.id]?.title:foe?.name)||'未知';
+  const foe=ally?null:P.enemies.cards[u.id],name=(ally?H[u.id]?.title:foeTitle(u.id))||'未知';
   const portrait=ally&&H[u.id]?PaperPortrait.miniature(u.id,'avatar'):foe?PaperEnemyPortrait.miniature(foe,P.enemies.sprite):'';
   const captain=ally&&u.id===(z.lead??r.lead);
   return '<tr><th scope="row"><span class="report-unit"><span class="report-avatar">'+portrait+
@@ -1016,7 +1034,7 @@ function reportView(index=reports().length-1){
   '<div class="report-scroll"><table class="report-table" aria-label="'+(ally?'我方战绩':'敌方战绩')+'"><colgroup><col class="report-unit-col"><col span="3"></colgroup>'+
   '<thead><tr><th scope="col">'+(ally?'英雄':'敌人')+'</th>'+columns.map(([,label])=>'<th scope="col">'+label+'</th>').join('')+'</tr></thead><tbody>'+rows(ally)+'</tbody></table></div></section>';
  const win=z.result==='win';
- const result=win?'<img src="assets/report/victory.webp" alt="胜利" class="report-result">':'<span class="report-result report-defeat" aria-label="败北">败</span>';
+ const result=EN?'<span class="report-result english-report-result">'+(win?'Victory':'Defeat')+'</span>':win?'<img src="assets/report/victory.webp" alt="胜利" class="report-result">':'<span class="report-result report-defeat" aria-label="败北">败</span>';
  const close='<button type="button" class="report-close" data-cmd="close">返回</button>';
  const markup='<section class="report" aria-labelledby="report-heading"><header class="report-head"><div class="report-title">'+
   '<div><h2 id="report-heading" tabindex="-1">战斗数据</h2><p>'+stageName(stage)+' · '+value(z.time)+' 秒</p></div>'+result+'</div>'+
@@ -1034,14 +1052,14 @@ const settingsIcons={
 };
 function openSettings(){
  const st=r&&P.stages[r.stage]?P.stages[r.stage]:null;
- const sub=st?'第'+['一','二','三'][st.ch]+'章 '+st.name+' · 第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关':'旅者之书：戈多雷的酒馆';
+ const sub=st?'第'+['一','二','三'][st.ch]+'章 '+stageTitle(st)+' · 第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关':'旅者之书：戈多雷的酒馆';
  const segment=Stage?'<div class="settings-quality"><span id="settings-quality-label">画面品质</span><div class="settings-segments" role="group" aria-labelledby="settings-quality-label">'+
   ['high','low'].map((q,i)=>'<button type="button" data-cmd="stage-quality:'+q+'" aria-pressed="'+(Stage.quality===q)+'">'+['高清','流畅'][i]+'</button>').join('')+'</div></div>':'';
  const actions=r?'<div class="settings-actions">'+
   '<button type="button" class="settings-action settings-reset" data-cmd="reset">'+settingsIcons.restart+'重新开始</button>'+
   '<button type="button" class="settings-action settings-home" data-cmd="exit-cover">'+settingsIcons.home+'回到首页</button></div>'
   :'<div class="settings-actions settings-single"><button type="button" class="settings-action settings-reset" data-cmd="reroll-cover">'+settingsIcons.restart+'重抽酒馆候选英雄</button></div>';
- const links=!r?'<nav class="settings-resources" aria-label="开发查阅"><a href="enemy-review.html" target="_blank" rel="noopener">敌人图鉴</a><a href="character-art.html" target="_blank" rel="noopener">美术资产库</a><a href="balance.html" target="_blank" rel="noopener">数值看板</a></nav>':'';
+ const links=!r&&!EN?'<nav class="settings-resources" aria-label="开发查阅"><a href="enemy-review.html" target="_blank" rel="noopener">敌人图鉴</a><a href="character-art.html" target="_blank" rel="noopener">美术资产库</a><a href="balance.html" target="_blank" rel="noopener">数值看板</a></nav>':'';
  const shortcut=(cmd,copy,icon)=>'<button type="button" class="settings-shortcut" data-cmd="'+cmd+'">'+icon+copy+'<span aria-hidden="true">›</span></button>';
  popup('<section class="settings-modal" aria-labelledby="settings-heading">'+
   '<h2 id="settings-heading" tabindex="-1">设置</h2><div class="settings-ribbon"><span>'+(st?'当前：':'')+sub+'</span></div>'+
@@ -1053,8 +1071,8 @@ function openSettings(){
  D.querySelector('#settings-heading')?.focus({preventScroll:true});
 }
 function guide(){
- const intro='<h2>旅者之书：戈多雷的酒馆</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>点击场上英雄或下方卡片选中，再点左侧地块移动；选中时点另一位英雄可交换站位，再次点击当前角色可取消选中，也支持直接拖拽布阵。五排共 32 格：左侧 15 格为我方、右侧 15 格为敌方；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气：活着时每秒 +'+P.rageBudget.natural+'、普攻 +3、有效受击 +1.5，满 100 后下次可行动自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="projectile-review.html" target="_blank" rel="noopener">弹道对照</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'草稿试玩进度独立于正式版；仅改弹速不会重开这套草稿进度。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'布阵、招募和结算进度会自动保存到当前浏览器。回到封面可继续未通关的冒险；若在战斗中离开，回来会从本关布阵开始。')+'</p>';
- popup(intro+(r?'<h3>队伍加成</h3><p>'+P.blessings.map((b,i)=>b.label+' +'+blessingPercent(P.boostValue(r,i))).join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
+ const intro=EN?'<h2>How to Play</h2>'+worldEN.guide:'<h2>旅者之书：戈多雷的酒馆</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>点击场上英雄或下方卡片选中，再点左侧地块移动；选中时点另一位英雄可交换站位，再次点击当前角色可取消选中，也支持直接拖拽布阵。五排共 32 格：左侧 15 格为我方、右侧 15 格为敌方；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气：活着时每秒 +'+P.rageBudget.natural+'、普攻 +3、有效受击 +1.5，满 100 后下次可行动自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="projectile-review.html" target="_blank" rel="noopener">弹道对照</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'草稿试玩进度独立于正式版；仅改弹速不会重开这套草稿进度。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'布阵、招募和结算进度会自动保存到当前浏览器。回到封面可继续未通关的冒险；若在战斗中离开，回来会从本关布阵开始。')+'</p>';
+ popup(intro+(r?'<h3>队伍加成</h3><p>'+P.blessings.map((b,i)=>blessingUI(i).label+' +'+blessingPercent(P.boostValue(r,i))).join('　')+'</p>'+r.party.map(p=>'<details><summary>'+H[p.id].title+(p.id===r.lead?' · 主将':'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
 }
 // The basic strike uses its authored launcher. For skills only time clearly
 // authored flying attacks; freezes, sigils, floor eruptions and ambiguous VFX
@@ -2142,4 +2160,5 @@ A.addEventListener('pointermove',e=>{
  sl.style.setProperty('--tilt-x',(-ny*6.5).toFixed(2)+'deg');
  sl.style.setProperty('--sheen-x',((nx*.5+.5)*100).toFixed(1)+'%');
 },{passive:true});
+if(EN)English.observe();
 if(skillPreview)installSkillPreview();else render();
