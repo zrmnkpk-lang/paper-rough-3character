@@ -165,7 +165,7 @@ async function matrix(page){
    });
    const mode=w>h?'desktop-book':scene==='tavern'?'portrait-tavern':'portrait-book';
    assert.equal(info[0],mode);assert.equal(info[3],mode);
-   assert.equal(info[1],w>h?(scene==='tavern'?3:4):0);
+   assert.equal(info[1],w>h?(scene==='tavern'?2:4):0);
    if(w>h)assert.equal(info[2],'none');
   }
  }
