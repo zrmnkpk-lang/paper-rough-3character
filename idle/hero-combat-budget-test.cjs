@@ -33,10 +33,6 @@ for(const id of ids)for(let l=0;l<=Budget.skillCap;l++)for(const [i,k] of ['basi
  if(k==='ult')assert.equal(u.rage,0);
  assert.ok(actions.length||k==='ult',`${id}/${k}/Lv${l} did nothing`);
 }
-for(let l=0;l<=Budget.skillCap;l++)for(let n=1;n<=5;n++){
- const sword=fake('swordsman','skill',l,n).actions;
- close(sword.reduce((sum,q)=>sum+q.k,0),Budget.authoredTotal('skill',l));
-}
 // Redesign coverage is in axeman-runtime-test.cjs; this module verifies its public numeric description.
 assert.match(Budget.describe('axeman','ult',5).mechanic,/半径 1.8.*0.5 秒.*共 4 次/);
 assert.equal(Budget.EFFECT_BUDGET.hpAttackRatio,30);
@@ -46,8 +42,8 @@ const shield=fake('tinkerer','ult',0,1).actions.filter(q=>q.x==='shield');
 assert.equal(shield.length,2);
 for(const a of shield)close(a.k,50*5*.75);
 assert.match(Budget.describe('paladin','ult',1).mechanic,/2 人各 150%/);
-assert.match(Budget.describe('swordsman','skill',5).mechanic,/第一击造成 450% .+第二击造成 300%/);
-assert.doesNotMatch(Budget.describe('swordsman','skill',4).mechanic,/两次|第一击/);
+assert.match(Budget.describe('swordsman','skill',5).mechanic,/1.5.*50%/);
+assert.match(Budget.describe('swordsman','ult',1).mechanic,/1.4 秒.*0.2 秒.*7 次/);
 assert.equal(Budget.isCapstone(4),false);
 assert.equal(Budget.isCapstone(5),true);
 console.log('Hero combat budget: all hero descriptions and legacy action budgets verified; exact 1/2/3/4/5 AoE scaling.');

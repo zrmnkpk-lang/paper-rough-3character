@@ -3,7 +3,7 @@ const Paper = (() => {
  const enemies=typeof module==='undefined'?PaperEnemies:require('./enemy-data.js');
  const heroBudget=typeof module==='undefined'?HeroCombatBudget:require('./hero-combat-budget.js');
  const {chapterSize}=enemies;
- const {gunslinger,wind,ice,mech,alchemy,captain:captainKit,axeman:axeKit,witchdoctor:witchKit,bard:bardKit}=heroBudget;
+ const {gunslinger,wind,ice,mech,alchemy,captain:captainKit,axeman:axeKit,witchdoctor:witchKit,bard:bardKit,swordsman:swordKit}=heroBudget;
  const heroes = {}, legacyHeroHP=new Map(), priorHeroHP=new Map(), defaultHeroHP=new Map();
  const healthVersion=2,heroHPScale=heroBudget.EFFECT_BUDGET.hpAttackRatio/20, fullBoardReach=10; // editable numeric sentinel for Gunslinger
  function hero(id,name,title,role,hp,power,delay,reach,leader,basic,...moves){
@@ -37,10 +37,7 @@ const Paper = (() => {
  ['祷告','治疗最虚弱友军，回复攻击力的 200%，每级 +35%','同时为其附加等量护盾'],
  ['春日回响','全队回复攻击力的 185%，每级 +35%','额外复苏一位阵亡友军至 40% 生命']);
  hero('axeman','格伦·断岩','巨斧手','前排 · 吸血与范围输出',610,41,1.24,1.2,'','劈斩');
- hero('swordsman','岚·渡川','剑客','近战 · 单体',410,33,.74,1.17,'剑锋领阵｜担任队长时，己方近战英雄攻击力提高 '+Math.round(heroBudget.swordsmanLeaderAttack*100)+'%','斜切',
- ['剑意','每次普攻叠加 3% 伤害，每级多 1%，最多 5 层','叠满后每击回复 6 点怒气'],
- ['飞白','单体造成 190% 伤害，每级 +35%','立即追加一次等额斩击'],
- ['归鞘','单体造成 420% 伤害，每级 +60%','斩杀后回怒 75 点']);
+ hero('swordsman','岚·渡川','剑客','近战 · 反击与单体连斩',410,33,.74,1.17,'','斜切');
  hero('druid','茵萝·林深','德鲁伊','半远程 · 续航',385,33,1.08,2.2,'森息｜全队普攻回复自身最大生命的 2%','棘刺',
  ['叶衣','普攻获得攻击力 25% 的护盾，每级 +8%','同时保护血量最低的其他队友'],
  ['藤缚','造成 130% 伤害并束缚 1.5 秒，每级 +25%','同时束缚周边敌人'],
@@ -354,6 +351,7 @@ const Paper = (() => {
   const combatRng=enemies.seeded((r.enemySeed??101)+9363,s);
   const brewRng=enemies.seeded((r.enemySeed??101)+23197,s);
   const bottleTargetsRng=enemies.seeded((r.enemySeed??101)+27821,s);
+  const swordRng=enemies.seeded((r.enemySeed??101)+52787,s);
   const chordRng=enemies.seeded((r.enemySeed??101)+44119,s);
   const rumRng=enemies.seeded((r.enemySeed??101)+34109,s);
   const scale=enemies.multiplier(n);
@@ -534,8 +532,8 @@ const Paper = (() => {
   }
   function rage(u,a){if(u&&u.hp>0&&!u.summon)u.rage=Math.min(rageBudget.cap,u.rage+a*(u.ally?1+boostValue(r,2):1))}
   function damage(u,v,x,options={}){
-   const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo,skipChill=false,alchemyPotion,undodgeable=false,sustained=false}=options;
-   if(!v?.hp||v.immune>t||!(x>0))return 0;
+   const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo,skipChill=false,alchemyPotion,undodgeable=false,sustained=false,swordStrike}=options;
+   if(!v?.hp||v.immune>t||v.swordFlurry||!(x>0))return 0;
    const targeted=u!==v&&hostility(u,v);
    const stealth=heroBudget.duo.stealthRate((v.stealthUntil||0)-t);
    const dodge=!undodgeable&&targeted&&v.ally?Math.min(1,stealth+(v.id==='warden'?heroBudget.duo.dodge:0)):0;
@@ -556,13 +554,20 @@ const Paper = (() => {
    if(nightGuard&&!fixed)x*=.8;
    if(!fixed){x*=1+magnitude(v,'marked',.18);if(t>45)x*=1+(t-45)*.2;}
    if((dot||sustained)&&u.ally&&r.lead==='witchdoctor')x*=1+witchKit.dotBonus;
+   if(targeted&&u.hp&&v.ally&&v.id==='swordsman'&&!dot&&!sustained&&!reflect&&swordStrike!=='counter'&&
+      v.swordGuardUntil>t&&!hardStopped(v)&&v.root<=t&&gap(u,v)<=swordKit.counterRadius+clockEps&&
+      swordRng()<swordKit.counterChance[level(v.skills[1])]){
+    emit('swordCounter',v,u,0,0,{blocked:x});
+    act(v,u,'basic','counter');
+    return 0;
+   }
    const absorb=Math.min(x*shieldMultiplier,v.shield);v.shield-=absorb;consumeWards(v,absorb);
    const actual=Math.min(Math.max(0,x-absorb/shieldMultiplier),v.hp);v.hp-=actual;
    v.stats.hpLost+=actual;v.stats.shieldLost+=absorb;u.stats.damage+=actual+absorb;
    if(actual+absorb>0&&(!credited||!credited.has(v.key))){credited?.add(v.key);rage(v,rageBudget.received)}
-   emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect,fired,ammo,...(alchemyPotion?{alchemyPotion}:{})});
+   emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect,fired,ammo,...(swordStrike?{swordStrike}:{}),...(alchemyPotion?{alchemyPotion}:{})});
    const dealt=actual+absorb;
-   if(!v.hp){stopIce(v);stopAxe(v);stopChord(v,true);if(v.summon)finishMech(v,'destroyed');}
+   if(!v.hp){stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');}
    if(dealt>0){
     if(targeted&&u.hp&&v.witchRegen?.until>t+clockEps){
      const buff=v.witchRegen,last=buff.retaliated.get(u.key)??-Infinity;
@@ -597,14 +602,14 @@ const Paper = (() => {
     queue(until-t,()=>{u.heat=0;u.overheat=0;},-1);
    }
   }
-  function act(u,v,kind){
+  function act(u,v,kind,swordStrike=null){
    const [p,m,z]=u.skills,id=u.id,foes=()=>alive(!u.ally),team=()=>members(u.ally),weak=()=>team().sort(low)[0];
    const power=u.power;
    const missed=kind==='basic'&&u.ally&&liveRum(u).length>=captainKit.rumCap&&rumRng()<captainKit.missChance;
    function hit(q,mult,options={}){
     if(!q)return;
     if(missed){
-     if(q.hp>0)emit('rumMiss',u,q,0,0,{projectileResolved:options.projectileResolved===true,alchemyPotion:options.alchemyPotion});
+     if(q.hp>0)emit('rumMiss',u,q,0,0,{projectileResolved:options.projectileResolved===true,alchemyPotion:options.alchemyPotion,swordStrike});
      return 0;
     }
     let x=power*mult*(u.ally?heroBudget.effectScale(kind):1);
@@ -619,6 +624,16 @@ const Paper = (() => {
     if(rolled&&dealt>0)emit('crit',u,q,dealt,0,{projectileResolved:options.projectileResolved??false});
     if(options.onDamage&&dealt>0)options.onDamage(q);
     return before-q.hp;
+   }
+   if(swordStrike){
+    // Resolve a real basic event (counters and flurry beats count for rage and Sword Intent),
+    // but don't reset any attack/cast timer or overwrite the outer action's context.
+    const previous={action,cast,credited,delayed};
+    action='basic';cast=++serial;credited=new Set;
+    swordBasic(u,v,hit,swordStrike);
+    rage(u,rageBudget.attack);
+    ({action,cast,credited,delayed}=previous);
+    return;
    }
    const area=(a,k)=>{const targets=foes().filter(q=>gap(q,a)<1.6);const multi=multiFactor(targets.length);targets.forEach(q=>hit(q,k*multi))};
    const schedule=queue;
@@ -685,11 +700,13 @@ const Paper = (() => {
     if(u.id==='blossom')return strongest(u);
     if(u.id==='druid')return front(u,1,false)[0];
     if(u.id==='cleric')return urgentCare(u);
+    if(u.id==='swordsman')return u;
     if(u.id==='witchdoctor')return weakest(u.ally);
     if(u.id==='captain')return u;
     if(u.id==='axeman')return rangeEnemies(u,u.reach).sort(by(q=>gap(q,u)))[0];
     if(['stormcaller','frostmage','tinkerer','alchemist'].includes(u.id))return activeTaunt(u)||alive(!u.ally).sort(by(q=>gap(u,q)))[0];
    }else{
+    if(u.id==='swordsman')return alive(!u.ally)[0]?u:null;
     if(u.id==='nightwatch')return rangeEnemies(u,2.8)[0];
     if(u.id==='warden'||u.id==='gunslinger')return lowestEnemy(u);
     if(u.id==='hunter'||u.id==='alchemist'||u.id==='captain')return alchemyNearest(u);
@@ -698,7 +715,7 @@ const Paper = (() => {
    }
    return null;
   };
-  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden','stormcaller','frostmage','tinkerer','alchemist','captain','axeman','witchdoctor'].includes(id):!!heroBudget.redesign[id];
+  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden','stormcaller','frostmage','tinkerer','alchemist','captain','axeman','witchdoctor','swordsman'].includes(id):!!heroBudget.redesign[id];
   function vine(u,v,seconds,total){
    if(!v?.hp||v.rootImmune)return;
    const duration=debuffDuration(u,v,seconds),effect={until:t+duration};
@@ -1325,11 +1342,55 @@ const Paper = (() => {
     }
    });
   }
+  function swordBasic(u,v,hit,strike){
+   const rank=level(u.skills[0]),threshold=is5(rank)?swordKit.healEveryCap:swordKit.healEvery;
+   u.hits++;
+   hit(v,1,strike?{swordStrike:strike,projectileResolved:true}:undefined);
+   if(u.hp<u.max-clockEps&&u.hp>0&&u.hits%threshold===0){
+    const before=u.hp;
+    heal(u,u,u.power*swordKit.heal[rank]/heroBudget.effectScale(action));
+    if(u.hp>before)emit('swordRenew',u,u,u.hp-before,0,{swordStrike:strike});
+   }
+  }
+  function stopSwordFlurry(u){
+   if(!u.swordFlurry)return;
+   u.swordFlurry=null;u.swordFinished=t;u.until=t;u.pose='idle';
+   emit('swordFlurryEnd',u,u);
+  }
+  function swordAct(u,v,kind,hit,foes){
+   if(kind==='basic'){swordBasic(u,v,hit);return;}
+   if(kind==='skill'){
+    queue(.44,()=>{
+     if(hardStopped(u))return;
+     const duration=buffDuration(u,swordKit.counterDuration);u.swordGuardUntil=t+duration;
+     emit('swordGuard',u,u,0,0,{duration,until:u.swordGuardUntil,radius:swordKit.counterRadius});
+    });
+    return;
+   }
+   const duration=swordKit.flurryCount*swordKit.flurryTick,flurry={start:t,end:t+duration,previous:{x:u.x,y:u.y}};
+   u.swordFlurry=flurry;u.until=flurry.end;u.cd=duration;
+   emit('swordFlurry',u,u,0,0,{duration,until:flurry.end});
+   for(let index=1;index<=swordKit.flurryCount;index++)queue(index*swordKit.flurryTick,()=>{
+    if(u.swordFlurry!==flurry)return;
+    if(!u.hp){stopSwordFlurry(u);return;}
+    const q=pick(foes(),swordRng,1)[0];
+    if(q){
+     let dx=flurry.previous.x-q.x,dy=flurry.previous.y-q.y,dist=Math.hypot(dx,dy);
+     if(dist<clockEps){dx=u.facingX||0;dy=u.facingY||1;dist=Math.hypot(dx,dy);}
+     const landing={x:q.x+dx/dist*.34,y:q.y+dy/dist*.34};
+     emit('swordFlash',u,q,0,0,{index,from:flurry.previous,landing});
+     flurry.previous=landing;
+     act(u,q,'basic','flash');
+    }
+    if(index===swordKit.flurryCount)stopSwordFlurry(u);
+   });
+  }
   function redesignedAct({u,v,kind,hit,foes,team,missed}){
    const [p,m,z]=u.skills,power=u.power;
    if(u.id==='alchemist')return chemistry(u,v,kind,hit);
    if(u.id==='captain')return captainAct(u,v,kind,hit);
    if(u.id==='axeman')return axeAct(u,v,kind,hit);
+   if(u.id==='swordsman')return swordAct(u,v,kind,hit,foes);
    if(u.id==='witchdoctor')return witchAct(u,v,kind,hit,foes);
    if(u.id==='tinkerer'){
     if(kind==='basic'){u.hits++;hit(v,1);return;}
@@ -1588,7 +1649,7 @@ const Paper = (() => {
     if(u.axeSpin&&hardStopped(u))stopAxe(u);
     const forced=activeTaunt(u);
     if(u.bardChord&&hardStopped(u))stopChord(u,true);
-    if(hardStopped(u)||u.iceChannel||u.bardChord)continue;
+    if(hardStopped(u)||u.iceChannel||u.bardChord||u.swordFlurry||t-(u.swordFinished??-Infinity)<clockEps)continue;
     if(u.summon){
      if(u.summon==='tower'&&u.cd<=clockEps&&!u.pending&&u.root<=t){
       const target=alive(false).sort((a,b)=>gap(u,a)-gap(u,b)||a.key-b.key)[0];

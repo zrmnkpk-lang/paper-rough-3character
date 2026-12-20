@@ -1010,10 +1010,32 @@ function skillLayer(board,type,p,at,{dst=null,seconds=.55,strip=null,drop=null,t
  return {node:n,a,t:at,end:at+seconds,follow};
 }
 
+// A detached paper impression reuses the hero's authored strike frame; it never changes unit placement or cadence.
+function swordReflection(board,point,dir,t,beat,counter=false){
+ const node=document.createElement('span'),seconds=counter?.27:.19,frame=PaperDuo.frame('swordsman','basic',.327);
+ node.className='sword-reflection'+(counter?' counter':'');node.dataset.swordGhost=counter?'counter':'flash';node.dataset.beat=String(beat??0);
+ node.setAttribute('aria-hidden','true');node.style.left=point[0]+'%';node.style.top=point[1]+'%';node.style.setProperty('--ghost-facing',dir);
+ if(frame&&motionIsReady(motionImages.get(frame.src)||motionSheet(frame.src))){
+  node.style.backgroundImage='url("'+frame.src+'")';
+  node.style.backgroundSize=(100*frame.cols)+'% '+(100*frame.rows)+'%';
+  node.style.backgroundPosition=(frame.cell%frame.cols)*100/Math.max(1,frame.cols-1)+'% '+(frame.rows===1?0:Math.floor(frame.cell/frame.cols)*100/(frame.rows-1))+'%';
+  node.style.setProperty('--ghost-ratio',PaperGrid.aspect);node.dataset.swordArt='strike-frame';
+ }else{
+  node.style.backgroundImage='url("'+art('swordsman')+'")';
+  node.style.backgroundSize='contain';node.style.backgroundPosition='center bottom';node.dataset.swordArt='paper-fallback';
+ }
+ board.appendChild(node);
+ const still=lessMotion.matches,max=counter?.79:1;
+ const a=node.animate(still?[{opacity:max*.64},{opacity:max*.69,offset:.48},{opacity:0}]:[
+  {opacity:max*.24},{opacity:max,offset:.16},{opacity:max*.57,offset:.54},{opacity:0}
+ ],{duration:seconds*1000,fill:'both',easing:'ease-out'});
+ a.pause();a.currentTime=0;
+ return {node,a,t,end:t+seconds};
+}
 const liveStatusSpec=[
  ['frozen','冻结','freeze'],['chillUntil','寒意','chill.svg'],['iceCooling','极速冷却','ice-cooling.svg'],['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
  ['overheat','过热',''],['wounded','重伤',''],['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
- ['haste','急速','haste'],['bardAttack','攻击提高','attack-up.svg'],['moveSlow','移动减速','slow'],['attackSlow','攻击速度降低','attack-slow.svg'],['rageSuppressed','自然回怒每秒 −3','rage-suppressed.svg'],['stealthUntil','潜行','stealth'],['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
+ ['swordGuardUntil','反击架势','sword-guard.svg'],['haste','急速','haste'],['bardAttack','攻击提高','attack-up.svg'],['moveSlow','移动减速','slow'],['attackSlow','攻击速度降低','attack-slow.svg'],['rageSuppressed','自然回怒每秒 −3','rage-suppressed.svg'],['stealthUntil','潜行','stealth'],['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
 ];
 const alchemyPotionSpec=Object.freeze({
  corrosive:{name:P.heroBudget.alchemy.names.corrosive,art:'shield-erosion.svg',tip:n=>'获得护盾量 −'+Math.round(n*100)+'%'},
@@ -1026,6 +1048,7 @@ function syncUnitStatuses(u,el,t){
  const active=liveStatusSpec.filter(([k])=>k==='burn'
   ? (Number(u.burnStacks)>0||Number(u.burn)>t)
   : k==='stealthUntil'?P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)>0:Number(u[k])>t);
+ if(u.swordFlurry&&!(u.immune>t))active.push(['immune','无敌','']);
  if(u.heat>0&&!(u.overheat>t))active.push(['heat','热量 '+u.heat+'/'+P.heroBudget.gunslinger.heatCap,'']);
  const witchStacks=Number(u.witchPoisonUntil)>t?Math.max(0,Number(u.witchPoisonStacks)||0):0,
   toxinAmount=u.alchemyEffects?.toxin?.left>0?u.alchemyEffects.toxin.amount:0;
@@ -1086,6 +1109,7 @@ function liveBattleEffect(draw,a,q,e){
  if(kind==='dodge'){source('warden-dodge',.55,{to:xy(q)});return true}
  if(kind==='crit'){if(a.ally)target('hunter-critical',.44);return false}
  if(!a.ally)return false;
+ if(id==='swordsman'&&['hit','rumMiss'].includes(kind)&&e.swordStrike)return true;
  if(id==='bard'&&(kind==='haste'&&action==='skill'||['heal','gift'].includes(kind)&&['basic','ult'].includes(action)))return true;
  if(id==='witchdoctor'){
   if(kind==='heal'){target('witch-heal-pulse',.40,{replace:'witch-pulse:'+q.key});return true;}
@@ -1188,9 +1212,9 @@ function feedback(e){
  const board=A.querySelector('.board');if(!board)return;
  const el=ensureMech(q,board);ensureMech(a,board);if(!el)return;
  const fxId=a.ally?a.id:enemyArt(a);
- const {at,action,kind}=e,off=e.delayed||!["basic","skill","ult"].includes(action)?0:PM.release(action);
+ const {at,action,kind}=e,off=e.swordStrike||e.delayed||!["basic","skill","ult"].includes(action)?0:PM.release(action);
  const missile=PaperNormalShot.source(a),anchor=action==='basic'||e.fired?missile:null;
- const travel=Boolean(!e.alchemyPotion&&action!=='leader'&&(!e.delayed||e.fired)&&!e.projectileResolved&&(anchor||PM.travel(fxId,action))),where=xy(e.dst);
+ const travel=Boolean(!e.swordStrike&&!e.alchemyPotion&&action!=='leader'&&(!e.delayed||e.fired)&&!e.projectileResolved&&(anchor||PM.travel(fxId,action))),where=xy(e.dst);
  const still=lessMotion.matches;
  const emberOpt={low:Stage?.quality==='low',still};
  const chest=([x,y],u)=>[x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)],feet=([x,y])=>[x,y-.4];
@@ -1218,6 +1242,35 @@ function feedback(e){
     cue,id:a.id,potion:opts.potion,bonus:opts.bonus,key:(e.cast||0)*641+u.key*7+(e.index??e.step??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };
+ if(kind==='swordRenew')return;
+ if(kind==='swordGuard'){
+  ink('sword-guard',a,.80,{p:xy(a),anchor:()=>xy(a),active:()=>a.hp>0},at);return;
+ }
+ if(kind==='swordCounter'){
+  const launch=xy(e.src),dir=Math.sign(where[0]-launch[0])||-Math.sign(a.facingY)||1;
+  const echo=[launch[0]+dir*1.65,launch[1]];
+  scheduled.push({at,inkEnd:at+.28,draw:t=>swordReflection(board,echo,dir,t,0,true)});
+  ink('sword-counter',a,.36,{p:launch,dir,follow:false},at);
+  ink('sword-counter-cut',q,.36,{p:where,dir,follow:false},at);
+  return;
+ }
+ if(kind==='swordFlurry'){
+  const channel=a.swordFlurry;
+  ink('sword-flurry',a,e.duration,{p:xy(a),anchor:()=>xy(a),active:()=>a.hp>0&&a.swordFlurry===channel,
+   replace:'sword-flurry:'+a.key,lingering:true},at);
+  return;
+ }
+ if(kind==='swordFlash'){
+  const launch=xy(e.from||e.src),land=e.landing?xy(e.landing):[where[0]-(Math.sign(where[0]-launch[0])||1)*3.1,where[1]+.68],
+   dir=Math.sign(where[0]-land[0])||Math.sign(where[0]-launch[0])||1;
+  scheduled.push({at,inkEnd:at+.20,draw:t=>swordReflection(board,land,dir,t,e.index)});
+  ink('sword-flash',q,.25,{p:where,from:launch,to:land,dir,follow:false},at);
+  return;
+ }
+ if(kind==='swordFlurryEnd'){
+  if(acting.get(a.key)?.type==='ult')acting.delete(a.key);
+  return;
+ }
  if(kind==='bardChord'){
   const chord=a.bardChord;
   ink('bard-chord',a,e.duration,{p:xy(a),anchor:()=>xy(a),active:()=>a.hp>0&&a.bardChord===chord,
@@ -1646,6 +1699,7 @@ function sync(){
   const visible=shown[u.key];
   const live=visible.hp>.001;
   el.classList.toggle('dead',!live);el.classList.toggle('moving',u.walk&&live);
+  if(u.id==='swordsman')el.classList.toggle('is-sword-flurrying',Boolean(u.swordFlurry&&live));
   if(u.summon)syncMechArt(u,el,visual);else if(u.ally)frame(u,el,pic);else enemyBeat(u,el);
   const hp=100*Math.max(0,Math.min(1,visible.hp/u.max))+'%';
   el.querySelector('.life i').style.width=hp;
