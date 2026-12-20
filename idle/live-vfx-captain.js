@@ -213,6 +213,23 @@
  }
  function hit(c,f,p){
   const [x,z]=f.p,b=f.body,y=z-b*.08,fade=(1-p)**1.5,dir=f.dir;
+  // At a real hull contact a sheet of water rolls up, crests, and then
+  // breaks into falling foam. It does not extend the hull's collision lane.
+  if(!f.still){
+   const lift=Math.sin(Math.PI*p)**.78,fall=p*p;
+   for(let i=0;i<(f.low?2:3);i++){
+    const u=i/3,xx=x+dir*b*(.05+u*.11+p*.25),yy=y+b*(u*.11+fall*.10),
+     ht=b*(.42+u*.23)*lift,w=b*(.16+.12*u);
+    c.save();c.translate(xx,yy);c.scale(dir,1);
+    c.beginPath();c.moveTo(-w*.9,0);c.bezierCurveTo(-w*.3,-ht*.12,w*.54,-ht*1.14,w*.97,-ht);
+    c.quadraticCurveTo(w*1.23,-ht*.97,w*1.15,-ht*.72);
+    c.quadraticCurveTo(w*.77,-ht*.97,w*.64,-ht*.62);
+    c.quadraticCurveTo(w*.35,-ht*.21,w*.08,0);c.closePath();
+    c.fillStyle=rgba(i%2?teal:blue,fade*.70*lift);c.fill();
+    c.beginPath();c.moveTo(w*.29,-ht*.61);c.quadraticCurveTo(w*.85,-ht*1.31,w*1.12,-ht*.85);
+    c.lineWidth=Math.max(.8,b*.014);c.strokeStyle=rgba(foam,lift*fade*.94);c.stroke();c.restore();
+   }
+  }
   for(let i=0;i<4;i++){
    const k=i*.19,u=Math.min(1,p*1.7+k*.16),sx=x-dir*b*(.10+k*.4),sy=y+k*b*.25;
    c.beginPath();c.moveTo(sx-dir*b*.43,sy+b*.03);

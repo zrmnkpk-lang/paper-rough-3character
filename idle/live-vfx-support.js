@@ -188,9 +188,49 @@
    fan(g,h,after,k,fx.low?13:23,1.15,.55,fade);
   }
  }
+ function prayer(g,h,p,fx){
+  const dx=fx.to[0]-fx.from[0],dy=fx.to[1]-fx.from[1],d=fx.dir;
+  const fade=Math.sin(PI*p)**.88,self=Math.hypot(dx,dy)<h*.25;
+  for(let i=0;i<3;i++){
+   const head=clamp(p*1.6-i*.12),tail=Math.max(0,head-.35);
+   const point=t=>[self?d*h*.24*Math.sin(t*PI):(t-1)*dx,
+    (self?0:(t-1)*dy)-h*(.28+.29*t+.19*Math.sin(t*PI))];
+   const [a,b]=point(tail),[x,y]=point(head);
+   const grad=g.createLinearGradient(a,b,x+.01,y-.01);
+   grad.addColorStop(0,'#e4b96b00');grad.addColorStop(.58,'#dfb874');grad.addColorStop(1,'#fff0c7');
+   g.save();g.globalAlpha*=fade*(.73-.12*i);
+   g.beginPath();g.moveTo(a,b);g.quadraticCurveTo((a+x)/2,(b+y)/2-h*.06,x,y);
+   g.strokeStyle=grad;g.lineWidth=Math.max(.7,h*(.025-.004*i));g.lineCap='round';g.stroke();
+   shard(g,x,y,d*(.6-i*.19),h*.078,h*.029,'#fff3c8','#a47e46',.9);g.restore();
+  }
+ }
+ function wardKeep(g,h,p,k,fx){
+  const d=fx.dir,x=d*h*.33,age=fx.still?.6:fx.age;
+  const life=clamp(fx.age*5)*clamp((fx.duration-fx.age)*7),glint=.43+.57*Math.sin(age*PI*1.15)**2;
+  // The faint ribs are separate from the launch art, bound to this exact surviving ward.
+  const grad=g.createLinearGradient(x,-h*.78,x+d*h*.11,-h*.15);
+  grad.addColorStop(0,'#fff3c3');grad.addColorStop(.54,'#c98948');grad.addColorStop(1,'#7a453a12');
+  g.save();g.globalAlpha*=life*glint*.62;
+  for(let i=0;i<2;i++){
+   const v=i*h*.075;
+   g.beginPath();g.moveTo(x-d*h*.17,-h*.78+v);g.quadraticCurveTo(x+d*h*.40,-h*.66+v,x+d*h*.23,-h*.33+v);g.quadraticCurveTo(x+d*h*.12,-h*.16+v,x-d*h*.05,-h*.11+v);
+   g.strokeStyle=grad;g.lineWidth=Math.max(.8,h*(i?.009:.016));g.stroke();
+  }
+  g.restore();
+ }
  function release(g,h,p,k,fx){
   const book=fx.cue.startsWith('cleric'),group=fx.cue.endsWith('group'),f=Math.sin(PI*clamp(p))**.74;
   const d=fx.dir,x=d*h*(book?.29:.37),y=-h*(book?.59:.63);
+  if(group){
+   // Cleric pages lift from a book spine; Paladin's shield panes rise like brass engravings.
+   const ease=1-(1-p)**2;
+   for(let i=0;i<3;i++){
+    const q=clamp(ease-i*.14),side=i%2?d:-d;
+    const xx=x+side*h*q*(.095+i*.08),yy=y-h*q*(.17+i*.04);
+    if(book)shard(g,xx,yy,side*(.28+.65*q),h*(.109+.04*q),h*.039,'#fff5d4','#ac7e49',f*(.87-.17*i));
+    else brush(g,'bronze-ward',xx,yy+h*.19,h*(.32+.12*q),side*(.16-.10*q),f*(.44-.08*i),d);
+   }
+  }
   sheen(g,x,y,h*(group?.31:.22),f*(group?.73:.43),true);
   brush(g,'healing-silk',x,y+h*p*.12,h*(group?.30:.18),-d*.23,f*(group?.80:.54),d,h*(group?.59:.36));
   g.save();g.translate(x,y);
@@ -202,14 +242,16 @@
  const releases=new Set(['cleric-release-single','cleric-release-group','paladin-release-single','paladin-release-group']);
  layers.support=(g,fx)=>{
   const cue=fx.cue,petal=cue==='blossom-petal-mark',guard=plated.has(cue),heal=heals.has(cue),
-   judge=cue==='cleric-verdict',cast=releases.has(cue);
-  if(!petal&&!guard&&!heal&&!judge&&!cast)return false;
+   judge=cue==='cleric-verdict',cast=releases.has(cue),thread=cue==='cleric-prayer-thread',keep=cue==='paladin-ward-keep';
+  if(!petal&&!guard&&!heal&&!judge&&!cast&&!thread&&!keep)return false;
   const body=clamp(fx.body||90,32,168),p=clamp(fx.phase??0),seed=(Number(fx.key)||1)*.33;
   g.save();g.translate(fx.p[0],fx.p[1]);
   if(petal)petalCrack(g,body,p,seed,fx.low);
   else if(guard)platedGuard(g,body,p,seed,fx);
   else if(heal)healing(g,body,p,seed,fx);
   else if(judge)judgment(g,body,p,seed,fx);
+  else if(thread)prayer(g,body,p,fx);
+  else if(keep)wardKeep(g,body,p,seed,fx);
   else release(g,body,p,seed,fx);
   g.restore();return true;
  };

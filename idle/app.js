@@ -144,6 +144,9 @@ let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=
 const atlas=id=>'assets/heroes/'+id+'-motion.webp?e1';
 const hunterRainRelease='assets/heroes/hunter-rain-release.webp?v=1';
 const hunterUpBow=Object.freeze({x:333/512,y:78/320});
+// Hand-measured muzzle of gunslinger-motion.webp: charge cell 4, fire cell 5.
+const sniperScopeMuzzle=Object.freeze({x:339/512,y:49/320});
+const sniperReleaseMuzzle=Object.freeze({x:398/512,y:122/320});
 const basicAtlas=id=>PaperDuo.frame(id,'basic',0)?.src||'assets/heroes/'+id+'-basic.webp';
 const walkAtlas=id=>PaperDuo.frame(id,'walk',0)?.src;
 const frostHoldAtlas='assets/heroes/frostmage-ult-channel.webp?v=1';
@@ -1216,7 +1219,10 @@ function liveBattleEffect(draw,a,q,e){
  }
  if(id==='axeman'&&(kind==='heal'||(kind==='mark'&&action==='skill')||(kind==='hit'&&['skill','ult'].includes(action))))return true;
  if(id==='captain'&&((['hit','stun'].includes(kind)&&action==='ult')||kind==='heal'))return true;
- if(id==='alchemist'&&kind==='hit'&&(e.alchemyPotion||action==='ult'))return true;
+ if(id==='alchemist'&&kind==='hit'&&(e.alchemyPotion||action==='ult')){
+  if(action==='ult'&&!e.dot&&!e.reflect&&!e.alchemyPotion)target('alchemy-blast-contact',.44,{p:xy(e.dst),follow:false,bonus:e.shieldDelta<0?1:0});
+  return true;
+ }
  if(id==='frostmage'){
   if(kind==='ice-chill'){if(e.fresh)target('ice-chill',.52);return true;}
   if(kind==='ice-freeze'){hold('ice-freeze','frozen');return true;}
@@ -1256,10 +1262,17 @@ function liveBattleEffect(draw,a,q,e){
   if(kind==='teleport'){
    const exec=e.skill==='ult';
    const seq=acting.get(a.key);if(seq)seq.dir=Math.sign(xy(q)[0]-xy(e.dst)[0])||seq.dir;
-   draw(exec?'warden-execution':'warden-step',a,exec?.81:.67,{p:exec?xy(q):xy(e.dst),follow:false});
+   const victim=xy(q),landing=xy(e.dst);
+   draw(exec?'warden-execution':'warden-step',a,exec?.81:.67,{p:exec?victim:landing,
+    dir:exec?(Math.sign(victim[0]-landing[0])||seq?.dir||1):undefined,follow:false});
    return true;
   }
-  if(kind==='execution-chain'){target('warden-execution-kill',.62,{follow:false});return true}
+  if(kind==='execution-chain'){
+   // The next victim already gets a slash from its real teleport. The shedding
+   // plumage belongs to the previous, confirmed kill, not a second phantom hit.
+   if(e.previousDst)target('warden-execution-kill',.58,{p:xy(e.previousDst),follow:false});
+   return true;
+  }
   if(kind==='hit'&&action==='ult')return true;
  }
  if(id==='hunter'){
@@ -1270,7 +1283,11 @@ function liveBattleEffect(draw,a,q,e){
   if(kind==='overheat'){source('gunslinger-overheat',Math.max(.12,e.until-e.at),{...track(a,()=>a.overheat>b.time),lingering:true,replace:'heat:'+a.key});return true}
   if(kind==='wounded'){hold('gunslinger-wound','wounded');return true}
   if(kind==='hit'&&e.ammo&&['skill','ult'].includes(action)){
-   target('gunslinger-impact',.61,{bonus:e.ammo==='armor-piercing'?2:e.shieldDelta<0?1:0,active:()=>true});return true;
+   if(e.ammo==='armor-piercing'){
+    let contact;
+    target('gunslinger-impact',.65,{bonus:e.shieldDelta<0?3:2,anchor:()=>contact??=projectileChest(xy(q),q),active:()=>true});
+   }else target('gunslinger-impact',.61,{bonus:e.shieldDelta<0?1:0,active:()=>true});
+   return true;
   }
  }
  if(id==='ember'){
@@ -1281,7 +1298,13 @@ function liveBattleEffect(draw,a,q,e){
   if(kind==='shield'){if(e.shieldDelta>0){
    const group=e.shieldSource==='paladin-ult';
    target(group?'paladin-dome':'paladin-ward',group?1.58:1.17,{dir:-Math.sign(q.facingY)||1,replace:'palward:'+q.key});
-  }return true}
+  }
+  if(e.shieldSource==='paladin-ult'&&e.until>e.at){
+   const ward=q.wards.find(w=>w.key==='paladin-ult'&&Math.abs(w.until-e.until)<1e-7),version=ward?.generation;
+   if(ward?.left>0)target('paladin-ward-keep',e.until-e.at,{lingering:true,dir:-Math.sign(q.facingY)||1,
+    replace:'paladin-ward-keep:'+q.key,...track(q,()=>q.wards.includes(ward)&&ward.left>1e-7&&ward.generation===version&&ward.until>b.time-1e-7)});
+  }
+  return true}
   if(kind==='ward'){hold('paladin-invulnerable','immune');return true;}
   if(['heal','vitals'].includes(kind)&&action==='ult'){if(e.delta>0)target('paladin-mend',.64,{replace:'paladin-tick:'+q.key});return true}
  }
@@ -1290,10 +1313,13 @@ function liveBattleEffect(draw,a,q,e){
   if(kind==='taunt'){if(action!=='ult')target('nightwatch-mark',.72);return true}
   if(kind==='shield'){if(e.shieldDelta>0)target('nightwatch-shield',.82,{replace:'nwshield:'+q.key});return true}
   if(kind==='hit'&&action==='ult'){target('nightwatch-quake-hit',.62,{follow:false});return true}
-  if(kind==='stun'&&action==='ult')return true;
+  if(kind==='stun'&&action==='ult'){target('nightwatch-stun-latch',.48,{follow:false});return true;}
  }
  if(id==='druid'){
   if(kind==='root'){hold('druid-vines','root');return true}
+  if(kind==='hit'&&action==='ult'&&e.dot){
+   target('druid-vines-strain',.38,{follow:q.hp>0,replace:'druid-vines-strain:'+q.key});return true;
+  }
   if(kind==='thorns'){hold('druid-thorn-aura','thorns');return true}
   if(kind==='shield'&&e.shieldSource==='druid-foliage'){if(e.shieldDelta>0)target('druid-shield',1.05);return true}
   if(kind==='heal'&&['passive','skill'].includes(action)){target('druid-heal',.80);return true}
@@ -1301,17 +1327,24 @@ function liveBattleEffect(draw,a,q,e){
  if(id==='blossom'){
   if(kind==='mark'&&action==='basic'){target('blossom-petal-mark',.56,{p:xy(e.dst),replace:'petal-mark:'+q.key});return true;}
   if(kind==='weakness'&&action==='skill'){target('blossom-weak',.9);return true}
-  if(kind==='sleep'&&action==='ult'){hold('blossom-sleep-target','sleep');return true}
+  if(kind==='sleep'&&action==='ult'){
+   target('blossom-sleep-pollen',.72,{p:xy(e.dst),replace:'blossom-sleep-pollen:'+q.key,...track(q,()=>q.sleep>b.time-1e-7)});
+   hold('blossom-sleep-target','sleep');return true;
+  }
  }
  if(id==='cleric'){
   if(kind==='hit'&&action==='leader'){target('cleric-verdict',1.05,{follow:false});return true}
   if(['heal','vitals'].includes(kind)&&action==='basic'){if(e.delta>0)target('cleric-passive',.42);return true}
   if(['heal','vitals','cleanse'].includes(kind)&&action==='skill'){if(e.delta>0||kind==='cleanse')target('cleric-skill',.92,{replace:'cleric-quick:'+q.key});return true}
-  if(kind==='regen'){hold('cleric-regen','regen');return true}
+  if(kind==='regen'){
+   target('cleric-prayer-thread',.76,{p:xy(e.dst),replace:'cleric-prayer-thread:'+q.key,...track(q,()=>q.regen>b.time-1e-7)});
+   hold('cleric-regen','regen');return true;
+  }
   if(['heal','vitals','blessing'].includes(kind)&&action==='ult'){if((kind==='heal'||kind==='vitals')&&e.delta>0)target('cleric-regen-pulse',.42);return true;}
  }
  return false;
 }
+function projectileChest([x,y],u){return [x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)];}
 function feedback(e){
  const a=b.units[e.u],q=b.units[e.v];if(!a||!q)return;
  const board=A.querySelector('.board');if(!board)return;
@@ -1322,7 +1355,7 @@ function feedback(e){
  const travel=Boolean(!e.swordStrike&&!e.alchemyPotion&&action!=='leader'&&(!e.delayed||e.fired)&&!e.projectileResolved&&(anchor||PM.travel(fxId,action))),where=xy(e.dst);
  const still=lessMotion.matches;
  const emberOpt={low:Stage?.quality==='low',still};
- const chest=([x,y],u)=>[x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)],feet=([x,y])=>[x,y-.4];
+ const chest=projectileChest,feet=([x,y])=>[x,y-.4];
  const boardPtToPx=pt=>{const br=board.getBoundingClientRect();return [br.left+br.width*(pt[0]/100),br.top+br.height*(pt[1]/100)]};
  const trailTheme=(unit,act,k)=>{
   if(k==='fireball'||unit.id==='ember')return 'fire';
@@ -1370,7 +1403,7 @@ function feedback(e){
   const launch=xy(e.from||e.src),land=e.landing?xy(e.landing):[where[0]-(Math.sign(where[0]-launch[0])||1)*3.1,where[1]+.68],
    dir=Math.sign(where[0]-land[0])||Math.sign(where[0]-launch[0])||1;
   scheduled.push({at,inkEnd:at+.20,draw:t=>swordReflection(board,land,dir,t,e.index)});
-  ink('sword-flash',q,.25,{p:where,from:launch,to:land,dir,follow:false},at);
+  ink('sword-flash',q,.25,{p:where,from:launch,to:land,dir,bonus:e.index,follow:false},at);
   return;
  }
  if(kind==='swordFlurryEnd'){
@@ -1385,6 +1418,7 @@ function feedback(e){
  }
  if(kind==='bardChordEnd'){
   if(acting.get(a.key)?.type==='ult')acting.delete(a.key);
+  ink('bard-chord-coda',a,e.interrupted?.32:.64,{p:xy(e.src),follow:false,bonus:e.interrupted?1:0},at);
   return;
  }
  if(a.ally&&a.id==='bard'&&kind==='cleanse'&&action==='ult'){
@@ -1392,6 +1426,15 @@ function feedback(e){
  }
  if(kind==='bardNote'&&['attack','heal','rage'].includes(e.tone)){
   const chord=action==='ult',seconds=chord?.68:.83,noteAt=chord?at:startAt;
+  if(chord){
+   const key='bard-beat:'+a.key+':'+e.cast+':'+at;
+   if(!scheduled.some(task=>task.key===key)){
+    // Mark the beat on the scheduling queue, not once per recipient.
+    ink('bard-chord-beat',a,.31,{p:xy(e.src),anchor:()=>xy(a),active:()=>a.hp>0,
+     bonus:['attack','heal','rage'].indexOf(e.tone),replace:'bard-chord-beat:'+a.key},at);
+    scheduled[scheduled.length-1].key=key;
+   }
+  }
   scheduled.push({at:noteAt,inkEnd:noteAt+seconds,draw:t=>{
    const actor=document.getElementById('u'+a.key),pic=actor?.querySelector('.actor > img');
    if(actor&&pic&&acting.has(a.key))frame(a,actor,pic,t+.0001);
@@ -1422,7 +1465,7 @@ function feedback(e){
    replace:'witch-rejuvenation:'+q.key,lingering:true},at);
   return;
  }
- if(kind==='witchBurst'){ink('witch-burst',q,.87,{p:where,follow:false},at);return;}
+ if(kind==='witchBurst'){ink('witch-burst',q,.87,{p:where,bonus:e.stacks,follow:false},at);return;}
  if(kind==='axeCleave'){
   ink('axe-cleave',q,.68,{p:where,follow:false},at);return;
  }
@@ -1596,6 +1639,11 @@ function feedback(e){
  }
  if(['basic','skill','ult'].includes(kind)){
   if(a.ally||kind==='basic')acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
+  // Telegraph on the caster, never on the action's provisional aim unit.
+  if(!a.ally&&kind==='ult'){
+   const cue=window.PaperEnemyUltimateInk?.selector(P.enemies.cards[a.id],'wind');
+   if(cue)ink(cue,a,PM.release('ult'),{p:xy(e.src),anchor:()=>xy(a),active:()=>a.hp>0},at);
+  }
   if(a.ally&&kind==='ult'){
    if(a.id==='hunter')motionSheet(hunterRainRelease);
    let played=false;
@@ -1626,20 +1674,27 @@ function feedback(e){
    if(kind==='skill')ink('nightwatch-challenge',a,.82,{p:xy(e.src)});
    if(kind==='ult')ink('nightwatch-quake',a,1.16,{p:xy(e.src),radius:2.8});
   }
-  if(a.ally&&a.id==='blossom'&&kind==='ult'){
-   const sceneCenter=xy({x:(P.arena.x0+P.arena.x1)/2,y:(P.arena.y0+P.arena.y1)/2});
-   ink('blossom-sleep',a,1.45,{p:sceneCenter,radius:4.2,follow:false});
-  }
+  if(a.ally&&kind==='ult'&&a.id==='blossom')
+   ink('blossom-sleep',a,1.16,{p:xy(e.src),anchor:()=>xy(a),active:()=>a.hp>0},at);
+  if(a.ally&&kind==='ult'&&a.id==='druid')
+   ink('druid-vines-release',a,.81,{p:xy(e.src),anchor:()=>xy(a),active:()=>a.hp>0},at);
   if(a.ally&&['cleric','paladin'].includes(a.id)&&['skill','ult'].includes(kind))
    ink(a.id+(kind==='ult'?'-release-group':'-release-single'),a,kind==='ult'?.75:.48,{
     p:xy(e.src),anchor:()=>xy(a),active:()=>a.hp>0,dir:-Math.sign(a.facingY)||1
    },at+(kind==='ult'?.25:.14));
   if(a.ally&&a.id==='axeman'&&kind==='skill')ink('axe-windup',a,.43,{anchor:()=>xy(a),active:()=>a.hp>0&&Math.max(a.stun||0,a.frozen||0,a.sleep||0)<=b.time},at+.025);
   if(a.ally&&a.id==='ember'&&kind==='skill')ink('ember-orb-cast',a,.52,{p:xy(e.src)},at+.09);
-  if(a.ally&&a.id==='gunslinger'&&['skill','ult'].includes(kind))
-   ink(kind==='skill'?'gunslinger-silver':'gunslinger-sniper',a,P.heroBudget.gunslinger.charge[kind],{
-    anchor:()=>xy(a),active:()=>a.hp>0&&Math.max(a.stun||0,a.frozen||0,a.sleep||0)<=b.time
+  if(a.ally&&a.id==='gunslinger'&&['skill','ult'].includes(kind)){
+   const aim=kind==='ult';
+   const muzzle=()=>{
+    if(!aim)return xy(a);
+    const sprite=document.querySelector('#u'+a.key+' .motion-frame');
+    return sprite?.dataset.motion==='charge'?PaperNormalShot.point(sprite,board,sniperScopeMuzzle):chest(xy(a),a);
+   };
+   ink(aim?'gunslinger-sniper':'gunslinger-silver',a,P.heroBudget.gunslinger.charge[kind],{
+    anchor:muzzle,active:()=>a.hp>0&&Math.max(a.stun||0,a.frozen||0,a.sleep||0)<=b.time
    },at);
+  }
   return;
  }
  if(kind==='hit'&&action==='ult'&&!e.projectileResolved&&a.id==='hunter'){
@@ -1663,16 +1718,19 @@ function feedback(e){
    // Sample the exact strike cell even if a fast playback tick steps past its boundary.
    source.style.cssText=unitLoc(a);
    const seq=acting.get(a.key);
-   if(a.ally&&seq?.type==='basic')frame(a,source,pic,t+.0001);
+   const sniper=a.ally&&a.id==='gunslinger'&&e.ammo==='armor-piercing';
+   if(a.ally&&(seq?.type==='basic'||sniper))frame(a,source,pic,t+.0001);
    if(!a.ally)enemyBeat(a,source,t+.0001);
    const sprite=a.ally?(source.querySelector('.motion-frame')||pic):pic;
-   const origin=PaperNormalShot.point(sprite,board,anchor);
-   if(!still&&flight>=.08)Stage?.playProjectileTrail({fromPx:boardPtToPx(origin),toPx:boardPtToPx(chest(xy(q),q)),duration:flight,theme:trailTheme(a,action,kind),width:action==='ult'?30:22,startClock:t});
+   const origin=PaperNormalShot.point(sprite,board,sniper&&sprite.dataset.motion==='cast'?sniperReleaseMuzzle:anchor);
+   if(!sniper&&!still&&flight>=.08)Stage?.playProjectileTrail({fromPx:boardPtToPx(origin),toPx:boardPtToPx(chest(xy(q),q)),duration:flight,theme:trailTheme(a,action,kind),width:action==='ult'?30:22,startClock:t});
    shot=PaperNormalShot.shoot(board,origin,()=>chest(xy(q),q),anchor,t,flight,still);
    if(a.ally&&a.id==='gunslinger'&&e.fired){
     const to=chest(xy(q),q),heavy=e.ammo==='armor-piercing';
     PaperBattleInk.add(board,{cue:heavy?'gunslinger-muzzle-heavy':'gunslinger-muzzle-silver',id:a.id,p:origin,from:origin,to,
      dir:Math.sign(to[0]-origin[0])||1,key:(e.cast||0)*17,size:bodySize[a.id]||1,t,end:t+(heavy?.32:.22),finish:true});
+    if(heavy&&flight>=.08&&!still)PaperBattleInk.add(board,{cue:'gunslinger-heavy-flight',id:a.id,p:origin,from:origin,to,
+     toAnchor:()=>chest(xy(q),q),size:bodySize[a.id]||1,key:(e.cast||0)*17,t,end:t+flight,overscan:true});
    }
   }else if(!anchor){
    if(!still&&flight>=.08)Stage?.playProjectileTrail({fromPx:boardPtToPx(from),toPx:boardPtToPx(toward),duration:flight,theme:trailTheme(a,action,kind),width:action==='ult'?30:24,startClock:t});
@@ -1712,6 +1770,12 @@ function feedback(e){
    visible.hp+=e.delta;
    if(e.shieldDelta){visible.shield=Math.max(0,visible.shield+e.shieldDelta);if(e.shieldDelta>0)visible.shieldPeak=visible.shield}
   }});
+ }
+ // Enemy contacts use the same resolved time as the visible vitals, including arrow flight.
+ // A prevented hit / blocked grant never generates a success cue; original HUD, slash and projectile remain.
+ if(!a.ally&&action==='ult'){
+  const cue=window.PaperEnemyUltimateInk?.contact(P.enemies.cards[a.id],e);
+  if(cue)ink(cue,q,a.big?.80:.53,{p:where,anchor:()=>xy(q)},arrival);
  }
  if(['vitals','shield-expire','sleep-end','burn-end','wounded'].includes(kind))return;
  const lowFX=PM.isGround(fxId,action||'pulse',kind);

@@ -107,6 +107,16 @@
    }
   }
   const a=f.still?.19*dir:(Math.atan2(y-prevY,x-prevX)||0)+dir*(p*(bomb?3.7:8)-1.3);
+  if(bomb&&!f.still){
+   const pressure=Math.sin(Math.PI*p)**.85;
+   // Flasks throw a wet fluid ribbon along the curved flight, not another glowing projectile.
+   for(let j=0;j<(f.low?2:4);j++){
+    const near=Math.max(0,p-j*.043),far=Math.max(0,near-.21);
+    const [x1,y1]=where(f,far,true),[x2,y2]=where(f,near,true),delta=(j-1.5)*b*.022;
+    c.beginPath();c.moveTo(x1,y1+delta);c.quadraticCurveTo((x1+x2)/2,(y1+y2)/2-b*.11-j*b*.02,x2,y2+delta);
+    c.strokeStyle=rgba(j%2?color[2]:color[0],pressure*(.44-j*.06));c.lineWidth=Math.max(.65,b*(.018-j*.003));c.stroke();
+   }
+  }
   vessel(c,x,y,b,a,color,bomb,p,f.potion);
  }
  function application(c,f,p){
@@ -137,6 +147,14 @@
   glow(c,x,y,rx*reach,ry*reach,'109,61,48',fade*.43);
   glow(c,x,y-b*.24,b*(.46+reach*.74),b*(.43+reach*.61),'228,119,71',fade**2*.93);
   glow(c,x,y-b*.36,b*(.35+reach*.58),b*(.29+reach*.34),white,fade**4*.98);
+  // The pressure front follows the actual ground projection; asymmetric drips remain
+  // after the glass arcs fan upward (purely visual, no lingering hazard).
+  const pool=(1-p)**1.1;
+  for(let i=0;i<(f.low?6:11);i++){
+   const k=rand(f.key+i*40),a=i*T/11+k*.51,r=(.23+k*.73)*reach,xx=x+Math.cos(a)*rx*r,yy=y+Math.sin(a)*ry*r;
+   ellipse(c,xx,yy,b*(.055+k*.13)*(.55+.45*reach),b*(.012+k*.025),pigment[keys[i%keys.length]][1],pool*.57);
+   if(i%2===0)stroke(c,xx,yy-b*.008,xx+b*(.061+k*.06),yy+b*.005,white,pool*.85,pool*.55);
+  }
   const n=f.low?22:38;
   for(let i=0;i<n;i++){
    const k=rand(f.key+i*17),v=rand(f.key+i*23+8),a=i*T/n+.5*k,colors=pigment[keys[i%keys.length]],t=reach*(.44+k*.55);
@@ -151,6 +169,16 @@
    }
   }
  }
+ function contact(c,f,p){
+  const [x,y]=f.p,b=f.body,amp=Math.sin(Math.PI*p)**.72,m=f.bonus?2:0;
+  for(let i=0;i<(f.low?4:7);i++){
+   const r=rand(f.key+7*i),q=rand(f.key+13*i),d=i%2?-1:1;
+   const xx=x+d*b*(.14+p*(.16+q*.31)),yy=y-b*(Math.sin(p*Math.PI)*(.12+r*.52)+.13);
+   const [tone,,rim]=pigment[keys[(i+m)%keys.length]];
+   ellipse(c,xx,yy,b*(.014+.024*r),b*(.019+.016*q),tone,amp*.94);
+   stroke(c,xx-d*b*.06,yy+b*.11,xx,yy,rim,Math.max(.68,b*.012),amp*.66);
+  }
+ }
  function refund(c,f,p){
   const b=f.body,[x,y]=f.p,bright='231,182,103',alpha=(1-p)**1.3;
   glow(c,x,y-b*.33,b*.29,b*.40,bright,.31*alpha);
@@ -160,12 +188,13 @@
   }
  }
  layers.alchemy=(c,f)=>{
-  if(!['alchemy-mix','alchemy-bottle','alchemy-apply','alchemy-bomb','alchemy-blast','alchemy-refund'].includes(f.cue))return false;
+  if(!['alchemy-mix','alchemy-bottle','alchemy-apply','alchemy-bomb','alchemy-blast','alchemy-blast-contact','alchemy-refund'].includes(f.cue))return false;
   const p=f.still?clamp(f.age/f.duration):f.phase;
   if(f.cue==='alchemy-mix')mixBottles(c,f,p);
   else if(f.cue==='alchemy-bottle'||f.cue==='alchemy-bomb')airborne(c,f,p,f.cue==='alchemy-bomb');
   else if(f.cue==='alchemy-apply')application(c,f,p);
   else if(f.cue==='alchemy-blast')explosion(c,f,p);
+  else if(f.cue==='alchemy-blast-contact')contact(c,f,p);
   else refund(c,f,p);
   return true;
  };

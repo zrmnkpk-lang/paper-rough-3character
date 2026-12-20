@@ -78,6 +78,20 @@
   const phase=f.age*2*T*dir,ax=f.rX*.78,ay=f.rY*.54,cy=y-b*.21;
   const [px,py]=[x+Math.cos(phase)*ax,cy+Math.sin(phase)*ay];
   haze(c,x,y,f.rX*.69,f.rY*.31,umber,life*.32);haze(c,px,py,b*.37,b*.25,steel,life*.37);
+  // The back of the axe drags a broad, beveled steel shaving. The head
+  // remains at the actual moving caster and the four tick events stay separate.
+  if(!f.still){
+   const width=b*(.075+.032*(.5+.5*Math.sin(phase))),n=f.low?7:11,outer=[],inner=[];
+   for(let i=0;i<=n;i++){
+    const q=i/n,ang=phase-dir*(1-q)*1.55,spread=width*Math.sin(q*Math.PI)**.8;
+    outer.push([x+Math.cos(ang)*(ax+spread),cy+Math.sin(ang)*(ay+spread*.48)]);
+    inner.push([x+Math.cos(ang)*(ax-spread*.33),cy+Math.sin(ang)*(ay-spread*.25)]);
+   }
+   const g=c.createLinearGradient(...outer[0],px,py);g.addColorStop(0,rgba(blued,0));
+   g.addColorStop(.45,rgba(cold,life*.55));g.addColorStop(.86,rgba(steel,life*.83));g.addColorStop(1,rgba(ivory,life*.8));
+   c.beginPath();outer.forEach(([xx,yy],i)=>i?c.lineTo(xx,yy):c.moveTo(xx,yy));
+   for(let i=n;i>=0;i--)c.lineTo(...inner[i]);c.closePath();c.fillStyle=g;c.fill();
+  }
   const count=f.low?12:22;
   for(let i=0;i<count;i++){
    const t=i/(count-1),lag=(.035+t*1.55)*dir,w=Math.max(.76,b*(.047*(1-t)+.009));

@@ -160,6 +160,20 @@ const PaperEmberWave=(()=>{
   if(kind==='impact'){
    const p=clamp(t/seconds),alpha=Math.pow(1-p,.92),h=b*(.73+.36*p);
    glow(c,sx,sy-b*.27,b*.5,b*.56,'#ff8a1b8d',alpha);
+   // Actual wave contact: a low flare washes through, then the existing
+   // layered plumes and falling embers take over. No second wave.
+   const heel=b*(.11+p*.58),early=(1-p)**2.6;
+   c.save();c.translate(sx,sy);c.scale(dir,1);
+   const reflected=c.createLinearGradient(-heel,0,heel,0);
+   reflected.addColorStop(0,'#94180900');reflected.addColorStop(.50,'#ec682e9e');reflected.addColorStop(.73,'#ffe3a8e9');reflected.addColorStop(1,'#ffbb4600');
+   c.globalAlpha=early;c.fillStyle=reflected;
+   c.beginPath();c.moveTo(-heel,0);c.quadraticCurveTo(-heel*.22,-b*.14,heel,-b*.053);
+   c.quadraticCurveTo(heel*.22,b*.10,-heel,0);c.fill();c.restore();
+   for(let i=0;i<(low?4:9);i++){
+    const z=rnd(i*31+9),q=rnd(i*23+7),xx=sx+dir*b*(.07+z*.61)*p,yy=sy-b*(.04+q*.41)*Math.sin(p*Math.PI*.94);
+    c.save();c.globalAlpha=(1-p)**1.4*(.42+.52*z);c.lineCap='round';c.strokeStyle=i%4?'#eaa555':'#ffdb92';
+    c.lineWidth=Math.max(.6,b*.014*q);c.beginPath();c.moveTo(xx-dir*b*(.047+.07*z)*(1-p),yy+b*.022);c.lineTo(xx,yy);c.stroke();c.restore();
+   }
    for(let i=0;i<7;i++)plume(c,sx+(i-3)*b*.095,sy-b*.06,b*(.22+.13*rnd(i)),h*(.64+rnd(i+7)*.57),-dir*.29+(i-3)*.12,tick+.2,i*19,alpha,dir<0);
    sparks(c,sx,sy-b*.3,-dir*b*.8,b*.92,tick+.3,b,low?8:18,49,alpha);
    return;

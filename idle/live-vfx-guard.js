@@ -162,6 +162,22 @@ function quake(c,x,y,h,t,k,rx,ry,impact){
   line(c,[[mx+dy*.62,my-dx*.62],[mx+dx,my+dy],[mx-dy*.69,my+dx*.69]],rgb(i%4?'217,144,144':blue,a*.76),Math.max(.75,s*.19));
  }
 }
+// A caught chain recoils inward at the boots. Real stun event only; the HUD
+// still owns duration and immunity and the existing stone front owns radius.
+function stunLatch(c,x,y,h,t,k){
+ const a=Math.pow(Math.sin(PI*t),.68),tight=ease(t*2.3);
+ for(const d of [-1,1]){
+  for(let j=0;j<5;j++){
+   const z=j/4,xx=x+d*h*(.09+(1-tight*.73)*(.10+z*.40)),
+    yy=y-h*(.07+.29*(1-z))-.038*h*Math.sin(t*PI+z*3);
+   c.save();c.translate(xx,yy);c.rotate(d*(.36+z*.38));c.beginPath();
+   c.ellipse(0,0,h*.041,h*(j%2?.012:.023),0,0,TAU);
+   c.lineWidth=Math.max(.85,h*.017);c.strokeStyle=rgb(coal,a*.9);c.stroke();
+   c.beginPath();c.ellipse(0,0,h*.041,h*(j%2?.012:.023),0,PI,TAU);
+   c.lineWidth=Math.max(.72,h*.009);c.strokeStyle=rgb(j%2?'255,206,146':blue,a*.95);c.stroke();c.restore();
+  }
+ }
+}
 function mend(c,x,y,h,t,k,style){
  const tiny=style==='cleric-passive', slow=style==='cleric-regen', holy=style==='cleric-skill';
  const hue=tiny?'204,240,164':slow?'220,241,161':holy?'255,232,151':'255,208,123';
@@ -254,6 +270,7 @@ const handlers={
  'nightwatch-mark':(c,x,y,h,t,k)=>lantern(c,x,y,h,t,k,'nightwatch-mark'),
  'nightwatch-shield':(c,x,y,h,t,k,f)=>buckler(c,x,y,h,t,k,f.dir),
  'nightwatch-quake':(c,x,y,h,t,k,f)=>quake(c,x,y,h,t,k,f.rX,f.rY,false),
+ 'nightwatch-stun-latch':stunLatch,
  'nightwatch-quake-hit':(c,x,y,h,t,k)=>quake(c,x,y,h,t,k,0,0,true),
  'cleric-verdict':(c,x,y,h,t,k)=>verdict(c,x,y,h,t,k),
  'cleric-passive':(c,x,y,h,t,k)=>mend(c,x,y,h,t,k,'cleric-passive'),

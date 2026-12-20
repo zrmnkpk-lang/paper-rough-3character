@@ -79,7 +79,10 @@
   const t=counter?p:clamp((p-.115)/.885),fade=(1-t)**1.25*(counter?1:clamp(p*14)),wave=.49+(1-(1-t)**3)*.53;
   if(!counter)blink(c,f,p);
   if(!counter&&p<.085)return;
-  const tilt=(counter?-.52:(rand(f.key+6)-.58)*.76)*dir,len=b*(counter?.82:1.18)*wave;
+  const beat=Number(f.bonus)||1;
+  // Read successive real strikes as draw / return strokes, even when they all
+  // land on the same unit. No extra slash is scheduled between events.
+  const tilt=(counter?-.52:(beat%2?-.38:.45)+.11*(rand(f.key+6)-.5))*dir,len=b*(counter?.82:1.18)*wave;
   haze(c,x,y,b*(.28+wave*.32),b*.28,counter?warm:mist,fade*.50);
   c.save();c.translate(x,y);c.scale(dir,1);c.rotate(tilt);
   const g=c.createLinearGradient(-len,0,len,0);
@@ -89,7 +92,13 @@
   c.bezierCurveTo(len*.49,-b*.055,-len*.19,b*.23,-len,b*.15);c.closePath();c.fillStyle=g;c.fill();
   c.beginPath();c.moveTo(-len*.66,b*.13);
   c.quadraticCurveTo(-len*.02,b*.075,len*.84,-b*.192);c.strokeStyle=rgba(white,fade*.99);c.lineWidth=Math.max(1.1,b*.022);c.stroke();
-  if(!f.still&&!counter)line(c,-len*.51,b*.22,len*.51,-b*.016,Math.max(.8,b*.010),mist,fade*.84);
+  if(!f.still&&!counter){
+   // The bright edge runs along a wet-ink blade and lifts off its tip.
+   const k=clamp(t*2.4),head=mix(-len*.68,len*.94,k),tail=head-len*(.06+.23*(1-k)),
+    height=v=>b*(.13-(v/len+.68)*.21),a=fade*(1-k*.68);
+   line(c,tail,height(tail),head,height(head),Math.max(.9,b*.030),white,a);
+   line(c,-len*.51,b*.22,len*.51,-b*.016,Math.max(.8,b*.010),mist,fade*.64);
+  }
   c.restore();
   for(let i=0;i<(f.low?7:14);i++){
    const q=rand(f.key+i*21),a=i*T/14+q*.74,d=b*wave*(.12+q*.46);

@@ -90,7 +90,21 @@
   haze(c,x,y,b*(.32+open*.77),b*(.16+open*.22),black,fade*.75);
   haze(c,x,y-b*.29,b*(.28+open*.49),b*(.36+open*.60),teal,fade*.72);
   haze(c,x,y-b*.35,b*.24,b*.46,lime,fade**3*.93);
-  const max=f.low?13:24;
+  const stored=Math.min(4,Number(f.bonus)||0),gather=clip((.24-p)*6),tail=(1-p)**1.25;
+  if(stored){
+   // Collapse only the poison the engine credited to this caster before
+   // the existing wet bloom; this is not a new lingering status.
+   for(let i=0;i<stored+2;i++){
+    const v=rand(f.key+i*19),s=i%2?1:-1,dx=s*b*(.19+.31*v)*gather,dy=b*(.14+.43*v)*gather;
+    const xx=x+dx,yy=y-b*.34-dy;
+    if(!f.still&&gather>0){
+     c.beginPath();c.moveTo(xx,yy);c.quadraticCurveTo(xx-dx*.43,yy+b*.14,x,y-b*.25);
+     c.lineCap='round';c.lineWidth=b*(.008+.013*v);c.strokeStyle=rgba(venom,tail*gather*.87);c.stroke();
+    }
+    bead(c,xx,yy,b*(.015+.022*v),stored>2?lime:teal,tail*(.54+v*.31),(i-2)*.39,1.34);
+   }
+  }
+  const max=f.still?9:f.low?13:24;
   for(let i=0;i<max;i++){
    const k=rand(f.key+i*24),v=rand(f.key+i*37+4),dir=i*T/max+k*.39;
    const dx=Math.cos(dir)*b*(.24+k*.73)*open,dy=Math.sin(dir)*b*(.13+v*.26)*open,xx=x+dx,yy=y+dy-b*(.11+k*.76)*Math.sin(p*Math.PI*.88);
@@ -103,8 +117,14 @@
     bead(c,xx,yy,b*(.013+k*.033),i%3===1?lime:teal,fade*.87,dir+Math.PI/2);
    }
   }
-  c.beginPath();c.ellipse(x,y,b*(.28+open*.55),b*(.08+open*.16),0,0,T);
-  c.strokeStyle=rgba(lime,fade*.54);c.lineWidth=Math.max(.62,b*.016);c.stroke();
+  // Spatter stays at ground contact and narrows into damp torn paper flecks:
+  // no generic ground circle.
+  const N=f.still?4:f.low?7:13;
+  for(let i=0;i<N;i++){
+   const q=rand(f.key+i*17+41),v=rand(f.key+i*38+27),side=i%2?1:-1;
+   const xx=x+side*b*(.20+.62*q)*open, yy=y+b*(v-.48)*.21*open;
+   blade(c,xx,yy,b*(.014+.075*q)*tail,b*.024,side>0?.19:-3.04,fade*(.47+.37*v));
+  }
  }
  layers.witchdoctor=(c,f)=>{
   if(!cues.has(f.cue))return false;

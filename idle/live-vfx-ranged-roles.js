@@ -53,6 +53,35 @@
    for(let i=0;i<3;i++)arc(c,xx,yy,r*(i===1?1.13:1),r*(sniper?.59:.32),i*2.2+p*1.6,i*2.2+1.15+p*1.6,-.18*d,b*.014,pal[i===1?2:1],show*.66);
   }else arc(c,xx,yy,r,r*.45,0,T,-.18*d,1,pal[1],show*.69);
  }
+ // Warm polished-metal glints hug the barrel; never show a crosshair over the victim.
+ function sniperTell(c,f,p){
+  const b=f.body,[x,y]=f.p,alpha=clamp(p*6)*clamp((1-p)*11);
+  c.save();c.translate(x,y);if(f.dir<0)c.scale(-1,1);
+  const along=f.still?.49:clamp((p-.13)/.62),xx=-b*.26*(1-along),yy=b*.36*(1-along);
+  haze(c,xx,yy,b*.085,b*.080,P.gold,alpha*.57);
+  line(c,xx-b*.083,yy+b*.091,xx+b*.012,yy-b*.024,b*.014,P.gold[1],alpha*.89);
+  line(c,xx-b*.046,yy+b*.053,xx,yy,b*.008,P.gold[2],alpha*.93);
+  c.restore();
+ }
+ function heavyTrail(c,f,p){
+  if(p<=0||p>=1)return;
+  const b=f.body,a=f.from,z=f.to,lead=[mix(a[0],z[0],p),mix(a[1],z[1],p)];
+  const reach=Math.hypot(z[0]-a[0],z[1]-a[1]);if(reach<1)return;
+  const ang=Math.atan2(z[1]-a[1],z[0]-a[0]),len=Math.min(reach*p,b*(.73+p*.32));
+  const sh=clamp(p*12)*clamp((1-p)*10);
+  c.save();c.translate(...lead);c.rotate(ang);
+  const g=c.createLinearGradient(-len,0,0,0);
+  g.addColorStop(0,rgba(P.gold[0],0));g.addColorStop(.37,rgba(P.gold[0],sh*.48));
+  g.addColorStop(.80,rgba(P.gold[1],sh*.84));g.addColorStop(1,rgba(P.gold[2],sh));
+  c.beginPath();c.moveTo(-len,b*.017);c.quadraticCurveTo(-len*.43,-b*.043,0,-b*.013);
+  c.lineTo(0,b*.018);c.quadraticCurveTo(-len*.38,b*.075,-len,b*.017);c.fillStyle=g;c.fill();
+  line(c,-len*.48,b*.004,-b*.032,0,b*.009,P.gold[2],sh*.78);
+  for(let i=0;i<(f.low?2:5);i++){
+   const q=noise(f.key+i*23),x=-len*(.29+.13*i),y=(i%2?1:-1)*b*(.043+.091*q)*(1+i*.16);
+   line(c,x-b*.12,y-b*.015,x,y,b*.007,P.gold[1],sh*(.77-.12*i));
+  }
+  c.restore();
+ }
  function muzzle(c,f,p,heavy){
   const b=f.body,pal=heavy?P.gold:P.silver;
   const angle=Math.atan2(f.to[1]-f.from[1],f.to[0]-f.from[0]);
@@ -61,7 +90,42 @@
   haze(c,reach*.31,0,reach*(.67+.43*p),b*(heavy?.21:.15),pal,a*.95);
   lens(c,reach*.32,0,reach*(.66+p*.25),b*(heavy?.125:.075),0,pal[2],a);
   line(c,0,0,reach*(1+p*.63),0,b*(heavy?.03:.023),pal[2],a*.89);
+  if(heavy&&!f.still){
+   for(const side of [-1,1]){
+    lens(c,reach*.48,side*b*.055,reach*.54,b*.036,side*.16,pal[1],a*.92);
+    line(c,reach*.17,side*b*.027,reach*.83,side*b*(.11+p*.16),b*.009,pal[2],a*.87);
+   }
+   const breath=Math.sin(Math.PI*p)**1.04;
+   for(let i=0;i<(f.low?2:4);i++){
+    const v=noise(f.key+i*12),xx=reach*(.08+.55*v+.68*p),yy=-b*(.041+i*.035+.23*p);
+    haze(c,xx,yy,b*(.125+.08*p),b*(.061+.03*p),P.hot,breath*(.26-.042*i));
+   }
+  }
   flakes(c,f,reach*.44,0,b*.62,p,pal,'sparks');c.restore();
+ }
+ function sniperImpact(c,f,p){
+  const b=f.body,sh=f.bonus===3,pal=sh?P.silver:P.gold;
+  const aa=Math.atan2(f.to[1]-f.from[1],f.to[0]-f.from[0]),t=f.still?.27:p,spread=1-(1-t)**3;
+  c.save();c.translate(...f.p);c.rotate(aa);
+  haze(c,0,0,b*(.22+spread*.26),b*(.14+spread*.16),pal,(1-p)**2*.85);
+  if(sh){
+   for(const s of [-1,1]){
+    const y=s*b*(.06+.39*spread),a=(1-p)**2;
+    c.beginPath();c.moveTo(-b*.034,0);c.quadraticCurveTo(b*.013,y*.63,-b*.22*spread,y);
+    c.strokeStyle=rgba(pal[2],a*.91);c.lineWidth=b*(.026-.013*p);c.stroke();
+   }
+  }else{
+   lens(c,b*.09,-b*.018,b*(.24+spread*.15),b*.083,0,pal[1],(1-p)**2);
+   line(c,-b*.10,0,b*(.20+.21*spread),0,b*.022,pal[2],(1-p)**2);
+  }
+  const N=f.still?3:f.low?7:13;
+  for(let i=0;i<N;i++){
+   const q=noise(f.key+i*17),v=noise(f.key+i*39+2),ang=(sh?Math.PI:0)+(q-.5)*(sh?2.96:2.55);
+   const d=b*(.16+.68*v)*spread,xx=Math.cos(ang)*d,yy=Math.sin(ang)*d+b*.17*t*t;
+   const tail=b*(.06+.087*q)*(1-t);
+   line(c,xx-tail*Math.cos(ang),yy-tail*Math.sin(ang),xx,yy,b*(.007+.011*v),pal[i%4?1:2],(1-p)**1.29);
+  }
+  c.restore();
  }
  function gunImpact(c,f,p){
   const [x,y]=f.p,b=f.body,heavy=f.bonus===2,shield=f.bonus===1;
@@ -166,12 +230,19 @@
    t=1-(1-p)**3;
   haze(c,x,y,b*(.38+.44*t),b*.16,col,fade*.58);
   if(tower){
-   for(let i=0;i<3;i++){
-    let z=t*(.6+i*.21);
-    arc(c,x,y-b*(.19+i*.11)*z,b*(.14+z*.56),b*(.10+i*.025),0,T,0,b*.012,col[i===1?2:1],fade*(.52+i*.12));
+   // A pair of telescoping outriggers settle into the real spawn pad. Pin,
+   // piston and planted shoe have separate travel; never resize the standee.
+   const extend=f.still?.84:clamp(p/.50),lock=f.still?1:clamp((p-.32)/.29);
+   for(const side of [-1,1]){
+    const ax=x+side*b*.08,ay=y-b*.35,ex=x+side*b*(.10+.23*extend),ey=y-b*(.31-.18*extend),
+     foot=x+side*b*(.17+.32*extend),fy=y+b*.02*lock;
+    line(c,ax,ay,ex,ey,Math.max(2.2,b*.047),col[0],fade*.95);
+    line(c,ax,ay-b*.011,ex,ey-b*.011,Math.max(1,b*.017),col[2],fade*.91);
+    line(c,ex,ey,foot,fy,Math.max(1.35,b*.033),col[1],fade*.94);
+    line(c,foot-side*b*.035,fy,foot+side*b*.065,fy+b*.009,Math.max(1.8,b*.034),col[2],fade*.9);
+    lens(c,ex,ey,b*.039,b*.031,0,col[2],fade*.88);
+    if(!f.still&&lock>.01){const q=clamp((p-.36)/.56);haze(c,foot+side*b*q*.13,fy-b*q*.05,b*(.06+q*.16),b*(.028+q*.033),P.gold,Math.sin(q*Math.PI)*.42);}
    }
-   const h=b*(.15+t*.41);
-   for(let i=0;i<3;i++)line(c,x+(i-1)*b*.16,y,x+(i-1)*b*.10,y-h,.9,col[2],fade*(.45+p*.27));
   }else{
    for(let i=0;i<2;i++){
     const dx=(i?1:-1)*b*t*.35;
@@ -187,10 +258,11 @@
   const p=clamp(f.age/f.duration);
   switch(f.cue){
    case 'gunslinger-silver':aimed(c,f,p,false);break;
-   case 'gunslinger-sniper':aimed(c,f,p,true);break;
+   case 'gunslinger-sniper':sniperTell(c,f,p);break;
+   case 'gunslinger-heavy-flight':heavyTrail(c,f,p);break;
    case 'gunslinger-muzzle-silver':muzzle(c,f,p,false);break;
    case 'gunslinger-muzzle-heavy':muzzle(c,f,p,true);break;
-   case 'gunslinger-impact':gunImpact(c,f,p);break;
+   case 'gunslinger-impact':if(f.bonus>=2)sniperImpact(c,f,p);else gunImpact(c,f,p);break;
    case 'gunslinger-overheat':heat(c,f,p);break;
    case 'gunslinger-wound':wounded(c,f);break;
    case 'hunter-haste':haste(c,f);break;

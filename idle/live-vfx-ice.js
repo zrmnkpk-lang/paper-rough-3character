@@ -110,9 +110,11 @@ function snowfield(c,f,x,y,p,k){
     crystal(c,headX,headY-H*.47,W*.62,H*.86,Math.PI-.25,a*lead);
   }else if(T<1.24){
    const m=(T-.58)/.66,burst=cl((1-m)*1.8),spread=.16+.84*(1-(1-m)**2);
-   glow(c,px,py,b*(.53+.46*m),b*(.13+.11*m),white,a*burst*(1-m)*.69);
+   // Ambient ice is slightly softer; the brighter fracture is reserved
+   // for the engine-confirmed once-a-second contacts below.
+   glow(c,px,py,b*(.53+.46*m),b*(.13+.11*m),white,a*burst*(1-m)*.46);
    const H=b*(.53+.55*spread),W=H*(1.52+.2*hash(j+7));
-   layer(c,'impact',px,py-H*.43,W,H,0,a*burst*(1-m*.65));
+   layer(c,'impact',px,py-H*.43,W,H,0,a*burst*(1-m*.65)*.81);
    const fan=f.low?14:24;
    for(let q=0;q<fan;q++){
     const l=j+29*q,z=hash(l+4),theta=TAU*hash(l);
@@ -170,6 +172,19 @@ function coolingTick(c,f,x,y,p,k){
   crystal(c,px,py,b*(.025+.017*v),b*(.052+.077*v),side*(.37+p*.93),a*(.52+.45*v));
  }
 }
+function fieldContact(c,f,x,y,p,k){
+ const b=f.body,age=f.still?.27:p,fade=(1-p)**1.32,open=1-(1-age)**3;
+ glow(c,x,y-b*.064,b*(.22+.45*open),b*.11,white,fade*.68);
+ for(let i=0;i<(f.still?4:f.low?6:11);i++){
+  const q=hash(k+i*23),v=hash(k+i*11+6),sx=i%2?1:-1;
+  const spread=b*(.05+q*.57)*open,xx=x+sx*spread,yy=y-b*(.025+v*.43)*Math.sin(Math.PI*(age*.76+.12))+(q-.5)*b*.12;
+  if(i%3===0){
+   crystal(c,xx,yy,b*(.027+v*.034)*(1-age*.51),b*(.073+q*.13)*(1-age*.39),sx*(.59+age*.65),fade*(.57+q*.43));
+  }else{
+   stroke(c,xx-sx*b*.077*(1-age),yy+b*.032,xx,yy,1+v,white,fade*(.51+q*.38));
+  }
+ }
+}
 function impact(c,f,x,y,p,k){
  const b=f.body,mode=f.cue,sh=mode==='ice-shatter',ch=mode==='ice-chill';
  const a=Math.sin(Math.PI*p)**.6,r=cl(p*2),Y=y-b*(ch?.44:.18);
@@ -211,6 +226,7 @@ cues.ice=(c,f)=>{
  else if(f.cue==='ice-freeze')encase(c,f,x,y,p,k);
  else if(f.cue==='ice-cooling')cooling(c,f,x,y,p,k);
  else if(f.cue==='ice-cooling-tick')coolingTick(c,f,x,y,p,k);
+ else if(f.cue==='ice-field-tick')fieldContact(c,f,x,y,p,k);
  else impact(c,f,x,y,p,k);
  return true;
 };

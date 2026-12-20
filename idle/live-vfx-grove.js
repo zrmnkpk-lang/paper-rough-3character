@@ -185,9 +185,61 @@
    const r=Math.max(.75,h*.010+z*h*.012);
    leaf(g,x,y,Math.sin(k+t)*1.2,r,r*3.5,'#7f6da5','#e8d9ff',sine(u)*f*.9);
   }
-  if(!field)oval(g,0,-h*.62,h*.36,h*.39,lilac,f*.25);
+  if(!field){
+   // Hush the target in two low strands of falling paper petals without drowning the portrait.
+   for(let i=0;i<4;i++){
+    const q=(t*.53+i*.25)%1,side=i%2?-1:1;
+    leaf(g,side*h*(.22+q*.13),-h*(.62-.54*q),side*(.46+q),h*.013,h*.047,'#754f80','#e2c7e5',f*sine(q)*.52);
+   }
+   oval(g,0,-h*.62,h*.36,h*.39,lilac,f*.25);
+  }
  }
- const cues=new Set(['druid-shield','druid-thorn-aura','druid-thorn-snap','druid-vines','druid-heal','blossom-weak','blossom-sleep','blossom-sleep-target']);
+ function staffBreak(g,h,a,s,dir){
+  const phase=smooth(a*1.5),f=sine(a)**.77;
+  const staffX=dir*h*.28,staffY=-h*.69;
+  // White-hot sap runs upward on the staff, then a tap splits the soil sideways.
+  const sap=g.createLinearGradient(0,-h*.86,0,0);
+  sap.addColorStop(0,'#faf1cabf');sap.addColorStop(.53,'#d89b63');sap.addColorStop(1,'#8b392a15');
+  g.save();g.globalAlpha*=f;
+  line(g,[[staffX,staffY-h*.08*(1-phase)],[staffX-dir*h*.06,-h*.27],[staffX-dir*h*.12,0]],h*.016,sap);g.restore();
+  for(let i=0;i<6;i++){
+   const n=noise(s+i*4),side=i%2?-1:1,spread=phase*h*(.18+n*.68);
+   const points=[[staffX-dir*h*.12,0],[staffX+side*spread*.53,-h*.036],[staffX+side*spread,.04*h*n]];
+   vine(g,points,h*.015,s+i,rust,f*.86);
+   leaf(g,staffX+side*spread, -h*(.07+n*.25)*sine(a),side*(.6+a),h*.014,h*.061,rust.dark,rust.thorn,f*.92);
+  }
+ }
+ function squeezeRoot(g,h,a,s){
+  const pull=sine(a)**1.6,op=sine(a)**.83;
+  for(const d of [-1,1]){
+   const points=Array.from({length:14},(_,j)=>{
+    const q=j/13;
+    return [d*h*((.48-.33*q)*(1-.54*pull)+.041*Math.sin(q*11)), -h*(.12+.57*q+.08*pull*sine(q))];
+   });
+   vine(g,points,h*.027,s+d,rust,op*.92);
+  }
+ }
+ function pollen(g,h,a,fx,shoot){
+  const f=sine(a)**.87,seed=fx.key||1;
+  if(shoot){
+   const dx=fx.to[0]-fx.from[0],dy=fx.to[1]-fx.from[1],swing=smooth(a*1.17),sign=dx<0?-1:1;
+   for(let i=0;i<(fx.low?8:16);i++){
+    const v=noise(seed+i*9),p=clamp(swing-v*.38),bend=sine(p);
+    const x=(p-1)*dx+sign*bend*(v-.5)*h*.48,y=(p-1)*dy-h*(.12+bend*(.22+v*.63));
+    leaf(g,x,y,(v-.5)*2+a*3,h*(.009+v*.022),h*(.033+v*.056),'#936887','#fff0cd',f*.88*(1-v*.48));
+   }
+   return;
+  }
+  // Petal-like butterfly wings peel off the caster, rather than a false ground radius.
+  for(let i=0;i<6;i++){
+   const side=i%2?-1:1,n=Math.floor(i/2),x=side*h*(.14+n*.11+a*(.15+n*.09)),y=-h*(.57+n*.13+.18*a);
+   const len=h*(.18+n*.035)*(1-.21*a),wid=h*(.061+n*.014),rot=side*(-.26-n*.38+a*.48);
+   leaf(g,x,y,rot,wid,len,'#483354','#f0bdcd',f*.87);
+   leaf(g,x-side*.028*h,y+.022*h,rot+.23*side,wid*.34,len*.71,'#8b587e','#fff0d3',f*.70);
+  }
+  motes(g,fx.low?6:12,h*.52,fx.still?.48:fx.age,seed,'#ebc7dc',.42,f*.75);
+ }
+ const cues=new Set(['druid-vines-release','druid-vines-strain','blossom-sleep-pollen','druid-shield','druid-thorn-aura','druid-thorn-snap','druid-vines','druid-heal','blossom-weak','blossom-sleep','blossom-sleep-target']);
  api.grove=(g,fx)=>{
   if(!cues.has(fx.cue))return false;
   const h=clamp(fx.body||90,30,186),a=clamp(fx.phase??0),t=fx.age??a,s=(Number(fx.key)||1)*.73;
@@ -197,10 +249,13 @@
    case 'druid-heal':ward(g,h,a,t,s,true);break;
    case 'druid-thorn-aura':thorns(g,h,a,t,s);break;
    case 'druid-thorn-snap':thorns(g,h,a,t,s,true);break;
-   case 'druid-vines':root(g,h,a,t,s);break;
+   case 'druid-vines-release':staffBreak(g,h,a,s,fx.dir);break;
+   case 'druid-vines-strain':squeezeRoot(g,h,a,s);break;
+   case 'druid-vines':root(g,h,a,fx.still?.5:t,s);break;
    case 'blossom-weak':weak(g,h,a,t,s);break;
-   case 'blossom-sleep':sleep(g,h,fx.rX||h*3,fx.rY||h*.58,a,t,s,true);break;
-   case 'blossom-sleep-target':sleep(g,h,0,0,a,t,s,false);break;
+   case 'blossom-sleep':pollen(g,h,a,fx,false);break;
+   case 'blossom-sleep-pollen':pollen(g,h,a,fx,true);break;
+   case 'blossom-sleep-target':sleep(g,h,0,0,a,fx.still?.48:t,s,false);break;
   }
   g.restore();
   return true;

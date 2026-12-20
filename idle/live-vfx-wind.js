@@ -77,6 +77,7 @@
    leaf(c,-q*L,(a-.50)*W*1.72,1+r*4,Math.sin(i+p*11)*1.72,alive*(1-q)*.81,i%3?pale:emerald);
   }
  }
+ const bite=width=>Math.max(1,Math.min(4,width*.023));
  function vortex(c,f,burst){
   const [x,floor]=f.p,p=f.phase,age=f.age,k=f.key,rx=f.rX,ry=f.rY;
   const grow=ease(p*5.9), collapse=ease((p-.81)/.19), form=burst?mix(.24,1,ease(p*3.4)):grow*(1-collapse*.38);
@@ -140,6 +141,18 @@
    leaf(c,X,Y,(.8+z*4.1),ang+1.55,a*(.24+.72*r),i%5?silver:pale);
   }
   if(burst){
+   // At the existing collapse event the compressed cloud peels into
+   // asymmetrical pressure folds instead of reading as a larger reticle.
+   const pulse=1-p;
+   for(let i=0;i<(f.low?4:7);i++){
+    const q=rng(k+i*41),s=i%2?1:-1;
+    c.save();c.translate(x+s*rx*(.07+(.79+.11*q)*ease(p*1.69)),floor-ry*(i*.075+q*.15));
+    if(s<0)c.scale(-1,1);c.rotate(-.17+q*.33);
+    const span=rx*(.24+.47*q),lift=ry*(.064+.14*q);
+    ribbon(c,0,0,span,lift,1+bite(rx)*q,a*pulse*(.52+.42*q),i%3===0?pale:silver);
+    ribbon(c,-span*.06,ry*.036,span*.86,-lift*.41,.55+bite(rx)*.48,a*pulse*.27,emerald);
+    c.restore();
+   }
    const release=ease(p*2.4);
    for(let i=0;i<16;i++){
     const a0=i*T/16+(.25-rng(k+i))*.33;

@@ -147,6 +147,13 @@
    c.beginPath();c.moveTo(x+side*b*.035,foot);c.quadraticCurveTo(x+side*b*.061,yy+b*.038,xx,yy);c.stroke();
   }
   if(t<.54){
+   // The green flash resolves into three raked soil scratches, not a target tile.
+   const drag=envelope(t,.065,.25);
+   for(let i=0;i<3;i++){
+    const j=random(key,i+271),xx=x+fx.dir*b*(i-1)*.064,yy=foot+(i-1)*b*.021;
+    const tip=[xx+fx.dir*b*(.15+.11*j)*(1+t),yy+b*(.02+.02*j)];
+    line(c,[xx,yy],tip,b*(.009+.009*j),i===0?'#675541':'#a09268',drag*(.63-.095*i));
+   }
    const aa=envelope(t,.06,.26),z=b*(.16+.11*t);
    filament(c,[x-fx.dir*z*.52,foot-z*.79],base,b*.027,['#3d4f2a','#809556','#c8d99d','#eef0cd'],aa*.86);
   }
@@ -189,9 +196,36 @@
     crescent(c,h[0],h[1],b*.40,b*.52,d*.64,ramp(t,.15,.61),alive*.78,S,seed);
     spray(c,bb[0],bb[1],b,ramp(t,.43,1),seed,S,18,[-Math.PI,Math.PI],.9);break;
    }
-   case 'warden-execution':
    case 'warden-execution-kill':{
-    const fatal=cue.endsWith('kill'),sp=fatal?1.26:1;
+    // Two vanes unzip into separate barbs at the defeated enemy's last feet.
+    // It is a spent cloak, not a second blade hitting the new victim.
+    const loose=fx.still?.55:ease(t),alpha=envelope(t,.12,.56);
+    for(let j=0;j<(fx.low?3:5);j++){
+     const sg=j%2?1:-1, v=random(seed,j+34), xx=x+sg*b*loose*(.16+v*.27),
+      yy=y-b*(.29+.12*v+.28*Math.sin(loose*Math.PI)-.19*loose);
+     c.save();c.translate(xx,yy);c.rotate(sg*(.36+loose*.94+j*.13));
+     const len=b*(.12+.11*v),w=len*.21;
+     for(let k=0;k<4;k++){
+      const q=k/4,tip=len*q,r=w*(1-q*.77);
+      c.beginPath();c.moveTo(0,-tip);c.lineTo(-r,-tip-len*.23);c.lineTo(0,-tip-len*.18);
+      c.lineTo(r*.77,-tip-len*.26);c.closePath();c.fillStyle=color(j%2?S[2]:S[1],alpha*.82);c.fill();
+     }
+     line(c,[0,0],[0,-len],Math.max(.65,b*.008),S[3],alpha*.63);c.restore();
+    }
+    break;
+   }
+   case 'warden-execution':{
+    // At the vacated foot point a tapered seam snaps shut; at the actual
+    // victim the two blades turn back from the mapped behind-target landing.
+    const close=1-ease(ramp(t,0,.56)),a0=envelope(t,.03,.37);
+    if(!fx.still&&Math.hypot(src[0]-dst[0],src[1]-dst[1])>b*.21){
+     const xx=src[0],base=src[1]-b*.05,hi=base-b*.78,w=b*.12*close;
+     c.beginPath();c.moveTo(xx-w,base);c.quadraticCurveTo(xx+w,base-b*.34,xx,hi);
+     c.quadraticCurveTo(xx+w*1.8,base-b*.41,xx+w*.68,base);c.closePath();
+     c.fillStyle=color(S[1],a0*.76);c.fill();
+     line(c,[xx+w*.68,base],[xx,hi],Math.max(.72,b*.009),S[2],a0*.63);
+    }
+    const sp=1;
     const a=ramp(t,.08,.42), bb=ramp(t,.24,.61);
     dust(c,x,y-b*.19,b*1.09*sp,b*.16,S,alive*.49);
     dust(c,x,y-b*.53,b*.59,b*.46,S,alive*.39);
@@ -199,7 +233,7 @@
     crescent(c,x+d*b*.37,y-b*.61,b*.94*sp,b*.43,-d*.72,bb,envelope(t,.31,.67)*.82*sp,S,seed+17);
     const f=envelope(ramp(t,.32,.7),.15,.32);
     dust(c,x,y-b*.56,b*.22,b*.26,[S[3],S[2]],f*.58);
-    spray(c,x,y-b*.45,b*sp,ramp(t,.23,1),seed,S,fatal?29:22,[-3,.0+2.9]);break;
+    spray(c,x,y-b*.45,b*sp,ramp(t,.23,1),seed,S,22,[-3,.0+2.9]);break;
    }
    case 'hunter-haste':{
     for(let i=0;i<5;i++){

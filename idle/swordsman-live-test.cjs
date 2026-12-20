@@ -57,7 +57,7 @@ const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.joi
     run(2.62);
     cast('ult');
     const start=ev.find(e=>e.kind==='swordFlurry');
-    const immuneBadge=actor().querySelector('[data-status="immune"]')?.textContent;
+    const immuneBadge=actor().querySelector('[data-status="immune"]')?.alt;
     run(start.until+.46);
     const slash=ev.filter(e=>e.kind==='swordFlash');
     const projected=slash.map(e=>({landing:xy(e.landing),from:xy(e.from)}));
