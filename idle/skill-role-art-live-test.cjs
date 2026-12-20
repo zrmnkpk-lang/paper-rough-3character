@@ -25,7 +25,7 @@ const root=process.env.ROLE_ART_URL||require('node:url').pathToFileURL(__dirname
    a.equal(await page.locator('[data-hero]:visible').getAttribute('data-hero'),'swordsman');
    await page.locator('a[title="大招 · 四星斩"]').click();await page.locator('#skill-ult-overview').waitFor();
    const picked=page.locator('#skill-ult-overview .skill-art-focus');await picked.click();
-   a.match(await page.locator('#zoom-image').getAttribute('src'),/skill-icons-role\/swordsman-ult\.svg$/);
+   a.match(await page.locator('#zoom-image').getAttribute('src'),/skill-icons-role\/swordsman-ult\.webp$/);
    await page.goto(root+'index.html?balance=official');
    const swaps=await page.evaluate(()=>Paper.ids.flatMap(id=>['passive','skill','ult'].map((slot,i)=>rewardIllustration(id,i,null).includes(PaperRoleArt.url(id,slot)))));
    a.equal(swaps.length,54);a.ok(swaps.every(Boolean));

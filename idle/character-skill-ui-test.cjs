@@ -31,7 +31,7 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    const t=page.locator('[data-asset="skill.main.fx.release"]'),painted=page.locator('[data-asset="skill.ult.icon"]');
    await painted.locator('[data-zoom]').click();
    assert.ok(await page.locator('#skill-zoom').isVisible());
-   assert.match(await page.locator('#zoom-image').getAttribute('src'),/warden-ult\.svg$/);
+   assert.match(await page.locator('#zoom-image').getAttribute('src'),/warden-ult\.webp$/);
    await page.keyboard.press('Escape');
    assert.equal(await page.locator('#skill-zoom').isVisible(),false);
    await t.locator('[data-scope]').click();
