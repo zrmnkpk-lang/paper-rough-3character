@@ -1,0 +1,171 @@
+/* Short landscape screens. Keep the bottom row of hexes clear of the hand. */
+@media (orientation:landscape) and (max-height:560px) {
+  body { -webkit-text-size-adjust:100%; -webkit-touch-callout:none }
+  #app button { touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+  #app .slot,#app .unit-hit { touch-action:none }
+  .book-cover .desk-prop-guide { top:9%;left:max(5%,env(safe-area-inset-left)) }
+  .book-cover .desk-prop-settings { top:10%;right:max(6%,env(safe-area-inset-right)) }
+  .book-cover .guide-note-bg { width:18vw }
+  .book-cover .cover-watch-img { width:11vw;max-width:91px }
+  .book-cover .desk-prop-continue { width:14vw;left:max(6%,env(safe-area-inset-left));bottom:9% }
+  .book-cover .guide-label,.book-cover .watch-label,.book-cover .continue-label { font-size:16px }
+  .book-desk .book-nav-arrow { min-height:54px;top:48% }
+  .book-desk .book-nav-arrow.is-prev { left:max(6px,env(safe-area-inset-left)) }
+  .book-desk .book-nav-arrow.is-next { right:max(6px,env(safe-area-inset-right)) }
+  .book-desk .nav-arrow-badge { width:46px;height:38px }
+  .book-desk .nav-arrow-label { font-size:11px }
+  .book-prologue .prologue-story { width:34vw;padding:12px 13px 9px;max-height:43vh;overflow:auto }
+  .book-prologue .prologue-story small {display:none}
+  .book-prologue .prologue-story h3 {font-size:14px}
+  .book-prologue .book-nav-arrow.is-prev,.book-tavern .book-nav-arrow.is-prev {top:42%}
+  .book-prologue .prologue-story p { line-height:1.3 }
+  .book-prologue .prologue-footer { left:max(12px,env(safe-area-inset-left)) }
+  .book-prologue .sign-ironwork { width:136px }
+  .book-prologue .sign-inner strong { font-size:17px }
+  .book-prologue .hanging-sign-board { padding:3px 10px }
+  .book-desk,.book-desk .desk-camera {overflow:clip}
+  .book-tavern .interactive-book.tavern-book {width:100%;height:100%;bottom:0;transform:translateX(-50%)}
+  .book-tavern .desk-camera,.book-tavern .book-diorama,.book-tavern .tavern-cast {perspective:none}
+  .book-tavern .book-diorama.is-folded .tavern-card-btn {pointer-events:none}
+  .book-tavern .desk-bar {top:3px;padding-right:max(10px,env(safe-area-inset-right))}
+  .book-tavern .desk-bar .plain {font-size:13px;min-height:40px;padding:4px 10px}
+  .book-tavern .keeper-bubble {left:8%;top:4%;width:34%;padding:7px 11px;max-height:43%;overflow:auto;pointer-events:auto}
+  .book-tavern .keeper-bubble-body small,.book-tavern .keeper-bubble:after,.book-tavern .keeper-bubble:before {display:none}
+  .book-tavern .keeper-bubble-body p,.book-tavern .bar-note p {font-size:12px;line-height:1.36}
+  .book-tavern .keeper-bubble-head {margin:0 0 4px}
+  .book-tavern .keeper-status-pill {padding:2px 6px}
+  .book-tavern .bar-note-wrap {left:8%;bottom:4%;width:34%}
+  .book-tavern .bar-note {padding:7px 10px;max-height:39vh}
+  .book-tavern .bar-note-head {gap:3px}
+  .book-tavern .bar-note-head span {display:none}
+  .book-tavern .bar-note-head strong {font-size:14px;margin-right:0}
+  .book-tavern .bar-detail-btn {font-size:12px;padding:5px 7px;min-height:38px}
+  .book-tavern .bar-note-leader {margin-top:3px;padding-top:4px}
+  .book-tavern .note-badge {font-size:11px;padding:1px 4px}
+  .book-tavern .tavern-cast {left:42%;right:12%;top:0;bottom:2%}
+  .book-tavern .tavern-hero {
+    left:50%;top:40%;width:32%;min-width:0;padding:0;
+    --standee-h:calc(26vh * var(--hero-size,1));
+  }
+  .book-tavern .tavern-hero:nth-child(3n+1) {left:16%}
+  .book-tavern .tavern-hero:nth-child(3n) {left:84%}
+  .book-tavern .tavern-hero:nth-child(n+4) {top:86%}
+  .book-tavern .tavern-hero.focused {z-index:24}
+  .book-tavern .hero-actions {bottom:auto;top:-30px;gap:3px}
+  .book-tavern .hero-icon-btn {width:40px;height:40px;flex:none}
+  .book-tavern .hero-icon-btn svg {width:19px;height:19px}
+  .book-tavern .hero-status-crest {bottom:auto;top:0;left:76%;width:23px;height:23px}
+  .book-tavern .hero-status-crest svg {width:14px;height:14px}
+  .book-tavern .tavern-tag {top:99%;padding:2px 5px}
+  .book-tavern .tavern-tag b {font-size:11px}
+  .book-tavern .tavern-exit-arrow {left:93%;top:55%;gap:3px}
+  .book-tavern .exit-arrow-badge {width:54px;height:44px}
+  .book-tavern .exit-arrow-badge svg {width:31px}
+  .book-tavern .exit-arrow-label {font-size:11px;padding:2px 5px}
+  .book-tavern .exit-arrow-glow {width:75px;height:75px}
+
+  .scene .game-header,.cards .game-header,.camp-recruit .game-header {min-height:0;padding:0;display:flex;align-items:flex-start;justify-content:center}
+  .game-header .header-core {flex-direction:row;align-items:center;gap:6px;padding:4px 0}
+  .game-header .header-vine,.game-header .banner-tail,.game-header .swirl-l,.game-header .swirl-r,.game-header .progress-curl,.game-header .settings-corner-svg {display:none}
+  .game-header .header-core small {min-width:0;letter-spacing:0;font-size:12px;padding:4px 8px;white-space:nowrap}
+  .game-header .header-core h2 {font-size:16px;letter-spacing:.05em}
+  .game-header .header-banner,.game-header .header-sub-wrap,.game-header .header-progress-cradle {margin:0}
+  .game-header .header-banner-plate {min-width:0;padding:3px 21px;gap:0}
+  .game-header .header-progress-cradle {width:auto;padding:3px 7px;font-size:12px;gap:2px;white-space:nowrap}
+  .game-header .curl-l,.game-header .curl-r {display:none}
+  .game-header .stage-progress {height:20px;width:135px}
+  .game-header .stage-dot {width:10px;height:10px}
+  .game-header .stage-dot.now {width:14px;height:14px}
+  .game-header .settings-btn,.reward-page .game-header .settings-btn {position:absolute;right:max(9px,env(safe-area-inset-right));top:3px;width:auto;height:auto;min-height:40px}
+  .game-header .settings-face,.reward-page .game-header .settings-face {margin:0;padding:8px 11px;font-size:13px}
+  .game-header .settings-gear-icon {width:18px;height:18px}
+  #app .scene {
+    min-height:0;--arena-top:30%;--arena-footprint-height:43%;--dock-inset:max(4px,env(safe-area-inset-bottom));
+    --portrait-h:20vh;--card-h:calc(var(--portrait-h) + 13px);--card-gap:6px;
+    --card-w:clamp(46px,12vh,65px);--unit-reference-top:18vh;--actor-zoom:1.23;
+  }
+  .scene .roster {height:var(--card-h);bottom:var(--dock-inset)}
+  .scene .roster .slot {min-width:0;padding:0}
+  .scene .roster .slot b {bottom:13px;left:0;right:0;letter-spacing:0;font-size:10px;padding:1px;white-space:nowrap}
+  .scene .roster .slot .meter {height:5px}
+  .scene .lead:after {width:21px;height:21px;left:-6px;top:-4px;font-size:10px}
+  .scene.battle .roster .slot small {font-size:10px;bottom:14px;right:0;padding:1px 3px}
+  .scene .roster-pedestal {left:-12px;right:-12px}
+  .scene .pedestal-wing {flex-basis:16px}
+  .scene .controls {width:auto;left:auto;right:max(12px,env(safe-area-inset-right));bottom:max(11px,env(safe-area-inset-bottom));gap:6px;transform:none}
+  .scene .controls .plain,.scene .controls .gold {min-height:44px;min-width:54px;font-size:14px;padding:6px 10px;letter-spacing:.03em}
+  .scene .controls .gold {min-width:94px}
+  .scene .controls #time {position:absolute;bottom:calc(100% + 4px);right:0;display:block;font-size:12px;padding:3px 6px}
+  .scene .controls #hint {display:none}
+  .scene .float {font-size:17px}
+  .scene .cast-name {font-size:13px}
+  .scene .unit em {font-size:11px;padding:1px 4px}
+
+  #app .cards.reward-page {--card-w:27vw;padding:0 8px 9px;min-height:100vh}
+  .reward-page .game-header .reward-report {position:absolute;top:3px;left:max(9px,env(safe-area-inset-left));right:auto;font-size:12px;padding:8px;min-height:40px}
+  .reward-page .picks,.reward-page .picks:has(.reward-rare) {display:flex;align-items:stretch;justify-content:center;flex-flow:row nowrap;gap:3vw;padding-top:6px;margin:6px auto 0}
+  .reward-page .reward-choice {min-height:0;margin:0;display:flex;flex-direction:column;align-items:stretch}
+  .reward-page .reward-choice .pick {flex:1;width:100%;min-height:65vh;justify-content:flex-start;gap:0;padding:8px 3px 12px;background:linear-gradient(135deg,#fffae8,#e7d5b4);border:2px solid #ad8959;border-radius:6px;outline:1px solid #9a724b;outline-offset:-5px;box-shadow:0 5px 14px #140e0a99}
+  .reward-page .reward-choice .pick:before {display:none}
+  @supports (width:1cqw) {
+    .reward-page .reward-choice .pick {background:none;box-shadow:none;outline:none;border:0;padding:23px 5px 21px}
+    .reward-page .reward-choice .pick:before {display:block}
+    .reward-page .reward-rare .pick:before {clip-path:inset(39cqw 0 0)}
+    .reward-page .reward-choice .reward-tier {position:absolute;clip-path:inset(50%);width:1px;height:1px}
+  }
+  .reward-page .reward-rare .pick {border-color:#e7b6ef;outline-color:#925989}
+  .reward-page .reward-uncommon .pick {border-color:#8fc8ad;outline-color:#4a8770}
+  .reward-page .reward-tier {position:static;clip-path:none;width:auto;height:auto;display:block;font-size:11px;line-height:1.4;letter-spacing:.25em}
+  .reward-page .reward-window {margin:3px auto 8px;height:23vh;width:20vh}
+  .reward-page .reward-choice aside {width:94%;gap:2px}
+  .reward-page .reward-choice small {font-size:11px;padding:0 3px}
+  .reward-page .reward-choice h2 {font-size:16px}
+  .reward-page .reward-choice .reward-changes {font-size:12px;line-height:1.25}
+  .reward-page .reward-change {white-space:normal}
+  #app .camp-recruit {padding:0;grid-template-columns:100%;grid-template-rows:42px 1fr;gap:0;min-height:100vh}
+  .camp-recruit .camp-book {width:99%;min-height:0;height:85vh;--camp-tall:22vh}
+  .camp-recruit .camp-candidate {min-width:44px;min-height:44px}
+  .camp-recruit .camp-fire {width:11vw}
+  .camp-recruit .camp-callout {padding:4px 7px;top:6%}
+  .camp-recruit .camp-callout p {font-size:12px}
+  .camp-recruit .camp-level-note {font-size:10px}
+  .camp-recruit .camp-tag strong {font-size:12px}
+  .camp-recruit .camp-crew-label {top:12%;right:26%;transform:translateX(50%)}
+  .camp-recruit .camp-ally {--camp-tall:18vh}
+  .camp-recruit .camp-ally .camp-tag strong {font-size:10px}
+  .camp-recruit .camp-ally:nth-child(-n+2) .camp-tag {top:auto;bottom:100%}
+  .camp-recruit .camp-candidate .camp-tag small {max-width:11vw;white-space:normal;line-height:1.2;font-size:10px}
+  dialog#help[data-book-dialog] {max-height:94vh;padding:10px 4px}
+  #help .book-dialog-frame {padding:28px 34px 24px}
+  #help .book-dialog-wax {width:44px;height:42px;top:-10px}
+  #help .book-dialog-copy {max-height:calc(94vh - 123px);overflow:auto}
+  #help .book-dialog-actions {margin-top:7px}
+  #help[data-book-dialog=settings] {--dialog-width:610px}
+  #help[data-book-dialog=settings] .book-dialog-copy,#help[data-book-dialog=report] .book-dialog-copy {max-height:calc(94vh - 75px)}
+  #help[data-book-dialog=settings] .settings-modal {display:grid;grid-template-columns:1.45fr 1fr;grid-gap:5px 12px;align-items:center}
+  #help .settings-divider,#help .settings-inset h3 {display:none}
+  #help .settings-modal h2 {grid-column:1/-1;font-size:19px;margin:0}
+  #help .settings-ribbon {margin:0;font-size:12px}
+  #help .settings-inset {grid-column:1;grid-row:3/5;padding:3px 8px}
+  #help .settings-actions {grid-template-columns:1fr;grid-gap:3px;grid-column:2;grid-row:2/4}
+  #help[data-book-dialog] .settings-back {grid-column:2;grid-row:4;width:100%;margin:0}
+  #help .settings-shortcut,#help .settings-action {min-height:40px;font-size:13px}
+  #help[data-book-dialog=report] .report {padding:0 6px;display:flex;flex-direction:column;height:calc(94vh - 76px);min-height:0}
+  #help .report:before {display:none}
+  #help .report .report-head {min-height:38px;padding:0;flex:none;gap:3px}
+  #help .report-title h2 {font-size:17px;margin:0}
+  #help .report-title p {font-size:11px;line-height:1.1;margin:0}
+  #help .report-title .report-result {width:35px;height:35px}
+  #help .report .report-paper {flex:1;overflow:auto;background:#f9ecd1;padding:0 6px;border-radius:4px}
+  #help .report .report-foot {display:flex;justify-content:center;padding:0;flex:none}
+  #help .report .report-note {font-size:10px;line-height:1.3;margin:0;color:#f9ecd1;flex:1}
+  #help .report .report-close {min-height:36px;margin:0;padding:5px 12px}
+}
+@media (orientation:landscape) and (max-width:690px) {
+  .game-header .header-progress-cradle {display:none}
+  .scene .controls .plain {min-width:47px;padding:5px}
+  .scene .controls .gold {min-width:82px;padding:5px}
+  .scene:not(.battle) .controls .plain {position:absolute;bottom:calc(100% + 3px);right:0;min-height:36px}
+  .book-tavern .keeper-bubble,.book-tavern .bar-note-wrap {left:8%;width:33%}
+  .book-tavern .tavern-cast {left:41%;right:13%}
+}

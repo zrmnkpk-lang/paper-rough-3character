@@ -8,7 +8,7 @@ const assetsDir = path.resolve(__dirname, '../idle/assets');
 const outFile = path.join(assetsDir, 'stage-textures-inline.js');
 
 const manifest = [
- 'book-cover-front.webp',
+ 'book-cover-traveler.webp',
  'book-open-shell.webp',
  'spread-forest-art.webp',
  'spread-tavern-room.webp',
