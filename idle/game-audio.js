@@ -1,7 +1,7 @@
 'use strict';
 // Presentation only. Events are consumed by the player, never by the simulator.
 const PaperGameAudio=(()=>{
- const sceneBeds={cover:'desk',prologue:'forest',departure:'forest',loading:'forest',tavern:'tavern',cards:'desk',battle:'battle',finale:'desk'};
+ const sceneBeds={cover:'desk',prologue:'forest',departure:'forest',loading:'forest',tavern:'tavern',cards:'desk',deploy:'forest',result:'desk',battle:'battle',finale:'desk'};
  const heroFamilies={warden:'shadow',hunter:'bow',ember:'fire',paladin:'holy',gunslinger:'firearm',frostmage:'ice',cleric:'cleric',axeman:'heavy',swordsman:'sword',druid:'nature',bard:'music',nightwatch:'nightwatch',captain:'captain',alchemist:'potion',blossom:'blossom',witchdoctor:'poison',tinkerer:'mechanical',stormcaller:'wind'};
  const timbre={paladin:[.87,1,.89],cleric:[1.18,1.12,1.21],nightwatch:[.86,.79,.76],axeman:[1.02,1.09,1.03],captain:[.88,.83,.78],druid:[.88,.91,.87],blossom:[1.23,1.16,1.21],swordsman:[1.09,1.14,1.15]};
  const ix={basic:0,skill:1,ult:2};
@@ -9,7 +9,7 @@ const PaperGameAudio=(()=>{
  const win=typeof window==='undefined'?null:window;
  const prefs=(()=>{try{return JSON.parse(win.localStorage.getItem(storage))??{}}catch{return {}}})();
  const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
- let muted=!!prefs.muted,volume=prefs.volume==null?.7:clamp(prefs.volume),ctx,master,busAmb,busCue,current=null,wanted='desk',generation=0,pendingBed=null,started=false,hidden=false,closed=false;
+ let muted=!!prefs.muted,volume=prefs.volume==null?.7:clamp(prefs.volume),ctx,master,busAmb,busCue,current=null,wanted='desk',generation=0,pendingBed=null,adventure=null,started=false,hidden=false,closed=false;
  const loaded=new Map(),active=new Set(),played=new Map();
  const save=()=>{try{win.localStorage.setItem(storage,JSON.stringify({muted,volume}))}catch{}};
  function load(group,id){
@@ -44,21 +44,25 @@ const PaperGameAudio=(()=>{
   try{item.src.stop(ctx.currentTime+.85)}catch{}
  }
  function setBed(id){
-  wanted=id;if(!ctx||!started||pendingBed===id)return;
-  const token=++generation;pendingBed=null;
-  if(current?.id===id)return;
-  pendingBed=id;
+  wanted=id;if(!ctx||!started)return;
+  if(!adventure&&id!=='battle')adventure=PaperAdventureBed.mount(ctx,busAmb);
+  adventure?.set(id);
+  if(id!=='battle'){
+   ++generation;pendingBed=null;fadeOut(current);current=null;return;
+  }
+  if(current?.id===id||pendingBed===id)return;
+  const token=++generation;pendingBed=id;
   load('ambience',id).then(buffer=>{
    if(token!==generation)return;
-   pendingBed=null;if(!buffer||current?.id===id)return;
+   pendingBed=null;if(!buffer||wanted!==id)return;
    const src=ctx.createBufferSource(),gain=ctx.createGain();src.buffer=buffer;src.loop=true;gain.gain.value=0;
    src.connect(gain);gain.connect(busAmb);
-   gain.gain.setTargetAtTime(id==='tavern'?.8:.98,ctx.currentTime,.33);
+   gain.gain.setTargetAtTime(.98,ctx.currentTime,.33);
    src.onended=()=>{src.disconnect();gain.disconnect();};
-   src.start();fadeOut(current);current={id,src,gain};
+   src.start();current={id,src,gain};
   });
  }
- function enter(scene){const id=sceneBeds[scene]??'desk';if(id!==wanted||!current)setBed(id);}
+ function enter(scene){const id=sceneBeds[scene]??'desk';if(id!==wanted||(id==='battle'&&!current&&!pendingBed))setBed(id);}
  function family(unit,enemy){
   if(unit.ally)return heroFamilies[unit.id]??'sword';
   if(unit.big)return enemy?.far?'shadow':'heavy';
@@ -87,11 +91,16 @@ const PaperGameAudio=(()=>{
   });
  }
  const panFor=x=>Math.max(-.72,Math.min(.72,Number.isFinite(x)?(x-50)/66:0));
- function cast(u,k,enemy,x,serial=0){
-  if(!Object.hasOwn(ix,k))return;
-  const pitch=timbre[u.id]?.[ix[k]]??1;
+ function castProfile(unit,k,enemy){
+  if(!Object.hasOwn(ix,k))return null;
+  const u=typeof unit==='string'?{id:unit,ally:true}:unit;
+  const rate=timbre[u.id]?.[ix[k]]??1;
   const gain=(k==='basic'?.43:k==='skill'?.61:.79)*(u.ally?1:.69);
-  cue(family(u,enemy)+'-'+k,{gain,rate:pitch*(1+((serial%7)-3)*.011),pan:panFor(x),key:'cast:'+u.key+':'+k,gap:.13});
+  return {id:family(u,enemy)+'-'+k,rate,gain};
+ }
+ function cast(u,k,enemy,x,serial=0){
+  const profile=castProfile(u,k,enemy);if(!profile)return;
+  cue(profile.id,{gain:profile.gain,rate:profile.rate*(1+((serial%7)-3)*.011),pan:panFor(x),key:'cast:'+u.key+':'+k,gap:.13});
  }
  function contact(e,x){
   const pan=panFor(x),rate=.94+(e.cast%8)*.018;
@@ -105,7 +114,7 @@ const PaperGameAudio=(()=>{
   return '<div class="audio-settings"><label><input data-sound-mute type="checkbox" '+(muted?'checked':'')+'>'+(en?'Mute sound':'静音')+'</label>'+
    '<label><span>'+(en?'Sound Volume':'音效音量')+'</span><input data-sound-volume type="range" min="0" max="100" value="'+Math.round(volume*100)+'"></label></div>';
  }
- if(win){
+ if(win&&!document.documentElement.hasAttribute('data-audio-library')){
   document.addEventListener('pointerdown',start,{passive:true});
   document.addEventListener('keydown',start,{passive:true});
   document.addEventListener('visibilitychange',()=>{hidden=document.hidden;update();});
@@ -124,6 +133,6 @@ const PaperGameAudio=(()=>{
    if(key==='enter-tavern'||key==='depart')cue('door',{gain:.52});
   });
  }
- return Object.freeze({enter,prime,cast,contact,cue,settings,heroFamilies,sceneBeds});
+ return Object.freeze({enter,prime,cast,castProfile,contact,cue,settings,heroFamilies,sceneBeds});
 })();
 if(typeof module!=='undefined')module.exports=PaperGameAudio;

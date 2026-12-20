@@ -902,7 +902,7 @@ function installSkillPreview(){
 }
 function field(fight=false){
  warmParty(r.party.map(p=>p.id));
- const st=P.stages[r.stage];Stage?.clearBattleFX?.();Stage?.setScene('battle',{chapter:st.ch});Sound?.enter('battle');
+ const st=P.stages[r.stage];Stage?.clearBattleFX?.();Stage?.setScene('battle',{chapter:st.ch});Sound?.enter(fight?'battle':'deploy');
  const battleAssets=stageAssets(r);
  Stage?.releaseUnused(battleAssets);
  Stage?.preload(battleAssets);
@@ -2036,7 +2036,7 @@ function loop(now){
  const result=P.summarizeFight(b);if(result){result.lead=r.lead;r.reports=[...reports(),result];save()}
  Sound?.cue(b.result==='win'?'victory':'defeat',{gain:.72,gap:.9});
  if(P.win(r,b)){if(D.open)D.close();render()}
- else{A.querySelector('.scene').insertAdjacentHTML('beforeend','<div class="loss book-dialog-loss" role="region" aria-label="战斗结果">'+bookDialogFrame('<h2>此页未竟</h2>'+bookDivider+'<p>本关进度已保留，试试调整前排站位。</p>'+bookDialogActions(bookDialogButton('report','查看战报','blue'),bookDialogButton('retry','重新布阵')) )+'</div>')}
+ else{Sound?.enter('result');A.querySelector('.scene').insertAdjacentHTML('beforeend','<div class="loss book-dialog-loss" role="region" aria-label="战斗结果">'+bookDialogFrame('<h2>此页未竟</h2>'+bookDivider+'<p>本关进度已保留，试试调整前排站位。</p>'+bookDialogActions(bookDialogButton('report','查看战报','blue'),bookDialogButton('retry','重新布阵')) )+'</div>')}
 }
 function put(cell){
  if(!selected)return;
