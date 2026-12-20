@@ -131,7 +131,27 @@ for(let j=0;j<70;j++){
  }
  if(r.phase==='end'){assert.equal(r.wins,48);assert.equal(r.stage,47);success++}
 }
-assert(success>0&&casts>0);
+// Random first-choice runs cover offer and battle invariants, not a strategy.
+assert(fights>=70&&casts>0);
+// A reproducible composed team must still be able to clear the full route.
+{
+ let guidedSeed=242;
+ const rng=()=>{guidedSeed=guidedSeed*16807%2147483647;return guidedSeed/2147483647;};
+ const r=P.startSquad('paladin',['paladin','ember','cleric']);r.enemySeed=0;
+ const order=['cleric','paladin','captain','gunslinger','frostmage','axeman','tinkerer','druid','ember','hunter','bard','witchdoctor'];
+ const priority=id=>order.includes(id)?order.indexOf(id):Infinity;
+ const score=q=>q.id==='team'?(q.i===1?55:q.i===0?30:15):q.i===2?92+(q.id==='ember'?10:0)+(q.lv===5?16:0):q.i===1?48+(q.lv===5?20:0):25+(q.lv===5?30:0);
+ while(r.phase!=='end'){
+  if(r.phase==='recruit')assert(P.join(r,[...r.offer].sort((a,b)=>priority(a)-priority(b))[0],rng));
+  else if(r.phase==='reward')assert(P.choose(r,r.offer.map((q,i)=>[score(q),i]).sort((a,b)=>b[0]-a[0])[0][1],rng));
+  else{
+   const b=P.battle(r);while(!b.result)b.step();
+   assert(P.win(r,b,rng),'composed campaign should win after stage '+r.wins);
+  }
+ }
+ assert.equal(r.wins,48);
+}
+
 for(const id of P.ids){
  const r=P.run(id);P.join(r,id,rand);P.join(r,r.offer[0],rand);P.join(r,r.offer[0],rand);
  r.party[0].skills=[P.skillCap,P.skillCap,P.skillCap];
@@ -152,7 +172,7 @@ for(const [old,stage,phase] of [[6,6,'recruit'],[10,15,'deploy'],[11,16,'deploy'
  assert.equal(P.migrate(save).stage,stage);assert.equal(save.wins,stage+Number(['reward','end'].includes(phase)));
  assert.equal(P.isLate(save),old===16);
 }
-for(const [id,kind,fx] of [['nightwatch','skill','taunt'],['nightwatch','ult','stun'],['bard','skill','bardMarch'],['bard','ult','heal']]){
+for(const [id,kind,fx] of [['nightwatch','skill','taunt'],['nightwatch','ult','stun'],['bard','skill','bardMarch'],['bard','ult','bardChord']]){
  const r=P.run(id);P.join(r,id);P.join(r,r.offer[0]);P.join(r,r.offer[0]);r.party[0].skills=[3,3,3];
  const b=P.battle(r),u=b.units[0],q=b.units[3];u.hp/=2;
  u.x=q.x;u.y=q.y+.5;u.cd=0;u.skill=kind==='skill'?0:5;u.rage=kind==='ult'?100:0;

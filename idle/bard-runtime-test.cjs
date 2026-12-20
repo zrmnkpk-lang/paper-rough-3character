@@ -59,8 +59,6 @@ for(const lead of ['bard','paladin']){
  u.hp=5000;const e=cast(cleric,'ult').find(e=>e.kind==='regen'&&e.v===u.key);near(e.until-e.at,12.5);
  const heals=run(12.55).filter(e=>e.kind==='heal'&&e.u===cleric.key&&e.v===u.key);
  a.equal(heals.length,13);near(heals.at(-1).at,e.until);
- // Legacy ultimate still heals and grants its original anthem; the leader may extend the anthem.
- const before=u.hp;const legacy=cast(u,'ult');
- a.ok(legacy.some(e=>e.kind==='heal'));a.ok(legacy.some(e=>e.kind==='anthem'));a.ok(u.hp>before);
+
 }
-console.log('Bard: three-note cycle, ranked unique recipients, self eligibility, real attack power, range-independent two-target haste, +25% timed statuses, and preserved legacy ultimate.');
+console.log('Bard: three-note cycle, ranked unique recipients, self eligibility, real attack power, range-independent two-target haste, +25% timed statuses.');

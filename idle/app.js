@@ -1086,7 +1086,7 @@ function liveBattleEffect(draw,a,q,e){
  if(kind==='dodge'){source('warden-dodge',.55,{to:xy(q)});return true}
  if(kind==='crit'){if(a.ally)target('hunter-critical',.44);return false}
  if(!a.ally)return false;
- if(id==='bard'&&(kind==='haste'&&action==='skill'||['heal','gift'].includes(kind)&&action==='basic'))return true;
+ if(id==='bard'&&(kind==='haste'&&action==='skill'||['heal','gift'].includes(kind)&&['basic','ult'].includes(action)))return true;
  if(id==='witchdoctor'){
   if(kind==='heal'){target('witch-heal-pulse',.40,{replace:'witch-pulse:'+q.key});return true;}
   if(kind==='hit'&&(e.dot||action==='ult'))return true;
@@ -1218,9 +1218,22 @@ function feedback(e){
     cue,id:a.id,potion:opts.potion,bonus:opts.bonus,key:(e.cast||0)*641+u.key*7+(e.index??e.step??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };
+ if(kind==='bardChord'){
+  const chord=a.bardChord;
+  ink('bard-chord',a,e.duration,{p:xy(a),anchor:()=>xy(a),active:()=>a.hp>0&&a.bardChord===chord,
+   replace:'bard-chord:'+a.key,lingering:true},at);
+  return;
+ }
+ if(kind==='bardChordEnd'){
+  if(acting.get(a.key)?.type==='ult')acting.delete(a.key);
+  return;
+ }
+ if(a.ally&&a.id==='bard'&&kind==='cleanse'&&action==='ult'){
+  ink('bard-cleanse',q,.52,{p:chest(where,q),anchor:()=>chest(xy(q),q),active:()=>q.hp>0},at);return;
+ }
  if(kind==='bardNote'&&['attack','heal','rage'].includes(e.tone)){
-  const seconds=.83;
-  scheduled.push({at:startAt,inkEnd:startAt+seconds,draw:t=>{
+  const chord=action==='ult',seconds=chord?.68:.83,noteAt=chord?at:startAt;
+  scheduled.push({at:noteAt,inkEnd:noteAt+seconds,draw:t=>{
    const actor=document.getElementById('u'+a.key),pic=actor?.querySelector('.actor > img');
    if(actor&&pic&&acting.has(a.key))frame(a,actor,pic,t+.0001);
    const sprite=actor?.querySelector('.motion-frame:not(.sheet-pending)')||pic,fallback=chest(xy(e.src),a);
@@ -1478,8 +1491,8 @@ function feedback(e){
   if(!scheduled.some(task=>task.key===slashKey))scheduled.push({at:startAt,key:slashKey,draw:t=>PM.slash(board,fxId,action,from,toward,t)});
  }
  const sword=a.ally&&a.id==='cleric'&&kind==='hit'&&action==='leader';
- const bardMend=a.ally&&a.id==='bard'&&action==='basic'&&['heal','vitals'].includes(kind);
- const arrival=startAt+(['hit','rumMiss'].includes(kind)?flight:0)+(sword?1.05*.58:0)+(bardMend?.83*.43:0);
+ const bardMend=a.ally&&a.id==='bard'&&['basic','ult'].includes(action)&&['heal','vitals'].includes(kind);
+ const arrival=(bardMend&&action==='ult'?at:startAt)+(['hit','rumMiss'].includes(kind)?flight:0)+(sword?1.05*.58:0)+(bardMend?(action==='ult'?.68:.83)*.43:0);
  if(kind==='rumMiss'){
   ink('captain-rum-miss',q,.43,{p:xy(q),anchor:()=>xy(q)},arrival);
   scheduled.push({at:arrival,draw:t=>label(board,{...e,amount:'打空',dst:q},q,t)});
@@ -1593,8 +1606,9 @@ function frame(u,el,pic,sample=visual){
    actor.style.removeProperty('--axe-squeeze');actor.style.removeProperty('--axe-lean');
   }
  }
- if(u.iceChannel){pose='cast';drawing=null;}
- const action=u.iceChannel||spin?'ult':seq?.type||(drawing?'walk':'');
+ const heldChord=u.id==='bard'&&u.bardChord&&u.hp>0;
+ if(u.iceChannel||heldChord){pose='cast';drawing=null;}
+ const action=u.iceChannel||spin||heldChord?'ult':seq?.type||(drawing?'walk':'');
  if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==action){
   const n=drawing?.cell??poseSlot(u.id,pose,seq?.type),isBasic=action==='basic';
   const cols=drawing?.cols??(isBasic?3:PaperGrid.cols),rows=drawing?.rows??(isBasic?1:PaperGrid.rows);

@@ -26,7 +26,7 @@ const fake=(id,kind,l,n=3)=>{
 };
 for(const id of ids)for(let l=0;l<=Budget.skillCap;l++)for(const [i,k] of ['basic','skill','ult'].entries()){
  const desc=Budget.describe(id,i,l);assert.equal(desc.budget,Budget.total(k,l));assert.doesNotMatch(desc.mechanic,/等效|收益|预算/);assert.match(desc.mechanic,/\d/);if(k==='skill')assert.match(desc.mechanic,/冷却|每 8 秒/);
- if(Budget.redesign[id])continue; // New runtime paths have their own battle-engine fixtures.
+ if(Budget.redesign[id]||id==='bard')continue; // New runtime paths have their own battle-engine fixtures.
  const {actions,u}=fake(id,k,l);
  if(k==='basic')assert.equal(u.hits,6);
  if(k==='skill')assert.ok(u.skill>0);
