@@ -357,12 +357,12 @@ const Paper = (() => {
    u.hp=p.hp;u.skills=p.skills.slice();
    // Do not read temporary battle resources from saved party data.
    // Opening bonuses are granted afresh only when combat starts, never on the formation screen.
-   if(p.id==='alchemist'){u.alchemyStock=[];u.alchemyNext=heroBudget.isCapstone(u.skills[0])?alchemy.fastBrewSeconds:alchemy.brewSeconds;}
   }
   const occupiedEnemy=new Set(), rng=enemies.seeded(r.enemySeed??101,s);
   const roll=enemies.draw(st,r.party.length,rng);
   const combatRng=enemies.seeded((r.enemySeed??101)+9363,s);
   const brewRng=enemies.seeded((r.enemySeed??101)+23197,s);
+  const bottleTargetsRng=enemies.seeded((r.enemySeed??101)+27821,s);
   const scale=enemies.multiplier(n);
   const lines=[2,4,1,5,3];
   let close=0,far=0;
@@ -927,9 +927,9 @@ const Paper = (() => {
   };
   const alchemyEffect=(unit,potion)=>alchemyActive(unit,potion)?.amount??0;
   const alchemyCount=unit=>unit.alchemyEffects?alchemy.types.filter(key=>alchemyActive(unit,key)).length:0;
-  function brew(u,count){
-   for(let i=0;i<count;i++)u.alchemyStock.push(alchemy.types[Math.floor(brewRng()*alchemy.types.length)]);
-   emit('alchemyBrew',u,u,count);
+  function rollPotion(exclude){
+   const pool=exclude?alchemy.types.filter(type=>type!==exclude):alchemy.types;
+   return pool[Math.floor(brewRng()*pool.length)];
   }
   function tickPotion(target,potion,e){
    if(!target.hp||target.alchemyEffects?.[potion]!==e||t>e.until+clockEps)return;
@@ -960,35 +960,41 @@ const Paper = (() => {
    if(!live&&timedTick)queue(1,()=>tickPotion(v,potion,e),-1);
    emit('alchemyApply',u,v,0,0,{potion,until});
   }
-  function bottle(u,v){
-   if(!v?.hp||!u.alchemyStock.length)return;
-   const potion=u.alchemyStock.shift(),flight=Math.max(.13,gap(u,v)/6);
-   emit('alchemyBottle',u,v,0,0,{potion,flight});
-   queue(flight,()=>applyPotion(u,v,potion));
+  function bottle(u,v,potion,index,batchSize,onImpact){
+   const flight=Math.max(.13,gap(u,v)/6);
+   emit('alchemyBottle',u,v,0,0,{potion,flight,index,batchSize});
+   queue(flight,()=>{if(v.hp>0)onImpact(v,potion);});
   }
   function chemistry(u,v,kind,hit){
    if(kind==='basic'){
-    u.hits++;hit(v,1);
-    if(u.alchemyStock.length)queue(.36,()=>{
-     if(!hardStopped(u))bottle(u,v.hp?v:alchemyNearest(u));
+    u.hits++;
+    const potion=rollPotion(is5(u.skills[0])?u.lastBasicPotion:null),duration=.30;
+    emit('alchemyMix',u,v,0,0,{potions:[potion],duration});
+    queue(duration,()=>{
+     if(hardStopped(u))return;
+     const target=v.hp?v:alchemyNearest(u);
+     if(!target)return;
+     u.lastBasicPotion=potion;
+     bottle(u,target,potion,0,1,(q,type)=>{
+      hit(q,1,{projectileResolved:true,alchemyPotion:type,onDamage:()=>applyPotion(u,q,type)});
+     });
     });
     return;
    }
    if(kind==='skill'){
-    queue(.44,()=>{
+    const count=is5(u.skills[1])?alchemy.capstoneBottles:alchemy.smallBottles,duration=.44;
+    const potions=Array.from({length:count},()=>rollPotion());
+    emit('alchemyMix',u,u,0,0,{potions,duration});
+    queue(duration,()=>{
      if(hardStopped(u))return;
-     brew(u,is5(u.skills[1])?alchemy.capstoneBottles:alchemy.smallBottles);
-     const count=u.alchemyStock.length,spacing=.115;
-     let interrupted=false;
-     const throwNext=()=>{
-      if(interrupted||hardStopped(u)){interrupted=true;return;}
-      const target=v.hp?v:alchemyNearest(u);
-      if(target)bottle(u,target);
-     };
-     u.until=Math.max(u.until,t+(count-1)*spacing+.25);
-     u.cd=Math.max(u.cd,u.until-t);
-     throwNext();
-     for(let i=1;i<count;i++)queue(i*spacing,throwNext);
+     const candidates=alive(!u.ally);
+     if(!candidates.length)return;
+     // Each bottle uses a separate draw over the whole enemy side, including the far back row.
+     // All are released at the same simulation time; travel duration depends on distance.
+     potions.forEach((potion,index)=>{
+      const target=candidates[Math.floor(bottleTargetsRng()*candidates.length)];
+      bottle(u,target,potion,index,count,(q,type)=>applyPotion(u,q,type));
+     });
     });
     return;
    }
@@ -1197,10 +1203,6 @@ const Paper = (() => {
     }
    }
    for(const u of members(true)){
-    if(u.id==='alchemist'&&t+clockEps>=u.alchemyNext){
-     const interval=is5(u.skills[0])?alchemy.fastBrewSeconds:alchemy.brewSeconds;
-     while(t+clockEps>=u.alchemyNext){u.alchemyNext+=interval;skillProc(u,'passive',()=>brew(u,1));}
-    }
     if(u.id==='paladin'&&t+1e-8>=(u.nextGuard??0)){
      u.nextGuard=(u.nextGuard??0)+8*(r.lead==='frostmage'?ice.cooldownMultiplier:1);
      skillProc(u,'skill',()=>{emit('skill',u,u);paladinGuard(u);});

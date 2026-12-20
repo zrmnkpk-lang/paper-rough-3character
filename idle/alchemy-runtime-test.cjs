@@ -1,9 +1,9 @@
 'use strict';
 const a=require('node:assert/strict'),P=require('./engine.js'),C=P.heroBudget.alchemy;
 const near=(x,y,msg)=>a.ok(Math.abs(x-y)<1e-6,(msg||'')+': '+x+' != '+y);
-function scene({lead='alchemist',levels=[1,1,1],preview=false}={}){
+function scene({lead='alchemist',levels=[1,1,1],preview=false,seed=23}={}){
  const r=P.startSquad(lead,['alchemist','cleric','ember']);
- r.enemySeed=23;r.party.find(q=>q.id==='alchemist').skills=levels.slice();
+ r.enemySeed=seed;r.party.find(q=>q.id==='alchemist').skills=levels.slice();
  r.attributeBoost[2]=P.attributeUnits*.15;
  const b=P.battle(r,{preview}),u=b.units.find(q=>q.id==='alchemist'),cleric=b.units.find(q=>q.id==='cleric'),foes=b.units.filter(q=>!q.ally);
  for(const q of b.units)Object.assign(q,{hp:1e5,max:1e5,reach:20,cd:200,skill:200});
@@ -13,70 +13,84 @@ function scene({lead='alchemist',levels=[1,1,1],preview=false}={}){
  const cast=(kind,caster=u)=>{caster.cd=0;caster.rage=kind==='ult'?100:0;caster.skill=kind==='skill'?0:200;const log=run(.05);caster.cd=200;return log};
  return {r,b,u,cleric,foes,run,cast};
 }
-for(const p of [1,5]){
- const {r,u,run}=scene({levels:[p,1,1]}),seconds=p===5?2.25:3;
- a.equal(u.alchemyStock.length,0);
- a.equal(run(seconds-.05).filter(e=>e.kind==='alchemyBrew').length,0);
- const first=run(.05).find(e=>e.kind==='alchemyBrew');near(first.at,seconds);
- const next=run(seconds*8).filter(e=>e.kind==='alchemyBrew');
- a.equal(next.length,8);a.equal(u.alchemyStock.length,9);
- a.ok(u.alchemyStock.every(p=>C.types.includes(p)));a.ok(new Set(u.alchemyStock).size>1);
- const newBattle=P.battle(r);a.deepEqual(newBattle.units[0].alchemyStock,[]);
+for(const preview of [false,true]){
+ const {u,run}=scene({preview});
+ a.ok(!run(12).some(e=>e.kind.startsWith('alchemy')),'no brewing while idle or previewing');
+ a.equal(u.alchemyStock,undefined);
 }
 {
- const {u,run}=scene({preview:true});a.equal(run(10).filter(e=>e.kind==='alchemyBrew').length,0);a.equal(u.alchemyStock.length,0);
+ const {u,foes,run,cast}=scene({levels:[5,1,1]});
+ const colors=[];
+ for(let i=0;i<12;i++){
+  const v=foes[0],start=cast('basic'),mix=start.find(e=>e.kind==='alchemyMix'),old=v.hp;
+  a.ok(mix);a.equal(mix.potions.length,1);
+  a.ok(!start.some(e=>e.kind==='hit'));
+  const log=run(.65),bottles=log.filter(e=>e.kind==='alchemyBottle'),hits=log.filter(e=>e.kind==='hit'&&e.action==='basic'&&!e.dot);
+  a.equal(bottles.length,1);a.equal(hits.length,1);a.equal(bottles[0].potion,mix.potions[0]);a.equal(hits[0].alchemyPotion,mix.potions[0]);
+  near(bottles[0].at-mix.at,.30);near(hits[0].at-bottles[0].at,bottles[0].flight);
+  near(old-v.hp,u.power+log.filter(e=>e.dot&&e.v===v.key).length*u.power*C.toxinDamage[5]);
+  a.ok(log.some(e=>e.kind==='alchemyApply'&&e.potion===mix.potions[0]&&e.v===v.key));
+  colors.push(mix.potions[0]);
+ }
+ a.equal(new Set(colors).size,5);
+ a.ok(colors.every((p,i)=>!i||p!==colors[i-1]),'mastery avoids the previous basic color only');
 }
+{
+ const {b,u,run,cast}=scene();
+ cast('basic');u.stun=b.time+1;
+ a.ok(!run(.8).some(e=>e.kind==='alchemyBottle'||e.kind==='alchemyApply'));
+ a.equal(u.lastBasicPotion,undefined);
+}
+{
+ const {foes,run,cast}=scene();foes[0].immune=99;
+ cast('basic');a.ok(!run(1).some(e=>e.kind==='alchemyApply'));
+}
+const allTargets=new Set();let repeat=false,split=false;
+for(let seed=1;seed<=18;seed++){
+ for(const [rank,count,cd] of [[1,3,10],[2,3,9],[3,3,8],[4,3,7],[5,4,7]]){
+  const {u,foes,run,cast}=scene({levels:[1,rank,1],seed});
+  u.reach=2.2;foes[2].y=.6;
+  const begin=cast('skill'),mix=begin.find(e=>e.kind==='alchemyMix');
+  a.ok(mix);a.equal(mix.potions.length,count);near(u.skill,cd);
+  const burst=run(1.5),shots=burst.filter(e=>e.kind==='alchemyBottle');
+  a.equal(shots.length,count);a.ok(shots.every(e=>e.at===shots[0].at&&e.batchSize===count));
+  a.deepEqual(shots.map(e=>e.potion),mix.potions);
+  a.deepEqual(shots.map(e=>e.index),Array.from({length:count},(_,i)=>i));near(shots[0].at-mix.at,.44);
+  const unique=new Set(shots.map(e=>e.v));for(const target of unique)allTargets.add(target);
+  if(unique.size<shots.length)repeat=true;
+  if(unique.size>1)split=true;
+ }
+}
+a.deepEqual([...allTargets].sort(),[3,4,5]);a.ok(repeat&&split,'each bottle independently selects a living target, including the far one');
 for(const lead of ['alchemist','cleric']){
  const {u,cleric,cast}=scene({lead});cleric.hp-=2000;
  const events=cast('ult',cleric);
- near(u.rage,.225*1.15);
- a.equal(cleric.rage,lead==='alchemist'?20:0);
+ near(u.rage,.225*1.15);a.equal(cleric.rage,lead==='alchemist'?20:0);
  a.equal(events.filter(e=>e.kind==='alchemyRefund').length,lead==='alchemist'?1:0);
 }
 {
- const {u,foes,run,cast}=scene();
- u.alchemyStock.push('corrosive','frailty');
- const start=cast('basic');a.equal(start.filter(e=>e.kind==='hit').length,1);
- a.equal(u.alchemyStock.length,2);
- const log=run(.9),bottle=log.find(e=>e.kind==='alchemyBottle'),impact=log.find(e=>e.kind==='alchemyApply');
- a.equal(bottle.potion,'corrosive');near(impact.at-bottle.at,bottle.flight);
- a.equal(impact.v,foes[0].key);near(impact.until-impact.at,10);
- a.deepEqual(u.alchemyStock,['frailty']);
- const v=foes[0];v.id='lantern-guard';v.cd=0;v.skill=0;v.rage=0;v.shield=100;
- run(.05);near(v.shield,100+v.power*3*P.heroBudget.EFFECT_BUDGET.shield*.5,'only future shield is halved');
- const v2=foes[1];Object.assign(v2,{x:u.x,y:3.9,cd:200});
- cast('basic');run(.8);a.ok(v2.alchemyEffects.frailty.left>9);
- v2.id='lantern-guard';v2.power=30;v2.cd=0;v2.rage=0;v2.skill=200;const pre=u.hp;
- run(.05);near(pre-u.hp,15,'only the ordinary attack is weakened');
- // The same source ult is a shield skill; frailty does not modify it.
- v2.cd=0;v2.rage=100;v2.shield=0;run(.05);near(v2.shield,30*8*P.heroBudget.EFFECT_BUDGET.shield);
-}
-for(const [rank,count,cd] of [[1,3,10],[2,3,9],[3,3,8],[4,3,7],[5,4,7]]){
- const {u,run,cast}=scene({levels:[1,rank,1]});
- u.alchemyStock.push('toxin','adhesive');
- const begin=cast('skill');a.equal(begin.filter(e=>e.kind==='skill').length,1);near(u.skill,cd);
- const burst=run(1.9),shots=burst.filter(e=>e.kind==='alchemyBottle');
- a.equal(shots.length,count+2);a.equal(burst.filter(e=>e.kind==='alchemyBrew')[0].amount,count);
- a.deepEqual(shots.slice(0,2).map(e=>e.potion),['toxin','adhesive']);a.deepEqual(u.alchemyStock,[]);
-}
-{
- const {u,foes,run,cast}=scene({levels:[1,1,5]});
+ const {u,foes,run,cast}=scene({levels:[5,1,5]});
  Object.assign(foes[0],{x:2.6,y:3.5});Object.assign(foes[1],{x:2.6,y:1.5});Object.assign(foes[2],{x:2.6,y:1.49});
- u.alchemyStock.push('corrosive','corrosive','adhesive');
- for(let i=0;i<3;i++){cast('basic');run(.77)}
+ for(let i=0;i<2;i++){cast('basic');run(.6)}
  a.equal(Object.keys(foes[0].alchemyEffects).length,2);
- a.ok(foes[0].alchemyEffects.corrosive.left>8);
- const pre=foes.map(q=>q.hp);
- cast('ult');const events=run(1);
+ // A toxin may tick just before the blast. The true impact multiplier is measured from its event separately.
+ cast('ult');const events=run(.9);
  const explosion=events.find(e=>e.kind==='alchemyBlast');a.ok(explosion);a.equal(explosion.radius,2);
- near(pre[0]-foes[0].hp,u.power*6*1.30,'two pre-existing types');near(pre[1]-foes[1].hp,u.power*6,'unafflicted unit at radius edge');near(pre[2]-foes[2].hp,0,'unit outside circle');
- a.deepEqual(Object.keys(foes[0].alchemyEffects).sort(),C.types.slice().sort());
- a.deepEqual(Object.keys(foes[1].alchemyEffects).sort(),C.types.slice().sort());a.ok(!foes[2].alchemyEffects);
- const q=foes[0];q.rage=0;const hp=q.hp,log=run(1);
- near(hp-q.hp,u.power*.12,'toxin damage once per second');
- a.ok(log.some(e=>e.kind==='alchemyDrain'&&e.v===q.key&&e.amount===2));
- q.reach=.1;q.cd=99;const y=q.y;run(.05);near(q.y-y,.05*1.45*.85,'adhesive slows walking');
- q.reach=20;q.cd=0;q.skill=200;q.rage=0;run(.05);near(q.cd,Math.max(.8,q.delay/.85),'adhesive slows attack speed');
+ const hits=events.filter(e=>e.kind==='hit'&&!e.dot&&e.action==='ult');
+ a.deepEqual(hits.map(e=>e.v),[foes[0].key,foes[1].key]);
+ a.deepEqual(hits.map(e=>e.amount),[Math.round(u.power*6*1.30),Math.round(u.power*6)]);
+ for(const q of foes.slice(0,2))a.deepEqual(Object.keys(q.alchemyEffects).sort(),C.types.slice().sort());
+ a.ok(!foes[2].alchemyEffects);
+ const q=foes[0];q.rage=20;const hp=q.hp,log=run(1);
+ near(hp-q.hp,u.power*C.toxinDamage[5],'toxin damage once per second');
+ a.ok(log.some(e=>e.kind==='alchemyDrain'&&e.v===q.key&&e.amount===Math.round(C.rageDrain[5])));
+ const k=C.speedReduction[5];
+ q.reach=.1;q.cd=99;const y=q.y;run(.05);near(q.y-y,.05*1.45*(1-k),'adhesive slows walking');
+ q.reach=20;q.cd=0;q.skill=200;q.rage=0;const old=u.hp;run(.05);
+ near(old-u.hp,q.power*(1-C.basicReduction[5]),'frailty only modifies ordinary strikes');
+ near(q.cd,Math.max(.8,q.delay/(1-k)),'adhesive slows attack speed');
+ q.id='lantern-guard';Object.assign(q,{cd:0,skill:0,rage:0,shield:100});
+ run(.05);near(q.shield,100+q.power*3*P.heroBudget.EFFECT_BUDGET.shield*(1-C.shieldReduction[5]),'corrosive only changes new shield');
  run(10);for(const v of Object.values(q.alchemyEffects))near(v.left,0);
 }
-console.log('Alchemy runtime: battle-local deterministic supply, fixed 20 refund, FIFO, per-level cooldown & capstones, shield/basic-only gates, movement/attack slow, poison and rage ticks, per-target explosion and refresh.');
+console.log('Alchemy: no idle stock, one matching basic flask and hit, all 5 colors, skill throws distinct/overlapping aims simultaneously across the field, unchanged blast/refund/statuses.');

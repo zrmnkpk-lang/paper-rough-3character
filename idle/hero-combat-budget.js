@@ -40,7 +40,7 @@ const PaperHeroBudget=(()=>{
  const alchemy=Object.freeze({
   types:Object.freeze(['corrosive','toxin','adhesive','frailty','coolant']),
   names:Object.freeze({corrosive:'蚀盾药剂',toxin:'毒性药剂',adhesive:'粘着药剂',frailty:'腐蚀药剂',coolant:'冷却药剂'}),
-  potionSeconds:10,brewSeconds:3,fastBrewSeconds:2.25,rageRefund:20,
+  potionSeconds:10,rageRefund:20,
   shieldReduction:Object.freeze([.5,.5,.55,.60,.65,.65]),
   toxinDamage:Object.freeze([.12,.12,.16,.20,.24,.24]),
   speedReduction:Object.freeze([.15,.15,.20,.25,.30,.30]),
@@ -317,14 +317,15 @@ const PaperHeroBudget=(()=>{
   let mechanic,capstone;
   switch(id){
    case 'alchemist':{
-    const n=alchemy.names,brew=f?alchemy.fastBrewSeconds:alchemy.brewSeconds,bottles=f?alchemy.capstoneBottles:alchemy.smallBottles;
+    const n=alchemy.names,bottles=f?alchemy.capstoneBottles:alchemy.smallBottles;
     if(i===0){
-     mechanic='每 '+brew+' 秒随机酿造 1 瓶药剂。未使用的药剂可储存；每次普攻按入库顺序额外投出 1 瓶。命中后各效果持续 '+alchemy.potionSeconds+' 秒，不同种类独立生效，同种仅刷新。'+n.corrosive+'：新获得的护盾减少 '+pct(alchemy.shieldReduction[l])+'；'+n.toxin+'：每秒受到 '+pct(alchemy.toxinDamage[l])+' 攻击力的伤害；'+n.adhesive+'：移动与攻击速度降低 '+pct(alchemy.speedReduction[l])+'；'+n.frailty+'：仅普攻造成的伤害降低 '+pct(alchemy.basicReduction[l])+'；'+n.coolant+'：每秒失去 '+alchemy.rageDrain[l]+' 点当前怒气。';
-     capstone='每瓶酿造时间由 '+alchemy.brewSeconds+' 秒缩短到 '+alchemy.fastBrewSeconds+' 秒。';
+     mechanic='每次普攻起手时随机调制一瓶药剂，随后投出这同一瓶。命中造成 100% 攻击力的伤害，并施加该瓶药剂的效果。各效果持续 '+alchemy.potionSeconds+' 秒，不同种类独立生效，同种仅刷新。'+n.corrosive+'：新获得的护盾减少 '+pct(alchemy.shieldReduction[l])+'；'+n.toxin+'：每秒受到 '+pct(alchemy.toxinDamage[l])+' 攻击力的伤害；'+n.adhesive+'：移动与攻击速度降低 '+pct(alchemy.speedReduction[l])+'；'+n.frailty+'：仅普攻造成的伤害降低 '+pct(alchemy.basicReduction[l])+'；'+n.coolant+'：每秒失去 '+alchemy.rageDrain[l]+' 点当前怒气。';
+     if(f)mechanic+='连续两次普攻不会抽到同种药剂。';
+     capstone='下一次普攻的药剂从其余四种中随机抽取，避免连续重复。';
     }
     if(i===1){
-     mechanic='立即随机酿造 '+bottles+' 瓶药剂，并向当前目标依序迅速投出全部存货（含新酿药剂）。目标阵亡时改投存活敌人。基础冷却 '+alchemy.smallCooldown[l]+' 秒。';
-     capstone='额外酿造 1 瓶，每次共 '+alchemy.capstoneBottles+' 瓶。';
+     mechanic='一次调制并同时掷出 '+bottles+' 瓶随机药剂。每瓶独立随机选取一名全场存活敌人，可以砸中同一敌人，命中后各自施加药剂效果。基础冷却 '+alchemy.smallCooldown[l]+' 秒。';
+     capstone='齐射多投 1 瓶，每次共 '+alchemy.capstoneBottles+' 瓶。';
     }
     if(i===2){
      mechanic='向最近的敌人投掷大型药剂，以落点为中心炸开半径 '+alchemy.radius+'，对圈内敌人各造成 '+pct(alchemy.bombDamage[l])+' 攻击力的伤害。爆炸前，该敌人身上每有一种自身药剂的效果，所受本次伤害增加 '+pct(alchemy.bonusPerType)+'（最多 '+pct(alchemy.bonusPerType*alchemy.types.length)+'）。'+(f?'爆炸结算后，对存活命中目标施加五种药剂效果，已有同种效果刷新。':'');

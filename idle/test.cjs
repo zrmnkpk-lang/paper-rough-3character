@@ -142,7 +142,7 @@ for(const id of P.ids){
   if(id==='warden'||id==='frostmage')for(let j=0;j<24;j++)b.step();
   u.hp*=.5;u.x=enemy.x;u.y=enemy.y+.5;u.cd=0;u.skill=kind==='skill'?0:5;u.rage=kind==='ult'?100:0;
   b.step();assert(b.events.some(e=>e.kind===kind&&e.u===0),id+' '+kind);
-  if(kind==='basic'){const count=b.events.filter(e=>e.kind==='hit'&&e.u===0).length;assert(id==='blossom'?count>=1&&count<=3:count===1,id+' basic hit count');}
+  if(kind==='basic'){const count=b.events.filter(e=>e.kind==='hit'&&e.u===0).length;assert(id==='alchemist'?count===0&&b.events.some(e=>e.kind==='alchemyMix'&&e.u===0):id==='blossom'?count>=1&&count<=3:count===1,id+' basic hit count');}
  }
 }
 console.log({success,fights,casts});
