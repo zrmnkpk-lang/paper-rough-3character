@@ -85,8 +85,8 @@
   if(form<.004)return;
   // The translucent footprint reaches the adjudicated area; the overhead cloud
   // is paler and tighter so it doesn't blank out units inside the spell.
-  mist(c,x,floor,rx*form,ry*.91*form,deep,a*.65);
-  mist(c,x,floor,rx*form,ry*form,emerald,a*(burst?.34:.25));
+  mist(c,x,floor,rx*form,ry*.91*form,deep,a*.39);
+  mist(c,x,floor,rx*form,ry*form,emerald,a*(burst?.26:.15));
   mist(c,x,y,wide,tall,deep,a*.68);
   mist(c,x+wide*.12,y-tall*.11,wide*.87,tall*.85,silver,a*(burst?.71:.23));
   const when=f.still?.6:age, turn=when*(burst?6.5:3.45);
@@ -105,6 +105,32 @@
     ribbon(c,wide*.12,0,wide*(.18+.29*v),tall*(.13+.16*z),.7+v*2.4,o*1.83,z>.34?silver:pale);
     c.restore();
    }
+  }
+  if(!burst){
+   // Orbiting cloud banks turn over the front of the compressed sphere. Leave
+   // gaps in the banks rather than draw a flat circular boundary or reticle.
+   const shellX=wide*.83,shellY=tall*.77;
+   c.save();c.translate(x,y-tall*.04);c.rotate(-.22);
+   for(let i=0;i<(f.low?4:6);i++){
+    const z=(i+.75)/(f.low?4.6:6.8),lat=(z-.5)*1.82;
+    const rr=Math.sqrt(Math.max(.14,1-lat*lat));
+    const sx=shellX*rr, yy=lat*shellY;
+    const offset=turn*(.77+i*.08)+i*1.42, sweep=.88+rng(k+i*7)*.9;
+    const cols=f.low?12:18;
+    for(let j=0;j<cols;j++){
+     const f0=j/cols,f1=(j+1)/cols;
+     const ang0=offset+f0*sweep,ang1=offset+f1*sweep;
+     const front=(Math.sin(ang0)+1)*.5;
+     const x0=Math.cos(ang0)*sx,x1=Math.cos(ang1)*sx;
+     const y0=yy+Math.sin(ang0)*shellY*.28,y1=yy+Math.sin(ang1)*shellY*.28;
+     const tooth=.48+.52*rng(k+17*i+j*3);
+     const glow=a*Math.sin(f0*Math.PI)*tooth*(.52+.48*front);
+     mist(c,(x0+x1)/2,(y0+y1)/2,wide*(.09+.043*tooth),tall*(.046+.036*tooth),j%3===0?pale:silver,glow*.40,Math.atan2(y1-y0,x1-x0));
+     c.strokeStyle=tone(silver,glow*.58);c.lineWidth=(2.5+tooth*wide*.023)*(front*.45+.55);
+     c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+    }
+   }
+   c.restore();
   }
   for(let i=0;i<(f.low?16:32);i++){
    const r=rng(k+i*33),q=rng(k+i*33+2),z=rng(k+i*33+12);
