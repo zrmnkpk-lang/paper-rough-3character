@@ -570,7 +570,7 @@ const Paper = (() => {
     x*=1-Math.min(.95,magnitude(u,'weakness',.18));
     x*=1-Math.min(.95,magnitude(v,'brace',.30));
    }
-   if(v.ally&&!fixed)x*=1-liveRum(v).reduce((total,layer)=>total+captainKit.mitigation[layer.rank],0);
+   if(v.ally&&!fixed)x*=heroBudget.rumDamageFactor(liveRum(v));
    if(targeted&&action==='basic'&&!dot&&!reflect)x*=1-alchemyEffect(u,'frailty');
    if(nearGuard&&!fixed)x*=.7;
    if(nightGuard&&!fixed)x*=.8;

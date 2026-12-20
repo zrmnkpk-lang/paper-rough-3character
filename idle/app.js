@@ -1147,9 +1147,10 @@ function syncUnitStatuses(u,el,t){
   if(potion==='toxin'&&witchStacks)continue;
   const effect=u.alchemyEffects?.[potion];if(effect?.left>0)active.push(['alchemy-'+potion,spec.name+'：'+spec.tip(effect.amount),spec.art]);
  }
- const rumKit=P.heroBudget.captain,rumCount=u.rum?.reduce((n,layer)=>n+Number(layer.until>t+1e-8),0)||0;
+ const rumKit=P.heroBudget.captain,rumLayers=u.rum?.filter(layer=>layer.until>t+1e-8)??[],rumCount=rumLayers.length;
+ const rumReduction=((1-P.heroBudget.rumDamageFactor(rumLayers))*100).toFixed(1).replace(/\.0$/,'');
  const rumFull=rumCount>=rumKit.rumCap;
- if(rumCount>0)active.push(['rum','朗姆酒 '+rumCount+' / '+rumKit.rumCap+'：'+(u.summon?'受到伤害降低（机械不回血）':'减伤与持续回复')+(rumFull&&!u.summon?'；普攻有 '+Math.round(rumKit.missChance*100)+'% 概率打空，技能不受影响':''),'rum.svg']);
+ if(rumCount>0)active.push(['rum','朗姆酒 '+rumCount+' / '+rumKit.rumCap+'：'+'伤害减免 '+rumReduction+'%'+(u.summon?'（机械不回血）':'；持续回复')+(rumFull&&!u.summon?'；普攻有 '+Math.round(rumKit.missChance*100)+'% 概率打空，技能不受影响':''),'rum.svg']);
  const row=el.querySelector('.unit-statuses');
  const cooling=Math.max(0,Math.ceil((u.overheat||0)-t)),burnStacks=Math.max(0,Number(u.burnStacks)||0);
  const sortRank=([key])=>key==='burn'&&!burnStacks?Infinity:(STATUS_COUNTER_ORDER.get(key)??Infinity);

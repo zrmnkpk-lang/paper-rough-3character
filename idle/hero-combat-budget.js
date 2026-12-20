@@ -53,13 +53,14 @@ const PaperHeroBudget=(()=>{
  });
  const captain=Object.freeze({
   rumSeconds:10,rumCap:3,missChance:.20,
-  mitigation:Object.freeze([.05,.05,.06,.07,.08,.09]),
+  mitigation:Object.freeze([.15,.15,.16,.17,.18,.19]),
   healPerSecond:Object.freeze([.06,.06,.07,.085,.10,.10]),
   burstHeal:Object.freeze([1.3,1.3,1.6,1.9,2.2,2.3]),
   chantCooldown:Object.freeze([8,8,7,6,5,4.5]),
   rear:2,shipWidth:3,shipDamage:Object.freeze([3,3,4,5,6,6]),
   shipStun:Object.freeze([1.5,1.5,1.75,2,2.25,2.5])
  });
+ const rumDamageFactor=layers=>layers.reduce((remaining,layer)=>remaining*(1-captain.mitigation[level(layer.rank)]),1);
  const axeman=Object.freeze({
   passiveCap:Object.freeze([.30,.30,.35,.40,.45,.45]),
   cleaveVulnerable:Object.freeze([.20,.20,.22,.24,.26,.30]),
@@ -404,7 +405,7 @@ const PaperHeroBudget=(()=>{
    }
    case 'captain':{
     if(i===0){
-     mechanic='朗姆酒每层独立持续 '+sec(captain.rumSeconds)+'，最多 '+captain.rumCap+' 层。每层减少 '+pct(captain.mitigation[l])+' 所受伤害，每秒回复相当于船长 '+pct(captain.healPerSecond[l])+' 攻击力的生命。从不足 '+captain.rumCap+' 层叠满时，立即回复相当于船长 '+pct(captain.burstHeal[l])+' 攻击力的生命；满层时再获得会刷新最早的一层，不再次触发立即回复。保持满层时，自己的普攻有 '+pct(captain.missChance)+' 概率打空，不影响技能。机械单位只获得减伤，不能回血，其炮台射击不受打空影响。';
+     mechanic='朗姆酒每层独立持续 '+sec(captain.rumSeconds)+'，最多 '+captain.rumCap+' 层。每层减少 '+pct(captain.mitigation[l])+' 剩余伤害（逐层相乘），每秒回复相当于船长 '+pct(captain.healPerSecond[l])+' 攻击力的生命。从不足 '+captain.rumCap+' 层叠满时，立即回复相当于船长 '+pct(captain.burstHeal[l])+' 攻击力的生命；满层时再获得会刷新最早的一层，不再次触发立即回复。保持满层时，自己的普攻有 '+pct(captain.missChance)+' 概率打空，不影响技能。机械单位只获得减伤，不能回血，其炮台射击不受打空影响。';
      capstone='每层减伤 '+pct(captain.mitigation[5])+'；叠满时立即回复相当于船长 '+pct(captain.burstHeal[5])+' 攻击力的生命。';
     }
     if(i===1){
@@ -530,7 +531,7 @@ const PaperHeroBudget=(()=>{
   }
   upgrades.set(key,null);return null;
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,ice,iceTick,mech,alchemy,captain,axeman,witchdoctor,bard,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,emberOrbDamage,emberWaveDamage,hunterPierceDamage,hunterRainDamage,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,support,act,run:act,describe,nextUpgrade});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,ice,iceTick,mech,alchemy,captain,rumDamageFactor,axeman,witchdoctor,bard,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,emberOrbDamage,emberWaveDamage,hunterPierceDamage,hunterRainDamage,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,support,act,run:act,describe,nextUpgrade});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;
