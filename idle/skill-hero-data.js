@@ -285,7 +285,7 @@ const PaperHeroSkills = {
   "hero:blossom": {
     "main": {"name":"花针","copy":"花苞向前一点，细针便从粉雾里穿出。","mechanic":"远程单体，100%攻击伤害；萎香追加易伤。","status":"live","motif":"petal","palette":["#ffe2ec","#d991b4","#794e75"],"phases":["花梗前摇","一枚花针越过粉雾","针尾碎瓣落地"]},
     "passive": {"name":"裂羽","copy":"花针命中时留下一道易伤的裂瓣。","mechanic":"普攻使命中目标易伤 15%，持续 5 秒。","status":"live","motif":"mark","palette":["#ffe2ec","#d991b4","#794e75"],"phases":["花针飞向敌人","命中时目标身上裂瓣闪过","头顶共用易伤图标持续"]},
-    "skill": {"name":"衰风","copy":"一层轻雾落下，只压住敌方最强的锋芒。","mechanic":"使攻击力最高的敌人虚弱 7 秒，造成的伤害降低 30%。冷却 8 秒。","status":"live","motif":"petal","palette":["#ffe2ec","#d991b4","#794e75"],"phases":["花仙凝风","弱化雾落到攻击最高的敌人","虚弱图标持续，短雾自行消散"]},
+    "skill": {"name":"衰风","copy":"一层轻雾落下，只压住敌方最强的锋芒。","mechanic":"使攻击力最高的敌人虚弱 7 秒，造成的伤害降低 40%。冷却 8 秒。","status":"live","motif":"petal","palette":["#ffe2ec","#d991b4","#794e75"],"phases":["花仙凝风","弱化雾落到攻击最高的敌人","虚弱图标持续，短雾自行消散"]},
     "ult": {"name":"眠风","copy":"紫雾落遍全场，叫醒它们的不是伤害。","mechanic":"使全场敌人沉睡 2.5 秒，最多 6 秒；不造成伤害，受伤不会惊醒，仍可净化。","status":"live","motif":"heal","palette":["#ffe2ec","#d991b4","#794e75"],"phases":["展翼散出低紫雾","每个敌人进入沉睡","睡眠计时结束或被净化后消散"]}
   },
   "hero:witchdoctor": {

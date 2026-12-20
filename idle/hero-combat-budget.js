@@ -116,7 +116,7 @@ const PaperHeroBudget=(()=>{
  const hunterPierceDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*factors[Math.min(4,level(l))];
  const hunterRainDamage=l=>EFFECT_BUDGET.ultimate/8*(redesignGrowth(l)/redesignGrowth(0));
  const blossomVulnerability=l=>[.12,.15,.17,.19,.20,.20][level(l)];
- const blossomWeakness=l=>[.25,.30,.33,.36,.40,.40][level(l)];
+ const blossomWeakness=l=>[.40,.40,.43,.46,.50,.50][level(l)];
  const blossomSleep=l=>[2,2.5,3,3.5,4,6][level(l)];
  // These coefficients are in the original authoring units; runtime applies effectScale once.
  const support=Object.freeze({clericBurst:2.25,clericRegenTick:.1875,nightwatchQuake:2.1484375});

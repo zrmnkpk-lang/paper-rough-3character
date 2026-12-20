@@ -62,8 +62,17 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
  foes.forEach((q,i)=>close(targets[i]-q.hp,33*2.4));
 }
 {
+ const {b,foes,cast}=fixture('blossom',{captain:'warden'});
+ foes[1].power=999;
+ const debuffs=cast('skill').filter(e=>e.kind==='weakness');
+ assert.equal(debuffs.length,1);assert.equal(debuffs[0].v,foes[1].key);
+ close(debuffs[0].strength,.40);close(debuffs[0].until-b.time,7);
+ const Budget=require('./hero-combat-budget.js'),copy=require('./skill-player-copy.js');
+ assert.match(copy.brief(Budget,'blossom','skill',1),/虚弱 7 秒.*伤害降低 40%/);
+}
+{
  const {u,foes,cast,step}=fixture('blossom',{levels:[5,5,4]});
- foes[1].power=999;const open=step(1);assert.equal(open.find(e=>e.kind==='weakness').v,foes[1].key);close(foes[1].weakness,8.75);
+ foes[1].power=999;const open=step(1);assert.equal(open.find(e=>e.kind==='weakness').v,foes[1].key);close(foes[1].weakness,8.75);close(open.find(e=>e.kind==='weakness').strength,.50);
  const sleep=cast('ult');assert.equal(sleep.filter(e=>e.kind==='sleep').length,3);assert.equal(sleep.filter(e=>e.kind==='hit').length,0);
  const improved=fixture('blossom',{levels:[1,1,5]});improved.cast('ult');close(improved.foes[0].sleep-improved.b.time,6,'Lv5 sleep capped at 6 even as captain');
  const until=foes[0].sleep;foes[0].y=2;cast('basic');assert.equal(foes[0].sleep,until);assert.ok(u.hp>0);
