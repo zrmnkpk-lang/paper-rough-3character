@@ -22,14 +22,15 @@ const slot='paper-dawn/party-v1';
    await page.goto(home);
    // The wooden plate is decorative; all three controls are sibling overlays.
    const desk=await page.locator('.desk-surface').evaluate(async el=>{
-    const css=getComputedStyle(el),url=css.backgroundImage.match(/^url\("(.+)"\)$/)[1];
+    const css=getComputedStyle(el),plate=getComputedStyle(el,"::before");
+    const url=plate.backgroundImage.match(/^url\("(.+)"\)$/)[1];
     const img=new Image;img.src=url;await img.decode();
     return {art:url.split('/').at(-1),size:[img.naturalWidth,img.naturalHeight],
-     canReceiveInput:css.pointerEvents!=='none',
+     canReceiveInput:css.pointerEvents!=='none',crisp:css.transform==='none'&&plate.filter.includes('#cover-desk-detail'),
      controls:[...el.closest('.book-cover').querySelectorAll('.cover-desk-props button')].map(x=>x.dataset.cmd),
      nested:el.querySelectorAll('button').length};
    });
-   assert.deepEqual(desk,{art:'desk-bg.webp?v=clean-desk1',size:[1344,756],canReceiveInput:false,
+   assert.deepEqual(desk,{art:'desk-bg.webp?v=clean-desk1',size:[1344,756],canReceiveInput:false,crisp:true,
     controls:['guide','settings','continue-game'],nested:0});
    await click('guide');assert.equal(await page.locator('dialog').isVisible(),true);await click('close');
 

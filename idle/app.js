@@ -309,9 +309,11 @@ function coverDeskPropsMarkup(){
   '<img class="continue-key-img" src="assets/interface-ui/continue-key.webp?v=1" alt="" draggable="false">'+
   '<span class="continue-label">继续游戏</span></button></div>';
 }
+// Keep the sharpen filter local to the stationary home screen and off the 3-D book layer.
+const coverDeskFilter='<svg class="cover-desk-filter" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="cover-desk-detail" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -.12 0 -.12 1.48 -.12 0 -.12 0" divisor="1" edgeMode="duplicate" preserveAlpha="true"/></filter></defs></svg>';
 function cover(){
  clearTimeout(flipTimer);enteringTavern=false;stageCancel();Stage?.setScene('cover');Stage?.releaseUnused();
- A.innerHTML='<section class="book-desk book-cover"><div class="desk-bar is-cover-hidden"><div class="bar-group"></div><div class="bar-group bar-right"></div></div>'+
+ A.innerHTML='<section class="book-desk book-cover">'+coverDeskFilter+'<div class="desk-bar is-cover-hidden"><div class="bar-group"></div><div class="bar-group bar-right"></div></div>'+
  '<div class="desk-camera cam-cover"><div class="desk-surface" aria-hidden="true"></div>'+
  '<div class="interactive-book is-closed"><div class="book-desk-shadow" aria-hidden="true"></div>'+
  '<div class="book-body"><div class="book-open-base"><img class="book-shell-img" src="assets/book-open-shell.webp" alt="" draggable="false"><div class="book-spread-art spread-forest" aria-hidden="true"></div><div class="book-spine-crease" aria-hidden="true"></div></div>'+
