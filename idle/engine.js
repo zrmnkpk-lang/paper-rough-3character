@@ -3,7 +3,7 @@ const Paper = (() => {
  const enemies=typeof module==='undefined'?PaperEnemies:require('./enemy-data.js');
  const heroBudget=typeof module==='undefined'?HeroCombatBudget:require('./hero-combat-budget.js');
  const {chapterSize}=enemies;
- const {gunslinger,wind,ice,mech}=heroBudget;
+ const {gunslinger,wind,ice,mech,alchemy}=heroBudget;
  const heroes = {}, legacyHeroHP=new Map(), priorHeroHP=new Map(), defaultHeroHP=new Map();
  const healthVersion=2,heroHPScale=heroBudget.EFFECT_BUDGET.hpAttackRatio/20, fullBoardReach=10; // editable numeric sentinel for Gunslinger
  function hero(id,name,title,role,hp,power,delay,reach,leader,basic,...moves){
@@ -60,10 +60,7 @@ const Paper = (() => {
  ['稳舵','自身受到伤害降低 10%，每级 +3%','半血以下再降低 20%'],
  ['抛锚','命中目标造成 150% 伤害，每级 +30%，眩晕 1.5 秒','伤害与眩晕扩展至目标周围'],
  ['破浪号令','全队受到的伤害降低 30%，持续 3 秒，每级延长 0.5 秒','额外眩晕全体敌人 1 秒']);
- hero('alchemist','妮珂·铜蓝','炼金学徒','半远程 · 增益与控制',425,33,1,2.2,'催化剂｜全队首次小技能提前 2 秒','试剂弹',
- ['回流','普攻为怒气最低的队友恢复 4 点怒气，每级 +2','额外鼓舞该队友 1 秒，伤害 +25%'],
- ['凝胶瓶','单体造成 135% 伤害，眩晕 1 秒，每级延长 0.3 秒','眩晕扩散至目标周围'],
- ['金色蒸馏','全队恢复 18 点怒气，每级 +5，伤害 +25% 持续 3 秒','眩晕全体敌人 1 秒']);
+ hero('alchemist','妮珂·铜蓝','炼金学徒','半远程 · 炼药与减益',425,33,1,2.2,'','试剂弹');
  hero('blossom','莉露·露蕊','精灵花仙','远程 · 减益与治疗',320,30,.98,3.5,'花信｜全队攻击易伤目标时回复实际伤害的 12%','花针',
  ['萎香','普攻施加 15% 易伤，持续 1 秒，每级延长 0.4 秒','同时治疗最虚弱友军，回复攻击力的 40%'],
  ['荆花','攻击生命比例最高的敌人造成 140% 伤害，每级 +30%，施加易伤 4 秒','同时为全体敌人施加易伤 4 秒'],
@@ -360,11 +357,12 @@ const Paper = (() => {
    u.hp=p.hp;u.skills=p.skills.slice();
    // Do not read temporary battle resources from saved party data.
    // Opening bonuses are granted afresh only when combat starts, never on the formation screen.
-   if(r.lead==='alchemist')u.skill-=2;
+   if(p.id==='alchemist'){u.alchemyStock=[];u.alchemyNext=heroBudget.isCapstone(u.skills[0])?alchemy.fastBrewSeconds:alchemy.brewSeconds;}
   }
   const occupiedEnemy=new Set(), rng=enemies.seeded(r.enemySeed??101,s);
   const roll=enemies.draw(st,r.party.length,rng);
   const combatRng=enemies.seeded((r.enemySeed??101)+9363,s);
+  const brewRng=enemies.seeded((r.enemySeed??101)+23197,s);
   const scale=enemies.multiplier(n);
   const lines=[2,4,1,5,3];
   let close=0,far=0;
@@ -398,8 +396,8 @@ const Paper = (() => {
   const level=heroBudget.level,sg=heroBudget.redesignGrowth,is5=heroBudget.isCapstone;
   const clockEps=1e-8;
   const queue=(delay,run,priority=0)=>later.push({at:t+delay,cast,action,credited,run,priority,order:++timerSerial});
-  const hasDebuff=v=>['taunt','stun','sleep','root','weakness','marked','burn','wounded','moveSlow','attackSlow','rageSuppressed','frozen','chillUntil','iceCooling'].some(k=>v[k]>t+clockEps);
-  const clean=(u,v)=>{for(const k of ['weakness','marked','moveSlow','attackSlow','rageSuppressed']){v.timed[k]=[];v[k]=0;}v.wounded=0;v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.taunts=[];v.sleepEffect=v.vine=v.iceCoolingEffect=null;v.iceCooling=v.chillUntil=v.chill=v.frozen=0;v.burns=[];emit('cleanse',u,v)};
+  const hasDebuff=v=>['taunt','stun','sleep','root','weakness','marked','burn','wounded','moveSlow','attackSlow','rageSuppressed','frozen','chillUntil','iceCooling'].some(k=>v[k]>t+clockEps)||alchemyCount(v)>0;
+  const clean=(u,v)=>{for(const k of ['weakness','marked','moveSlow','attackSlow','rageSuppressed']){v.timed[k]=[];v[k]=0;}v.wounded=0;v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.taunts=[];v.sleepEffect=v.vine=v.iceCoolingEffect=null;v.iceCooling=v.chillUntil=v.chill=v.frozen=0;v.burns=[];v.alchemyEffects=undefined;emit('cleanse',u,v)};
   function boon(kind,u,v,seconds,amount){
    if(!v?.hp)return;
    if(kind==='taunt')return taunt(u,v,seconds);
@@ -460,6 +458,7 @@ const Paper = (() => {
    if(v.ally&&r.lead==='tinkerer')x*=1.25;
    if(v.ally&&r.lead==='paladin')x*=1.3;
    if(u.id==='druid'&&u.ally&&v.ally&&r.lead===u.id&&elfRoster.has(v.id))x*=1.5;
+   x*=1-alchemyEffect(v,'corrosive');
    let delta=x,layer=null;
    if(seconds){
     layer=replace&&v.wards.find(w=>w.key===key&&w.until>=t-1e-8);
@@ -509,7 +508,7 @@ const Paper = (() => {
   }
   function rage(u,a){if(u&&u.hp>0&&!u.summon)u.rage=Math.min(rageBudget.cap,u.rage+a*(u.ally?1+boostValue(r,2):1))}
   function damage(u,v,x,options={}){
-   const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo,skipChill=false}=options;
+   const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo,skipChill=false,alchemyPotion}=options;
    if(!v?.hp||v.immune>t||!(x>0))return 0;
    const targeted=u!==v&&hostility(u,v);
    const stealth=heroBudget.duo.stealthRate((v.stealthUntil||0)-t);
@@ -529,6 +528,7 @@ const Paper = (() => {
     if(r.lead==='captain')x*=.9;
     if(v.id==='captain')x*=heroBudget.damageTaken(v.id,v.skills[0],v.hp/v.max);
    }
+   if(targeted&&action==='basic'&&!dot&&!reflect)x*=1-alchemyEffect(u,'frailty');
    if(nearGuard&&!fixed)x*=.7;
    if(nightGuard&&!fixed)x*=.8;
    if(!fixed){x*=1+magnitude(v,'marked',.18);if(t>45)x*=1+(t-45)*.2;}
@@ -536,7 +536,7 @@ const Paper = (() => {
    const actual=Math.min(Math.max(0,x-absorb/shieldMultiplier),v.hp);v.hp-=actual;
    v.stats.hpLost+=actual;v.stats.shieldLost+=absorb;u.stats.damage+=actual+absorb;
    if(actual+absorb>0&&(!credited||!credited.has(v.key))){credited?.add(v.key);rage(v,rageBudget.received)}
-   emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect,fired,ammo});
+   emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect,fired,ammo,...(alchemyPotion?{alchemyPotion}:{})});
    const dealt=actual+absorb;
    if(!v.hp){stopIce(v);if(v.summon)finishMech(v,'destroyed');}
    if(dealt>0){
@@ -588,7 +588,7 @@ const Paper = (() => {
    }
    const area=(a,k)=>{const targets=foes().filter(q=>gap(q,a)<1.6);const multi=multiFactor(targets.length);targets.forEach(q=>hit(q,k*multi))};
    const schedule=queue;
-   u.pose=kind==='ult'?'ult':'attack';u.until=t+castTime[kind];u.cd=Math.max(u.delay/(kind==='basic'?Math.max(.15,1+magnitude(u,'haste',0)-magnitude(u,'attackSlow',0)):1),castTime[kind]);
+   u.pose=kind==='ult'?'ult':'attack';u.until=t+castTime[kind];u.cd=Math.max(u.delay/(kind==='basic'?Math.max(.15,(1+magnitude(u,'haste',0)-magnitude(u,'attackSlow',0))*(1-alchemyEffect(u,'adhesive'))):1),castTime[kind]);
    action=kind;cast=++serial;credited=new Set;emit(kind,u,v||u);
    if(!u.ally){
     const card=enemies.cards[id];
@@ -622,11 +622,17 @@ const Paper = (() => {
     return;
    }
    if(kind==='ult')u.rage=0;
-   if(kind==='skill')u.skill=heroBudget.smallCooldown(id,p);
+   if(kind==='skill')u.skill=heroBudget.smallCooldown(id,id==='alchemist'?m:p);
    if(heroBudget.redesign[id])redesignedAct({u,v,kind,hit,foes,team});
    else heroBudget.run({u,v,t,kind,id,p,m,z,power,foes,team,weak,hit,area,mark,stun,heal,shield,
     immune,boon,taunt,gift,rage,later,schedule,emit,units,alive,low,by,gap,damage,r});
    if(kind==='basic')rage(u,rageBudget.attack);
+   if(kind==='ult'&&r.lead==='alchemist'&&u.hp&&!u.summon){
+    // Refund, not a generic rage gift: blessings cannot increase the fixed 20 points.
+    const delta=Math.min(alchemy.rageRefund,rageBudget.cap-u.rage);
+    u.rage+=delta;
+    if(delta>0)emit('alchemyRefund',u,u,delta);
+   }
   }
   const strongest=u=>alive(!u.ally).sort((a,b)=>b.power-a.power||a.key-b.key)[0];
   const weakest=side=>members(side).sort((a,b)=>low(a,b)||(b.max-b.hp)-(a.max-a.hp)||a.key-b.key)[0];
@@ -636,6 +642,7 @@ const Paper = (() => {
   const front=(u,count,allowMech=true)=>(allowMech?alive(u.ally):members(u.ally)).sort((a,b)=>a.y-b.y||low(a,b)||a.key-b.key).slice(0,count);
   const challenger=u=>alive(!u.ally).filter(q=>!q.tauntImmune&&gap(u,q)<=2+1e-8).sort((a,b)=>gap(u,a)-gap(u,b)||a.key-b.key)[0];
   const rangeEnemies=(u,n)=>alive(!u.ally).filter(q=>gap(u,q)<=n+1e-8);
+  const alchemyNearest=u=>alive(!u.ally).sort((a,b)=>gap(a,u)-gap(b,u)||a.key-b.key)[0];
   const controlReady=(u,kind)=>{
    if(kind==='skill'){
     if(u.id==='nightwatch')return challenger(u);
@@ -643,16 +650,16 @@ const Paper = (() => {
     if(u.id==='blossom')return strongest(u);
     if(u.id==='druid')return front(u,1,false)[0];
     if(u.id==='cleric')return urgentCare(u);
-    if(['stormcaller','frostmage','tinkerer'].includes(u.id))return activeTaunt(u)||alive(!u.ally).sort(by(q=>gap(u,q)))[0];
+    if(['stormcaller','frostmage','tinkerer','alchemist'].includes(u.id))return activeTaunt(u)||alive(!u.ally).sort(by(q=>gap(u,q)))[0];
    }else{
     if(u.id==='nightwatch')return rangeEnemies(u,2.8)[0];
     if(u.id==='warden'||u.id==='gunslinger')return lowestEnemy(u);
-    if(u.id==='hunter')return alive(!u.ally).sort(by(q=>gap(u,q)))[0];
+    if(u.id==='hunter'||u.id==='alchemist')return alchemyNearest(u);
     if(['druid','blossom','paladin','cleric','ember','stormcaller','frostmage','tinkerer'].includes(u.id))return alive(!u.ally)[0];
    }
    return null;
   };
-  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden','stormcaller','frostmage','tinkerer'].includes(id):!!heroBudget.redesign[id];
+  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden','stormcaller','frostmage','tinkerer','alchemist'].includes(id):!!heroBudget.redesign[id];
   function vine(u,v,seconds,total){
    if(!v?.hp||v.rootImmune)return;
    const duration=debuffDuration(u,v,seconds),effect={until:t+duration};
@@ -914,8 +921,95 @@ const Paper = (() => {
     });
    });
   }
+  const alchemyActive=(unit,potion)=>{
+   const e=unit.alchemyEffects?.[potion];
+   return e&&e.until>t+clockEps?e:null;
+  };
+  const alchemyEffect=(unit,potion)=>alchemyActive(unit,potion)?.amount??0;
+  const alchemyCount=unit=>unit.alchemyEffects?alchemy.types.filter(key=>alchemyActive(unit,key)).length:0;
+  function brew(u,count){
+   for(let i=0;i<count;i++)u.alchemyStock.push(alchemy.types[Math.floor(brewRng()*alchemy.types.length)]);
+   emit('alchemyBrew',u,u,count);
+  }
+  function tickPotion(target,potion,e){
+   if(!target.hp||target.alchemyEffects?.[potion]!==e||t>e.until+clockEps)return;
+   if(potion==='toxin')damage(e.source,target,e.amount,{dot:true,projectileResolved:true,alchemyPotion:potion});
+   if(potion==='coolant'){
+    const spent=Math.min(target.rage,e.amount);
+    target.rage-=spent;
+    if(spent>0)emit('alchemyDrain',e.source,target,spent);
+   }
+   // Reapplying a potion refreshes its expiry without resetting its one-second ticks.
+   // Keep one timer here even when the currently scheduled tick would just miss expiry;
+   // subsequent refreshes can extend the lifetime across it.
+   if(target.hp)queue(1,()=>tickPotion(target,potion,e),-1);
+  }
+  function applyPotion(u,v,potion){
+   if(!v?.hp||v.immune>t)return;
+   const rank=level(u.skills[0]),values={
+    corrosive:alchemy.shieldReduction[rank],toxin:alchemy.toxinDamage[rank]*u.power,
+    adhesive:alchemy.speedReduction[rank],frailty:alchemy.basicReduction[rank],coolant:alchemy.rageDrain[rank]
+   };
+   const timedTick=potion==='toxin'||potion==='coolant',live=alchemyActive(v,potion),amount=values[potion];
+   const until=t+debuffDuration(u,v,alchemy.potionSeconds);
+   const e=live??{source:u,amount,until,get left(){return Math.max(0,this.until-t)}};
+   if(live){
+    e.until=until;e.amount=amount;e.source=u;
+   }
+   (v.alchemyEffects??={})[potion]=e;
+   if(!live&&timedTick)queue(1,()=>tickPotion(v,potion,e),-1);
+   emit('alchemyApply',u,v,0,0,{potion,until});
+  }
+  function bottle(u,v){
+   if(!v?.hp||!u.alchemyStock.length)return;
+   const potion=u.alchemyStock.shift(),flight=Math.max(.13,gap(u,v)/6);
+   emit('alchemyBottle',u,v,0,0,{potion,flight});
+   queue(flight,()=>applyPotion(u,v,potion));
+  }
+  function chemistry(u,v,kind,hit){
+   if(kind==='basic'){
+    u.hits++;hit(v,1);
+    if(u.alchemyStock.length)queue(.36,()=>{
+     if(!hardStopped(u))bottle(u,v.hp?v:alchemyNearest(u));
+    });
+    return;
+   }
+   if(kind==='skill'){
+    queue(.44,()=>{
+     if(hardStopped(u))return;
+     brew(u,is5(u.skills[1])?alchemy.capstoneBottles:alchemy.smallBottles);
+     const count=u.alchemyStock.length,spacing=.115;
+     let interrupted=false;
+     const throwNext=()=>{
+      if(interrupted||hardStopped(u)){interrupted=true;return;}
+      const target=v.hp?v:alchemyNearest(u);
+      if(target)bottle(u,target);
+     };
+     u.until=Math.max(u.until,t+(count-1)*spacing+.25);
+     u.cd=Math.max(u.cd,u.until-t);
+     throwNext();
+     for(let i=1;i<count;i++)queue(i*spacing,throwNext);
+    });
+    return;
+   }
+   queue(.62,()=>{
+    if(hardStopped(u))return;
+    const target=alchemyNearest(u);if(!target)return;
+    const flight=Math.max(.18,gap(u,target)/6),fallback={x:target.x,y:target.y};
+    emit('alchemyBomb',u,target,0,0,{flight});
+    queue(flight,()=>{
+     const center=target.hp?{x:target.x,y:target.y}:fallback;
+     const radius=alchemy.radius;
+     emit('alchemyBlast',u,target,0,0,{x:center.x,y:center.y,dst:center,radius});
+     const z=u.skills[2],f=heroBudget.effectScale(kind),targets=alive(!u.ally).filter(q=>gap(q,center)<=radius+clockEps);
+     for(const q of targets)hit(q,alchemy.bombDamage[level(z)]*(1+alchemy.bonusPerType*alchemyCount(q))/f,{projectileResolved:true});
+     if(is5(z))for(const q of targets)for(const p of alchemy.types)applyPotion(u,q,p);
+    });
+   });
+  }
   function redesignedAct({u,v,kind,hit,foes,team}){
    const [p,m,z]=u.skills,power=u.power;
+   if(u.id==='alchemist')return chemistry(u,v,kind,hit);
    if(u.id==='tinkerer'){
     if(kind==='basic'){u.hits++;hit(v,1);return;}
     return construct(u,v,kind,m,z);
@@ -1103,6 +1197,10 @@ const Paper = (() => {
     }
    }
    for(const u of members(true)){
+    if(u.id==='alchemist'&&t+clockEps>=u.alchemyNext){
+     const interval=is5(u.skills[0])?alchemy.fastBrewSeconds:alchemy.brewSeconds;
+     while(t+clockEps>=u.alchemyNext){u.alchemyNext+=interval;skillProc(u,'passive',()=>brew(u,1));}
+    }
     if(u.id==='paladin'&&t+1e-8>=(u.nextGuard??0)){
      u.nextGuard=(u.nextGuard??0)+8*(r.lead==='frostmage'?ice.cooldownMultiplier:1);
      skillProc(u,'skill',()=>{emit('skill',u,u);paladinGuard(u);});
@@ -1191,7 +1289,7 @@ const Paper = (() => {
      // Voluntary pursuit must not pull a casting hero after a retreating target.
      // Keep the timers advancing; there is no deferred travel to catch up later.
      if(u.ally&&u.pose!=='idle')continue;
-     const k=Math.min(d-u.reach+.01,dt*(u.reach<2?1.45:1)*(1-magnitude(u,'moveSlow',0)))/d;
+     const k=Math.min(d-u.reach+.01,dt*(u.reach<2?1.45:1)*(1-magnitude(u,'moveSlow',0))*(1-alchemyEffect(u,'adhesive')))/d;
      u.x+=(v.x-u.x)*k;u.y+=(v.y-u.y)*k;u.walk=true;
      // Units have no body collision and never shove each other unless moved by a skill.
      constrainArena(u);

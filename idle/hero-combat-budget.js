@@ -37,7 +37,20 @@ const PaperHeroBudget=(()=>{
   guardBlastRadius:2.8,guardBlastDamage:2,
   towerPower:Object.freeze([.4,.5,.65,.8,1,1]),towerHP:.10,towerLife:25,doubleLife:15,towerSpeed:20,windup:.31
  });
+ const alchemy=Object.freeze({
+  types:Object.freeze(['corrosive','toxin','adhesive','frailty','coolant']),
+  names:Object.freeze({corrosive:'蚀盾药剂',toxin:'毒性药剂',adhesive:'粘着药剂',frailty:'腐蚀药剂',coolant:'冷却药剂'}),
+  potionSeconds:10,brewSeconds:3,fastBrewSeconds:2.25,rageRefund:20,
+  shieldReduction:Object.freeze([.5,.5,.55,.60,.65,.65]),
+  toxinDamage:Object.freeze([.12,.12,.16,.20,.24,.24]),
+  speedReduction:Object.freeze([.15,.15,.20,.25,.30,.30]),
+  basicReduction:Object.freeze([.5,.5,.55,.60,.65,.65]),
+  rageDrain:Object.freeze([2,2,2.5,3,3.5,3.5]),
+  smallCooldown:Object.freeze([10,10,9,8,7,7]),smallBottles:3,capstoneBottles:4,
+  radius:2,bombDamage:Object.freeze([3,3,4,5,6,6]),bonusPerType:.15
+ });
  const redesign=Object.freeze({
+  alchemist:['催化回流｜每名友军英雄（含自身）每次释放大招后各自返还 '+alchemy.rageRefund+' 点怒气','化学炼药','速酿投掷','催化爆弹'],
   tinkerer:['精工｜全队技能与被动产生的护盾 +25%','机械飞升','机械造物·嘲讽机甲','机械造物·炮台机甲'],
   frostmage:['霜律｜全队（含自己）小技能冷却缩短 20%','寒意','极速冷却','极寒领域'],
   stormcaller:['乘风而起｜开场狂风掠过战场：友军攻速 +15%，敌军移速 −15%，持续 6 秒','逆风侵蚀','穿阵劲风','涡旋'],
@@ -60,7 +73,7 @@ const PaperHeroBudget=(()=>{
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
  const authoredTotal=(kind,l)=>(authoredBase[kind]??authoredBase.basic)*factors[level(l)];
  const isCapstone=l=>level(l)===skillCap;
- const cooldownSeconds=(id,lv)=>{if(typeof id==='object'){lv=id.skills[0];id=id.id}return id==='frostmage'?ice.coolingCooldown:redesignedCooldown(id)};
+ const cooldownSeconds=(id,lv)=>{if(typeof id==='object'){lv=id.id==='alchemist'?id.skills[1]:id.skills[0];id=id.id}return id==='alchemist'?alchemy.smallCooldown[level(lv)]:id==='frostmage'?ice.coolingCooldown:redesignedCooldown(id)};
  const wardenLeech=l=>.9*total('basic',l)*(isCapstone(l) ? .5:1);
  const damageTaken=(id,l,hpFraction)=>{
   const p=total('basic',l),four=isCapstone(l);
@@ -124,10 +137,6 @@ const PaperHeroBudget=(()=>{
    const flurry=(id==='hunter'||id==='stormcaller')&&proc;
    const dealt=hit(v,flurry?1+3*budget-(f ? passiveFlurryStun:0):1)||0;
    if(flurry&&f)cc(v,passiveFlurryStun);
-   if(id==='alchemist'){
-    const q=target(other(),w=>w.rage);
-    if(q){spendRage(q,budget*(f ? .8:1));if(f)ant(q,budget*.2,2)}
-   }
    if(id==='ember'){
     spendRage(u,budget*(f ? .72:1));
     if(f)spendRage(target(other(),q=>q.rage),budget*.28);
@@ -162,7 +171,6 @@ const PaperHeroBudget=(()=>{
   if(!ult){
    u.skill=cooldownSeconds(u);
    switch(id){
-    case 'alchemist':strike(v,budget*.62);many(f?near(v):[v],(q,k)=>cc(q,budget*.38*k));break;
     case 'blossom':{const q=target(foes(),w=>-w.hp/w.max);strike(q,budget*.65);many(f?foes():[q],(w,k)=>vuln(w,budget*.35*k));break}
     case 'witchdoctor':{const q=target(foes(),w=>-w.rage);hitstun(q,budget*(f ? .61:.70),budget*(f ? .24:.30));if(f)drain(q,rageAmount(budget*.15));break}
     case 'tinkerer':{strike(v,budget*(f ? .65:.73));cc(v,budget*(f ? .22:.27));if(f)cc(target(foes().filter(q=>q!==v),q=>-q.power),budget*.13);break}
@@ -185,7 +193,6 @@ const PaperHeroBudget=(()=>{
   }
   u.rage=0;
   switch(id){
-   case 'alchemist':many(team(),(q,k)=>{spendRage(q,budget*(f ? .31:.4)*k);ant(q,budget*(f ? .44:.6)*k,6)});if(f)many(foes(),(q,k)=>cc(q,budget*.25*k));break;
    case 'blossom':many(foes(),(q,k)=>vuln(q,budget*.38*k));many(team(),(q,k)=>life(q,budget*(f ? .46:.62)*k));if(f)life(weak(),budget*.16);break;
    case 'witchdoctor':many(team().sort(low).slice(0,2),(q,k)=>life(q,budget*.72*k));many(foes().sort(by(q=>-q.rage)).slice(0,f?Infinity:1),(q,k)=>cc(q,budget*.28*k));break;
    case 'tinkerer':many(team(),(q,k)=>{guard(q,budget*(f ? .76:1)*k);if(f)brace(q,budget*.24*k)});break;
@@ -217,7 +224,6 @@ const PaperHeroBudget=(()=>{
   bard: [['每两次普攻治疗最虚弱队友','同时为该队友回复怒气'],['提高攻击最高队友的伤害','鼓舞扩展到全队'],['治疗并鼓舞全队','同时回复队友怒气']],
   nightwatch: [['每三次普攻获得最大生命比例护盾','同时短暂眩晕普攻目标'],['打击并嘲讽目标','嘲讽扩展到全体敌人'],['打击并眩晕周围敌人','自身额外获得护盾']],
   captain: [['自身被动减伤','半血以下的减伤更强'],['抛锚打击并眩晕目标','伤害及眩晕扩展至周围'],['令全队短期减伤','同时眩晕全体敌人']],
-  alchemist: [['普攻为怒气最低队友回复怒气','同时短暂提高其伤害'],['投出凝胶瓶伤害并眩晕目标','眩晕扩展至周围'],['为全队提供怒气和鼓舞','同时眩晕全体敌人']],
   blossom: [['普攻施加易伤','同时治疗最虚弱队友'],['攻击生命比例最高的敌人并施加易伤','易伤扩展到全场'],['给全场敌人施加易伤并治疗全队','额外治疗最虚弱友军']],
   witchdoctor: [['按普攻实际生命伤害治疗最虚弱友军','同时照顾第二虚弱友军'],['打击并眩晕怒气最高的敌人','同时削减该敌人怒气'],['治疗两名最虚弱友军并眩晕怒气最高敌人','眩晕扩展到全场']],
   tinkerer: [['每两次普攻给最虚弱友军加护盾','同时给自身加护盾'],['打击并眩晕目标','额外眩晕另一名攻击最高的敌人'],['为全队提供护盾','同时令全队短期减伤']],
@@ -256,7 +262,6 @@ const PaperHeroBudget=(()=>{
    case 'bard':return '每 2 次普攻为生命比例最低的友军'+restore(2*n*(f?.8:1))+(f?'，并使其回复 '+point(2*n*.2):'')+'。';
    case 'nightwatch':return '每 3 次普攻使自己'+hpText(3*n*(f?.8:1))+(f?'，并使普攻目标'+stunText(3*n*.2):'')+'。';
    case 'captain':return '自身受到的伤害降低 '+pct(1-damageTaken(id,l,1))+(f?'；生命低于一半时改为降低 '+pct(1-damageTaken(id,l,.49)):'')+'。';
-   case 'alchemist':return '每次普攻使怒气最低的另一名友军回复 '+point(n*(f?.8:1))+(f?'，并让其'+increase(n*.2,2):'')+'。';
    case 'blossom':return '每次普攻使目标'+vulnerable(n*(f?.75:1),2.5)+(f?'；同时为生命比例最低的友军'+restore(n*.25):'')+'。';
    case 'witchdoctor':return '普攻造成生命伤害时，'+(f?group('生命比例最低的最多两名友军',k=>'回复实际生命伤害的 '+pct(n*H*k),2):'为生命比例最低的友军回复实际生命伤害的 '+pct(n*H))+'。';
    case 'tinkerer':return '每 2 次普攻'+(f?group('生命比例最低的友军和自己（同一人只计一次）',k=>shieldText(2*n*k),2):'使生命比例最低的友军'+shieldText(2*n))+'。';
@@ -266,7 +271,6 @@ const PaperHeroBudget=(()=>{
   const boost=effectScale('skill'),dmg=x=>damageLabel(x*boost),restore=x=>healLabel(x*boost),shieldText=x=>shieldLabel(x*boost);
   const impact=(d,c,k=1)=>dmg(n*d*k)+'，并'+stunText(n*c*k);
   switch(id){
-   case 'alchemist':return '向当前目标'+dmg(n*.62)+'；'+(f?group('目标及附近敌人',k=>stunText(n*.38*k)):'使目标'+stunText(n*.38))+'。';
    case 'blossom':return '向生命比例最高的敌人'+dmg(n*.65)+'；'+(f?group('全体敌人',k=>vulnerable(n*.35*k)):'使该目标'+vulnerable(n*.35))+'。';
    case 'witchdoctor':return '对怒气最高的敌人'+impact(f?.61:.7,f?.24:.3)+(f?'，并'+drainText(n*.15):'')+'。';
    case 'tinkerer':return '对当前目标'+impact(f?.65:.73,f?.22:.27)+(f?'；使攻击力最高的另一名敌人'+stunText(n*.13):'')+'。';
@@ -288,7 +292,6 @@ const PaperHeroBudget=(()=>{
   const boost=effectScale('ult'),dmg=x=>damageLabel(x*boost),restore=x=>healLabel(x*boost),shieldText=x=>shieldLabel(x*boost),hpText=x=>hpLabel(x*boost);
   const impact=(d,c,k)=>dmg(n*d*k)+'，并'+stunText(n*c*k);
   switch(id){
-   case 'alchemist':return group('全体友军',k=>'回复 '+point(n*(f?.31:.4)*k)+'，并'+increase(n*(f?.44:.6)*k,6))+(f?'。'+group('全体敌人',k=>stunText(n*.25*k)):'')+'。';
    case 'blossom':return group('全体敌人',k=>vulnerable(n*.38*k))+'。'+group('全体友军',k=>restore(n*(f?.46:.62)*k))+(f?'；额外为生命比例最低的友军'+restore(n*.16):'')+'。';
    case 'witchdoctor':return group('生命比例最低的最多两名友军',k=>restore(n*.72*k),2)+'。'+(f?group('全体敌人',k=>stunText(n*.28*k)):'使怒气最高的敌人'+stunText(n*.28))+'。';
    case 'tinkerer':return group('全体友军',k=>shieldText(n*(f?.76:1)*k)+(f?'，并'+reduce(n*.24*k,4):''))+'。';
@@ -313,6 +316,22 @@ const PaperHeroBudget=(()=>{
   const out=(x,kind=k)=>pct(x*effectScale(kind)),ward=(x,kind=k)=>out(x*EFFECT_BUDGET.shield,kind);
   let mechanic,capstone;
   switch(id){
+   case 'alchemist':{
+    const n=alchemy.names,brew=f?alchemy.fastBrewSeconds:alchemy.brewSeconds,bottles=f?alchemy.capstoneBottles:alchemy.smallBottles;
+    if(i===0){
+     mechanic='每 '+brew+' 秒随机酿造 1 瓶药剂。未使用的药剂可储存；每次普攻按入库顺序额外投出 1 瓶。命中后各效果持续 '+alchemy.potionSeconds+' 秒，不同种类独立生效，同种仅刷新。'+n.corrosive+'：新获得的护盾减少 '+pct(alchemy.shieldReduction[l])+'；'+n.toxin+'：每秒受到 '+pct(alchemy.toxinDamage[l])+' 攻击力的伤害；'+n.adhesive+'：移动与攻击速度降低 '+pct(alchemy.speedReduction[l])+'；'+n.frailty+'：仅普攻造成的伤害降低 '+pct(alchemy.basicReduction[l])+'；'+n.coolant+'：每秒失去 '+alchemy.rageDrain[l]+' 点当前怒气。';
+     capstone='每瓶酿造时间由 '+alchemy.brewSeconds+' 秒缩短到 '+alchemy.fastBrewSeconds+' 秒。';
+    }
+    if(i===1){
+     mechanic='立即随机酿造 '+bottles+' 瓶药剂，并向当前目标依序迅速投出全部存货（含新酿药剂）。目标阵亡时改投存活敌人。基础冷却 '+alchemy.smallCooldown[l]+' 秒。';
+     capstone='额外酿造 1 瓶，每次共 '+alchemy.capstoneBottles+' 瓶。';
+    }
+    if(i===2){
+     mechanic='向最近的敌人投掷大型药剂，以落点为中心炸开半径 '+alchemy.radius+'，对圈内敌人各造成 '+pct(alchemy.bombDamage[l])+' 攻击力的伤害。爆炸前，该敌人身上每有一种自身药剂的效果，所受本次伤害增加 '+pct(alchemy.bonusPerType)+'（最多 '+pct(alchemy.bonusPerType*alchemy.types.length)+'）。'+(f?'爆炸结算后，对存活命中目标施加五种药剂效果，已有同种效果刷新。':'');
+     capstone='爆炸后向命中且存活的敌人施加全部五种药剂，刷新已有同种效果。';
+    }
+    break;
+   }
    case 'tinkerer':
     if(i===0){mechanic='自身最大生命和攻击力各提高 '+pct(mech.ascension[level(l)])+'。';capstone='自身召出的嘲讽机甲和炮台各延长 5 秒。';}
     if(i===1){mechanic='在最近敌人身后约 1 单位处放置固定嘲讽机甲，生命为巧匠最大生命的 '+pct(mech.guardHP[level(l)])+'。登场嘲讽半径 2 内敌人 5 秒；存在 30 秒或直到被摧毁。基础冷却 15 秒。';capstone='到时消失或被摧毁时，对半径 2.8 内敌人造成巧匠 200% 攻击力的伤害。';}
@@ -396,7 +415,7 @@ const PaperHeroBudget=(()=>{
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,raw,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,mech,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,mech,alchemy,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

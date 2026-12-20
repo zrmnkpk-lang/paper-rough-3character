@@ -1015,14 +1015,45 @@ const liveStatusSpec=[
  ['overheat','过热',''],['wounded','重伤',''],['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
  ['haste','急速','haste'],['moveSlow','移动减速','slow'],['attackSlow','攻击速度降低','attack-slow.svg'],['rageSuppressed','自然回怒每秒 −3','rage-suppressed.svg'],['stealthUntil','潜行','stealth'],['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
 ];
+const alchemyPotionSpec=Object.freeze({
+ corrosive:{name:P.heroBudget.alchemy.names.corrosive,art:'shield-erosion.svg',color:'#ebaf47',shade:'#774021',tip:n=>'获得护盾量 −'+Math.round(n*100)+'%'},
+ toxin:{name:P.heroBudget.alchemy.names.toxin,art:'poison',color:'#a3d85c',shade:'#406945',tip:n=>'每秒造成 '+Number(n.toFixed(1))+' 点毒伤'},
+ adhesive:{name:P.heroBudget.alchemy.names.adhesive,art:'slow',color:'#7ddde0',shade:'#3f6388',tip:n=>'移动和攻击速度 −'+Math.round(n*100)+'%'},
+ frailty:{name:P.heroBudget.alchemy.names.frailty,art:'weakness',color:'#e6869b',shade:'#8e4561',tip:n=>'普攻伤害 −'+Math.round(n*100)+'%（不影响技能）'},
+ coolant:{name:P.heroBudget.alchemy.names.coolant,art:'rage-drain.svg',color:'#bf9bed',shade:'#7453a6',tip:n=>'每秒失去 '+n+' 点怒气'}
+});
+const alchemyTube='<svg aria-hidden="true" viewBox="0 0 12 18"><path class="tube-glass" d="M3 2h6l-.8 2v9.6c0 1.5-.9 2.5-2.2 2.5s-2.2-1-2.2-2.5V4Z"/><path class="tube-liquid" d="M4.4 8.5q1.4 1 3.2 0v5q0 1.8-1.6 1.8t-1.6-1.8Z"/><path class="tube-line" d="M2.8 2H9.2M4.7 4.2v4M5.3 11.7v1.6"/></svg>';
+function syncAlchemyStock(u,el,live){
+ if(!u.ally||u.id!=='alchemist')return;
+ let node=el.querySelector('.alchemy-stock');
+ if(!node){
+  node=document.createElement('span');node.className='alchemy-stock';node.setAttribute('role','img');node.hidden=true;el.append(node);
+ }
+ const counts=Object.fromEntries(Object.keys(alchemyPotionSpec).map(key=>[key,0]));
+ if(live)for(const key of u.alchemyStock||[])if(key in counts)++counts[key];
+ const kinds=Object.keys(counts).filter(key=>counts[key]);
+ const sig=kinds.map(key=>key+':'+counts[key]).join(' ');
+ if(node.dataset.stock===sig)return;
+ node.dataset.stock=sig;node.hidden=!sig;
+ node.setAttribute('aria-label',kinds.length?'药剂库存：'+kinds.map(key=>alchemyPotionSpec[key].name+' '+counts[key]+' 瓶').join('、'):'药剂库存为空');
+ node.replaceChildren(...kinds.map(key=>{
+  const spec=alchemyPotionSpec[key],chip=document.createElement('span'),qty=document.createElement('b');
+  chip.dataset.potion=key;chip.title=spec.name+' ×'+counts[key];
+  chip.style.setProperty('--tube',spec.color);chip.style.setProperty('--tube-shade',spec.shade);
+  chip.innerHTML=alchemyTube;qty.textContent=counts[key];chip.append(qty);return chip;
+ }));
+}
 function syncUnitStatuses(u,el,t){
  const active=liveStatusSpec.filter(([k])=>k==='burn'
   ? (Number(u.burnStacks)>0||Number(u.burn)>t)
   : k==='stealthUntil'?P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)>0:Number(u[k])>t);
  if(u.heat>0&&!(u.overheat>t))active.push(['heat','热量 '+u.heat+'/'+P.heroBudget.gunslinger.heatCap,'']);
+ for(const [potion,spec] of Object.entries(alchemyPotionSpec)){
+  const effect=u.alchemyEffects?.[potion];if(effect?.left>0)active.push(['alchemy-'+potion,spec.name+'：'+spec.tip(effect.amount),spec.art]);
+ }
  const row=el.querySelector('.unit-statuses');
  const stealthPercent=Math.round(P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)*100);
- const signature=active.map(([k])=>k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k==='chillUntil'?k+':'+u.chill:k).join(' ');
+ const signature=active.map(([k])=>k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k==='chillUntil'?k+':'+u.chill:k.startsWith('alchemy-')?k+':'+u.alchemyEffects[k.slice(8)].amount:k).join(' ');
  if(row.dataset.statuses===signature)return;
  row.dataset.statuses=signature;
  row.setAttribute('aria-label',active.map(([,name])=>name).join('、'));
@@ -1056,6 +1087,7 @@ function liveBattleEffect(draw,a,q,e){
  if(kind==='dodge'){source('warden-dodge',.55,{to:xy(q)});return true}
  if(kind==='crit'){if(a.ally)target('hunter-critical',.44);return false}
  if(!a.ally)return false;
+ if(id==='alchemist'&&kind==='hit'&&(e.alchemyPotion||action==='ult'))return true;
  if(id==='frostmage'){
   if(kind==='ice-chill'){if(e.fresh)target('ice-chill',.52);return true;}
   if(kind==='ice-freeze'){hold('ice-freeze','frozen');return true;}
@@ -1177,9 +1209,28 @@ function feedback(e){
   const anchor=opts.follow===false?null:opts.anchor;
   scheduled.push({at:when,inkEnd:opts.lingering?0:when+Math.min(1.18,seconds),draw:t=>{
    PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,active:opts.active,replace:opts.replace,settle:opts.settle,screen:opts.screen,moving:opts.moving,radius:opts.radius,size:u.ally?(bodySize[u.id]||1):1,
-    cue,id:a.id,key:(e.cast||0)*641+u.key*7+(e.index??0),finish:!opts.lingering,t,end:t+seconds});
+    cue,id:a.id,potion:opts.potion,key:(e.cast||0)*641+u.key*7+(e.index??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };
+ if(kind==='alchemyBottle'||kind==='alchemyBomb'){
+  const bomb=kind==='alchemyBomb',seconds=Math.max(.12,Number(e.flight)||.24);
+  scheduled.push({at,inkEnd:at+seconds,draw:t=>{
+   const actor=document.getElementById('u'+a.key),pic=actor?.querySelector('.actor > img');
+   if(actor&&pic&&acting.has(a.key))frame(a,actor,pic,t+.0001);
+   const sprite=actor?.querySelector('.motion-frame:not(.sheet-pending)')||pic,source=PaperNormalShot.source(a),to=chest(xy(q),q);
+   const fallback=chest(xy(e.src),a);
+   const from=sprite?.getBoundingClientRect().width&&source?PaperNormalShot.point(sprite,board,source):
+    [fallback[0]+(to[0]>=fallback[0]?2:-2),fallback[1]];
+   PaperBattleInk.add(board,{cue:bomb?'alchemy-bomb':'alchemy-bottle',p:from,from,to,toAnchor:()=>q.hp>0?chest(xy(q),q):to,
+    potion:e.potion,id:a.id,key:(e.cast||0)*13+q.key,size:bodySize[a.id]||1,t,end:t+seconds,finish:true});
+   return null;
+  }});
+  return;
+ }
+ if(kind==='alchemyApply'){ink('alchemy-apply',q,.68,{potion:e.potion,anchor:()=>xy(q),active:()=>q.hp>0},at);return;}
+ if(kind==='alchemyBlast'){ink('alchemy-blast',q,1.08,{p:where,radius:e.radius,follow:false},at);return;}
+ if(kind==='alchemyRefund'){ink('alchemy-refund',q,.62,{anchor:()=>xy(q),active:()=>q.hp>0},at);return;}
+ if(kind==='alchemyBrew'||kind==='alchemyDrain')return;
  if(kind==='mech-spawn'){ink('mech-deploy',q,.8,{follow:false},at);return;}
  if(kind==='mech-expire'){
   scheduled.push({at,draw:()=>{if(shown[a.key])shown[a.key].hp=0;}});
@@ -1492,6 +1543,7 @@ function sync(){
   el.classList.toggle('has-slow-heal',live&&u.regen>b.time);
   if(!u.ally)el.querySelector('.enemy-rage i').style.width=u.rage+'%';
   syncUnitStatuses(u,el,b.time);
+  syncAlchemyStock(u,el,live);
   if(u.ally&&!u.summon){
    const s=document.querySelectorAll('.slot')[u.key];s.querySelector('.life i').style.width=hp;
    s.querySelector('.rage i').style.width=u.rage+'%';s.querySelector('small').textContent=Math.floor(u.rage);s.classList.toggle('down',!live);
