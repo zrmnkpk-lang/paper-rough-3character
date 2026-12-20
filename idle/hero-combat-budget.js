@@ -127,12 +127,13 @@ const PaperHeroBudget=(()=>{
  const damageBonus=()=>1;
  const spread=n=>n<=0?0:n===1?1:n===2 ? .75:2/3;
  // Chill is budgeted as a passive, not deducted a second time from either active.
- const iceTick=(kind,lv,count)=>{
+ const iceTick=(kind,lv)=>{
   const growth=factors[Math.min(4,level(lv))]; // Lv.5 adds opening cast or channel time.
   const perTarget=kind==='skill'
    ? EFFECT_BUDGET.activeSkill*(ice.coolingCooldown/EFFECT_BUDGET.smallCooldown)/ice.coolingSeconds
    : EFFECT_BUDGET.ultimate*ice.channelPremium/ice.fieldSeconds;
-  return perTarget*growth*spread(count);
+  // Class is authored by maximum coverage, not by how many targets are currently present.
+  return perTarget*growth*spread(kind==='skill'?2:3);
  };
  const {heal:H,stun:C,hpAttackRatio:HP,ragePoint:R}=EFFECT_BUDGET;
  const rageAmount=amount=>amount/R;
@@ -412,8 +413,8 @@ const PaperHeroBudget=(()=>{
 
    case 'frostmage':
     if(i===0){mechanic='每次造成有效伤害，施加 '+ice.chillGain[level(l)]+' 点寒意，持续 15 秒；后续命中刷新。寒意满 100 点扣除 100 点、保留余量，使目标冻结 '+sec(ice.freezeSeconds[level(l)])+'。';capstone='触发冻结时额外造成 200% 攻击力伤害；这次伤害不叠寒意。';}
-    if(i===1){mechanic='对最近的最多 2 名敌人施加极速冷却 6 秒。每秒造成伤害（选中 1 人：'+pct(iceTick('skill',l,1))+'；选中 2 人：各 '+pct(iceTick('skill',l,2))+' 攻击力），并叠加一次寒意。基础冷却 12 秒。';capstone='战斗开始时立即释放一次，此次施法进入正常冷却。';}
-    if(i===2){mechanic='锁定施法时存活敌人的站位中心，引导 '+(f?ice.fieldCapstoneSeconds:ice.fieldSeconds)+' 秒，在该点半径 3.5 内降下暴风雪。每秒按圈内人数造成伤害（1 人：'+pct(iceTick('ult',l,1))+'；2 人：各 '+pct(iceTick('ult',l,2))+'；3 人及以上：各 '+pct(iceTick('ult',l,3))+' 攻击力），并叠加一次寒意。引导中不移动；被打断时风雪消失。';capstone='引导延长 2 秒，共 7 秒，多 2 次伤害与寒意。';}
+    if(i===1){mechanic='对最近的最多 2 名敌人施加极速冷却 6 秒。每秒各造成 '+pct(iceTick('skill',l))+' 攻击力伤害，并叠加一次寒意。基础冷却 12 秒。';capstone='战斗开始时立即释放一次，此次施法进入正常冷却。';}
+    if(i===2){mechanic='锁定施法时存活敌人的站位中心，引导 '+(f?ice.fieldCapstoneSeconds:ice.fieldSeconds)+' 秒，在该点半径 3.5 内降下暴风雪。每秒对圈内敌人各造成 '+pct(iceTick('ult',l))+' 攻击力伤害，并叠加一次寒意。引导中不移动；被打断时风雪消失。';capstone='引导延长 2 秒，共 7 秒，多 2 次伤害与寒意。';}
     break;
 
    case 'stormcaller':

@@ -55,9 +55,7 @@ const PaperSkillCopy=(()=>{
   ember:[[pct('灼烧总伤害','有效伤害 @ 的伤害')],[pct('只命中 1 人时的伤害','1 人伤害 @')],[pct('火浪伤害','各受 @ 攻击力')]],
   paladin:[[pct('近身减伤','伤害降低 @')],[pct('自身护盾','给自己 @ 攻击力')],[pct('每人护盾（3 人以上）','3 人以上各 @'),pct('每次治疗','各回复 @ 攻击力')]],
   gunslinger:[[dur('过热时间','持续 @')],[dmg],[dmg]],
-  frostmage:[[point('每击寒意','施加 @寒意'),dur('冻结时间','冻结 @')],
-   [pct('每跳 · 1 人','选中 1 人：@'),pct('每跳 · 2 人各','选中 2 人：各 @')],
-   [dur('引导时间','引导 @'),pct('每跳 · 1 人','（1 人：@'),pct('每跳 · 2 人各','2 人：各 @'),pct('每跳 · 3 人及以上各','3 人及以上：各 @')]],
+  frostmage:[[point('每击寒意','施加 @寒意'),dur('冻结时间','冻结 @')],[pct('每人每跳','每秒各造成 @ 攻击力')],[dur('引导时间','引导 @'),pct('每人每跳','圈内敌人各造成 @ 攻击力')]],
   cleric:[[restore],[pct('治疗量','立即回复 @ 攻击力')],[pct('每秒治疗','每秒各回复 @ 攻击力')]],
   axeman:[[pct('最高吸血率','最多 @'),pct('最高攻击加成','(?:满血时提高 |固定提高 )@')],[pct('易伤','先施加 @ 易伤'),dmg],[pct('每次旋斧伤害','各受 @ 攻击力')]],
   swordsman:[[num('回血所需出手','每出手 @ 次',' 次'),pct('自身治疗量','自身 @ 攻击力的生命')],[pct('反击概率','有 @ 概率')],[num('斩击次数','连斩 @ 次',' 次')]],
@@ -92,7 +90,7 @@ const PaperSkillCopy=(()=>{
  function brief(budget,id,slot,lv){
   const i=slotId(slot),level=budget.level(lv),des=budget.describe(id,i,level),base=specs[id]?.[i];
   if(!base||!des)return des?.mechanic??'';
-  const values=models(id,i).slice(0,id==='frostmage'&&i===2?4:2).flatMap(r=>{const x=get(r,des.mechanic);return x?[r.label+' '+x+r.suffix]:[];});
+  const values=models(id,i).slice(0,2).flatMap(r=>{const x=get(r,des.mechanic);return x?[r.label+' '+x+r.suffix]:[];});
   const extra=level===budget.skillCap?additions[id]?.[i]:'';
   return base+(values.length?' '+values.join('；')+'。':'')+(extra?' '+extra+'。':'');
  }

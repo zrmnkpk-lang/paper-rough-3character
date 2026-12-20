@@ -11,8 +11,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
    await page.evaluate(()=>popup(info('frostmage',[0,0,0])));
    const dialog=page.locator('dialog');
    for(const summary of (await dialog.locator('summary').all()).slice(1))await summary.click();
-   assert.match(await dialog.innerText(),/75%.*56\.25%/s);
-   assert.match(await dialog.innerText(),/200%.*150%.*133\.33%/s);
+   assert.match(await dialog.innerText(),/每人每跳 56\.25%/);
+   assert.match(await dialog.innerText(),/每人每跳 133\.33%/);
    await page.locator('dialog [data-cmd="close"]').click();
    await page.evaluate(()=>{
     r=P.startSquad('frostmage',['frostmage','paladin','cleric']);
@@ -21,12 +21,12 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
     render();
    });
    const cards=page.locator('.picks .pick');
-   assert.match(await cards.nth(0).innerText(),/200% → 250%.*150% → 187\.5%.*133\.33% → 166\.67%/s);
-   assert.match(await cards.nth(1).innerText(),/75% → 93\.75%.*56\.25% → 70\.31%/s);
+   assert.match(await cards.nth(0).innerText(),/133\.33% → 166\.67%/);
+   assert.match(await cards.nth(1).innerText(),/56\.25% → 70\.31%/);
    for(const p of await cards.locator('aside p').all()){
     assert.ok(await p.evaluate(el=>el.scrollHeight<=el.clientHeight+1&&el.getBoundingClientRect().bottom<el.closest('.pick').getBoundingClientRect().bottom+1));
    }
-   assert.deepEqual(errors,[]);console.log(width,'Frost Mage detail and upgrade cards show all target tiers');
+   assert.deepEqual(errors,[]);console.log(width,'Frost Mage detail and upgrade cards show fixed per-target damage');
    await page.close();
   }
  }finally{await browser.close()}

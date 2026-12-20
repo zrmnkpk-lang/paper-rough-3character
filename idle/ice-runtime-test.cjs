@@ -51,7 +51,7 @@ function scene({lead='frostmage',levels=[1,1,1]}={}){
  for(const q of foes.slice(0,2)){close(q.max-q.hp,u.power*1.125*6);assert.equal(q.chill,60);}
  assert.equal(foes[2].hp,foes[2].max);
 }
-for(const [lv,length,damage] of [[1,5,1.875],[5,7,3]]){
+for(const [lv,length,damage] of [[1,5,5/3],[5,7,8/3]]){
  const {b,u,foes,run,cast}=scene({lead:'cleric',levels:[1,1,lv]});
  const positions=[-.6,5.55,5.95];
  foes.forEach((q,i)=>Object.assign(q,{x:2.6,y:positions[i]}));
@@ -86,7 +86,7 @@ for(const [kind,level,perTarget] of [['skill',0,4.5],['ult',0,10]]){
   foes.slice(n).forEach(q=>q.hp=0);
   cast(kind);
   const events=run(kind==='skill'?6.05:5.7).filter(e=>e.kind==='hit'&&e.u===u.key);
-  const fraction=[0,1,.75,2/3][n];
+  const fraction=kind==='skill'?.75:2/3;
   for(const q of foes.slice(0,n)){
    close(q.max-q.hp,u.power*perTarget*fraction,kind+'/'+n);
    assert.equal(events.filter(e=>e.v===q.key).length,kind==='skill'?6:5);
@@ -98,15 +98,15 @@ for(const [kind,level,perTarget] of [['skill',0,4.5],['ult',0,10]]){
  cast('ult');
  const zone=run(1).find(e=>e.kind==='ice-field');
  foes.forEach((q,i)=>Object.assign(q,{x:zone.dst.x+(i===0?0:5),y:zone.dst.y}));
- run(.65);close(foes[0].max-foes[0].hp,u.power*2,'one inside');
+ run(.65);close(foes[0].max-foes[0].hp,u.power*4/3,'one inside');
  foes[1].x=zone.dst.x+.5;
- run(1);close(foes[0].max-foes[0].hp,u.power*3.5,'second enters');
+ run(1);close(foes[0].max-foes[0].hp,u.power*8/3,'second enters');
  foes[2].x=zone.dst.x-.5;
- run(1);close(foes[0].max-foes[0].hp,u.power*(3.5+4/3),'third enters');
+ run(1);close(foes[0].max-foes[0].hp,u.power*4,'third enters');
  assert.equal(foes[0].chill,24);
 }
-assert.match(P.heroBudget.describe('frostmage','skill',0).mechanic,/75%.*56\.25%/);
-assert.match(P.heroBudget.describe('frostmage','ult',0).mechanic,/200%.*150%.*133\.33%/);
+assert.match(P.heroBudget.describe('frostmage','skill',0).mechanic,/各造成 56\.25%/);
+assert.match(P.heroBudget.describe('frostmage','ult',0).mechanic,/各造成 133\.33%/);
 assert.equal(P.heroBudget.smallCooldown('frostmage',5),12);
 assert.ok(P.heroBudget.describe('frostmage','ult',5).mechanic.includes('7 秒'));
 console.log('Frost mage runtime: team CDR, durations and refresh, threshold/remainder, nonrecursive shatter, opening DoT, 5/7 tick channels, area and interruption.');
