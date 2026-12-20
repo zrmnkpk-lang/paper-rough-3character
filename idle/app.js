@@ -974,19 +974,33 @@ function reportView(index=reports().length-1){
   '<footer class="report-foot"><p class="report-note">造成伤害计入打掉的护盾，不计过量伤害。治疗只计实际恢复（含复起），不计战后 20% 回复。</p>'+close+'</footer></section>';
  if(D.open)D.innerHTML=markup;else{popup(markup,'');D.querySelector('#report-heading').focus({preventScroll:true});}
 }
+const settingsIcon=(path)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+const settingsIcons={
+ restart:settingsIcon('<path d="M4 13a8 8 0 1 1 2.3 5.7M4 7v6h6"/>'),
+ home:settingsIcon('<path d="M3 10l9-7 9 7M5 9v11h14V9M10 20v-6h4v6"/>'),
+ book:settingsIcon('<path d="M5 4h12a2 2 0 0 1 2 2v13H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m-2 13c0-1 1-2 2-2h13M8 8h7m-7 3h5"/>'),
+ report:settingsIcon('<path d="M4 4v16h16M8 15l4-6 4 3 3-6"/>')
+};
 function openSettings(){
  const st=r&&P.stages[r.stage]?P.stages[r.stage]:null;
- const sub=st?'当前：第'+['一','二','三'][st.ch]+'章 '+st.name+' · 第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关':'折昼残章 · 同行之书';
- const items=[
-  btn('guide','玩法说明与队伍详情','plain settings-item'),
-  Stage?btn('stage-quality','画面特效：'+(Stage.quality==='low'?'低配省电':'高画质'),'plain settings-item'):'',
-  !r?btn('reroll-cover','重抽酒馆六位候选英雄','plain settings-item'):'',
-  reports().length?btn('report','查看本局战斗数据','plain settings-item'):'',
-  r?btn('reset','重新开始本局（返回酒馆）','plain settings-item'):'',
-  r?btn('exit-cover','返回封面书桌','plain settings-item'):''
- ].filter(Boolean).join('');
- const links=!r?'<p class="settings-links"><a href="enemy-review.html" target="_blank" rel="noopener">敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a> · <a href="balance.html" target="_blank" rel="noopener">数值看板</a></p>':'';
- popup('<div class="settings-modal"><h2>设置</h2><p class="settings-sub">'+sub+'</p><div class="settings-list">'+items+'</div>'+links+'</div>');
+ const sub=st?'第'+['一','二','三'][st.ch]+'章 '+st.name+' · 第 '+st.n+' / '+P.stages.filter(x=>x.ch===st.ch).length+' 关':'折昼残章 · 同行之书';
+ const corners=['nw','ne','se','sw'].map(pos=>'<span class="settings-corner settings-'+pos+'" aria-hidden="true"></span>').join('');
+ const segment=Stage?'<div class="settings-quality"><span id="settings-quality-label">画面品质</span><div class="settings-segments" role="group" aria-labelledby="settings-quality-label">'+
+  ['high','low'].map((q,i)=>'<button type="button" data-cmd="stage-quality:'+q+'" aria-pressed="'+(Stage.quality===q)+'">'+['高清','流畅'][i]+'</button>').join('')+'</div></div>':'';
+ const actions=r?'<div class="settings-actions">'+
+  '<button type="button" class="settings-action settings-reset" data-cmd="reset">'+settingsIcons.restart+'重新开始</button>'+
+  '<button type="button" class="settings-action settings-home" data-cmd="exit-cover">'+settingsIcons.home+'回到首页</button></div>'
+  :'<div class="settings-actions settings-single"><button type="button" class="settings-action settings-reset" data-cmd="reroll-cover">'+settingsIcons.restart+'重抽酒馆候选英雄</button></div>';
+ const links=!r?'<nav class="settings-resources" aria-label="开发查阅"><a href="enemy-review.html" target="_blank" rel="noopener">敌人图鉴</a><a href="character-art.html" target="_blank" rel="noopener">美术资产库</a><a href="balance.html" target="_blank" rel="noopener">数值看板</a></nav>':'';
+ const shortcut=(cmd,copy,icon)=>'<button type="button" class="settings-shortcut" data-cmd="'+cmd+'">'+icon+copy+'<span aria-hidden="true">›</span></button>';
+ popup('<section class="settings-modal" aria-labelledby="settings-heading">'+corners+'<span class="settings-wax" aria-hidden="true"></span>'+
+  '<h2 id="settings-heading" tabindex="-1">设置</h2><div class="settings-ribbon"><span>'+(st?'当前：':'')+sub+'</span></div>'+
+  '<div class="settings-inset"><h3>画面与辅助</h3>'+segment+
+  shortcut('guide','玩法说明与队伍详情',settingsIcons.book)+
+  (reports().length?shortcut('report','本局战斗数据',settingsIcons.report):'')+'</div>'+
+  '<div class="settings-divider" aria-hidden="true"><span>☽</span><i></i><span>☾</span></div>'+
+  actions+links+'<button type="button" class="settings-action settings-back" data-cmd="close">返回</button></section>','');
+ D.querySelector('#settings-heading')?.focus({preventScroll:true});
 }
 function guide(){
  const intro='<h2>同行之书</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>点击场上英雄或下方卡片选中，再点左侧地块移动；选中时点另一位英雄可交换站位，再次点击当前角色可取消选中，也支持直接拖拽布阵。五排共 32 格：左侧 15 格为我方、右侧 15 格为敌方；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气：活着时每秒 +'+P.rageBudget.natural+'、普攻 +3、有效受击 +1.5，满 100 后下次可行动自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="projectile-review.html" target="_blank" rel="noopener">弹道对照</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+(autoBalance?'草稿试玩进度独立于正式版；仅改弹速不会重开这套草稿进度。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':'布阵、招募和结算进度会自动保存到当前浏览器。回到封面可继续未通关的冒险；若在战斗中离开，回来会从本关布阵开始。')+'</p>';
@@ -1933,9 +1947,10 @@ document.addEventListener('click',e=>{
   case 'retry':selected=null;render();break;
   case 'settings':openSettings();break;
   case 'stage-quality':{
-   Stage.setQuality(Stage.quality==='low'?'high':'low');
+   if(!Stage||!['high','low'].includes(id))break;
+   if(Stage.quality!==id)Stage.setQuality(id);
    try{localStorage.setItem(qualityKey,Stage.quality)}catch{}
-   e.target.textContent='画面特效：'+(Stage.quality==='low'?'低配省电':'高画质');
+   for(const button of D.querySelectorAll('.settings-segments button'))button.setAttribute('aria-pressed',String(button.dataset.cmd==='stage-quality:'+Stage.quality));
    break;
   }
   case 'reroll-cover':if(!r){rollLeads();D.close()}break;
