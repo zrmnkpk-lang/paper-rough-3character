@@ -1191,74 +1191,11 @@ const PaperHeroSkills = {
     }
   },
   "hero:stormcaller": {
-    "main": {
-      "name": "风刃",
-      "copy": "杖头卷风成线，抛一片薄刃过去。",
-      "mechanic": "远程单体，100%攻击伤害；第三击由积风强化。",
-      "status": "live",
-      "motif": "wind",
-      "palette": [
-        "#e9f3ff",
-        "#a6c9e7",
-        "#626b99"
-      ],
-      "phases": [
-        "金螺旋收拢气流",
-        "薄刃沿细半弧飞出",
-        "风线掠过目标散开"
-      ]
-    },
-    "passive": {
-      "name": "积风",
-      "copy": "两道风留在杖头，第三道一起推出去。",
-      "mechanic": "现役机制与倍率从战斗规则读取。",
-      "status": "live",
-      "motif": "wind",
-      "palette": [
-        "#e9f3ff",
-        "#a6c9e7",
-        "#626b99"
-      ],
-      "phases": [
-        "首次细纹在杖端转动",
-        "第三拍风刃突然加厚",
-        "满级余风扣住敌人"
-      ]
-    },
-    "skill": {
-      "name": "逆卷",
-      "copy": "一股回卷的风，把目标周边也拖进来。",
-      "mechanic": "现役机制与倍率从战斗规则读取。",
-      "status": "live",
-      "motif": "storm",
-      "palette": [
-        "#e9f3ff",
-        "#a6c9e7",
-        "#626b99"
-      ],
-      "phases": [
-        "杖尖反向拧风",
-        "近处敌人一同被逆风卷住",
-        "满级怒气光随风抽离"
-      ]
-    },
-    "ult": {
-      "name": "暴风之眼",
-      "copy": "风眼越安静，外沿掀起的风就越急。",
-      "mechanic": "现役机制与倍率从战斗规则读取。",
-      "status": "live",
-      "motif": "storm",
-      "palette": [
-        "#e9f3ff",
-        "#a6c9e7",
-        "#626b99"
-      ],
-      "phases": [
-        "淡蓝风眼旋开留白",
-        "外沿风浪越过全体敌人",
-        "满级凝为一束劈向最强存活敌人"
-      ]
-    }
+    "leader": {"name":"乘风而起","copy":"狂风自左向右扫过战场。","mechanic":"开场使友军攻速 +15%、敌军移速 −15%，持续 6 秒。","status":"live","motif":"wind","palette":["#e5faff","#81aeb8","#465a6b"],"phases":["左缘凝起风压","斜卷尘叶扫过两军","己方风纹上扬，敌方脚边风纹绊落"]},
+    "main": {"name":"风刃","copy":"短杖挑出一道浅色风刃。","mechanic":"对单个目标造成 100% 攻击力的伤害。","status":"live","motif":"wind","palette":["#e9f3ff","#a6c9e7","#626b99"],"phases":["杖头聚风","薄刃沿直线射出","敌身风刃碎散"]},
+    "passive": {"name":"逆风侵蚀","copy":"每次造成伤害都会留下交错的逆风剪切。","mechanic":"减攻速及满级减回怒数值见实战规则。","status":"live","motif":"wind","palette":["#dcf7ff","#95bbd5","#5c7094"],"phases":["敌人受伤生出逆风","两道错开的风刃压过胸口","淡蓝风丝散去，头顶保留减攻速图标"]},
+    "skill": {"name":"穿阵劲风","copy":"杖锋指向目标，一道劲风将途经敌人推出去。","mechanic":"长 3 宽 2，穿过整场，每人最多命中一次。","status":"live","motif":"wind","palette":["#f3fdff","#a2d2d9","#4c6d7a"],"phases":["短杖蓄势","宽阔风舌贴地推过","落点扬起斜向碎尘"]},
+    "ult": {"name":"涡旋","copy":"在敌阵重心压缩出球形气团，卷向中央后爆开。","mechanic":"半径 3，持续 2 秒，每 0.5 秒伤害一次，爆炸减怒。","status":"live","motif":"storm","palette":["#f3fbff","#95b9c8","#405d76"],"phases":["雾带内旋聚成气团","球形云层吸扯敌人","气团坍缩爆开并抽离怒气"]}
   }
 };
 if(typeof module!=='undefined')module.exports=PaperHeroSkills;

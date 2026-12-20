@@ -20,7 +20,10 @@
   s.list=s.list.filter(f=>time<f.end&&(!f.active||f.active()));
   if(!s.list.length){s.canvas.remove();boards.delete(board);return;}
   const rect=board.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,low?1:1.6);
-  const w=rect.width,h=rect.height,padX=Math.min(140,w*.18),padY=Math.min(136,h*.23);
+  const w=rect.width,h=rect.height;
+  const scene=s.list.some(f=>f.screen)?board.closest('.world')?.getBoundingClientRect():null;
+  const padX=Math.max(Math.min(140,w*.18),scene?rect.left-scene.left:0,scene?scene.right-rect.right:0);
+  const padY=Math.max(Math.min(136,h*.23),scene?rect.top-scene.top:0,scene?scene.bottom-rect.bottom:0);
   if(!w||!h)return;
   const cw=Math.ceil((w+padX*2)*ratio),ch=Math.ceil((h+padY*2)*ratio),{canvas,ctx}=s;
   if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;Object.assign(canvas.style,{left:-padX+'px',top:-padY+'px',width:w+padX*2+'px',height:h+padY*2+'px'});}
@@ -31,8 +34,10 @@
    const {cue,id,key,t,end}=effect,age=Math.max(0,time-t),duration=end-t,clip=Math.min(1,age/duration);
    const body=Math.min(148,Math.max(44,(effect.size??1)*Math.min(.235*h,.25*w)));
    const fx={cue,id,key,age,duration,phase:still?.59:effect.settle?Math.min(1,Math.min(clip,age/.9)*.8+clip*.2):clip,body,p:px(effect.anchor?.()||effect.p),from:px(effect.from||effect.p),to:px(effect.toAnchor?.()||effect.to||effect.p),rX:w*.114*(effect.radius??2.8),rY:h*.156/.87*(effect.radius??2.8),dir:effect.dir||1,still,low,w,h};
+   if(effect.moving)fx.p=[mix(fx.from[0],fx.to[0],clip),mix(fx.from[1],fx.to[1],clip)];
+   if(effect.screen&&scene){fx.p=[scene.left-rect.left+scene.width/2,scene.top-rect.top+scene.height/2];fx.rX=scene.width/2;fx.rY=scene.height/2;}
    ctx.save();
-   if(layers.grove?.(ctx,fx)||layers.guard?.(ctx,fx)||layers.duo?.(ctx,fx)||ember(ctx,fx))names.add(cue);
+   if(layers.wind?.(ctx,fx)||layers.grove?.(ctx,fx)||layers.guard?.(ctx,fx)||layers.duo?.(ctx,fx)||ember(ctx,fx))names.add(cue);
    ctx.restore();
   }
   canvas.dataset.inkCues=[...names].join(' ');

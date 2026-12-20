@@ -9,8 +9,12 @@ try {
  for(const width of [1440,390,320]){
   const p=await b.newPage({viewport:{width,height:960}}),errors=[];
   p.on('pageerror',e=>errors.push(e.message));p.on('requestfailed',r=>{if(!r.failure()?.errorText.includes('ABORTED'))errors.push(r.url())});
-  await p.goto(url);assert.equal(await p.locator('#icons [data-icon]').count(),14);
+  await p.goto(url);assert.equal(await p.locator('#icons [data-icon]').count(),16);
   assert.equal(await p.locator('#stage').isVisible(),false);
+  assert.equal(await p.locator('#cue img').count(),0);
+  await p.locator('#icons [data-icon=attack-slow]').click();
+  assert.match(await p.locator('#large-icon').getAttribute('src'),/attack-slow\.svg$/);
+  await p.locator('#large-icon').evaluate(e=>e.decode());
   assert.equal(await p.locator('#cue img').count(),0);
   await p.locator('#icons [data-icon=taunt]').click();
   assert.equal(await p.locator('#large-icon').getAttribute('alt'),'嘲讽状态图标');
@@ -49,5 +53,5 @@ try {
   assert.equal(await p.locator('#stage').isVisible(),true);
   assert.deepEqual(errors,[]);await p.close();
  }
- console.log('14 icons and 17 cues: all assets, 3 viewport widths, one-shot completion, reduced motion and preview interactions pass.');
+ console.log('16 icons and 17 cues: all assets, 3 viewport widths, one-shot completion, reduced motion and preview interactions pass.');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

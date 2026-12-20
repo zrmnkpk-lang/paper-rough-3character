@@ -3,18 +3,23 @@
 const A=PaperCombatStatus,$=s=>document.querySelector(s),dir='assets/combat-status/';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const q=new URLSearchParams(location.search);
-const iconFile=id=>dir+'polished/icons/'+id+'.webp'+(['vulnerable','taunt'].includes(id)?'?shape3':'');
+const skillIcons=[
+ {id:'attack-slow',label:'攻击速度降低',status:true,shape:'青银剑与下箭头。降低普攻频率，不改变移速；施加提示随具体技能播放。'},
+ {id:'rage-suppressed',label:'自然回怒降低',status:true,shape:'暗金火焰与下箭头。降低自然怒气回复，不影响攻击或受击回怒。'}
+];
+const iconList=[...A.assets.filter(a=>a.status),...skillIcons];
+const iconFile=id=>dir+'polished/icons/'+id+(skillIcons.some(x=>x.id===id)?'.svg':'.webp')+(['vulnerable','taunt'].includes(id)?'?shape3':'');
 const cueFile=id=>dir+'polished/cues/'+id+'.webp'+(id==='shield'?'?shape3':'');
 const cueLayer=id=>'<img alt="" class="cue-bitmap" src="'+cueFile(id)+'">';
 const defaults={icon:A.get('vulnerable'),effect:A.get('vulnerable')};
-const requestedIcon=A.get(q.get('icon'));
+const requestedIcon=iconList.find(x=>x.id===q.get('icon'));
 if(requestedIcon?.status)defaults.icon=requestedIcon;
 if(A.get(q.get('effect')))defaults.effect=A.get(q.get('effect'));
 let mode=q.has('effect')?'effect':'icon', selected=defaults[mode], timer=null;
 const button=(a,type)=>'<button type="button" data-'+type+'="'+a.id+'" aria-pressed="false" aria-label="'+(type==='icon'?'查看图标 ':'预览短效 ')+a.label+'"><span class="tiles">'+
 (type==='icon'?'<img class="larger" alt="" src="'+iconFile(a.id)+'"><img class="tiny" alt="" src="'+iconFile(a.id)+'">':'<img loading="lazy" class="larger gain-art" alt="" src="'+cueFile(a.id)+'">')+'</span><span class="pick-name">'+a.label+'</span></button>';
-$('#asset-count').textContent=A.assets.filter(a=>a.status).length+' 个精绘状态图标 · '+A.assets.length+' 个短效样张';
-$('#icons').innerHTML=A.assets.filter(a=>a.status).map(a=>button(a,'icon')).join('');
+$('#asset-count').textContent=iconList.length+' 个精绘状态图标 · '+A.assets.length+' 个短效样张';
+$('#icons').innerHTML=iconList.map(a=>button(a,'icon')).join('');
 $('#applications').innerHTML=A.assets.filter(a=>a.status).map(a=>button(a,'effect')).join('');
 $('#gains').innerHTML=A.assets.filter(a=>!a.status).map(a=>button(a,'effect')).join('');
 function play(){
@@ -73,7 +78,7 @@ document.querySelector('.mode-bar').addEventListener('click',e=>{
 });
 document.querySelectorAll('.pick-grid').forEach(g=>g.addEventListener('click',e=>{
  const b=e.target.closest('[data-'+mode+']');if(!b)return;
- select(A.get(b.dataset[mode]));link();
+ select(mode==='icon'?iconList.find(x=>x.id===b.dataset.icon):A.get(b.dataset.effect));link();
 }));
 $('#replay').onclick=play;$('#freeze').onchange=play;$('#contrast').onchange=e=>$('#stage').classList.toggle('light',e.target.checked);
 select(selected,true);

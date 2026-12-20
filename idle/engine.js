@@ -3,7 +3,7 @@ const Paper = (() => {
  const enemies=typeof module==='undefined'?PaperEnemies:require('./enemy-data.js');
  const heroBudget=typeof module==='undefined'?HeroCombatBudget:require('./hero-combat-budget.js');
  const {chapterSize}=enemies;
- const {gunslinger}=heroBudget;
+ const {gunslinger,wind}=heroBudget;
  const heroes = {}, legacyHeroHP=new Map(), priorHeroHP=new Map(), defaultHeroHP=new Map();
  const healthVersion=2,heroHPScale=heroBudget.EFFECT_BUDGET.hpAttackRatio/20, fullBoardReach=10; // editable numeric sentinel for Gunslinger
  function hero(id,name,title,role,hp,power,delay,reach,leader,basic,...moves){
@@ -76,7 +76,7 @@ const Paper = (() => {
  ['补片','每两次普攻为最虚弱友军附加攻击力 60% 的护盾，每级 +15%','自己若不是目标也获得同额护盾'],
  ['棘轮夹','对目标造成 145% 伤害，每级 +30%，眩晕 1.2 秒','同时眩晕攻击最高的另一名敌人'],
  ['折叠城垒','全队获得攻击力 165% 的护盾，每级 +35%','全队额外减伤 30% 持续 3 秒']);
- hero('stormcaller','席岚·云脊','飓风术士','远程 · 控制与输出',315,39,1.15,3.5,'风眼｜全队攻击眩晕目标时伤害 +25%','风刃',
+ hero('stormcaller','席岚·云脊','飓风术士','远程 · 增益、减益与输出',315,39,1.15,3.5,'风眼｜全队攻击眩晕目标时伤害 +25%','风刃',
  ['积风','每第三次普攻伤害 +55%，每级 +15%','同时眩晕目标 1 秒'],
  ['逆卷','对目标及附近敌人造成 120% 伤害，每级 +25%，眩晕 0.8 秒','同时清空这些敌人的怒气'],
  ['暴风之眼','全体敌人受到 170% 伤害，每级 +35%，眩晕 1 秒','对仍存活的攻击最高者追加 180% 伤害']);
@@ -340,7 +340,7 @@ const Paper = (() => {
   const s=r.stage,st=stages[s];
   if(st?.eventType!=='battle')throw new Error('Current stage is not a battle');
   const {n}=st;
-  let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false,teamHealing=0,timerSerial=0,tauntSerial=0;const firewaves=[];const settled=new Set();let opened=false;
+  let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false,teamHealing=0,timerSerial=0,tauntSerial=0;const firewaves=[],gusts=[];const settled=new Set();let opened=false;
   function spawn(id,ally,cell,hp,power,delay,reach,big=false){
    const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,power,delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,taunts:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0],sleep:0,root:0,regen:0,thorns:0,burn:0,burnStacks:0,wards:[],burns:[]};
    units.push(u);return u;
@@ -395,14 +395,14 @@ const Paper = (() => {
   const level=heroBudget.level,sg=heroBudget.redesignGrowth,is5=heroBudget.isCapstone;
   const clockEps=1e-8;
   const queue=(delay,run,priority=0)=>later.push({at:t+delay,cast,action,credited,run,priority,order:++timerSerial});
-  const hasDebuff=v=>['taunt','stun','sleep','root','weakness','marked','burn','wounded'].some(k=>v[k]>t+clockEps);
-  const clean=(u,v)=>{v.timed.weakness=[];v.timed.marked=[];v.wounded=0;v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.taunts=[];v.sleepEffect=v.vine=null;v.burns=[];emit('cleanse',u,v)};
+  const hasDebuff=v=>['taunt','stun','sleep','root','weakness','marked','burn','wounded','moveSlow','attackSlow','rageSuppressed'].some(k=>v[k]>t+clockEps);
+  const clean=(u,v)=>{for(const k of ['weakness','marked','moveSlow','attackSlow','rageSuppressed']){v.timed[k]=[];v[k]=0;}v.wounded=0;v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.taunts=[];v.sleepEffect=v.vine=null;v.burns=[];emit('cleanse',u,v)};
   function boon(kind,u,v,seconds,amount){
    if(!v?.hp)return;
    if(kind==='taunt')return taunt(u,v,seconds);
-   if(kind==='weakness')seconds=debuffDuration(u,v,seconds);
+   if(['weakness','moveSlow','attackSlow','rageSuppressed'].includes(kind))seconds=debuffDuration(u,v,seconds);
    timed(kind,u,v,t+seconds,amount??(kind==='anthem'?.25:kind==='brace'?.30:.18));
-   emit(kind,u,v,0,0,{until:t+seconds});
+   emit(kind,u,v,0,0,{until:t+seconds,strength:amount});
   }
   function activeTaunt(v){
    if(v.taunts===null){
@@ -514,6 +514,13 @@ const Paper = (() => {
    if(dealt>0){
     if(v.sleep>t&&t+1e-8>=v.sleepEffect?.wakeAt){v.sleep=0;v.sleepEffect=null;emit('wake',u,v);}
     if(v.hp&&nightGuard&&!dot&&!reflect&&combatRng()<.20)shield(v,v,v.power*.50*sg(v.skills[0]),16,'nightwatch-hit');
+    if(v.hp&&targeted&&u.ally&&u.id==='stormcaller'){
+     const until=t+debuffDuration(u,v,wind.passiveSeconds);
+     const fresh=!(v.attackSlow>t);
+     timed('attackSlow',u,v,until,wind.attackSlow[level(u.skills[0])]);
+     if(is5(u.skills[0]))timed('rageSuppressed',u,v,until,wind.rageSuppression);
+     emit('attackSlow',u,v,0,0,{until,fresh,strength:wind.attackSlow[level(u.skills[0])],projectileResolved});
+    }
     if(v.hp&&u.ally&&u.id==='ember'&&targeted&&!dot&&!reflect&&v.hp>0)burn(u,v,dealt);
     if(targeted&&!dot&&!reflect&&!u.ally&&!enemies.cards[u.id]?.far&&u.hp&&v.thorns>t&&v.thornEffect){
      const th=v.thornEffect;emit('thorns-hit',v,u);damage(th.source,u,th.amount,{reflect:true,projectileResolved:true});
@@ -540,7 +547,6 @@ const Paper = (() => {
     if(u.ally)x*=heroBudget.damageBonus(id,p,u.hits,q.hp/q.max,kind);
     if(u.ally&&r.lead==='axeman'&&q.marked>t)x*=1.3;
     if(u.ally&&r.lead==='swordsman'&&kind==='basic'&&u.hits===1)x*=2;
-    if(u.ally&&r.lead==='stormcaller'&&q.stun>t)x*=1.25;
     const archer=alive(u.ally).find(a=>a.id==='hunter');
     const shared=archer&&is5(archer.skills[0])&&alive(u.ally).filter(q=>q!==archer).sort((a,b)=>b.power-a.power||a.key-b.key)[0]===u;
     const crit=(u.id==='hunter'?heroBudget.duo.crit[level(p)]:shared?.15:0)+(options.critBonus??0);
@@ -553,7 +559,7 @@ const Paper = (() => {
    }
    const area=(a,k)=>{const targets=foes().filter(q=>gap(q,a)<1.6);const multi=multiFactor(targets.length);targets.forEach(q=>hit(q,k*multi))};
    const schedule=queue;
-   u.pose=kind==='ult'?'ult':'attack';u.until=t+castTime[kind];u.cd=Math.max(u.delay/(kind==='basic'?1+magnitude(u,'haste',0):1),castTime[kind]);
+   u.pose=kind==='ult'?'ult':'attack';u.until=t+castTime[kind];u.cd=Math.max(u.delay/(kind==='basic'?Math.max(.15,1+magnitude(u,'haste',0)-magnitude(u,'attackSlow',0)):1),castTime[kind]);
    action=kind;cast=++serial;credited=new Set;emit(kind,u,v||u);
    if(!u.ally){
     const card=enemies.cards[id];
@@ -608,15 +614,16 @@ const Paper = (() => {
     if(u.id==='blossom')return strongest(u);
     if(u.id==='druid')return front(u,1)[0];
     if(u.id==='cleric')return urgentCare(u);
+    if(u.id==='stormcaller')return activeTaunt(u)||alive(!u.ally).sort(by(q=>gap(u,q)))[0];
    }else{
     if(u.id==='nightwatch')return rangeEnemies(u,2.8)[0];
     if(u.id==='warden'||u.id==='gunslinger')return lowestEnemy(u);
     if(u.id==='hunter')return alive(!u.ally).sort(by(q=>gap(u,q)))[0];
-    if(['druid','blossom','paladin','cleric','ember'].includes(u.id))return alive(!u.ally)[0];
+    if(['druid','blossom','paladin','cleric','ember','stormcaller'].includes(u.id))return alive(!u.ally)[0];
    }
    return null;
   };
-  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden'].includes(id):!!heroBudget.redesign[id];
+  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden','stormcaller'].includes(id):!!heroBudget.redesign[id];
   function vine(u,v,seconds,total){
    if(!v?.hp||v.rootImmune)return;
    const duration=debuffDuration(u,v,seconds),effect={until:t+duration};
@@ -677,8 +684,97 @@ const Paper = (() => {
     queue(travel,()=>{if(q.hp)hit(q,.65*sg(z),{projectileResolved:true,critBonus:is5(z)?.20:0});});
    });
   }
+  const windPosition=q=>({x:q.x,y:q.y});
+  function windDisplace(v,dx,dy){
+   v.x+=dx;v.y+=dy;constrainArena(v);
+  }
+  function windDrain(u,q,cap){
+   const lost=Math.min(cap,q.rage);if(lost<=clockEps)return false;
+   q.rage=Math.max(0,q.rage-lost);
+   emit('wind-drain',u,q,lost,0,{emptied:q.rage<=clockEps});
+   return q.rage<=clockEps;
+  }
+  function lineGust(u,v,m,hit){
+   queue(.53,()=>{
+    if(!u.hp||u.stun>t||u.sleep>t)return;
+    const origin=windPosition(u),target=v?.hp?v:alive(!u.ally).sort(by(q=>gap(u,q)))[0];
+    if(!target)return;
+    const d=gap(u,target),dx=d>clockEps?(target.x-u.x)/d:0,dy=d>clockEps?(target.y-u.y)/d:-1;
+    const reach=Math.hypot(arena.x1-arena.x0,arena.y1-arena.y0)+wind.gustLength;
+    const dst={x:origin.x+dx*reach,y:origin.y+dy*reach},travel=reach/wind.gustSpeed;
+    emit('wind-line',u,target,0,0,{src:origin,dst,travel,length:wind.gustLength,width:wind.gustWidth});
+    gusts.push({u,origin,dx,dy,reach,travel,time:t,seen:new Set(),prev:new Map(),head:0,action,cast,credited,hit,m});
+   });
+  }
+  // Segment versus a swept rectangle in the gust's own along/across axes.
+  function interval(a,b,min,max){
+   if(Math.abs(b-a)<clockEps)return a>=min-clockEps&&a<=max+clockEps?[0,1]:null;
+   const low=(min-a)/(b-a),high=(max-a)/(b-a);
+   return [Math.max(0,Math.min(low,high)),Math.min(1,Math.max(low,high))];
+  }
+  function advanceWind(){
+   for(let i=gusts.length-1;i>=0;i--){
+    const w=gusts[i],progress=Math.min(1,(t-w.time)/w.travel),head=w.reach*progress;
+    if(head<=clockEps)continue;
+    action=w.action;cast=w.cast;credited=w.credited;delayed=true;
+    const coord=q=>{const x=q.x-w.origin.x,y=q.y-w.origin.y;return [x*w.dx+y*w.dy,x*w.dy-y*w.dx];};
+    for(const q of alive(!w.u.ally)){
+     const now=coord(q),old=w.prev.get(q.key)||now;w.prev.set(q.key,now);
+     if(w.seen.has(q.key))continue;
+     const along=interval(old[0]-w.head,now[0]-head,-wind.gustLength,0);
+     const cross=interval(old[1],now[1],-wind.gustWidth/2,wind.gustWidth/2);
+     // A gust grows from the caster; the tail can't hit behind its origin.
+     const ahead=interval(old[0],now[0],0,w.reach);
+     if(!along||!cross||!ahead||Math.max(along[0],cross[0],ahead[0])>Math.min(along[1],cross[1],ahead[1])+clockEps)continue;
+     w.seen.add(q.key);w.hit(q,wind.gustDamage*sg(w.m)/heroBudget.effectScale('skill'),{projectileResolved:true});
+     if(!q.hp)continue;
+     const from=windPosition(q);
+     windDisplace(q,w.dx*wind.gustPush,w.dy*wind.gustPush);
+     emit('wind-knock',w.u,q,0,0,{src:from,dst:windPosition(q),direction:[w.dx,w.dy]});
+     if(is5(w.m))windDrain(w.u,q,wind.gustDrain);
+    }
+    action='';credited=null;delayed=false;w.head=head;
+    if(progress>=1)gusts.splice(i,1);
+   }
+  }
+  function vortex(u,z,hit,foes){
+   queue(.62,()=>{
+    if(!u.hp||u.stun>t||u.sleep>t)return;
+    const targets=foes();if(!targets.length)return;
+    const center={x:targets.reduce((s,q)=>s+q.x,0)/targets.length,y:targets.reduce((s,q)=>s+q.y,0)/targets.length};
+    const fly=()=>foes().filter(q=>gap(center,q)<=wind.vortexRadius+clockEps);
+    const apply=(q,x)=>hit(q,x*sg(z)/heroBudget.effectScale('ult'),{projectileResolved:true});
+    emit('wind-vortex',u,u,0,0,{dst:center,radius:wind.vortexRadius,duration:wind.vortexSeconds});
+    for(let i=1;i<=20;i++)queue(i/10,()=>{
+     for(const q of fly()){
+      const dist=gap(center,q),pull=Math.min(dist,wind.vortexPull*.1);
+      if(pull>clockEps)windDisplace(q,(center.x-q.x)*pull/dist,(center.y-q.y)*pull/dist);
+     }
+    });
+    for(let i=1;i<=4;i++)queue(i*wind.vortexTick,()=>{
+     fly().forEach(q=>apply(q,wind.vortexTickDamage));
+    });
+    queue(wind.vortexSeconds,()=>{
+     emit('wind-burst',u,u,0,0,{dst:center,radius:wind.vortexRadius});
+     for(const q of fly()){
+      const empty=windDrain(u,q,is5(z)?wind.vortexDrainPlus:wind.vortexDrain);
+      apply(q,wind.vortexBurst);
+      if(is5(z)&&empty&&q.hp){
+       emit('wind-exhaust',u,q);
+       apply(q,wind.vortexExtra);
+       if(q.hp)stun(u,q,t+wind.vortexStun);
+      }
+     }
+    });
+   });
+  }
   function redesignedAct({u,v,kind,hit,foes,team}){
    const [p,m,z]=u.skills,power=u.power;
+   if(u.id==='stormcaller'){
+    if(kind==='basic'){u.hits++;hit(v,1);return;}
+    if(kind==='skill')return lineGust(u,v,m,hit);
+    if(kind==='ult')return vortex(u,z,hit,foes);
+   }
    if(u.id==='gunslinger'){
     if(kind==='basic'){
      u.hits++;u.basicCd=u.cd;addHeat(u,kind);hit(v,1,{ammo:'standard'});return;
@@ -827,6 +923,11 @@ const Paper = (() => {
    if(!opened){
     opened=true;
     const captain=alive(true).find(q=>q.id===r.lead);
+    if(captain?.id==='stormcaller')skillProc(captain,'leader',()=>{
+     emit('wind-opening',captain,captain);
+     for(const q of alive(true))haste(captain,q,wind.openingSeconds,wind.openingRate,'stormcaller.leader');
+     for(const q of alive(false))boon('moveSlow',captain,q,wind.openingSeconds,wind.openingRate);
+    });
     if(captain?.id==='hunter')skillProc(captain,'leader',()=>{alive(true).forEach(q=>haste(captain,q,heroBudget.duo.hunterHasteSeconds,heroBudget.duo.hunterHaste,'hunter.leader'));});
     if(captain?.id==='warden')skillProc(captain,'leader',()=>{
      for(const q of alive(true)){q.stealthUntil=t+heroBudget.duo.stealthSeconds;emit('stealth',captain,q,0,0,{until:q.stealthUntil,dodgeBonus:heroBudget.duo.stealthRate(heroBudget.duo.stealthSeconds)});}
@@ -892,14 +993,17 @@ const Paper = (() => {
    if(result)return;events.length=0;if(!opened)scripted();
    const end=t+dt;
    units.forEach(u=>{
-    rage(u,(rageBudget.natural+(u.ally&&r.lead==='ember'?1:0))*dt);
+    const natural=rageBudget.natural+(u.ally&&r.lead==='ember'?1:0);
+    const reduced=magnitude(u,'rageSuppressed',0);
+    const covered=reduced?Math.max(0,Math.min(dt,u.rageSuppressed-t)):0;
+    rage(u,natural*dt-Math.min(reduced,natural)*covered);
     if(u.basicCd!==undefined){
      const heated=Math.max(0,Math.min(dt,u.overheat-t));
      u.basicCd-=dt-heated*(1-gunslinger.attackRate);
     }
    });
    runScheduled(end);
-   advanceFirewaves();
+   advanceFirewaves();advanceWind();
    scripted();
    for(const u of units){
     if(t>=u.until-1e-7)u.pose='idle';
@@ -919,7 +1023,7 @@ const Paper = (() => {
      // Voluntary pursuit must not pull a casting hero after a retreating target.
      // Keep the timers advancing; there is no deferred travel to catch up later.
      if(u.ally&&u.pose!=='idle')continue;
-     const k=Math.min(d-u.reach+.01,dt*(u.reach<2?1.45:1))/d;
+     const k=Math.min(d-u.reach+.01,dt*(u.reach<2?1.45:1)*(1-magnitude(u,'moveSlow',0)))/d;
      u.x+=(v.x-u.x)*k;u.y+=(v.y-u.y)*k;u.walk=true;
      // Units have no body collision and never shove each other unless moved by a skill.
      constrainArena(u);

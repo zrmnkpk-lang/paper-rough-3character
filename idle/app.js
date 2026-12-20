@@ -987,7 +987,7 @@ function skillLayer(board,type,p,at,{dst=null,seconds=.55,strip=null,drop=null,t
 const liveStatusSpec=[
  ['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
  ['overheat','过热',''],['wounded','重伤',''],['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
- ['haste','急速','haste'],['stealthUntil','潜行','stealth'],['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
+ ['haste','急速','haste'],['moveSlow','移动减速','slow'],['attackSlow','攻击速度降低','attack-slow.svg'],['rageSuppressed','自然回怒每秒 −3','rage-suppressed.svg'],['stealthUntil','潜行','stealth'],['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
 ];
 function syncUnitStatuses(u,el,t){
  const active=liveStatusSpec.filter(([k])=>k==='burn'
@@ -1006,7 +1006,7 @@ function syncUnitStatuses(u,el,t){
    const icon=document.createElement('img'),count=document.createElement('b');icon.src='assets/duo-skill-fx/polished/stealth-icon.webp';icon.alt='';count.textContent=stealthPercent+'%';badge.append(icon,count);
    badge.title='潜行：闪避率 +'+stealthPercent+' 个百分点';badge.setAttribute('aria-label',badge.title);return badge;
   }
-  if(asset){badge.src='assets/combat-status/polished/icons/'+asset+'.webp';badge.alt=name;badge.draggable=false;}
+  if(asset){badge.src='assets/combat-status/polished/icons/'+asset+(asset.endsWith('.svg')?'':'.webp');badge.alt=name;badge.draggable=false;}
   else{badge.textContent=name;badge.setAttribute('aria-label',name)}
   return badge;
  }));
@@ -1025,6 +1025,18 @@ function liveBattleEffect(draw,a,q,e){
  if(kind==='dodge'){source('warden-dodge',.55,{to:xy(q)});return true}
  if(kind==='crit'){if(a.ally)target('hunter-critical',.44);return false}
  if(!a.ally)return false;
+ if(id==='stormcaller'){
+  if(kind==='wind-opening'){source('wind-opening',1.4,{screen:true,follow:false});return true}
+  if(kind==='haste'){target('wind-haste',.82);return true}
+  if(kind==='moveSlow'){target('wind-slow',.78);return true}
+  if(kind==='attackSlow'){if(e.fresh)target('wind-attack-slow',.68);return true}
+  if(kind==='wind-line'){draw('wind-line',a,e.travel,{follow:false,moving:true});return true}
+  if(kind==='wind-knock'){target('wind-knock',.58,{follow:false});return true}
+  if(kind==='wind-vortex'){draw('wind-vortex',q,e.duration,{p:xy(e.dst),radius:e.radius,follow:false});return true}
+  if(kind==='wind-burst'){draw('wind-burst',q,.92,{p:xy(e.dst),radius:e.radius,follow:false});return true}
+  if(kind==='wind-exhaust'){target('wind-exhaust',.78,{follow:false});return true}
+  if(kind==='wind-drain'||kind==='hit'&&['skill','ult'].includes(action)||kind==='stun'&&action==='ult')return true;
+ }
  if(id==='warden'){
   if(kind==='stealth'){hold('warden-stealth','stealthUntil');return true}
   if(kind==='haste')return true; // The shadowstep itself shows the buff; the status stays in the HUD.
@@ -1108,13 +1120,13 @@ function feedback(e){
  const duoArt=id=>'assets/duo-skill-fx/polished/'+id+'.webp';
  const impactKey='flight:'+e.cast+':'+e.u+':'+e.v;
  const ink=(cue,u,seconds,opts={},when=startAt)=>{
-  if(['burn','crit'].includes(kind))when=Math.max(when,strikes.get(impactKey)||0);
+  if(['burn','crit','attackSlow'].includes(kind))when=Math.max(when,strikes.get(impactKey)||0);
   if(cue==='gunslinger-impact'&&e.fired&&missile)when+=PaperProjectileSpeed.sample(missile.weapon,e.src,e.dst,{cast:e.cast,source:'hero:'+a.id+':'+a.key,override:H[a.id]?.projectileSpeed,reduced:still}).seconds;
   const snapshot=opts.p??xy(u===a?e.src:e.dst),from=opts.from??xy(e.src),to=opts.to??xy(e.dst);
   const dir=Math.sign(to[0]-from[0])||1;
   const anchor=opts.follow===false?null:opts.anchor;
   scheduled.push({at:when,inkEnd:opts.lingering?0:when+Math.min(1.18,seconds),draw:t=>{
-   PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,active:opts.active,replace:opts.replace,settle:opts.settle,radius:opts.radius,size:u.ally?(bodySize[u.id]||1):1,
+   PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,active:opts.active,replace:opts.replace,settle:opts.settle,screen:opts.screen,moving:opts.moving,radius:opts.radius,size:u.ally?(bodySize[u.id]||1):1,
     cue,id:a.id,key:(e.cast||0)*641+u.key*7+(e.index??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };

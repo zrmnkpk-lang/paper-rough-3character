@@ -20,7 +20,14 @@ const PaperHeroBudget=(()=>{
   attackRate:.5,cooling:Object.freeze([7,7,6,4,3,2]),shieldMultiplier:2,woundSeconds:5,
   charge:Object.freeze({skill:.53,ult:.62})
  });
+ const wind=Object.freeze({
+  openingSeconds:6,openingRate:.15,passiveSeconds:5,attackSlow:Object.freeze([.12,.15,.175,.20,.225,.225]),
+  rageSuppression:3,gustDamage:1.5,gustLength:3,gustWidth:2,gustSpeed:8,gustPush:2,gustDrain:30,
+  vortexRadius:3,vortexSeconds:2,vortexPull:1,vortexTick:.5,vortexTickDamage:.20,vortexBurst:1.5,
+  vortexDrain:30,vortexDrainPlus:50,vortexExtra:1.5,vortexStun:3
+ });
  const redesign=Object.freeze({
+  stormcaller:['乘风而起｜开场狂风掠过战场：友军攻速 +15%，敌军移速 −15%，持续 6 秒','逆风侵蚀','穿阵劲风','涡旋'],
   gunslinger:['远距火力｜我方远程英雄（含自身）射程 +1；伤害随实际距离线性提高，5 单位及以上 +15%','枪管过热','快速飞弹','穿甲狙击'],
   hunter:['急弦｜开场全队攻击速度 +20%，持续 8 秒','暴击强化','贯穿','箭雨'],
   warden:['潜行｜开战全队（含自身）闪避率 +60 个百分点，每秒降低 10 个百分点，第 6 秒消失','闪避','影步','影袭处决'],
@@ -293,6 +300,12 @@ const PaperHeroBudget=(()=>{
   const out=(x,kind=k)=>pct(x*effectScale(kind)),ward=(x,kind=k)=>out(x*EFFECT_BUDGET.shield,kind);
   let mechanic,capstone;
   switch(id){
+   case 'stormcaller':
+    if(i===0){mechanic='自身造成伤害时，使目标攻击速度降低 '+pct(wind.attackSlow[level(l)])+'，持续 5 秒；重复命中刷新。';capstone='同时使目标每秒自然回复的怒气减少 3 点，不影响攻击和受击回怒。';}
+    if(i===1){mechanic='向目标方向释放长 3、宽 2 的劲风，直线贯穿战场。每个命中的敌人被击退最多 2 单位，并受到 '+pct(wind.gustDamage*g)+' 攻击力的伤害。冷却 8 秒。';capstone='每个命中的敌人额外失去最多 30 点怒气。';}
+    if(i===2){mechanic='在存活敌人的站位中心生成半径 3 的气团，持续 2 秒。范围内敌人每秒被拉近 1 单位，每 0.5 秒受到 '+pct(wind.vortexTickDamage*g)+' 攻击力的伤害；气团最后爆炸，造成 '+pct(wind.vortexBurst*g)+' 攻击力的伤害并削减每个目标最多 '+(f?wind.vortexDrainPlus:wind.vortexDrain)+' 点怒气。';capstone='爆炸改为削减最多 50 点怒气；若将目标现有怒气扣至 0，额外造成 '+pct(wind.vortexExtra*g)+' 攻击力的伤害并使其眩晕 3 秒。';}
+    break;
+
    case 'gunslinger':
     mechanic=[
      '射程覆盖全场，开战起持续瞄准最远的敌人。普攻、快速飞弹、穿甲狙击分别积累 15、20、25 点热量；达到 100 点时，普攻速度降低 50%，持续 '+sec(gunslinger.cooling[l])+'，冷却完成后清零。',
@@ -358,7 +371,7 @@ const PaperHeroBudget=(()=>{
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,raw,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;
