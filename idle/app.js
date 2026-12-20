@@ -1013,7 +1013,7 @@ function skillLayer(board,type,p,at,{dst=null,seconds=.55,strip=null,drop=null,t
 const liveStatusSpec=[
  ['frozen','冻结','freeze'],['chillUntil','寒意','chill.svg'],['iceCooling','极速冷却','ice-cooling.svg'],['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
  ['overheat','过热',''],['wounded','重伤',''],['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
- ['haste','急速','haste'],['moveSlow','移动减速','slow'],['attackSlow','攻击速度降低','attack-slow.svg'],['rageSuppressed','自然回怒每秒 −3','rage-suppressed.svg'],['stealthUntil','潜行','stealth'],['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
+ ['haste','急速','haste'],['bardAttack','攻击提高','attack-up.svg'],['moveSlow','移动减速','slow'],['attackSlow','攻击速度降低','attack-slow.svg'],['rageSuppressed','自然回怒每秒 −3','rage-suppressed.svg'],['stealthUntil','潜行','stealth'],['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
 ];
 const alchemyPotionSpec=Object.freeze({
  corrosive:{name:P.heroBudget.alchemy.names.corrosive,art:'shield-erosion.svg',tip:n=>'获得护盾量 −'+Math.round(n*100)+'%'},
@@ -1086,6 +1086,7 @@ function liveBattleEffect(draw,a,q,e){
  if(kind==='dodge'){source('warden-dodge',.55,{to:xy(q)});return true}
  if(kind==='crit'){if(a.ally)target('hunter-critical',.44);return false}
  if(!a.ally)return false;
+ if(id==='bard'&&(kind==='haste'&&action==='skill'||['heal','gift'].includes(kind)&&action==='basic'))return true;
  if(id==='witchdoctor'){
   if(kind==='heal'){target('witch-heal-pulse',.40,{replace:'witch-pulse:'+q.key});return true;}
   if(kind==='hit'&&(e.dot||action==='ult'))return true;
@@ -1217,6 +1218,23 @@ function feedback(e){
     cue,id:a.id,potion:opts.potion,bonus:opts.bonus,key:(e.cast||0)*641+u.key*7+(e.index??e.step??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };
+ if(kind==='bardNote'&&['attack','heal','rage'].includes(e.tone)){
+  const seconds=.83;
+  scheduled.push({at:startAt,inkEnd:startAt+seconds,draw:t=>{
+   const actor=document.getElementById('u'+a.key),pic=actor?.querySelector('.actor > img');
+   if(actor&&pic&&acting.has(a.key))frame(a,actor,pic,t+.0001);
+   const sprite=actor?.querySelector('.motion-frame:not(.sheet-pending)')||pic,fallback=chest(xy(e.src),a);
+   const to=chest(xy(q),q),dir=Math.sign(to[0]-fallback[0])||1;
+   const from=sprite?.getBoundingClientRect().width&&missile?PaperNormalShot.point(sprite,board,missile):[fallback[0]+dir*1.5,fallback[1]];
+   PaperBattleInk.add(board,{cue:'bard-note-'+e.tone,p:to,from,to,toAnchor:()=>q.hp>0?chest(xy(q),q):to,
+    dir,active:()=>q.hp>0,id:a.id,key:(e.cast||0)*991+q.key*71,size:bodySize[q.id]||1,t,end:t+seconds,finish:true});
+   return null;
+  }});
+  return;
+ }
+ if(kind==='bardMarch'){
+  ink('bard-march',q,.80,{p:where,anchor:()=>xy(q),active:()=>q.hp>0,dir:-Math.sign(q.facingY)||1,replace:'bard-march:'+q.key},at);return;
+ }
  if(kind==='witchPoison'){
   // The ultimate bloom is the visible impact for its own reapplied stacks.
   if(action!=='ult'||e.retaliate){
@@ -1460,7 +1478,8 @@ function feedback(e){
   if(!scheduled.some(task=>task.key===slashKey))scheduled.push({at:startAt,key:slashKey,draw:t=>PM.slash(board,fxId,action,from,toward,t)});
  }
  const sword=a.ally&&a.id==='cleric'&&kind==='hit'&&action==='leader';
- const arrival=startAt+(['hit','rumMiss'].includes(kind)?flight:0)+(sword?1.05*.58:0);
+ const bardMend=a.ally&&a.id==='bard'&&action==='basic'&&['heal','vitals'].includes(kind);
+ const arrival=startAt+(['hit','rumMiss'].includes(kind)?flight:0)+(sword?1.05*.58:0)+(bardMend?.83*.43:0);
  if(kind==='rumMiss'){
   ink('captain-rum-miss',q,.43,{p:xy(q),anchor:()=>xy(q)},arrival);
   scheduled.push({at:arrival,draw:t=>label(board,{...e,amount:'打空',dst:q},q,t)});

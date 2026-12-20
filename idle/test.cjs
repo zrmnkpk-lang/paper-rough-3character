@@ -152,11 +152,12 @@ for(const [old,stage,phase] of [[6,6,'recruit'],[10,15,'deploy'],[11,16,'deploy'
  assert.equal(P.migrate(save).stage,stage);assert.equal(save.wins,stage+Number(['reward','end'].includes(phase)));
  assert.equal(P.isLate(save),old===16);
 }
-for(const [id,kind,fx] of [['nightwatch','skill','taunt'],['nightwatch','ult','stun'],['bard','skill','anthem'],['bard','ult','heal']]){
+for(const [id,kind,fx] of [['nightwatch','skill','taunt'],['nightwatch','ult','stun'],['bard','skill','bardMarch'],['bard','ult','heal']]){
  const r=P.run(id);P.join(r,id);P.join(r,r.offer[0]);P.join(r,r.offer[0]);r.party[0].skills=[3,3,3];
  const b=P.battle(r),u=b.units[0],q=b.units[3];u.hp/=2;
  u.x=q.x;u.y=q.y+.5;u.cd=0;u.skill=kind==='skill'?0:5;u.rage=kind==='ult'?100:0;
- b.step();assert(b.events.some(e=>e.u===0&&e.kind===fx));
+ const seen=[];for(let i=0;i<(fx==='bardMarch'?12:1);i++){b.step();seen.push(...b.events);}
+ assert(seen.some(e=>e.u===0&&e.kind===fx),id+' '+fx);
  if(fx==='taunt'){
   assert.equal(q.forced,u.key);q.cd=0;b.step();assert(b.events.some(e=>e.u===q.key&&e.v===u.key&&e.kind==='hit'));
   u.hp=0;b.step();assert.equal(q.taunt,0);

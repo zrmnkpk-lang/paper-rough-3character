@@ -575,74 +575,11 @@ const PaperHeroSkills = {
     }
   },
   "hero:bard": {
-    "main": {
-      "name": "拨弦",
-      "copy": "拨过一根弦，送走一个清亮的音。",
-      "mechanic": "远程单体，100%攻击伤害；余音每两次普攻触发。",
-      "status": "live",
-      "motif": "music",
-      "palette": [
-        "#ede5fa",
-        "#ba9ad0",
-        "#634e89"
-      ],
-      "phases": [
-        "指尖提弦",
-        "音符沿细曲线飞出",
-        "小音点在命中处散开"
-      ]
-    },
-    "passive": {
-      "name": "余音",
-      "copy": "第二拍不消散，专落到最疲惫的人身上。",
-      "mechanic": "现役机制与倍率从战斗规则读取。",
-      "status": "live",
-      "motif": "heal",
-      "palette": [
-        "#ede5fa",
-        "#ba9ad0",
-        "#634e89"
-      ],
-      "phases": [
-        "留住第一拍淡紫余光",
-        "第二拍折向虚弱友军",
-        "满级亮金音点回转"
-      ]
-    },
-    "skill": {
-      "name": "鼓舞",
-      "copy": "把主旋律交给全队最锋利的一人。",
-      "mechanic": "现役机制与倍率从战斗规则读取。",
-      "status": "live",
-      "motif": "music",
-      "palette": [
-        "#ede5fa",
-        "#ba9ad0",
-        "#634e89"
-      ],
-      "phases": [
-        "双弦一同拉紧",
-        "高音飞向最强队友",
-        "满级和声扩向全队"
-      ]
-    },
-    "ult": {
-      "name": "群星和声",
-      "copy": "群星合奏时，每个人都能接回自己的节拍。",
-      "mechanic": "现役机制与倍率从战斗规则读取。",
-      "status": "live",
-      "motif": "music",
-      "palette": [
-        "#ede5fa",
-        "#ba9ad0",
-        "#634e89"
-      ],
-      "phases": [
-        "以三枚星音铺出曲谱",
-        "和弦笼住全体友军",
-        "光谱在增益期尾部淡去"
-      ]
-    }
+    "main": {"name":"拨弦","copy":"拨过一根弦，送走一个清亮的音。","mechanic":"远程单体，造成 100% 攻击力伤害；每三次普攻奏一个轮奏音符。","status":"live","motif":"music","palette":["#ede5fa","#ba9ad0","#634e89"],"phases":["指尖提弦","音符沿细曲线飞出","小音点在命中处散开"]},
+    "passive": {"name":"轮奏","copy":"三次拨弦落一音，三支旋律轮番响起。","mechanic":"每三次普攻依次送出进攻、治疗、怒气音符。自己可入选；满级同种音符最多送给两名不同的英雄。","status":"live","motif":"music","palette":["#f2e4ad","#a2c9bb","#8e74b2"],"phases":["连续三次拨弦","依轮次亮出对应音符","音符分别飞向合适的队友"]},
+    "skill": {"name":"进攻之歌","copy":"急拍带动最锋利的同伴。","mechanic":"自己与另一名攻击力最高的存活友方英雄获得急速，基础持续 8 秒，冷却 16 秒。","status":"live","motif":"note","palette":["#f3dfa4","#c6a0ba","#706593"],"phases":["挑起急拍","声纹落向自己与攻击最高队友","两人获得急速"]},
+    "ult": {"name":"群星和声","copy":"群星合奏时，每个人都能接回自己的节拍。","mechanic":"现役机制与倍率从战斗规则读取。","status":"live","motif":"music","palette":["#ede5fa","#ba9ad0","#634e89"],"phases":["以三枚星音铺出曲谱","和弦笼住全体友军","光谱在增益期尾部淡去"]},
+    "leader": {"name":"余音悠长","copy":"曲声落下，歌里的力量留在众人身上。","mechanic":"担任队长时，己方有持续时间的增益延长 25%，不提高强度。","status":"live","motif":"music","palette":["#f5dfb0","#bea1d4","#77628f"],"phases":["队长效果常驻","友军获得增益","只延长持续时间"]}
   },
   "hero:nightwatch": {
     "main": {

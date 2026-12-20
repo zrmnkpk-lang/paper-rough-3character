@@ -4,6 +4,7 @@ const A=PaperCombatStatus,$=s=>document.querySelector(s),dir='assets/combat-stat
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const q=new URLSearchParams(location.search);
 const skillIcons=[
+ {id:'attack-up',label:'攻击提高',status:true,shape:'金色剑尖与上箭头。提升攻击力，和提高普攻频率的急速分别显示。'},
  {id:'chill',label:'寒意',status:true,shape:'青蓝冰晶。实战附有层数；累计 100 点触发冻结。'},
  {id:'ice-cooling',label:'极速冷却',status:true,shape:'冰晶沙漏，表示定时寒霜伤害，不代表目标已冻结。'},
  {id:'attack-slow',label:'攻击速度降低',status:true,shape:'青银剑与下箭头。降低普攻频率，不改变移速；施加提示随具体技能播放。'},

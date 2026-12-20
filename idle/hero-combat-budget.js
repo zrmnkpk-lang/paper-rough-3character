@@ -73,6 +73,13 @@ const PaperHeroBudget=(()=>{
   rejuvenationHeal:Object.freeze([.45,.45,.60,.75,.90,.90]),
   burstTargets:3,burstDamage:Object.freeze([1.5,1.5,2,2.5,3,3]),burstCapStacks:3
  });
+ const bard=Object.freeze({
+  buffBonus:.25,basicInterval:3,tones:Object.freeze(['attack','heal','rage']),
+  attackNote:Object.freeze([.25,.25,.30,.35,.40,.40]),toneAttackSeconds:6,
+  healNote:Object.freeze([1.5,1.5,1.75,2,2.25,2.25]),
+  rageNote:Object.freeze([10,10,12,14,16,16]),toneCapTargets:2,
+  haste:Object.freeze([.30,.30,.35,.40,.45,.45]),hasteSeconds:8,songCooldown:16
+ });
  const redesign=Object.freeze({
   witchdoctor:['攻毒之道｜担任队长时，全队造成的持续伤害提高 '+Math.round(witchdoctor.dotBonus*100)+'%','致命毒药','回春术','蚀毒爆发'],
   axeman:['破城鼓｜担任队长时，全队对处于任意易伤效果的敌人额外造成 30% 伤害','血性','利斧','旋斧风暴'],
@@ -96,7 +103,7 @@ const PaperHeroBudget=(()=>{
  const blossomWeakness=l=>[.25,.30,.33,.36,.40,.40][level(l)];
  const blossomSleep=l=>[2,2.5,3,3.5,4,6][level(l)];
  const druidVines=l=>[[2,.20],[2.5,.25],[3,1/3],[3.5,5/12],[4,.5],[3,.5]][level(l)];
- const redesignedCooldown=id=>({nightwatch:15,druid:15,tinkerer:mech.guardCooldown,axeman:axeman.cleaveCooldown,witchdoctor:witchdoctor.rejuvenationCooldown})[id]||8;
+ const redesignedCooldown=id=>({nightwatch:15,druid:15,tinkerer:mech.guardCooldown,axeman:axeman.cleaveCooldown,witchdoctor:witchdoctor.rejuvenationCooldown,bard:bard.songCooldown})[id]||8;
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
  const authoredTotal=(kind,l)=>(authoredBase[kind]??authoredBase.basic)*factors[level(l)];
  const isCapstone=l=>level(l)===skillCap;
@@ -460,8 +467,17 @@ const PaperHeroBudget=(()=>{
   }
   return Object.freeze({mechanic,capstone,budget:total(k,l),level:l});
  }
+ function bardDescription(i,l){
+  const f=isCapstone(l),kind=i===0?'basic':'skill';
+  const capstone=i===0?'同一种音符按原有优先顺序额外传给另一名友方英雄，最多覆盖 2 名不同目标。':'';
+  const mechanic=i===0
+   ? '每 '+bard.basicInterval+' 次普攻依次演奏进攻、治疗、怒气音符。进攻：攻击力最高的友军攻击力提高 '+pct(bard.attackNote[l])+'，基础持续 '+sec(bard.toneAttackSeconds)+'。治疗：生命比例最低的友军回复吟游诗人 '+pct(bard.healNote[l])+' 攻击力的生命。怒气：怒气最高且未满的友军回复 '+bard.rageNote[l]+' 点。三种音符都可选自己，不选机械。'+(f?capstone:'')
+   : '自己和攻击力最高的另一名友方英雄攻击速度提高 '+pct(bard.haste[l])+'，基础持续 '+sec(bard.hasteSeconds)+'。没有其他存活英雄时只对自己生效。基础冷却 '+sec(bard.songCooldown)+'。';
+  return Object.freeze({mechanic,capstone,budget:total(kind,l),level:l});
+ }
  function describe(id,slot,lv){
   const i=typeof slot==='number'?slot:({basic:0,passive:0,skill:1,small:1,ult:2})[slot];
+  if(id==='bard'&&(i===0||i===1))return bardDescription(i,level(lv));
   if(redesign[id]&&Number.isInteger(i)&&i>=0&&i<3)return redesignDescription(id,i,level(lv));
   if(!motifs[id]?.[i])return null;
   const capstone=motifs[id][i][1],kind=['basic','skill','ult'][i],l=level(lv),budget=total(kind,l),f=isCapstone(l);
@@ -470,7 +486,7 @@ const PaperHeroBudget=(()=>{
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,raw,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,mech,alchemy,captain,axeman,witchdoctor,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,mech,alchemy,captain,axeman,witchdoctor,bard,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

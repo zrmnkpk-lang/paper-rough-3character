@@ -3,7 +3,7 @@ const Paper = (() => {
  const enemies=typeof module==='undefined'?PaperEnemies:require('./enemy-data.js');
  const heroBudget=typeof module==='undefined'?HeroCombatBudget:require('./hero-combat-budget.js');
  const {chapterSize}=enemies;
- const {gunslinger,wind,ice,mech,alchemy,captain:captainKit,axeman:axeKit,witchdoctor:witchKit}=heroBudget;
+ const {gunslinger,wind,ice,mech,alchemy,captain:captainKit,axeman:axeKit,witchdoctor:witchKit,bard:bardKit}=heroBudget;
  const heroes = {}, legacyHeroHP=new Map(), priorHeroHP=new Map(), defaultHeroHP=new Map();
  const healthVersion=2,heroHPScale=heroBudget.EFFECT_BUDGET.hpAttackRatio/20, fullBoardReach=10; // editable numeric sentinel for Gunslinger
  function hero(id,name,title,role,hp,power,delay,reach,leader,basic,...moves){
@@ -45,9 +45,9 @@ const Paper = (() => {
  ['叶衣','普攻获得攻击力 25% 的护盾，每级 +8%','同时保护血量最低的其他队友'],
  ['藤缚','造成 130% 伤害并束缚 1.5 秒，每级 +25%','同时束缚周边敌人'],
  ['常青','全队每秒恢复攻击力 60% 的生命，持续 4 秒，每级 +10%','每次治疗同时生成等量护盾']);
- hero('bard','弥音·夏尔','吟游诗人','远程 · 增益与治疗',335,31,1.05,3.5,'晨曦序曲｜全队受到的治疗 +20%','拨弦',
- ['余音','每两次普攻治疗最虚弱友军，回复攻击力的 60%，每级 +15%','同时为其回复 12 点怒气'],
- ['鼓舞','令攻击最高的队友伤害 +25%，持续 3 秒，每级延长 0.5 秒','扩展至全队'],
+ hero('bard','弥音·夏尔','吟游诗人','远程 · 增益与治疗',335,31,1.05,3.5,'余音悠长｜担任队长时，己方增益状态持续时间延长 25%','拨弦',
+ ['轮奏','每三次普攻依次送出攻击、治疗、怒气音符','同种音符额外送给另一名符合条件的英雄'],
+ ['进攻之歌','自己与攻击力最高的另一名队友获得急速',''],
  ['群星和声','全队回复攻击力的 135%，每级 +30%，伤害 +25% 持续 4 秒','同时为全队回复 25 点怒气']);
  hero('nightwatch','奥伦·长灯','守夜人','近战 · 控制与前排',755,28,1.14,1.18,'守望誓约｜全队近战最大生命 +15%','灯杖击',
  ['不眠','每三次普攻获得最大生命 7% 的护盾，每级 +2%','同时眩晕目标 1 秒'],
@@ -334,7 +334,7 @@ const Paper = (() => {
   const {n}=st;
   let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false,teamHealing=0,timerSerial=0,tauntSerial=0;const firewaves=[],gusts=[],ships=[];const settled=new Set();let opened=false;
   function spawn(id,ally,cell,hp,power,delay,reach,big=false){
-   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,power,delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,taunts:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0],sleep:0,root:0,regen:0,thorns:0,burn:0,burnStacks:0,wards:[],burns:[]};
+   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,basePower:power,get power(){return this.basePower*(1+(this.bardAttack>t?magnitude(this,'bardAttack',0):0));},set power(value){this.basePower=value;},delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,taunts:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0],sleep:0,root:0,regen:0,thorns:0,burn:0,burnStacks:0,wards:[],burns:[]};
    units.push(u);return u;
   }
   for(const p of r.party){
@@ -385,15 +385,24 @@ const Paper = (() => {
   const magnitude=(u,kind,fallback)=>u.timed[kind]?refreshed(u,kind):(u[kind]>t?fallback:0);
   const hostility=(u,v)=>u.ally!==v.ally;
   const debuffDuration=(u,v,seconds)=>u.ally&&hostility(u,v)&&r.lead==='blossom'?seconds*1.25:seconds;
+  // One duration multiplier at application; refreshes never compound.
+  const buffDuration=(target,seconds)=>target.ally&&r.lead==='bard'?seconds*(1+bardKit.buffBonus):seconds;
   const level=heroBudget.level,sg=heroBudget.redesignGrowth,is5=heroBudget.isCapstone;
   const clockEps=1e-8;
   const queue=(delay,run,priority=0)=>later.push({at:t+delay,cast,action,credited,run,priority,order:++timerSerial});
+  function buffTicks(seconds,step,apply,earlyLast=false){
+   for(let prev=0;prev<seconds-clockEps;prev+=step){
+    const next=Math.min(seconds,prev+step),weight=(next-prev)/step,last=next>=seconds-clockEps;
+    queue(next,()=>apply(weight,last),last&&earlyLast?-1:0);
+   }
+  }
   const hasDebuff=v=>['taunt','stun','sleep','root','weakness','marked','burn','wounded','moveSlow','attackSlow','rageSuppressed','frozen','chillUntil','iceCooling','witchPoisonUntil'].some(k=>v[k]>t+clockEps)||alchemyCount(v)>0;
   const clean=(u,v)=>{for(const k of ['weakness','marked','moveSlow','attackSlow','rageSuppressed']){v.timed[k]=[];v[k]=0;}v.wounded=0;v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.taunts=[];v.sleepEffect=v.vine=v.iceCoolingEffect=null;v.iceCooling=v.chillUntil=v.chill=v.frozen=0;v.burns=[];v.alchemyEffects=undefined;v.witchPoisons=[];witchPoisonState(v);emit('cleanse',u,v)};
   function boon(kind,u,v,seconds,amount){
    if(!v?.hp)return;
    if(kind==='taunt')return taunt(u,v,seconds);
    if(['weakness','moveSlow','attackSlow','rageSuppressed'].includes(kind))seconds=debuffDuration(u,v,seconds);
+   else if(kind==='anthem'||kind==='brace')seconds=buffDuration(v,seconds);
    timed(kind,u,v,t+seconds,amount??(kind==='anthem'?.25:kind==='brace'?.30:.18));
    emit(kind,u,v,0,0,{until:t+seconds,strength:amount});
   }
@@ -443,7 +452,7 @@ const Paper = (() => {
     damage(u,v,u.power*ice.shatterDamage,{projectileResolved:true,skipChill:true});
    }
   }
-  function immune(u,v,until){v.immune=Math.max(v.immune,until);emit('ward',u,v,0,0,{until})}
+  function immune(u,v,until){until=t+buffDuration(v,until-t);v.immune=Math.max(v.immune,until);emit('ward',u,v,0,0,{until})}
   function shield(u,v,x,seconds,key,replace=false){
    if(!v?.hp||v.wounded>t+clockEps||!(x>0))return null;
    x*=heroBudget.EFFECT_BUDGET.shield*(u.ally&&key!=='nightwatch-hit'?heroBudget.effectScale(action):1);
@@ -453,6 +462,7 @@ const Paper = (() => {
    x*=1-alchemyEffect(v,'corrosive');
    let delta=x,layer=null;
    if(seconds){
+    seconds=buffDuration(v,seconds);
     layer=replace&&v.wards.find(w=>w.key===key&&w.until>=t-1e-8);
     if(layer){delta=Math.max(0,x-layer.left);layer.left+=delta;layer.until=t+seconds;layer.generation++;}
     else{layer={key,left:x,until:t+seconds,generation:1};v.wards.push(layer);}
@@ -464,7 +474,7 @@ const Paper = (() => {
    if(u.ally)x*=heroBudget.effectScale(action);
    if(u.id==='cleric'&&u.ally&&!v.summon&&is5(u.skills[0]))x*=1.15;
    if(u.id==='druid'&&u.ally&&v.ally&&r.lead===u.id&&elfRoster.has(v.id))x*=1.5;
-   const d=Math.min(v.max-v.hp,x*(r.lead==='bard'&&v.ally?1.2:1));
+   const d=Math.min(v.max-v.hp,x);
    v.hp+=d;u.stats.healing+=d;if(u.ally&&v.ally)teamHealing+=d;
    if(d>=1)emit('heal',u,v,d);else{if(d>0)emit('vitals',u,v,d);if(action==='ult'||!action)emit('blessing',u,v);}
   }
@@ -624,7 +634,8 @@ const Paper = (() => {
    }
    if(kind==='ult')u.rage=0;
    if(kind==='skill')u.skill=heroBudget.smallCooldown(id,['alchemist','captain','witchdoctor'].includes(id)?m:p);
-   if(heroBudget.redesign[id])redesignedAct({u,v,kind,hit,foes,team,missed});
+   if(id==='bard'&&kind!=='ult')bardAct(u,v,kind,hit);
+   else if(heroBudget.redesign[id])redesignedAct({u,v,kind,hit,foes,team,missed});
    else heroBudget.run({u,v,t,kind,id,p,m,z,power,foes,team,weak,hit,area,mark,stun,heal,shield,
     immune,boon,taunt,gift,rage,later,schedule,emit,units,alive,low,by,gap,damage,r,missed});
    if(kind==='basic')rage(u,rageBudget.attack);
@@ -676,7 +687,9 @@ const Paper = (() => {
   }
   function lowestEnemy(u){return alive(!u.ally).sort((a,b)=>a.hp-b.hp||a.key-b.key)[0];}
   function haste(u,v,seconds,value,skill){
+   seconds=buffDuration(v,seconds);
    timed('haste',u,v,t+seconds,value);emit('haste',u,v,0,0,{until:t+seconds,skill});
+   return seconds;
   }
   function backPoint(u,q){
    // Use the victim's last actual facing, not the angle the assassin approached from.
@@ -1030,7 +1043,7 @@ const Paper = (() => {
   }
   function serveRum(u,v){
    if(!v?.hp||!v.ally)return;
-   const layers=liveRum(v),rank=level(u.skills[0]),until=t+captainKit.rumSeconds;
+   const layers=liveRum(v),rank=level(u.skills[0]),until=t+buffDuration(v,captainKit.rumSeconds);
    const wasFull=layers.length>=captainKit.rumCap;
    if(wasFull){
     const oldest=layers.reduce((best,current)=>current.until<best.until?current:best);
@@ -1154,6 +1167,39 @@ const Paper = (() => {
     if(i===ticks)stopAxe(u);
    });
   }
+  const bardAttackOrder=(a,b)=>b.power-a.power||a.key-b.key;
+  function bardAct(u,v,kind,hit){
+   if(kind==='skill'){
+    queue(.44,()=>{
+     if(hardStopped(u))return;
+     const other=members(true).filter(q=>q!==u).sort(bardAttackOrder)[0];
+     for(const q of other?[u,other]:[u]){
+      const duration=haste(u,q,bardKit.hasteSeconds,bardKit.haste[level(u.skills[1])],'bard.skill');
+      emit('bardMarch',u,q,0,0,{duration,until:t+duration});
+     }
+    });
+    return;
+   }
+   u.hits++;hit(v,1);
+   if(u.hits%bardKit.basicInterval!==0)return;
+   const seq=Math.floor(u.hits/bardKit.basicInterval)-1,tone=bardKit.tones[seq%bardKit.tones.length],rank=level(u.skills[0]),
+    targets=members(true).filter(q=>tone!=='rage'||q.rage<rageBudget.cap-clockEps).sort(tone==='attack'?bardAttackOrder:
+     tone==='heal'?(a,b)=>low(a,b)||a.key-b.key:(a,b)=>b.rage-a.rage||a.key-b.key
+    ).slice(0,is5(rank)?bardKit.toneCapTargets:1),power=u.power;
+   for(const q of targets){
+    if(tone==='attack'){
+     const duration=buffDuration(q,bardKit.toneAttackSeconds),strength=bardKit.attackNote[rank];
+     timed('bardAttack',u,q,t+duration,strength);
+     emit('bardNote',u,q,0,0,{tone,strength,duration,until:q.bardAttack});
+    }else if(tone==='heal'){
+     const healing=power*bardKit.healNote[rank];
+     emit('bardNote',u,q,healing,0,{tone});heal(u,q,healing);
+    }else{
+     const amount=Math.min(bardKit.rageNote[rank],rageBudget.cap-q.rage);
+     q.rage+=amount;emit('bardNote',u,q,amount,0,{tone});emit('gift',u,q,amount);
+    }
+   }
+  }
   function witchPoisonState(v){
    v.witchPoisonStacks=v.witchPoisons?.length??0;
    v.witchPoisonUntil=v.witchPoisons?.reduce((end,p)=>Math.max(end,p.until),0)??0;
@@ -1189,16 +1235,16 @@ const Paper = (() => {
     queue(.44,()=>{
      if(hardStopped(u))return;
      const q=weakest(u.ally);if(!q)return;
-     const duration=witchKit.rejuvenationDuration,tick=witchKit.rejuvenationTick,
+     const duration=buffDuration(q,witchKit.rejuvenationDuration),tick=witchKit.rejuvenationTick,
       buff={source:u,until:t+duration,retaliated:new Map()},
       amount=u.power*witchKit.rejuvenationHeal[level(u.skills[1])];
      if(q.witchRegen?.source===u)buff.retaliated=q.witchRegen.retaliated;
      q.witchRegen=buff;
      emit('witchHeal',u,q,0,0,{until:buff.until,duration});
-     for(let n=1;n<=Math.floor(duration/tick);n++)queue(n*tick,()=>{
+     buffTicks(duration,tick,(fraction,last)=>{
       if(q.witchRegen!==buff||!q.hp)return;
-      heal(u,q,amount/heroBudget.effectScale('skill'));
-      if(n*tick>=duration)q.witchRegen=null;
+      heal(u,q,amount*fraction/heroBudget.effectScale('skill'));
+      if(last)q.witchRegen=null;
      });
     });
     return;
@@ -1282,7 +1328,7 @@ const Paper = (() => {
     case 'druid':{
      const selected=front(u,is5(m)?2:1,false);
      heal(u,selected[0],power*1.35*strength);
-     selected.forEach((q,i)=>{q.thorns=t+10;q.thornEffect={source:u,amount:power*(i?.375:.45*strength)*heroBudget.effectScale('skill')};emit('thorns',u,q,0,0,{until:q.thorns});});
+     selected.forEach((q,i)=>{q.thorns=t+buffDuration(q,10);q.thornEffect={source:u,amount:power*(i?.375:.45*strength)*heroBudget.effectScale('skill')};emit('thorns',u,q,0,0,{until:q.thorns});});
      return;
     }
     case 'blossom':{const q=strongest(u);if(q)boon('weakness',u,q,7,heroBudget.blossomWeakness(m));return}
@@ -1326,7 +1372,7 @@ const Paper = (() => {
       if(is5(z))immune(u,q,t+2);
       if(!ward||q.summon)return;
       const version=ward.generation;
-      for(let n=1;n<=3;n++)queue(n*2,()=>{if(q.hp&&ward.generation===version&&ward.left>clockEps&&q.wards.includes(ward))heal(u,q,power*.1*strength);},n===3?-1:0);
+      buffTicks(ward.until-t,2,(fraction)=>{if(q.hp&&ward.generation===version&&ward.left>clockEps&&q.wards.includes(ward))heal(u,q,power*.1*strength*fraction);},true);
      });return;
     }
     case 'nightwatch':{
@@ -1342,8 +1388,8 @@ const Paper = (() => {
     case 'blossom':foes().forEach(q=>sleep(u,q,heroBudget.blossomSleep(z),true));return;
     case 'cleric':{
      team().forEach(q=>{
-      const effect={until:t+10};q.regenEffect=effect;q.regen=effect.until;emit('regen',u,q,0,0,{until:q.regen});
-      for(let n=1;n<=10;n++)queue(n,()=>{if(q.regenEffect===effect)heal(u,q,power*.09*strength);});
+      const duration=buffDuration(q,10),effect={until:t+duration};q.regenEffect=effect;q.regen=effect.until;emit('regen',u,q,0,0,{until:q.regen});
+      buffTicks(duration,1,(fraction)=>{if(q.regenEffect===effect)heal(u,q,power*.09*strength*fraction);});
      });return;
     }
     case 'ember':queue(.62,()=>{
@@ -1507,6 +1553,9 @@ const Paper = (() => {
      if(u.rage>=rageBudget.cap-1e-8&&(target=controlReady(u,'ult')))kind='ult';
      else if(u.skill<=0&&(target=controlReady(u,'skill')))kind='skill';
      if(kind){act(u,target,kind);action='';credited=null;continue;}
+    }
+    if(u.id==='bard'&&u.ally&&u.cd<=0&&u.skill<=0&&!(inReach&&u.rage>=rageBudget.cap-clockEps)){
+     act(u,u,'skill');action='';credited=null;continue;
     }
     if(!inReach){
      // Voluntary pursuit must not pull a casting hero after a retreating target.
