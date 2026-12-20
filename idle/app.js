@@ -180,7 +180,7 @@ const keeperQuotes=Object.freeze({
  captain:'「<strong>船长罗安</strong>浑身都是海盐与朗姆酒味儿。真碰上硬茬子，他一声号令稳得像压舱铁锚，跟他出海准保心里踏实。」',
  alchemist:'「<strong>炼金学徒妮珂</strong>总拿我的苹果酒做蒸馏，配出的气泡饮喝完浑身冒劲儿——就是上回打翻凝胶瓶，把我靴子粘了一天。」',
  blossom:'「<strong>精灵花仙莉露</strong>爱飘在吊灯旁抿蜂蜜露。别看她娇小爱撒花瓣，那些花粉落进坏蛋眼里，可比辣椒酒还呛人！」',
- witchdoctor:'「<strong>巫医乌铎</strong>看着吓人，其实最靠谱——敲两下回魂鼓，既能把捣乱的孤魂震懵，还能把累趴的伙计拉回半条命。」',
+ witchdoctor:'「<strong>巫医乌铎</strong>上回拿一把草叶帮伙计敷伤，转身又把同一片林子的孢子拿来驱走讨债的。那只装孢子的布袋，我可不让他拎进厨房。」',
  tinkerer:'「<strong>巧匠拜伦</strong>简直是戈多雷酒馆的救星！吱呀响的楼梯、漏酒的铜龙头，他敲几颗铆钉就修得比新还牢，说是在练手呢。」',
  stormcaller:'「<strong>飓风术士席岚</strong>一进门，满屋烟味灰尘就被清风卷个干净，省了我不少打扫工夫——可千万别惹她在酒架边生气！」'
 });
@@ -1027,7 +1027,12 @@ function syncUnitStatuses(u,el,t){
   ? (Number(u.burnStacks)>0||Number(u.burn)>t)
   : k==='stealthUntil'?P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)>0:Number(u[k])>t);
  if(u.heat>0&&!(u.overheat>t))active.push(['heat','热量 '+u.heat+'/'+P.heroBudget.gunslinger.heatCap,'']);
+ const witchStacks=Number(u.witchPoisonUntil)>t?Math.max(0,Number(u.witchPoisonStacks)||0):0,
+  toxinAmount=u.alchemyEffects?.toxin?.left>0?u.alchemyEffects.toxin.amount:0;
+ if(witchStacks)active.push(['poison','中毒：巫医毒素 '+witchStacks+' 层'+(toxinAmount>0?'；另有毒性药剂（独立结算）':''),'poison']);
+ if(u.witchRegen?.until>t)active.push(['witchRegen','回春：持续治疗；受针对性攻击时可反施毒','']);
  for(const [potion,spec] of Object.entries(alchemyPotionSpec)){
+  if(potion==='toxin'&&witchStacks)continue;
   const effect=u.alchemyEffects?.[potion];if(effect?.left>0)active.push(['alchemy-'+potion,spec.name+'：'+spec.tip(effect.amount),spec.art]);
  }
  const rumKit=P.heroBudget.captain,rumCount=u.rum?.reduce((n,layer)=>n+Number(layer.until>t+1e-8),0)||0;
@@ -1035,12 +1040,18 @@ function syncUnitStatuses(u,el,t){
  if(rumCount>0)active.push(['rum','朗姆酒 '+rumCount+' / '+rumKit.rumCap+'：'+(u.summon?'受到伤害降低（机械不回血）':'减伤与持续回复')+(rumFull&&!u.summon?'；普攻有 '+Math.round(rumKit.missChance*100)+'% 概率打空，技能不受影响':''),'rum.svg']);
  const row=el.querySelector('.unit-statuses');
  const stealthPercent=Math.round(P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)*100);
- const signature=active.map(([k])=>k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k==='chillUntil'?k+':'+u.chill:k==='rum'?k+':'+rumCount:k.startsWith('alchemy-')?k+':'+u.alchemyEffects[k.slice(8)].amount:k).join(' ');
+ const signature=active.map(([k])=>k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k==='chillUntil'?k+':'+u.chill:k==='rum'?k+':'+rumCount:k==='poison'?k+':'+witchStacks+':'+Number(toxinAmount>0):k.startsWith('alchemy-')?k+':'+u.alchemyEffects[k.slice(8)].amount:k).join(' ');
  if(row.dataset.statuses===signature)return;
  row.dataset.statuses=signature;
  row.setAttribute('aria-label',active.map(([,name])=>name).join('、'));
  row.replaceChildren(...active.map(([key,name,asset])=>{
-  const badge=document.createElement(['stealthUntil','chillUntil','rum'].includes(key)?'span':asset?'img':'span');badge.dataset.status=key==='stealthUntil'?'stealth':key==='chillUntil'?'chill':key;
+  const badge=document.createElement(['stealthUntil','chillUntil','rum','poison'].includes(key)?'span':asset?'img':'span');badge.dataset.status=key==='stealthUntil'?'stealth':key==='chillUntil'?'chill':key;
+  if(key==='poison'){
+   const icon=document.createElement('img'),count=document.createElement('b');
+   icon.src='assets/combat-status/polished/icons/poison.webp';icon.alt='';icon.draggable=false;count.textContent=String(witchStacks);
+   badge.title=name;badge.setAttribute('aria-label',name);badge.append(icon,count);return badge;
+  }
+  if(key==='witchRegen'){badge.title=name;badge.textContent='回春';badge.setAttribute('aria-label',name);return badge;}
   if(key==='rum'){
    const icon=document.createElement('img'),count=document.createElement('b');
    icon.src='assets/combat-status/polished/icons/rum.svg';icon.alt='';icon.draggable=false;
@@ -1075,6 +1086,10 @@ function liveBattleEffect(draw,a,q,e){
  if(kind==='dodge'){source('warden-dodge',.55,{to:xy(q)});return true}
  if(kind==='crit'){if(a.ally)target('hunter-critical',.44);return false}
  if(!a.ally)return false;
+ if(id==='witchdoctor'){
+  if(kind==='heal'){target('witch-heal-pulse',.40,{replace:'witch-pulse:'+q.key});return true;}
+  if(kind==='hit'&&(e.dot||action==='ult'))return true;
+ }
  if(id==='axeman'&&(kind==='heal'||(kind==='mark'&&action==='skill')||(kind==='hit'&&['skill','ult'].includes(action))))return true;
  if(id==='captain'&&((['hit','stun'].includes(kind)&&action==='ult')||kind==='heal'))return true;
  if(id==='alchemist'&&kind==='hit'&&(e.alchemyPotion||action==='ult'))return true;
@@ -1192,7 +1207,7 @@ function feedback(e){
  const duoArt=id=>'assets/duo-skill-fx/polished/'+id+'.webp';
  const impactKey='flight:'+e.cast+':'+e.u+':'+e.v;
  const ink=(cue,u,seconds,opts={},when=startAt)=>{
-  if(['burn','crit','attackSlow','ice-chill','ice-freeze','ice-shatter'].includes(kind))when=Math.max(when,strikes.get(impactKey)||0);
+  if(['burn','crit','attackSlow','ice-chill','ice-freeze','ice-shatter'].includes(kind)||kind==='witchPoison'&&!e.retaliate)when=Math.max(when,strikes.get(impactKey)||0);
   if(cue==='gunslinger-impact'&&e.fired&&missile)when+=PaperProjectileSpeed.sample(missile.weapon,e.src,e.dst,{cast:e.cast,source:'hero:'+a.id+':'+a.key,override:H[a.id]?.projectileSpeed,reduced:still}).seconds;
   const snapshot=opts.p??xy(u===a?e.src:e.dst),from=opts.from??xy(e.src),to=opts.to??xy(e.dst);
   const dir=opts.dir||Math.sign(to[0]-from[0])||1;
@@ -1202,6 +1217,22 @@ function feedback(e){
     cue,id:a.id,potion:opts.potion,bonus:opts.bonus,key:(e.cast||0)*641+u.key*7+(e.index??e.step??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };
+ if(kind==='witchPoison'){
+  // The ultimate bloom is the visible impact for its own reapplied stacks.
+  if(action!=='ult'||e.retaliate){
+   const from=xy(e.origin||e.src);
+   ink(e.retaliate?'witch-retaliate':'witch-poison',q,e.retaliate?.75:.63,{p:where,from,to:where,anchor:()=>xy(q),
+    active:()=>q.hp>0,replace:(e.retaliate?'witch-retaliate:':'witch-venom:')+q.key},e.retaliate?at:startAt);
+  }
+  return;
+ }
+ if(kind==='witchHeal'){
+  const buff=q.witchRegen;
+  ink('witch-rejuvenation',q,e.duration||6,{p:where,anchor:()=>xy(q),active:()=>q.hp>0&&q.witchRegen===buff,
+   replace:'witch-rejuvenation:'+q.key,lingering:true},at);
+  return;
+ }
+ if(kind==='witchBurst'){ink('witch-burst',q,.87,{p:where,follow:false},at);return;}
  if(kind==='axeCleave'){
   ink('axe-cleave',q,.68,{p:where,follow:false},at);return;
  }

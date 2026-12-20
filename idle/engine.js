@@ -3,7 +3,7 @@ const Paper = (() => {
  const enemies=typeof module==='undefined'?PaperEnemies:require('./enemy-data.js');
  const heroBudget=typeof module==='undefined'?HeroCombatBudget:require('./hero-combat-budget.js');
  const {chapterSize}=enemies;
- const {gunslinger,wind,ice,mech,alchemy,captain:captainKit,axeman:axeKit}=heroBudget;
+ const {gunslinger,wind,ice,mech,alchemy,captain:captainKit,axeman:axeKit,witchdoctor:witchKit}=heroBudget;
  const heroes = {}, legacyHeroHP=new Map(), priorHeroHP=new Map(), defaultHeroHP=new Map();
  const healthVersion=2,heroHPScale=heroBudget.EFFECT_BUDGET.hpAttackRatio/20, fullBoardReach=10; // editable numeric sentinel for Gunslinger
  function hero(id,name,title,role,hp,power,delay,reach,leader,basic,...moves){
@@ -59,10 +59,7 @@ const Paper = (() => {
  ['萎香','普攻施加 15% 易伤，持续 1 秒，每级延长 0.4 秒','同时治疗最虚弱友军，回复攻击力的 40%'],
  ['荆花','攻击生命比例最高的敌人造成 140% 伤害，每级 +30%，施加易伤 4 秒','同时为全体敌人施加易伤 4 秒'],
  ['百花归梦','全体敌人易伤 5 秒，全队回复攻击力的 155%，每级 +30%','另为最虚弱友军回复其最大生命的 20%']);
- hero('witchdoctor','乌铎·雾骨','巫医','远程 · 治疗与控制',365,32,1.08,3.5,'护魂｜全队生命低于一半时受到的治疗 +35%','灵火',
- ['汲魂','普攻按实际伤害的 35% 治疗最虚弱友军，每级 +10%','同时治疗第二虚弱的友军'],
- ['缄魂','对怒气最高的敌人造成 130% 伤害，每级 +25%，眩晕 1.5 秒','同时清空该目标的怒气'],
- ['回魂鼓','治疗生命比例最低的两名友军，回复攻击力的 260%，每级 +45%，眩晕怒气最高的敌人 2 秒','眩晕扩展至全体敌人']);
+ hero('witchdoctor','乌铎·雾骨','巫医','远程 · 持续毒伤与治疗',365,32,1.08,3.5,'','灵火');
  hero('tinkerer','拜伦·铜齿','巧匠','半远程 · 防御与召唤输出',500,32,1.14,2.2,'精工｜全队技能与被动产生的护盾 +25%','铆钉',
  ['补片','每两次普攻为最虚弱友军附加攻击力 60% 的护盾，每级 +15%','自己若不是目标也获得同额护盾'],
  ['棘轮夹','对目标造成 145% 伤害，每级 +30%，眩晕 1.2 秒','同时眩晕攻击最高的另一名敌人'],
@@ -391,8 +388,8 @@ const Paper = (() => {
   const level=heroBudget.level,sg=heroBudget.redesignGrowth,is5=heroBudget.isCapstone;
   const clockEps=1e-8;
   const queue=(delay,run,priority=0)=>later.push({at:t+delay,cast,action,credited,run,priority,order:++timerSerial});
-  const hasDebuff=v=>['taunt','stun','sleep','root','weakness','marked','burn','wounded','moveSlow','attackSlow','rageSuppressed','frozen','chillUntil','iceCooling'].some(k=>v[k]>t+clockEps)||alchemyCount(v)>0;
-  const clean=(u,v)=>{for(const k of ['weakness','marked','moveSlow','attackSlow','rageSuppressed']){v.timed[k]=[];v[k]=0;}v.wounded=0;v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.taunts=[];v.sleepEffect=v.vine=v.iceCoolingEffect=null;v.iceCooling=v.chillUntil=v.chill=v.frozen=0;v.burns=[];v.alchemyEffects=undefined;emit('cleanse',u,v)};
+  const hasDebuff=v=>['taunt','stun','sleep','root','weakness','marked','burn','wounded','moveSlow','attackSlow','rageSuppressed','frozen','chillUntil','iceCooling','witchPoisonUntil'].some(k=>v[k]>t+clockEps)||alchemyCount(v)>0;
+  const clean=(u,v)=>{for(const k of ['weakness','marked','moveSlow','attackSlow','rageSuppressed']){v.timed[k]=[];v[k]=0;}v.wounded=0;v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.taunts=[];v.sleepEffect=v.vine=v.iceCoolingEffect=null;v.iceCooling=v.chillUntil=v.chill=v.frozen=0;v.burns=[];v.alchemyEffects=undefined;v.witchPoisons=[];witchPoisonState(v);emit('cleanse',u,v)};
   function boon(kind,u,v,seconds,amount){
    if(!v?.hp)return;
    if(kind==='taunt')return taunt(u,v,seconds);
@@ -467,7 +464,7 @@ const Paper = (() => {
    if(u.ally)x*=heroBudget.effectScale(action);
    if(u.id==='cleric'&&u.ally&&!v.summon&&is5(u.skills[0]))x*=1.15;
    if(u.id==='druid'&&u.ally&&v.ally&&r.lead===u.id&&elfRoster.has(v.id))x*=1.5;
-   const d=Math.min(v.max-v.hp,x*(!v.summon&&r.lead==='bard'&&v.ally?1.2:!v.summon&&r.lead==='witchdoctor'&&v.ally&&v.hp<v.max*.5?1.35:1));
+   const d=Math.min(v.max-v.hp,x*(r.lead==='bard'&&v.ally?1.2:1));
    v.hp+=d;u.stats.healing+=d;if(u.ally&&v.ally)teamHealing+=d;
    if(d>=1)emit('heal',u,v,d);else{if(d>0)emit('vitals',u,v,d);if(action==='ult'||!action)emit('blessing',u,v);}
   }
@@ -503,11 +500,11 @@ const Paper = (() => {
   }
   function rage(u,a){if(u&&u.hp>0&&!u.summon)u.rage=Math.min(rageBudget.cap,u.rage+a*(u.ally?1+boostValue(r,2):1))}
   function damage(u,v,x,options={}){
-   const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo,skipChill=false,alchemyPotion}=options;
+   const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo,skipChill=false,alchemyPotion,undodgeable=false,sustained=false}=options;
    if(!v?.hp||v.immune>t||!(x>0))return 0;
    const targeted=u!==v&&hostility(u,v);
    const stealth=heroBudget.duo.stealthRate((v.stealthUntil||0)-t);
-   const dodge=targeted&&v.ally?Math.min(1,stealth+(v.id==='warden'?heroBudget.duo.dodge:0)):0;
+   const dodge=!undodgeable&&targeted&&v.ally?Math.min(1,stealth+(v.id==='warden'?heroBudget.duo.dodge:0)):0;
    if(dodge>0&&combatRng()<dodge){
     emit('dodge',v,u,0,0,{stealthBonus:stealth,until:v.stealthUntil??0});return 0;
    }
@@ -524,6 +521,7 @@ const Paper = (() => {
    if(nearGuard&&!fixed)x*=.7;
    if(nightGuard&&!fixed)x*=.8;
    if(!fixed){x*=1+magnitude(v,'marked',.18);if(t>45)x*=1+(t-45)*.2;}
+   if((dot||sustained)&&u.ally&&r.lead==='witchdoctor')x*=1+witchKit.dotBonus;
    const absorb=Math.min(x*shieldMultiplier,v.shield);v.shield-=absorb;consumeWards(v,absorb);
    const actual=Math.min(Math.max(0,x-absorb/shieldMultiplier),v.hp);v.hp-=actual;
    v.stats.hpLost+=actual;v.stats.shieldLost+=absorb;u.stats.damage+=actual+absorb;
@@ -532,6 +530,12 @@ const Paper = (() => {
    const dealt=actual+absorb;
    if(!v.hp){stopIce(v);stopAxe(v);if(v.summon)finishMech(v,'destroyed');}
    if(dealt>0){
+    if(targeted&&u.hp&&v.witchRegen?.until>t+clockEps){
+     const buff=v.witchRegen,last=buff.retaliated.get(u.key)??-Infinity;
+     if(t-last>=witchKit.retaliateCooldown-clockEps){
+      buff.retaliated.set(u.key,t);witchPoison(buff.source,u,v);
+     }
+    }
     if(v.sleep>t&&t+1e-8>=v.sleepEffect?.wakeAt){v.sleep=0;v.sleepEffect=null;emit('wake',u,v);}
     if(v.hp&&nightGuard&&!dot&&!reflect&&combatRng()<.20)shield(v,v,v.power*.50*sg(v.skills[0]),16,'nightwatch-hit');
     if(v.hp&&targeted&&u.ally&&u.id==='stormcaller'){
@@ -619,7 +623,7 @@ const Paper = (() => {
     return;
    }
    if(kind==='ult')u.rage=0;
-   if(kind==='skill')u.skill=heroBudget.smallCooldown(id,id==='alchemist'||id==='captain'?m:p);
+   if(kind==='skill')u.skill=heroBudget.smallCooldown(id,['alchemist','captain','witchdoctor'].includes(id)?m:p);
    if(heroBudget.redesign[id])redesignedAct({u,v,kind,hit,foes,team,missed});
    else heroBudget.run({u,v,t,kind,id,p,m,z,power,foes,team,weak,hit,area,mark,stun,heal,shield,
     immune,boon,taunt,gift,rage,later,schedule,emit,units,alive,low,by,gap,damage,r,missed});
@@ -647,6 +651,7 @@ const Paper = (() => {
     if(u.id==='blossom')return strongest(u);
     if(u.id==='druid')return front(u,1,false)[0];
     if(u.id==='cleric')return urgentCare(u);
+    if(u.id==='witchdoctor')return weakest(u.ally);
     if(u.id==='captain')return u;
     if(u.id==='axeman')return rangeEnemies(u,u.reach).sort(by(q=>gap(q,u)))[0];
     if(['stormcaller','frostmage','tinkerer','alchemist'].includes(u.id))return activeTaunt(u)||alive(!u.ally).sort(by(q=>gap(u,q)))[0];
@@ -655,11 +660,11 @@ const Paper = (() => {
     if(u.id==='warden'||u.id==='gunslinger')return lowestEnemy(u);
     if(u.id==='hunter'||u.id==='alchemist'||u.id==='captain')return alchemyNearest(u);
     if(u.id==='axeman')return rangeEnemies(u,axeKit.spinRadius+.7).sort(by(q=>gap(q,u)))[0];
-    if(['druid','blossom','paladin','cleric','ember','stormcaller','frostmage','tinkerer'].includes(u.id))return alive(!u.ally)[0];
+    if(['druid','blossom','paladin','cleric','ember','stormcaller','frostmage','tinkerer','witchdoctor'].includes(u.id))return alive(!u.ally)[0];
    }
    return null;
   };
-  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden','stormcaller','frostmage','tinkerer','alchemist','captain','axeman'].includes(id):!!heroBudget.redesign[id];
+  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden','stormcaller','frostmage','tinkerer','alchemist','captain','axeman','witchdoctor'].includes(id):!!heroBudget.redesign[id];
   function vine(u,v,seconds,total){
    if(!v?.hp||v.rootImmune)return;
    const duration=debuffDuration(u,v,seconds),effect={until:t+duration};
@@ -819,7 +824,7 @@ const Paper = (() => {
     const targets=foes();if(!targets.length)return;
     const center=enemyCenter(targets);
     const fly=()=>foes().filter(q=>gap(center,q)<=wind.vortexRadius+clockEps);
-    const apply=(q,x)=>hit(q,x*sg(z)/heroBudget.effectScale('ult'),{projectileResolved:true});
+    const apply=(q,x,sustained=false)=>hit(q,x*sg(z)/heroBudget.effectScale('ult'),{projectileResolved:true,sustained});
     emit('wind-vortex',u,u,0,0,{dst:center,radius:wind.vortexRadius,duration:wind.vortexSeconds});
     for(let i=1;i<=20;i++)queue(i/10,()=>{
      for(const q of fly()){
@@ -828,7 +833,7 @@ const Paper = (() => {
      }
     });
     for(let i=1;i<=4;i++)queue(i*wind.vortexTick,()=>{
-     fly().forEach(q=>apply(q,wind.vortexTickDamage));
+     fly().forEach(q=>apply(q,wind.vortexTickDamage,true));
     });
     queue(wind.vortexSeconds,()=>{
      emit('wind-burst',u,u,0,0,{dst:center,radius:wind.vortexRadius});
@@ -1149,11 +1154,78 @@ const Paper = (() => {
     if(i===ticks)stopAxe(u);
    });
   }
+  function witchPoisonState(v){
+   v.witchPoisonStacks=v.witchPoisons?.length??0;
+   v.witchPoisonUntil=v.witchPoisons?.reduce((end,p)=>Math.max(end,p.until),0)??0;
+  }
+  const toxicDamage=(source,target,amount)=>damage(source,target,amount,{
+   fixed:true,dot:true,projectileResolved:true,undodgeable:true
+  });
+  function witchPoison(u,v,origin=null){
+   if(!v?.hp||!hostility(u,v))return;
+   const rank=level(u.skills[0]),duration=debuffDuration(u,v,is5(rank)?witchKit.poisonCapDuration:witchKit.poisonDuration),
+    tick=witchKit.poisonTick,amount=u.power*witchKit.poisonDamage[rank],layer={source:u,until:t+duration,remaining:duration/tick,amount};
+   (v.witchPoisons??=[]).push(layer);
+   witchPoisonState(v);
+   emit('witchPoison',u,v,0,0,{retaliate:!!origin,origin:origin&&{x:origin.x,y:origin.y},until:v.witchPoisonUntil,stacks:v.witchPoisonStacks});
+   // Fractional duration modifiers extend the last tick proportionally.
+   for(let i=1;i<=Math.ceil(duration/tick);i++){
+    const fraction=Math.min(1,(duration-(i-1)*tick)/tick),elapsed=Math.min(i*tick,duration);
+    queue(elapsed,()=>{
+     if(!v.witchPoisons?.includes(layer))return;
+     layer.remaining=Math.max(0,layer.remaining-fraction);
+     if(v.hp)toxicDamage(u,v,layer.amount*fraction);
+     if(layer.remaining<=clockEps){
+      v.witchPoisons=v.witchPoisons.filter(p=>p!==layer);witchPoisonState(v);
+     }
+    },-1);
+   }
+  }
+  function witchAct(u,v,kind,hit,foes){
+   if(kind==='basic'){
+    u.hits++;hit(v,1,{onDamage:q=>witchPoison(u,q)});return;
+   }
+   if(kind==='skill'){
+    queue(.44,()=>{
+     if(hardStopped(u))return;
+     const q=weakest(u.ally);if(!q)return;
+     const duration=witchKit.rejuvenationDuration,tick=witchKit.rejuvenationTick,
+      buff={source:u,until:t+duration,retaliated:new Map()},
+      amount=u.power*witchKit.rejuvenationHeal[level(u.skills[1])];
+     if(q.witchRegen?.source===u)buff.retaliated=q.witchRegen.retaliated;
+     q.witchRegen=buff;
+     emit('witchHeal',u,q,0,0,{until:buff.until,duration});
+     for(let n=1;n<=Math.floor(duration/tick);n++)queue(n*tick,()=>{
+      if(q.witchRegen!==buff||!q.hp)return;
+      heal(u,q,amount/heroBudget.effectScale('skill'));
+      if(n*tick>=duration)q.witchRegen=null;
+     });
+    });
+    return;
+   }
+   queue(.62,()=>{
+    if(hardStopped(u))return;
+    const rank=level(u.skills[2]);
+    for(const q of pick(foes(),combatRng,witchKit.burstTargets)){
+     hit(q,witchKit.burstDamage[rank]/heroBudget.effectScale('ult'),{
+      projectileResolved:true,onDamage:target=>{
+       const owned=target.witchPoisons?.filter(p=>p.source===u)??[];
+       const remainder=owned.reduce((sum,p)=>sum+p.amount*p.remaining,0);
+       if(owned.length){target.witchPoisons=target.witchPoisons.filter(p=>p.source!==u);witchPoisonState(target);}
+       if(remainder>0&&target.hp)toxicDamage(u,target,remainder);
+       emit('witchBurst',u,target,0,0,{stacks:owned.length,until:target.witchPoisonUntil??0});
+       if(target.hp&&is5(rank))for(let i=0;i<witchKit.burstCapStacks;i++)witchPoison(u,target);
+      }
+     });
+    }
+   });
+  }
   function redesignedAct({u,v,kind,hit,foes,team,missed}){
    const [p,m,z]=u.skills,power=u.power;
    if(u.id==='alchemist')return chemistry(u,v,kind,hit);
    if(u.id==='captain')return captainAct(u,v,kind,hit);
    if(u.id==='axeman')return axeAct(u,v,kind,hit);
+   if(u.id==='witchdoctor')return witchAct(u,v,kind,hit,foes);
    if(u.id==='tinkerer'){
     if(kind==='basic'){u.hits++;hit(v,1);return;}
     return construct(u,v,kind,m,z);

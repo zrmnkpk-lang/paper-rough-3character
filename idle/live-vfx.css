@@ -18,3 +18,13 @@
  rotate:var(--axe-lean,0deg);scale:var(--axe-squeeze,1) 1;
  transform-origin:50% 98%;animation:none;
 }
+
+/* The shared poison emblem has a count only when stackable witch venom is present. */
+.unit-statuses span[data-status=poison]{
+ display:inline-flex;align-items:center;gap:2px;padding:0 3px 0 1px;
+ color:#e7f5b4;background:#263b2beb;outline:1px solid #a6bd6387;
+}
+.unit-statuses span[data-status=poison] img{
+ width:clamp(12px,2vmin,17px);height:clamp(12px,2vmin,17px);transform:none;
+}
+.unit-statuses span[data-status=witchRegen]{color:#f6ebac;background:#364731f2;outline:1px solid #c6c27872;}

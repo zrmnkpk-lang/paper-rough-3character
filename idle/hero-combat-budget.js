@@ -66,7 +66,15 @@ const PaperHeroBudget=(()=>{
   spinRadius:1.8,spinDuration:2,spinTick:.5,
   spinDamage:Object.freeze([1.10,1.10,1.40,1.70,2,2]),spinKillBonus:.20
  });
+ const witchdoctor=Object.freeze({
+  dotBonus:.35,poisonTick:1,poisonDuration:6,poisonCapDuration:8,
+  poisonDamage:Object.freeze([.12,.12,.16,.20,.24,.24]),retaliateCooldown:3,
+  rejuvenationTick:1,rejuvenationDuration:6,rejuvenationCooldown:10,
+  rejuvenationHeal:Object.freeze([.45,.45,.60,.75,.90,.90]),
+  burstTargets:3,burstDamage:Object.freeze([1.5,1.5,2,2.5,3,3]),burstCapStacks:3
+ });
  const redesign=Object.freeze({
+  witchdoctor:['攻毒之道｜担任队长时，全队造成的持续伤害提高 '+Math.round(witchdoctor.dotBonus*100)+'%','致命毒药','回春术','蚀毒爆发'],
   axeman:['破城鼓｜担任队长时，全队对处于任意易伤效果的敌人额外造成 30% 伤害','血性','利斧','旋斧风暴'],
   captain:['发号施令｜担任队长时，开战给全队一层朗姆酒','朗姆酒','唱吟','幽灵船舰队'],
   alchemist:['催化回流｜每名友军英雄（含自身）每次释放大招后各自返还 '+alchemy.rageRefund+' 点怒气','化学炼药','速酿投掷','催化爆弹'],
@@ -88,7 +96,7 @@ const PaperHeroBudget=(()=>{
  const blossomWeakness=l=>[.25,.30,.33,.36,.40,.40][level(l)];
  const blossomSleep=l=>[2,2.5,3,3.5,4,6][level(l)];
  const druidVines=l=>[[2,.20],[2.5,.25],[3,1/3],[3.5,5/12],[4,.5],[3,.5]][level(l)];
- const redesignedCooldown=id=>({nightwatch:15,druid:15,tinkerer:mech.guardCooldown,axeman:axeman.cleaveCooldown})[id]||8;
+ const redesignedCooldown=id=>({nightwatch:15,druid:15,tinkerer:mech.guardCooldown,axeman:axeman.cleaveCooldown,witchdoctor:witchdoctor.rejuvenationCooldown})[id]||8;
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
  const authoredTotal=(kind,l)=>(authoredBase[kind]??authoredBase.basic)*factors[level(l)];
  const isCapstone=l=>level(l)===skillCap;
@@ -153,7 +161,7 @@ const PaperHeroBudget=(()=>{
    u.hits++;
    const proc=u.hits%3===0,even=u.hits%2===0;
    const flurry=(id==='hunter'||id==='stormcaller')&&proc;
-   const dealt=hit(v,flurry?1+3*budget-(f ? passiveFlurryStun:0):1)||0;
+   hit(v,flurry?1+3*budget-(f ? passiveFlurryStun:0):1);
    if(flurry&&f)cc(v,passiveFlurryStun);
    if(id==='ember'){
     spendRage(u,budget*(f ? .72:1));
@@ -163,9 +171,6 @@ const PaperHeroBudget=(()=>{
     const share=f?.75:1;
     many([v],(q,k)=>vuln(q,budget*share*k,2.5));
     if(f)life(weak(),budget*(1-share));
-   }
-   if(id==='witchdoctor'){
-    if(dealt>0)many(team().sort(low).slice(0,f?2:1),(q,k)=>heal(u,q,dealt*budget*H*k));
    }
    if(id==='tinkerer'&&even){
     const q=weak();many(f?[q,u]:[q],(w,k)=>guard(w,2*budget*k));
@@ -190,7 +195,6 @@ const PaperHeroBudget=(()=>{
    u.skill=cooldownSeconds(u);
    switch(id){
     case 'blossom':{const q=target(foes(),w=>-w.hp/w.max);strike(q,budget*.65);many(f?foes():[q],(w,k)=>vuln(w,budget*.35*k));break}
-    case 'witchdoctor':{const q=target(foes(),w=>-w.rage);hitstun(q,budget*(f ? .61:.70),budget*(f ? .24:.30));if(f)drain(q,rageAmount(budget*.15));break}
     case 'tinkerer':{strike(v,budget*(f ? .65:.73));cc(v,budget*(f ? .22:.27));if(f)cc(target(foes().filter(q=>q!==v),q=>-q.power),budget*.13);break}
     case 'stormcaller':many(near(v),(q,k)=>{hitstun(q,budget*(f ? .68:.76)*k,budget*(f ? .20:.24)*k);if(f)drain(q,rageAmount(budget*.12*k))});break;
     case 'bard':{const q=target(other(),w=>-w.power)||u;many(f?team():[q],(w,k)=>ant(w,budget*k,6));break}
@@ -211,7 +215,6 @@ const PaperHeroBudget=(()=>{
   u.rage=0;
   switch(id){
    case 'blossom':many(foes(),(q,k)=>vuln(q,budget*.38*k));many(team(),(q,k)=>life(q,budget*(f ? .46:.62)*k));if(f)life(weak(),budget*.16);break;
-   case 'witchdoctor':many(team().sort(low).slice(0,2),(q,k)=>life(q,budget*.72*k));many(foes().sort(by(q=>-q.rage)).slice(0,f?Infinity:1),(q,k)=>cc(q,budget*.28*k));break;
    case 'tinkerer':many(team(),(q,k)=>{guard(q,budget*(f ? .76:1)*k);if(f)brace(q,budget*.24*k)});break;
    case 'stormcaller':many(foes(),(q,k)=>hitstun(q,budget*(f ? .55:.76)*k,budget*.24*k));if(f)strike(target(foes(),q=>-q.power),budget*.21);break;
    case 'bard':many(team(),(q,k)=>{life(q,budget*(f ? .6:.72)*k);ant(q,budget*(f ? .22:.28)*k,6);if(f)spendRage(q,budget*.18*k)});break;
@@ -238,7 +241,6 @@ const PaperHeroBudget=(()=>{
   bard: [['每两次普攻治疗最虚弱队友','同时为该队友回复怒气'],['提高攻击最高队友的伤害','鼓舞扩展到全队'],['治疗并鼓舞全队','同时回复队友怒气']],
   nightwatch: [['每三次普攻获得最大生命比例护盾','同时短暂眩晕普攻目标'],['打击并嘲讽目标','嘲讽扩展到全体敌人'],['打击并眩晕周围敌人','自身额外获得护盾']],
   blossom: [['普攻施加易伤','同时治疗最虚弱队友'],['攻击生命比例最高的敌人并施加易伤','易伤扩展到全场'],['给全场敌人施加易伤并治疗全队','额外治疗最虚弱友军']],
-  witchdoctor: [['按普攻实际生命伤害治疗最虚弱友军','同时照顾第二虚弱友军'],['打击并眩晕怒气最高的敌人','同时削减该敌人怒气'],['治疗两名最虚弱友军并眩晕怒气最高敌人','眩晕扩展到全场']],
   tinkerer: [['每两次普攻给最虚弱友军加护盾','同时给自身加护盾'],['打击并眩晕目标','额外眩晕另一名攻击最高的敌人'],['为全队提供护盾','同时令全队短期减伤']],
   stormcaller: [['每第三次普攻释放强化风刃','强化风刃附带短暂眩晕'],['打击并眩晕目标及其周围敌人','同时削减受影响敌人怒气'],['打击并眩晕全场敌人','额外追击一名攻击最高的敌人']]
  };
@@ -274,7 +276,6 @@ const PaperHeroBudget=(()=>{
    case 'bard':return '每 2 次普攻为生命比例最低的友军'+restore(2*n*(f?.8:1))+(f?'，并使其回复 '+point(2*n*.2):'')+'。';
    case 'nightwatch':return '每 3 次普攻使自己'+hpText(3*n*(f?.8:1))+(f?'，并使普攻目标'+stunText(3*n*.2):'')+'。';
    case 'blossom':return '每次普攻使目标'+vulnerable(n*(f?.75:1),2.5)+(f?'；同时为生命比例最低的友军'+restore(n*.25):'')+'。';
-   case 'witchdoctor':return '普攻造成生命伤害时，'+(f?group('生命比例最低的最多两名友军',k=>'回复实际生命伤害的 '+pct(n*H*k),2):'为生命比例最低的友军回复实际生命伤害的 '+pct(n*H))+'。';
    case 'tinkerer':return '每 2 次普攻'+(f?group('生命比例最低的友军和自己（同一人只计一次）',k=>shieldText(2*n*k),2):'使生命比例最低的友军'+shieldText(2*n))+'。';
   }
  }
@@ -283,7 +284,6 @@ const PaperHeroBudget=(()=>{
   const impact=(d,c,k=1)=>dmg(n*d*k)+'，并'+stunText(n*c*k);
   switch(id){
    case 'blossom':return '向生命比例最高的敌人'+dmg(n*.65)+'；'+(f?group('全体敌人',k=>vulnerable(n*.35*k)):'使该目标'+vulnerable(n*.35))+'。';
-   case 'witchdoctor':return '对怒气最高的敌人'+impact(f?.61:.7,f?.24:.3)+(f?'，并'+drainText(n*.15):'')+'。';
    case 'tinkerer':return '对当前目标'+impact(f?.65:.73,f?.22:.27)+(f?'；使攻击力最高的另一名敌人'+stunText(n*.13):'')+'。';
    case 'stormcaller':return group('当前目标与附近敌人',k=>impact(f?.68:.76,f?.20:.24,k)+(f?'，并'+drainText(n*.12*k):''))+'。';
    case 'bard':return (f?group('全体友军',k=>increase(n*k,6)):'使攻击力最高的另一名友军（没有则自己）'+increase(n,6))+'。';
@@ -303,7 +303,6 @@ const PaperHeroBudget=(()=>{
   const impact=(d,c,k)=>dmg(n*d*k)+'，并'+stunText(n*c*k);
   switch(id){
    case 'blossom':return group('全体敌人',k=>vulnerable(n*.38*k))+'。'+group('全体友军',k=>restore(n*(f?.46:.62)*k))+(f?'；额外为生命比例最低的友军'+restore(n*.16):'')+'。';
-   case 'witchdoctor':return group('生命比例最低的最多两名友军',k=>restore(n*.72*k),2)+'。'+(f?group('全体敌人',k=>stunText(n*.28*k)):'使怒气最高的敌人'+stunText(n*.28))+'。';
    case 'tinkerer':return group('全体友军',k=>shieldText(n*(f?.76:1)*k)+(f?'，并'+reduce(n*.24*k,4):''))+'。';
    case 'stormcaller':return group('全体敌人',k=>impact(f?.55:.76,.24,k))+(f?'；再对仍存活且攻击力最高的敌人'+dmg(n*.21):'')+'。';
    case 'bard':return group('全体友军',k=>restore(n*(f?.6:.72)*k)+'，'+increase(n*(f?.22:.28)*k,6)+(f?'，并回复 '+point(n*.18*k):''))+'。';
@@ -338,6 +337,22 @@ const PaperHeroBudget=(()=>{
     if(i===2){
      mechanic='向最近的敌人投掷大型药剂，以落点为中心炸开半径 '+alchemy.radius+'，对圈内敌人各造成 '+pct(alchemy.bombDamage[l])+' 攻击力的伤害。爆炸前，该敌人身上每有一种自身药剂的效果，所受本次伤害增加 '+pct(alchemy.bonusPerType)+'（最多 '+pct(alchemy.bonusPerType*alchemy.types.length)+'）。'+(f?'爆炸结算后，对存活命中目标施加五种药剂效果，已有同种效果刷新。':'');
      capstone='爆炸后向命中且存活的敌人施加全部五种药剂，刷新已有同种效果。';
+    }
+    break;
+   }
+   case 'witchdoctor':{
+    const w=witchdoctor,poisonDuration=f?w.poisonCapDuration:w.poisonDuration;
+    if(i===0){
+     mechanic='普攻造成有效伤害时，为目标施加 1 层致命毒药。可无限叠加，每层独立计时，持续 '+sec(poisonDuration)+'，每 '+sec(w.poisonTick)+' 造成巫医 '+pct(w.poisonDamage[l])+' 攻击力的伤害。';
+     capstone='每层的基础持续时间延长至 '+sec(w.poisonCapDuration)+'。';
+    }
+    if(i===1){
+     mechanic='为生命百分比最低的一名存活非机械友军（可选自己）施加回春 '+sec(w.rejuvenationDuration)+'，每 '+sec(w.rejuvenationTick)+' 回复巫医 '+pct(w.rejuvenationHeal[l])+' 攻击力的生命。期间每当目标受到敌方伤害，给伤害来源施加 1 层致命毒药；每名敌人独立计算 '+sec(w.retaliateCooldown)+' 触发间隔。基础冷却 '+sec(w.rejuvenationCooldown)+'。';
+     capstone='延续回春与反毒；致命毒药按被动技能等级计算。';
+    }
+    if(i===2){
+     mechanic='从全场存活敌人中随机选取最多 '+w.burstTargets+' 名不同目标，各造成 '+pct(w.burstDamage[l])+' 攻击力的直接伤害，随后立即结算并移除巫医本人施加在该目标上的致命毒药剩余伤害。'+(f?'结算后仍存活的目标各重新获得 '+w.burstCapStacks+' 层致命毒药。':'');
+     capstone='引爆完成后，给仍存活的每名命中敌人各施加 '+w.burstCapStacks+' 层新的致命毒药。';
     }
     break;
    }
@@ -455,7 +470,7 @@ const PaperHeroBudget=(()=>{
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,raw,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,mech,alchemy,captain,axeman,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,mech,alchemy,captain,axeman,witchdoctor,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;
