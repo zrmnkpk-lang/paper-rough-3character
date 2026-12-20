@@ -754,7 +754,7 @@ const rewardSkillEffects={
 };
 function rewardIllustration(id,j,blessing){
  if(blessing)return '<span class="paper-mini paper-mini-bookmark blessing-art"><img alt="" src="assets/'+blessing.icon+'.webp"></span>';
- const painted=id==='hunter'||id==='warden',effect=rewardSkillEffects[id]?.[j];
+ const painted=id==='hunter'||id==='warden'||(id==='tinkerer'&&(j===1||j===2)),effect=rewardSkillEffects[id]?.[j];
  const src=painted?'skill-icons-painted/'+id+'-'+['passive','skill','ult'][j]:
   id==='ember'&&j===1?'projectiles/fire-storybook':effect?'skill-production/'+effect:null;
  const icon=src?'<img alt="" src="assets/'+src+'.webp">':H[id].moves[j][0][0];

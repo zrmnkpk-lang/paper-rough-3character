@@ -186,7 +186,8 @@ function skillsFor(q){
 // Keep retired art IDs for historical notes; do not present line art as finished assets.
 function publishedSkillArt(q,id){
  const slot=/^skill\.(leader|passive|skill|ult)\.icon$/.exec(id)?.[1];
- return slot&&['hero:hunter','hero:warden'].includes(q.id)
+ const painted=['hero:hunter','hero:warden'].includes(q.id)||(q.id==='hero:tinkerer'&&(slot==='skill'||slot==='ult'));
+ return slot&&painted
   ?'assets/skill-icons-painted/'+q.slug+'-'+slot+'.webp':null;
 }
 function skillSection(q){
