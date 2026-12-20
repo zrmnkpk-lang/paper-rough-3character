@@ -852,26 +852,6 @@ function syncMechArt(u,node,t){
  node.style.setProperty('--mech-tilt',Math.max(-.27,Math.min(.27,Math.atan2(dy,Math.max(3,Math.abs(dx)))))*effort+'rad');
  node.style.setProperty('--mech-kick',(dx<0?1:-1)*(lessMotion.matches?0:recoil)+'px');
 }
-// Keep the visual envelope keyed to battle casts, never to a real-time timeout.
-const motionCastReleases=new Set();
-const motionDelivery=new Set(['teleport','pierce-arrow','rain-arrow','fireball','firewave','ice-field','wind-line','wind-vortex','swordGuard','swordFlurry','bardMarch','bardChord','witchHeal','witchBurst','axeCleave','axeSpin','captainShip','rumChant','alchemyBottle','alchemyBomb','alchemyBlast','mech-spawn']);
-const motionGuidedHit=new Set(['ice-freeze','ice-shatter','hunter-rain-land','axeSpinTick','captainShipHit','swordFlash','mech-impact','wind-burst','wind-knock','witchBurst','alchemyBlast','mech-taunt-pulse']);
-const motionPassive={
- warden:['dodge'],hunter:['crit'],ember:['burn'],paladin:[],gunslinger:['overheat'],
- frostmage:['ice-chill','ice-freeze','ice-shatter'],cleric:['heal','vitals'],axeman:['axeLifesteal'],
- swordsman:['swordRenew'],druid:['shield','heal'],bard:['bardNote'],nightwatch:['shield'],
- captain:['rumBurst','rumMiss','rumApply'],alchemist:['alchemyApply'],blossom:['mark'],
- witchdoctor:['witchPoison'],tinkerer:[],stormcaller:['attackSlow']
-};
-function passiveMotion(a,e){
- if(!motionPassive[a.id]?.includes(e.kind))return false;
- if(a.id==='cleric'||a.id==='bard'||a.id==='blossom'||a.id==='alchemist')return e.action==='basic';
- if(a.id==='druid')return e.action==='passive';
- if(a.id==='nightwatch')return e.shieldSource==='nightwatch-hit';
- if(a.id==='stormcaller'||e.kind==='ice-chill')return e.fresh;
- if(a.id==='witchdoctor')return e.action==='basic'||e.retaliate;
- return true;
-}
 function field(fight=false){
  warmParty(r.party.map(p=>p.id));
  const st=P.stages[r.stage];Stage?.clearBattleFX?.();Stage?.setScene('battle',{chapter:st.ch});
@@ -879,7 +859,7 @@ function field(fight=false){
  Stage?.releaseUnused(battleAssets);
  Stage?.preload(battleAssets);
  b=P.battle(r,{preview:!fight});paused=false;
- visual=0;motionCastReleases.clear();acting.clear();strikes.clear();ultCards.clear();webglUlts.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
+ visual=0;acting.clear();strikes.clear();ultCards.clear();webglUlts.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(fight||!r.party.some(p=>p.id===selected))selected=null;
  const cells=P.cells.map(c=>{
   const side=c.neutral?'neutral':c.ally?'ally':'enemy';
@@ -890,14 +870,7 @@ function field(fight=false){
  '<div class="world"><div class="plate"></div><div class="board" style="'+enemyScaleVars+'">'+(fight?'':cells)+
  b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'"'+(u.ally?'':' data-enemy-art="'+enemyArt(u)+'" data-size="'+P.enemies.bodyClass(P.enemies.cards[u.id])+'" data-tier="'+P.enemies.cards[u.id].tier+'"')+' style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?H[u.id].title:P.names[u.id])+'" src="'+(u.ally?art(u.id):enemyURL(u))+'"></div>'+(u.ally&&!fight?'<button type="button" class="unit-hit" data-cmd="field-hero:'+u.id+'" data-hero="'+u.id+'" aria-label="选中或交换'+H[u.id].title+'"></button>':'')+meter('life',u.hp/u.max*100)+shieldMeter(u)+(u.ally?'':meter('enemy-rage',u.rage))+'<em class="unit-statuses"></em></div>').join('')+
  '</div>'+scenery(st.ch)+'</div><div class="tray"><div class="controls">'+(fight?btn('pause','暂停','plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report','战报','plain'):'')+btn('fight','开始战斗','gold'))+'</div><nav class="roster"><div class="roster-pedestal" aria-hidden="true"><span class="pedestal-wing wing-l">'+pedestalWingSvg('l')+'</span><span class="pedestal-body"><i class="pedestal-trim"></i></span><span class="pedestal-wing wing-r">'+pedestalWingSvg('r')+'</span></div>'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+H[p.id].title+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+'</nav></div></section>';
- if(fight){
-  const lead=b.units.find(u=>u.ally&&u.id===r.lead&&u.hp>0),board=A.querySelector('.board');
-  if(lead&&window.PaperCastMotion){
-   const p=xy(lead),cue=PaperCastMotion.cue('leader','release');
-   PaperBattleInk.add(board,{cue,id:lead.id,p,anchor:()=>xy(lead),key:lead.key+23,size:1,t:0,end:.67,finish:false});
-  }
-  last=performance.now();carry=0;tick=requestAnimationFrame(loop)
- }
+ if(fight){last=performance.now();carry=0;tick=requestAnimationFrame(loop)}
  else highlight();
 }
 function highlight(){
@@ -1349,39 +1322,6 @@ function feedback(e){
     cue,id:a.id,potion:opts.potion,bonus:opts.bonus,key:(e.cast||0)*641+u.key*7+(e.index??e.step??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };
- // Augment (not replace) the authored projectiles, channels and status layers below.
- const phaseSlot=action==='ult'||action==='skill'?action:null;
- const heroMotion=a.ally&&!a.summon&&window.PaperCastMotion;
- const enemyCard=!a.ally?P.enemies.cards[a.id]:null,enemyMotion=enemyCard&&window.PaperEnemyMotion;
- const casting=kind==='skill'||kind==='ult';
- const go=(slot,phase,u,when,duration,opts={})=>{
-  if(!heroMotion)return;
-  const cue=PaperCastMotion.cue(slot,phase);
-  ink(cue,u,duration,{p:u===a?xy(e.src):where,follow:false,
-   replace:cue+':'+u.key,...opts},when);
- };
- const releaseMotion=(atRelease,u)=>{
-  if(!heroMotion||!phaseSlot||motionCastReleases.has(e.cast))return;
-  motionCastReleases.add(e.cast);
-  if(motionCastReleases.size>384)motionCastReleases.delete(motionCastReleases.values().next().value);
-  go(phaseSlot,'release',u,atRelease,phaseSlot==='ult'?.52:.36);
- };
- if(heroMotion&&casting){
-  const hold=Math.max(.12,PM.release(kind));
-  go(kind,'windup',a,at,hold,{follow:true,anchor:()=>xy(a),
-   active:()=>a.hp>0&&Math.max(a.stun||0,a.frozen||0,a.sleep||0)<=b.time});
- }
- if(heroMotion&&motionDelivery.has(kind))releaseMotion(at,a);
- if(heroMotion&&phaseSlot&&motionGuidedHit.has(kind))go(phaseSlot,'impact',q,at,.37);
- if(heroMotion&&passiveMotion(a,e))go('passive','impact',q,kind==='burn'?Math.max(startAt,strikes.get(impactKey)||0):startAt,.39);
- if(enemyMotion&&casting){
-  const castCue=enemyMotion.cue(enemyCard,kind,'cast',kind),m=enemyCard[kind],areaCue=enemyMotion.cue(enemyCard,kind,'area',kind);
-  if(castCue)ink(castCue,a,Math.max(.20,PM.release(kind)),{p:xy(e.src)},at);
-  if(areaCue){
-   const p=m.kind==='area'?where:xy({x:(P.arena.x0+P.arena.x1)/2,y:(P.arena.y0+P.arena.y1)/2});
-   ink(areaCue,q,.67,{p,radius:m.kind==='area'?m.seconds:4.2,follow:false},startAt);
-  }
- }
  if(kind==='swordRenew')return;
  if(kind==='swordGuard'){
   ink('sword-guard',a,.80,{p:xy(a),anchor:()=>xy(a),active:()=>a.hp>0},at);return;
@@ -1629,7 +1569,7 @@ function feedback(e){
   return;
  }
  if(['basic','skill','ult'].includes(kind)){
-  if(!a.summon)acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
+  if(a.ally||kind==='basic')acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
   if(a.ally&&kind==='ult'){
    if(a.id==='hunter')motionSheet(hunterRainRelease);
    let played=false;
@@ -1746,20 +1686,6 @@ function feedback(e){
    visible.hp+=e.delta;
    if(e.shieldDelta){visible.shield=Math.max(0,visible.shield+e.shieldDelta);if(e.shieldDelta>0)visible.shieldPeak=visible.shield}
   }});
- }
- const delivers=['hit','shield','heal','vitals','revive','taunt','stun','sleep','root','ward','weakness','mark','haste','anthem','regen'].includes(kind);
- if(heroMotion&&phaseSlot&&delivers&&!e.dot&&!e.reflect){
-  releaseMotion(startAt,a);
-  go(phaseSlot,'impact',q,arrival,phaseSlot==='ult'?.46:.35);
- }
- if(enemyMotion&&delivers){
-  const passive=action==='basic'&&!e.dot&&!e.reflect&&enemyCard.skill?.every&&a.hits>0&&a.hits%enemyCard.skill.every===0;
-  if(phaseSlot||passive){
-   const cue=enemyMotion.cue(enemyCard,action,'impact',kind);
-   if(cue)ink(cue,q,.45,{p:where,follow:false,replace:cue+':'+q.key},arrival);
-   const flightCue=flight>0&&kind==='hit'&&enemyMotion.cue(enemyCard,action,'flight',kind);
-   if(flightCue)ink(flightCue,a,flight,{p:from,from,to:toward,follow:false,moving:true},startAt);
-  }
  }
  if(['vitals','shield-expire','sleep-end','burn-end','wounded'].includes(kind))return;
  const lowFX=PM.isGround(fxId,action||'pulse',kind);
@@ -1911,7 +1837,7 @@ function frame(u,el,pic,sample=visual){
 function enemyBeat(u,el,sample=visual){
  if(u.frozen>b.time)acting.delete(u.key);
  const seq=acting.get(u.key);
- const pose=seq?PM.pose(seq.type,sample-seq.at):'idle';
+ const pose=seq?.type==='basic'?PM.pose('basic',sample-seq.at):'idle';
  el.dataset.enemyBeat=pose;
  if(pose==='idle'&&seq?.type==='basic')acting.delete(u.key);
 }
