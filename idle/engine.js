@@ -3,7 +3,7 @@ const Paper = (() => {
  const enemies=typeof module==='undefined'?PaperEnemies:require('./enemy-data.js');
  const heroBudget=typeof module==='undefined'?HeroCombatBudget:require('./hero-combat-budget.js');
  const {chapterSize}=enemies;
- const {gunslinger,wind,ice,mech,alchemy,captain:captainKit}=heroBudget;
+ const {gunslinger,wind,ice,mech,alchemy,captain:captainKit,axeman:axeKit}=heroBudget;
  const heroes = {}, legacyHeroHP=new Map(), priorHeroHP=new Map(), defaultHeroHP=new Map();
  const healthVersion=2,heroHPScale=heroBudget.EFFECT_BUDGET.hpAttackRatio/20, fullBoardReach=10; // editable numeric sentinel for Gunslinger
  function hero(id,name,title,role,hp,power,delay,reach,leader,basic,...moves){
@@ -36,10 +36,7 @@ const Paper = (() => {
  ['滋养','每次普攻治疗最虚弱友军，数值为攻击的 22%，每级 +6%','改为治疗全队'],
  ['祷告','治疗最虚弱友军，回复攻击力的 200%，每级 +35%','同时为其附加等量护盾'],
  ['春日回响','全队回复攻击力的 185%，每级 +35%','额外复苏一位阵亡友军至 40% 生命']);
- hero('axeman','格伦·断岩','巨斧手','前排 · 破防',610,41,1.24,1.2,'破城鼓｜全队对易伤敌人额外造成 30% 伤害','劈斩',
- ['凿痕','每次普攻施加易伤 15%，持续 1 秒，每级延长 0.3 秒','向周边敌人扩散易伤'],
- ['山崩','造成 170% 伤害，每级 +30%','刷新目标易伤 6 秒并眩晕 2 秒'],
- ['碎城','对附近敌人造成 240% 伤害，每级 +45%','额外为自己附加 30% 生命护盾']);
+ hero('axeman','格伦·断岩','巨斧手','前排 · 吸血与范围输出',610,41,1.24,1.2,'','劈斩');
  hero('swordsman','岚·渡川','剑客','近战 · 单体',410,33,.74,1.17,'先声｜全队首次普攻伤害翻倍','斜切',
  ['剑意','每次普攻叠加 3% 伤害，每级多 1%，最多 5 层','叠满后每击回复 6 点怒气'],
  ['飞白','单体造成 190% 伤害，每级 +35%','立即追加一次等额斩击'],
@@ -533,7 +530,7 @@ const Paper = (() => {
    if(actual+absorb>0&&(!credited||!credited.has(v.key))){credited?.add(v.key);rage(v,rageBudget.received)}
    emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect,fired,ammo,...(alchemyPotion?{alchemyPotion}:{})});
    const dealt=actual+absorb;
-   if(!v.hp){stopIce(v);if(v.summon)finishMech(v,'destroyed');}
+   if(!v.hp){stopIce(v);stopAxe(v);if(v.summon)finishMech(v,'destroyed');}
    if(dealt>0){
     if(v.sleep>t&&t+1e-8>=v.sleepEffect?.wakeAt){v.sleep=0;v.sleepEffect=null;emit('wake',u,v);}
     if(v.hp&&nightGuard&&!dot&&!reflect&&combatRng()<.20)shield(v,v,v.power*.50*sg(v.skills[0]),16,'nightwatch-hit');
@@ -651,16 +648,18 @@ const Paper = (() => {
     if(u.id==='druid')return front(u,1,false)[0];
     if(u.id==='cleric')return urgentCare(u);
     if(u.id==='captain')return u;
+    if(u.id==='axeman')return rangeEnemies(u,u.reach).sort(by(q=>gap(q,u)))[0];
     if(['stormcaller','frostmage','tinkerer','alchemist'].includes(u.id))return activeTaunt(u)||alive(!u.ally).sort(by(q=>gap(u,q)))[0];
    }else{
     if(u.id==='nightwatch')return rangeEnemies(u,2.8)[0];
     if(u.id==='warden'||u.id==='gunslinger')return lowestEnemy(u);
     if(u.id==='hunter'||u.id==='alchemist'||u.id==='captain')return alchemyNearest(u);
+    if(u.id==='axeman')return rangeEnemies(u,axeKit.spinRadius+.7).sort(by(q=>gap(q,u)))[0];
     if(['druid','blossom','paladin','cleric','ember','stormcaller','frostmage','tinkerer'].includes(u.id))return alive(!u.ally)[0];
    }
    return null;
   };
-  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden','stormcaller','frostmage','tinkerer','alchemist','captain'].includes(id):!!heroBudget.redesign[id];
+  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden','stormcaller','frostmage','tinkerer','alchemist','captain','axeman'].includes(id):!!heroBudget.redesign[id];
   function vine(u,v,seconds,total){
    if(!v?.hp||v.rootImmune)return;
    const duration=debuffDuration(u,v,seconds),effect={until:t+duration};
@@ -1098,10 +1097,63 @@ const Paper = (() => {
     if(progress>=1)ships.splice(i,1);
    }
   }
+  // Evaluate the blood curve once per swing so multi-target results won't depend
+  // on enemy order or on healing from earlier enemies in the same spin tick.
+  function axeStrikes(u,targets,coeff,hit,kind){
+   const hp=Math.max(0,Math.min(1,u.hp/u.max)),cap=axeKit.passiveCap[level(u.skills[0])];
+   const bonus=cap*(is5(u.skills[0])?1:hp),leech=cap*(1-hp),scale=heroBudget.effectScale(kind);
+   let damageDealt=0,kills=0;
+   for(const target of targets){
+    if(!target?.hp)continue;
+    damageDealt+=hit(target,coeff*(1+bonus)/scale,{projectileResolved:true});
+    if(target.hp===0)kills++;
+   }
+   if(leech>0&&damageDealt>0&&u.hp){
+    const before=u.hp;
+    heal(u,u,damageDealt*leech/scale);
+    if(u.hp>before)emit('axeLifesteal',u,u,u.hp-before);
+   }
+   return kills;
+  }
+  function stopAxe(u){
+   if(!u.axeSpin)return;
+   u.axeSpin=null;
+   emit('axeSpinEnd',u,u);
+  }
+  function axeAct(u,v,kind,hit){
+   if(kind==='basic'){u.hits++;axeStrikes(u,[v],1,hit,kind);return;}
+   if(kind==='skill'){
+    queue(.46,()=>{
+     if(hardStopped(u))return;
+     const target=v?.hp&&gap(u,v)<=u.reach+clockEps?v:rangeEnemies(u,u.reach).sort(by(q=>gap(q,u)))[0];
+     if(!target)return;
+     const rank=level(u.skills[1]);
+     if(!(target.immune>t))mark(u,target,t+axeKit.cleaveMarkSeconds,axeKit.cleaveVulnerable[rank]);
+     emit('axeCleave',u,target);
+     axeStrikes(u,[target],axeKit.cleaveDamage[rank],hit,kind);
+    });
+    return;
+   }
+   const rank=level(u.skills[2]),radius=axeKit.spinRadius,duration=axeKit.spinDuration;
+   const effect={start:t,until:t+duration,kills:0};
+   u.axeSpin=effect;u.until=t+duration;u.cd=Math.max(u.cd,duration);
+   emit('axeSpin',u,u,0,0,{duration,radius});
+   const ticks=Math.round(duration/axeKit.spinTick);
+   for(let i=1;i<=ticks;i++)queue(i*axeKit.spinTick,()=>{
+    if(u.axeSpin!==effect)return;
+    if(hardStopped(u)){stopAxe(u);return;}
+    const bonus=is5(rank)?effect.kills*axeKit.spinKillBonus:0;
+    emit('axeSpinTick',u,u,0,0,{radius,step:i,bonus});
+    const targets=rangeEnemies(u,radius);
+    effect.kills+=axeStrikes(u,targets,axeKit.spinDamage[rank]*(1+bonus),hit,kind);
+    if(i===ticks)stopAxe(u);
+   });
+  }
   function redesignedAct({u,v,kind,hit,foes,team,missed}){
    const [p,m,z]=u.skills,power=u.power;
    if(u.id==='alchemist')return chemistry(u,v,kind,hit);
    if(u.id==='captain')return captainAct(u,v,kind,hit);
+   if(u.id==='axeman')return axeAct(u,v,kind,hit);
    if(u.id==='tinkerer'){
     if(kind==='basic'){u.hits++;hit(v,1);return;}
     return construct(u,v,kind,m,z);
@@ -1356,6 +1408,7 @@ const Paper = (() => {
     u.cd-=dt;u.skill-=dt/(u.ally&&r.lead==='frostmage'?ice.cooldownMultiplier:1);u.walk=false;
     if(u.chillUntil&&u.chillUntil<=t+clockEps){u.chill=0;u.chillUntil=0;}
     if(u.iceChannel&&hardStopped(u))stopIce(u);
+    if(u.axeSpin&&hardStopped(u))stopAxe(u);
     const forced=activeTaunt(u);
     if(hardStopped(u)||u.iceChannel)continue;
     if(u.summon){
@@ -1366,7 +1419,16 @@ const Paper = (() => {
      continue;
     }
     const v=forced||(u.ally&&u.id==='gunslinger'?farthest(u):alive(!u.ally).sort(by(q=>gap(u,q)))[0]);if(!v)continue;
-    const d=gap(u,v);if(d>1e-8&&u.pose==='idle'){u.facingX=(v.x-u.x)/d;u.facingY=(v.y-u.y)/d;}
+    const d=gap(u,v);if(d>1e-8&&(u.pose==='idle'||u.axeSpin)){u.facingX=(v.x-u.x)/d;u.facingY=(v.y-u.y)/d;}
+    if(u.axeSpin){
+     // This ultimate is the only action allowed to advance while its cast pose
+     // is active. Existing movement slow effects still apply.
+     if(d>.66){
+      const k=Math.min(d-.66,dt*1.45*(1-magnitude(u,'moveSlow',0))*(1-alchemyEffect(u,'adhesive')))/d;
+      u.x+=(v.x-u.x)*k;u.y+=(v.y-u.y)*k;u.walk=k>0;constrainArena(u);
+     }
+     continue;
+    }
     const inReach=u.boardReach||d<=u.reach;
     if(u.cd<=0&&u.ally&&heroBudget.redesign[u.id]){
      let target=null,kind='';

@@ -1075,6 +1075,7 @@ function liveBattleEffect(draw,a,q,e){
  if(kind==='dodge'){source('warden-dodge',.55,{to:xy(q)});return true}
  if(kind==='crit'){if(a.ally)target('hunter-critical',.44);return false}
  if(!a.ally)return false;
+ if(id==='axeman'&&(kind==='heal'||(kind==='mark'&&action==='skill')||(kind==='hit'&&['skill','ult'].includes(action))))return true;
  if(id==='captain'&&((['hit','stun'].includes(kind)&&action==='ult')||kind==='heal'))return true;
  if(id==='alchemist'&&kind==='hit'&&(e.alchemyPotion||action==='ult'))return true;
  if(id==='frostmage'){
@@ -1194,13 +1195,31 @@ function feedback(e){
   if(['burn','crit','attackSlow','ice-chill','ice-freeze','ice-shatter'].includes(kind))when=Math.max(when,strikes.get(impactKey)||0);
   if(cue==='gunslinger-impact'&&e.fired&&missile)when+=PaperProjectileSpeed.sample(missile.weapon,e.src,e.dst,{cast:e.cast,source:'hero:'+a.id+':'+a.key,override:H[a.id]?.projectileSpeed,reduced:still}).seconds;
   const snapshot=opts.p??xy(u===a?e.src:e.dst),from=opts.from??xy(e.src),to=opts.to??xy(e.dst);
-  const dir=Math.sign(to[0]-from[0])||1;
+  const dir=opts.dir||Math.sign(to[0]-from[0])||1;
   const anchor=opts.follow===false?null:opts.anchor;
   scheduled.push({at:when,inkEnd:opts.lingering?0:when+Math.min(1.18,seconds),draw:t=>{
    PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,active:opts.active,replace:opts.replace,settle:opts.settle,screen:opts.screen,moving:opts.moving,radius:opts.radius,size:u.ally?(bodySize[u.id]||1):1,
-    cue,id:a.id,potion:opts.potion,key:(e.cast||0)*641+u.key*7+(e.index??0),finish:!opts.lingering,t,end:t+seconds});
+    cue,id:a.id,potion:opts.potion,bonus:opts.bonus,key:(e.cast||0)*641+u.key*7+(e.index??e.step??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };
+ if(kind==='axeCleave'){
+  ink('axe-cleave',q,.68,{p:where,follow:false},at);return;
+ }
+ if(kind==='axeSpin'){
+  const spin=a.axeSpin,dir=acting.get(a.key)?.dir||-Math.sign(a.facingY)||1;
+  ink('axe-spin',a,e.duration,{p:xy(a),radius:e.radius,dir,anchor:()=>xy(a),active:()=>a.hp>0&&a.axeSpin===spin,replace:'axe-spin:'+a.key,lingering:true},at);
+  return;
+ }
+ if(kind==='axeSpinTick'){
+  ink('axe-spin-tick',a,.46,{p:xy(e.src),radius:e.radius,bonus:e.bonus,follow:false},at);return;
+ }
+ if(kind==='axeSpinEnd'){
+  if(acting.get(a.key)?.type==='ult')acting.delete(a.key);
+  return;
+ }
+ if(kind==='axeLifesteal'){
+  ink('axe-lifesteal',q,.45,{p:where,anchor:()=>xy(q),replace:'axe-heal:'+q.key},startAt);return;
+ }
  if(kind==='captainShip'){
   const {start,end,width,duration}=e,from=xy(start),to=xy(end);
   const dx=end.x-start.x,dy=end.y-start.y,n=Math.hypot(dx,dy)||1;
@@ -1358,6 +1377,7 @@ function feedback(e){
    const sceneCenter=xy({x:(P.arena.x0+P.arena.x1)/2,y:(P.arena.y0+P.arena.y1)/2});
    ink('blossom-sleep',a,1.45,{p:sceneCenter,radius:4.2,follow:false});
   }
+  if(a.ally&&a.id==='axeman'&&kind==='skill')ink('axe-windup',a,.43,{anchor:()=>xy(a),active:()=>a.hp>0&&Math.max(a.stun||0,a.frozen||0,a.sleep||0)<=b.time},at+.025);
   if(a.ally&&a.id==='ember'&&kind==='skill')ink('ember-orb-cast',a,.52,{p:xy(e.src)},at+.09);
   if(a.ally&&a.id==='gunslinger'&&['skill','ult'].includes(kind))
    ink(kind==='skill'?'gunslinger-silver':'gunslinger-sniper',a,.8,{p:xy(e.src)},at+.15);
@@ -1510,8 +1530,21 @@ function frame(u,el,pic,sample=visual){
   track.x=x;walkTracks.set(u,track);
   if(drawing)pose=drawing.pose;
  }
+ const spin=u.id==='axeman'&&u.hp>0?u.axeSpin:null,actor=layer.parentElement,still=lessMotion.matches;
+ if(u.id==='axeman'){
+  el.classList.toggle('is-axe-spinning',Boolean(spin));
+  if(spin){
+   const angle=(sample-spin.start)*Math.PI*4,side=seq?.dir||-Math.sign(u.facingY)||1;
+   if(!still){dir=Math.cos(angle)>=0?side:-side;}
+   pose=still||Math.sin(angle)>=-.60?'cast':'charge';drawing=null;
+   actor.style.setProperty('--axe-squeeze',String(still?1:.75+.25*Math.abs(Math.cos(angle))));
+   actor.style.setProperty('--axe-lean',(still?0:3.8*Math.sin(angle)*side).toFixed(2)+'deg');
+  }else{
+   actor.style.removeProperty('--axe-squeeze');actor.style.removeProperty('--axe-lean');
+  }
+ }
  if(u.iceChannel){pose='cast';drawing=null;}
- const action=u.iceChannel?'ult':seq?.type||(drawing?'walk':'');
+ const action=u.iceChannel||spin?'ult':seq?.type||(drawing?'walk':'');
  if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==action){
   const n=drawing?.cell??poseSlot(u.id,pose,seq?.type),isBasic=action==='basic';
   const cols=drawing?.cols??(isBasic?3:PaperGrid.cols),rows=drawing?.rows??(isBasic?1:PaperGrid.rows);

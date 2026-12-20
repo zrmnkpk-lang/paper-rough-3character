@@ -34,13 +34,11 @@ for(const id of ids)for(let l=0;l<=Budget.skillCap;l++)for(const [i,k] of ['basi
  assert.ok(actions.length||k==='ult',`${id}/${k}/Lv${l} did nothing`);
 }
 for(let l=0;l<=Budget.skillCap;l++)for(let n=1;n<=5;n++){
- const {actions}=fake('axeman','ult',l,n);
- const hits=actions.filter(q=>q.x==='damage'),scale=Budget.multiFactor(n);
- close(hits.reduce((sum,q)=>sum+q.k,0),Budget.authoredTotal('ult',l)*scale*n*(l===5?.79:1));
- for(const q of new Set(hits.map(x=>x.q)))close(hits.filter(e=>e.q===q).reduce((sum,e)=>sum+e.k,0),Budget.authoredTotal('ult',l)*scale*(l===5?.79:1));
  const sword=fake('swordsman','skill',l,n).actions;
  close(sword.reduce((sum,q)=>sum+q.k,0),Budget.authoredTotal('skill',l));
 }
+// Redesign coverage is in axeman-runtime-test.cjs; this module verifies its public numeric description.
+assert.match(Budget.describe('axeman','ult',5).mechanic,/半径 1.8.*0.5 秒.*共 4 次/);
 assert.equal(Budget.EFFECT_BUDGET.hpAttackRatio,30);
 assert.equal(Budget.EFFECT_BUDGET.ragePoint,.075);
 assert.match(Budget.describe('ember','passive',1).mechanic,/累计造成该次有效伤害 20%/);

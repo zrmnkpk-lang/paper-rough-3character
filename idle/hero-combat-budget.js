@@ -58,7 +58,16 @@ const PaperHeroBudget=(()=>{
   rear:2,shipWidth:3,shipDamage:Object.freeze([3,3,4,5,6,6]),
   shipStun:Object.freeze([1.5,1.5,1.75,2,2.25,2.5])
  });
+ const axeman=Object.freeze({
+  passiveCap:Object.freeze([.30,.30,.35,.40,.45,.45]),
+  cleaveVulnerable:Object.freeze([.20,.20,.22,.24,.26,.30]),
+  cleaveDamage:Object.freeze([2.6,2.6,3.2,3.7,4.2,4.2]),
+  cleaveMarkSeconds:8,cleaveCooldown:8,
+  spinRadius:1.8,spinDuration:2,spinTick:.5,
+  spinDamage:Object.freeze([1.10,1.10,1.40,1.70,2,2]),spinKillBonus:.20
+ });
  const redesign=Object.freeze({
+  axeman:['破城鼓｜担任队长时，全队对处于任意易伤效果的敌人额外造成 30% 伤害','血性','利斧','旋斧风暴'],
   captain:['发号施令｜担任队长时，开战给全队一层朗姆酒','朗姆酒','唱吟','幽灵船舰队'],
   alchemist:['催化回流｜每名友军英雄（含自身）每次释放大招后各自返还 '+alchemy.rageRefund+' 点怒气','化学炼药','速酿投掷','催化爆弹'],
   tinkerer:['精工｜全队技能与被动产生的护盾 +25%','机械飞升','机械造物·嘲讽机甲','机械造物·炮台机甲'],
@@ -79,7 +88,7 @@ const PaperHeroBudget=(()=>{
  const blossomWeakness=l=>[.25,.30,.33,.36,.40,.40][level(l)];
  const blossomSleep=l=>[2,2.5,3,3.5,4,6][level(l)];
  const druidVines=l=>[[2,.20],[2.5,.25],[3,1/3],[3.5,5/12],[4,.5],[3,.5]][level(l)];
- const redesignedCooldown=id=>({nightwatch:15,druid:15,tinkerer:mech.guardCooldown})[id]||8;
+ const redesignedCooldown=id=>({nightwatch:15,druid:15,tinkerer:mech.guardCooldown,axeman:axeman.cleaveCooldown})[id]||8;
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
  const authoredTotal=(kind,l)=>(authoredBase[kind]??authoredBase.basic)*factors[level(l)];
  const isCapstone=l=>level(l)===skillCap;
@@ -150,10 +159,10 @@ const PaperHeroBudget=(()=>{
     spendRage(u,budget*(f ? .72:1));
     if(f)spendRage(target(other(),q=>q.rage),budget*.28);
    }
-   if(!ctx.missed&&(id==='blossom'||id==='axeman')){
-    const share=f ? .75:1;
-    many(id==='axeman'&&f?near(v):[v],(q,k)=>vuln(q,budget*(id==='blossom'?share:1)*k,2.5));
-    if(id==='blossom'&&f)life(weak(),budget*(1-share));
+   if(!ctx.missed&&id==='blossom'){
+    const share=f?.75:1;
+    many([v],(q,k)=>vuln(q,budget*share*k,2.5));
+    if(f)life(weak(),budget*(1-share));
    }
    if(id==='witchdoctor'){
     if(dealt>0)many(team().sort(low).slice(0,f?2:1),(q,k)=>heal(u,q,dealt*budget*H*k));
@@ -188,7 +197,6 @@ const PaperHeroBudget=(()=>{
     case 'nightwatch':strike(v,budget*.8);many(f?foes():[v],(q,k)=>taunt(u,q,budget*.2*k/.14));break;
     case 'paladin':
      many(f?near(v):[v],(q,k)=>hitstun(q,budget*.73*k,budget*.27*k));break;
-    case 'axeman':strike(v,budget*(f ? .72:1));if(f){vuln(v,budget*.16);cc(v,budget*.12)}break;
     case 'swordsman':strike(v,budget*(f ? .6:1));if(f)strike(v,budget*.4);break;
     case 'druid':strike(v,budget*.65);many(f?near(v):[v],(q,k)=>cc(q,budget*.35*k));break;
     case 'warden':strike(target(foes(),q=>q.hp),budget*(f ? .82:1));if(f)immune(u,u,t+budget*.18);break;
@@ -208,7 +216,6 @@ const PaperHeroBudget=(()=>{
    case 'stormcaller':many(foes(),(q,k)=>hitstun(q,budget*(f ? .55:.76)*k,budget*.24*k));if(f)strike(target(foes(),q=>-q.power),budget*.21);break;
    case 'bard':many(team(),(q,k)=>{life(q,budget*(f ? .6:.72)*k);ant(q,budget*(f ? .22:.28)*k,6);if(f)spendRage(q,budget*.18*k)});break;
    case 'nightwatch':many(near(u,2),(q,k)=>hitstun(q,budget*(f ? .58:.73)*k,budget*.27*k));if(f)shield(u,u,u.max*hpShield(budget*.15));break;
-   case 'axeman':many(near(v),(q,k)=>strike(q,budget*(f ? .79:1)*k));if(f)shield(u,u,u.max*hpShield(budget*.21));break;
    case 'swordsman':strike(v,budget*(f ? .86:1));if(f&&v&&!v.hp)spendRage(u,budget*.14);break;
    case 'druid':team().forEach(q=>emit('bloom',u,q));for(let i=1;i<=4;i++)schedule(i,()=>many(team(),(q,k)=>{life(q,budget*(f ? .72:1)*k/4);if(f)guard(q,budget*.28*k/4)}));break;
    case 'warden':{const w=foes().sort(low)[0];strike(w,budget*(f ? .78:1));if(f)strike(w&&!w.hp?foes().sort(low)[0]:w,budget*.22);break}
@@ -226,7 +233,6 @@ const PaperHeroBudget=(()=>{
   paladin: [['自身被动减伤','为其他友军分担一部分伤害'],['打击并眩晕目标','打击及眩晕扩展到附近敌人'],['为全队提供最大生命比例护盾','全队短暂无敌']],
   frostmage: [['缩短小技能复用冷却','入场即可使用小技能'],['锁定攻击最高的敌人并眩晕','同时锁定攻击次高者'],['对全体敌人造成伤害并眩晕','同时削减其怒气']],
   cleric: [['普攻治疗最虚弱的队友','改为治疗全队'],['治疗最虚弱的队友','同时给予护盾'],['治疗全队','额外复苏一名阵亡友军，或追加单体治疗']],
-  axeman: [['普攻使目标易伤','易伤扩散到附近敌人'],['对目标重击','附加易伤与眩晕'],['攻击目标周围的敌人','自身获得最大生命比例护盾']],
   swordsman: [['持续普攻累积剑意，最多五层','叠满后普攻额外获得怒气'],['对目标斩击','把伤害拆成两次连续斩击'],['对目标重斩','斩杀后回复怒气']],
   druid: [['普攻为自己制造护盾','同时保护最虚弱的其他队友'],['打击并束缚目标','束缚扩散到周围敌人'],['治疗全队，每秒一次共四次','持续治疗时也附加护盾']],
   bard: [['每两次普攻治疗最虚弱队友','同时为该队友回复怒气'],['提高攻击最高队友的伤害','鼓舞扩展到全队'],['治疗并鼓舞全队','同时回复队友怒气']],
@@ -263,7 +269,6 @@ const PaperHeroBudget=(()=>{
    case 'paladin':return '自身受到的伤害降低 '+pct(1-damageTaken(id,l,1))+(f?'；另替其他友军分担 '+pct(paladinDamageShare)+' 的伤害':'')+'。';
    case 'frostmage':return '小技能的基础冷却由 8 秒缩短至 '+sec(cooldownSeconds(id,l))+(f?'，入场时小技能立即就绪':'')+'。';
    case 'cleric':return f?'每次普攻'+group('全体存活友军',k=>restore(n*k))+'。':'每次普攻为生命比例最低的友军'+restore(n)+'。';
-   case 'axeman':return (f?'每次普攻'+group('目标与附近敌人',k=>vulnerable(n*k,2.5)):'每次普攻使目标'+vulnerable(n,2.5))+'。';
    case 'swordsman':return '每次普攻增加一层剑意，最多 5 层；每层使普攻伤害提高 '+pct((damageBonus(id,l,5,1)-1)/5)+'。'+(f?'叠满后每次普攻额外回复 '+point(n*.15)+'。':'');
    case 'druid':return (f?'每次普攻'+group('自己和另一名生命比例最低的友军',k=>shieldText(n*k),2):'每次普攻使自己'+shieldText(n))+'。';
    case 'bard':return '每 2 次普攻为生命比例最低的友军'+restore(2*n*(f?.8:1))+(f?'，并使其回复 '+point(2*n*.2):'')+'。';
@@ -284,7 +289,6 @@ const PaperHeroBudget=(()=>{
    case 'bard':return (f?group('全体友军',k=>increase(n*k,6)):'使攻击力最高的另一名友军（没有则自己）'+increase(n,6))+'。';
    case 'nightwatch':return '对当前目标'+dmg(n*.8)+'；'+(f?group('全体敌人',k=>'嘲讽 '+sec(n*.2*k/.14)):'嘲讽目标 '+sec(n*.2/.14))+'，迫使其攻击自己。';
    case 'paladin':return (f?group('当前目标和附近敌人',k=>impact(.73,.27,k)):'对当前目标'+impact(.73,.27))+'。';
-   case 'axeman':return '对当前目标'+dmg(n*(f?.72:1))+(f?'、'+stunText(n*.12)+'，并使其'+vulnerable(n*.16):'')+'。';
    case 'swordsman':return f?'对当前目标斩击两次：第一击'+dmg(n*.6)+'，第二击'+dmg(n*.4)+'。':'对当前目标'+dmg(n)+'。';
    case 'druid':return '对当前目标'+dmg(n*.65)+'；'+(f?group('目标及附近敌人',k=>stunText(n*.35*k)):'使目标'+stunText(n*.35))+'。';
    case 'warden':return '突袭剩余生命最低的敌人，'+dmg(n*(f?.82:1))+(f?'，并使自己无敌 '+sec(n*.18):'')+'。';
@@ -304,7 +308,6 @@ const PaperHeroBudget=(()=>{
    case 'stormcaller':return group('全体敌人',k=>impact(f?.55:.76,.24,k))+(f?'；再对仍存活且攻击力最高的敌人'+dmg(n*.21):'')+'。';
    case 'bard':return group('全体友军',k=>restore(n*(f?.6:.72)*k)+'，'+increase(n*(f?.22:.28)*k,6)+(f?'，并回复 '+point(n*.18*k):''))+'。';
    case 'nightwatch':return group('自身附近的敌人',k=>impact(f?.58:.73,.27,k))+(f?'；自身'+hpText(n*.15):'')+'。';
-   case 'axeman':return group('当前目标及附近敌人',k=>dmg(n*(f?.79:1)*k))+(f?'；自身'+hpText(n*.21):'')+'。';
    case 'swordsman':return '对当前目标'+dmg(n*(f?.86:1))+(f?'；击杀时自身回复 '+point(n*.14):'')+'。';
    case 'druid':return '每秒为友军治疗一次，共 4 次。每次'+group('全体存活友军',k=>restore(n*(f?.72:1)*k/4)+(f?'并'+shieldText(n*.28*k/4):''))+'。';
    case 'warden':return '斩击生命比例最低的敌人，'+dmg(n*(f?.78:1))+(f?'；再'+dmg(n*.22)+'，若首击击杀则转向下一名生命比例最低的敌人':'')+'。';
@@ -335,6 +338,22 @@ const PaperHeroBudget=(()=>{
     if(i===2){
      mechanic='向最近的敌人投掷大型药剂，以落点为中心炸开半径 '+alchemy.radius+'，对圈内敌人各造成 '+pct(alchemy.bombDamage[l])+' 攻击力的伤害。爆炸前，该敌人身上每有一种自身药剂的效果，所受本次伤害增加 '+pct(alchemy.bonusPerType)+'（最多 '+pct(alchemy.bonusPerType*alchemy.types.length)+'）。'+(f?'爆炸结算后，对存活命中目标施加五种药剂效果，已有同种效果刷新。':'');
      capstone='爆炸后向命中且存活的敌人施加全部五种药剂，刷新已有同种效果。';
+    }
+    break;
+   }
+   case 'axeman':{
+    const power=pct(axeman.passiveCap[l]),gap=sec(axeman.spinTick),ticks=axeman.spinDuration/axeman.spinTick;
+    if(i===0){
+     mechanic=(f?'攻击力固定提高 '+power+'。':'攻击力加成随当前生命比例线性变化，满血时提高 '+power+'。')+'吸血比例随已损失生命比例线性提高，接近濒死时最多 '+power+'。普攻、小技能和大招都可吸血，按实际扣除的生命值计算，不计护盾伤害。';
+     capstone='攻击力固定提高 '+pct(axeman.passiveCap[5])+'，不再随生命降低；吸血仍随失去的生命线性提高。';
+    }
+    if(i===1){
+     mechanic='对近战射程内当前锁定的单个敌人，先施加 '+pct(axeman.cleaveVulnerable[l])+' 易伤，持续 '+sec(axeman.cleaveMarkSeconds)+'，再造成 '+pct(axeman.cleaveDamage[l])+' 攻击力的伤害。本次斧击也享受刚施加的易伤。基础冷却 '+sec(axeman.cleaveCooldown)+'。';
+     capstone='易伤提高到 '+pct(axeman.cleaveVulnerable[5])+'。';
+    }
+    if(i===2){
+     mechanic='边移动边旋斧，持续 '+sec(axeman.spinDuration)+'。以巨斧手实时站位为中心，半径 '+axeman.spinRadius+' 内的敌人每 '+gap+' 各受 '+pct(axeman.spinDamage[l])+' 攻击力的伤害，共 '+ticks+' 次。'+(f?'每有一名敌人被该技能击杀，之后的每次伤害额外增加基础单次伤害的 '+pct(axeman.spinKillBonus)+'。可相加，同一次伤害结算不追溯，不延长旋转时间。':'');
+     capstone='每确认一次旋斧击杀，仅后续伤害增加基础单次伤害的 '+pct(axeman.spinKillBonus)+'，可相加。';
     }
     break;
    }
@@ -436,7 +455,7 @@ const PaperHeroBudget=(()=>{
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,raw,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,mech,alchemy,captain,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,mech,alchemy,captain,axeman,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;
