@@ -2,6 +2,7 @@
 const PaperSkillLibrary=(()=>{
  const node=typeof module!=='undefined'&&!!module.exports;
  const P=node?require('./engine.js'):(typeof Paper==='undefined'?null:Paper);
+ const preview=node?require('./skill-live-preview.js'):(typeof PaperSkillPreview==='undefined'?null:PaperSkillPreview);
  const visual=node?require('./skill-visual.js'):PaperSkillVisual;
  const hero=node?require('./skill-hero-data.js'):PaperHeroSkills;
  const roleArt=node?require('./skill-role-art.js'):(typeof PaperRoleArt==='undefined'?null:PaperRoleArt);
@@ -84,12 +85,14 @@ const PaperSkillLibrary=(()=>{
   const out=forCharacter(id).flatMap(row=>{
    const leader=row.slot==='leader',copyPath=leader?'engine.js':skillDataPath(id);
    const logicPath=leader?'skill-library-data.js':id.startsWith('hero:')?'hero-combat-budget.js':'enemy-data.js';
-   const artUrl=roleArt?.url(id,row.slot);
+   const artUrl=roleArt?.url(id,row.slot),slug=id.slice(5);
+   const livePaths=id.startsWith('hero:')&&preview?.canPlay(slug,row.slot)?
+    ['app.js',preview.scenes[slug],...preview.assets(slug,row.slot)]:[];
    const asset=(assetId,part,label,phase)=>({
     id:assetId,key:assetId,label:row.label+' · '+row.name+' · '+label,kind:part,group:'skill',skillSlot:row.slot,
     sourceKey:id+'/'+assetId,
     path:part==='skill-copy'?copyPath:part==='skill-icon'&&artUrl?artUrl:'skill-visual-overrides.js',
-    relatedPaths:part==='skill-copy'?[]:[copyPath,'skill-visual.js'],
+    relatedPaths:part==='skill-copy'?[]:[copyPath,'skill-visual.js',...(part==='skill-fx'?livePaths:[])],
     url:part==='skill-icon'&&artUrl?artUrl:node||part==='skill-copy'?'':uri(paint(id,assetId)),
     ...(phase?{phase}:{}),
     ...(part==='skill-copy'?{text:row.copy}:{}),
@@ -98,7 +101,7 @@ const PaperSkillLibrary=(()=>{
    const overview={
     id:row.overviewId,key:row.overviewId,label:row.label+' · '+row.name+' · 整招',
     kind:'skill-overview',group:'skill',skillSlot:row.slot,sourceKey:id+'/'+row.overviewId,
-    path:copyPath,relatedPaths:[...new Set(['engine.js',logicPath,'skill-visual-overrides.js','skill-visual.js'])].filter(path=>path!==copyPath),
+    path:copyPath,relatedPaths:[...new Set(['engine.js',logicPath,'skill-visual-overrides.js','skill-visual.js',...livePaths])].filter(path=>path!==copyPath),
     componentAssetIds:[row.iconId,row.copyId,...row.frames.map(f=>f.id)],url:''
    };
    return [overview,asset(row.iconId,'skill-icon','图标'),asset(row.copyId,'skill-copy','说明文案'),

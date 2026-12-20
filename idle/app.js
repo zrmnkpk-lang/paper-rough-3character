@@ -1,5 +1,7 @@
 'use strict';
 const P=Paper,A=document.querySelector('#app'),D=document.querySelector('#help');
+const skillPreview=PaperSkillPreview.parse(location.search);
+let previewHero=null,previewStart=0,previewEnd=0,previewRank=1,previewArmed=false;
 const balanceOption=new URLSearchParams(location.search).get('balance');
 const manualBalance=balanceOption==='draft';
 const selectedBalance=manualBalance||balanceOption===null&&PaperBalance.getAutoApply()?PaperBalance.inspectDraft(P):null;
@@ -13,6 +15,7 @@ const balanceStamp=autoBalance?JSON.stringify(PaperBalance.baseline(P,{includePr
 const balanceNamespace=autoBalance?'paper-dawn/balance-story-v1/'+
  [...balanceStamp].reduce((hash,c)=>Math.imul(hash^c.charCodeAt(0),16777619),2166136261).toString(36)+'/':'';
 const storyStorage=(which)=>{
+ if(skillPreview){const cache=new Map();return {getItem:key=>cache.get(key)??null,setItem:(key,value)=>cache.set(key,value),removeItem:key=>cache.delete(key)};}
  if(!balanceMode)return {
   getItem:key=>window[which].getItem(key),setItem:(key,value)=>window[which].setItem(key,value),removeItem:key=>window[which].removeItem(key)
  };
@@ -851,6 +854,29 @@ function syncMechArt(u,node,t){
  node.style.setProperty('--mech-face',dx<0?-1:1);
  node.style.setProperty('--mech-tilt',Math.max(-.27,Math.min(.27,Math.atan2(dy,Math.max(3,Math.abs(dx)))))*effort+'rad');
  node.style.setProperty('--mech-kick',(dx<0?1:-1)*(lessMotion.matches?0:recoil)+'px');
+}
+function startSkillPreview(){
+ const {id,slot}=skillPreview;
+ cancelAnimationFrame(tick);
+ r=PaperSkillPreview.create(P,id,slot,previewRank);field(true);
+ previewHero=PaperSkillPreview.arrange(b,id,slot);
+ previewStart=b.time;visual=b.time;previewEnd=b.time+PaperSkillPreview.duration(id,slot);
+ previewArmed=false;paused=false;
+ for(const q of b.units) shown[q.key]={...q,shieldPeak:q.shield};
+ sync();
+ document.querySelector('#live-preview-play').textContent='重播';
+ document.querySelector('#live-preview-state').textContent='';
+}
+function installSkillPreview(){
+ const {id,slot}=skillPreview;document.body.classList.add('skill-playback');
+ const bar=document.createElement('div');bar.className='skill-playback-bar';bar.setAttribute('aria-label','技能演练控制');
+ const name=document.createElement('strong');name.textContent=H[id].title+' · '+({main:'普攻',leader:'队长技',skill:'小技能',ult:'大招'})[slot];
+ bar.innerHTML='<span class="skill-playback-label">实战演练 · 不写存档</span><label>等级 <select aria-label="演练技能等级"><option value="1">Lv.1</option><option value="2">Lv.2</option><option value="3">Lv.3</option><option value="4">Lv.4</option><option value="5">Lv.5</option></select></label><button type="button" id="live-preview-play">播放</button><span id="live-preview-state" aria-live="polite"></span>';
+ bar.prepend(name);document.body.append(bar);
+ bar.querySelector('select').disabled=slot==='leader'||slot==='main';
+ bar.querySelector('select').onchange=e=>{previewRank=Number(e.target.value);startSkillPreview();};
+ bar.querySelector('button').onclick=startSkillPreview;
+ startSkillPreview();
 }
 function field(fight=false){
  warmParty(r.party.map(p=>p.id));
@@ -1896,7 +1922,13 @@ function loop(now){
  const dt=Math.min(.15,(now-last)/1000)*speed;
  if(endAt===null){
   carry+=dt;
-  while(carry>=.05&&!b.result){b.step();b.events.forEach(feedback);carry-=.05}
+  while(carry>=.05&&!b.result){
+   if(skillPreview&&previewHero&&!previewArmed&&b.time-previewStart>=.45){
+    previewArmed=true;
+    if(skillPreview.slot==='ult')previewHero.rage=100;
+   }
+   b.step();b.events.forEach(feedback);carry-=.05;
+  }
   visual=b.time+carry;
   const ultHold=key=>webglUlts.has(key)&&Stage?.mode==='webgl'&&!lessMotion.matches?1.12:2;
   if(b.result)endAt=Math.max(visual+.63,...present.filter(x=>x.node.dataset.emberFx==='wave').map(x=>x.end),...scheduled.map(x=>Math.max(x.at+.38,x.inkEnd||0)),...PaperBattleInk.endings(A.querySelector('.board'),visual),...[...ultCards].map(([key,at])=>at+ultHold(key)),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
@@ -1904,6 +1936,11 @@ function loop(now){
  paint();sync();for(const prop of present)prop.follow?.();
  Stage?.stepBattleClock(visual,paused,speed);
  last=now;
+ if(skillPreview&&(visual>=previewEnd||b.result&&visual>=endAt)){
+  paused=true;
+  document.querySelector('#live-preview-state').textContent='播放结束';
+  return;
+ }
  if(endAt===null||visual<endAt){tick=requestAnimationFrame(loop);return}
  const result=P.summarizeFight(b);if(result){result.lead=r.lead;r.reports=[...reports(),result];save()}
  if(P.win(r,b)){if(D.open)D.close();render()}
@@ -2040,4 +2077,4 @@ A.addEventListener('pointermove',e=>{
  sl.style.setProperty('--tilt-x',(-ny*6.5).toFixed(2)+'deg');
  sl.style.setProperty('--sheen-x',((nx*.5+.5)*100).toFixed(1)+'%');
 },{passive:true});
-render();
+if(skillPreview)installSkillPreview();else render();
