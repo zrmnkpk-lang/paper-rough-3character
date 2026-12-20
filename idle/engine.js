@@ -544,10 +544,11 @@ const Paper = (() => {
   }
   function burn(u,v,dealt){
    const duration=debuffDuration(u,v,2),layer={until:t+duration};
+   const tickScale=action==='basic'?heroBudget.attackPassive(u.skills[0])/2:.10*sg(u.skills[0]);
    v.burns.push(layer);v.burnStacks=v.burns.length;v.burn=Math.max(v.burn,layer.until);
    emit('burn',u,v,0,0,{until:v.burn,stacks:v.burnStacks});
    for(let n=1;n<=2;n++)queue(duration*n/2,()=>{
-    if(v.hp&&v.burns.includes(layer))damage(u,v,dealt*.10*sg(u.skills[0]),{fixed:true,dot:true,projectileResolved:true});
+    if(v.hp&&v.burns.includes(layer))damage(u,v,dealt*tickScale,{fixed:true,dot:true,projectileResolved:true});
     if(n===2){v.burns=v.burns.filter(s=>s!==layer);v.burnStacks=v.burns.length;v.burn=v.burns.reduce((m,w)=>Math.max(m,w.until),0);}
    });
   }
@@ -638,10 +639,11 @@ const Paper = (() => {
     if(u.ally&&r.lead==='axeman'&&q.marked>t)x*=1.3;
     const archer=members(u.ally).find(a=>a.id==='hunter');
     const shared=archer&&is5(archer.skills[0])&&members(u.ally).filter(q=>q!==archer).sort((a,b)=>b.power-a.power||a.key-b.key)[0]===u;
-    const crit=(u.id==='hunter'?heroBudget.duo.crit[level(p)]:shared?.15:0)+(options.critBonus??0);
+    const hunterBasic=u.ally&&u.id==='hunter'&&kind==='basic';
+    const crit=(hunterBasic?heroBudget.duo.basicCrit(p):u.id==='hunter'?heroBudget.duo.crit[level(p)]:shared?.15:0)+(options.critBonus??0);
     const rolled=crit>0&&combatRng()<crit;
     const before=q.hp;
-    const dealt=damage(u,q,x*(rolled?heroBudget.duo.critMultiplier:1),options);
+    const dealt=damage(u,q,x*(rolled?(hunterBasic?heroBudget.duo.basicCritMultiplier:heroBudget.duo.critMultiplier):1),options);
     if(rolled&&dealt>0)emit('crit',u,q,dealt,0,{projectileResolved:options.projectileResolved??false});
     if(options.onDamage&&dealt>0)options.onDamage(q);
     return before-q.hp;
@@ -1249,7 +1251,7 @@ const Paper = (() => {
     timed('bardAttack',u,q,t+duration,strength);
     emit('bardNote',u,q,0,0,{tone,strength,duration,until:q.bardAttack});
    }else if(tone==='heal'){
-    const healing=power*bardKit.healNote[rank];
+    const healing=power*(fromChord?bardKit.healNote[rank]:bardKit.passiveHealNote(rank));
     emit('bardNote',u,q,healing,0,{tone});heal(u,q,healing/heroBudget.effectScale(action));
    }else{
     const amount=Math.max(0,Math.min(bardKit.rageNote[rank],rageBudget.cap-q.rage));
@@ -1305,10 +1307,10 @@ const Paper = (() => {
   const toxicDamage=(source,target,amount)=>damage(source,target,amount,{
    fixed:true,dot:true,projectileResolved:true,undodgeable:true
   });
-  function witchPoison(u,v,origin=null){
+  function witchPoison(u,v,origin=null,fromBasic=false){
    if(!v?.hp||!hostility(u,v))return;
    const rank=level(u.skills[0]),duration=debuffDuration(u,v,is5(rank)?witchKit.poisonCapDuration:witchKit.poisonDuration),
-    tick=witchKit.poisonTick,amount=u.power*witchKit.poisonDamage[rank],layer={source:u,until:t+duration,remaining:duration/tick,amount};
+    tick=witchKit.poisonTick,amount=u.power*(fromBasic?witchKit.basicPoisonTick(rank):witchKit.poisonDamage[rank]),layer={source:u,until:t+duration,remaining:duration/tick,amount};
    (v.witchPoisons??=[]).push(layer);
    witchPoisonState(v);
    emit('witchPoison',u,v,0,0,{retaliate:!!origin,origin:origin&&{x:origin.x,y:origin.y},until:v.witchPoisonUntil,stacks:v.witchPoisonStacks});
@@ -1327,7 +1329,7 @@ const Paper = (() => {
   }
   function witchAct(u,v,kind,hit,foes){
    if(kind==='basic'){
-    u.hits++;hit(v,1,{onDamage:q=>witchPoison(u,q)});return;
+    u.hits++;hit(v,1,{onDamage:q=>witchPoison(u,q,null,true)});return;
    }
    if(kind==='skill'){
     queue(.44,()=>{
@@ -1458,7 +1460,7 @@ const Paper = (() => {
       hit(q,is5(p)?.5:1);
       if(confirmed&&q.hp)mark(u,q,t+5,heroBudget.blossomVulnerability(p)*(i?.5:1));
      });
-    }else{hit(v,1);if(u.id==='cleric')heal(u,weakest(u.ally),power*.3*sg(p));}
+    }else{hit(v,1);if(u.id==='cleric')heal(u,weakest(u.ally),power*heroBudget.clericBasicHeal(p));}
     return;
    }
    const strength=sg(kind==='skill'?m:z);

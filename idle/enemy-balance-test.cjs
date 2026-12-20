@@ -20,21 +20,29 @@ close(E.multiplier(1),1);
 close(E.multiplier(2),1.013);
 close(E.multiplier(15),1.182);
 close(E.multiplier(16),E.multiplier(15));
-assert.deepEqual(E.bosses.map(id=>[E.cards[id].hp,E.cards[id].power]),[[650,24],[985,36],[1480,54]]);
+assert.deepEqual(E.bosses.map(id=>[E.cards[id].hp,E.cards[id].power]),[[780,24],[1182,36],[1776,54]]);
+const activeSmall={hit:3,mark:1.5,stun:2.28,area:3,shield:3,heal:2.7};
+const activeUlt={weak:8,mark:6.4,stun:6.944,area:8,shield:8,heal:7.2,anthem:0,all:8,allstun:6.4};
+const passiveCadence={hit:3,shield:3,mark:2,selfheal:2};
 for(const q of Object.values(E.cards)){
  for(const [slot,m] of [['skill',q.skill],['ult',q.ult]]){
-  if(slot==='skill'&&!m.every)assert.equal(m.cooldown,8);
-  else assert.equal(m.cooldown,undefined);
   if(m.kind==='shield')assert.equal(m.basis,'attack');
   if(m.kind==='mark')assert.ok(m.amount>0&&m.seconds>0);
-  if(m.kind==='area'||m.kind==='all')assert.equal(m.value,slot==='skill'?2:5);
-  if(m.kind==='heal')close(m.value,(slot==='skill'?2:5)*.9);
-  if(m.kind==='selfheal')assert.equal(m.value/m.every,.45);
-  if(m.kind==='hit'||m.kind==='shield')assert.equal(m.every?m.value/m.every:m.value,m.every?.5:slot==='skill'?2:5);
-  if(m.kind==='stun')close(m.value+.6*m.seconds,slot==='skill'?2:5);
-  if(m.kind==='allstun')close(m.value+.6*m.seconds,5);
-  if(m.kind==='anthem')close(m.amount*m.seconds/2,5);
-  if(m.kind==='mark')close(m.value+m.amount*2*m.seconds/2,m.every?1:slot==='skill'?2:5,.021);
+  if(m.every){
+   assert.equal(slot,'skill');
+   assert.equal(m.cooldown,undefined);
+   assert.equal(m.every,passiveCadence[m.kind]);
+   if(m.kind==='hit'||m.kind==='shield')close(m.value/m.every,1);
+   if(m.kind==='selfheal')close(m.value/(.9*m.every),1);
+   if(m.kind==='mark'){
+    assert.equal(m.value,0);
+    assert.equal(m.seconds,3);
+    close(m.amount*2*m.seconds/2/m.every,1);
+   }
+  }else{
+   assert.equal(m.cooldown,slot==='skill'?8:undefined);
+   assert.equal(m.value,(slot==='skill'?activeSmall:activeUlt)[m.kind]);
+  }
  }
 }
-console.log('Enemy combat budget: 60% first chapter combined melee means; all pool progressions, role ratios, boss bases, and 51 move budgets verified.');
+console.log('Enemy combat budget: boss and pool baselines, unchanged active damage/healing/shields, and 100% own-basic passive budgeting verified.');

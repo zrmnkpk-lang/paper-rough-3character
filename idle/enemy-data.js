@@ -4,6 +4,15 @@ const PaperEnemies = (() => {
  const stageGrowth=.013, strongRatio=1.10, chapterRatio=1.20;
  const cards={}, pools=Array.from({length:3},()=>({weak:[[],[]],strong:[[],[]]}));
  // The skill keys are interpreted by the same battle engine as player actions.
+ // A triggered passive is budgeted separately from the normal 100% basic hit.
+ // At one own attack's worth of value per basic, an every-N trigger spends N.
+ const passivePerAttack=1,passiveBudget=every=>passivePerAttack*every;
+ const healConversion=.9,shieldConversion=1.25,markExpectedAttackers=2,markAttackPeriod=2;
+ const pct=x=>+(x*100).toFixed(2)+'%';
+ const furyEvery=3,wardEvery=3,venomEvery=2,drainEvery=2,venomSeconds=3;
+ const furyDamage=passiveBudget(furyEvery),wardBudget=passiveBudget(wardEvery);
+ const venomMark=passiveBudget(venomEvery)/(markExpectedAttackers*venomSeconds/markAttackPeriod);
+ const drainHeal=passiveBudget(drainEvery)*healConversion;
  const effects={
   cut:['单体 300% 伤害','hit',3],
   break:['单体 150% 伤害，附加 17% 易伤 6 秒','mark',1.5,6,1,0,{amount:.17}],
@@ -11,10 +20,10 @@ const PaperEnemies = (() => {
   splash:['最多 2 个邻近目标；1 人承受 300%，2 人各承受 225%','area',3,1.6,2],
   guard:['自身获得攻击力 375% 的护盾','shield',3,0,1,0,{basis:'attack'}],
   rescue:['治疗最虚弱友军，回复攻击力的 270%','heal',2.7],
-  fury:['每三次普攻额外造成攻击力 150% 的伤害','hit',1.5,0,1,3],
-  ward:['每三次普攻获得攻击力 187.5% 的自身护盾','shield',1.5,0,1,3,{basis:'attack'}],
-  venom:['每两次普攻令目标易伤 33%，持续 3 秒','mark',0,3,1,2,{amount:.33}],
-  drain:['每两次普攻按攻击力的 90% 治疗自身','selfheal',.90,0,1,2],
+  fury:['每三次普攻额外造成攻击力 '+pct(furyDamage)+' 的伤害','hit',furyDamage,0,1,furyEvery],
+  ward:['每三次普攻获得攻击力 '+pct(wardBudget*shieldConversion)+' 的自身护盾','shield',wardBudget,0,1,wardEvery,{basis:'attack'}],
+  venom:['每两次普攻令目标易伤 '+pct(venomMark)+'，持续 '+venomSeconds+' 秒','mark',0,venomSeconds,1,venomEvery,{amount:venomMark}],
+  drain:['每两次普攻按攻击力的 '+pct(drainHeal)+' 治疗自身','selfheal',drainHeal,0,1,drainEvery],
   execute:['优先打击生命比例最低的敌人，造成 800% 伤害','weak',8],
   punish:['单体 640% 伤害，附加 17% 易伤 6 秒','mark',6.4,6,1,0,{amount:.17}],
   eclipse:['单体 694.4% 伤害，眩晕 1.1 秒','stun',6.944,1.1],

@@ -2,19 +2,21 @@
 // All coefficients are in the caster's unmodified base-attack units. Slot 0
 // in old saves is the unenhanced base ability.
 const PaperHeroBudget=(()=>{
- const EFFECT_BUDGET=Object.freeze({attack:1,hpAttackRatio:30,activeSkill:3,ultimate:8,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1.25,stun: .45,markPerSecond:1,smallCooldown:8,ragePoint:.075});
+ const EFFECT_BUDGET=Object.freeze({attack:1,passivePerBasic:1,hpAttackRatio:30,activeSkill:3,ultimate:8,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1.25,stun: .45,markPerSecond:1,smallCooldown:8,ragePoint:.075});
  const factors=Object.freeze([1,1.25,1.5,1.75,2,2.5]);
  const skillCap=factors.length-1;
  const passiveScale=.8,passiveFlurryStun=.36*passiveScale,paladinDamageShare=.2*passiveScale;
  const authoredBase=Object.freeze({basic:.5*passiveScale,skill:2,ult:5});
- const effectiveBase={...authoredBase,skill:EFFECT_BUDGET.activeSkill,ult:EFFECT_BUDGET.ultimate};
- const effectScale=kind=>(effectiveBase[kind]||1)/(authoredBase[kind]||1);
+ const effectiveBase={...authoredBase,basic:EFFECT_BUDGET.passivePerBasic,skill:EFFECT_BUDGET.activeSkill,ult:EFFECT_BUDGET.ultimate};
+ const effectScale=kind=>kind==='basic'||kind==='passive'?1:(effectiveBase[kind]||1)/(authoredBase[kind]||1);
  const tiers=Object.freeze(Object.fromEntries(
   Object.entries(effectiveBase).map(([slot,base])=>[slot,Object.freeze(factors.map(x=>base*x))])
   ));
  const level=l=>Math.max(0,Math.min(skillCap,Math.floor(Number(l)||0)));
+ const attackPassive=l=>EFFECT_BUDGET.passivePerBasic*factors[Math.min(4,level(l))];
+ const clericBasicHeal=l=>attackPassive(l)*EFFECT_BUDGET.heal;
  const stealthSeconds=6,stealthRate=remaining=>Math.max(0,Math.min(stealthSeconds,Math.ceil(remaining-1e-8)))/10;
- const duo=Object.freeze({stealthSeconds,stealthRate,crit:Object.freeze([.15,.1875,.225,.2625,.30,.30]),dodge:.25,critMultiplier:1.5,hunterHaste:.20,hunterHasteSeconds:8,pierceHalfWidth:.34,wardenHaste:.25,wardenHasteSeconds:5});
+ const duo=Object.freeze({stealthSeconds,stealthRate,crit:Object.freeze([.15,.1875,.225,.2625,.30,.30]),dodge:.25,critMultiplier:1.5,basicCrit:l=>Math.min(1,attackPassive(l)/2),basicCritMultiplier:3,hunterHaste:.20,hunterHasteSeconds:8,pierceHalfWidth:.34,wardenHaste:.25,wardenHasteSeconds:5});
  const gunslinger=Object.freeze({
   extraReach:1,benchmark:5,maxBonus:.15,heatCap:100,heat:Object.freeze({basic:15,skill:20,ult:25}),
   attackRate:.5,cooling:Object.freeze([7,7,6,4,3,2]),shieldMultiplier:2,woundSeconds:5,
@@ -68,7 +70,7 @@ const PaperHeroBudget=(()=>{
  });
  const witchdoctor=Object.freeze({
   dotBonus:.35,poisonTick:1,poisonDuration:6,poisonCapDuration:8,
-  poisonDamage:Object.freeze([.12,.12,.16,.20,.24,.24]),retaliateCooldown:3,
+  poisonDamage:Object.freeze([.12,.12,.16,.20,.24,.24]),basicPoisonTick:l=>attackPassive(l)/6,retaliateCooldown:3,
   rejuvenationTick:1,rejuvenationDuration:6,rejuvenationCooldown:10,
   rejuvenationHeal:Object.freeze([.45,.45,.60,.75,.90,.90]),
   burstTargets:3,burstDamage:Object.freeze([1.5,1.5,2,2.5,3,3]),burstCapStacks:3
@@ -76,14 +78,14 @@ const PaperHeroBudget=(()=>{
  const bard=Object.freeze({
   buffBonus:.25,basicInterval:3,tones:Object.freeze(['attack','heal','rage']),
   attackNote:Object.freeze([.25,.25,.30,.35,.40,.40]),toneAttackSeconds:6,
-  healNote:Object.freeze([1.5,1.5,1.75,2,2.25,2.25]),
+  healNote:Object.freeze([1.5,1.5,1.75,2,2.25,2.25]),passiveHealNote:l=>3*attackPassive(l)*EFFECT_BUDGET.heal,
   rageNote:Object.freeze([10,10,12,14,16,16]),toneCapTargets:2,
   haste:Object.freeze([.30,.30,.35,.40,.45,.45]),hasteSeconds:8,songCooldown:16,
   chordTick:.5,chordDuration:Object.freeze([2,2,2.5,3,3.5,4.5])
  });
  const swordsmanLeaderAttack=.20;
  const swordsman=Object.freeze({
-  healEvery:5,healEveryCap:4,heal:Object.freeze([.8,.8,1.05,1.30,1.55,1.55]),
+  healEvery:5,healEveryCap:4,heal:Object.freeze(factors.map((growth,l)=>EFFECT_BUDGET.passivePerBasic*(l===1?1:growth)*EFFECT_BUDGET.heal*(l===5?4:5))),
   counterDuration:10,counterCooldown:15,counterRadius:1.5,
   counterChance:Object.freeze([.40,.40,.44,.47,.50,.50]),flurryCount:7,flurryTick:.2
  });
@@ -361,7 +363,7 @@ const PaperHeroBudget=(()=>{
    case 'witchdoctor':{
     const w=witchdoctor,poisonDuration=f?w.poisonCapDuration:w.poisonDuration;
     if(i===0){
-     mechanic='普攻造成有效伤害时，为目标施加 1 层致命毒药。可无限叠加，每层独立计时，持续 '+sec(poisonDuration)+'，每 '+sec(w.poisonTick)+' 造成巫医 '+pct(w.poisonDamage[l])+' 攻击力的伤害。';
+     mechanic='普攻造成有效伤害时，为目标施加 1 层致命毒药。可无限叠加，每层独立计时，持续 '+sec(poisonDuration)+'，每 '+sec(w.poisonTick)+' 造成巫医 '+pct(w.basicPoisonTick(l))+' 攻击力的伤害。';
      capstone='每层的基础持续时间延长至 '+sec(w.poisonCapDuration)+'。';
     }
     if(i===1){
@@ -430,7 +432,7 @@ const PaperHeroBudget=(()=>{
      '狙击全场当前生命值最低的敌人，造成 '+pct(total('ult',l))+' 攻击力的伤害。命中存活目标后施加 '+sec(gunslinger.woundSeconds)+' 重伤：无法获得治疗或新护盾。'
     ][i];capstone='';break;
    case 'hunter':
-    mechanic=['自身暴击率 +'+pct(duo.crit[l])+'，暴击伤害 150%。'+(f?'攻击力最高的其他存活友军也获得 +15% 暴击率。':''),
+    mechanic=['普攻暴击率 +'+pct(duo.basicCrit(l))+'，普攻暴击伤害 300%；主动技能暴击率 '+pct(duo.crit[l])+'、暴击伤害 150%。'+(f?'攻击力最高的其他存活友军也获得 +15% 暴击率。':''),
      '沿直线释放贯穿箭，对接触到的敌人各造成 '+pct(total('skill',Math.min(4,l)))+' 攻击力的伤害。冷却 8 秒。'+(f?'命中的敌人额外眩晕 2 秒。':''),
      '向空中发射 8 支箭，每支造成 '+out(.65*redesignGrowth(l))+' 攻击力的伤害。'+(f?'每支箭额外获得 20 个百分点的暴击率。':'')][i];
     capstone=['其他攻击力最高友军获得 15% 暴击率','命中眩晕 2 秒','箭雨每箭额外 +20 个百分点暴击率'][i];break;
@@ -441,7 +443,7 @@ const PaperHeroBudget=(()=>{
     capstone=['暂未指定额外质变','开战立即施放一次','首击击杀后，对合法目标追加一次'][i];break;
    case 'ember':
     mechanic=[
-      '每次造成伤害叠加一层持续 2 秒的灼烧，每层独立，累计造成该次有效伤害 '+pct(.20*g)+' 的伤害。',
+      '每次命中叠加一层持续 2 秒的灼烧，每层独立。累计额外伤害：普攻为本次有效伤害的 '+pct(attackPassive(l))+'，主动技能为 '+pct(.20*g)+'。',
       '向当前目标与其半径 3 内至多两名随机敌人各发一颗火球。选 1 人伤害 '+out(2*g)+'，2 人各 '+out(1.5*g)+'，3 人各 '+out(4/3*g)+' 攻击力。冷却 8 秒。',
       '从自身向敌方后沿水平推出宽 4 单位的火浪，扫到的敌人各受 '+out(10/3*g)+' 攻击力伤害。'
     ][i];capstone='尚未指定额外质变';break;
@@ -471,7 +473,7 @@ const PaperHeroBudget=(()=>{
     ][i];capstone=['普攻分裂至额外两人，每发 50% 伤害','开战自动施放单体虚弱','沉睡最多 6 秒，无治疗增益'][i];break;
    case 'cleric':
     mechanic=[
-      '每次完成普攻为生命比例最低的友军回复 '+pct(.30*g)+' 攻击力生命。'+(f?'自身造成的所有治疗提高 15%。':''),
+      '每次完成普攻为生命比例最低的友军回复 '+pct(clericBasicHeal(l))+' 攻击力生命。'+(f?'自身造成的所有治疗提高 15%。':''),
       '为生命比例最低的友军立即回复 '+out(1.8*g)+' 攻击力生命。冷却 8 秒。'+(f?'先清除该目标全部可净化的负面状态。':''),
       '全队 10 秒内每秒各回复 '+out(.09*g)+' 攻击力生命。'
     ][i];capstone=['自身施加的所有治疗 +15%','治疗前清除目标所有可净化的负面状态','尚未指定额外质变'][i];break;
@@ -483,7 +485,7 @@ const PaperHeroBudget=(()=>{
  function bardDescription(i,l){
   if(i===2){
    const duration=bard.chordDuration[l],pulses=Math.round(duration/bard.chordTick);
-   const mechanic='原地引导 '+sec(duration)+'，每 '+sec(bard.chordTick)+' 演奏一次，共 '+pulses+' 次。按进攻、治疗、怒气顺序循环，不影响普攻轮奏。每次给最多 2 名不同的存活友方英雄同种音符，可选自己。优先照顾本次没收到该音符的人，进攻音符也优先未获得该攻击增益的英雄。怒气音符先选怒气未满者；没有足够的目标时也能给满怒者净化。每位接收者随机解除 1 项可净化的减益，音符数值随轮奏等级。被硬控打断后停止。';
+   const mechanic='原地引导 '+sec(duration)+'，每 '+sec(bard.chordTick)+' 演奏一次，共 '+pulses+' 次。按进攻、治疗、怒气顺序循环，不影响普攻轮奏。每次给最多 2 名不同的存活友方英雄同种音符，可选自己。优先照顾本次没收到该音符的人，进攻音符也优先未获得该攻击增益的英雄。怒气音符先选怒气未满者；没有足够的目标时也能给满怒者净化。每位接收者随机解除 1 项可净化的减益，音符数值随轮奏等级；和弦的治疗和普攻轮奏独立定标。被硬控打断后停止。';
    const extra=bard.chordDuration[5]-bard.chordDuration[4];
    const capstone='引导延长 '+sec(extra)+'，总计 '+sec(bard.chordDuration[5])+'、'+Math.round(bard.chordDuration[5]/bard.chordTick)+' 次演奏。';
    return Object.freeze({mechanic,capstone,budget:total('ult',l),level:l});
@@ -491,7 +493,7 @@ const PaperHeroBudget=(()=>{
   const f=isCapstone(l),kind=i===0?'basic':'skill';
   const capstone=i===0?'同一种音符按原有优先顺序额外传给另一名友方英雄，最多覆盖 2 名不同目标。':'';
   const mechanic=i===0
-   ? '每 '+bard.basicInterval+' 次普攻依次演奏进攻、治疗、怒气音符。进攻：攻击力最高的友军攻击力提高 '+pct(bard.attackNote[l])+'，基础持续 '+sec(bard.toneAttackSeconds)+'。治疗：生命比例最低的友军回复吟游诗人 '+pct(bard.healNote[l])+' 攻击力的生命。怒气：怒气最高且未满的友军回复 '+bard.rageNote[l]+' 点。三种音符都可选自己，不选机械。'+(f?capstone:'')
+   ? '每 '+bard.basicInterval+' 次普攻依次演奏进攻、治疗、怒气音符。进攻：攻击力最高的友军攻击力提高 '+pct(bard.attackNote[l])+'，基础持续 '+sec(bard.toneAttackSeconds)+'。治疗：生命比例最低的友军回复吟游诗人 '+pct(bard.passiveHealNote(l))+' 攻击力的生命。怒气：怒气最高且未满的友军回复 '+bard.rageNote[l]+' 点。三种音符都可选自己，不选机械。'+(f?capstone:'')
    : '自己和攻击力最高的另一名友方英雄攻击速度提高 '+pct(bard.haste[l])+'，基础持续 '+sec(bard.hasteSeconds)+'。没有其他存活英雄时只对自己生效。基础冷却 '+sec(bard.songCooldown)+'。';
   return Object.freeze({mechanic,capstone,budget:total(kind,l),level:l});
  }
@@ -518,7 +520,7 @@ const PaperHeroBudget=(()=>{
   }
   upgrades.set(key,null);return null;
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,iceTick,mech,alchemy,captain,axeman,witchdoctor,bard,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe,nextUpgrade});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,ice,iceTick,mech,alchemy,captain,axeman,witchdoctor,bard,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe,nextUpgrade});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

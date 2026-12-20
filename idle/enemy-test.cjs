@@ -61,6 +61,7 @@ for(const [id,q] of Object.entries(E.cards)){
   r.stage=i;
   for(let seed=1;seed<=200;seed++){r.enemySeed=seed;if(E.draw(P.stages[i],3,E.seeded(seed,i)).some(x=>x.id===id))break outer}
  }
+ let basicDamage=0;
  for(const kind of ['basic','skill','ult']){
   const b=P.battle(r),caster=b.units.find(x=>!x.ally&&x.id===id);assert.ok(caster,id);
   const victim=b.units[0];
@@ -68,11 +69,24 @@ for(const [id,q] of Object.entries(E.cards)){
   caster.x=victim.x;caster.y=victim.y-.8;caster.cd=0;
   if(kind==='ult')caster.rage=100;
   if(kind==='skill'){caster.skill=0;caster.hits=q.skill.every-1}
+  const hpBefore=caster.hp,shieldBefore=caster.shield;
   b.step();
   const event=kind==='skill'&&q.skill.every?'basic':kind;
   assert.ok(b.events.some(e=>e.u===caster.key&&e.kind===event),id+' '+event);
   if(kind==='ult')assert.equal(caster.rage,0);
   if(event==='basic')assert.ok(Math.abs(caster.rage-(3+4.5*.05))<1e-8);
+  if(kind==='basic')basicDamage=caster.stats.damage;
+  if(kind==='skill'&&q.skill.every){
+   if(q.skill.kind==='hit')near(caster.stats.damage,basicDamage*(1+q.skill.every));
+   if(q.skill.kind==='shield')near(caster.shield-shieldBefore,caster.power*q.skill.every*1.25);
+   if(q.skill.kind==='selfheal')near(caster.hp-hpBefore,caster.power*q.skill.every*.9);
+   if(q.skill.kind==='mark'){
+    assert.equal(victim.timed.marked.length,1);
+    near(victim.timed.marked[0].strength,2/3);
+    near(victim.timed.marked[0].until-b.time,3);
+    near(caster.stats.damage,basicDamage);
+   }
+  }
   if(kind==='skill'||kind==='ult'){
    const move=q[kind];
    const fx=({hit:'hit',weak:'hit',mark:'mark',stun:'stun',area:'hit',heal:'heal',selfheal:'heal',shield:'shield',anthem:'anthem',all:'hit',allstun:'stun'})[move.kind];

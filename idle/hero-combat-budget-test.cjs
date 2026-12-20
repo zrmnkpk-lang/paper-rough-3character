@@ -4,7 +4,7 @@ const Budget=require('./hero-combat-budget.js');
 const ids=['warden','hunter','ember','paladin','gunslinger','frostmage','cleric','axeman','swordsman','druid','bard','nightwatch','captain','alchemist','blossom','witchdoctor','tinkerer','stormcaller'];
 const by=f=>(a,b)=>f(a)-f(b),low=by(a=>a.hp/a.max);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
-Budget.tiers.basic.forEach((v,i)=>close(v,[.4,.5,.6,.7,.8,1][i]));
+Budget.tiers.basic.forEach((v,i)=>close(v,[1,1.25,1.5,1.75,2,2.5][i]));
 assert.deepEqual(Budget.tiers.skill,[3,3.75,4.5,5.25,6,7.5]);
 assert.deepEqual(Budget.tiers.ult,[8,10,12,14,16,20]);
 [0,1,.75,2/3,2/3,2/3].forEach((x,n)=>close(Budget.multiFactor(n),x));
@@ -37,7 +37,7 @@ for(const id of ids)for(let l=0;l<=Budget.skillCap;l++)for(const [i,k] of ['basi
 assert.match(Budget.describe('axeman','ult',5).mechanic,/半径 1.8.*0.5 秒.*共 4 次/);
 assert.equal(Budget.EFFECT_BUDGET.hpAttackRatio,30);
 assert.equal(Budget.EFFECT_BUDGET.ragePoint,.075);
-assert.match(Budget.describe('ember','passive',1).mechanic,/累计造成该次有效伤害 20%/);
+assert.match(Budget.describe('ember','passive',1).mechanic,/普攻为本次有效伤害的 125%，主动技能为 20%/);
 const shield=fake('tinkerer','ult',0,1).actions.filter(q=>q.x==='shield');
 assert.equal(shield.length,2);
 for(const a of shield)close(a.k,50*5*.75);
