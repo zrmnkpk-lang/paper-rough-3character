@@ -25,11 +25,11 @@ for(const [level,lead] of [[1,'bard'],[5,'bard'],[1,'cleric']]){
   if(tone==='attack') {
    a.deepEqual(notes.map(e=>e.v),level===5?[x.key,u.key]:[x.key]);
    for(const e of notes)near(e.duration,lead==='bard'?7.5:6);
-   near(x.power,150*(level===5?1.40:1.25));
+   near(x.power,150*(level===5?2.875:2.25));
   }
   if(tone==='heal'){
    a.deepEqual(notes.map(e=>e.v),level===5?[y.key,u.key]:[y.key]);
-   near(y.hp,4000+u.power*(level===5?5.4:3.375));
+   near(y.hp,4000+u.power*(level===5?5.0625:3.375));
   }
   if(tone==='rage'){
    a.deepEqual(notes.map(e=>e.v),level===5?[x.key,y.key]:[x.key]);near(x.rage,100);
@@ -45,7 +45,7 @@ for(const lead of ['bard','cleric']){
  const cues=run(.6).filter(e=>e.kind==='bardMarch');
  a.deepEqual(cues.map(e=>e.v),[u.key,x.key]);
  for(const e of cues)near(e.until-e.at,lead==='bard'?10:8);
- near(u.timed.haste[0].strength,.3);near(x.timed.haste[0].strength,.3);
+ near(u.timed.haste[0].strength,1.40625);near(x.timed.haste[0].strength,1.40625);
  a.equal(y.haste,undefined);
 }
 for(const lead of ['bard','paladin']){

@@ -24,7 +24,7 @@ function cast(l,count,loseSecond=false){
  A.deepEqual(hits.map(e=>e.v).sort(),want);
  return {hits,power:u.power};
 }
-const expected=[2,2.5,10/3,25/6,5,5];
+const expected=[2,2.5,3,3.5,4,5];
 for(const [level,mult] of expected.entries())for(const n of [1,2,3]){
  const {hits,power}=cast(level,n);
  hits.forEach(e=>close(-e.delta,mult*power,'level '+level+' / '+n+' targets'));
@@ -34,5 +34,5 @@ hits.forEach(e=>close(-e.delta,2*power,'no compensation for a projectile lost in
 A.match(B.describe('ember','skill',0).mechanic,/每颗火球造成 200% 攻击力伤害，不随命中人数变化/);
 A.match(C.brief(B,'ember','skill',0),/每颗火球伤害 200%/);
 A.deepEqual(C.changes(B,'ember','skill',B.nextUpgrade('ember','skill',0)),['每颗火球伤害 200% → 250%']);
-A.equal(B.nextUpgrade('ember','skill',4),null);
+A.equal(B.nextUpgrade('ember','skill',4).to,5);
 console.log('Ember: all six ranks, 1/2/3 targets, lost target during flight, fixed per-orb UI and reward copy.');

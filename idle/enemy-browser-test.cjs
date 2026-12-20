@@ -11,6 +11,9 @@ const url=f=>process.env.ENEMY_GAME_URL?new URL(f,process.env.ENEMY_GAME_URL).hr
    await pg.goto(url('enemy-review.html'));
    assert.equal(await pg.locator('.card').count(),51);
    assert.equal(await pg.locator('.enemy-standard > div').count(),2);
+   for(const [id,text] of [['root-pikeman','26.67%'],['briarling','25%'],['wood-oracle','106.67%']]){
+    assert.ok((await pg.locator('.card[data-id="'+id+'"]').innerText()).includes(text));
+   }
    assert.match(await pg.locator('.enemy-rule').innerText(),/不露正常人脸.*更灰的纸边/);
    assert.equal(await pg.locator('#enemy-paper-cut').count(),1);
    assert.match(await pg.locator('.figure img').first().evaluate(i=>getComputedStyle(i).filter),/#enemy-paper-cut/);
@@ -32,7 +35,7 @@ const url=f=>process.env.ENEMY_GAME_URL?new URL(f,process.env.ENEMY_GAME_URL).hr
    const hp=await pg.locator('.card dd').first().innerText();
    await pg.locator('#stage').selectOption('16');
    assert.notEqual(await pg.locator('.card dd').first().innerText(),hp);
-   assert.match(await pg.locator('#rule').innerText(),/\+45%.*100%/);
+   assert.match(await pg.locator('#rule').innerText(),/\+18%.*100%/);
    if(process.env.ENEMY_SHOTS)await pg.screenshot({path:path.join(process.env.ENEMY_SHOTS,'gallery-'+viewport.width+'.png')});
    await pg.goto(url('index.html'));
    await pg.evaluate(()=>{

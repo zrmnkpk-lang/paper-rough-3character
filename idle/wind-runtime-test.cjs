@@ -60,7 +60,7 @@ function scene({lead='stormcaller',levels=[1,1,1]}={}){
  const hits=events.filter(e=>e.u===u.key&&e.kind==='hit');
  for(const q of foes){
   assert.equal(hits.filter(e=>e.v===q.key).length,5);
-  close(q.max-q.hp,u.power*3.5);
+  close(q.max-q.hp,u.power*(20/3-2.25-17/60));
   close(q.y,2);
  }
  assert.deepEqual(events.filter(e=>e.kind==='wind-drain').map(e=>e.amount),[30,30,30]);
@@ -74,7 +74,7 @@ function scene({lead='stormcaller',levels=[1,1,1]}={}){
  assert.deepEqual(events.filter(e=>e.kind==='wind-exhaust').map(e=>e.v),[foes[0].key,foes[2].key]);
  assert.deepEqual(events.filter(e=>e.kind==='stun').map(e=>e.v),[foes[0].key]);
  const stun=events.find(e=>e.kind==='stun');close(stun.until-stun.at,3);
- close(foes[0].max-foes[0].hp,u.power*10);close(foes[1].max-foes[1].hp,u.power*7);
+ close(foes[0].max-foes[0].hp,u.power*7.95);close(foes[1].max-foes[1].hp,u.power*4.95);
 }
 {
  const {u,foes,run,cast}=scene({lead:'cleric'});

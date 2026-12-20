@@ -51,7 +51,7 @@ function scene({lead='frostmage',levels=[1,1,1]}={}){
  for(const q of foes.slice(0,2)){close(q.max-q.hp,u.power*1.125*6);assert.equal(q.chill,60);}
  assert.equal(foes[2].hp,foes[2].max);
 }
-for(const [lv,length,damage] of [[1,5,5/3],[5,7,8/3]]){
+for(const [lv,length,damage] of [[1,5,5/3],[5,7,50/21]]){
  const {b,u,foes,run,cast}=scene({lead:'cleric',levels:[1,1,lv]});
  const positions=[-.6,5.55,5.95];
  foes.forEach((q,i)=>Object.assign(q,{x:2.6,y:positions[i]}));

@@ -15,7 +15,7 @@ const url=process.env.EFFECTIVE_REWARD_URL||pathToFileURL(path.join(__dirname,'i
     rewardPage(P.stages[0]);
    });
    const text=await page.locator('.reward-choice .reward-changes').allTextContents();
-   assert.match(text[0],/每秒治疗 30% → 40%/);assert.equal(text[1],'开战自动施放一次');assert.match(text[2],/0% → 3%/);
+   assert.match(text[0],/每秒治疗 30% → 36%/);assert.equal(text[1],'开战自动施放一次');assert.match(text[2],/0% → 3%/);
    assert.ok(!(await page.locator('.reward-choice').allTextContents()).join(' ').includes('Lv.'));
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
    const description=await page.evaluate(()=>info('alchemist'));

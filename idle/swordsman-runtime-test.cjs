@@ -12,7 +12,7 @@ function scene({rank=1,lead='swordsman',seed=23}={}){
  const cast=(w,kind='basic')=>{Object.assign(w,{cd:0,skill:kind==='skill'?0:200,rage:kind==='ult'?100:0});const e=run(.05);if(!w.swordFlurry)w.cd=200;return e;};
  return {b,u,allies,foes,run,cast};
 }
-for(const [rank,threshold,heal] of [[1,5,450],[5,4,900]]){
+for(const [rank,threshold,heal] of [[1,5,562.5],[5,4,900]]){
  const {u,cast}=scene({rank});u.hp=9000;
  for(let i=1;i<=threshold;i++){
   const e=cast(u);a.equal(e.filter(x=>x.kind==='swordRenew').length,Number(i===threshold));
@@ -34,7 +34,7 @@ for(const lead of ['swordsman','bard']){
    const hp=u.hp,oldCd=u.cd,events=cast(e),blocked=events.some(evt=>evt.kind==='swordCounter');
    near(u.cd,oldCd-.05);
    if(blocked){
-    blocks++;near(u.hp,hp+(u.hits%5===0?450:0));
+    blocks++;near(u.hp,hp+(u.hits%5===0?562.5:0));
     a.equal(events.filter(evt=>evt.kind==='hit'&&evt.u===u.key&&evt.v===e.key&&evt.swordStrike==='counter').length,1);
     a.ok(!events.some(evt=>evt.kind==='basic'&&evt.u===u.key));
    }else a.ok(u.hp<hp);
@@ -60,9 +60,9 @@ for(const lead of ['swordsman','bard']){
  const all=[...events,...run(.05)];
  const flashes=all.filter(e=>e.kind==='swordFlash'),swings=all.filter(e=>e.kind==='hit'&&e.swordStrike==='flash');
  a.equal(flashes.length,7);a.equal(swings.length,7);a.ok(new Set(flashes.map(e=>e.v)).size>1);
- flashes.forEach((e,i)=>{near(e.at-start.at,(i+1)*.2);a.equal(e.index,i+1);a.equal(e.v,swings[i].v);near(swings[i].amount,100);});
+ flashes.forEach((e,i)=>{near(e.at-start.at,(i+1)*.2);a.equal(e.index,i+1);a.equal(e.v,swings[i].v);near(-swings[i].delta,(10-21*.075-1.4*.75/2)/7*100);});
  a.ok(all.some(e=>e.kind==='swordFlurryEnd'));
- a.equal(u.hits,10);near(u.hp,9900);
+ a.equal(u.hits,10);near(u.hp,10000);
  near(u.rage,7*P.rageBudget.attack+1.4*P.rageBudget.natural);
  const post=cast(target);a.ok(post.some(e=>e.kind==='hit'&&e.v===u.key),'immune only during the flurry');
 }

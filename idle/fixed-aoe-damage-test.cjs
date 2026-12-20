@@ -18,13 +18,13 @@ for(const rank of [0,1,2,3,4,5])for(let n=1;n<=5;n++){
  b.step();const caught=b.events.filter(e=>e.kind==='root'&&e.u===druid.key);
  assert.equal(caught.length,Math.min(n,rank===5?5:3));
  const dot=[];while(b.time<4.7){b.step();dot.push(...b.events.filter(e=>e.kind==='hit'&&e.dot&&e.u===druid.key));}
- for(const q of foes.slice(0,n))eq(dot.filter(e=>e.v===q.key).reduce((sum,e)=>sum-e.delta,0),caught.some(e=>e.v===q.key)?[200,250,300,350,400,240][rank]:0);
+ for(const q of foes.slice(0,n))eq(dot.filter(e=>e.v===q.key).reduce((sum,e)=>sum-e.delta,0),caught.some(e=>e.v===q.key)?(rank===5?(16*2/3-4*.375)*3/5:8*[1,1.25,1.5,1.75,2][rank]*2/3-[2,2.5,3,3.5,4][rank]*.375)*100:0);
 }
 for(const {id,stage,slot,amount,cap} of [
  {id:'marsh-caller',stage:0,slot:'skill',amount:225,cap:2},
  {id:'marsh-caller',stage:0,slot:'ult',amount:800*2/3,cap:3},
  {id:'boss',stage:31,slot:'ult',amount:800*2/3,cap:5},
- {id:'regent',stage:47,slot:'ult',amount:640*2/3,cap:5}
+ {id:'regent',stage:47,slot:'ult',amount:100*(8*2/3-(10/9)/2*1.2*(206/6)/54),cap:5}
 ])for(let n=1;n<=5;n++){
  const {b,heroes,foes}=fixture(stage,id);
  const v=foes.find(q=>q.id===id);assert(v,id);
@@ -33,6 +33,16 @@ for(const {id,stage,slot,amount,cap} of [
  const hits=b.events.filter(e=>e.kind==='hit'&&e.u===v.key);
  assert.equal(hits.length,Math.min(n,cap),id+'/'+slot+' with '+n+' targets');
  hits.forEach(e=>eq(-e.delta,amount));
- if(id==='regent')hits.forEach(e=>eq(b.units[e.v].stun-b.time,(5/3)*P.multiFactor(n)));
+ if(id==='regent')hits.forEach(e=>eq(b.units[e.v].stun-b.time,10/9));
 }
-console.log('Fixed AoE damage: Lv4/5 vines, 2/3-target enemy circles, both global boss hits at 1–5 targets; original seal stun preserved.');
+for(let n=1;n<=5;n++){
+ const {b,foes}=fixture(15,'wood-oracle');
+ const singer=foes.find(v=>v.id==='wood-oracle');assert(singer);
+ const available=[singer,...foes.filter(v=>v!==singer)].slice(0,n);
+ foes.filter(v=>!available.includes(v)).forEach(v=>{v.hp=0});
+ singer.cd=0;singer.rage=100;b.step();
+ const events=b.events.filter(e=>e.u===singer.key&&e.kind==='anthem');
+ assert.equal(events.length,available.length);
+ for(const ev of events){eq(ev.strength,16/15);eq(ev.until-b.time,10);}
+}
+console.log('Fixed AoE damage: Lv4/5 vines, 2/3-target enemy circles, both global boss hits at 1–5 targets; seal control is also fixed.');

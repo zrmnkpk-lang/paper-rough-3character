@@ -19,10 +19,12 @@ function fixture(lead,heroes,stage=0){
  return {b,u,v,boss};
 }
 for(const [kind,mult] of [['skill',3],['ult',8]]){
- const {b,u,v}=fixture('swordsman',['swordsman','paladin','ember']);
- Object.assign(u,{cd:0,stun:0,skill:kind==='skill'?0:200,rage:kind==='ult'?100:0});
+ const {b,u,v}=fixture('paladin',['paladin','gunslinger','ember']);
+ const gun=b.units.find(q=>q.id==='gunslinger');
+ b.units.filter(q=>!q.ally&&q!==v).forEach(q=>q.hp=0);
+ Object.assign(gun,{cd:0,stun:0,skill:kind==='skill'?0:200,rage:kind==='ult'?100:0});
  Object.assign(v,{hp:5000,max:5000});
- b.step();close(5000-v.hp,u.power*mult);
+ while(b.time<1.4)b.step();close(5000-v.hp,gun.power*mult);
 }
 {
  const {b,u,boss}=fixture('swordsman',['swordsman','paladin','ember'],15);
@@ -31,8 +33,8 @@ for(const [kind,mult] of [['skill',3],['ult',8]]){
 }
 {
  const {b,u}=fixture('paladin',['paladin','ember','druid']);
- u.skills[1]=1;b.step();close(u.shield,29*2*1.5*1.25*1.30);
- A.match(B.describe('paladin','skill',1).mechanic,/375%/);
+ u.skills[1]=1;b.step();close(u.shield,29*B.supportAudit.paladinGuard(1)*1.25*1.30);
+ A.match(B.describe('paladin','skill',1).mechanic,/468.75%/);
  A.match(B.describe('ember','skill',1).mechanic,/每颗火球造成 250%/);
  A.match(B.describe('warden','ult',5).mechanic,/1600%.*800%/);
 }

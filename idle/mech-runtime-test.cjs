@@ -53,7 +53,7 @@ for(const [p,z,count,duration] of [[1,1,1,25],[5,5,2,20]]){
  const towers=b.units.filter(u=>u.summon==='tower');assert.equal(towers.length,count);
  assert(towers.every(q=>q.y>hero.y&&q.hp===q.max&&q.rage===0&&P.insideArena(q.x,q.y)));
  for(const q of towers){
-  close(q.expires-q.at,duration);close(q.max,hero.max*.1);close(q.power,base*(z===5?1:.5));
+  close(q.expires-q.at,duration);close(q.max,hero.max*.1);close(q.power,base*(z===5?20/15:10/12.5));
   close(q.delay,P.heroes.tinkerer.delay*P.attackIntervalScale);
   const aims=events.filter(e=>e.u===q.key&&e.kind==='mech-aim'), shots=events.filter(e=>e.u===q.key&&e.kind==='mech-shot');
   assert(aims.length>=2&&shots.length>=2);close(shots[0].at-aims[0].at,.31);

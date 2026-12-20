@@ -157,7 +157,7 @@ const Paper = (() => {
   const oldBoosts=Array.isArray(r.boost)&&r.boost.length<blessings.length&&!r.blessingVersion;
   const oldHealth=(r.healthVersion||0)<healthVersion;
   const oldHpLevel=oldBlessingLevel(r,0);
-  const oldRewards=!r.rewardTierVersion,oldSkillRewards=!r.effectiveSkillRewardVersion;
+  const oldRewards=!r.rewardTierVersion,oldSkillRewards=(r.effectiveSkillRewardVersion??0)<2;
   r.attributeBoost=Array.isArray(r.attributeBoost)?blessings.map((_,i)=>safeUnits(r.attributeBoost[i])):
     blessings.map((b,i)=>Math.round(oldBlessingLevel(r,i)*(b.legacyRate??b.rate)*attributeUnits));
   delete r.boost;
@@ -208,7 +208,7 @@ const Paper = (() => {
     r.offer=lost;
     if(!lost.length)advanceReward(r,next);
    }
-   r.effectiveSkillRewardVersion=1;
+   r.effectiveSkillRewardVersion=2;
    return r;
   };
   if(r.campaign===3)return finish();
@@ -233,7 +233,7 @@ const Paper = (() => {
  }
  const seedForRun=()=>Math.floor(Math.random()*4294967296);
  const isLate=r=>r.party.length===4&&r.phase==='recruit';
- function run(lead,excluded=[]){return {campaign:3,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,effectiveSkillRewardVersion:1,blessingVersion:1,healthVersion,captainRedesignVersion:1,mechVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
+ function run(lead,excluded=[]){return {campaign:3,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,effectiveSkillRewardVersion:2,blessingVersion:1,healthVersion,captainRedesignVersion:1,mechVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
  const mechStat=p=>p.id==='tinkerer'?1+mech.ascension[heroBudget.level(p.skills?.[0])]:1;
  const maxHP=(r,p)=>{
   const melee=meleeRoster.has(p.id);
@@ -544,7 +544,7 @@ const Paper = (() => {
   }
   function burn(u,v,dealt){
    const duration=debuffDuration(u,v,2),layer={until:t+duration};
-   const tickScale=action==='basic'?heroBudget.attackPassive(u.skills[0])/2:.10*sg(u.skills[0]);
+   const tickScale=action==='basic'?heroBudget.factors[level(u.skills[0])]/2:.10*sg(u.skills[0]);
    v.burns.push(layer);v.burnStacks=v.burns.length;v.burn=Math.max(v.burn,layer.until);
    emit('burn',u,v,0,0,{until:v.burn,stacks:v.burnStacks});
    for(let n=1;n<=2;n++)queue(duration*n/2,()=>{
@@ -592,7 +592,7 @@ const Paper = (() => {
    if(!v.hp){stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');}
    if(dealt>0){
     if(v.sleep>t&&t+1e-8>=v.sleepEffect?.wakeAt){v.sleep=0;v.sleepEffect=null;emit('wake',u,v);}
-    if(v.hp&&nightGuard&&!dot&&!reflect&&combatRng()<.20)shield(v,v,v.power*.50*sg(v.skills[0]),16,'nightwatch-hit');
+    if(v.hp&&nightGuard&&!dot&&!reflect&&combatRng()<.20)shield(v,v,v.power*heroBudget.supportAudit.watchProcWard(v.skills[0]),16,'nightwatch-hit');
     if(v.hp&&targeted&&u.ally&&u.id==='stormcaller'){
      const until=t+debuffDuration(u,v,wind.passiveSeconds);
      const fresh=!(v.attackSlow>t);
@@ -673,12 +673,12 @@ const Paper = (() => {
       case 'weakness':if(m.value)hit(v,m.value);boon('weakness',u,v,m.seconds,m.amount);break;
       case 'stun':hit(v,m.value);stop(v);break;
       case 'all':foes().forEach(q=>hit(q,m.damagePerTarget));break;
-      case 'allstun':forGroup(foes(),(q,f)=>{hit(q,m.damagePerTarget);stop(q,f)});break;
+      case 'allstun':foes().forEach(q=>{hit(q,m.damagePerTarget);stop(q)});break;
       case 'area':foes().filter(q=>gap(q,v)<m.seconds).sort(by(q=>gap(q,v))).slice(0,m.count).forEach(q=>hit(q,m.damagePerTarget));break;
       case 'shield':shield(u,u,(m.basis==='attack'?power:u.max)*m.value);break;
       case 'heal':forGroup(team().filter(q=>q.hp<q.max).sort(low).slice(0,m.count),(q,f)=>heal(u,q,power*m.value*f));break;
       case 'selfheal':heal(u,u,power*m.value);break;
-      case 'anthem':forGroup(team(),(q,f)=>boon('anthem',u,q,m.seconds,(m.amount??.25)*f));break;
+      case 'anthem':team().forEach(q=>boon('anthem',u,q,m.seconds,m.amount));break;
      }
     }
     if(kind==='basic'){
@@ -900,7 +900,8 @@ const Paper = (() => {
     const targets=foes();if(!targets.length)return;
     const center=enemyCenter(targets);
     const fly=()=>foes().filter(q=>gap(center,q)<=wind.vortexRadius+clockEps);
-    const apply=(q,x,sustained=false)=>hit(q,x*sg(z)/heroBudget.effectScale('ult'),{projectileResolved:true,sustained});
+    const parts=heroBudget.windUltParts(z);
+    const apply=(q,x,sustained=false)=>hit(q,x/heroBudget.effectScale('ult'),{projectileResolved:true,sustained});
     emit('wind-vortex',u,u,0,0,{dst:center,radius:wind.vortexRadius,duration:wind.vortexSeconds});
     for(let i=1;i<=20;i++)queue(i/10,()=>{
      for(const q of fly()){
@@ -909,16 +910,16 @@ const Paper = (() => {
      }
     });
     for(let i=1;i<=4;i++)queue(i*wind.vortexTick,()=>{
-     fly().forEach(q=>apply(q,wind.vortexTickDamage,true));
+     fly().forEach(q=>apply(q,parts.tick,true));
     });
     queue(wind.vortexSeconds,()=>{
      emit('wind-burst',u,u,0,0,{dst:center,radius:wind.vortexRadius});
      for(const q of fly()){
       const empty=windDrain(u,q,is5(z)?wind.vortexDrainPlus:wind.vortexDrain);
-      apply(q,wind.vortexBurst);
+      apply(q,parts.burst);
       if(is5(z)&&empty&&q.hp){
        emit('wind-exhaust',u,q);
-       apply(q,wind.vortexExtra);
+       apply(q,parts.extra);
        if(q.hp)stun(u,q,t+wind.vortexStun);
       }
      }
@@ -1244,16 +1245,17 @@ const Paper = (() => {
    }).slice(0,count);
   }
   function bardNote(u,q,tone,power,rank,fromChord=false){
+   const chord=fromChord?heroBudget.chordNote(u.skills[2]):null;
    if(fromChord)chordClean(u,q);
    if(tone==='attack'){
-    const duration=buffDuration(q,bardKit.toneAttackSeconds),strength=bardKit.attackNote[rank];
+    const duration=buffDuration(q,bardKit.toneAttackSeconds),strength=chord?chord.attack:bardKit.attackNote[rank];
     timed('bardAttack',u,q,t+duration,strength);
     emit('bardNote',u,q,0,0,{tone,strength,duration,until:q.bardAttack});
    }else if(tone==='heal'){
-    const healing=power*(fromChord?bardKit.healNote[rank]:bardKit.passiveHealNote(rank));
+    const healing=power*(chord?chord.heal:bardKit.passiveHealNote(rank));
     emit('bardNote',u,q,healing,0,{tone});heal(u,q,healing/heroBudget.effectScale(action));
    }else{
-    const amount=Math.max(0,Math.min(bardKit.rageNote[rank],rageBudget.cap-q.rage));
+    const amount=Math.max(0,Math.min(chord?chord.rage:bardKit.rageNote[rank],rageBudget.cap-q.rage));
     q.rage+=amount;emit('bardNote',u,q,amount,0,{tone});
     if(amount>clockEps)emit('gift',u,q,amount);
    }
@@ -1367,7 +1369,7 @@ const Paper = (() => {
   function swordBasic(u,v,hit,strike){
    const rank=level(u.skills[0]),threshold=is5(rank)?swordKit.healEveryCap:swordKit.healEvery;
    u.hits++;
-   hit(v,1,strike?{swordStrike:strike,projectileResolved:true}:undefined);
+   hit(v,strike==='flash'?swordKit.flurryDamage[level(u.skills[2])]:1,strike?{swordStrike:strike,projectileResolved:true}:undefined);
    if(u.hp<u.max-clockEps&&u.hp>0&&u.hits%threshold===0){
     const before=u.hp;
     heal(u,u,u.power*swordKit.heal[rank]/heroBudget.effectScale(action));
@@ -1466,18 +1468,18 @@ const Paper = (() => {
     case 'hunter':return arrowPierce(u,v,m,hit);
     case 'warden':return queue(.53,()=>{if(hardStopped(u))return;const q=lowestEnemy(u);if(shadow(u,q,'skill'))haste(u,u,heroBudget.duo.wardenHasteSeconds,heroBudget.duo.wardenHaste,'warden.skill');});
     case 'paladin':return paladinGuard(u);
-    case 'nightwatch':{const q=challenger(u);if(q&&taunt(u,q,10))shield(u,u,power*strength,16,'nightwatch-act',true);return}
+    case 'nightwatch':{const q=challenger(u);if(q&&taunt(u,q,10))shield(u,u,power*heroBudget.supportAudit.watchActiveWard(m)/heroBudget.effectScale('skill'),16,'nightwatch-act',true);return}
     case 'druid':{
      const selected=front(u,is5(m)?2:1,false);
-     heal(u,selected[0],power*1.35*strength);
-     selected.forEach((q,i)=>{q.thorns=t+buffDuration(q,10);q.thornEffect={source:u,amount:power*(i?.375:.45*strength)*heroBudget.effectScale('skill')};emit('thorns',u,q,0,0,{until:q.thorns});});
+     heal(u,selected[0],power*heroBudget.supportAudit.druidHeal(m)/heroBudget.effectScale('skill'));
+     selected.forEach((q,i)=>{q.thorns=t+buffDuration(q,10);q.thornEffect={source:u,amount:power*(i?heroBudget.supportAudit.druidExtraThorn:heroBudget.supportAudit.druidThorn(m))};emit('thorns',u,q,0,0,{until:q.thorns});});
      return;
     }
     case 'blossom':{const q=strongest(u);if(q)boon('weakness',u,q,7,heroBudget.blossomWeakness(m));return}
     case 'cleric':{
      const q=v;if(!q?.hp)return;
      if(is5(m)&&hasDebuff(q))clean(u,q);
-     heal(u,q,power*heroBudget.support.clericBurst*strength);return;
+     heal(u,q,power*heroBudget.supportAudit.clericBurst(m)/heroBudget.effectScale('skill'));return;
     }
     case 'ember':{
      if(!v?.hp)return;
@@ -1508,18 +1510,18 @@ const Paper = (() => {
      });
     });
     case 'paladin':{
-     const allies=alive(u.ally),scaled=multiFactor(allies.length)*strength;
+     const allies=alive(u.ally),scaled=heroBudget.supportAudit.paladinWard(z)/heroBudget.effectScale('ult');
      allies.forEach(q=>{
       const ward=shield(u,q,power*scaled,6,'paladin-ult',true);
       if(is5(z))immune(u,q,t+2);
       if(!ward||q.summon)return;
       const version=ward.generation;
-      buffTicks(ward.until-t,2,(fraction)=>{if(q.hp&&ward.generation===version&&ward.left>clockEps&&q.wards.includes(ward))heal(u,q,power*.1*strength*fraction);},true);
+      buffTicks(ward.until-t,2,(fraction)=>{if(q.hp&&ward.generation===version&&ward.left>clockEps&&q.wards.includes(ward))heal(u,q,power*heroBudget.supportAudit.paladinPulse(z)*fraction/heroBudget.effectScale('ult'));},true);
      });return;
     }
     case 'nightwatch':{
      const selected=rangeEnemies(u,2.8).map(q=>[q,Boolean(activeTaunt(q))]);
-     selected.forEach(([q,wasTaunted])=>{hit(q,heroBudget.support.nightwatchQuake*strength);if(q.hp){taunt(u,q,5);if(wasTaunted)stun(u,q,t+2.5);}});return;
+     selected.forEach(([q,wasTaunted])=>{hit(q,heroBudget.supportAudit.watchQuake(z)/heroBudget.effectScale('ult'));if(q.hp){taunt(u,q,5);if(wasTaunted)stun(u,q,t+2.5);}});return;
     }
     case 'druid':{
      const choices=foes(),selected=pick(choices,combatRng,is5(z)?5:3);
@@ -1531,7 +1533,7 @@ const Paper = (() => {
     case 'cleric':{
      team().forEach(q=>{
       const duration=buffDuration(q,10),effect={until:t+duration};q.regenEffect=effect;q.regen=effect.until;emit('regen',u,q,0,0,{until:q.regen});
-      buffTicks(duration,1,(fraction)=>{if(q.regenEffect===effect)heal(u,q,power*heroBudget.support.clericRegenTick*strength*fraction);});
+      buffTicks(duration,1,(fraction)=>{if(q.regenEffect===effect)heal(u,q,power*heroBudget.supportAudit.clericPulse(z)*fraction/heroBudget.effectScale('ult'));});
      });return;
     }
     case 'ember':queue(.62,()=>{
@@ -1543,9 +1545,9 @@ const Paper = (() => {
    }
   }
   function paladinGuard(u){
-   const l=u.skills[1];shield(u,u,u.power*2*sg(l),16,'paladin-skill',true);
+   const l=u.skills[1];shield(u,u,u.power*heroBudget.supportAudit.paladinGuard(l)/heroBudget.effectScale('skill'),16,'paladin-skill',true);
    const ally=alive(u.ally).filter(q=>q!==u).sort((a,b)=>a.hp-b.hp||a.key-b.key)[0];
-   if(is5(l)&&ally)shield(u,ally,u.power,16,'paladin-capstone',true);
+   if(is5(l)&&ally)shield(u,ally,u.power*heroBudget.supportAudit.paladinExtraGuard/heroBudget.effectScale('skill'),16,'paladin-capstone',true);
    u.skill=8;
   }
   function skillProc(u,kind,fn){
@@ -1609,7 +1611,7 @@ const Paper = (() => {
     if(u.id==='druid'&&t+1e-8>=(u.nextFoliage??5)){
      u.nextFoliage=(u.nextFoliage??5)+5;
      const q=front(u,1)[0];
-     if(q)skillProc(u,'passive',()=>{shield(u,q,u.power*sg(u.skills[0]),16,'druid-foliage',true);if(is5(u.skills[0])&&!q.summon)heal(u,q,u.power*.45);});
+     if(q)skillProc(u,'passive',()=>{shield(u,q,u.power*heroBudget.supportAudit.druidWard(u.skills[0]),16,'druid-foliage',true);if(is5(u.skills[0])&&!q.summon)heal(u,q,u.power*.45);});
     }
    }
    if(r.lead==='cleric'){

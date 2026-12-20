@@ -8,6 +8,10 @@ const PaperEnemies = (() => {
  // At one own attack's worth of value per basic, an every-N trigger spends N.
  const passivePerAttack=1,passiveBudget=every=>passivePerAttack*every;
  const healConversion=.9,shieldConversion=1.25,markExpectedAttackers=2,markAttackPeriod=2;
+ const smallBudget=3,ultimateBudget=8,wide=2/3,benchmarkTargetAttack=206/6,stunWeight=1.2;
+ const markRate=(budget,hit,seconds)=>(budget-hit)/(markExpectedAttackers*seconds/markAttackPeriod);
+ const breakRate=markRate(smallBudget,1.5,6),punishRate=markRate(ultimateBudget,6.4,6);
+ const anthemRate=ultimateBudget*wide/(10/markAttackPeriod);
  const pct=x=>+(x*100).toFixed(2)+'%';
  const furyEvery=3,wardEvery=3,venomEvery=2,drainEvery=2,venomSeconds=3;
  const furyDamage=passiveBudget(furyEvery),wardBudget=passiveBudget(wardEvery);
@@ -16,8 +20,8 @@ const PaperEnemies = (() => {
  // AoE damagePerTarget uses maximum authored coverage, separate from live control and healing.
  const effects={
   cut:['单体 300% 伤害','hit',3],
-  break:['单体 150% 伤害，附加 17% 易伤 6 秒','mark',1.5,6,1,0,{amount:.17}],
-  stun:['单体 228% 伤害，眩晕 0.8 秒','stun',2.28,.8],
+  break:['单体 150% 伤害，附加 '+pct(breakRate)+' 易伤 6 秒','mark',1.5,6,1,0,{amount:breakRate}],
+  stun:['','stun',0,.8],
   splash:['最多命中 2 个邻近目标，各受 225% 攻击力伤害','area',3,1.6,2,0,{damagePerTarget:3*.75}],
   guard:['自身获得攻击力 375% 的护盾','shield',3,0,1,0,{basis:'attack'}],
   rescue:['治疗最虚弱友军，回复攻击力的 270%','heal',2.7],
@@ -26,14 +30,14 @@ const PaperEnemies = (() => {
   venom:['每两次普攻令目标易伤 '+pct(venomMark)+'，持续 '+venomSeconds+' 秒','mark',0,venomSeconds,1,venomEvery,{amount:venomMark}],
   drain:['每两次普攻按攻击力的 '+pct(drainHeal)+' 治疗自身','selfheal',drainHeal,0,1,drainEvery],
   execute:['优先打击生命比例最低的敌人，造成 800% 伤害','weak',8],
-  punish:['单体 640% 伤害，附加 17% 易伤 6 秒','mark',6.4,6,1,0,{amount:.17}],
-  eclipse:['单体 694.4% 伤害，眩晕 1.1 秒','stun',6.944,1.1],
+  punish:['单体 640% 伤害，附加约 '+pct(punishRate)+' 易伤 6 秒','mark',6.4,6,1,0,{amount:punishRate}],
+  eclipse:['','stun',0,1.1],
   cleave:['攻击最多 3 名邻近敌人，各受约 533.3% 攻击力伤害','area',8,1.7,3,0,{damagePerTarget:8*(2/3)}],
   bulwark:['自身获得攻击力 1000% 的护盾','shield',8,0,1,0,{basis:'attack'}],
   rally:['最多两名最虚弱友军；单体治疗 720% 攻击力，两人时各治疗 540%','heal',7.2,0,2],
-  anthem:['提高全体友军伤害，持续 10 秒：1 人提高 100%，2 人各提高 75%，3 人及以上各提高约 66.7%','anthem',0,10,1,0,{amount:1}],
+  anthem:['全体友军伤害各提高约 '+pct(anthemRate)+'，持续 10 秒','anthem',0,10,1,0,{amount:anthemRate}],
   reckoning:['攻击全体敌人，各受约 533.3% 攻击力伤害','all',8,0,1,0,{damagePerTarget:8*(2/3)}],
-  seal:['攻击全体敌人，各受约 426.7% 攻击力伤害。眩晕持续时间：1 人时约 1.67 秒，2 人时各 1.25 秒，3 人及以上各约 1.11 秒','allstun',6.4,5/3,1,0,{damagePerTarget:6.4*(2/3)}],
+  seal:['','allstun',0,10/9],
  };
  // Preserve the old per-role / slot ratios. Ch. I melee, with weak and strong
  // sampled equally and bosses excluded, is 60% of the new melee hero means.
@@ -124,6 +128,17 @@ const PaperEnemies = (() => {
  ].forEach(([id,name,far,hp,power,skill,ult],ch)=>{
   cards[id]={id,name,art:id,design:skin[id],model:skin[id],ch,tier:'boss',far,hp,power,delay:1.4,reach:far?3.5:1.24,skill:read(skill,true),ult:read(ult)};
  });
+ // Price prevented attacks against the documented reference hero, in this
+ // caster's own base attack units. Preset at authoring; live HP, recipient
+ // power, stage scaling and number of surviving targets never change the rate.
+ for(const card of Object.values(cards))for(const [m,budget] of [[card.skill,smallBudget],[card.ult,ultimateBudget]]){
+  if(m.kind!=='stun'&&m.kind!=='allstun')continue;
+  const global=m.kind==='allstun',perTargetBudget=budget*(global?wide:1);
+  const prevented=m.seconds/markAttackPeriod*benchmarkTargetAttack/card.power*stunWeight;
+  m.value=perTargetBudget-prevented;
+  if(global)m.damagePerTarget=m.value;
+  m.detail=(global?'全体敌人各受':'单体受到')+'约 '+pct(m.value)+' 攻击力伤害，并眩晕 '+(+m.seconds.toFixed(2))+' 秒';
+ }
  const probability=n=>n<=5?0:Math.min(1,.5+(n-6)/18);
  // Stage 16 is the Boss encounter; it uses the same multiplier as 15.
  const multiplier=n=>1+(Math.min(chapterSize-1,n)-1)*stageGrowth;

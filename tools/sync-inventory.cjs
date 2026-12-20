@@ -4,6 +4,25 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.resolve(__dirname,'..'), P=require('../idle/engine.js');
 const assets=path.join(root,'idle/assets');
 const esc=s=>String(s).replaceAll('|','\\|').replace(/\r?\n/g,' ');
+let refs='# 英雄与强化 · 18 位现役角色\n\n';
+refs+='本页由 [idle/engine.js](../idle/engine.js) 的面板基础值和游戏内技能文案生成；实现细节与实际结算以引擎为准。修改后运行 `node tools/sync-inventory.cjs --heroes-only`。只选中主将的主将技生效，三条专属强化各自独立。\n\n';
+refs+='| ID | 英雄 | 定位 | 基础生命 | 攻击 | 配置间隔（秒） | 射程（战场单位） |\n| --- | --- | --- | ---: | ---: | ---: | ---: |\n';
+for(const h of Object.values(P.heroes))refs+='| '+[h.id,h.title,h.role,h.hp,h.power,h.delay,h.reach].map(esc).join(' | ')+' |\n';
+refs+='\n配置间隔尚未乘全局系数 '+P.attackIntervalScale+'，不等于动画时长，也不包含主将、强化或控制的影响。\n';
+for(const h of Object.values(P.heroes)){
+ refs+='\n## '+h.title+' · '+h.name+'（'+h.id+'）\n\n';
+ refs+='- 主将：'+h.leader+'\n- 普攻：'+h.basic+'（本体单目标）\n';
+ for(const [i,[name]] of h.moves.entries()){
+  const info=P.heroBudget.describe(h.id,i,0),end=P.heroBudget.describe(h.id,i,P.skillCap);
+  refs+='- '+P.tracks[i]+'「'+name+'」：'+info.mechanic+' Lv.'+P.skillCap+'：'+end.mechanic+'\n';
+ }
+}
+const refPath=path.join(root,'docs','英雄与强化.md');
+if(process.argv.includes('--heroes-only')){
+ if(process.argv.includes('--check'))assert.equal(fs.readFileSync(refPath,'utf8'),refs,'hero reference is out of date');
+ else fs.writeFileSync(refPath,refs);
+ process.exit(0);
+}
 const groups=new Map();
 const add=(name,files)=>{
  assert(!groups.has(name));
@@ -43,19 +62,6 @@ assert.deepEqual(walk(assets).sort(),expected.slice().sort(),'missing or uncatal
 const css=fs.readFileSync(path.join(root,'idle/style.css'),'utf8'),html=fs.readFileSync(path.join(root,'idle/index.html'),'utf8');
 for(const [,f] of (css+'\n'+html).matchAll(/assets\/([\w/.-]+\.(?:webp|svg|js))/gi))assert(expected.includes(f),'broken static asset link: '+f);
 
-let refs='# 英雄与强化 · 18 位现役角色\n\n';
-refs+='本页由 [idle/engine.js](../idle/engine.js) 的面板基础值和游戏内技能文案生成；实现细节与实际结算以引擎为准。修改后运行 `node tools/sync-inventory.cjs`。只选中主将的主将技生效，三条专属强化各自独立。\n\n';
-refs+='| ID | 英雄 | 定位 | 基础生命 | 攻击 | 配置间隔（秒） | 射程（战场单位） |\n| --- | --- | --- | ---: | ---: | ---: | ---: |\n';
-for(const h of Object.values(P.heroes))refs+='| '+[h.id,h.title,h.role,h.hp,h.power,h.delay,h.reach].map(esc).join(' | ')+' |\n';
-refs+='\n配置间隔尚未乘全局系数 '+P.attackIntervalScale+'，不等于动画时长，也不包含主将、强化或控制的影响。\n';
-for(const h of Object.values(P.heroes)){
- refs+='\n## '+h.title+' · '+h.name+'（'+h.id+'）\n\n';
- refs+='- 主将：'+h.leader+'\n- 普攻：'+h.basic+'（本体单目标）\n';
- for(const [i,[name]] of h.moves.entries()){
-  const info=P.heroBudget.describe(h.id,i,0),end=P.heroBudget.describe(h.id,i,P.skillCap);
-  refs+='- '+P.tracks[i]+'「'+name+'」：'+info.mechanic+' Lv.'+P.skillCap+'（质变）：'+end.mechanic+'\n';
- }
-}
 const size=f=>fs.statSync(path.join(assets,f)).size;
 const kib=n=>(n/1024).toFixed(1);
 let catalog='# 现役资产清单\n\n';

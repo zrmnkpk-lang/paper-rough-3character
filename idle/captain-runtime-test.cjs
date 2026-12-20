@@ -25,7 +25,7 @@ function scene({lead='captain',levels=[1,1,1],ids=['captain','cleric','ember'],p
  const [weak,other]=friends;
  Object.assign(weak,{max:1e5,hp:5e4});Object.assign(other,{max:60000,hp:45000});
  const q=foes[0];q.power=40;q.cd=0;
- const old=u.hp;run(.05);near(old-u.hp,38,'one layer reduces incoming damage by 5%');
+ const old=u.hp;run(.05);near(old-u.hp,34,'one layer reduces incoming damage by 15%');
  const begin=cast('skill');a.ok(begin.some(e=>e.kind==='skill'));near(u.skill,8);
  const chanted=run(.50);
  a.deepEqual(chanted.filter(e=>e.kind==='rumApply').map(e=>e.v),[u.key,weak.key]);
@@ -59,7 +59,7 @@ for(const [lv,cd] of [[1,8],[2,7],[3,6],[4,5],[5,4.5]]){
 
  const hit=events.filter(e=>e.kind==='hit'&&e.action==='ult'),round=events.filter(e=>e.kind==='rumApply'&&e.action==='ult');
  a.deepEqual(hit.map(e=>e.v),foes.slice(0,2).map(q=>q.key),'exact cross-lane edge included; outside excluded');
- a.ok(hit.every(e=>e.amount===u.power*6));a.ok(hit[0].at>route.at&&hit[1].at>hit[0].at);
+ a.ok(hit.every(e=>Math.abs(-e.delta-u.power*P.heroBudget.captain.shipDamage[5])<1e-6));a.ok(hit[0].at>route.at&&hit[1].at>hit[0].at);
  for(const [i,e] of hit.entries()){
   const expected=route.at+(route.start.y-foes[i].y)/shipSpeed;
   a.ok(e.at>=expected-1e-8&&e.at<=expected+.05+1e-8,'damage arrives when the slower bow reaches the target');

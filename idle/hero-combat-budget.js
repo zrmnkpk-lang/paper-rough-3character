@@ -5,6 +5,8 @@ const PaperHeroBudget=(()=>{
  const EFFECT_BUDGET=Object.freeze({attack:1,passivePerBasic:1,hpAttackRatio:30,activeSkill:3,ultimate:8,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1.25,stun: .45,markPerSecond:1,smallCooldown:8,ragePoint:.075});
  const factors=Object.freeze([1,1.25,1.5,1.75,2,2.5]);
  const skillCap=factors.length-1;
+ const rankBudget=(amount)=>Object.freeze(factors.map((g,l)=>amount(g,l)));
+ const fixedAreaUlt=EFFECT_BUDGET.ultimate*(2/3);
  const passiveScale=.8,passiveFlurryStun=.36*passiveScale,paladinDamageShare=.2*passiveScale;
  const authoredBase=Object.freeze({basic:.5*passiveScale,skill:2,ult:5});
  const effectiveBase={...authoredBase,basic:EFFECT_BUDGET.passivePerBasic,skill:EFFECT_BUDGET.activeSkill,ult:EFFECT_BUDGET.ultimate};
@@ -28,6 +30,14 @@ const PaperHeroBudget=(()=>{
   vortexRadius:3,vortexSeconds:2,vortexPull:1,vortexTick:.5,vortexTickDamage:.20,vortexBurst:2.7,
   vortexDrain:30,vortexDrainPlus:50,vortexExtra:1.5,vortexStun:3
  });
+ // Price four ticks, the burst, rage removal and control in ONE fixed
+ // per-target allocation. Keep the existing Lv.0 pull allowance (not damage).
+ const windUltParts=l=>{
+  const rank=level(l),cap=rank===5,extra=cap?3:0,tick=.16*factors[rank];
+  const pull=fixedAreaUlt-2.8-wind.vortexDrain*EFFECT_BUDGET.ragePoint;
+  const drain=(cap?wind.vortexDrainPlus:wind.vortexDrain)*EFFECT_BUDGET.ragePoint;
+  return {tick,extra,burst:fixedAreaUlt*factors[rank]-pull-drain-4*tick-extra-(cap?wind.vortexStun*EFFECT_BUDGET.stun:0)};
+ };
  const ice=Object.freeze({
   cooldownMultiplier:.8,coolingCooldown:12,coolingSeconds:6,channelPremium:1.25,fieldRadius:3.5,fieldSeconds:5,fieldCapstoneSeconds:7,
   chillThreshold:100,chillSeconds:15,chillGain:Object.freeze([8,10,12,14,16,16]),
@@ -37,7 +47,7 @@ const PaperHeroBudget=(()=>{
   ascension:Object.freeze([.08,.10,.1333333333,.1666666667,.20,.20]),extraLife:5,
   guardHP:Object.freeze([.20,.25,.30,.35,.40,.40]),guardRadius:2,guardTaunt:5,guardLife:30,guardCooldown:15,
   guardBlastRadius:2.8,guardBlastDamage:2,
-  towerPower:Object.freeze([.4,.5,.65,.8,1,1]),towerHP:.10,towerLife:25,doubleLife:15,towerSpeed:20,windup:.31
+  towerPower:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*g/(l===5?2*15/2:25/2))),towerHP:.10,towerLife:25,doubleLife:15,towerSpeed:20,windup:.31
  });
  const alchemy=Object.freeze({
   types:Object.freeze(['corrosive','toxin','adhesive','frailty','coolant']),
@@ -49,7 +59,7 @@ const PaperHeroBudget=(()=>{
   basicReduction:Object.freeze([.5,.5,.55,.60,.65,.65]),
   rageDrain:Object.freeze([2,2,2.5,3,3.5,3.5]),
   smallCooldown:Object.freeze([10,10,9,8,7,7]),smallBottles:3,capstoneBottles:4,
-  radius:2,bombDamage:Object.freeze([3,3,4,5,6,6]),bonusPerType:.15
+  radius:2,bombDamage:rankBudget((g,l)=>fixedAreaUlt*(l===5?2:g)/(1+.15*5)),bonusPerType:.15
  });
  const captain=Object.freeze({
   rumSeconds:10,rumCap:3,missChance:.20,
@@ -57,39 +67,46 @@ const PaperHeroBudget=(()=>{
   healPerSecond:Object.freeze([.06,.06,.07,.085,.10,.10]),
   burstHeal:Object.freeze([1.3,1.3,1.6,1.9,2.2,2.3]),
   chantCooldown:Object.freeze([8,8,7,6,5,4.5]),
-  rear:2,shipWidth:3,shipDamage:Object.freeze([3,3,4,5,6,6]),
+  rear:2,shipWidth:3,shipDamage:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*g*(2/3)-[1.5,1.5,1.75,2,2.25,2.5][l]*.45-(.15*5*.75+.06*10/.9)/3)),
   shipStun:Object.freeze([1.5,1.5,1.75,2,2.25,2.5])
  });
  const rumDamageFactor=layers=>layers.reduce((remaining,layer)=>remaining*(1-captain.mitigation[level(layer.rank)]),1);
  const axeman=Object.freeze({
   passiveCap:Object.freeze([.30,.30,.35,.40,.45,.45]),
   cleaveVulnerable:Object.freeze([.20,.20,.22,.24,.26,.30]),
-  cleaveDamage:Object.freeze([2.6,2.6,3.2,3.7,4.2,4.2]),
+  cleaveDamage:Object.freeze(factors.map((g,l)=>{const v=[.20,.20,.22,.24,.26,.30][l];return (EFFECT_BUDGET.activeSkill*g-8*v)/(1+v)})),
   cleaveMarkSeconds:8,cleaveCooldown:8,
   spinRadius:1.8,spinDuration:2,spinTick:.5,
-  // 800% × 2/3 over four ticks; keep each rank's ratio to its prior Lv.0 value.
-  spinDamage:Object.freeze([11,11,14,17,20,20].map(rank=>EFFECT_BUDGET.ultimate*(2/3)/4*(rank/11))),spinKillBonus:.20
+  // Fixed 3+ target preset divided over four strikes. At Lv5, kill chaining is paid instead of raising every strike.
+  spinDamage:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*(2/3)/4*(l===5?2:g))),spinKillBonus:.20
  });
  const witchdoctor=Object.freeze({
   dotBonus:.35,poisonTick:1,poisonDuration:6,poisonCapDuration:8,
-  poisonDamage:Object.freeze([.12,.12,.16,.20,.24,.24]),basicPoisonTick:l=>attackPassive(l)/6,
+  poisonDamage:Object.freeze([.12,.12,.16,.20,.24,.24]),basicPoisonTick:l=>factors[level(l)]/(level(l)===5?8:6),
   rejuvenationTick:1,rejuvenationDuration:6,rejuvenationCooldown:10,
-  rejuvenationHeal:Object.freeze([.45,.45,.60,.75,.90,.90]),
-  burstTargets:3,burstDamage:Object.freeze([2.25,2.25,3,3.75,4.5,4.5]),burstCapStacks:3
+  rejuvenationHeal:rankBudget(g=>(3*(10/8)-6/2)*g*EFFECT_BUDGET.heal/6),
+  burstTargets:3,burstDamage:rankBudget((g,l)=>fixedAreaUlt*g-(l===5?3*.24*8:0)),burstCapStacks:3
  });
  const bard=Object.freeze({
   buffBonus:.25,basicInterval:3,tones:Object.freeze(['attack','heal','rage']),
-  attackNote:Object.freeze([.25,.25,.30,.35,.40,.40]),toneAttackSeconds:6,
-  healNote:Object.freeze([1.5,1.5,1.75,2,2.25,2.25]),passiveHealNote:l=>3*attackPassive(l)*EFFECT_BUDGET.heal,
-  rageNote:Object.freeze([10,10,12,14,16,16]),toneCapTargets:2,
-  haste:Object.freeze([.30,.30,.35,.40,.45,.45]),hasteSeconds:8,songCooldown:16,
+  attackNote:rankBudget((g,l)=>g*(l===5?.75:1)),toneAttackSeconds:6,
+  healNote:Object.freeze([1.5,1.5,1.75,2,2.25,2.25]),passiveHealNote:l=>3*factors[level(l)]*(level(l)===5?.75:1)*EFFECT_BUDGET.heal,
+  rageNote:rankBudget((g,l)=>3*g*(l===5?.75:1)/EFFECT_BUDGET.ragePoint),toneCapTargets:2,
+  haste:rankBudget(g=>EFFECT_BUDGET.activeSkill*(16/8)*.75*g/(8/2)),hasteSeconds:8,songCooldown:16,
   chordTick:.5,chordDuration:Object.freeze([2,2,2.5,3,3.5,4.5])
  });
+ // The spell owns its level, not the passive. Per-recipient fixed two-target
+ // coefficient. Reserve one quarter of its authored pool for conditional cleanses.
+ const chordNote=(l)=>{
+  const rank=level(l),n=Math.round(bard.chordDuration[rank]/bard.chordTick);
+  const points=EFFECT_BUDGET.ultimate*factors[rank]*.75*.75/n;
+  return {attack:points/(bard.toneAttackSeconds/EFFECT_BUDGET.basicSeconds),heal:points*EFFECT_BUDGET.heal,rage:points/EFFECT_BUDGET.ragePoint};
+ };
  const swordsmanLeaderAttack=.20;
  const swordsman=Object.freeze({
-  healEvery:5,healEveryCap:4,heal:Object.freeze(factors.map((growth,l)=>EFFECT_BUDGET.passivePerBasic*(l===1?1:growth)*EFFECT_BUDGET.heal*(l===5?4:5))),
+  healEvery:5,healEveryCap:4,heal:Object.freeze(factors.map((growth,l)=>EFFECT_BUDGET.passivePerBasic*growth*EFFECT_BUDGET.heal*(l===5?4:5))),
   counterDuration:10,counterCooldown:15,counterRadius:1.5,
-  counterChance:Object.freeze([.40,.40,.44,.47,.50,.50]),flurryCount:7,flurryTick:.2
+  counterChance:Object.freeze([.40,.40,.44,.47,.50,.50]),flurryCount:7,flurryTick:.2,flurryDamage:Object.freeze(factors.map(g=>(EFFECT_BUDGET.ultimate*g-7*3*EFFECT_BUDGET.ragePoint-1.4*.75/2)/7))
  });
  const redesign=Object.freeze({
   swordsman:['剑锋领阵｜担任队长时，己方近战英雄攻击力提高 '+Math.round(swordsmanLeaderAttack*100)+'%','剑意','反击','四星斩'],
@@ -112,16 +129,41 @@ const PaperHeroBudget=(()=>{
  });
  const redesignGrowth=l=>[.8,1,4/3,5/3,2,2][level(l)];
  // Three-target damage tier, established when authoring the spell; live hits never reweight it.
- const emberOrbDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*(redesignGrowth(l)/redesignGrowth(0));
- const emberWaveDamage=l=>EFFECT_BUDGET.ultimate*(2/3)*(redesignGrowth(l)/redesignGrowth(0));
- const hunterPierceDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*factors[Math.min(4,level(l))];
- const hunterRainDamage=l=>EFFECT_BUDGET.ultimate/8*(redesignGrowth(l)/redesignGrowth(0));
- const blossomVulnerability=l=>[.12,.15,.17,.19,.20,.20][level(l)];
+ const emberOrbDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*factors[level(l)];
+ const emberWaveDamage=l=>EFFECT_BUDGET.ultimate*(2/3)*factors[level(l)];
+ const hunterPierceDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*factors[level(l)]-(level(l)===5?2*EFFECT_BUDGET.stun:0);
+ const hunterRainDamage=l=>EFFECT_BUDGET.ultimate/8*factors[level(l)]/(level(l)===5?1+.20*(duo.critMultiplier-1):1);
+ const blossomVulnerability=l=>factors[Math.min(4,level(l))]/5; // two allies, 5s at 2s per basic: 5A before the mark
  const blossomWeakness=l=>[.40,.40,.43,.46,.50,.50][level(l)];
- const blossomSleep=l=>[2,2.5,3,3.5,4,6][level(l)];
+ const blossomSleep=l=>{const floor=EFFECT_BUDGET.ultimate/(5*.75*1.2/2);return floor+(6-floor)*(factors[level(l)]-1)/1.5;}; // five-hostile baseline, interpolate to the authored hard ceiling of six seconds
  // These coefficients are in the original authoring units; runtime applies effectScale once.
  const support=Object.freeze({clericBurst:2.25,clericRegenTick:.1875,nightwatchQuake:2.1484375});
- const druidVines=l=>[[2,1.25],[2.5,1.5625],[3,1.875],[3.5,2.1875],[4,2.50],[3,1.50]][level(l)];
+ // Below are FINAL attack-power coefficients. Never apply legacy skill/ult conversion twice.
+ // Control uses the published 0.75A reference hostile, 2s attack, 1.2 for hard stun (root blocks basics only).
+ const supportAudit=Object.freeze({
+  druidWard:l=>2.5*factors[level(l)]-(isCapstone(l)?0.5:0),
+  paladinGuard:l=>3*factors[Math.min(4,level(l))],
+  paladinExtraGuard:1.5,
+  // Five intended beneficiaries in the Paladin design; two thirds of the budget buys shields.
+  paladinWard:l=>(EFFECT_BUDGET.ultimate*factors[level(l)]-(isCapstone(l)?2.4:0))*(2/3)/5,
+  paladinPulse:l=>(EFFECT_BUDGET.ultimate*factors[level(l)]-(isCapstone(l)?2.4:0))/3/5*.9/3,
+  // Frontline plate: two eligible 0.75A hits per reference cycle; reduction contributes .30A.
+  watchProcWard:l=>(factors[level(l)]-.3)/(.2*2),
+  // Redirection, not stun: original authoring rate .14A/s. Avoid double charging overlapping stun seconds.
+  watchActiveWard:l=>3*(15/8)*factors[level(l)]-10*.14,
+  watchQuake:l=>EFFECT_BUDGET.ultimate*factors[level(l)]*(2/3)-(5-2.5)*.14-2.5*.45,
+  druidHeal:l=>5.625*.4*.9*factors[Math.min(4,level(l))],
+  druidThorn:l=>5.625*.6/5*factors[Math.min(4,level(l))],
+  druidExtraThorn:5.625*.5/5,
+  clericBurst:l=>3*.9*factors[Math.min(4,level(l))],
+  clericPulse:l=>EFFECT_BUDGET.ultimate*.9/3/10*factors[level(l)]
+ });
+ const druidVines=l=>{
+  l=level(l);const seconds=[2,2.5,3,3.5,4,3][l],cap=l===5?5:3;
+  // Price missed basics separately; Lv5 spends the extra tier on the two new captures.
+  const per=l===5?(EFFECT_BUDGET.ultimate*factors[4]*(2/3)-4*.75/2)*3/cap:EFFECT_BUDGET.ultimate*factors[l]*(2/3)-seconds*.75/2;
+  return [seconds,per/effectScale('ult')];
+ };
  const redesignedCooldown=id=>({nightwatch:15,druid:15,tinkerer:mech.guardCooldown,axeman:axeman.cleaveCooldown,witchdoctor:witchdoctor.rejuvenationCooldown,bard:bard.songCooldown,swordsman:swordsman.counterCooldown})[id]||8;
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
  const authoredTotal=(kind,l)=>(authoredBase[kind]??authoredBase.basic)*factors[level(l)];
@@ -139,7 +181,7 @@ const PaperHeroBudget=(()=>{
  const spread=n=>n<=0?0:n===1?1:n===2 ? .75:2/3;
  // Chill is budgeted as a passive, not deducted a second time from either active.
  const iceTick=(kind,lv)=>{
-  const growth=factors[Math.min(4,level(lv))]; // Lv.5 adds opening cast or channel time.
+  const growth=kind==='ult'?factors[level(lv)]*(level(lv)===5?ice.fieldSeconds/ice.fieldCapstoneSeconds:1):factors[Math.min(4,level(lv))];
   const perTarget=kind==='skill'
    ? EFFECT_BUDGET.activeSkill*(ice.coolingCooldown/EFFECT_BUDGET.smallCooldown)/ice.coolingSeconds
    : EFFECT_BUDGET.ultimate*ice.channelPremium/ice.fieldSeconds;
@@ -366,7 +408,7 @@ const PaperHeroBudget=(()=>{
      capstone='';
     }
     if(i===2){
-     mechanic='原地无敌 '+sec(s.flurryCount*s.flurryTick)+'；每 '+sec(s.flurryTick)+' 从全场存活敌人中重新随机选一人，连斩 '+s.flurryCount+' 次，可重复选中同一人。每击造成 100% 攻击力伤害，获取正常普攻怒气并计入剑意。白影不移动本体。';
+     mechanic='原地无敌 '+sec(s.flurryCount*s.flurryTick)+'；每 '+sec(s.flurryTick)+' 从全场存活敌人中重新随机选一人，连斩 '+s.flurryCount+' 次，可重复选中同一人。每击造成 '+pct(s.flurryDamage[l])+' 攻击力伤害，获取正常普攻怒气并计入剑意。白影不移动本体。';
      capstone='';
     }
     break;
@@ -433,7 +475,7 @@ const PaperHeroBudget=(()=>{
    case 'stormcaller':
     if(i===0){mechanic='自身造成伤害时，使目标攻击速度降低 '+pct(wind.attackSlow[level(l)])+'，持续 5 秒；重复命中刷新。';capstone='同时使目标每秒自然回复的怒气减少 3 点，不影响攻击和受击回怒。';}
     if(i===1){mechanic='向目标方向释放长 3、宽 2 的劲风，直线贯穿战场。每个命中的敌人被击退最多 2 单位，并受到 '+pct(wind.gustDamage*g)+' 攻击力的伤害。冷却 8 秒。';capstone='每个命中的敌人额外失去最多 30 点怒气。';}
-    if(i===2){mechanic='在存活敌人的站位中心生成半径 3 的气团，持续 2 秒。范围内敌人每秒被拉近 1 单位，每 0.5 秒受到 '+pct(wind.vortexTickDamage*g)+' 攻击力的伤害；气团最后爆炸，造成 '+pct(wind.vortexBurst*g)+' 攻击力的伤害并削减每个目标最多 '+(f?wind.vortexDrainPlus:wind.vortexDrain)+' 点怒气。';capstone='爆炸改为削减最多 50 点怒气；若将目标现有怒气扣至 0，额外造成 '+pct(wind.vortexExtra*g)+' 攻击力的伤害并使其眩晕 3 秒。';}
+    if(i===2){mechanic='在存活敌人的站位中心生成半径 3 的气团，持续 2 秒。范围内敌人每秒被拉近 1 单位，每 0.5 秒受到 '+pct(windUltParts(l).tick)+' 攻击力的伤害；气团最后爆炸，造成 '+pct(windUltParts(l).burst)+' 攻击力的伤害并削减每个目标最多 '+(f?wind.vortexDrainPlus:wind.vortexDrain)+' 点怒气。';capstone='爆炸改为削减最多 50 点怒气；若将目标现有怒气扣至 0，额外造成 '+pct(windUltParts(l).extra)+' 攻击力的伤害并使其眩晕 3 秒。';}
     break;
 
    case 'gunslinger':
@@ -454,39 +496,39 @@ const PaperHeroBudget=(()=>{
     capstone=['暂未指定额外质变','开战立即施放一次','首击击杀后，对合法目标追加一次'][i];break;
    case 'ember':
     mechanic=[
-      '每次命中叠加一层持续 2 秒的灼烧，每层独立。累计额外伤害：普攻为本次有效伤害的 '+pct(attackPassive(l))+'，主动技能为 '+pct(.20*g)+'。',
+      '每次命中叠加一层持续 2 秒的灼烧，每层独立。累计额外伤害：普攻为本次有效伤害的 '+pct(factors[l])+'，主动技能为 '+pct(.20*g)+'。',
       '向当前目标与其半径 3 内至多两名随机敌人各发一颗火球。每颗火球造成 '+pct(emberOrbDamage(l))+' 攻击力伤害，不随命中人数变化。冷却 8 秒。',
       '从自身向敌方后沿水平推出宽 4 单位的火浪，扫到的敌人各受 '+pct(emberWaveDamage(l))+' 攻击力伤害。'
     ][i];capstone='尚未指定额外质变';break;
    case 'paladin':
     mechanic=[
       '受到自身 1.6 单位内敌人的伤害降低 30%。',
-      '开战及之后每 8 秒给自己 '+ward(2*g)+' 攻击力的护盾，持续 16 秒。'+(f?'同时给当前生命最低的另一名友军 '+ward(1)+' 攻击力的护盾。':''),
-      '为全体友军给予持续 6 秒的护盾；1 人 '+ward(g)+'，2 人各 '+ward(.75*g)+'，3 人以上各 '+ward(2/3*g)+' 攻击力。护盾存在的每位友军每 2 秒各回复 '+out(.1*g)+' 攻击力生命，最多三次。'+(f?'施加时全队无敌 2 秒。':'')
-    ][i];capstone=['尚未指定额外质变','还给生命最低的另一名友军 '+ward(1,'skill')+' 攻击力护盾','施加护盾时全队无敌 2 秒'][i];break;
+      '开战及之后每 8 秒给自己 '+pct(supportAudit.paladinGuard(l)*EFFECT_BUDGET.shield)+' 攻击力的护盾，持续 16 秒。'+(f?'同时给当前生命最低的另一名友军 '+pct(supportAudit.paladinExtraGuard*EFFECT_BUDGET.shield)+' 攻击力的护盾。':''),
+      '为全体友军给予持续 6 秒的护盾；每人固定 '+pct(supportAudit.paladinWard(l)*EFFECT_BUDGET.shield)+' 攻击力。护盾存在的每位友军每 2 秒各回复 '+pct(supportAudit.paladinPulse(l))+' 攻击力生命，最多三次。'+(f?'施加时全队无敌 2 秒。':'')
+    ][i];capstone=['尚未指定额外质变','还给生命最低的另一名友军 '+pct(supportAudit.paladinExtraGuard*EFFECT_BUDGET.shield)+' 攻击力护盾','施加护盾时全队无敌 2 秒'][i];break;
    case 'nightwatch':
     mechanic=[
-      '来自自己所嘲讽敌人的伤害降低 20%。此类有效受击有 20% 概率获得 '+ward(.5*g)+' 攻击力护盾，持续 16 秒。',
-      '嘲讽 2 单位内最近的敌人 10 秒；成功则获得 '+ward(g)+' 攻击力护盾，持续 16 秒。冷却 15 秒。',
-      '对自身半径 2.8 内敌人各造成 '+out(support.nightwatchQuake*g)+' 攻击力伤害并嘲讽 5 秒；命中前已经被嘲讽的目标额外眩晕 2.5 秒。'
+      '来自自己所嘲讽敌人的伤害降低 20%。此类有效受击有 20% 概率获得 '+pct(supportAudit.watchProcWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 16 秒。',
+      '嘲讽 2 单位内最近的敌人 10 秒；成功则获得 '+pct(supportAudit.watchActiveWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 16 秒。冷却 15 秒。',
+      '对自身半径 2.8 内敌人各造成 '+pct(supportAudit.watchQuake(l))+' 攻击力伤害并嘲讽 5 秒；命中前已经被嘲讽的目标额外眩晕 2.5 秒。'
     ][i];capstone='尚未指定额外质变';break;
    case 'druid':
     mechanic=[
-      '每 5 秒给最前方的友军（含自身） '+ward(g)+' 攻击力护盾，持续 16 秒。'+(f?'并回复 45% 攻击力生命。':''),
-      '给最前方的友军（含自身）回复 '+out(1.35*g)+' 攻击力生命，并施加荆棘 10 秒；被近战敌人直接击中时，荆棘反刺 '+out(.45*g)+' 攻击力。冷却 15 秒。'+(f?'额外给第二靠前友军荆棘，每次反刺 '+out(.375)+'。':''),
+      '每 5 秒给最前方的友军（含自身） '+pct(supportAudit.druidWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 16 秒。'+(f?'并回复 45% 攻击力生命。':''),
+      '给最前方的友军（含自身）回复 '+pct(supportAudit.druidHeal(l))+' 攻击力生命，并施加荆棘 10 秒；被近战敌人直接击中时，荆棘反刺 '+pct(supportAudit.druidThorn(l))+' 攻击力。冷却 15 秒。'+(f?'额外给第二靠前友军荆棘，每次反刺 '+pct(supportAudit.druidExtraThorn)+'。':''),
       '全场随机缠绕最多 '+(f?5:3)+' 名敌人 '+sec(druidVines(l)[0])+'，禁普攻不禁技能。'+'每人累计受到 '+out(druidVines(l)[1])+' 攻击力的伤害。'
-    ][i];capstone=['套盾时额外治疗 45% 攻击力','荆棘扩至两个最靠前友军','最多缠绕 5 人，减为 3 秒；每人固定 240%，满额总伤害和 4 级相同'][i];break;
+    ][i];capstone=['套盾时额外治疗 45% 攻击力','荆棘扩至两个最靠前友军','最多缠绕 5 人，减为 3 秒；每人的伤害固定，不随实际命中人数改变'][i];break;
    case 'blossom':
     mechanic=[
-      '普攻使命中目标易伤 '+pct(blossomVulnerability(l))+'，持续 5 秒。'+(f?'普攻分裂到最多三人，每发 50% 普攻伤害；副目标易伤 10%。':''),
+      '普攻使命中目标易伤 '+pct(blossomVulnerability(l))+'，持续 5 秒。'+(f?'普攻分裂到最多三人，每发 50% 普攻伤害；副目标易伤 '+pct(blossomVulnerability(l)*.5)+'。':''),
       '使攻击力最高的敌人虚弱 7 秒，造成的伤害降低 '+pct(blossomWeakness(l))+'。冷却 8 秒。'+(f?'开战立即施放一次。':''),
       '使全场敌人沉睡 '+sec(blossomSleep(l))+'，最多 6 秒；不造成伤害，受伤不会惊醒，仍可净化。'
     ][i];capstone=['普攻分裂至额外两人，每发 50% 伤害','开战自动施放单体虚弱','沉睡最多 6 秒，无治疗增益'][i];break;
    case 'cleric':
     mechanic=[
       '每次完成普攻为生命比例最低的友军回复 '+pct(clericBasicHeal(l))+' 攻击力生命。'+(f?'自身造成的所有治疗提高 15%。':''),
-      '为生命比例最低的友军立即回复 '+out(support.clericBurst*g)+' 攻击力生命。冷却 8 秒。'+(f?'先清除该目标全部可净化的负面状态。':''),
-      '全队 10 秒内每秒各回复 '+out(support.clericRegenTick*g)+' 攻击力生命。'
+      '为生命比例最低的友军立即回复 '+pct(supportAudit.clericBurst(l))+' 攻击力生命。冷却 8 秒。'+(f?'先清除该目标全部可净化的负面状态。':''),
+      '全队 10 秒内每秒各回复 '+pct(supportAudit.clericPulse(l))+' 攻击力生命。'
     ][i];capstone=['自身施加的所有治疗 +15%','治疗前清除目标所有可净化的负面状态','尚未指定额外质变'][i];break;
   }
   // These capstones already run in the engine but their old mechanic text omitted them.
@@ -496,7 +538,7 @@ const PaperHeroBudget=(()=>{
  function bardDescription(i,l){
   if(i===2){
    const duration=bard.chordDuration[l],pulses=Math.round(duration/bard.chordTick);
-   const mechanic='原地引导 '+sec(duration)+'，每 '+sec(bard.chordTick)+' 演奏一次，共 '+pulses+' 次。按进攻、治疗、怒气顺序循环，不影响普攻轮奏。每次给最多 2 名不同的存活友方英雄同种音符，可选自己。优先照顾本次没收到该音符的人，进攻音符也优先未获得该攻击增益的英雄。怒气音符先选怒气未满者；没有足够的目标时也能给满怒者净化。每位接收者随机解除 1 项可净化的减益，音符数值随轮奏等级；和弦的治疗和普攻轮奏独立定标。被硬控打断后停止。';
+   const mechanic='原地引导 '+sec(duration)+'，每 '+sec(bard.chordTick)+' 演奏一次，共 '+pulses+' 次。按进攻、治疗、怒气顺序循环，不影响普攻轮奏。每次给最多 2 名不同的存活友方英雄同种音符，可选自己。优先照顾本次没收到该音符的人，进攻音符也优先未获得该攻击增益的英雄。怒气音符先选怒气未满者；没有足够的目标时也能给满怒者净化。每位接收者随机解除 1 项可净化的减益。和弦按自身等级结算：进攻提高 '+pct(chordNote(l).attack)+' 攻击力，治疗为诗人 '+pct(chordNote(l).heal)+' 攻击力，怒气恢复 '+Number(chordNote(l).rage.toFixed(2))+' 点。被硬控打断后停止。';
    const extra=bard.chordDuration[5]-bard.chordDuration[4];
    const capstone='引导延长 '+sec(extra)+'，总计 '+sec(bard.chordDuration[5])+'、'+Math.round(bard.chordDuration[5]/bard.chordTick)+' 次演奏。';
    return Object.freeze({mechanic,capstone,budget:total('ult',l),level:l});
@@ -531,7 +573,7 @@ const PaperHeroBudget=(()=>{
   }
   upgrades.set(key,null);return null;
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,ice,iceTick,mech,alchemy,captain,rumDamageFactor,axeman,witchdoctor,bard,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,emberOrbDamage,emberWaveDamage,hunterPierceDamage,hunterRainDamage,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,support,act,run:act,describe,nextUpgrade});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,windUltParts,ice,iceTick,mech,alchemy,captain,rumDamageFactor,axeman,witchdoctor,bard,chordNote,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,emberOrbDamage,emberWaveDamage,hunterPierceDamage,hunterRainDamage,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,support,supportAudit,act,run:act,describe,nextUpgrade});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

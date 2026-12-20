@@ -89,6 +89,16 @@ for(const [id,q] of Object.entries(E.cards)){
   }
   if(kind==='skill'||kind==='ult'){
    const move=q[kind];
+   if(move.kind==='mark'&&!move.every){
+    const tagged=b.events.find(e=>e.u===caster.key&&e.kind==='mark');assert(tagged);
+    const q=b.units[tagged.v];near(q.timed.marked[0].strength,move.amount);
+    near(q.timed.marked[0].until-b.time,move.seconds);
+   }
+   if(move.kind==='anthem'){
+    const buffs=b.events.filter(e=>e.u===caster.key&&e.kind==='anthem');
+    assert.equal(buffs.length,b.units.filter(e=>e.hp&&!e.ally&&!e.summon).length);
+    for(const event of buffs){near(event.strength,16/15);near(event.until-b.time,10);}
+   }
    const fx=({hit:'hit',weak:'hit',mark:'mark',stun:'stun',area:'hit',heal:'heal',selfheal:'heal',shield:'shield',anthem:'anthem',all:'hit',allstun:'stun'})[move.kind];
    assert.ok(b.events.some(e=>e.u===caster.key&&e.kind===fx),id+' '+kind+' '+fx);
   }

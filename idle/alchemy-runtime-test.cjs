@@ -78,7 +78,7 @@ for(const lead of ['alchemist','cleric']){
  const explosion=events.find(e=>e.kind==='alchemyBlast');a.ok(explosion);a.equal(explosion.radius,2);
  const hits=events.filter(e=>e.kind==='hit'&&!e.dot&&e.action==='ult');
  a.deepEqual(hits.map(e=>e.v),[foes[0].key,foes[1].key]);
- a.deepEqual(hits.map(e=>e.amount),[Math.round(u.power*6*1.30),Math.round(u.power*6)]);
+ a.deepEqual(hits.map(e=>e.amount),[Math.round(u.power*(32/3/1.75)*1.30),Math.round(u.power*(32/3/1.75))]);
  for(const q of foes.slice(0,2))a.deepEqual(Object.keys(q.alchemyEffects).sort(),C.types.slice().sort());
  a.ok(!foes[2].alchemyEffects);
  const q=foes[0];q.rage=20;const hp=q.hp,log=run(1);

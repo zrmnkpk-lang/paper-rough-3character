@@ -21,8 +21,8 @@ close(E.multiplier(2),1.013);
 close(E.multiplier(15),1.182);
 close(E.multiplier(16),E.multiplier(15));
 assert.deepEqual(E.bosses.map(id=>[E.cards[id].hp,E.cards[id].power]),[[780,24],[1182,36],[1776,54]]);
-const activeSmall={hit:3,mark:1.5,stun:2.28,area:3,shield:3,heal:2.7};
-const activeUlt={weak:8,mark:6.4,stun:6.944,area:8,shield:8,heal:7.2,anthem:0,all:8,allstun:6.4};
+const activeSmall={hit:3,mark:1.5,area:3,shield:3,heal:2.7};
+const activeUlt={weak:8,mark:6.4,area:8,shield:8,heal:7.2,anthem:0,all:8};
 const passiveCadence={hit:3,shield:3,mark:2,selfheal:2};
 for(const q of Object.values(E.cards)){
  for(const [slot,m] of [['skill',q.skill],['ult',q.ult]]){
@@ -41,8 +41,18 @@ for(const q of Object.values(E.cards)){
    }
   }else{
    assert.equal(m.cooldown,slot==='skill'?8:undefined);
-   assert.equal(m.value,(slot==='skill'?activeSmall:activeUlt)[m.kind]);
+   const budget=slot==='skill'?3:8;
+   if(m.kind==='stun'||m.kind==='allstun'){
+    const targets=m.kind==='allstun'?2/3:1;
+    close(m.value+(m.seconds/2)*(206/6)/q.power*1.2,budget*targets);
+    assert(m.detail.includes(+(m.value*100).toFixed(2)+'%'));
+    if(m.kind==='allstun'){close(m.damagePerTarget,m.value);close(m.seconds,10/9);}
+   }else assert.equal(m.value,(slot==='skill'?activeSmall:activeUlt)[m.kind]);
+   if(m.kind==='mark'){close(m.value+2*m.seconds/2*m.amount,budget);assert(m.detail.includes(+(m.amount*100).toFixed(2)+'%'));}
+   if(m.kind==='anthem'){close(m.amount*m.seconds/2,8*2/3);assert(m.detail.includes('106.67%'));}
+   if(m.kind==='heal')close(m.value/.9,budget);
+   if(m.kind==='area'||m.kind==='all')close(m.damagePerTarget,budget*(m.count===2?.75:2/3));
   }
  }
 }
-console.log('Enemy combat budget: boss and pool baselines, unchanged active damage/healing/shields, and 100% own-basic passive budgeting verified.');
+console.log('Enemy combat budget: boss and pool baselines, per-card active/control/vulnerability/anthem valuations, and 100% own-basic passive budgeting verified.');

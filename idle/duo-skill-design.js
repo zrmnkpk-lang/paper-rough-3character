@@ -239,7 +239,12 @@
  function choose(s){
   row=s;stop();const url=new URL(location.href);url.searchParams.set('skill',s.key);history.replaceState(null,'',url.href);
   for(const b of $('tabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.key===s.key));
-  for(const [id,key] of [['name','title'],['rule','rule'],['levels','levels'],['notes','notes'],['cues','cues']])$(id).textContent=s[key]??'';
+  for(const [id,key] of [['name','title'],['notes','notes'],['cues','cues']])$(id).textContent=s[key]??'';
+  // This is an art preview, but the accompanying rules must not drift from the current game.
+  const current=typeof PaperHeroBudget==='undefined'?null:PaperHeroBudget.describe(s.hero,s.slot,0);
+  const capstone=s.slot==='leader'||typeof PaperHeroBudget==='undefined'?null:PaperHeroBudget.describe(s.hero,s.slot,5);
+  $('rule').textContent=current?'正式 Lv.0：'+current.mechanic:s.rule;
+  $('levels').textContent=capstone?'正式 Lv.5：'+capstone.mechanic:'';
   $('sub').textContent=roster[s.hero]+' / '+s.type;
   $('time').max=s.length;applicationSheet(s);
   $('rank-label').hidden=s.slot==='leader'||s.key==='warden.passive';
