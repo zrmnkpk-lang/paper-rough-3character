@@ -16,6 +16,7 @@
   shadow:['#130e22','#482552','#b170d7','#ffdbfb'],
   jade:['#203c30','#3eac83','#9cecc7','#f2ffe0'],
   star:['#263450','#4f7eba','#b6e5ff','#ffffec'],
+  forest:['#263b20','#557c34','#a6df71','#e5ffd5'],
   silver:['#2a333b','#7694a2','#d7eeec','#ffffff'],
   muzzle:['#38171c','#b85832','#fac678','#fff5d0']
  };
@@ -79,7 +80,9 @@
  INK.duo=function(c,fx){
   const {cue,p,id}=fx;
   if(!/^(warden|hunter|gunslinger)-/.test(cue))return false;
-  const b=clamp(fx.body||65,25,178), t=clamp(fx.phase), x=p[0], y=p[1];
+  const b=clamp(fx.body||65,25,178);
+  const travelling=cue==='hunter-rain'||cue==='hunter-pierce';
+  const t=clamp(travelling?fx.age/fx.duration:fx.phase), x=p[0], y=p[1];
   const src=fx.from||p,dst=fx.to||p, d=fx.dir||Math.sign(dst[0]-src[0])||1;
   const seed=Array.from(String(fx.key??id??cue)).reduce((a,s)=>(a*31+s.charCodeAt(0))%997,1);
   const S=palette.shadow,J=palette.jade,H=palette.star,M=palette.silver,F=palette.muzzle;
@@ -132,31 +135,50 @@
     dust(c,x,y-b*.22,b*.44,b*.49,J,alive*.23);
     spray(c,x,y-b*.39,b,t,seed,J,13,[-Math.PI,.9*Math.PI],.89);break;
    }
-   case 'hunter-pierce':{
-    const a=[src[0],src[1]-b*.55],z=[dst[0],dst[1]-b*.55];
-    const bound=Math.max(.1,Math.hypot(z[0]-a[0],z[1]-a[1]));
-    z[0]+=(z[0]-a[0])/bound*b*.28;z[1]+=(z[1]-a[1])/bound*b*.28;
-    const head=point(a,z,ease(t)),tail=point(a,z,Math.max(0,ease(t)-.48));
-    filament(c,tail,head,b*.045,J,alive);
-    dust(c,head[0],head[1],b*.25,b*.07,[J[3],J[2]],envelope(t,.09,.5)*.63,Math.atan2(z[1]-a[1],z[0]-a[0]));
-    spray(c,a[0],a[1],b,t,seed,J,12,[d>0?2.6:-.55,1.05]);break;
-   }
+   case 'hunter-pierce':
    case 'hunter-rain':{
-    // Existing ballistic projectiles retain independently timed hit locations.
-    // This is only their accompanying wind/lighting volume, no extra arrows.
-    const rx=clamp(fx.rX||b*1.17,b*.52,b*2.7),ry=clamp(fx.rY||b*.32,b*.2,b*.95);
-    for(let i=0;i<11;i++){
-     const u=random(seed,i),v=random(seed,i+40), tt=ramp(t,.06+v*.38,.59+v*.38);
-     if(!tt)continue;
-     const px=x+(u-.5)*rx*1.91,py=y+(v-.5)*ry;
-     const h=[px+d*b*.47*(1-tt),py-b*1.72*(1-tt)];
-     filament(c,[h[0]+d*b*.18,h[1]-b*(.2+.2*u)],h,b*.01,H,envelope(tt,.17,.68)*.63);
+    // Trace *behind the same physical arrow*. The visible carrier and this
+    // paint wake share endpoints, elapsed time and parabola; no extra arrows.
+    const rain=cue==='hunter-rain',span=rain?.18:.43,arc=fx.h*(fx.bonus||0)*.01;
+    const path=q=>[mix(src[0],dst[0],q),mix(src[1],dst[1],q)-4*arc*q*(1-q)];
+    const strength=envelope(t,.06,.85)*(rain?.7:1);
+    for(let i=0;i<8;i++){
+     const a=i/8,v=(i+1)/8,h=path(Math.max(0,t-span*a)),l=path(Math.max(0,t-span*v));
+     if(Math.hypot(h[0]-l[0],h[1]-l[1])<.2)continue;
+     const size=b*(rain?.017:.042)*(1-a*.91),op=strength*(1-a*.94);
+     line(c,l,h,size*2.4,rain?'#50853a':'#be8b53',op*.33);
+     line(c,l,h,size,rain?'#9ddd65':'#f3d293',op*.88);
+     if(i<3)line(c,l,h,Math.max(.65,size*.41),rain?'#e4ffc7':'#fff0c4',op);
     }
-    dust(c,x,y,b*.84,b*.12,H,alive*.42);break;
+    if(!rain&&t>.12&&t<.85){
+     const dir=Math.atan2(dst[1]-src[1],dst[0]-src[0]),h=path(t);
+     dust(c,h[0],h[1],b*.18,b*.045,['#ffe8b1','#b59062'],strength*.44,dir);
+    }break;
+   }
+   case 'hunter-bow-twang':{
+    const alpha=envelope(t,.10,.39),h=b*.12,dz=1-t;
+    c.strokeStyle=color(fx.bonus?palette.forest[3]:'#fff1c9',alpha*.95);c.lineWidth=Math.max(1,b*.012);
+    c.beginPath();c.moveTo(x-d*h*.34,y-h);c.quadraticCurveTo(x+d*h*(.6+dz),y,x-d*h*.34,y+h*.74);c.stroke();
+    spray(c,x,y,b*.34,t,seed,fx.bonus?palette.forest:['#3b3020','#ab8f57','#ffe0aa','#fff5ce'],7,d>0?[-1.2,2.25]:[1.7,2.25],.78);
+    break;
+   }
+   case 'hunter-rain-land':{
+    const alpha=envelope(t,.08,.28),at=[x,y-b*.025];
+    dust(c,at[0],at[1],b*.31,b*.09,['#a6885e','#8e7855'],(1-t)*.40);
+    for(let i=0;i<8;i++){
+     const q=random(seed,i+66), a=i%2?1:-1;
+     const xx=x+a*b*(.08+t*q*.40),yy=y-b*(.025+4*t*(1-t)*(.04+q*.19));
+     const sz=b*(.011+q*.021)*(1-t*.68);
+     c.beginPath();c.moveTo(xx,yy);c.lineTo(xx+a*sz,yy+sz*.31);c.lineTo(xx+a*sz*.58,yy-sz*.86);c.closePath();
+     c.fillStyle=color(i%3?'#a6d87a':'#e7ffbf',(1-t)*.76);c.fill();
+    }
+    spray(c,...at,b*.71,t,seed,palette.forest,fx.low?8:15,[-2.9,2.6],.85);
+    filament(c,[x-d*b*.15,y-b*.14],[x,y],b*.027,palette.forest,alpha*.92);
+    break;
    }
    case 'hunter-impact':
    case 'hunter-critical':{
-    const crit=cue.endsWith('critical'),ink=crit?H:J,sz=crit?1.04:.65;
+    const crit=cue.endsWith('critical'),ink=crit?(fx.bonus?palette.forest:H):J,sz=crit?1.04:.65;
     dust(c,...chest,b*.34*sz,b*.25*sz,[ink[3],ink[2]],envelope(t,.08,.25)*.73);
     filament(c,[chest[0]-d*b*.27*sz,chest[1]+b*.08],[chest[0]+d*b*.36*sz,chest[1]-b*.12],b*.045*sz,ink,alive);
     spray(c,...chest,b*sz,t,seed,ink,crit?18:10,[d>0?-1.35:1.8,2.4]);break;

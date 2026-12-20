@@ -134,13 +134,25 @@ function poseSlot(id,pose,type){
  return artSlots[pose];
 }
 const webglUlts=new Set();
+// These casts already have a full battlefield performance; the banner stays
+// in the roster so it cannot cover the volley, shields or the start of a storm.
+const inRosterUlt=new Set(['frostmage','hunter','captain','cleric','paladin']);
 let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map,ultCards=new Map;
 const atlas=id=>'assets/heroes/'+id+'-motion.webp?e1';
 const hunterRainRelease='assets/heroes/hunter-rain-release.webp?v=1';
 const hunterUpBow=Object.freeze({x:333/512,y:78/320});
 const basicAtlas=id=>PaperDuo.frame(id,'basic',0)?.src||'assets/heroes/'+id+'-basic.webp';
 const walkAtlas=id=>PaperDuo.frame(id,'walk',0)?.src;
-const frostHoldAtlas='assets/heroes/frostmage-ult-hold.webp?v=icehold1';
+const frostHoldAtlas='assets/heroes/frostmage-ult-channel.webp?v=1';
+const frostTimes=new WeakMap();
+function frostPose(field,sample,still){
+ if(still)return 1;
+ const start=frostTimes.get(field)??sample,age=Math.max(0,sample-start);
+ if(age<.12)return 0;
+ const beat=(age-.12)%.84;
+ // Reach → press into the blizzard → briefly gather before the next push.
+ return beat<.32?1:beat<.72?2:0;
+}
 const walkTracks=new WeakMap(), motionImages=new Map(), maxHeroSheets=24;
 function motionSheet(src,priority='auto'){
  if(!src)return null;
@@ -1133,7 +1145,7 @@ function liveBattleEffect(draw,a,q,e){
  });
  if(kind==='thorns-hit'){source('druid-thorn-snap',.62,{to:xy(q)});return true}
  if(kind==='dodge'){source('warden-dodge',.55,{to:xy(q)});return true}
- if(kind==='crit'){if(a.ally)target('hunter-critical',.44);return false}
+ if(kind==='crit'){if(a.ally)target('hunter-critical',.44,{bonus:action==='ult'?1:0});return false}
  if(!a.ally)return false;
  if(id==='swordsman'&&['hit','rumMiss'].includes(kind)&&e.swordStrike)return true;
  if(id==='bard'&&(kind==='haste'&&action==='skill'||['heal','gift'].includes(kind)&&['basic','ult'].includes(action)))return true;
@@ -1152,8 +1164,9 @@ function liveBattleEffect(draw,a,q,e){
   if(kind==='ice-cooling-tick'){target('ice-cooling-tick',.49,{follow:false});return true;}
   if(kind==='ice-field'){
    const field=a.iceChannel;
+   if(field)frostTimes.set(field,e.at);
    const active=()=>a.hp>0&&a.iceChannel===field;
-   draw('ice-field',a,e.duration,{p:xy(e.dst),radius:e.radius,follow:false,lingering:true,active});
+   draw('ice-field',a,e.duration,{p:xy(e.dst),radius:e.radius,follow:false,overscan:true,lingering:true,active});
    source('ice-channel-body',e.duration,{p:xy(a),lingering:true,active,replace:'ice-channel-body:'+a.key});
    return true;
   }
@@ -1190,7 +1203,7 @@ function liveBattleEffect(draw,a,q,e){
  }
  if(id==='hunter'){
   if(kind==='haste'){hold('hunter-haste','haste');return true}
-  if(kind==='hit'&&['skill','ult'].includes(action)){target('hunter-impact',.48,{follow:false});return true}
+  if(kind==='hit'&&['skill','ult'].includes(action)){target(action==='ult'?'hunter-rain-land':'hunter-impact',.48,{follow:false});return true}
  }
  if(id==='gunslinger'){
   if(kind==='overheat'){source('gunslinger-overheat',Math.max(.12,e.until-e.at),{...track(a,()=>a.overheat>b.time),lingering:true,replace:'heat:'+a.key});return true}
@@ -1204,9 +1217,12 @@ function liveBattleEffect(draw,a,q,e){
   if(kind==='hit'&&action==='skill'&&e.projectileResolved){target('ember-orb-hit',.62,{follow:false});return true}
  }
  if(id==='paladin'){
-  if(kind==='shield'){if(e.shieldDelta>0)target(e.shieldSource==='paladin-ult'?'paladin-dome':'paladin-ward',e.shieldSource==='paladin-ult'?1.45:1.05,{replace:'palward:'+q.key});return true}
+  if(kind==='shield'){if(e.shieldDelta>0){
+   const group=e.shieldSource==='paladin-ult';
+   target(group?'paladin-dome':'paladin-ward',group?1.58:1.17,{dir:-Math.sign(q.facingY)||1,replace:'palward:'+q.key});
+  }return true}
   if(kind==='ward'){hold('paladin-invulnerable','immune');return true;}
-  if(kind==='heal'&&action==='ult'){target('paladin-mend',.86);return true}
+  if(['heal','vitals'].includes(kind)&&action==='ult'){if(e.delta>0)target('paladin-mend',.64,{replace:'paladin-tick:'+q.key});return true}
  }
  if(id==='nightwatch'){
   if(kind==='leader'){source('nightwatch-opening',1.10,{radius:3.8});return true}
@@ -1228,8 +1244,8 @@ function liveBattleEffect(draw,a,q,e){
  }
  if(id==='cleric'){
   if(kind==='hit'&&action==='leader'){target('cleric-verdict',1.05,{follow:false});return true}
-  if(kind==='heal'&&action==='basic'){target('cleric-passive',.45);return true}
-  if(['heal','cleanse'].includes(kind)&&action==='skill'){target('cleric-skill',.92,{replace:'cleric-quick:'+q.key});return true}
+  if(['heal','vitals'].includes(kind)&&action==='basic'){if(e.delta>0)target('cleric-passive',.42);return true}
+  if(['heal','vitals','cleanse'].includes(kind)&&action==='skill'){if(e.delta>0||kind==='cleanse')target('cleric-skill',.92,{replace:'cleric-quick:'+q.key});return true}
   if(kind==='regen'){hold('cleric-regen','regen');return true}
   if(['heal','vitals','blessing'].includes(kind)&&action==='ult'){if((kind==='heal'||kind==='vitals')&&e.delta>0)target('cleric-regen-pulse',.42);return true;}
  }
@@ -1267,7 +1283,7 @@ function feedback(e){
   const dir=opts.dir||Math.sign(to[0]-from[0])||1;
   const anchor=opts.follow===false?null:opts.anchor;
   scheduled.push({at:when,inkEnd:opts.lingering?0:when+Math.min(1.18,seconds),draw:t=>{
-   PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,active:opts.active,replace:opts.replace,settle:opts.settle,screen:opts.screen,moving:opts.moving,radius:opts.radius,size:u.ally?(bodySize[u.id]||1):1,
+   PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,active:opts.active,replace:opts.replace,settle:opts.settle,screen:opts.screen,overscan:opts.overscan,moving:opts.moving,radius:opts.radius,size:u.ally?(bodySize[u.id]||1):1,
     cue,id:a.id,potion:opts.potion,bonus:opts.bonus,key:(e.cast||0)*641+u.key*7+(e.index??e.step??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };
@@ -1376,10 +1392,15 @@ function feedback(e){
   return;
  }
  if(kind==='captainShipHit'){ink('captain-ship-hit',q,.54,{p:where,follow:false},at);return;}
- if(kind==='rumChant'){ink('captain-toast',a,.88,{p:xy(e.src),anchor:()=>xy(a)},at);return;}
+ if(kind==='rumChant'){
+  ink('captain-toast',a,.68,{p:xy(e.src),anchor:()=>xy(a)},at);
+  if(q!==a)ink('captain-chant-pour',q,.60,{from:xy(e.src),to:where,follow:false},at);
+  return;
+ }
  if(kind==='rumApply'){
   // The third pour has its own burst; do not hide it under a second identical sip.
-  ink('captain-rum',q,.59,{p:where,anchor:()=>xy(q),replace:'rum:'+q.key},at);
+  if(action==='ult')ink('captain-ship-rum',q,.61,{p:where,anchor:()=>xy(q),replace:'fleet-rum:'+q.key},at);
+  else ink('captain-rum',q,.59,{p:where,anchor:()=>xy(q),replace:'rum:'+q.key},at);
   return;
  }
  if(kind==='rumBurst'){ink('captain-rum-burst',q,.80,{p:where,anchor:()=>xy(q),replace:'rum:'+q.key},at);return;}
@@ -1450,24 +1471,31 @@ function feedback(e){
  if(kind==='pierce-arrow'||kind==='rain-arrow'){
   const dst=chest(where,q),seconds=Number(e.travel)||.4;
   scheduled.push({at:startAt,draw:t=>{
-   const source=document.getElementById('u'+a.key),rain=kind==='rain-arrow',arch=rain&&!still?15:0;
+   const source=document.getElementById('u'+a.key),rain=kind==='rain-arrow',index=e.index||0;
+   const arch=rain&&!still?14+(index%4)*2:0;
    const picture=source?.querySelector('.actor > img');
    if(source&&picture&&acting.has(a.key))frame(a,source,picture,t+.0001);
    const sprite=source?.querySelector('.motion-frame'),anchor=rain&&sprite?.dataset.sheet==='rain-release'?hunterUpBow:PaperNormalShot.source(a);
    const src=sprite&&anchor?PaperNormalShot.point(sprite,board,anchor):chest(xy(e.src),a);
    const shot=skillLayer(board,'duo-'+kind,src,t,{dst,seconds,arc:arch,image:duoArt(rain?'rain-arrow':'piercing-arrow')});
    shot.node.classList.add('hunter-bow-carrier');shot.node.dataset.source=String(a.key);shot.node.dataset.target=String(q.key);
-   const [x1,y1]=boardPtToPx(src),[x2,y2]=boardPtToPx(dst),rise=board.getBoundingClientRect().height*arch*.02;
+   const [x1,y1]=boardPtToPx(src),[x2,y2]=boardPtToPx(dst),rise=board.getBoundingClientRect().height*arch*.04;
+   if(arch)shot.a.effect.setKeyframes(Array.from({length:13},(_,i)=>{
+    const u=i/12;
+    return {left:(src[0]+(dst[0]-src[0])*u)+'%',top:(src[1]+(dst[1]-src[1])*u-4*arch*u*(1-u))+'%',opacity:1-u*u*.48,offset:u};
+   }));
    const direction=Math.sign(x2-x1)||1,existing=shot.follow;
    shot.node.style.setProperty('--duo-arrow-facing',String(direction));
    shot.follow=()=>{
     existing?.();
     const progress=(shot.a.currentTime||0)/(seconds*1000);
-    shot.node.style.setProperty('--duo-arrow-angle',Math.atan2(y2-y1+(progress>=.5?rise:-rise),Math.max(.1,Math.abs(x2-x1)))*180/Math.PI+'deg');
+    shot.node.style.setProperty('--duo-arrow-angle',Math.atan2(y2-y1-rise*(1-2*progress),Math.max(.1,Math.abs(x2-x1)))*180/Math.PI+'deg');
    };
    shot.follow();
    PaperBattleInk.add(board,{cue:rain?'hunter-rain':'hunter-pierce',id:a.id,p:src,from:src,to:dst,dir:direction,
-    key:(e.cast||0)*37+(e.index||0),size:bodySize[a.id]||1,t,end:t+seconds,overscan:true});
+    key:(e.cast||0)*37+index,bonus:arch,size:bodySize[a.id]||1,t,end:t+seconds,overscan:true});
+   if(index===0)PaperBattleInk.add(board,{cue:'hunter-bow-twang',id:a.id,p:src,from:src,to:dst,dir:direction,key:e.cast||0,
+    size:bodySize[a.id]||1,bonus:rain?1:0,t,end:t+.31,overscan:true,finish:true});
    return shot;
   }});
   return;
@@ -1510,7 +1538,7 @@ function feedback(e){
   if(a.ally&&kind==='ult'){
    if(a.id==='hunter')motionSheet(hunterRainRelease);
    let played=false;
-   if(!still&&Stage?.mode==='webgl'){
+   if(!inRosterUlt.has(a.id)&&!still&&Stage?.mode==='webgl'){
     const slotEl=document.querySelectorAll('.slot')[a.key];
     const cache=a.id==='swordsman'?'?proportion2':'';
     played=Stage.playUltimateCard({
@@ -1541,6 +1569,10 @@ function feedback(e){
    const sceneCenter=xy({x:(P.arena.x0+P.arena.x1)/2,y:(P.arena.y0+P.arena.y1)/2});
    ink('blossom-sleep',a,1.45,{p:sceneCenter,radius:4.2,follow:false});
   }
+  if(a.ally&&['cleric','paladin'].includes(a.id)&&['skill','ult'].includes(kind))
+   ink(a.id+(kind==='ult'?'-release-group':'-release-single'),a,kind==='ult'?.75:.48,{
+    p:xy(e.src),anchor:()=>xy(a),active:()=>a.hp>0,dir:-Math.sign(a.facingY)||1
+   },at+(kind==='ult'?.25:.14));
   if(a.ally&&a.id==='axeman'&&kind==='skill')ink('axe-windup',a,.43,{anchor:()=>xy(a),active:()=>a.hp>0&&Math.max(a.stun||0,a.frozen||0,a.sleep||0)<=b.time},at+.025);
   if(a.ally&&a.id==='ember'&&kind==='skill')ink('ember-orb-cast',a,.52,{p:xy(e.src)},at+.09);
   if(a.ally&&a.id==='gunslinger'&&['skill','ult'].includes(kind))
@@ -1601,17 +1633,25 @@ function feedback(e){
  }
  const sword=a.ally&&a.id==='cleric'&&kind==='hit'&&action==='leader';
  const bardMend=a.ally&&a.id==='bard'&&['basic','ult'].includes(action)&&['heal','vitals'].includes(kind);
- const arrival=(bardMend&&action==='ult'?at:startAt)+(['hit','rumMiss'].includes(kind)?flight:0)+(sword?1.05*.58:0)+(bardMend?(action==='ult'?.68:.83)*.43:0);
+ let arrival=(bardMend&&action==='ult'?at:startAt)+(['hit','rumMiss'].includes(kind)?flight:0)+(sword?1.05*.58:0)+(bardMend?(action==='ult'?.68:.83)*.43:0);
  if(kind==='rumMiss'){
   ink('captain-rum-miss',q,.43,{p:xy(q),anchor:()=>xy(q)},arrival);
   scheduled.push({at:arrival,draw:t=>label(board,{...e,amount:'打空',dst:q},q,t)});
   return;
  }
  const followsLive=Boolean(anchor&&kind==='hit');
- if(e.delta||e.shieldDelta)scheduled.push({at:arrival,draw:()=>{
-  const visible=shown[e.v];visible.hp+=e.delta;
-  if(e.shieldDelta){visible.shield=Math.max(0,visible.shield+e.shieldDelta);if(e.shieldDelta>0)visible.shieldPeak=visible.shield}
- }});
+ if(e.delta||e.shieldDelta){
+  // Apply vitals in resolution order for each target. A fast second impact
+  // must not show HP loss while the earlier shield-breaking shot is in flight.
+  // Preserve each cast's motion; only the conflicting impact feedback waits.
+  const visible=shown[e.v];
+  arrival=Math.max(arrival,visible.vitalsAt??0);
+  visible.vitalsAt=arrival;
+  scheduled.push({at:arrival,draw:()=>{
+   visible.hp+=e.delta;
+   if(e.shieldDelta){visible.shield=Math.max(0,visible.shield+e.shieldDelta);if(e.shieldDelta>0)visible.shieldPeak=visible.shield}
+  }});
+ }
  if(['vitals','shield-expire','sleep-end','burn-end','wounded'].includes(kind))return;
  const lowFX=PM.isGround(fxId,action||'pulse',kind);
  // Hit events can share a target in a multi-shot. Keep the damage labels,
@@ -1720,11 +1760,22 @@ function frame(u,el,pic,sample=visual){
  const heldIce=u.id==='frostmage'&&u.hp>0&&u.iceChannel;
  if(heldIce){
   pose='cast';
-  drawing={src:frostHoldAtlas,cols:2,rows:1,cell:still?0:Math.floor((sample+.00001)*1.8)%2};
+  drawing={src:frostHoldAtlas,cols:4,rows:1,cell:frostPose(heldIce,sample,still)};
  }
- const action=u.iceChannel||spin||heldChord?'ult':seq?.type||(drawing?'walk':'');
+ const releasingIce=u.id==='frostmage'&&u.hp>0&&!heldIce&&!seq&&!u.walk&&!still&&
+  layer.dataset.sheet==='channel'&&!(u.stun>b.time||u.frozen>b.time||u.sleep>b.time);
+ if(releasingIce){
+  // A short visual release only; if movement or any new action starts it wins.
+  const t=Number(layer.dataset.iceReleaseEnd||sample+.13);
+  layer.dataset.iceReleaseEnd=String(t);
+  if(sample<t){
+   pose='settle';drawing={src:frostHoldAtlas,cols:4,rows:1,cell:3};
+  }else delete layer.dataset.iceReleaseEnd;
+ }else delete layer.dataset.iceReleaseEnd;
+ const frostSettling=releasingIce&&drawing?.src===frostHoldAtlas;
+ const action=u.iceChannel||spin||heldChord||frostSettling?'ult':seq?.type||(drawing?'walk':'');
  if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==action||
-  (heldIce&&(layer.dataset.src!==frostHoldAtlas||layer.dataset.cell!==String(drawing.cell)))){
+  ((heldIce||frostSettling)&&(layer.dataset.src!==frostHoldAtlas||layer.dataset.cell!==String(drawing.cell)))){
   const upcast=u.id==='hunter'&&action==='ult'&&pose==='cast';
   const n=upcast?0:(drawing?.cell??poseSlot(u.id,pose,seq?.type)),isBasic=action==='basic';
   const cols=upcast?1:(drawing?.cols??(isBasic?3:PaperGrid.cols)),rows=upcast?1:(drawing?.rows??(isBasic?1:PaperGrid.rows));
@@ -1733,7 +1784,7 @@ function frame(u,el,pic,sample=visual){
    layer.dataset.src=src;layer.style.backgroundImage='url("'+src+'")';motionSheet(src);
   }
   layer.style.backgroundSize=(100*cols)+'% '+(100*rows)+'%';
-  layer.dataset.sheet=heldIce?'channel':upcast?'rain-release':action==='walk'?'walk':isBasic?'basic':'motion';
+  layer.dataset.sheet=heldIce||frostSettling?'channel':upcast?'rain-release':action==='walk'?'walk':isBasic?'basic':'motion';
   layer.dataset.attackMode=u.reach<2?'melee':'ranged';
   layer.dataset.motion=pose;layer.dataset.facing=dir;layer.dataset.action=action;
   layer.dataset.cell=String(n);

@@ -46,22 +46,171 @@
   }
   g.restore();
  }
- function clericPulse(g,h,p,k,low){
-  // A warm rise at each *actual* healing tick; the existing continuous aura remains unchanged.
-  const f=Math.sin(PI*clamp(p))**.82,w=h*(.20+p*.20);
-  halo(g,0,-h*.23,w*1.33,['#fff5b39e','#dca86542','#93653500'],f*.63);
-  for(let i=0;i<(low?5:9);i++){
-   const key=k+4.43*i,q=noise(key),dir=i%2?-1:1;
-   shard(g,dir*w*(.2+q*.65)+h*.04*Math.sin(key+p*4),-h*(.15+p*(.42+.34*q)),
-    -PI*.50+dir*(.13+.3*q),h*(.041+.074*q),h*.011,'#fff2bf','#ad8653',f*(.43+.39*q));
+ // The transparent paintings are split from one art pass; their world anchors and particles
+ // use battle time, so neither pause nor reduced-motion decouples them from actual events.
+ const paintings={};
+ for(const key of ['bronze-ward','white-facet','judgment-blade','healing-silk']){
+  const img=new Image();img.decoding='async';img.src='assets/support-vfx/'+key+'.webp?v=painted1';paintings[key]=img;
+ }
+ function brush(g,key,x,y,h,angle=0,opacity=1,dir=1,width){
+  const im=paintings[key];if(!im?.complete||!im.naturalWidth||opacity<=0)return false;
+  const w=width||h*im.naturalWidth/im.naturalHeight;
+  g.save();g.translate(x,y);g.rotate(angle);g.scale(dir,1);g.globalAlpha*=clamp(opacity);
+  g.drawImage(im,-w/2,-h/2,w,h);g.restore();return true;
+ }
+ function sheen(g,x,y,r,opacity,white=false){
+  if(opacity<=0)return;
+  halo(g,x,y,r,white?['#fffdeab2','#f3e5bf51','#a7854600']:['#fff2aeac','#eea74952','#80431a00'],opacity);
+ }
+ function fan(g,h,p,k,n,width,height,alpha,white=false){
+  const pull=1-(1-p)**2.1;
+  for(let i=0;i<n;i++){
+   const q=noise(k+i*5.13),v=noise(k+i*12.26+3),s=i%2?-1:1;
+   const xx=s*h*width*(.15+q*.85)*pull,yy=h*(.12-v*.24)*pull-h*height*(.23+q*.77)*Math.sin(PI*p)**.92;
+   shard(g,xx,yy,s*(.12+q*.67+p*3.8),h*(.035+.096*v),h*(.009+q*.015),
+     white||i%4===0?'#fff9de':'#ffd995',white?'#9bafc4':'#aa6729',(alpha||0)*(.32+.68*q));
   }
  }
+ function dust(g,x,y,h,f){
+  g.save();g.translate(x,y);g.scale(1,.30);
+  sheen(g,0,0,h,f);g.restore();
+ }
+ function platedGuard(g,h,p,k,fx){
+  const group=fx.cue==='paladin-dome',white=fx.cue==='paladin-invulnerable',d=fx.dir;
+  const bloom=clamp(p*6.7+.06),easeBloom=1-(1-bloom)**2,fade=1-clamp((p-.57)/.43)**1.25;
+  const hh=h*(white?.99:group?.90:.77)*(.85+.15*easeBloom);
+  // Keep the faces and the main body readable by putting the plate in front and offset.
+  const x=d*h*(white?.32:group?.30:.36),cy=-hh*.53+h*.08*(1-easeBloom);
+  if(white){
+   for(const side of [-1,1]){
+    const dx=x+side*h*.15;
+    brush(g,'white-facet',dx,cy,hh,-side*.12,fade*easeBloom*(side===d?.92:.49),d);
+   }
+   g.save();g.translate(x,-h*.30);
+   sheen(g,0,-h*.07,h*.30,.17*fade,true);
+   fan(g,h,p,k,fx.low?6:11,.6,.50,fade*.70,true);
+   g.restore();
+   return;
+  }
+  dust(g,x+d*h*.02,h*.009,h*(group?.88:.53),(.18+.42*(1-p))*fade*bloom);
+  if(group)brush(g,'bronze-ward',x-d*h*.12,cy-h*.048,hh*1.06,d*-.18,fade*bloom*.31,d);
+  const did=brush(g,'bronze-ward',x,cy,hh,d*.035,fade*bloom*(group?.90:1),d);
+  if(!did){
+   g.save();g.translate(x,cy);g.globalAlpha*=fade*bloom;
+   g.beginPath();g.moveTo(0,-hh*.57);g.quadraticCurveTo(d*hh*.23,-hh*.40,d*hh*.30,-hh*.33);
+   g.quadraticCurveTo(d*hh*.31,hh*.21,0,hh*.49);g.quadraticCurveTo(-d*hh*.24,hh*.27,-d*hh*.26,-hh*.30);
+   g.closePath();g.fillStyle='#b975302f';g.fill();g.strokeStyle='#ffd796';g.lineWidth=Math.max(1,h*.014);g.stroke();g.restore();
+  }
+  const flick=(1-p)**2*clamp(p*11),sx=x+d*hh*.10,sy=-hh*.085;
+  sheen(g,sx,sy,hh*.30,.44*flick);
+  g.save();g.translate(sx,sy);
+  fan(g,h,p,k,fx.low?7:14,group?.88:.53,group?.46:.34,fade*(1-p)*.95);
+  g.restore();
+ }
+ function healing(g,h,p,k,fx){
+  const basic=fx.cue==='cleric-passive',slow=fx.cue==='cleric-regen',tick=fx.cue==='cleric-regen-pulse'||fx.cue==='paladin-mend';
+  const teamWard=fx.cue==='paladin-mend',f=Math.sin(PI*clamp(p))**.75;
+  if(basic){
+   const y=-h*(.43+p*.21);
+   sheen(g,h*.06,y,h*.13,.44*f);
+   for(let i=0;i<(fx.low?3:5);i++){
+    const q=noise(k+i*7.12);
+    shard(g,(q-.5)*h*(.16+.33*p),y-h*p*q*.18,q*3,h*(.037+q*.022),h*.008,'#fff0bd','#c7984f',f*.73);
+   }
+   return;
+  }
+  if(slow){
+   const sustain=clamp(fx.age*5+.15)*clamp((fx.duration-fx.age)*6);
+   dust(g,0,h*.018,h*.46,.22*sustain);
+   const phase=fx.still?.62:fx.age*.64;
+   const pulse=.46+.54*Math.sin(phase*PI)**2,d=noise(k)>.5?1:-1;
+   // Low painted filaments make the sustained effect readable between true HP ticks.
+   brush(g,'healing-silk',d*h*.05,-h*.13,h*.23,d*.10,sustain*pulse*.59,d,h*.83);
+   for(let i=0;i<(fx.low?4:8);i++){
+    const q=noise(k+i*2.11),z=(phase+q)%1;
+    const xx=(noise(k+i*2.11+10)-.5)*h*(.70+.12*z),yy=-h*(.08+.57*z);
+    shard(g,xx,yy,-PI*.44+q*.65,h*(.041+q*.039),h*.009,'#fff0b9','#bb8b4d',.53*sustain*Math.sin(PI*z));
+   }
+   return;
+  }
+  if(tick){
+   // A small curved silk echo appears only on HP-bearing ticks, not every visual aura phase.
+   const d=noise(k)>.5?1:-1,cy=-h*(.21+p*.42);
+   brush(g,'healing-silk',d*h*.04,cy,h*(teamWard?.27:.41),d*(-.28-p*.27),f*(teamWard?.62:.87),d,h*(teamWard?.52:.70));
+   sheen(g,d*h*.12,cy,h*.19,.45*f);
+   g.save();g.translate(0,-h*.2);
+   fan(g,h,p,k,fx.low?5:9,.37,.47,f*.78);
+   g.restore();
+   return;
+  }
+  const dx=fx.to[0]-fx.from[0],dy=fx.to[1]-fx.from[1],d=fx.dir,self=Math.hypot(dx,dy)<h*.28;
+  const travel=1-(1-clamp(p/.57))**2.4,ribbonX=self?d*h*(.29*Math.sin(p*PI)):dx*(travel-1),
+   ribbonY=self?-h*(.23+p*.4):dy*(travel-1)-h*.44-Math.sin(travel*PI)*h*.32;
+  const a=self?-.52*d:Math.atan2(dy,Math.max(h*.18,Math.abs(dx)))*d;
+  brush(g,'healing-silk',ribbonX,ribbonY,h*(.25+.13*travel),a,f*.93,d,h*(self?.76:1.12));
+  if(p>.40){
+   const arrive=clamp((p-.40)/.60),wave=Math.sin(PI*arrive)**.81,cy=-h*(.31+arrive*.29);
+   brush(g,'healing-silk',0,cy,h*.55,-d*.63,wave*.92,d,h*.75);
+   sheen(g,0,cy,h*.39,wave*.68);
+   g.save();g.translate(0,cy+h*.21);
+   fan(g,h,arrive,k,fx.low?9:17,.73,.57,wave);
+   g.restore();
+  }
+ }
+ function judgment(g,h,p,k,fx){
+  const land=.58,fall=(clamp((p-.23)/(land-.23)))**2.4,after=clamp((p-land)/(1-land)),
+   gather=clamp(p*7),fade=1-after**.73;
+  // Keep the materialising sword below the stage header at the high edge of the board.
+  const startDrop=Math.min(h*1.44,Math.max(h*.56,fx.p[1]+h*.23));
+  const tip=-h*.055-startDrop*(1-fall),length=h*1.10,cy=tip-length*.50;
+  if(p<land+.10){
+   const a=gather*(1-clamp(after*4));
+   sheen(g,0,cy,length*.43,a*.49,true);
+   const tail=h*(.08+.48*fall);
+   if(fall>.1){
+    const glow=g.createLinearGradient(0,cy-h*.25-tail,0,tip);
+    glow.addColorStop(0,'#f8bc5100');glow.addColorStop(.65,'#f2c66f7f');glow.addColorStop(1,'#fff8e8f6');
+    g.save();g.globalAlpha*=a;g.fillStyle=glow;g.beginPath();g.moveTo(0,cy-h*.25-tail);
+    g.lineTo(h*.15,tip-h*.13);g.lineTo(0,tip+h*.10);g.lineTo(-h*.15,tip-h*.15);g.fill();g.restore();
+   }
+   const did=brush(g,'judgment-blade',0,cy,length,.02*(1-fall),a);
+   if(!did){
+    g.save();g.globalAlpha*=a;g.fillStyle='#ffe4a5';g.beginPath();g.moveTo(0,tip);g.lineTo(-h*.073,tip-h*.16);g.lineTo(-h*.048,tip-h*.84);g.lineTo(h*.048,tip-h*.84);g.lineTo(h*.073,tip-h*.16);g.fill();g.fillRect(-h*.13,tip-h*.84,h*.26,h*.039);g.restore();
+   }
+   for(let i=0;i<6;i++){
+    const q=noise(k+i*9),angle=(q-.5)*1.13,y=tip-length*(.2+q*.78)-h*.14;
+    shard(g,(noise(k+i*7+2)-.5)*h*.69,y,PI/2+angle,h*(.044+q*.082),h*.01,'#fff7dc','#a7723a',a*(.25+q*.5));
+   }
+  }
+  if(p>=land){
+   dust(g,0,0,h*(.56+.41*after),fade*.76);
+   sheen(g,0,-h*.11,h*.40,fade*.63,true);
+   fan(g,h,after,k,fx.low?13:23,1.15,.55,fade);
+  }
+ }
+ function release(g,h,p,k,fx){
+  const book=fx.cue.startsWith('cleric'),group=fx.cue.endsWith('group'),f=Math.sin(PI*clamp(p))**.74;
+  const d=fx.dir,x=d*h*(book?.29:.37),y=-h*(book?.59:.63);
+  sheen(g,x,y,h*(group?.31:.22),f*(group?.73:.43),true);
+  brush(g,'healing-silk',x,y+h*p*.12,h*(group?.30:.18),-d*.23,f*(group?.80:.54),d,h*(group?.59:.36));
+  g.save();g.translate(x,y);
+  fan(g,h,p,k,fx.low?5:8,group?.58:.31,.27,f);
+  g.restore();
+ }
+ const plated=new Set(['paladin-ward','paladin-dome','paladin-invulnerable']);
+ const heals=new Set(['cleric-passive','cleric-skill','cleric-regen','cleric-regen-pulse','paladin-mend']);
+ const releases=new Set(['cleric-release-single','cleric-release-group','paladin-release-single','paladin-release-group']);
  layers.support=(g,fx)=>{
-  const cue=fx.cue;if(cue!=='blossom-petal-mark'&&cue!=='cleric-regen-pulse')return false;
+  const cue=fx.cue,petal=cue==='blossom-petal-mark',guard=plated.has(cue),heal=heals.has(cue),
+   judge=cue==='cleric-verdict',cast=releases.has(cue);
+  if(!petal&&!guard&&!heal&&!judge&&!cast)return false;
   const body=clamp(fx.body||90,32,168),p=clamp(fx.phase??0),seed=(Number(fx.key)||1)*.33;
   g.save();g.translate(fx.p[0],fx.p[1]);
-  if(cue==='blossom-petal-mark')petalCrack(g,body,p,seed,fx.low);
-  else clericPulse(g,body,p,seed,fx.low);
+  if(petal)petalCrack(g,body,p,seed,fx.low);
+  else if(guard)platedGuard(g,body,p,seed,fx);
+  else if(heal)healing(g,body,p,seed,fx);
+  else if(judge)judgment(g,body,p,seed,fx);
+  else release(g,body,p,seed,fx);
   g.restore();return true;
  };
 })(window.PaperLiveInk=window.PaperLiveInk||{});

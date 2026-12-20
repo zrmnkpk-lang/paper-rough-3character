@@ -28,34 +28,100 @@ function crystal(c,x,y,w,h,angle,a){
  stroke(c,-w*.38,-h*.23,w*.41,-h*.18,Math.max(.4,w*.055),white,a*.42);
  c.restore();
 }
-function snowfield(c,f,x,y,p,k){
- const rx=f.rX,ry=f.rY;
- const t=f.still?.83:f.age,rise=cl(p*12),end=cl((1-p)*11),a=.84*rise*end;
- glow(c,x,y,rx,ry,slate,a*.39);
- glow(c,x+rx*.08,y-ry*.16,rx*.85,ry*.90,cyan,a*.18);
- const N=f.low?52:101;
- // Changing wind advances vertically through a volume, not along a surface ring.
- for(let i=0;i<N;i++){
-  const j=k+i*37,q=hash(j),z=hash(j+2),u=hash(j+3),v=hash(j+4),b=hash(j+6);
-  const angle=TAU*z,rad=Math.sqrt(q),cx=x+Math.cos(angle)*rx*rad,cy=y+Math.sin(angle)*ry*rad;
-  const h=ry*(.44+.49*hash(j+7)),fall=(u+t*(.58+.67*b))%1;
-  const d=h*(fall-1),xx=cx+d*(.47+.34*z)+Math.sin(t*2.2+i)*h*.053,yy=cy+d;
-  const opacity=a*(.35+v*.58)*Math.sin(Math.PI*fall)**.48,trail=.018*h+.06*h*b;
-  c.lineCap='round';
-  if(i%5===0){
-   crystal(c,xx,yy,1.8+v*2.5,3+v*5.4,.38+t*(z-.5)*3,opacity);
-  }else{
-   stroke(c,xx,yy,xx-trail*.53,yy-trail,.66+b*1.48,i%3===0?cyan:white,opacity);
-   if(i%7===0)glow(c,xx,yy,2+5*b,2+5*b,white,opacity*.53);
-  }
+// Hand-painted isolated layers. Programmatic streaks give their motion; the terrain,
+// actors and status HUD are not baked into any of these transparent pieces.
+const painted={};
+const paintedSources={spear:'spear',wind:'wind-leading',ground:'ground-cracks',impact:'impact',draft:'wind-trailing',splinters:'splinters'};
+function loadStormTextures(){
+ for(const [key,file] of Object.entries(paintedSources)){
+  if(painted[key])continue;
+  const img=new Image();img.decoding='async';img.src='assets/ice-storm/'+file+'.webp?v=1';painted[key]=img;
  }
- for(let i=0;i<(f.low?9:15);i++){
-  const j=k+33*i,a0=TAU*hash(j),u=Math.sqrt(hash(j+4)),v=hash(j+8);
-  const xx=x+rx*u*Math.cos(a0),yy=y+ry*u*Math.sin(a0);
-  glow(c,xx,yy,rx*(.1+.11*v),ry*(.04+.09*v),white,a*(.07+.10*v));
-  const flick=(t*.83+v)%1;
-  if(flick<.40){
-   crystal(c,xx,yy-(1-flick)*ry*.04,1.8+v*4.0,2.6+v*9.0,-.25+.6*v,a*(1-flick/.4)*.55);
+}
+loadStormTextures();
+function layer(c,name,x,y,w,h,angle,alpha,flip=false){
+ const img=painted[name];
+ if(!img?.complete||!img.naturalWidth||alpha<.006)return false;
+ c.save();c.translate(x,y);c.rotate(angle||0);if(flip)c.scale(-1,1);
+ c.globalAlpha=cl(alpha);c.drawImage(img,-w/2,-h/2,w,h);c.restore();return true;
+}
+function fallbackWind(c,x,y,w,h,a){
+ c.save();c.translate(x,y);
+ const g=c.createLinearGradient(-w*.5,0,w*.5,0);
+ g.addColorStop(0,ink(slate,0));g.addColorStop(.29,ink(cyan,a*.23));
+ g.addColorStop(.69,ink(white,a*.94));g.addColorStop(1,ink(white,0));
+ c.fillStyle=g;
+ for(let z=-1;z<=1;z++){
+  const d=z*h*.18;c.beginPath();c.moveTo(-w*.51,d+h*.31);
+  c.bezierCurveTo(-w*.2,d-h*.05,w*.28,d+h*.04,w*.48,d-h*.35);
+  c.bezierCurveTo(w*.26,d+h*.15,-w*.13,d+h*.09,-w*.51,d+h*.31);c.fill();
+ }
+ c.restore();
+}
+function snowfield(c,f,x,y,p,k){
+ loadStormTextures();
+ const rx=f.rX,ry=f.rY,b=f.body,t=f.still?.78:f.age;
+ const windage=cl(p*13+.04),expire=cl((1-p)*10+.01),a=windage*expire;
+ if(!a)return;
+ // Low stencil-like wet frost, anchored to the real projected field. Paint
+ // the frozen contact patches separately from the snow above the figures.
+ glow(c,x,y,rx*.97,ry*.76,slate,a*.29);
+ glow(c,x-rx*.08,y-ry*.23,rx*.80,ry*.63,night,a*.26);
+ for(let i=0;i<3;i++){
+  const X=x+rx*(i-1)*.42,Y=y+ry*(i===1?.14:.32);
+  layer(c,'ground',X,Y,rx*(.82+i*.06),ry*.42,-.045+i*.035,a*(.22+i*.05));
+ }
+ // Broad directional bands blow horizontally. Their gains stay separate from
+ // the crystals, so the target silhouettes survive even at the peak.
+ for(let i=0;i<(f.low?4:6);i++){
+  const j=31*i+k,z=hash(j),v=(z+t*(.81+.42*hash(j+5)))%1;
+  const e=Math.sin(Math.PI*v)**.72;
+  const cy=y+ry*(-.71+(i+.5)*1.16/(f.low?4:6))-.12*b;
+  const cx=x+(v-.5)*1.26*rx,ww=rx*(.79+.27*hash(j+19)),hh=Math.min(.55*b,ry*.30)*(1+z*.48);
+  const alpha=a*e*(.63+.27*hash(j+42));
+  if(!layer(c,i%2?'draft':'wind',cx,cy,ww,hh,-.13+i*.026,alpha))fallbackWind(c,cx,cy,ww,hh,alpha);
+ }
+ c.lineCap='round';
+ for(let i=0;i<(f.low?55:98);i++){
+  const j=k+i*37,rad=Math.sqrt(hash(j)),theta=TAU*hash(j+2),z=hash(j+8),v=hash(j+5);
+  const travel=((hash(j+3)+t*(.9+.65*z))%1)-.5;
+  const px=x+rx*(Math.cos(theta)*rad*.68+travel*.74);
+  const py=y+ry*(Math.sin(theta)*rad*.78-.18-travel*.22)-z*b*.30;
+  const opacity=a*(.23+.70*v)*Math.sin(Math.PI*(travel+.5))**.55;
+  const d=Math.min(rx*.19,b*.26)*(.33+1.25*z);
+  stroke(c,px-d,py+d*(.105+z*.13),px,py,.60+z*1.50,i%3?white:cyan,opacity);
+  if(i%9===0)stroke(c,px-d*.15,py+d*.027,px,py,1.7+z*.6,white,opacity*.66);
+ }
+ // Deterministic fall schedules run solely from visual time. These are not
+ // projectiles or new damage events: the existing engine still ticks once/sec.
+ const strikes=f.low?3:4,stream=1.36;
+ for(let i=0;i<strikes;i++){
+  const time=t+stream*i/strikes;
+  const cycle=Math.floor(time/stream),T=time%stream,j=k+i*541+cycle*73;
+  const angle=TAU*hash(j),r=i===0?.23:.26+.40*Math.sqrt(hash(j+1));
+  const px=x+rx*r*Math.cos(angle),py=y+ry*r*Math.sin(angle);
+  const H=b*(i===0?1.45:1.12+.21*hash(j+2)),W=H*(.27+.032*hash(j+4));
+  if(T<.58){
+   const m=T/.58,lead=cl(.09+m*4.5),drop=(1-m*m)*b*(1.03+.40*hash(j+6));
+   const dx=-drop*(.17+.12*hash(j+8)),headX=px+dx,headY=py-drop;
+   stroke(c,headX-.28*b,headY-H*1.13,headX-W*.09,headY-H*.41,1.3+3*m,white,a*lead*.43);
+   stroke(c,headX-.22*b,headY-H*1.10,headX+W*.11,headY-H*.40,1.9,cyan,a*lead*.51);
+   if(!layer(c,'spear',headX,headY-H*.50,W,H,-.26,a*lead*.98))
+    crystal(c,headX,headY-H*.47,W*.62,H*.86,Math.PI-.25,a*lead);
+  }else if(T<1.24){
+   const m=(T-.58)/.66,burst=cl((1-m)*1.8),spread=.16+.84*(1-(1-m)**2);
+   glow(c,px,py,b*(.53+.46*m),b*(.13+.11*m),white,a*burst*(1-m)*.69);
+   const H=b*(.53+.55*spread),W=H*(1.52+.2*hash(j+7));
+   layer(c,'impact',px,py-H*.43,W,H,0,a*burst*(1-m*.65));
+   const fan=f.low?14:24;
+   for(let q=0;q<fan;q++){
+    const l=j+29*q,z=hash(l+4),theta=TAU*hash(l);
+    const xx=px+(Math.cos(theta)*(.29+.58*z)+m*.15)*b*spread;
+    const yy=py+Math.sin(theta)*b*.38*spread-b*(.22+.34*z)*Math.sin(Math.PI*(.08+.92*m));
+    if(q%3===0&&z>.15)crystal(c,xx,yy,b*(.035+.061*z)*(1-m*.36),b*(.124+.179*z)*(1-m*.39),theta+m*4,a*burst*(.46+.51*z));
+    else stroke(c,xx,yy,xx-Math.cos(theta)*(.04+.047*z)*b,yy-Math.sin(theta)*.04*b,.9+1.4*z,white,a*burst*.75);
+   }
+   layer(c,'splinters',px+b*spread*.27,py-b*.28*spread,b*.74*spread,b*.39*spread,-.08,a*burst*.63);
   }
  }
 }
@@ -75,16 +141,33 @@ function encase(c,f,x,y,p,k){
  stroke(c,-b*.12,-b*.34*grow,b*.02,-b*.33*grow,.8,white,op*.62);
  c.restore();
 }
+// Fast cooling is skin-tight creeping hoarfrost on two skill recipients, not
+// a miniature storm. End and refresh repeat only while its real status holds.
 function cooling(c,f,x,y,p,k){
- const b=f.body,t=f.still?.71:f.age,e=cl(p*10)*cl((1-p)*10);
- glow(c,x,y-b*.31,b*.50,b*.54,slate,e*.20);
- for(let j=0;j<(f.low?12:20);j++){
-  const z=hash(k+13*j),v=(hash(k+13*j+4)+t*(.55+.25*z))%1;
-  const theta=j*.7+t*3.9,rx=b*(.22+.21*v);
-  const X=x+Math.cos(theta)*rx,Y=y-b*(.16+.7*(1-v))+Math.sin(theta)*b*.095;
-  const a=e*(.28+.47*z)*Math.sin(v*Math.PI)**.5;
-  stroke(c,X,Y,X-Math.sin(theta)*b*.13,Y-b*.105,Math.max(.6,z*2),cyan,a);
-  if(j%3===0)crystal(c,X,Y,b*(.02+z*.03),b*(.06+z*.08),theta,a);
+ const b=f.body,t=f.still?.71:f.age,e=cl(p*14+.04)*cl((1-p)*10);
+ glow(c,x,y-b*.31,b*.44,b*.53,slate,e*.28);
+ glow(c,x,y-b*.035,b*.37,b*.13,cyan,e*.28);
+ for(let j=0;j<(f.low?9:15);j++){
+  const z=hash(k+13*j),v=(hash(k+13*j+4)+t*(.47+.25*z))%1;
+  const theta=j*.82+t*2.7,rx=b*(.17+.19*v);
+  const X=x+Math.cos(theta)*rx,Y=y-b*(.11+.59*(1-v))+Math.sin(theta)*b*.074;
+  const a=e*(.29+.58*z)*Math.sin(v*Math.PI)**.5;
+  const d=b*(.029+.055*z),side=Math.sin(theta)>=0?1:-1;
+  // Short angular branch veins form from the ankles upward and peel away.
+  stroke(c,X,Y,X+side*d*.73,Y-d,1.05+z*.58,cyan,a*.97);
+  stroke(c,X+side*d*.18,Y-d*.27,X+side*d*1.14,Y-d*.42,.66,white,a*.79);
+  stroke(c,X+side*d*.38,Y-d*.53,X+side*d*.09,Y-d*1.12,.7,white,a*.69);
+  if(j%3===0)crystal(c,X+side*d*.73,Y-d,b*(.024+z*.02),b*(.071+z*.054),-.24+side*.18,a*.86);
+ }
+}
+function coolingTick(c,f,x,y,p,k){
+ const b=f.body,a=cl(p*8)*cl((1-p)*2),r=.15+.85*(1-(1-p)**2);
+ const Y=y-b*.48;
+ glow(c,x,Y,b*.36,b*.41,cyan,a*.38);
+ for(let i=0;i<12;i++){
+  const j=k+23*i,v=hash(j+1),side=i%2?1:-1;
+  const px=x+side*b*(.10+.29*v*r),py=Y-b*(.27-.60*hash(j+3))*r-b*.19*Math.sin(Math.PI*p);
+  crystal(c,px,py,b*(.025+.017*v),b*(.052+.077*v),side*(.37+p*.93),a*(.52+.45*v));
  }
 }
 function impact(c,f,x,y,p,k){
@@ -127,6 +210,7 @@ cues.ice=(c,f)=>{
  else if(f.cue==='ice-field')snowfield(c,f,x,y,p,k);
  else if(f.cue==='ice-freeze')encase(c,f,x,y,p,k);
  else if(f.cue==='ice-cooling')cooling(c,f,x,y,p,k);
+ else if(f.cue==='ice-cooling-tick')coolingTick(c,f,x,y,p,k);
  else impact(c,f,x,y,p,k);
  return true;
 };

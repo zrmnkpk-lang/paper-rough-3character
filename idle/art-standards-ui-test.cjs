@@ -31,7 +31,7 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    assert.equal(await standards.evaluate(()=>document.documentElement.scrollWidth),width);
    assert.equal(await p.locator('#note-text').inputValue(),'尚未提交的技能批注');
    await standards.close();
-   assert.match(await p.locator('.skill-standards-link').getAttribute('href'),/art-standards\.html#skills$/);
+   assert.match(await p.getByRole('link',{name:'通用出图标准 ↗',exact:true}).getAttribute('href'),/art-standards\.html#skills$/);
    await p.goto(url+'&view=standards');await p.waitForURL('**/art-standards.html#skills');
    assert.deepEqual(errors,[]);await p.close();
   }

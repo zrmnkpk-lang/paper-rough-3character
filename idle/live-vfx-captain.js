@@ -3,7 +3,10 @@
  'use strict';
  const layers=scope.PaperLiveInk=scope.PaperLiveInk||{},T=Math.PI*2;
  const teal='108,222,204',blue='56,123,149',foam='196,248,232',deep='24,59,78',amber='239,174,77',gold='255,230,165',mint='162,244,177';
- const cues=new Set(['captain-ship','captain-ship-hit','captain-rum','captain-toast','captain-rum-burst','captain-rum-miss']);
+ const shipArt=new Image();
+ shipArt.decoding='async';
+ shipArt.src='assets/combat-vfx/captain-fleet-hull.webp?v=1';
+ const cues=new Set(['captain-ship-rum','captain-chant-pour','captain-ship','captain-ship-hit','captain-rum','captain-toast','captain-rum-burst','captain-rum-miss']);
  const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t;
  const rgba=(rgb,a)=>'rgba('+rgb+','+clamp(a)+')';
  function random(i){const x=Math.sin(i*74.91+.44)*67913.271;return x-Math.floor(x);}
@@ -36,7 +39,41 @@
    haze(c,xx,yy,w*(.15+.20*b),w*(.15+.13*a),i%3?blue:teal,strength);
    if(i%2===0)line(c,xx,yy,xx-dx/d*(4+b*w*.24),yy-dy/d*(4+b*w*.24),foam,.75+b*.9,strength*.8);
   }
-  haze(c,x,y,f.body*.77,f.body*.26,teal,fade*.26);
+  // Wet pigment wakes stay on the hit lane. Taper the filled surface away
+  // from the travelling prow, and rake the torn foam back along the keel.
+  const along=Math.min(span,f.body*1.62/d);
+  const tail=Math.max(0,p-along),shore=c.createLinearGradient(mix(fx,tx,tail),mix(fy,ty,tail),x+.1,y+.1);
+  shore.addColorStop(0,rgba(deep,0));shore.addColorStop(.55,rgba(blue,fade*.17));shore.addColorStop(1,rgba(teal,fade*.22));
+  c.beginPath();c.moveTo(mix(fx,tx,tail),mix(fy,ty,tail));
+  c.bezierCurveTo(x-dx/d*f.body*.57+wx*.8,y-dy/d*f.body*.57+wy*.8,x-dx/d*f.body*.24+wx*.83,y-dy/d*f.body*.24+wy*.83,x,y);
+  c.bezierCurveTo(x-dx/d*f.body*.29-wx*.72,y-dy/d*f.body*.29-wy*.72,x-dx/d*f.body*.84-wx*.73,y-dy/d*f.body*.84-wy*.73,mix(fx,tx,tail),mix(fy,ty,tail));
+  c.fillStyle=shore;c.fill();
+  for(let i=0;i<(f.low?8:16);i++){
+   const a=random(f.key+i*19),b=random(f.key+i*33+4),j=(i/(f.low?8:16)+p*.82)%1;
+   const q=Math.max(0,p-along*j),sx=mix(fx,tx,q)+(i%2?1:-1)*wx*(.18+a*.73),sy=mix(fy,ty,q)+(i%2?1:-1)*wy*(.18+a*.73);
+   const length=f.body*(.04+.14*b)*(1-j*.6),alpha=fade*(1-j)*(.25+a*.57);
+   c.strokeStyle=rgba(i%3?foam:teal,alpha);c.lineWidth=(.82+a*1.85)*(f.low?.8:1);
+   c.beginPath();c.moveTo(sx-dx/d*length,sy-dy/d*length);c.quadraticCurveTo(sx-dx/d*length*.15,sy-dy/d*length*.15-length*.27,sx,sy);c.stroke();
+  }
+  // Several sharp painted crests show the moving front without making a
+  // full-width opaque wall. Endpoints live inside the same lane clip.
+  const right=dx/d,down=dy/d,scale=f.body;
+  for(let i=0;i<(f.low?4:7);i++){
+   const rnd=random(f.key+i*83),j=i/(f.low?3:6),offset=(2*j-1)*.90;
+   const front=Math.min(p,scale*(.018+rnd*.11)/d),qx=x-front*dx+wx*offset,qy=y-front*dy+wy*offset;
+   const length=scale*(.14+.21*rnd),height=scale*(.10+.095*rnd)*(1-.41*Math.abs(offset));
+   const active=fade*(.55+.43*rnd);
+   c.beginPath();c.moveTo(qx-right*length,qy-down*length+height*.15);
+   c.bezierCurveTo(qx-right*length*.62,qy-down*length*.62+height*.22,qx-right*length*.34,qy-height*.58,qx,qy-height*.75);
+   c.bezierCurveTo(qx-right*length*.1,qy-height*.40,qx-right*length*.22,qy-height*.34,qx-right*length*.06,qy);
+   c.bezierCurveTo(qx-right*length*.29,qy-down*length*.29+height*.22,qx-right*length*.65,qy-down*length*.65+height*.19,qx-right*length,qy-down*length+height*.15);
+   c.fillStyle=rgba(i%2?blue:teal,active*.32);c.fill();
+   c.beginPath();c.moveTo(qx-right*length*.58,qy-down*length*.58+height*.11);
+   c.quadraticCurveTo(qx-right*length*.25,qy-height*.67,qx,qy-height*.75);
+   c.quadraticCurveTo(qx-right*length*.07,qy-height*.55,qx-right*length*.19,qy-height*.51);
+   c.strokeStyle=rgba(foam,active*.84);c.lineWidth=.8+2.4*rnd;c.stroke();
+  }
+  haze(c,x,y,f.body*.77,f.body*.26,teal,fade*.17);
   if(!f.still)for(let i=0;i<(f.low?7:14);i++){
    const a=random(f.key+i*7),b=random(f.key+i*15+77),q=(t*(.39+a*.09)+b)%1;
    const xx=x-dx/d*(.14+a*.65)*f.body*q+(a-.5)*f.body*.32;
@@ -75,7 +112,17 @@
   const angle=clamp(Math.abs(ty-fy)/Math.max(1,Math.abs(tx-fx)))*Math.sign((ty-fy)*dir)*.16;
   c.save();c.translate(x,y+bob);c.scale(dir*k,k);
   // Bow is at the hit front; the visible hull and wake are behind it.
-  c.rotate(angle+pitch);c.translate(-79,-1);c.globalAlpha=fade*.91;
+  c.rotate(angle+pitch);
+  if(shipArt.complete&&shipArt.naturalWidth){
+   const width=384,height=width*shipArt.naturalHeight/shipArt.naturalWidth;
+   // Sprite tip is at .985 of width and foam waterline at .93 of height.
+   // Keep the hull behind the exact simulated front even when the ship faces left.
+   c.globalAlpha=fade*.89;
+   c.drawImage(shipArt,-width*.985,-height*.93,width,height);
+   c.restore();return;
+  }
+  // Immediate fallback until the sprite decodes or if artwork is unavailable.
+  c.translate(-79,-1);c.globalAlpha=fade*.91;
   haze(c,-12,-35,111,76,teal,.29);haze(c,-31,-9,127,30,blue,.61);
   c.lineJoin='round';
   for(const [ma,h,ex] of [[-55,69,-73],[-9,103,27],[35,78,65]]){
@@ -129,13 +176,17 @@
    for(let i=0;i<5;i++)line(c,x-b*(.22+p*.15)+i*b*.11,y+b*(i%2?.045:-.07),x-b*.16+i*b*.11,y-b*.13,gold,1.2,fade*.76);
    return;
   }
-  if(mode==='captain-toast'){
-   haze(c,x,y-b*.15,b*.58,b*.47,amber,up*.48);
-   tankard(c,x-b*.17*(1-p),y-b*(.16+.2*p),b*.14,.53-p*.7,Math.min(1,fade*1.56));
-   tankard(c,x+b*.20*(1-p),y-b*(.16+.22*p),b*.13,-.53+p*.7,Math.min(1,fade*1.56));
-  }else if(mode==='captain-rum'){
-   haze(c,x,y,b*.44,b*.48,amber,fade*.54);
-   tankard(c,x,y-b*p*.31,b*.115,-.15+.45*p,Math.min(1,fade*1.42));
+  if(mode==='captain-toast'||mode==='captain-rum'||mode==='captain-ship-rum'){
+   const fleet=mode==='captain-ship-rum',toast=mode==='captain-toast',center=x+(toast?f.dir*b*.25:0);
+   if(toast)tankard(c,center,y-b*.02,b*.077,f.dir*(-.17+p*.64),Math.min(1,fade*2.6));
+   haze(c,center,y,b*.32,b*.36,amber,fade*.36);
+   for(let i=0;i<3;i++){
+    const zz=y+b*(.18-i*.105-p*.27),reach=b*(.17+i*.055)*(fleet?1.28:1);
+    c.lineWidth=Math.max(1,b*(.014-i*.0025));c.strokeStyle=rgba(i%2?gold:amber,up*(.66-i*.13));
+    c.beginPath();c.moveTo(center-f.dir*reach,zz+b*.05);
+    c.bezierCurveTo(center-f.dir*reach*.45,zz+b*.18,center+f.dir*reach*.32,zz-b*.11,center+f.dir*reach,zz-b*.10);
+    c.stroke();
+   }
   }else{
    haze(c,x,y,b*(.44+p*.31),b*(.60+p*.15),mint,fade*.71);
    haze(c,x,y-b*.07,b*.31,b*.32,gold,fade**3*.67);
@@ -150,8 +201,23 @@
    fleck(c,xx,yy,b*(.008+q*.017),i%4?gold:amber,fade*.9);
   }
  }
+ function pour(c,f,p){
+  const a=clamp(p*12)*(1-p),b=f.body,[sx,sy]=f.from,[tx,ty]=f.to;
+  if(Math.hypot(tx-sx,ty-sy)<2)return;
+  for(let i=0;i<(f.low?8:15);i++){
+   const drift=random(f.key+i*11),r=clamp(p*1.7-i*.041);
+   const x=mix(sx,tx,r),y=mix(sy-b*.52,ty-b*.41,r)-Math.sin(Math.PI*r)*b*.35+(drift-.5)*b*.10;
+   fleck(c,x,y,(.6+drift*1.7)*(1-.45*p),i%3?gold:amber,a*(.54+drift*.4));
+  }
+ }
  function hit(c,f,p){
-  const [x,z]=f.p,b=f.body,y=z-b*.29,fade=(1-p)**1.5;
+  const [x,z]=f.p,b=f.body,y=z-b*.08,fade=(1-p)**1.5,dir=f.dir;
+  for(let i=0;i<4;i++){
+   const k=i*.19,u=Math.min(1,p*1.7+k*.16),sx=x-dir*b*(.10+k*.4),sy=y+k*b*.25;
+   c.beginPath();c.moveTo(sx-dir*b*.43,sy+b*.03);
+   c.quadraticCurveTo(sx+b*.22*dir,sy-b*.14,sx+dir*b*(.19+u*.46),sy-b*u*(.48-k*.26));
+   c.strokeStyle=rgba(i%2?teal:foam,fade*(.77-i*.15));c.lineWidth=Math.max(1,b*(.026-i*.003));c.stroke();
+  }
   haze(c,x,y,b*(.32+p*.38),b*(.26+p*.32),teal,fade*.48);
   for(let i=0;i<(f.low?11:20);i++){
    const a=random(f.key+i*3),q=random(f.key+i*11),dir=f.dir;
@@ -166,6 +232,7 @@
    const fade=clamp(Math.min(p*11+.05,(1-p)*10+.02));
    wake(c,f,p,fade);hull(c,f,p,fade);
   }else if(f.cue==='captain-ship-hit')hit(c,f,p);
+  else if(f.cue==='captain-chant-pour')pour(c,f,p);
   else rum(c,f,p,f.cue);
   return true;
  };
