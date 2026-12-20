@@ -1,6 +1,7 @@
 'use strict';
 const P=Paper,A=document.querySelector('#app'),D=document.querySelector('#help');
 const English=typeof PaperEnglishUI==='undefined'?null:PaperEnglishUI,EN=!!English;
+const Sound=typeof PaperGameAudio==='undefined'?null:PaperGameAudio;
 const worldEN=EN?PaperEnglishWorld:null,heroesEN=EN?PaperEnglishHeroes:null;
 const stageTitle=st=>worldEN?.chapters[st.ch]??st.name;
 const foeTitle=id=>worldEN?.enemies[id]?.name??P.names[id];
@@ -359,7 +360,7 @@ function coverDeskPropsMarkup(){
   '<span class="continue-label">继续游戏</span></button></div>';
 }
 function cover(){
- clearTimeout(flipTimer);enteringTavern=false;stageCancel();Stage?.setScene('cover');Stage?.releaseUnused();
+ clearTimeout(flipTimer);enteringTavern=false;stageCancel();Stage?.setScene('cover');Sound?.enter('cover');Stage?.releaseUnused();
  A.innerHTML='<section class="book-desk book-cover"><div class="desk-bar is-cover-hidden"><div class="bar-group"></div><div class="bar-group bar-right"></div></div>'+
  '<div class="desk-camera cam-cover"><div class="desk-surface" aria-hidden="true"></div>'+
  '<div class="interactive-book is-closed"><div class="book-desk-shadow" aria-hidden="true"></div>'+
@@ -406,7 +407,7 @@ function openBookFromCover(){
  setBookStage('prologue');
  const sec=A.querySelector('.book-cover');
  if(!sec||lessMotion.matches){prologue();return}
- clearTimeout(flipTimer);stageCancel();enteringTavern=false;Stage?.setScene('prologue');
+ clearTimeout(flipTimer);stageCancel();enteringTavern=false;Stage?.setScene('prologue');Sound?.enter('prologue');
  // Measure the exact closed cover screen box BEFORE switching classes so WebGL hinges seamlessly from frame 0!
  const closedCoverRect=Stage?.syncAnchorBox(sec.querySelector('.book-front-cover'))||null;
  const sealRect=Stage?.syncAnchorBox(sec.querySelector('.wax-seal-hit'))||null;
@@ -456,7 +457,7 @@ function openBookFromCover(){
  }
 }
 function prologue(opts={}){
- clearTimeout(flipTimer);clearDepartTimers();enteringTavern=false;stageCancel();Stage?.setScene('prologue');
+ clearTimeout(flipTimer);clearDepartTimers();enteringTavern=false;stageCancel();Stage?.setScene('prologue');Sound?.enter('prologue');
  const flip=!lessMotion.matches&&opts.flip?opts.flip:'';
  const opening=flip==='back';
  A.innerHTML='<section class="book-desk book-prologue'+(opening?' is-opening':' is-ready')+'">'+
@@ -580,7 +581,7 @@ function stageAssets(run){
 }
 function showLoadingPage(fade=false){
  if(!pendingRun)return;
- clearDepartTimers();stageCancel();Stage?.setScene('loading');
+ clearDepartTimers();stageCancel();Stage?.setScene('loading');Sound?.enter('loading');
  const next=pendingRun,st=P.stages[next.stage];
  const tip=loadingLoreTips[loadingTipIdx%loadingLoreTips.length];loadingTipIdx++;
  const fireflies=[[28,58,0],[35,48,.7],[42,64,1.3],[54,54,.4],[63,62,1.8]].map(([x,y,d])=>'<i class="firefly" style="left:'+x+'%;top:'+y+'%;--delay:'+d+'s"></i>').join('');
@@ -645,7 +646,7 @@ function departFromTavern(){
  // Save at departure, before any optional animation or loading.
  writeCampaign(next);
  if(lessMotion.matches){r=next;selected=null;render();return}
- clearTimeout(flipTimer);clearDepartTimers();stageCancel();enteringTavern=false;Stage?.setScene('departure');
+ clearTimeout(flipTimer);clearDepartTimers();stageCancel();enteringTavern=false;Stage?.setScene('departure');Sound?.enter('departure');
  pendingRun=next;
  const trio=next.party.map(p=>p.id);
  const march=distance=>trio.map((id,i)=>{
@@ -695,7 +696,7 @@ function exitArrowMarkup(){
 }
 function book(opts={}){
  warmTavern();
- clearTimeout(flipTimer);clearDepartTimers();stageCancel();enteringTavern=false;Stage?.setScene('tavern');Stage?.releaseUnused();
+ clearTimeout(flipTimer);clearDepartTimers();stageCancel();enteringTavern=false;Stage?.setScene('tavern');Sound?.enter('tavern');Stage?.releaseUnused();
  const flip=!lessMotion.matches&&opts.flip?opts.flip:'';
  const opening=flip==='open'||flip==='enter';
  const noteHero=focusedHero||squadLeader||null;
@@ -830,7 +831,7 @@ function rewardPage(st){
  if(reports().length)A.querySelector('.game-header').insertAdjacentHTML('beforeend',btn('report','查看战报','plain reward-report'));
 }
 function cards(){
- Stage?.setScene('cards');Stage?.releaseUnused();
+ Stage?.setScene('cards');Sound?.enter('cards');Stage?.releaseUnused();
  const st=P.stages[r.stage];
  if(r.phase!=='recruit')return rewardPage(st);
  const late=P.isLate?P.isLate(r):r.wins===16;
@@ -901,11 +902,12 @@ function installSkillPreview(){
 }
 function field(fight=false){
  warmParty(r.party.map(p=>p.id));
- const st=P.stages[r.stage];Stage?.clearBattleFX?.();Stage?.setScene('battle',{chapter:st.ch});
+ const st=P.stages[r.stage];Stage?.clearBattleFX?.();Stage?.setScene('battle',{chapter:st.ch});Sound?.enter('battle');
  const battleAssets=stageAssets(r);
  Stage?.releaseUnused(battleAssets);
  Stage?.preload(battleAssets);
  b=P.battle(r,{preview:!fight});paused=false;
+ if(fight)Sound?.prime(b.units,P.enemies.cards);
  visual=0;acting.clear();strikes.clear();ultCards.clear();webglUlts.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(fight||!r.party.some(p=>p.id===selected))selected=null;
  const cells=P.cells.map(c=>{
@@ -940,7 +942,7 @@ function showStage(active=false){
 function render(opts){
  cancelAnimationFrame(tick);stageCancel();b=null;paused=false;save();
  if(!r){if(bookStage==='tavern')book(opts);else if(bookStage==='prologue')prologue(opts);else cover()}else if(r.phase==='deploy')showStage();
- else if(r.phase==='end'){Stage?.setScene('finale');Stage?.releaseUnused();A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+reportStrip()+btn('reset','重写旅程','gold')+'</section>';}
+ else if(r.phase==='end'){Stage?.setScene('finale');Sound?.enter('finale');Stage?.releaseUnused();A.innerHTML='<section class="cards finale"><small>全 三 章　·　'+P.stages.length+' / '+P.stages.length+'</small><h1>长夜终明</h1><p>最后一页落定，同行者的名字留在晨光里。</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+reportStrip()+btn('reset','重写旅程','gold')+'</section>';}
  else cards();
 }
 const bookDivider='<div class="book-dialog-rule" aria-hidden="true"><i></i><b>☽</b><i></i></div>';
@@ -1063,7 +1065,7 @@ function openSettings(){
  const shortcut=(cmd,copy,icon)=>'<button type="button" class="settings-shortcut" data-cmd="'+cmd+'">'+icon+copy+'<span aria-hidden="true">›</span></button>';
  popup('<section class="settings-modal" aria-labelledby="settings-heading">'+
   '<h2 id="settings-heading" tabindex="-1">设置</h2><div class="settings-ribbon"><span>'+(st?'当前：':'')+sub+'</span></div>'+
-  '<div class="settings-inset"><h3>画面与辅助</h3>'+segment+
+  '<div class="settings-inset"><h3>画面与辅助</h3>'+segment+(Sound?.settings(EN)??'')+
   shortcut('guide','玩法说明与队伍详情',settingsIcons.book)+
   (reports().length?shortcut('report','本局战斗数据',settingsIcons.report):'')+'</div>'+
   '<div class="settings-divider" aria-hidden="true"><span>☽</span><i></i><span>☾</span></div>'+
@@ -1386,6 +1388,11 @@ function feedback(e){
   return act==='ult'?'holy':'steel';
  };
  let startAt=at+(action?off:0);
+ if(Sound&&['basic','skill','ult','leader'].includes(kind)){
+  const soundKind=kind==='leader'?'skill':kind;
+  scheduled.push({at:kind==='basic'?startAt:at+.11,draw:()=>{Sound.cast(a,soundKind,P.enemies.cards[a.id],xy(e.src)[0],e.cast);}});
+ }
+ if(Sound&&['dodge','swordCounter'].includes(kind))scheduled.push({at:startAt,draw:()=>{Sound.contact(e,where[0]);}});
  const duoArt=id=>'assets/duo-skill-fx/polished/'+id+'.webp';
  const impactKey='flight:'+e.cast+':'+e.u+':'+e.v;
  const ink=(cue,u,seconds,opts={},when=startAt)=>{
@@ -1774,7 +1781,7 @@ function feedback(e){
  let arrival=(bardMend&&action==='ult'?at:startAt)+(['hit','rumMiss'].includes(kind)?flight:0)+(sword?1.05*.58:0)+(bardMend?(action==='ult'?.68:.83)*.43:0);
  if(kind==='rumMiss'){
   ink('captain-rum-miss',q,.43,{p:xy(q),anchor:()=>xy(q)},arrival);
-  scheduled.push({at:arrival,draw:t=>label(board,{...e,amount:'打空',dst:q},q,t)});
+  scheduled.push({at:arrival,draw:t=>{Sound?.contact(e,where[0]);return label(board,{...e,amount:'打空',dst:q},q,t);}});
   return;
  }
  const followsLive=Boolean(anchor&&kind==='hit');
@@ -1786,6 +1793,7 @@ function feedback(e){
   arrival=Math.max(arrival,visible.vitalsAt??0);
   visible.vitalsAt=arrival;
   scheduled.push({at:arrival,draw:()=>{
+   Sound?.contact(e,where[0]);
    visible.hp+=e.delta;
    if(e.shieldDelta){visible.shield=Math.max(0,visible.shield+e.shieldDelta);if(e.shieldDelta>0)visible.shieldPeak=visible.shield}
   }});
@@ -2026,6 +2034,7 @@ function loop(now){
  }
  if(endAt===null||visual<endAt){tick=requestAnimationFrame(loop);return}
  const result=P.summarizeFight(b);if(result){result.lead=r.lead;r.reports=[...reports(),result];save()}
+ Sound?.cue(b.result==='win'?'victory':'defeat',{gain:.72,gap:.9});
  if(P.win(r,b)){if(D.open)D.close();render()}
  else{A.querySelector('.scene').insertAdjacentHTML('beforeend','<div class="loss book-dialog-loss" role="region" aria-label="战斗结果">'+bookDialogFrame('<h2>此页未竟</h2>'+bookDivider+'<p>本关进度已保留，试试调整前排站位。</p>'+bookDialogActions(bookDialogButton('report','查看战报','blue'),bookDialogButton('retry','重新布阵')) )+'</div>')}
 }

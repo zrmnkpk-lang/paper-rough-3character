@@ -62,3 +62,8 @@ dialog#help:has(.settings-modal)::backdrop {background:#090c13aa;}
 .settings-modal :is(button,a):focus-visible{outline:2px solid #ffeead;outline-offset:2px;}
 @media(max-width:500px){.settings-modal{padding:37px 17px 19px}.settings-corner{width:36px;height:36px}.settings-wax{width:59px;height:59px;top:-29px}.settings-modal h2{font-size:26px}.settings-inset{padding-inline:10px}}
 @media(max-height:560px){dialog#help:has(.settings-modal){max-height:calc(100dvh - 12px)}.settings-modal{padding-top:29px;padding-bottom:15px}.settings-modal h2{font-size:24px;margin-bottom:7px}.settings-ribbon{margin-bottom:9px}.settings-divider{margin:9px 0}.settings-action.settings-back{margin-top:10px}}
+
+.audio-settings{display:grid;gap:7px;margin:12px 4px 10px;color:#f0dcb2;text-align:left}
+.audio-settings label{display:flex;align-items:center;gap:10px;min-height:28px;font-size:13px;letter-spacing:0}
+.audio-settings input{accent-color:#c29a55}
+.audio-settings input[type=range]{flex:1;min-width:65px}
