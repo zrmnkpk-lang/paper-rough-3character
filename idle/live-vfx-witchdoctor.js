@@ -2,7 +2,7 @@
 (function(scope){
  'use strict';
  const layers=scope.PaperLiveInk=scope.PaperLiveInk||{},T=Math.PI*2;
- const cues=new Set(['witch-poison','witch-retaliate','witch-rejuvenation','witch-heal-pulse','witch-burst']);
+ const cues=new Set(['witch-poison','witch-rejuvenation','witch-heal-pulse','witch-burst']);
  const leaf='181,217,123',lime='186,218,98',venom='121,166,76',sap='68,129,84',dark='39,61,46',black='31,38,35',teal='104,172,135',amber='248,204,121',ivory='247,238,180',violet='110,73,116';
  const clip=x=>Math.max(0,Math.min(1,x));
  const rgba=(col,a)=>'rgba('+col+','+clip(a)+')';
@@ -34,19 +34,8 @@
  }
  function poison(c,f,p){
   const [x,z]=f.p,b=f.body,y=z-b*.31,dissolve=(1-p)**1.42,grow=.23+.77*(1-(1-p)**3);
-  const reactive=f.cue==='witch-retaliate';
-  haze(c,x,y,b*(.25+.24*grow),b*(.23+.30*grow),reactive?violet:dark,dissolve*.63);
+  haze(c,x,y,b*(.25+.24*grow),b*(.23+.30*grow),dark,dissolve*.63);
   haze(c,x,y-b*.09,b*.28*grow,b*.43*grow,venom,dissolve*.58);
-  if(reactive){
-   const vx=f.to[0]-f.from[0],vy=f.to[1]-f.from[1],reach=Math.hypot(vx,vy);
-   if(reach>1&&p<.71){
-    const move=clip(p*1.8);
-    for(let j=0;j<7;j++){
-     const d=clip(move-j*.085),xx=f.from[0]+vx*d,yy=f.from[1]+vy*d-b*(.31+Math.sin(d*Math.PI)*.24),w=b*(.058-j*.0055);
-     bead(c,xx,yy,w,j%3?lime:violet,clip(1-j*.135)*clip(1-p*.9),Math.atan2(vy,vx)+Math.PI/2);
-    }
-   }
-  }
   for(let i=0;i<(f.low?9:17);i++){
    const a=rand(f.key+i*13),z=rand(f.key+i*9+4),l=(a-.5)*(1.10+grow*.67),rise=(.13+z*.63)*p;
    const xx=x+l*b*.44+Math.sin(p*3.6+i)*b*.068,yy=y-b*rise+Math.cos(i)*b*(.07+z*.16);

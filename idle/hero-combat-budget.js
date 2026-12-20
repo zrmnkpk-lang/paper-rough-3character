@@ -72,7 +72,7 @@ const PaperHeroBudget=(()=>{
  });
  const witchdoctor=Object.freeze({
   dotBonus:.35,poisonTick:1,poisonDuration:6,poisonCapDuration:8,
-  poisonDamage:Object.freeze([.12,.12,.16,.20,.24,.24]),basicPoisonTick:l=>attackPassive(l)/6,retaliateCooldown:3,
+  poisonDamage:Object.freeze([.12,.12,.16,.20,.24,.24]),basicPoisonTick:l=>attackPassive(l)/6,
   rejuvenationTick:1,rejuvenationDuration:6,rejuvenationCooldown:10,
   rejuvenationHeal:Object.freeze([.45,.45,.60,.75,.90,.90]),
   burstTargets:3,burstDamage:Object.freeze([2.25,2.25,3,3.75,4.5,4.5]),burstCapStacks:3
@@ -378,11 +378,11 @@ const PaperHeroBudget=(()=>{
      capstone='每层的基础持续时间延长至 '+sec(w.poisonCapDuration)+'。';
     }
     if(i===1){
-     mechanic='为生命百分比最低的一名存活非机械友军（可选自己）施加回春 '+sec(w.rejuvenationDuration)+'，每 '+sec(w.rejuvenationTick)+' 回复巫医 '+pct(w.rejuvenationHeal[l])+' 攻击力的生命。期间每当目标受到敌方伤害，给伤害来源施加 1 层致命毒药；每名敌人独立计算 '+sec(w.retaliateCooldown)+' 触发间隔。基础冷却 '+sec(w.rejuvenationCooldown)+'。';
-     capstone='延续回春与反毒；致命毒药按被动技能等级计算。';
+     mechanic='为生命百分比最低的一名存活非机械友军（可选自己）施加回春 '+sec(w.rejuvenationDuration)+'，每 '+sec(w.rejuvenationTick)+' 回复巫医 '+pct(w.rejuvenationHeal[l])+' 攻击力的生命。期间该友军每次普攻造成伤害时，给命中的敌人施加 1 层巫医的致命毒药。若对自己施放，普攻仍只施加 1 层。基础冷却 '+sec(w.rejuvenationCooldown)+'。';
+     capstone='致命毒药的伤害和持续时间与巫医的普攻相同。';
     }
     if(i===2){
-     mechanic='从全场存活敌人中随机选取最多 '+w.burstTargets+' 名不同目标，各造成 '+pct(w.burstDamage[l])+' 攻击力的直接伤害，随后立即结算并移除巫医本人施加在该目标上的致命毒药剩余伤害。'+(f?'结算后仍存活的目标各重新获得 '+w.burstCapStacks+' 层致命毒药。':'');
+     mechanic='从全场存活敌人中随机选取最多 '+w.burstTargets+' 名不同目标，各造成 '+pct(w.burstDamage[l])+' 攻击力的直接伤害，随后立即结算并移除该目标身上归属于巫医的致命毒药剩余伤害。'+(f?'结算后仍存活的目标各重新获得 '+w.burstCapStacks+' 层致命毒药。':'');
      capstone='引爆完成后，给仍存活的每名命中敌人各施加 '+w.burstCapStacks+' 层新的致命毒药。';
     }
     break;

@@ -591,12 +591,6 @@ const Paper = (() => {
    const dealt=actual+absorb;
    if(!v.hp){stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');}
    if(dealt>0){
-    if(targeted&&u.hp&&v.witchRegen?.until>t+clockEps){
-     const buff=v.witchRegen,last=buff.retaliated.get(u.key)??-Infinity;
-     if(t-last>=witchKit.retaliateCooldown-clockEps){
-      buff.retaliated.set(u.key,t);witchPoison(buff.source,u,v);
-     }
-    }
     if(v.sleep>t&&t+1e-8>=v.sleepEffect?.wakeAt){v.sleep=0;v.sleepEffect=null;emit('wake',u,v);}
     if(v.hp&&nightGuard&&!dot&&!reflect&&combatRng()<.20)shield(v,v,v.power*.50*sg(v.skills[0]),16,'nightwatch-hit');
     if(v.hp&&targeted&&u.ally&&u.id==='stormcaller'){
@@ -646,6 +640,11 @@ const Paper = (() => {
     const dealt=damage(u,q,x*(rolled?(hunterBasic?heroBudget.duo.basicCritMultiplier:heroBudget.duo.critMultiplier):1),options);
     if(rolled&&dealt>0)emit('crit',u,q,dealt,0,{projectileResolved:options.projectileResolved??false});
     if(options.onDamage&&dealt>0)options.onDamage(q);
+    // Attribute borrowed poison to the Witch Doctor so Venom Burst can settle it.
+    // Use the actual attacker for the impact cue. A self-cast never doubles innate poison.
+    const regen=u.witchRegen;
+    if(kind==='basic'&&dealt>0&&q.hp&&regen?.until>t+clockEps&&regen.source!==u)
+     witchPoison(regen.source,q,true,u);
     return before-q.hp;
    }
    if(swordStrike){
@@ -1307,13 +1306,13 @@ const Paper = (() => {
   const toxicDamage=(source,target,amount)=>damage(source,target,amount,{
    fixed:true,dot:true,projectileResolved:true,undodgeable:true
   });
-  function witchPoison(u,v,origin=null,fromBasic=false){
+  function witchPoison(u,v,fromBasic=false,attacker=u){
    if(!v?.hp||!hostility(u,v))return;
    const rank=level(u.skills[0]),duration=debuffDuration(u,v,is5(rank)?witchKit.poisonCapDuration:witchKit.poisonDuration),
     tick=witchKit.poisonTick,amount=u.power*(fromBasic?witchKit.basicPoisonTick(rank):witchKit.poisonDamage[rank]),layer={source:u,until:t+duration,remaining:duration/tick,amount};
    (v.witchPoisons??=[]).push(layer);
    witchPoisonState(v);
-   emit('witchPoison',u,v,0,0,{retaliate:!!origin,origin:origin&&{x:origin.x,y:origin.y},until:v.witchPoisonUntil,stacks:v.witchPoisonStacks});
+   emit('witchPoison',attacker,v,0,0,{until:v.witchPoisonUntil,stacks:v.witchPoisonStacks});
    // Fractional duration modifiers extend the last tick proportionally.
    for(let i=1;i<=Math.ceil(duration/tick);i++){
     const fraction=Math.min(1,(duration-(i-1)*tick)/tick),elapsed=Math.min(i*tick,duration);
@@ -1329,16 +1328,15 @@ const Paper = (() => {
   }
   function witchAct(u,v,kind,hit,foes){
    if(kind==='basic'){
-    u.hits++;hit(v,1,{onDamage:q=>witchPoison(u,q,null,true)});return;
+    u.hits++;hit(v,1,{onDamage:q=>witchPoison(u,q,true)});return;
    }
    if(kind==='skill'){
     queue(.44,()=>{
      if(hardStopped(u))return;
      const q=weakest(u.ally);if(!q)return;
      const duration=buffDuration(q,witchKit.rejuvenationDuration),tick=witchKit.rejuvenationTick,
-      buff={source:u,until:t+duration,retaliated:new Map()},
+      buff={source:u,until:t+duration},
       amount=u.power*witchKit.rejuvenationHeal[level(u.skills[1])];
-     if(q.witchRegen?.source===u)buff.retaliated=q.witchRegen.retaliated;
      q.witchRegen=buff;
      emit('witchHeal',u,q,0,0,{until:buff.until,duration});
      buffTicks(duration,tick,(fraction,last)=>{

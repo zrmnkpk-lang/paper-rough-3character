@@ -186,7 +186,7 @@ const PaperEnglishUI=(()=>{
 热量|Heat
 中毒：巫医毒素|Poison • Witch Doctor
 另有毒性药剂（独立结算）|Alchemist poison tracked separately
-回春：持续治疗；受针对性攻击时可反施毒|Rejuvenation: heals over time and can poison attackers
+回春：持续治疗，普攻命中可施加致命毒药|Rejuvenation: heals over time; basic hits apply Deadly Poison
 朗姆酒|Rum
 伤害减免|Damage Reduction
 机械不回血|constructs cannot heal

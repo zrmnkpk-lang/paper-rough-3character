@@ -1162,7 +1162,7 @@ function syncUnitStatuses(u,el,t){
  const witchStacks=Number(u.witchPoisonUntil)>t?Math.max(0,Number(u.witchPoisonStacks)||0):0,
   toxinAmount=u.alchemyEffects?.toxin?.left>0?u.alchemyEffects.toxin.amount:0;
  if(witchStacks)active.push(['poison','中毒：巫医毒素 '+witchStacks+' 层'+(toxinAmount>0?'；另有毒性药剂（独立结算）':''),'poison']);
- if(u.witchRegen?.until>t)active.push(['witchRegen','回春：持续治疗；受针对性攻击时可反施毒','steady-heal.svg']);
+ if(u.witchRegen?.until>t)active.push(['witchRegen','回春：持续治疗，普攻命中可施加致命毒药','steady-heal.svg']);
  for(const [potion,spec] of Object.entries(alchemyPotionSpec)){
   if(potion==='toxin'&&witchStacks)continue;
   const effect=u.alchemyEffects?.[potion];if(effect?.left>0)active.push(['alchemy-'+potion,spec.name+'：'+spec.tip(effect.amount),spec.art]);
@@ -1396,7 +1396,7 @@ function feedback(e){
  const duoArt=id=>'assets/duo-skill-fx/polished/'+id+'.webp';
  const impactKey='flight:'+e.cast+':'+e.u+':'+e.v;
  const ink=(cue,u,seconds,opts={},when=startAt)=>{
-  if(cue==='blossom-petal-mark'||['burn','crit','attackSlow','ice-chill','ice-freeze','ice-shatter'].includes(kind)||kind==='witchPoison'&&!e.retaliate)when=Math.max(when,strikes.get(impactKey)||0);
+  if(cue==='blossom-petal-mark'||['burn','crit','attackSlow','ice-chill','ice-freeze','ice-shatter'].includes(kind)||kind==='witchPoison')when=Math.max(when,strikes.get(impactKey)||0);
   if(cue==='gunslinger-impact'&&e.fired&&missile)when+=PaperProjectileSpeed.sample(missile.weapon,e.src,e.dst,{cast:e.cast,source:'hero:'+a.id+':'+a.key,override:H[a.id]?.projectileSpeed,reduced:still}).seconds;
   if(cue==='gunslinger-wound')when=Math.max(when,strikes.get(impactKey)||0);
   const snapshot=opts.p??xy(u===a?e.src:e.dst),from=opts.from??xy(e.src),to=opts.to??xy(e.dst);
@@ -1478,10 +1478,9 @@ function feedback(e){
  }
  if(kind==='witchPoison'){
   // The ultimate bloom is the visible impact for its own reapplied stacks.
-  if(action!=='ult'||e.retaliate){
-   const from=xy(e.origin||e.src);
-   ink(e.retaliate?'witch-retaliate':'witch-poison',q,e.retaliate?.75:.63,{p:where,from,to:where,anchor:()=>xy(q),
-    active:()=>q.hp>0,replace:(e.retaliate?'witch-retaliate:':'witch-venom:')+q.key},e.retaliate?at:startAt);
+  if(action!=='ult'){
+   ink('witch-poison',q,.63,{p:where,anchor:()=>xy(q),
+    active:()=>q.hp>0,replace:'witch-venom:'+q.key},startAt);
   }
   return;
  }

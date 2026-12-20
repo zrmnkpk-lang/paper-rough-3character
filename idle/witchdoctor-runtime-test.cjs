@@ -41,15 +41,31 @@ for(const lead of ['ember','witchdoctor']){
  target.x=1.9;target.y=4.2;for(const q of foes)q.x=1.9;w.x=.1;
  cast(w,'skill');close(w.skill,10);
  const heal=run(.5).find(evt=>evt.kind==='witchHeal');a.equal(heal.v,target.key);close(heal.until-heal.at,6);
- const proc=cast(foes[0],'basic').find(evt=>evt.kind==='witchPoison');
- a.equal(proc.v,foes[0].key);a.equal(proc.retaliate,true);a.equal(proc.stacks,1);
- a.equal(cast(foes[0],'basic').some(evt=>evt.kind==='witchPoison'),false);
- const separate=cast(foes[1],'basic').find(evt=>evt.kind==='witchPoison');a.equal(separate.v,foes[1].key);
- run(3);
- a.equal(cast(foes[0],'basic').find(evt=>evt.kind==='witchPoison').stacks,2);
- run(3);a.equal(target.witchRegen,null);
- a.equal(cast(foes[0],'basic').some(evt=>evt.kind==='witchPoison'),false);
+ const incoming=cast(foes[0],'basic');
+ a.ok(incoming.some(evt=>evt.kind==='hit'&&evt.v===target.key));
+ a.equal(incoming.some(evt=>evt.kind==='witchPoison'),false);
+ const first=cast(target,'basic').find(evt=>evt.kind==='witchPoison');
+ a.equal(first.u,target.key);a.equal(first.v,foes[0].key);a.equal(first.stacks,1);
+ close(first.until-first.at,6);
+ a.equal(cast(target,'basic').find(evt=>evt.kind==='witchPoison').stacks,2);
+ for(const layer of foes[0].witchPoisons){a.equal(layer.source,w);close(layer.amount,125/6);}
+ foes[0].immune=100;
+ a.equal(cast(target,'basic').some(evt=>evt.kind==='witchPoison'),false);
+ foes[0].immune=0;
+ a.equal(cast(target,'skill').some(evt=>evt.kind==='witchPoison'),false);
+ cast(w,'ult');const burst=run(.7).find(evt=>evt.kind==='witchBurst'&&evt.v===foes[0].key);
+ a.equal(burst.stacks,2);a.equal(foes[0].witchPoisonStacks,0);
+ run(6);a.equal(target.witchRegen,null);
+ a.equal(cast(target,'basic').some(evt=>evt.kind==='witchPoison'),false);
  close(w.stats.healing,270);
+}
+{
+ const {w,foes,run,cast}=scene({levels:[5,1,1]});
+ w.hp=4000;cast(w,'skill');run(.5);
+ a.equal(w.witchRegen.source,w);
+ const events=cast(w,'basic').filter(evt=>evt.kind==='witchPoison');
+ a.equal(events.length,1);close(events[0].until-events[0].at,8);
+ a.equal(foes[0].witchPoisonStacks,1);
 }
 for(const rank of [1,5]){
  const {b,w,foes,run,cast}=scene({lead:'witchdoctor',levels:[5,1,rank]});
@@ -79,4 +95,4 @@ for(const rank of [1,5]){
  }
  a.ok(new Set(choices).size>1);
 }
-console.log('Witchdoctor: independent poison, 6/8s and fractional ticks, DoT-only team buff, heal/retaliation timers and mech exclusion, three-target own-poison-only settlement and new capstone stacks.');
+console.log('Witchdoctor: independent poison, 6/8s and fractional ticks, DoT-only team buff, healing, allied basic-hit poison, no retaliation, no self-double, and mech exclusion, three-target own-poison-only settlement and new capstone stacks.');
