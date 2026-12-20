@@ -479,6 +479,11 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  .foe[data-enemy-beat=ready]:not(.moving) .actor{rotate:1deg}
  .foe[data-enemy-beat=windup]:not(.moving) .actor{rotate:3deg}
  .foe[data-enemy-beat=strike]:not(.moving) .actor{rotate:-2.5deg}
+ .foe[data-enemy-beat=skill-ready]:not(.moving) .actor{rotate:1.5deg}
+ .foe:is([data-enemy-beat=skill-windup],[data-enemy-beat=charge]):not(.moving) .actor{rotate:4deg}
+ .foe:is([data-enemy-beat=skill-cast],[data-enemy-beat=cast]):not(.moving) .actor{rotate:-4.5deg}
+ .foe:is([data-enemy-beat=skill-settle],[data-enemy-beat=settle]):not(.moving) .actor{rotate:-1deg}
+
 }
 
 /* Unified 3D interactive storybook on oak desk, camera vertical->horizontal opening, and layered origami dioramas. */
