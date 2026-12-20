@@ -261,19 +261,18 @@ const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-he
 const HERO_SKILL_CAP=P.skillCap;
 const escapeSkillText=value=>String(value??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function skillUi(id,slot,level){
- // Use the same effect description as the combat rules, at the exact level
- // inspected or offered. Do not present design budgets as dealt damage.
- const detail=P.heroBudget?.describe?.(id,slot,level);
- return escapeSkillText(detail?.mechanic||'当前技能说明暂不可用。');
+ const text=typeof PaperSkillCopy==='undefined'?P.heroBudget.describe(id,slot,level)?.mechanic:
+  PaperSkillCopy.brief(P.heroBudget,id,slot,level);
+ return escapeSkillText(text||'当前技能说明暂不可用。');
 }
 const heroSkillBadge=(id,slot)=>{
  const url=typeof PaperRoleArt==='undefined'?null:PaperRoleArt.url(id,slot);
  return url?'<img width="23" height="23" class="inline-skill-badge" alt="" src="'+url+'">':'';
 };
 function info(id,skills=[0,0,0]){
- const h=H[id],memo=keeperQuotes[id]?'<p class="keeper-memo"><small>戈多雷闲话</small>'+keeperQuotes[id]+'</p>':'';
+ const h=H[id],leaderText=typeof PaperSkillCopy==='undefined'?h.leader:PaperSkillCopy.leader(id,h.leader),memo=keeperQuotes[id]?'<p class="keeper-memo"><small>戈多雷闲话</small>'+keeperQuotes[id]+'</p>':'';
  const stats=balanceMode?'<p>试玩基础数值 · 生命 '+h.hp+' · 攻击 '+h.power+' · 射程 '+(id==='gunslinger'&&h.reach===P.fullBoardReach?'全场':h.reach)+' · 间隔 '+Number((h.delay*P.attackIntervalScale).toFixed(4))+' 秒</p>':'';
- return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">'+heroSkillBadge(id,'leader')+'主将 · '+h.leader+'</p><p>'+heroSkillBadge(id,'main')+'普攻 · '+h.basic+'　对一个敌人造成 100% 攻击力伤害，不含被动和其他增益。</p>'+h.moves.map(([title],i)=>{
+ return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">'+heroSkillBadge(id,'leader')+'主将 · '+escapeSkillText(leaderText)+'</p><p>'+heroSkillBadge(id,'main')+'普攻 · '+h.basic+'　造成 100% 攻击力伤害。</p>'+h.moves.map(([title],i)=>{
   const level=skills[i]??0;
   return '<details><summary>'+heroSkillBadge(id,['passive','skill','ult'][i])+P.tracks[i]+' · '+title+'　Lv.'+level+' / ' +HERO_SKILL_CAP+'</summary><p>'+skillUi(id,i,level)+'</p></details>';
  }).join('')+(id==='tinkerer'?'<p><a href="mechanical-review.html" target="_blank" rel="noopener">查看两张机械造物卡</a></p>':'');
@@ -773,14 +772,16 @@ function rewardIllustration(id,j,blessing){
 function rewardCard(o,index){
  const {id,i:j,lv}=o,team=id==='team',blessing=team?P.blessings[j]:null;
  const capstone=!team&&lv===HERO_SKILL_CAP,tier=P.offerRarity(o),delta=team?P.blessingDelta(j,tier):0;
- const growth=team?blessing.label+' +'+blessingPercent(delta):skillUi(id,j,lv);
- const summary=team?'累计 +'+blessingPercent(P.boostValue(r,j)+delta):
-  'Lv.'+(lv-1)+' → Lv.'+lv+' / '+HERO_SKILL_CAP;
+ const from=team?P.boostValue(r,j):r.party.find(p=>p.id===id)?.skills?.[j]??0;
+ const upgrade=team?null:P.heroBudget.nextUpgrade(id,j,from);
+ const growth=team?[blessing.label+' '+blessingPercent(from)+' → '+blessingPercent(from+delta)]:
+  typeof PaperSkillCopy==='undefined'?[]:PaperSkillCopy.changes(P.heroBudget,id,j,upgrade);
+ const growthMarkup=growth.map(line=>'<span class="reward-change">'+escapeSkillText(line)+'</span>').join('');
  const title=team?blessing.name:H[id].moves[j][0];
  const content='<span class="reward-tier">'+rewardTierLabel[tier]+'</span>'+
   '<span class="reward-window">'+rewardIllustration(id,j,blessing)+'</span>'+
   '<aside><small>'+(team?'队伍赐福 · '+blessing.label:H[id].title+' · '+P.tracks[j])+'</small>'+
-  '<h2>'+title+'</h2><b>'+summary+'</b><p>'+growth+'</p></aside>';
+  '<h2>'+title+'</h2><p class="reward-changes">'+growthMarkup+'</p></aside>';
  return '<div class="reward-choice reward-'+tier+'">'+btn('choose:'+index,content,'pick'+(capstone?' capstone':''))+'</div>';
 }
 function rewardPage(st){

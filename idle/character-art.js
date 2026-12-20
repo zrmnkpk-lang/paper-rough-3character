@@ -206,9 +206,9 @@ function skillSection(q){
  const mechanics=s=>{
   if(!s.mechanic)return '';
   const levels=(s.levels??[]).filter(v=>v.level>0);
-  return '<p class="skill-mechanic">'+(levels.length?'基础（Lv.0） · ':'')+esc(s.mechanic)+'</p>'+
+  return '<p class="skill-mechanic"><b>机制设计</b> · '+(levels.length?'基础（Lv.0） · ':'')+esc(s.mechanic)+'</p>'+
    (levels.length?'<details class="skill-levels"><summary>查看 Lv.1–'+levels.at(-1).level+' 效果</summary>'+levels.map(v=>
-    '<p><strong>Lv.'+v.level+'</strong>　'+esc(v.mechanic)+'</p>').join('')+'</details>':'');
+    '<p><strong>Lv.'+v.level+'</strong>　'+(v.unchanged?'<span class="skill-no-change">效果同上一阶，不单独作为奖励掉落。</span>':esc(v.mechanic))+'</p>').join('')+'</details>':'');
  };
  const feedback=(a,l)=>a?.id?'<button class="skill-note" data-scope="'+esc(a.id)+'" data-jump="yes" type="button">'+esc(l)+'</button>':'';
  return '<section id="skill-section" data-asset-group="skill"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><a class="skill-standards-link" href="art-standards.html#skills" target="_blank" rel="noopener">通用出图标准 ↗</a><a class="skill-standards-link" href="skill-art-index.html">全英雄技能索引 ↗</a></div></header>'+skills.map(s=>'<article class="skill-panel" id="'+esc(s.overview.id.replaceAll('.','-'))+'" data-asset="'+esc(s.overview.id)+'"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':q.kind==='hero'?'实战图标 · 分镜可批注':'现役机制 · 特效示意')+'</span></div><div class="skill-title-row"><h3>'+esc(s.name)+'</h3><button class="skill-overview" type="button" data-scope="'+esc(s.overview.id)+'" data-jump="yes" aria-label="批注技能：'+esc(s.label+' · '+s.name)+'">批注技能<span class="skill-review-count" hidden></span></button></div><p>'+esc(s.copy)+'</p>' +mechanics(s)+feedback(s.copyAsset,'批注文案')+motionPlan(s)+'</div></div>'+frameNotes(s)+'</article>').join('')+'</section>';

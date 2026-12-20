@@ -467,6 +467,8 @@ const PaperHeroBudget=(()=>{
       '全队 10 秒内每秒各回复 '+out(.09*g)+' 攻击力生命。'
     ][i];capstone=['自身施加的所有治疗 +15%','治疗前清除目标所有可净化的负面状态','尚未指定额外质变'][i];break;
   }
+  // These capstones already run in the engine but their old mechanic text omitted them.
+  if(f&&((id==='frostmage'||id==='tinkerer'||id==='stormcaller')&&i<2))mechanic+=' '+capstone;
   return Object.freeze({mechanic,capstone,budget:total(k,l),level:l});
  }
  function bardDescription(i,l){
@@ -495,7 +497,19 @@ const PaperHeroBudget=(()=>{
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,raw,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,mech,alchemy,captain,axeman,witchdoctor,bard,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
+ const upgrades=new Map();
+ function nextUpgrade(id,slot,current){
+  const currentLevel=level(current),key=id+':'+slot+':'+currentLevel;
+  if(upgrades.has(key))return upgrades.get(key);
+  const before=describe(id,slot,currentLevel)?.mechanic;
+  if(!before)return null;
+  for(let destination=currentLevel+1;destination<=skillCap;destination++){
+   const after=describe(id,slot,destination)?.mechanic;
+   if(after&&after!==before){const result=Object.freeze({from:currentLevel,to:destination,before,after});upgrades.set(key,result);return result;}
+  }
+  upgrades.set(key,null);return null;
+ }
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,mech,alchemy,captain,axeman,witchdoctor,bard,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe,nextUpgrade});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

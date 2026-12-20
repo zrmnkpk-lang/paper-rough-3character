@@ -157,7 +157,7 @@ const Paper = (() => {
   const oldBoosts=Array.isArray(r.boost)&&r.boost.length<blessings.length&&!r.blessingVersion;
   const oldHealth=(r.healthVersion||0)<healthVersion;
   const oldHpLevel=oldBlessingLevel(r,0);
-  const oldRewards=!r.rewardTierVersion;
+  const oldRewards=!r.rewardTierVersion,oldSkillRewards=!r.effectiveSkillRewardVersion;
   r.attributeBoost=Array.isArray(r.attributeBoost)?blessings.map((_,i)=>safeUnits(r.attributeBoost[i])):
     blessings.map((b,i)=>Math.round(oldBlessingLevel(r,i)*(b.legacyRate??b.rate)*attributeUnits));
   delete r.boost;
@@ -190,6 +190,25 @@ const Paper = (() => {
      if(!r.offer.length)advanceReward(r,next);
     }
    }
+   if(oldSkillRewards&&r.phase==='reward'&&r.party.length&&r.party.every(p=>heroes[p.id]&&Array.isArray(p.skills))){
+    let seed=(r.enemySeed||1)^r.stage^8551;
+    const next=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+    const existing=Array.isArray(r.offer)?r.offer:[];
+    // Keep saved blessings and useful destinations. Only replace offers that
+    // no longer improve the current skill. Do not change completed upgrades.
+    const lost=existing.flatMap(o=>{
+     if(o?.id==='team')return blessings[o.i]&&(!stages[r.stage]?.boss)?[o]:[];
+     const member=o&&r.party.find(p=>p.id===o.id),calc=member&&(!stages[r.stage]?.boss||o.i===2)&&heroBudget.nextUpgrade(o.id,o.i,member.skills[o.i]);
+     return calc?[{...o,lv:calc.to,rarity:rewardTiers[o.i]}]:[];
+    });
+    if(lost.length<existing.length||!existing.length){
+     const fill=drawRewards(r,next).filter(o=>!lost.some(p=>p.id===o.id&&p.i===o.i));
+     lost.push(...fill.slice(0,Math.max(0,(existing.length||3)-lost.length)));
+    }
+    r.offer=lost;
+    if(!lost.length)advanceReward(r,next);
+   }
+   r.effectiveSkillRewardVersion=1;
    return r;
   };
   if(r.campaign===3)return finish();
@@ -214,7 +233,7 @@ const Paper = (() => {
  }
  const seedForRun=()=>Math.floor(Math.random()*4294967296);
  const isLate=r=>r.party.length===4&&r.phase==='recruit';
- function run(lead,excluded=[]){return {campaign:3,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,blessingVersion:1,healthVersion,captainRedesignVersion:1,mechVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
+ function run(lead,excluded=[]){return {campaign:3,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,effectiveSkillRewardVersion:1,blessingVersion:1,healthVersion,captainRedesignVersion:1,mechVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
  const mechStat=p=>p.id==='tinkerer'?1+mech.ascension[heroBudget.level(p.skills?.[0])]:1;
  const maxHP=(r,p)=>{
   const melee=meleeRoster.has(p.id);
@@ -260,8 +279,10 @@ const Paper = (() => {
   const parties=new Set(r.party.map(q=>meleeRoster.has(q.id)?'melee':'ranged'));
   const teamChoices=blessings.flatMap(({role},i)=>!role||parties.has(role)?
     rewardTiers.slice(0,2).map(rarity=>({id:'team',i,rarity})):[]);
-  return teamChoices.concat(r.party.flatMap(p=>p.skills.flatMap((lv,i)=>
-    lv<skillCap?[{id:p.id,i,lv:lv+1,rarity:rewardTiers[i]}]:[])));
+  return teamChoices.concat(r.party.flatMap(p=>p.skills.flatMap((lv,i)=>{
+   const next=heroBudget.nextUpgrade(p.id,i,lv);
+   return next?[{id:p.id,i,lv:next.to,rarity:rewardTiers[i]}]:[];
+  })));
  }
  function drawRewards(r,rng=Math.random){
   const stage=stages[r.stage];
@@ -303,10 +324,10 @@ const Paper = (() => {
   const o=r.offer[index],{id,i,lv}=o,isTeam=id==='team';
   const a=r.party.find(p=>p.id===id)?.skills;
   if(!Number.isInteger(i)||i<0)return false;
-  if(isTeam?!blessings[i]:!Number.isInteger(a?.[i])||a[i]>=skillCap||a[i]+1!==lv)return false;
+  if(isTeam?!blessings[i]:!Number.isInteger(a?.[i])||heroBudget.nextUpgrade(id,i,a[i])?.to!==lv)return false;
   const hp=r.party.map(p=>maxHP(r,p));
   if(isTeam)r.attributeBoost[i]+=attributeDeltaUnits(i,offerRarity(o));
-  else a[i]++;
+  else a[i]=lv;
   r.party.forEach((p,j)=>{if(p.hp>0)p.hp+=maxHP(r,p)-hp[j]});
   advanceReward(r,rng);
   return true;

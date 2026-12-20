@@ -25,7 +25,7 @@ for(const [ch,s] of stage.entries()){
 }
 for(const s of [15,31]){
  for(let eligible=0;eligible<=3;eligible++){
-  const r=squad();r.stage=s;r.wins=s;
+  const r=P.startSquad('paladin',['paladin','frostmage','hunter']);r.stage=s;r.wins=s;
   r.party.forEach((p,i)=>{p.skills[2]=i<eligible?4:5});
   const makeWin=()=>({result:'win',stage:s,units:r.party.map(p=>({hp:p.hp}))});
   assert.ok(P.win(r,makeWin(),()=>0));

@@ -2370,3 +2370,5 @@ body.stage-webgl .scene .board{z-index:6}
 }
 
 .inline-skill-badge{display:inline-block;vertical-align:middle;width:23px;height:23px;margin-right:5px;object-fit:cover;border:1px solid #b48b52;border-radius:50%;flex:none}
+
+.reward-choice .reward-changes{display:grid;gap:.28em;line-height:1.3;font-size:clamp(12px,5.1cqw,19px);color:#51301b;font-weight:650}.reward-change{display:block}.skill-no-change{opacity:.76;font-size:.88em}
