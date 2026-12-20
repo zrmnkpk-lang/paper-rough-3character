@@ -1,4 +1,4 @@
-/* Persistent Three.js (WebGL2) storybook stage bridge for《折昼残章 · 同行之书》.
+/* Persistent Three.js (WebGL2) storybook stage bridge for《旅者之书：戈多雷的酒馆》.
  * Phase 1: Single-spine 3D hardcover opening + GLSL inextensible curved page-turn + coordinate sync.
  * Phase 2: 3D origami pop-up cutouts (0° <-> 82° fold + back.out(1.35)), dual flickering candles (±6%),
  *          GPU warm-gold floating dust (with page-turn wind impulse), and Perlin cool mist shader.
@@ -439,12 +439,21 @@
     s.async = true;
     s.onload = () => {
      inlineReady = Boolean(global.StageInlineTextures);
-     if (!inlineReady || global.StageInlineTextures['assets/spread-tavern-room.webp']) { resolve(inlineReady); return; }
-     const tavern = document.createElement('script');
-     tavern.src = 'assets/stage-tavern-inline.js?v=1';
-     tavern.async = true;
-     tavern.onload = tavern.onerror = () => resolve(inlineReady);
-     document.head.appendChild(tavern);
+     if (!inlineReady) { resolve(false); return; }
+     // A separate inline cover keeps offline book turns current without shipping
+     // another copy of the complete local-mode scenery bundle.
+     const scripts = [];
+     if (!global.StageInlineTextures['assets/book-cover-traveler.webp'])
+      scripts.push('assets/stage-traveler-cover-inline.js?v=1');
+     if (!global.StageInlineTextures['assets/spread-tavern-room.webp'])
+      scripts.push('assets/stage-tavern-inline.js?v=1');
+     Promise.all(scripts.map(src => new Promise(done => {
+      const extra = document.createElement('script');
+      extra.src = src;
+      extra.async = true;
+      extra.onload = extra.onerror = done;
+      document.head.appendChild(extra);
+     }))).then(() => resolve(inlineReady));
     };
     s.onerror = () => {
      inlineReady = false;
@@ -697,7 +706,7 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(cx0 + 5, cy0 + 5, cw - 10, ch - 10);
 
-    // Typography matching《折昼残章 · 同行之书》serif aesthetic
+    // Typography matching《旅者之书：戈多雷的酒馆》serif aesthetic
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#f5dea6';
@@ -1739,7 +1748,7 @@
    const bookEl = opts.bookEl || document.querySelector('.book-open-base');
    const coverEl = opts.coverEl || document.querySelector('.book-front-cover');
 
-   if (reducedMotion || mode !== 'webgl' || !ready || !bookEl || !canUploadToWebGL('assets/book-cover-front.webp')) {
+   if (reducedMotion || mode !== 'webgl' || !ready || !bookEl || !canUploadToWebGL('assets/book-cover-traveler.webp')) {
     const t1 = setTimeout(() => opts.onReveal?.(), reducedMotion ? 0 : 420);
     const t2 = setTimeout(() => opts.onDone?.(), reducedMotion ? 0 : 1060);
     const cancel = () => { clearTimeout(t1); clearTimeout(t2); };
@@ -1747,7 +1756,7 @@
     return cancel;
    }
 
-   const coverTex = getImageTexture('assets/book-cover-front.webp');
+   const coverTex = getImageTexture('assets/book-cover-traveler.webp');
    const openRect0 = syncAnchorBox(bookEl);
    const halves = getOpenSpreadHalves('forest', openRect0);
    if (!coverTex || !halves || !openRect0) {
@@ -1805,7 +1814,7 @@
    activeGroup.add(rightBaseMesh);
 
    // 2. Single-spine swinging cover assembly:
-   //    Front (+Z, visible 0° -> -90°): closed hardcover book-cover-front.webp
+   //    Front (+Z, visible 0° -> -90°): closed hardcover book-cover-traveler.webp
    //    Back  (-Z, visible -90° -> -180°): EXACT left half of the open forest spread (Image 3 left side!)
    const coverPivot = new THREE.Group();
    activeGroup.add(coverPivot);
@@ -3038,7 +3047,7 @@
     ensureInlineTexturesLoaded().then(ok => {
      if (ok && ready && generation === initEpoch) {
       preload([
-       'assets/book-cover-front.webp',
+       'assets/book-cover-traveler.webp',
        'assets/book-open-shell.webp',
        'assets/spread-forest-art.webp',
        'assets/tavern-building.webp',

@@ -1,4 +1,4 @@
-/* GLSL shader library for《折昼残章 · 同行之书》StageEngine (WebGL2 / Three.js r187).
+/* GLSL shader library for《旅者之书：戈多雷的酒馆》StageEngine (WebGL2 / Three.js r187).
  * Phase 1: Curved inextensible cotton-rag page-turn, dynamic cast shadow / gutter AO, hardcover shading.
  * Phase 2/3 namespaces reserved for cool mist, wax-seal shockwave, loading spark, and ult shattered glass. */
 (function (global) {

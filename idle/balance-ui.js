@@ -174,7 +174,7 @@
   }catch(e){status('未能保存到当前浏览器：'+String(e.message||e),true);return false;}
  }
  function changeList(){
-  const out=['《折昼残章·同行之书》基础数值变更','对比正式版；以下只涉及基础数值。'];
+  const out=['《旅者之书：戈多雷的酒馆》基础数值变更','对比正式版；以下只涉及基础数值。'];
   for(const s of ['hero','enemy'])for(const [id,item] of Object.entries(draft[s])){
    const info=byId[s][id];if(!info)continue;
    out.push(names[s]+' '+info.label+' ('+id+')：'+fields.filter(f=>f in item).map(f=>labels[f]+' '+prettify(baseline[s][id][f])+' → '+prettify(item[f])+(f==='delay'?' 秒':f==='projectileSpeed'?' 单位/秒':'')).join('；'));

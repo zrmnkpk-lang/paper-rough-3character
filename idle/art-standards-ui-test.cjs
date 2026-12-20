@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),path=
    assert.equal(await p.locator('[data-asset="avatar"],[data-asset="bookmark"]').count(),2);
    const [standards]=await Promise.all([p.waitForEvent('popup'),p.locator('#art-open-standards').click()]);
    await standards.waitForLoadState();
-   assert.equal(await standards.title(),'通用美术规范 · 同行之书');
+   assert.equal(await standards.title(),'通用美术规范 · 旅者之书：戈多雷的酒馆');
    assert.equal(await standards.locator('nav a').count(),4);
    assert.equal(await standards.locator('#frames~.frame-grid article').count(),5);
    assert.equal(await standards.locator('#panels+.panel-asset img').evaluate(async im=>{await im.decode();return im.naturalWidth}),1344);

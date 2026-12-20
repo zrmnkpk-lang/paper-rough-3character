@@ -56,7 +56,7 @@ async function newPage(browser,options={}){
  if(!options.noGL){
   await page.evaluate(async()=>{
    if(!Stage.ready)throw Error('WebGL2 required for stage tests');
-   await Stage.preload(['book-cover-front','book-open-shell','spread-forest-art','spread-tavern-room','popup-pine-left','popup-pine-right','popup-tavern-bar','tavern-building','tavern-keeper','loading-book-spread'].map(x=>'assets/'+x+'.webp'));
+   await Stage.preload(['book-cover-traveler','book-open-shell','spread-forest-art','spread-tavern-room','popup-pine-left','popup-pine-right','popup-tavern-bar','tavern-building','tavern-keeper','loading-book-spread'].map(x=>'assets/'+x+'.webp'));
   });
  }
  if(options.real||options.noGL)return page;
