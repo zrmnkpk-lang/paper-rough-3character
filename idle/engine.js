@@ -3,7 +3,7 @@ const Paper = (() => {
  const enemies=typeof module==='undefined'?PaperEnemies:require('./enemy-data.js');
  const heroBudget=typeof module==='undefined'?HeroCombatBudget:require('./hero-combat-budget.js');
  const {chapterSize}=enemies;
- const {gunslinger,wind}=heroBudget;
+ const {gunslinger,wind,ice}=heroBudget;
  const heroes = {}, legacyHeroHP=new Map(), priorHeroHP=new Map(), defaultHeroHP=new Map();
  const healthVersion=2,heroHPScale=heroBudget.EFFECT_BUDGET.hpAttackRatio/20, fullBoardReach=10; // editable numeric sentinel for Gunslinger
  function hero(id,name,title,role,hp,power,delay,reach,leader,basic,...moves){
@@ -356,9 +356,7 @@ const Paper = (() => {
    u.hp=p.hp;u.skills=p.skills.slice();
    // Do not read temporary battle resources from saved party data.
    // Opening bonuses are granted afresh only when combat starts, never on the formation screen.
-   if(!preview&&r.lead==='frostmage')u.rage=25;
    if(r.lead==='alchemist')u.skill-=2;
-   if(p.id==='frostmage'&&heroBudget.isCapstone(p.skills[0]))u.skill=0;
   }
   const occupiedEnemy=new Set(), rng=enemies.seeded(r.enemySeed??101,s);
   const roll=enemies.draw(st,r.party.length,rng);
@@ -395,8 +393,8 @@ const Paper = (() => {
   const level=heroBudget.level,sg=heroBudget.redesignGrowth,is5=heroBudget.isCapstone;
   const clockEps=1e-8;
   const queue=(delay,run,priority=0)=>later.push({at:t+delay,cast,action,credited,run,priority,order:++timerSerial});
-  const hasDebuff=v=>['taunt','stun','sleep','root','weakness','marked','burn','wounded','moveSlow','attackSlow','rageSuppressed'].some(k=>v[k]>t+clockEps);
-  const clean=(u,v)=>{for(const k of ['weakness','marked','moveSlow','attackSlow','rageSuppressed']){v.timed[k]=[];v[k]=0;}v.wounded=0;v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.taunts=[];v.sleepEffect=v.vine=null;v.burns=[];emit('cleanse',u,v)};
+  const hasDebuff=v=>['taunt','stun','sleep','root','weakness','marked','burn','wounded','moveSlow','attackSlow','rageSuppressed','frozen','chillUntil','iceCooling'].some(k=>v[k]>t+clockEps);
+  const clean=(u,v)=>{for(const k of ['weakness','marked','moveSlow','attackSlow','rageSuppressed']){v.timed[k]=[];v[k]=0;}v.wounded=0;v.weakness=v.marked=v.stun=v.taunt=v.sleep=v.root=v.burn=v.burnStacks=0;v.forced=null;v.taunts=[];v.sleepEffect=v.vine=v.iceCoolingEffect=null;v.iceCooling=v.chillUntil=v.chill=v.frozen=0;v.burns=[];emit('cleanse',u,v)};
   function boon(kind,u,v,seconds,amount){
    if(!v?.hp)return;
    if(kind==='taunt')return taunt(u,v,seconds);
@@ -425,7 +423,31 @@ const Paper = (() => {
   }
   function gift(u,v,x){if(!v?.hp)return;rage(v,x);emit('gift',u,v,x)}
   function mark(u,v,until,amount=.18){if(!v?.hp)return;until=t+debuffDuration(u,v,until-t);timed('marked',u,v,until,amount);emit('mark',u,v,0,0,{until})}
-  function stun(u,v,until){if(!v?.hp||v.stunImmune)return;until=t+debuffDuration(u,v,until-t);v.stun=Math.max(v.stun,until);emit('stun',u,v,0,0,{until})}
+  const hardStopped=u=>!u.hp||u.stun>t||u.sleep>t||u.frozen>t;
+  function stopIce(u){
+   if(!u.iceChannel)return;
+   u.iceChannel=null;u.until=t;u.pose='idle';u.cd=0;
+   emit('ice-field-end',u,u);
+  }
+  function stun(u,v,until){if(!v?.hp||v.stunImmune)return;until=t+debuffDuration(u,v,until-t);v.stun=Math.max(v.stun,until);stopIce(v);emit('stun',u,v,0,0,{until})}
+  function frostChill(u,v){
+   if(!v.hp)return;
+   const level=heroBudget.level(u.skills[0]),first=!(v.chillUntil>t)||!v.chill;
+   v.chill=(v.chillUntil>t?v.chill||0:0)+ice.chillGain[level];
+   v.chillUntil=t+debuffDuration(u,v,ice.chillSeconds);
+   const incoming=v.chill;
+   if(v.chill>=ice.chillThreshold)v.chill-=ice.chillThreshold;
+   if(!v.chill)v.chillUntil=0;
+   emit('ice-chill',u,v,0,0,{amount:v.chill,fresh:first,until:v.chillUntil});
+   if(incoming<ice.chillThreshold||v.freezeImmune||v.stunImmune)return;
+   const until=t+debuffDuration(u,v,ice.freezeSeconds[level]);
+   v.frozen=Math.max(v.frozen||0,until);stopIce(v);
+   emit('ice-freeze',u,v,0,0,{until:v.frozen});
+   if(is5(level)){
+    emit('ice-shatter',u,v,0,0);
+    damage(u,v,u.power*ice.shatterDamage,{projectileResolved:true,skipChill:true});
+   }
+  }
   function immune(u,v,until){v.immune=Math.max(v.immune,until);emit('ward',u,v,0,0,{until})}
   function shield(u,v,x,seconds,key,replace=false){
    if(!v?.hp||v.wounded>t+clockEps||!(x>0))return null;
@@ -454,7 +476,7 @@ const Paper = (() => {
    if(!v?.hp||v.sleepImmune)return;
    const duration=Math.min(6,debuffDuration(u,v,seconds));
    if(t+duration>=v.sleep){v.sleep=t+duration;v.sleepEffect={wakeAt:protectedAll?Infinity:t+duration/2};}
-   emit('sleep',u,v,0,0,{until:v.sleep});
+   stopIce(v);emit('sleep',u,v,0,0,{until:v.sleep});
   }
   function consumeWards(v,absorb){
    let remaining=absorb;
@@ -482,7 +504,7 @@ const Paper = (() => {
   }
   function rage(u,a){if(u&&u.hp>0)u.rage=Math.min(rageBudget.cap,u.rage+a*(u.ally?1+boostValue(r,2):1))}
   function damage(u,v,x,options={}){
-   const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo}=options;
+   const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo,skipChill=false}=options;
    if(!v?.hp||v.immune>t||!(x>0))return 0;
    const targeted=u!==v&&hostility(u,v);
    const stealth=heroBudget.duo.stealthRate((v.stealthUntil||0)-t);
@@ -511,6 +533,7 @@ const Paper = (() => {
    if(actual+absorb>0&&(!credited||!credited.has(v.key))){credited?.add(v.key);rage(v,rageBudget.received)}
    emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect,fired,ammo});
    const dealt=actual+absorb;
+   if(!v.hp)stopIce(v);
    if(dealt>0){
     if(v.sleep>t&&t+1e-8>=v.sleepEffect?.wakeAt){v.sleep=0;v.sleepEffect=null;emit('wake',u,v);}
     if(v.hp&&nightGuard&&!dot&&!reflect&&combatRng()<.20)shield(v,v,v.power*.50*sg(v.skills[0]),16,'nightwatch-hit');
@@ -525,6 +548,7 @@ const Paper = (() => {
     if(targeted&&!dot&&!reflect&&!u.ally&&!enemies.cards[u.id]?.far&&u.hp&&v.thorns>t&&v.thornEffect){
      const th=v.thornEffect;emit('thorns-hit',v,u);damage(th.source,u,th.amount,{reflect:true,projectileResolved:true});
     }
+    if(v.hp&&targeted&&u.ally&&u.id==='frostmage'&&!skipChill)frostChill(u,v);
    }
    return dealt;
   }
@@ -614,16 +638,16 @@ const Paper = (() => {
     if(u.id==='blossom')return strongest(u);
     if(u.id==='druid')return front(u,1)[0];
     if(u.id==='cleric')return urgentCare(u);
-    if(u.id==='stormcaller')return activeTaunt(u)||alive(!u.ally).sort(by(q=>gap(u,q)))[0];
+    if(['stormcaller','frostmage'].includes(u.id))return activeTaunt(u)||alive(!u.ally).sort(by(q=>gap(u,q)))[0];
    }else{
     if(u.id==='nightwatch')return rangeEnemies(u,2.8)[0];
     if(u.id==='warden'||u.id==='gunslinger')return lowestEnemy(u);
     if(u.id==='hunter')return alive(!u.ally).sort(by(q=>gap(u,q)))[0];
-    if(['druid','blossom','paladin','cleric','ember','stormcaller'].includes(u.id))return alive(!u.ally)[0];
+    if(['druid','blossom','paladin','cleric','ember','stormcaller','frostmage'].includes(u.id))return alive(!u.ally)[0];
    }
    return null;
   };
-  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden','stormcaller'].includes(id):!!heroBudget.redesign[id];
+  const independent=(id,kind)=>kind==='skill'?['nightwatch','blossom','druid','cleric','warden','stormcaller','frostmage'].includes(id):!!heroBudget.redesign[id];
   function vine(u,v,seconds,total){
    if(!v?.hp||v.rootImmune)return;
    const duration=debuffDuration(u,v,seconds),effect={until:t+duration};
@@ -656,7 +680,7 @@ const Paper = (() => {
   }
   function arrowPierce(u,v,m,hit){
    queue(.53,()=>{
-    if(!u.hp||u.stun>t||u.sleep>t)return;
+    if(hardStopped(u))return;
     const origin={x:u.x,y:u.y},dx=v.x-u.x,dy=v.y-u.y,d=Math.hypot(dx,dy)||1;
     const vx=dx/d,vy=dy/d,reach=Math.hypot(arena.x1-arena.x0,arena.y1-arena.y0)+1,speed=12;
     const shot={x:origin.x+vx*reach,y:origin.y+vy*reach};
@@ -676,7 +700,7 @@ const Paper = (() => {
   }
   function arrowRain(u,v,z,hit){
    for(let i=0;i<8;i++)queue(.62+i*.065,()=>{
-    if(!u.hp||u.stun>t||u.sleep>t)return;
+    if(hardStopped(u))return;
     const pool=alive(!u.ally);if(!pool.length)return;
     const q=i===0&&v?.hp?v:pool[Math.floor(combatRng()*pool.length)];
     const travel=.36+gap(u,q)*.055;
@@ -696,7 +720,7 @@ const Paper = (() => {
   }
   function lineGust(u,v,m,hit){
    queue(.53,()=>{
-    if(!u.hp||u.stun>t||u.sleep>t)return;
+    if(hardStopped(u))return;
     const origin=windPosition(u),target=v?.hp?v:alive(!u.ally).sort(by(q=>gap(u,q)))[0];
     if(!target)return;
     const d=gap(u,target),dx=d>clockEps?(target.x-u.x)/d:0,dy=d>clockEps?(target.y-u.y)/d:-1;
@@ -737,11 +761,51 @@ const Paper = (() => {
     if(progress>=1)gusts.splice(i,1);
    }
   }
+  function enemyCenter(qs){
+   return {x:qs.reduce((s,q)=>s+q.x,0)/qs.length,y:qs.reduce((s,q)=>s+q.y,0)/qs.length};
+  }
+  function iceCooling(u,m,hit,foes){
+   const targets=foes().sort(by(q=>gap(u,q))).slice(0,2);
+   for(const q of targets){
+    const active={source:u.key,until:t+ice.coolingSeconds};
+    q.iceCoolingEffect=active;q.iceCooling=active.until;
+    emit('ice-cooling',u,q,0,0,{until:active.until});
+    for(let i=1;i<=ice.coolingSeconds;i++)queue(i,()=>{
+     if(!q.hp||q.iceCoolingEffect!==active)return;
+     const before=q.hp+q.shield;
+     hit(q,ice.coolingDamage*sg(m)/heroBudget.effectScale('skill'),{projectileResolved:true,dot:true});
+     if(before>q.hp+q.shield)emit('ice-cooling-tick',u,q);
+     if(i===ice.coolingSeconds&&q.iceCoolingEffect===active){
+      q.iceCooling=0;q.iceCoolingEffect=null;
+     }
+    });
+   }
+  }
+  function iceField(u,z,hit,foes){
+   queue(.62,()=>{
+    if(hardStopped(u))return;
+    const targets=foes();if(!targets.length)return;
+    const center=enemyCenter(targets),seconds=is5(z)?ice.fieldCapstoneSeconds:ice.fieldSeconds;
+    const channel={end:t+seconds};u.iceChannel=channel;u.pose='ult';u.until=channel.end;
+    emit('ice-field',u,u,0,0,{dst:center,radius:ice.fieldRadius,duration:seconds});
+    for(let i=1;i<=seconds;i++)queue(i,()=>{
+     if(u.iceChannel!==channel)return;
+     if(hardStopped(u)){stopIce(u);return;}
+     const inside=foes().filter(q=>gap(center,q)<=ice.fieldRadius+clockEps);
+     for(const q of inside){
+      const before=q.hp+q.shield;
+      hit(q,ice.fieldDamage*sg(z)/heroBudget.effectScale('ult'),{projectileResolved:true,dot:true});
+      if(before>q.hp+q.shield)emit('ice-field-tick',u,q);
+     }
+     if(i===seconds&&u.iceChannel===channel)u.iceChannel=null;
+    });
+   });
+  }
   function vortex(u,z,hit,foes){
    queue(.62,()=>{
-    if(!u.hp||u.stun>t||u.sleep>t)return;
+    if(hardStopped(u))return;
     const targets=foes();if(!targets.length)return;
-    const center={x:targets.reduce((s,q)=>s+q.x,0)/targets.length,y:targets.reduce((s,q)=>s+q.y,0)/targets.length};
+    const center=enemyCenter(targets);
     const fly=()=>foes().filter(q=>gap(center,q)<=wind.vortexRadius+clockEps);
     const apply=(q,x)=>hit(q,x*sg(z)/heroBudget.effectScale('ult'),{projectileResolved:true});
     emit('wind-vortex',u,u,0,0,{dst:center,radius:wind.vortexRadius,duration:wind.vortexSeconds});
@@ -770,6 +834,11 @@ const Paper = (() => {
   }
   function redesignedAct({u,v,kind,hit,foes,team}){
    const [p,m,z]=u.skills,power=u.power;
+   if(u.id==='frostmage'){
+    if(kind==='basic'){u.hits++;hit(v,1);return;}
+    if(kind==='skill')return iceCooling(u,m,hit,foes);
+    if(kind==='ult')return iceField(u,z,hit,foes);
+   }
    if(u.id==='stormcaller'){
     if(kind==='basic'){u.hits++;hit(v,1);return;}
     if(kind==='skill')return lineGust(u,v,m,hit);
@@ -780,7 +849,7 @@ const Paper = (() => {
      u.hits++;u.basicCd=u.cd;addHeat(u,kind);hit(v,1,{ammo:'standard'});return;
     }
     queue(gunslinger.charge[kind],()=>{
-     if(!u.hp||u.stun>t||u.sleep>t)return;
+     if(hardStopped(u))return;
      const q=kind==='ult'?lowestEnemy(u):(activeTaunt(u)||farthest(u));
      if(!q?.hp)return;
      if(kind==='skill'&&!u.boardReach&&gap(u,q)>u.reach+clockEps)return;
@@ -811,7 +880,7 @@ const Paper = (() => {
    const strength=sg(kind==='skill'?m:z);
    if(kind==='skill')switch(u.id){
     case 'hunter':return arrowPierce(u,v,m,hit);
-    case 'warden':return queue(.53,()=>{if(!u.hp||u.stun>t||u.sleep>t)return;const q=lowestEnemy(u);if(shadow(u,q,'skill'))haste(u,u,heroBudget.duo.wardenHasteSeconds,heroBudget.duo.wardenHaste,'warden.skill');});
+    case 'warden':return queue(.53,()=>{if(hardStopped(u))return;const q=lowestEnemy(u);if(shadow(u,q,'skill'))haste(u,u,heroBudget.duo.wardenHasteSeconds,heroBudget.duo.wardenHaste,'warden.skill');});
     case 'paladin':return paladinGuard(u);
     case 'nightwatch':{const q=challenger(u);if(q&&taunt(u,q,10))shield(u,u,power*strength,16,'nightwatch-act',true);return}
     case 'druid':{
@@ -844,12 +913,12 @@ const Paper = (() => {
    switch(u.id){
     case 'hunter':return arrowRain(u,v,z,hit);
     case 'warden':return queue(.62,()=>{
-     if(!u.hp||u.stun>t||u.sleep>t)return;
+     if(hardStopped(u))return;
      const q=lowestEnemy(u);
      if(!shadow(u,q,'ult'))return;
      hit(q,heroBudget.authoredTotal('ult',Math.min(4,z)),{projectileResolved:true});
      if(is5(z)&&q.hp===0)queue(.4,()=>{
-      const next=lowestEnemy(u);if(!u.hp||u.stun>t||u.sleep>t||!shadow(u,next,'ult'))return;
+      const next=lowestEnemy(u);if(hardStopped(u)||!shadow(u,next,'ult'))return;
       emit('execution-chain',u,next,0,0,{previousDst:{x:q.x,y:q.y}});
       hit(next,heroBudget.authoredTotal('ult',4)*.5,{projectileResolved:true});
      });
@@ -934,6 +1003,10 @@ const Paper = (() => {
     });
     if(captain?.id==='nightwatch')skillProc(captain,'leader',()=>{emit('leader',captain,captain);alive(false).forEach(q=>taunt(captain,q,5));});
     for(const u of alive(true)){
+     if(u.id==='frostmage'&&is5(u.skills[1])){
+      const target=controlReady(u,'skill');
+      if(target){act(u,target,'skill');action='';credited=null;}
+     }
      if(u.id==='warden'&&is5(u.skills[1])){
       const target=lowestEnemy(u);if(target){act(u,target,'skill');action='';credited=null;}
      }
@@ -945,7 +1018,7 @@ const Paper = (() => {
    }
    for(const u of alive(true)){
     if(u.id==='paladin'&&t+1e-8>=(u.nextGuard??0)){
-     u.nextGuard=(u.nextGuard??0)+8;
+     u.nextGuard=(u.nextGuard??0)+8*(r.lead==='frostmage'?ice.cooldownMultiplier:1);
      skillProc(u,'skill',()=>{emit('skill',u,u);paladinGuard(u);});
     }
     if(u.id==='druid'&&t+1e-8>=(u.nextFoliage??5)){
@@ -1007,9 +1080,11 @@ const Paper = (() => {
    scripted();
    for(const u of units){
     if(t>=u.until-1e-7)u.pose='idle';
-    u.cd-=dt;u.skill-=dt;u.walk=false;
+    u.cd-=dt;u.skill-=dt/(u.ally&&r.lead==='frostmage'?ice.cooldownMultiplier:1);u.walk=false;
+    if(u.chillUntil&&u.chillUntil<=t+clockEps){u.chill=0;u.chillUntil=0;}
+    if(u.iceChannel&&hardStopped(u))stopIce(u);
     const forced=activeTaunt(u);
-    if(!u.hp||u.stun>t||u.sleep>t)continue;
+    if(hardStopped(u)||u.iceChannel)continue;
     const v=forced||(u.ally&&u.id==='gunslinger'?farthest(u):alive(!u.ally).sort(by(q=>gap(u,q)))[0]);if(!v)continue;
     const d=gap(u,v);if(d>1e-8&&u.pose==='idle'){u.facingX=(v.x-u.x)/d;u.facingY=(v.y-u.y)/d;}
     const inReach=u.boardReach||d<=u.reach;

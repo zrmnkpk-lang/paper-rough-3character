@@ -985,7 +985,7 @@ function skillLayer(board,type,p,at,{dst=null,seconds=.55,strip=null,drop=null,t
 }
 
 const liveStatusSpec=[
- ['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
+ ['frozen','冻结','freeze'],['chillUntil','寒意','chill.svg'],['iceCooling','极速冷却','ice-cooling.svg'],['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
  ['overheat','过热',''],['wounded','重伤',''],['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
  ['haste','急速','haste'],['moveSlow','移动减速','slow'],['attackSlow','攻击速度降低','attack-slow.svg'],['rageSuppressed','自然回怒每秒 −3','rage-suppressed.svg'],['stealthUntil','潜行','stealth'],['immune','无敌',''],['brace','减伤',''],['anthem','鼓舞',''],['thorns','荆棘庇护',''],['regen','持续治疗','']
 ];
@@ -996,12 +996,17 @@ function syncUnitStatuses(u,el,t){
  if(u.heat>0&&!(u.overheat>t))active.push(['heat','热量 '+u.heat+'/'+P.heroBudget.gunslinger.heatCap,'']);
  const row=el.querySelector('.unit-statuses');
  const stealthPercent=Math.round(P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)*100);
- const signature=active.map(([k])=>k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k).join(' ');
+ const signature=active.map(([k])=>k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k==='chillUntil'?k+':'+u.chill:k).join(' ');
  if(row.dataset.statuses===signature)return;
  row.dataset.statuses=signature;
  row.setAttribute('aria-label',active.map(([,name])=>name).join('、'));
  row.replaceChildren(...active.map(([key,name,asset])=>{
-  const badge=document.createElement(key==='stealthUntil'?'span':asset?'img':'span');badge.dataset.status=key==='stealthUntil'?'stealth':key;badge.title=name;
+  const badge=document.createElement(['stealthUntil','chillUntil'].includes(key)?'span':asset?'img':'span');badge.dataset.status=key==='stealthUntil'?'stealth':key==='chillUntil'?'chill':key;
+  if(key==='chillUntil'){
+   const icon=document.createElement('img'),count=document.createElement('b');icon.src='assets/combat-status/polished/icons/chill.svg';icon.alt='';
+   count.textContent=String(u.chill);badge.append(icon,count);
+   badge.title='寒意 '+u.chill+' / 100，满层冻结';badge.setAttribute('aria-label',badge.title);return badge;
+  }badge.title=name;
   if(key==='stealthUntil'){
    const icon=document.createElement('img'),count=document.createElement('b');icon.src='assets/duo-skill-fx/polished/stealth-icon.webp';icon.alt='';count.textContent=stealthPercent+'%';badge.append(icon,count);
    badge.title='潜行：闪避率 +'+stealthPercent+' 个百分点';badge.setAttribute('aria-label',badge.title);return badge;
@@ -1025,6 +1030,24 @@ function liveBattleEffect(draw,a,q,e){
  if(kind==='dodge'){source('warden-dodge',.55,{to:xy(q)});return true}
  if(kind==='crit'){if(a.ally)target('hunter-critical',.44);return false}
  if(!a.ally)return false;
+ if(id==='frostmage'){
+  if(kind==='ice-chill'){if(e.fresh)target('ice-chill',.52);return true;}
+  if(kind==='ice-freeze'){hold('ice-freeze','frozen');return true;}
+  if(kind==='ice-shatter'){target('ice-shatter',.72,{follow:false});return true;}
+  if(kind==='ice-cooling'){hold('ice-cooling','iceCooling');return true;}
+  if(kind==='ice-cooling-tick'){target('ice-cooling-tick',.49,{follow:false});return true;}
+  if(kind==='ice-field'){
+   const field=a.iceChannel;
+   draw('ice-field',a,e.duration,{p:xy(e.dst),radius:e.radius,follow:false,lingering:true,active:()=>a.hp>0&&a.iceChannel===field});
+   return true;
+  }
+  if(kind==='ice-field-tick'){target('ice-field-tick',.50,{follow:false});return true;}
+  if(kind==='ice-field-end'){
+   if(acting.get(a.key)?.type==='ult')acting.delete(a.key);
+   return true;
+  }
+  if(kind==='hit'&&['skill','ult'].includes(action))return true;
+ }
  if(id==='stormcaller'){
   if(kind==='wind-opening'){source('wind-opening',1.4,{screen:true,follow:false});return true}
   if(kind==='haste'){target('wind-haste',.82);return true}
@@ -1120,7 +1143,7 @@ function feedback(e){
  const duoArt=id=>'assets/duo-skill-fx/polished/'+id+'.webp';
  const impactKey='flight:'+e.cast+':'+e.u+':'+e.v;
  const ink=(cue,u,seconds,opts={},when=startAt)=>{
-  if(['burn','crit','attackSlow'].includes(kind))when=Math.max(when,strikes.get(impactKey)||0);
+  if(['burn','crit','attackSlow','ice-chill','ice-freeze','ice-shatter'].includes(kind))when=Math.max(when,strikes.get(impactKey)||0);
   if(cue==='gunslinger-impact'&&e.fired&&missile)when+=PaperProjectileSpeed.sample(missile.weapon,e.src,e.dst,{cast:e.cast,source:'hero:'+a.id+':'+a.key,override:H[a.id]?.projectileSpeed,reduced:still}).seconds;
   const snapshot=opts.p??xy(u===a?e.src:e.dst),from=opts.from??xy(e.src),to=opts.to??xy(e.dst);
   const dir=Math.sign(to[0]-from[0])||1;
@@ -1332,6 +1355,7 @@ function paint(){
  present=present.filter(p=>{if(visual>=p.end){p.a.cancel();p.node.remove();return false}p.a.currentTime=(visual-p.t)*1000;return true});
 }
 function frame(u,el,pic,sample=visual){
+ if(u.frozen>b.time)acting.delete(u.key);
  let seq=acting.get(u.key);
  let pose=seq?PM.pose(seq.type,sample-seq.at):'idle';
  if(seq&&pose==='idle'){acting.delete(u.key);seq=null}
@@ -1360,7 +1384,8 @@ function frame(u,el,pic,sample=visual){
   track.x=x;walkTracks.set(u,track);
   if(drawing)pose=drawing.pose;
  }
- const action=seq?.type||(drawing?'walk':'');
+ if(u.iceChannel){pose='cast';drawing=null;}
+ const action=u.iceChannel?'ult':seq?.type||(drawing?'walk':'');
  if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==action){
   const n=drawing?.cell??poseSlot(u.id,pose,seq?.type),isBasic=action==='basic';
   const cols=drawing?.cols??(isBasic?3:PaperGrid.cols),rows=drawing?.rows??(isBasic?1:PaperGrid.rows);
@@ -1385,6 +1410,7 @@ function frame(u,el,pic,sample=visual){
 
 }
 function enemyBeat(u,el,sample=visual){
+ if(u.frozen>b.time)acting.delete(u.key);
  const seq=acting.get(u.key);
  const pose=seq?.type==='basic'?PM.pose('basic',sample-seq.at):'idle';
  el.dataset.enemyBeat=pose;

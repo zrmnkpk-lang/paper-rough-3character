@@ -2341,3 +2341,8 @@ body.stage-webgl .scene .board{z-index:6}
 .book-cover .watch-halo{opacity:.34;}
 .book-cover .desk-prop-guide:is(:hover,:focus-visible),.book-cover .desk-prop-settings:is(:hover,:focus-visible){filter:brightness(1.035) drop-shadow(0 0 5px #ffd57840);}
 .book-cover :is(.guide-label,.watch-label){text-shadow:0 2px 6px #060301,0 0 5px #ebb7624d;}
+
+/* A count belongs to the shared chill HUD, not the applied snow effect. */
+.unit-statuses span[data-status=chill]{display:inline-flex;align-items:center;gap:2px;color:#e0fbff;background:#233e54ee;padding:0 2px;}
+.unit-statuses span[data-status=chill] img{width:clamp(12px,2vmin,17px);height:clamp(12px,2vmin,17px);}
+.unit-statuses span[data-status=chill] b{padding-right:1px;}

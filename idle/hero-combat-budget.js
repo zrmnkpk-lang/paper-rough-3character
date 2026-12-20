@@ -26,7 +26,13 @@ const PaperHeroBudget=(()=>{
   vortexRadius:3,vortexSeconds:2,vortexPull:1,vortexTick:.5,vortexTickDamage:.20,vortexBurst:1.5,
   vortexDrain:30,vortexDrainPlus:50,vortexExtra:1.5,vortexStun:3
  });
+ const ice=Object.freeze({
+  cooldownMultiplier:.8,coolingCooldown:12,coolingSeconds:6,coolingDamage:.30,fieldDamage:.50,fieldRadius:3.5,fieldSeconds:5,fieldCapstoneSeconds:7,
+  chillThreshold:100,chillSeconds:15,chillGain:Object.freeze([8,10,12,14,16,16]),
+  freezeSeconds:Object.freeze([2.5,3,3.3,3.6,4,4]),shatterDamage:2
+ });
  const redesign=Object.freeze({
+  frostmage:['霜律｜全队（含自己）小技能冷却缩短 20%','寒意','极速冷却','极寒领域'],
   stormcaller:['乘风而起｜开场狂风掠过战场：友军攻速 +15%，敌军移速 −15%，持续 6 秒','逆风侵蚀','穿阵劲风','涡旋'],
   gunslinger:['远距火力｜我方远程英雄（含自身）射程 +1；伤害随实际距离线性提高，5 单位及以上 +15%','枪管过热','快速飞弹','穿甲狙击'],
   hunter:['急弦｜开场全队攻击速度 +20%，持续 8 秒','暴击强化','贯穿','箭雨'],
@@ -47,7 +53,7 @@ const PaperHeroBudget=(()=>{
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
  const authoredTotal=(kind,l)=>(authoredBase[kind]??authoredBase.basic)*factors[level(l)];
  const isCapstone=l=>level(l)===skillCap;
- const cooldownSeconds=(id,lv)=>{if(typeof id==='object'){lv=id.skills[0];id=id.id}return id==='frostmage'?8-total('basic',lv):redesignedCooldown(id)};
+ const cooldownSeconds=(id,lv)=>{if(typeof id==='object'){lv=id.skills[0];id=id.id}return id==='frostmage'?ice.coolingCooldown:redesignedCooldown(id)};
  const wardenLeech=l=>.9*total('basic',l)*(isCapstone(l) ? .5:1);
  const damageTaken=(id,l,hpFraction)=>{
   const p=total('basic',l),four=isCapstone(l);
@@ -300,6 +306,12 @@ const PaperHeroBudget=(()=>{
   const out=(x,kind=k)=>pct(x*effectScale(kind)),ward=(x,kind=k)=>out(x*EFFECT_BUDGET.shield,kind);
   let mechanic,capstone;
   switch(id){
+   case 'frostmage':
+    if(i===0){mechanic='每次造成有效伤害，施加 '+ice.chillGain[level(l)]+' 点寒意，持续 15 秒；后续命中刷新。寒意满 100 点扣除 100 点、保留余量，使目标冻结 '+sec(ice.freezeSeconds[level(l)])+'。';capstone='触发冻结时额外造成 200% 攻击力伤害；这次伤害不叠寒意。';}
+    if(i===1){mechanic='对最近的最多 2 名敌人施加极速冷却 6 秒。每秒造成 '+pct(ice.coolingDamage*g)+' 攻击力伤害，并叠加一次寒意。基础冷却 12 秒。';capstone='战斗开始时立即释放一次，此次施法进入正常冷却。';}
+    if(i===2){mechanic='锁定施法时存活敌人的站位中心，引导 '+(f?ice.fieldCapstoneSeconds:ice.fieldSeconds)+' 秒，在该点半径 3.5 内降下暴风雪。每秒造成 '+pct(ice.fieldDamage*g)+' 攻击力伤害，并叠加一次寒意。引导中不移动；被打断时风雪消失。';capstone='引导延长 2 秒，共 7 秒，多 2 次伤害与寒意。';}
+    break;
+
    case 'stormcaller':
     if(i===0){mechanic='自身造成伤害时，使目标攻击速度降低 '+pct(wind.attackSlow[level(l)])+'，持续 5 秒；重复命中刷新。';capstone='同时使目标每秒自然回复的怒气减少 3 点，不影响攻击和受击回怒。';}
     if(i===1){mechanic='向目标方向释放长 3、宽 2 的劲风，直线贯穿战场。每个命中的敌人被击退最多 2 单位，并受到 '+pct(wind.gustDamage*g)+' 攻击力的伤害。冷却 8 秒。';capstone='每个命中的敌人额外失去最多 30 点怒气。';}
@@ -371,7 +383,7 @@ const PaperHeroBudget=(()=>{
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,raw,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,duo,gunslinger,wind,ice,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

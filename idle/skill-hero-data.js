@@ -351,74 +351,11 @@ const PaperHeroSkills = {
     }
   },
   "hero:frostmage": {
-    "main": {
-      "name": "冰棱",
-      "copy": "从杖尖折下薄冰，送向敌人。",
-      "mechanic": "远程单体，100%攻击伤害。",
-      "status": "live",
-      "motif": "ice",
-      "palette": [
-        "#e0f9ff",
-        "#83cce8",
-        "#406280"
-      ],
-      "phases": [
-        "水汽绕杖尖凝白",
-        "狭长冰棱飞出",
-        "命中崩成冷蓝碎角"
-      ]
-    },
-    "passive": {
-      "name": "冰脉",
-      "copy": "缩短霜术之间的空隙。",
-      "mechanic": "现役机制与倍率从战斗规则读取。",
-      "status": "live",
-      "motif": "ice",
-      "palette": [
-        "#e0f9ff",
-        "#83cce8",
-        "#406280"
-      ],
-      "phases": [
-        "杖柄浮出细霜纹",
-        "冷却纹快速收紧",
-        "满级入场杖尖立刻亮起"
-      ]
-    },
-    "skill": {
-      "name": "霜锁",
-      "copy": "优先冻住最危险的锋刃。",
-      "mechanic": "现役机制与倍率从战斗规则读取。",
-      "status": "live",
-      "motif": "ice",
-      "palette": [
-        "#e0f9ff",
-        "#83cce8",
-        "#406280"
-      ],
-      "phases": [
-        "对危险目标投下霜点",
-        "冰晶锁住目标",
-        "冰纹退去后散成碎屑"
-      ]
-    },
-    "ult": {
-      "name": "永冬",
-      "copy": "冬天同时落在每一名敌人脚下。",
-      "mechanic": "现役机制与倍率从战斗规则读取。",
-      "status": "live",
-      "motif": "ice",
-      "palette": [
-        "#e0f9ff",
-        "#83cce8",
-        "#406280"
-      ],
-      "phases": [
-        "杖下聚出霜环",
-        "全场冰花同时爆开",
-        "满级怒气光由冰壳中流尽"
-      ]
-    }
+    "leader": {"name":"霜律","copy":"她让友军更快找回施法的节拍。","mechanic":"全队（含自身）小技能冷却缩短 20%。","status":"live","motif":"frost","palette":["#e4faff","#9ad7f5","#4a62a1"],"phases":["队长生效","战斗中每次小技能冷却缩短","纯数值，不播放独立效果"]},
+    "main": {"name":"冰棱","copy":"凝成一枚短冰晶，抛向敌人。","mechanic":"100% 攻击力单体伤害，命中叠寒意。","status":"live","motif":"frost","palette":["#eafcff","#85cbf1","#4768a3"],"phases":["杖头凝霜","冰晶飞出","接触敌人飞溅碎冰"]},
+    "passive": {"name":"寒意","copy":"冷霜爬上衣摆，满层时在目标身上凝出冰壳。","mechanic":"满 100 点寒意触发冻结；满级破冰额外伤害详见运行时规则。","status":"live","motif":"frost","palette":["#f1fdff","#87cbe8","#4e629a"],"phases":["伤害后显露贴身霜粒","满 100 点结成透明冰壳","满级随冻结崩开额外碎冰"]},
+    "skill": {"name":"极速冷却","copy":"让最近两位敌人被下沉的寒流包住。","mechanic":"持续 6 秒；每秒伤害并叠寒意，满级开场直接发动。","status":"live","motif":"frost","palette":["#ebfbff","#90d8f5","#466fa6"],"phases":["冷流落向两名最近敌人","冰线沿身盘降","每秒有短霜击，不误用冻结冰壳"]},
+    "ult": {"name":"极寒领域","copy":"她站定，引导整片敌阵上方的暴雪。","mechanic":"取存活敌人站位中心，半径 3.5，施法 5 秒；满级 7 秒。","status":"live","motif":"storm","palette":["#f2fcff","#a4d8ef","#52668f"],"phases":["敌阵中心起低温风层","投下持续冰晶暴雪","结束或被打断时雪势散尽"]}
   },
   "hero:cleric": {
     "main": {
