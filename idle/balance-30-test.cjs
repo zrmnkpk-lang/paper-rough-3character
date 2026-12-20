@@ -33,7 +33,7 @@ for(const [kind,mult] of [['skill',3],['ult',8]]){
  const {b,u}=fixture('paladin',['paladin','ember','druid']);
  u.skills[1]=1;b.step();close(u.shield,29*2*1.5*1.25*1.30);
  A.match(B.describe('paladin','skill',1).mechanic,/375%/);
- A.match(B.describe('ember','skill',1).mechanic,/225%/);
+ A.match(B.describe('ember','skill',1).mechanic,/每颗火球造成 250%/);
  A.match(B.describe('warden','ult',5).mechanic,/1600%.*800%/);
 }
 console.log('Both sides, shield stacking, unchanged stage growth, and one-time old-save/draft HP migration verified.');

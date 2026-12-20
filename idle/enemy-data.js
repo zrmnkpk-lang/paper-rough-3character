@@ -13,11 +13,12 @@ const PaperEnemies = (() => {
  const furyDamage=passiveBudget(furyEvery),wardBudget=passiveBudget(wardEvery);
  const venomMark=passiveBudget(venomEvery)/(markExpectedAttackers*venomSeconds/markAttackPeriod);
  const drainHeal=passiveBudget(drainEvery)*healConversion;
+ // AoE damagePerTarget uses maximum authored coverage, separate from live control and healing.
  const effects={
   cut:['单体 300% 伤害','hit',3],
   break:['单体 150% 伤害，附加 17% 易伤 6 秒','mark',1.5,6,1,0,{amount:.17}],
   stun:['单体 228% 伤害，眩晕 0.8 秒','stun',2.28,.8],
-  splash:['最多 2 个邻近目标；1 人承受 300%，2 人各承受 225%','area',3,1.6,2],
+  splash:['最多命中 2 个邻近目标，各受 225% 攻击力伤害','area',3,1.6,2,0,{damagePerTarget:3*.75}],
   guard:['自身获得攻击力 375% 的护盾','shield',3,0,1,0,{basis:'attack'}],
   rescue:['治疗最虚弱友军，回复攻击力的 270%','heal',2.7],
   fury:['每三次普攻额外造成攻击力 '+pct(furyDamage)+' 的伤害','hit',furyDamage,0,1,furyEvery],
@@ -27,12 +28,12 @@ const PaperEnemies = (() => {
   execute:['优先打击生命比例最低的敌人，造成 800% 伤害','weak',8],
   punish:['单体 640% 伤害，附加 17% 易伤 6 秒','mark',6.4,6,1,0,{amount:.17}],
   eclipse:['单体 694.4% 伤害，眩晕 1.1 秒','stun',6.944,1.1],
-  cleave:['攻击最多 3 名邻近敌人：命中 1 人造成 800% 攻击力伤害，命中 2 人时各受 600%，命中 3 人时各受约 533.3%','area',8,1.7,3],
+  cleave:['攻击最多 3 名邻近敌人，各受约 533.3% 攻击力伤害','area',8,1.7,3,0,{damagePerTarget:8*(2/3)}],
   bulwark:['自身获得攻击力 1000% 的护盾','shield',8,0,1,0,{basis:'attack'}],
   rally:['最多两名最虚弱友军；单体治疗 720% 攻击力，两人时各治疗 540%','heal',7.2,0,2],
   anthem:['提高全体友军伤害，持续 10 秒：1 人提高 100%，2 人各提高 75%，3 人及以上各提高约 66.7%','anthem',0,10,1,0,{amount:1}],
-  reckoning:['攻击全体敌人：1 人受到 800% 攻击力伤害，2 人各受 600%，3 人及以上各受约 533.3%','all',8],
-  seal:['攻击并眩晕全体敌人：1 人受 640% 攻击力伤害并晕约 1.67 秒；2 人时每人受 480% 并晕 1.25 秒；3 人及以上每人受约 426.7% 并晕约 1.11 秒','allstun',6.4,5/3],
+  reckoning:['攻击全体敌人，各受约 533.3% 攻击力伤害','all',8,0,1,0,{damagePerTarget:8*(2/3)}],
+  seal:['攻击全体敌人，各受约 426.7% 攻击力伤害。眩晕持续时间：1 人时约 1.67 秒，2 人时各 1.25 秒，3 人及以上各约 1.11 秒','allstun',6.4,5/3,1,0,{damagePerTarget:6.4*(2/3)}],
  };
  // Preserve the old per-role / slot ratios. Ch. I melee, with weak and strong
  // sampled equally and bosses excluded, is 60% of the new melee hero means.

@@ -673,9 +673,9 @@ const Paper = (() => {
       case 'mark':if(m.value)hit(v,m.value);mark(u,v,t+m.seconds,m.amount);break;
       case 'weakness':if(m.value)hit(v,m.value);boon('weakness',u,v,m.seconds,m.amount);break;
       case 'stun':hit(v,m.value);stop(v);break;
-      case 'all':forGroup(foes(),(q,f)=>hit(q,m.value*f));break;
-      case 'allstun':forGroup(foes(),(q,f)=>{hit(q,m.value*f);stop(q,f)});break;
-      case 'area':forGroup(foes().filter(q=>gap(q,v)<m.seconds).sort(by(q=>gap(q,v))).slice(0,m.count),(q,f)=>hit(q,m.value*f));break;
+      case 'all':foes().forEach(q=>hit(q,m.damagePerTarget));break;
+      case 'allstun':forGroup(foes(),(q,f)=>{hit(q,m.damagePerTarget);stop(q,f)});break;
+      case 'area':foes().filter(q=>gap(q,v)<m.seconds).sort(by(q=>gap(q,v))).slice(0,m.count).forEach(q=>hit(q,m.damagePerTarget));break;
       case 'shield':shield(u,u,(m.basis==='attack'?power:u.max)*m.value);break;
       case 'heal':forGroup(team().filter(q=>q.hp<q.max).sort(low).slice(0,m.count),(q,f)=>heal(u,q,power*m.value*f));break;
       case 'selfheal':heal(u,u,power*m.value);break;
@@ -1484,7 +1484,7 @@ const Paper = (() => {
     case 'ember':{
      if(!v?.hp)return;
      const selected=[v,...pick(foes().filter(q=>q!==v&&gap(q,v)<=3+1e-8),combatRng,2)];
-     const multiplier=2*strength*multiFactor(selected.length);
+     const multiplier=heroBudget.emberOrbDamage(m)/heroBudget.effectScale('skill');
      queue(.53,()=>{
       if(!u.hp)return;
       for(const q of selected)if(q.hp){
@@ -1526,7 +1526,7 @@ const Paper = (() => {
     case 'druid':{
      const choices=foes(),selected=pick(choices,combatRng,is5(z)?5:3);
      const [seconds,total]=heroBudget.druidVines(z);
-     const per=power*total*heroBudget.effectScale('ult')*(is5(z)?Math.min(choices.length,3)/selected.length:1);
+     const per=power*total*heroBudget.effectScale('ult');
      selected.forEach(q=>vine(u,q,seconds,per));return;
     }
     case 'blossom':foes().forEach(q=>sleep(u,q,heroBudget.blossomSleep(z),true));return;

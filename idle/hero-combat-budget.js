@@ -109,10 +109,12 @@ const PaperHeroBudget=(()=>{
   cleric:['恩典清算｜第 30、45 秒以有效治疗的 50% 伤害均分给敌人','圣言余响','速愈','长祝']
  });
  const redesignGrowth=l=>[.8,1,4/3,5/3,2,2][level(l)];
+ // Three-target damage tier, established when authoring the spell; live hits never reweight it.
+ const emberOrbDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*(redesignGrowth(l)/redesignGrowth(0));
  const blossomVulnerability=l=>[.12,.15,.17,.19,.20,.20][level(l)];
  const blossomWeakness=l=>[.25,.30,.33,.36,.40,.40][level(l)];
  const blossomSleep=l=>[2,2.5,3,3.5,4,6][level(l)];
- const druidVines=l=>[[2,.20],[2.5,.25],[3,1/3],[3.5,5/12],[4,.5],[3,.5]][level(l)];
+ const druidVines=l=>[[2,.20],[2.5,.25],[3,1/3],[3.5,5/12],[4,.5],[3,.30]][level(l)];
  const redesignedCooldown=id=>({nightwatch:15,druid:15,tinkerer:mech.guardCooldown,axeman:axeman.cleaveCooldown,witchdoctor:witchdoctor.rejuvenationCooldown,bard:bard.songCooldown,swordsman:swordsman.counterCooldown})[id]||8;
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
  const authoredTotal=(kind,l)=>(authoredBase[kind]??authoredBase.basic)*factors[level(l)];
@@ -219,8 +221,10 @@ const PaperHeroBudget=(()=>{
     case 'druid':strike(v,budget*.65);many(f?near(v):[v],(q,k)=>cc(q,budget*.35*k));break;
     case 'warden':strike(target(foes(),q=>q.hp),budget*(f ? .82:1));if(f)immune(u,u,t+budget*.18);break;
     case 'hunter':strike(v,budget*(f ? .7:1));if(f){const q=foes().find(q=>q!==v);strike(q||v,budget*.30)}break;
-    case 'ember':many(near(v),(q,k)=>strike(q,budget*k*(f ? .72:1)));
-      if(f){const w=foes().find(q=>q!==v);many(near(w||v),(q,k)=>strike(q,budget*k*.28))}break;
+    case 'ember':
+     if(v?.hp)[v,...foes().filter(q=>q.hp&&q!==v&&gap(q,v)<=3+1e-8).slice(0,2)]
+      .forEach(q=>strike(q,emberOrbDamage(m)/effectScale('skill')));
+     break;
     case 'frostmage':many(foes().sort(by(q=>-q.power)).slice(0,f?2:1),(q,k)=>hitstun(q,budget*.66*k,budget*.34*k));break;
     case 'cleric':{const q=weak();life(q,budget*(f ? .72:1));if(f)guard(q,budget*.28);break}
    }
@@ -286,7 +290,7 @@ const PaperHeroBudget=(()=>{
    case 'tinkerer':return '每 2 次普攻'+(f?group('生命比例最低的友军和自己（同一人只计一次）',k=>shieldText(2*n*k),2):'使生命比例最低的友军'+shieldText(2*n))+'。';
   }
  }
- function describeSkill(id,n,f){
+ function describeSkill(id,n,f,l){
   const boost=effectScale('skill'),dmg=x=>damageLabel(x*boost),restore=x=>healLabel(x*boost),shieldText=x=>shieldLabel(x*boost);
   const impact=(d,c,k=1)=>dmg(n*d*k)+'，并'+stunText(n*c*k);
   switch(id){
@@ -298,7 +302,7 @@ const PaperHeroBudget=(()=>{
    case 'druid':return '对当前目标'+dmg(n*.65)+'；'+(f?group('目标及附近敌人',k=>stunText(n*.35*k)):'使目标'+stunText(n*.35))+'。';
    case 'warden':return '突袭剩余生命最低的敌人，'+dmg(n*(f?.82:1))+(f?'，并使自己无敌 '+sec(n*.18):'')+'。';
    case 'hunter':return '对当前目标'+dmg(n*(f?.7:1))+(f?'；再弹射一名其他敌人，'+dmg(n*.3)+'，若无其他目标则打原目标':'')+'。';
-   case 'ember':return group('当前目标及其附近敌人',k=>dmg(n*(f?.72:1)*k))+(f?'。跳到另一名敌人处再次爆炸（没有则在原处），'+group('第二次爆炸范围内敌人',k=>dmg(n*.28*k)):'')+'。';
+   case 'ember':return '命中的敌人各受到 '+pct(emberOrbDamage(l))+' 攻击力伤害。';
    case 'frostmage':return (f?group('攻击力最高的最多两名敌人',k=>impact(.66,.34,k),2):'对攻击力最高的敌人'+impact(.66,.34))+'。';
    case 'cleric':return '使生命比例最低的友军'+restore(n*(f?.72:1))+(f?'，并'+shieldText(n*.28):'')+'。';
   }
@@ -444,7 +448,7 @@ const PaperHeroBudget=(()=>{
    case 'ember':
     mechanic=[
       '每次命中叠加一层持续 2 秒的灼烧，每层独立。累计额外伤害：普攻为本次有效伤害的 '+pct(attackPassive(l))+'，主动技能为 '+pct(.20*g)+'。',
-      '向当前目标与其半径 3 内至多两名随机敌人各发一颗火球。选 1 人伤害 '+out(2*g)+'，2 人各 '+out(1.5*g)+'，3 人各 '+out(4/3*g)+' 攻击力。冷却 8 秒。',
+      '向当前目标与其半径 3 内至多两名随机敌人各发一颗火球。每颗火球造成 '+pct(emberOrbDamage(l))+' 攻击力伤害，不随命中人数变化。冷却 8 秒。',
       '从自身向敌方后沿水平推出宽 4 单位的火浪，扫到的敌人各受 '+out(10/3*g)+' 攻击力伤害。'
     ][i];capstone='尚未指定额外质变';break;
    case 'paladin':
@@ -463,8 +467,8 @@ const PaperHeroBudget=(()=>{
     mechanic=[
       '每 5 秒给最前方的友军（含自身） '+ward(g)+' 攻击力护盾，持续 16 秒。'+(f?'并回复 45% 攻击力生命。':''),
       '给最前方的友军（含自身）回复 '+out(1.35*g)+' 攻击力生命，并施加荆棘 10 秒；被近战敌人直接击中时，荆棘反刺 '+out(.45*g)+' 攻击力。冷却 15 秒。'+(f?'额外给第二靠前友军荆棘，每次反刺 '+out(.375)+'。':''),
-      '全场随机缠绕最多 '+(f?5:3)+' 名敌人 '+sec(druidVines(l)[0])+'，禁普攻不禁技能。'+(f?'与 4 级整招总伤害相同，均分给选中敌人。':'每人累计受到 '+out(druidVines(l)[1])+' 攻击力的伤害。')
-    ][i];capstone=['套盾时额外治疗 45% 攻击力','荆棘扩至两个最靠前友军','最多缠绕 5 人，减为 3 秒，整招总伤害不变'][i];break;
+      '全场随机缠绕最多 '+(f?5:3)+' 名敌人 '+sec(druidVines(l)[0])+'，禁普攻不禁技能。'+'每人累计受到 '+out(druidVines(l)[1])+' 攻击力的伤害。'
+    ][i];capstone=['套盾时额外治疗 45% 攻击力','荆棘扩至两个最靠前友军','最多缠绕 5 人，减为 3 秒；每人固定 48%，满额总伤害不变'][i];break;
    case 'blossom':
     mechanic=[
       '普攻使命中目标易伤 '+pct(blossomVulnerability(l))+'，持续 5 秒。'+(f?'普攻分裂到最多三人，每发 50% 普攻伤害；副目标易伤 10%。':''),
@@ -504,7 +508,7 @@ const PaperHeroBudget=(()=>{
   if(!motifs[id]?.[i])return null;
   const capstone=motifs[id][i][1],kind=['basic','skill','ult'][i],l=level(lv),budget=total(kind,l),f=isCapstone(l);
   const raw=authoredTotal(kind,l);
-  const mechanic=i===0?describeBasic(id,raw,f,l):i===1?describeSkill(id,raw,f)+
+  const mechanic=i===0?describeBasic(id,raw,f,l):i===1?describeSkill(id,raw,f,l)+
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,raw,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
  }
@@ -520,7 +524,7 @@ const PaperHeroBudget=(()=>{
   }
   upgrades.set(key,null);return null;
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,ice,iceTick,mech,alchemy,captain,axeman,witchdoctor,bard,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe,nextUpgrade});
+ return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,ice,iceTick,mech,alchemy,captain,axeman,witchdoctor,bard,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,emberOrbDamage,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,act,run:act,describe,nextUpgrade});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;
