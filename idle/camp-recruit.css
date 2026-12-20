@@ -1,5 +1,5 @@
 /* The late-recruit event is a real stop in the open book, not a card layout. */
-.camp-recruit{position:relative;isolation:isolate;min-height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:center;padding:max(12px,env(safe-area-inset-top)) 2vw max(14px,env(safe-area-inset-bottom));box-sizing:border-box;color:#f4dfb1;background:radial-gradient(ellipse at 51% 58%,#30281b44,#090c16ae 88%),url('assets/desk-bg.webp?v=clean-desk1') center center/cover;}
+.camp-recruit{position:relative;isolation:isolate;min-height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:center;padding:max(12px,env(safe-area-inset-top)) 2vw max(14px,env(safe-area-inset-bottom));box-sizing:border-box;color:#f4dfb1;background:radial-gradient(ellipse at 51% 58%,#30281b44,#090c16ae 88%),url('assets/desk-bg.webp?v=desk-remaster1') center center/cover;}
 .camp-recruit .game-header{position:relative;width:100%;z-index:10;margin:0;min-height:88px;display:flex;justify-content:center;}
 .camp-recruit .game-header .settings-btn{position:absolute;top:2px;right:0;}
 .camp-book{--camp-tall:clamp(100px,22cqh,185px);position:relative;isolation:isolate;container-type:size;width:min(96vw,155dvh,1470px);height:min(71dvh,55vw,780px);min-height:390px;filter:drop-shadow(0 20px 22px #070a13bc);}
