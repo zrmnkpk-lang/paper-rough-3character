@@ -110,7 +110,8 @@
   const dir=Math.sign(tx-fx)||f.dir,b=f.body,dim=Math.min(180,Math.max(99,b*1.49)),k=dim/178;
   const bob=f.still?0:Math.sin(T*p*1.6)*2.6,flutter=f.still?0:Math.sin(T*p*3.2),pitch=f.still?0:Math.sin(T*p*1.6)*.018;
   const angle=clamp(Math.abs(ty-fy)/Math.max(1,Math.abs(tx-fx)))*Math.sign((ty-fy)*dir)*.16;
-  c.save();c.translate(x,y+bob);c.scale(dir*k,k);
+  // Enlarge only the artwork around the prow. The bounded wake still shows the original hit lane.
+  c.save();c.translate(x,y+bob);c.scale(dir*k*3,k*3);
   // Bow is at the hit front; the visible hull and wake are behind it.
   c.rotate(angle+pitch);
   if(shipArt.complete&&shipArt.naturalWidth){

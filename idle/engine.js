@@ -1142,7 +1142,7 @@ const Paper = (() => {
     const xExit=dx>clockEps?(arena.x1-u.x)/dx:dx<-clockEps?(arena.x0-u.x)/dx:Infinity;
     const yExit=dy>clockEps?(arena.y1-u.y)/dy:dy<-clockEps?(arena.y0-u.y)/dy:Infinity;
     const reach=captainKit.rear+Math.max(0,Math.min(xExit,yExit))+2.15;
-    const end={x:start.x+reach*dx,y:start.y+reach*dy},duration=Math.max(1.2,reach/5.6),rank=level(u.skills[2]);
+    const end={x:start.x+reach*dx,y:start.y+reach*dy},duration=Math.max(1.2,reach/5.6)/.7,rank=level(u.skills[2]);
     const route={u,start,dx,dy,reach,duration,time:t,head:0,seen:new Set(),prior:new Map(),action,cast,credited,hit,rank};
     for(const q of units)if(q.hp)route.prior.set(q.key,shipCoords(route,q));
     ships.push(route);

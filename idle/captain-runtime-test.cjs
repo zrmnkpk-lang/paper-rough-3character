@@ -53,9 +53,18 @@ for(const [lv,cd] of [[1,8],[2,7],[3,6],[4,5],[5,4.5]]){
  foes.forEach((f,i)=>Object.assign(f,{x:[2.6,1.10,4.11][i],y:[3.2,1.8,.8][i]}));
  cast('ult');const events=run(3.2),route=events.find(e=>e.kind==='captainShip');
  near(route.width,3);near(route.start.x,u.x);near(route.start.y,6.2);a.ok(route.end.y<P.arena.y0);
+ const distance=Math.hypot(route.end.x-route.start.x,route.end.y-route.start.y);
+ near(route.duration,Math.max(1.2,distance/5.6)/.7);
+ const shipSpeed=distance/route.duration;
+
  const hit=events.filter(e=>e.kind==='hit'&&e.action==='ult'),round=events.filter(e=>e.kind==='rumApply'&&e.action==='ult');
  a.deepEqual(hit.map(e=>e.v),foes.slice(0,2).map(q=>q.key),'exact cross-lane edge included; outside excluded');
  a.ok(hit.every(e=>e.amount===u.power*6));a.ok(hit[0].at>route.at&&hit[1].at>hit[0].at);
+ for(const [i,e] of hit.entries()){
+  const expected=route.at+(route.start.y-foes[i].y)/shipSpeed;
+  a.ok(e.at>=expected-1e-8&&e.at<=expected+.05+1e-8,'damage arrives when the slower bow reaches the target');
+ }
+
  a.deepEqual(round.map(e=>e.v),[friends[0].key,u.key]);a.ok(round[0].at<hit[0].at);
  events.filter(e=>e.kind==='stun').forEach(e=>near(e.until-e.at,2.5));
 }

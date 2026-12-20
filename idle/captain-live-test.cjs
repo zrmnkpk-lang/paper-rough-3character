@@ -18,18 +18,21 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
     foes.forEach((q,i)=>Object.assign(q,{x:[2.60,1.10,4.11][i],y:[3.20,1.80,.80][i]}));
     const sprite=new Image();sprite.src='assets/combat-vfx/captain-fleet-hull.webp?v=1';await sprite.decode();
     const events=[],pixels={},seen=new Set(),rays=[],positions=[];
-    let paintedHull=0;
+    let paintedHull=0;const hullScales=[];let expectedHullScale=0;
     const realAdd=PaperBattleInk.add,realPaint=PaperLiveInk.captain;
     PaperBattleInk.add=(board,props)=>{
-     if(props.cue==='captain-ship')rays.push({from:props.from,to:props.to,edge:props.edge});
+     if(props.cue==='captain-ship')rays.push({from:props.from,to:props.to,edge:props.edge,duration:props.end-props.t});
      return realAdd(board,props);
     };
     PaperLiveInk.captain=(ctx,f)=>{
      if(f.cue==='captain-ship'){
-      positions.push(f.p);
+      positions.push(f.p);expectedHullScale=3*Math.min(180,Math.max(99,f.body*1.49))/178;
       if(!ctx.__fleetSpy){
        const draw=ctx.drawImage.bind(ctx);
-       ctx.drawImage=(art,...args)=>{if(art instanceof HTMLImageElement&&art.src.includes('captain-fleet-hull'))paintedHull++;return draw(art,...args)};
+       ctx.drawImage=(art,...args)=>{if(art instanceof HTMLImageElement&&art.src.includes('captain-fleet-hull')){
+        paintedHull++;const m=ctx.getTransform();
+        hullScales.push(Math.hypot(m.a,m.b)/Math.min(devicePixelRatio||1,1.6)/expectedHullScale);
+       }return draw(art,...args)};
        ctx.__fleetSpy=true;
       }
      }
@@ -64,7 +67,7 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
     run(ship.at+.57*ship.duration);
     window.captainProof={finish:()=>{
      run(ship.at+ship.duration+.35);
-     return {screen:document.documentElement.scrollWidth,paintedHull,cues:[...seen],pixels,states,positions,rays,from:xy(ship.start),to:xy(ship.end),width:ship.width,
+     return {screen:document.documentElement.scrollWidth,paintedHull,hullScales,shipDuration:ship.duration,cues:[...seen],pixels,states,positions,rays,from:xy(ship.start),to:xy(ship.end),width:ship.width,
       hit:events.filter(e=>e.kind==='captainShipHit').map(e=>e.v),buff:events.filter(e=>e.kind==='rumApply'&&e.action==='ult').map(e=>e.v),
       expectedHit:foes.slice(0,2).map(q=>q.key),expectedBuff:[friends[0].key,u.key],miss:events.some(e=>e.kind==='rumMiss')};
     }};
@@ -77,6 +80,9 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
     assert(final.cues.includes(cue)&&final.pixels[cue]>(cue==='captain-ship'?140:1),cue+': '+JSON.stringify(final));
    assert.deepEqual(final.states.map(s=>[s.count,s.full]),[['1','false'],['2','false'],['3','true']]);assert.match(final.states[2].title,/20%.*打空/);
    assert.ok(final.paintedHull>1,'painted hull decoded and rendered along route');
+   assert.ok(final.hullScales.every(q=>Math.abs(q-1)<1e-6),'the artwork is exactly three times its previous drawn size');
+   assert.ok(Math.abs(final.rays[0].duration-final.shipDuration)<1e-8,'art and hit timing share the same travel duration');
+
    assert.equal(final.width,3);assert.equal(final.rays.length,1);assert.deepEqual(final.rays[0].from,final.from);assert.deepEqual(final.rays[0].to,final.to);
    assert(final.positions.at(-1)[0]>final.positions[0][0]+100,'ship crossed the field in actual drawn frames');
    assert.deepEqual(final.hit,final.expectedHit);assert.deepEqual(final.buff,final.expectedBuff);assert(final.miss);
