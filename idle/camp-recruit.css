@@ -1,5 +1,5 @@
 /* The late-recruit event is a real stop in the open book, not a card layout. */
-.camp-recruit{position:relative;isolation:isolate;min-height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;align-items:center;padding:max(12px,env(safe-area-inset-top)) 2vw max(14px,env(safe-area-inset-bottom));box-sizing:border-box;color:#f4dfb1;background:radial-gradient(ellipse at 51% 58%,#30281b44,#090c16ae 88%),url('assets/desk-bg.webp?v=desk-remaster1') center center/cover;}
+.camp-recruit{position:relative;isolation:isolate;min-height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) 44px;justify-items:center;align-items:center;padding:max(12px,env(safe-area-inset-top)) 2vw max(14px,env(safe-area-inset-bottom));box-sizing:border-box;color:#f4dfb1;background:radial-gradient(ellipse at 51% 58%,#30281b44,#090c16ae 88%),url('assets/desk-bg.webp?v=desk-remaster1') center center/cover;}
 .camp-recruit .game-header{position:relative;width:100%;z-index:10;margin:0;min-height:88px;display:flex;justify-content:center;}
 .camp-recruit .game-header .settings-btn{position:absolute;top:2px;right:0;}
 .camp-book{--camp-tall:clamp(100px,22cqh,185px);position:relative;isolation:isolate;container-type:size;width:min(96vw,155dvh,1470px);height:min(71dvh,55vw,780px);min-height:390px;filter:drop-shadow(0 20px 22px #070a13bc);}
@@ -15,8 +15,7 @@
 .camp-fire canvas,.camp-logs{position:absolute;left:0;width:100%;height:auto;}
 .camp-logs{bottom:0;filter:drop-shadow(0 3px 4px #3a180e);opacity:.96;}
 .camp-fire canvas{bottom:9%;filter:drop-shadow(0 0 11px #ff833f72);}
-.camp-way-label,.camp-crew-label{position:absolute;z-index:3;color:#f9db9cde;font:600 clamp(11px,1.2cqw,15px) Georgia,'Songti SC',serif;letter-spacing:.29em;text-shadow:0 2px 4px #060e17,0 0 10px #080d15;}
-.camp-way-label{left:18%;top:34%;color:#dfecedcc;}
+.camp-crew-label{position:absolute;z-index:3;color:#f9db9cde;font:600 clamp(11px,1.2cqw,15px) Georgia,'Songti SC',serif;letter-spacing:.29em;text-shadow:0 2px 4px #060e17,0 0 10px #080d15;}
 .camp-crew-label{right:11%;top:39%;}
 .camp-members,.camp-candidates{display:contents;}
 .camp-person{position:absolute;z-index:var(--camp-depth);left:var(--camp-x);top:var(--camp-y);width:calc(var(--camp-tall) * .67 * var(--camp-scale,1));height:calc(var(--camp-tall) * var(--camp-scale,1));transform:translate(calc(-50% + var(--camp-in-x,0px)),calc(-100% + var(--camp-in-y,0px))) scale(var(--camp-approach,1));transform-origin:center bottom;box-sizing:border-box;}
@@ -40,12 +39,23 @@
 .camp-ally .camp-tag strong{font-size:clamp(9px,1cqw,14px);color:#f9d99b;opacity:.84;}
 .camp-recruit[data-joining=yes] .camp-candidate:not([data-chosen]){opacity:.19;transition:opacity .28s;}
 .camp-recruit[data-joining=yes] .camp-candidate[data-chosen] .camp-tag small{display:none;}
-.camp-note{z-index:5;display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.2vw,22px);text-align:center;text-shadow:0 2px 7px #0a0b13;min-height:44px;}
-.camp-note p{color:#eddaab;margin:0;font:600 clamp(13px,1.23vw,17px)/1.45 Georgia,'Songti SC',serif;}
-.camp-rule{width:clamp(16px,4vw,70px);height:1px;background:linear-gradient(90deg,#e9be7855,#e9be78);}
-.camp-rule:last-child{transform:scaleX(-1);}
+.camp-callout{
+ position:absolute;z-index:99;inset:13% auto auto 15%;box-sizing:border-box;
+ max-width:33%;padding:clamp(9px,1.1cqh,15px) clamp(11px,1.5cqw,22px);
+ border:1px solid #c59a60;border-radius:8px;
+ color:#ffebbe;background:linear-gradient(145deg,#352a25,#211b1d 82%);
+ box-shadow:0 4px 13px #060710a1,inset 0 0 0 2px #efd29c14;
+ pointer-events:none;
+}
+.camp-callout::after{
+ content:"";position:absolute;bottom:-6px;left:19%;width:10px;height:10px;
+ background:#2d2422;border-right:1px solid #c59a60;border-bottom:1px solid #c59a60;transform:rotate(45deg);
+}
+.camp-callout p{margin:0;font:600 clamp(13px,1.32cqw,18px)/1.47 Georgia,"Songti SC",serif;text-wrap:pretty;}
+.camp-level-note{display:block;margin-top:4px;color:#dcc59c;font:500 clamp(10px,1cqw,12px)/1.4 system-ui,sans-serif;}
+.camp-recruit[data-joining=yes] .camp-level-note{display:none;}
 @media(max-width:620px) and (orientation:portrait){
- .camp-recruit{grid-template-rows:auto minmax(430px,1fr) auto;padding-inline:0;}
+ .camp-recruit{grid-template-rows:auto minmax(430px,1fr) 44px;padding-inline:0;}
  .camp-recruit .game-header{min-height:108px;}
  .camp-recruit .game-header .settings-btn{right:2vw;}
  .camp-book{width:100%;height:min(68dvh,590px);min-height:430px;--camp-tall:clamp(67px,14cqh,85px);}
@@ -58,8 +68,9 @@
  .camp-fire{width:20cqw;}
  .camp-candidate .camp-tag{padding-inline:3px;}
  .camp-crew-label{right:13%;top:39%;font-size:9px;letter-spacing:.14em;}
- .camp-way-label{left:15%;font-size:9px;letter-spacing:.14em;top:33%;}
- .camp-note{padding:0 12px;}
+ .camp-callout{left:12%;top:10%;max-width:37%;padding:6px 8px;border-radius:6px;}
+ .camp-callout p{font-size:clamp(12px,3.2cqw,15px);}
+ .camp-level-note{font-size:10px;}
 }
 @media(prefers-reduced-motion:reduce){.camp-spotlight{animation:none;}.camp-candidate .camp-tag,.camp-recruit[data-joining=yes] .camp-candidate{transition:none;}}
 

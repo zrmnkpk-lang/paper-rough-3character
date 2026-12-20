@@ -15,9 +15,18 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{pat
    },partySize);
    const scene=p.locator('.camp-recruit'), candidates=scene.locator('.camp-candidate');
    assert.equal(await candidates.count(),3);assert.equal(await scene.locator('.camp-ally').count(),partySize);
-   assert.equal(await scene.locator('.pick,.reward-choice').count(),0);
+   assert.equal(await scene.locator('.pick,.reward-choice,.camp-note').count(),0);
+   const callout=scene.locator('.camp-book .camp-callout');
+   assert.equal(await callout.locator('[role=status]').textContent(),'远方来了三位冒险者，选择一位加入你的队伍');
+   assert.equal(await callout.locator('.camp-level-note').count(),partySize===4?1:0);
    if(motion!=='reduce')await scene.locator('.camp-candidate[data-walking=yes]').first().waitFor({timeout:1300});
    await scene.locator('.camp-candidate[data-arrival=complete]').last().waitFor();
+   const bubble=await callout.evaluate(e=>{
+    const r=e.getBoundingClientRect(), book=e.parentElement.getBoundingClientRect(), css=getComputedStyle(e);
+    const awayFromCandidates=[...e.parentElement.querySelectorAll('.camp-candidate')].every(b=>r.bottom<=b.getBoundingClientRect().top);
+    return {leftHalf:r.left>=book.left&&r.right<=book.left+.5*book.width,upper:r.top<book.top+.25*book.height,nonBlocking:css.pointerEvents==='none',awayFromCandidates};
+   });
+   assert.deepEqual(bubble,{leftHalf:true,upper:true,nonBlocking:true,awayFromCandidates:true});
    const geom=await scene.evaluate(a=>{
     const fire=a.querySelector('.camp-fire').getBoundingClientRect(), b=a.getBoundingClientRect(), positions=[...a.querySelectorAll('.camp-candidate')].map(x=>x.getBoundingClientRect());
     return {hasCanvas:!!a.querySelector('canvas'),right:(fire.x+fire.width/2-b.x)/b.width,noOverflow:document.documentElement.scrollWidth===innerWidth,buttons:positions.map(r=>[r.x,r.width,r.bottom]),height:b.height};

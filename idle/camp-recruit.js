@@ -61,12 +61,12 @@ const PaperCampRecruit=(()=>{
    '<img class="camp-shell" draggable="false" alt="" src="assets/book-open-shell.webp"><div class="camp-leaf" aria-hidden="true"></div>'+
    '<span class="camp-spotlight" aria-hidden="true"></span><img class="camp-pine camp-pine-left" alt="" src="assets/popup-pine-left.webp"><img class="camp-pine camp-pine-right" alt="" src="assets/popup-pine-right.webp">'+
    '<div class="camp-fire" aria-hidden="true">'+rocks+'<canvas width="148" height="122"></canvas></div>'+
-   '<span class="camp-way-label">林间来客</span><span class="camp-crew-label">篝火 · 己方小队</span>'+
+   '<div class="camp-callout"><p id="camp-invitation" role="status" aria-atomic="true">远方来了三位冒险者，选择一位加入你的队伍</p>'+
+   (late?'<small class="camp-level-note">新伙伴的三项技能从 Lv.1 开始</small>':'')+
+   '</div><span class="camp-crew-label">篝火 · 己方小队</span>'+
    '<div class="camp-members" role="group" aria-label="现有小队">'+members+'</div>'+
-   '<div class="camp-candidates" role="group" aria-label="可招募的同行者">'+candidates+'</div>'+
-   '</div><footer class="camp-note"><span class="camp-rule"></span><p role="status">'+
-   (late?'选一位同行者。新伙伴的三项技能从 Lv.1 开始。':'选一位纸偶加入，下一页继续旅程。')+
-   '</p><span class="camp-rule"></span></footer></section>';
+   '<div class="camp-candidates" role="group" aria-label="可招募的同行者" aria-describedby="camp-invitation">'+candidates+'</div>'+
+   '</div></section>';
   const scene=root.querySelector('.camp-recruit'), book=scene.querySelector('.camp-book'), fireCanvas=scene.querySelector('canvas');
   const walk=[...scene.querySelectorAll('.camp-candidate')].map((node,i)=>({node,id:node.dataset.campHero,i,done:false}));
   walk.forEach(o=>preload(o.id));
@@ -109,7 +109,7 @@ const PaperCampRecruit=(()=>{
   st.scene.dataset.joining='yes';selected.dataset.chosen='yes';
   const settings=st.scene.querySelector('.settings-btn');if(settings)settings.disabled=true;
   for(const o of st.walk){o.node.disabled=true;if(o.node!==selected)delete o.node.dataset.walking;}
-  const label=st.scene.querySelector('.camp-note p');
+  const label=st.scene.querySelector('#camp-invitation');
   label.textContent=st.hero[id].title+'加入队伍。';
   const br=st.book.getBoundingClientRect(),r=selected.getBoundingClientRect();
   const x=(r.left+r.width*.5-br.left)/br.width*100,y=(r.bottom-br.top)/br.height*100;
