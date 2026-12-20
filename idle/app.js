@@ -1055,6 +1055,8 @@ const alchemyPotionSpec=Object.freeze({
  frailty:{name:P.heroBudget.alchemy.names.frailty,art:'weakness',tip:n=>'普攻伤害 −'+Math.round(n*100)+'%（不影响技能）'},
  coolant:{name:P.heroBudget.alchemy.names.coolant,art:'rage-drain.svg',tip:n=>'每秒失去 '+n+' 点怒气'}
 });
+// Counters stay at the leading edge; the other statuses keep their existing priority.
+const STATUS_COUNTER_ORDER=new Map(['overheat','heat','chillUntil','rum','poison','burn','stealthUntil'].map((key,i)=>[key,i]));
 function syncUnitStatuses(u,el,t){
  const active=liveStatusSpec.filter(([k])=>k==='burn'
   ? (Number(u.burnStacks)>0||Number(u.burn)>t)
@@ -1073,13 +1075,27 @@ function syncUnitStatuses(u,el,t){
  const rumFull=rumCount>=rumKit.rumCap;
  if(rumCount>0)active.push(['rum','朗姆酒 '+rumCount+' / '+rumKit.rumCap+'：'+(u.summon?'受到伤害降低（机械不回血）':'减伤与持续回复')+(rumFull&&!u.summon?'；普攻有 '+Math.round(rumKit.missChance*100)+'% 概率打空，技能不受影响':''),'rum.svg']);
  const row=el.querySelector('.unit-statuses');
+ const cooling=Math.max(0,Math.ceil((u.overheat||0)-t)),burnStacks=Math.max(0,Number(u.burnStacks)||0);
+ const sortRank=([key])=>key==='burn'&&!burnStacks?Infinity:(STATUS_COUNTER_ORDER.get(key)??Infinity);
+ active.sort((a,b)=>sortRank(a)===sortRank(b)?0:sortRank(a)-sortRank(b));
+ const visible=active.slice(0,8);
  const stealthPercent=Math.round(P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)*100);
- const signature=active.map(([k])=>k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k==='chillUntil'?k+':'+u.chill:k==='rum'?k+':'+rumCount:k==='poison'?k+':'+witchStacks+':'+Number(toxinAmount>0):k.startsWith('alchemy-')?k+':'+u.alchemyEffects[k.slice(8)].amount:k).join(' ');
+ const signature=active.map(([k])=>k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k==='overheat'?k+':'+cooling:k==='burn'?k+':'+burnStacks:k==='chillUntil'?k+':'+u.chill:k==='rum'?k+':'+rumCount:k==='poison'?k+':'+witchStacks+':'+Number(toxinAmount>0):k.startsWith('alchemy-')?k+':'+u.alchemyEffects[k.slice(8)].amount:k).join(' ');
  if(row.dataset.statuses===signature)return;
  row.dataset.statuses=signature;
  row.setAttribute('aria-label',active.map(([,name])=>name).join('、'));
- row.replaceChildren(...active.map(([key,name,asset])=>{
-  const badge=document.createElement(['stealthUntil','chillUntil','rum','poison'].includes(key)?'span':asset?'img':'span');badge.dataset.status=key==='stealthUntil'?'stealth':key==='chillUntil'?'chill':key;
+ row.dataset.hiddenStatuses=String(active.length-visible.length);
+ row.replaceChildren(...visible.map(([key,name,asset])=>{
+  const hasCounter=STATUS_COUNTER_ORDER.has(key)&&(key!=='burn'||burnStacks>0);
+  const badge=document.createElement(hasCounter||!asset?'span':'img');badge.dataset.status=key==='stealthUntil'?'stealth':key==='chillUntil'?'chill':key;
+  if(['heat','overheat','burn'].includes(key)&&hasCounter){
+   const icon=document.createElement('img'),count=document.createElement('b');
+   icon.src='assets/combat-status/polished/icons/'+(key==='burn'?'burn.webp':'overheat.svg');
+   icon.alt='';icon.draggable=false;
+   count.textContent=key==='overheat'?cooling+'s':String(key==='heat'?u.heat:burnStacks);
+   badge.title=key==='overheat'?'过热：剩余 '+cooling+' 秒':key==='burn'?'灼烧：'+burnStacks+' 层':name;
+   badge.setAttribute('aria-label',badge.title);badge.append(icon,count);return badge;
+  }
   if(key==='poison'){
    const icon=document.createElement('img'),count=document.createElement('b');
    icon.src='assets/combat-status/polished/icons/poison.webp';icon.alt='';icon.draggable=false;count.textContent=String(witchStacks);
