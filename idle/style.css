@@ -1011,9 +1011,9 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 
 /* Large crisp speech bubble right above 戈多雷. */
 .keeper-bubble{
- position:absolute;left:9.2%;top:max(7.2%,54px);width:min(38%,470px);z-index:18;
- display:flex;align-items:flex-start;gap:10px;
- padding:clamp(11px,1.45dvh,16px) clamp(15px,1.7vw,22px);
+ position:absolute;left:7.8%;top:max(7.2%,42px);width:min(43%,660px);min-height:min(22.5dvh,225px);z-index:18;
+ display:flex;align-items:center;gap:10px;
+ padding:clamp(16px,2.35dvh,25px) clamp(19px,2.45vw,34px);
  background:linear-gradient(128deg,#f7ecd2,#fdf6e3 58%,#ebd7ae);
  color:#2c180c;border:2px solid #9c7440;border-radius:12px;
  outline:1.5px solid #b9905570;outline-offset:-5px;
@@ -1027,10 +1027,10 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .keeper-bubble::after{left:calc(46% + 2px);top:calc(100% - 2px);border-width:12px 10px 0 0;border-style:solid;border-color:#f0dfb9 transparent transparent transparent}
 .keeper-mini-avatar{display:none}
 .keeper-bubble-body small{
- display:block;color:#7d4e1f;font-size:clamp(13px,1.55vmin,16px);
+ display:block;color:#7d4e1f;font-size:clamp(15px,1.85vmin,21px);
  letter-spacing:.12em;margin-bottom:4px;font-weight:800;
 }
-.keeper-bubble-body p{font-size:clamp(16px,2.05vmin,21px);line-height:1.5;color:#2c180c;font-weight:600}
+.keeper-bubble-body p{font-size:clamp(20px,2.65vmin,30px);line-height:1.47;color:#2c180c;font-weight:600}
 .keeper-bubble-body strong{color:#8c2612;font-weight:800}
 
 /* Pinned parchment hero slip on the front carved panels of the origami oak bar counter. */
@@ -1062,7 +1062,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  position:absolute;left:var(--tx);top:var(--ty);z-index:var(--tz,4);
  transform:translate(-50%,-100%);pointer-events:auto;
  min-width:clamp(74px,8.2vw,126px);padding:0 2px;
- --standee-h:calc(clamp(126px,min(27.5dvh,18vw),252px)*var(--room-depth,var(--depth,1))*var(--hero-size,1));
+ --standee-h:calc(clamp(106px,min(25dvh,16.5vw),240px)*var(--room-depth,var(--depth,1))*var(--hero-size,1));
 }
 .tavern-hero.airborne{--fly-shift:calc(var(--standee-h)*.16)}
 .tavern-hero:hover,.tavern-hero.focused,.tavern-hero:focus-within{z-index:20}
@@ -1083,12 +1083,13 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  height:var(--standee-h);transform-origin:50% 100%;
  transition:transform .38s cubic-bezier(.18,1.25,.35,1) calc(var(--pop-i,0)*35ms + .06s),opacity .26s ease calc(var(--pop-i,0)*35ms + .06s);
 }
-.tavern-hero:hover .tavern-standee{transform:translateY(-6px) scale(1.045);transition-delay:0s;transition-duration:.22s}
-.tavern-hero.picked .tavern-standee{transform:translateY(-4px) scale(1.03)}
+.tavern-hero:hover .tavern-standee{transform:scale(1.045);transition-delay:0s;transition-duration:.22s}
+.tavern-hero.picked .tavern-standee{transform:scale(1.03)}
 .standee-bounce{display:flex;justify-content:center;align-items:flex-end;height:100%;transform-origin:50% 100%}
 .standee-bounce.is-bouncing{animation:tap-bounce .44s cubic-bezier(.22,1.28,.36,1)}
 .standee-sway{
  display:flex;justify-content:center;align-items:flex-end;height:100%;transform-origin:50% 98%;
+ rotate:var(--stance-lean,0deg);
  animation:paper-sway var(--sway-dur,3.2s) ease-in-out var(--sway-delay,0s) infinite alternate;
 }
 .tavern-standee img{
@@ -1368,8 +1369,8 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  }
  .book-tavern .origami-tavern-bar,.book-tavern .tavern-keeper-wrap{display:none}
  .book-tavern .keeper-bubble{
-  position:relative;left:auto;top:auto;width:100%;flex-shrink:0;order:1;z-index:12;
-  padding:8px 10px;border-radius:8px;align-items:center;pointer-events:auto;
+  position:relative;left:auto;top:auto;width:100%;flex-shrink:0;order:1;z-index:12;min-height:0;
+  padding:9px 11px;border-radius:8px;align-items:center;pointer-events:auto;
  }
  .book-tavern .keeper-bubble::before,.book-tavern .keeper-bubble::after{display:none}
  .book-tavern .keeper-mini-avatar{
@@ -1377,7 +1378,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
   background:#281911;border:1.5px solid #b98f55;border-radius:6px;padding:2px 2px 0;
  }
  .book-tavern .keeper-bubble-body small{font-size:12px;margin-bottom:2px}
- .book-tavern .keeper-bubble-body p{font-size:13.5px;line-height:1.45}
+ .book-tavern .keeper-bubble-body p{font-size:14px;line-height:1.45}
  .book-tavern .tavern-cast{position:relative;inset:auto;flex:1;min-height:280px;order:2;z-index:10}
  .book-tavern .tavern-hero{
   left:var(--mx);top:var(--my);min-width:68px;
@@ -1401,8 +1402,8 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  .book-departure .depart-caption{bottom:max(10px,env(safe-area-inset-bottom));padding:8px 14px;border-radius:10px}
 }
 @media(max-height:560px) and (orientation:landscape){
- .book-tavern .tavern-hero{--standee-h:calc(clamp(82px,21dvh,136px)*var(--depth,1)*var(--hero-size,1))}
- .book-tavern .keeper-bubble{top:6%;width:39%;padding:7px 10px}
+ .book-tavern .tavern-hero{--standee-h:calc(clamp(76px,22dvh,132px)*var(--room-depth,1)*var(--hero-size,1))}
+ .book-tavern .keeper-bubble{top:6%;width:43%;min-height:0;padding:9px 13px}
  .book-tavern .keeper-bubble-head{gap:3px;margin-bottom:2px}
  .book-tavern .keeper-bubble-body small,.book-tavern .keeper-status-pill{font-size:11px;letter-spacing:0}
  .book-tavern .keeper-bubble-body p,.book-tavern .bar-note p{font-size:13px;line-height:1.35}

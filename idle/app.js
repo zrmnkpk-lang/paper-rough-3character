@@ -53,14 +53,27 @@ function rollLeads(){
 }
 function setBookStage(s){bookStage=s;try{if(s==='cover')storySession.removeItem(stageKey);else storySession.setItem(stageKey,s)}catch{}}
 try{const saved=storySession.getItem(stageKey);if(saved==='prologue'||saved==='tavern')bookStage=saved}catch{}
+// Safe foot anchors on the painted right-hand floor, measured in book space.
 const tavernSpots=Object.freeze([
- {x:54.5,y:63,roomDepth:.68,depth:.84,facing:1,z:4,mx:18,my:49,delay:0,dur:3.1},
- {x:66.5,y:61.5,roomDepth:.66,depth:.84,facing:1,z:4,mx:50,my:48,delay:-1.1,dur:3.5},
- {x:78.5,y:57,roomDepth:.63,depth:.84,facing:-1,z:4,mx:82,my:49,delay:-2.2,dur:2.9},
- {x:57,y:84,roomDepth:.93,depth:1.0,facing:1,z:7,mx:18,my:91,delay:-.6,dur:3.3},
- {x:69.5,y:85,roomDepth:.97,depth:1.02,facing:1,z:7,mx:50,my:92,delay:-1.7,dur:3.0},
- {x:81.5,y:83,roomDepth:.91,depth:1.0,facing:-1,z:7,mx:82,my:91,delay:-2.5,dur:3.4}
+ {x:53.4,y:68.1,mx:17,my:47,facing:1},
+ {x:64.4,y:66.3,mx:50,my:45,facing:-1},
+ {x:77.5,y:64.8,mx:82,my:48,facing:-1},
+ {x:58.8,y:76.9,mx:18,my:88,facing:1},
+ {x:70.7,y:77.0,mx:50,my:90,facing:1},
+ {x:83.3,y:75.1,mx:82,my:87,facing:-1}
 ]);
+function tavernPose(id,idx){
+ const s=tavernSpots[idx]||tavernSpots[0];
+ // Stable per deal: selecting a guest or reloading the same deal never moves them.
+ let seed=0;
+ for(const char of leadOffer.join('|')+'|'+id+'|'+idx)seed=(Math.imul(seed,31)+char.charCodeAt(0))>>>0;
+ const roll=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const y=s.y+(roll()-.5)*1.15,my=s.my+(roll()-.5)*2;
+ return {x:s.x+(roll()-.5)*1.7,y,mx:s.mx+(roll()-.5)*2,my,
+  roomDepth:.60+(y-64)*.021,depth:.80+(my-45)*.0045,
+  facing:roll()<.25?-s.facing:s.facing,lean:(roll()-.5)*3.6,
+  z:2+Math.round(y-64),delay:-roll()*3,dur:2.85+roll()*.95};
+}
 const forestFireflies=Object.freeze([[23,58,0],[29,64,.8],[35,53,1.5],[42,66,.4],[47,57,1.9],[53,62,1.1],[57,49,.6]]);
 const crownSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 17.6L5.1 8.4L9.4 12L12 5.5L14.6 12L18.9 8.4L20.6 17.6H3.4Z"/><path d="M4.2 20H19.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="4.2" r="1.25"/><circle cx="4.8" cy="7.4" r="1.05"/><circle cx="19.2" cy="7.4" r="1.05"/></svg>';
 const checkSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 12.6L9.7 17.4L19.4 7.1" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -458,9 +471,9 @@ function heroNoteMarkup(id){
  return '<div class="bar-note"><div class="bar-note-head"><div><small>'+h.role+'</small><strong>'+h.title+'</strong><span>'+h.name+'</span>'+badge+'</div>'+btn('inspect:'+id,'技能详情','plain bar-detail-btn')+'</div><p class="bar-note-leader">主将 · '+h.leader+'</p></div>';
 }
 function tavernFigure(id,idx){
- const h=H[id],s=tavernSpots[idx]||tavernSpots[0];
+ const h=H[id],s=tavernPose(id,idx);
  const picked=squadPicks.includes(id),lead=squadLeader===id,focused=focusedHero===id,full=squadPicks.length>=3&&!picked;
- const style='--tx:'+s.x+'%;--ty:'+s.y+'%;--mx:'+s.mx+'%;--my:'+s.my+'%;--depth:'+s.depth+';--room-depth:'+s.roomDepth+';--facing:'+s.facing+';--tz:'+s.z+';--pop-i:'+idx+';--sway-delay:'+s.delay+'s;--sway-dur:'+s.dur+'s;'+figureStyle(id);
+ const style='--tx:'+s.x+'%;--ty:'+s.y+'%;--mx:'+s.mx+'%;--my:'+s.my+'%;--depth:'+s.depth+';--room-depth:'+s.roomDepth+';--facing:'+s.facing+';--tz:'+s.z+';--stance-lean:'+s.lean+'deg;--pop-i:'+idx+';--sway-delay:'+s.delay+'s;--sway-dur:'+s.dur+'s;'+figureStyle(id);
  const cls='tavern-hero'+(picked?' picked':'')+(lead?' is-lead':'')+(focused?' focused':'')+(id==='blossom'?' airborne':'');
  return '<div class="'+cls+'" data-hero="'+id+'" style="'+style+'">'+
  '<div class="hero-actions" role="group" aria-label="'+h.title+'操作">'+
