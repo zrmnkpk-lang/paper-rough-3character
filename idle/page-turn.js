@@ -112,11 +112,6 @@ window.PaperTurn = (() => {
     ctx.drawImage(tav.img, geo.spineX + pw * 0.18 - cw * 0.5, geo.botY - ph * 0.14 - ch, cw, ch);
    }
   } else if (extra === 'tavern') {
-   const walls = loadImg('assets/popup-tavern-walls.webp');
-   if (walls && walls.ready) {
-    const ww = pw * 0.88, wh = ww * (walls.img.naturalHeight / walls.img.naturalWidth);
-    ctx.drawImage(walls.img, geo.spineX - ww * 0.5, geo.topY + ph * 0.04, ww, Math.min(wh, ph * 0.68));
-   }
    const bar = loadImg('assets/popup-tavern-bar.webp');
    if (bar && bar.ready) {
     const bw = pw * 0.36, bh = bw * (bar.img.naturalHeight / bar.img.naturalWidth);
@@ -490,13 +485,12 @@ window.PaperTurn = (() => {
    ? { spineX: W * 0.5, topY: 0, botY: H, spineTopY: 0, spineBotY: H, topHalfW: W * 0.5, botHalfW: W * 0.5, topLift: portrait ? 0.04 : 0.065, botLift: portrait ? 0.02 : 0.03 }
    : bookGeometry(W, H, portrait, pageBox);
   const imgForest = loadImg('assets/spread-forest-art.webp');
-  const imgFloor = loadImg('assets/spread-tavern-floor.webp');
+  const imgFloor = loadImg('assets/spread-tavern-room.webp');
   const imgLoading = loadImg('assets/loading-book-spread.webp');
   const ch = opts.chapter ?? 0;
   const imgVista = isArrive && loadImg(ch === 1 ? 'assets/vista-city-nocturne.webp' : ch === 2 ? 'assets/vista-throne-ruins.webp' : 'assets/vista-woods.webp');
   const imgWoods = (isArrive || mode === 'rapid') && loadImg('assets/vista-woods.webp');
   loadImg('assets/tavern-building.webp');
-  loadImg('assets/popup-tavern-walls.webp');
   loadImg('assets/popup-tavern-bar.webp');
 
   const endpaperC = makeLeafCanvas(W, H, geo, 'endpaper');

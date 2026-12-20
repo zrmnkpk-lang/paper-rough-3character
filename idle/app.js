@@ -54,12 +54,12 @@ function rollLeads(){
 function setBookStage(s){bookStage=s;try{if(s==='cover')storySession.removeItem(stageKey);else storySession.setItem(stageKey,s)}catch{}}
 try{const saved=storySession.getItem(stageKey);if(saved==='prologue'||saved==='tavern')bookStage=saved}catch{}
 const tavernSpots=Object.freeze([
- {x:54.5,y:55.5,depth:.84,facing:1,z:4,mx:18,my:49,delay:0,dur:3.1},
- {x:67,y:54.5,depth:.84,facing:1,z:4,mx:50,my:48,delay:-1.1,dur:3.5},
- {x:78.5,y:55.5,depth:.84,facing:-1,z:4,mx:82,my:49,delay:-2.2,dur:2.9},
- {x:56.5,y:89,depth:1.0,facing:1,z:7,mx:18,my:91,delay:-.6,dur:3.3},
- {x:69,y:90,depth:1.02,facing:1,z:7,mx:50,my:92,delay:-1.7,dur:3.0},
- {x:81.5,y:89,depth:1.0,facing:-1,z:7,mx:82,my:91,delay:-2.5,dur:3.4}
+ {x:54.5,y:63,roomDepth:.68,depth:.84,facing:1,z:4,mx:18,my:49,delay:0,dur:3.1},
+ {x:66.5,y:61.5,roomDepth:.66,depth:.84,facing:1,z:4,mx:50,my:48,delay:-1.1,dur:3.5},
+ {x:78.5,y:57,roomDepth:.63,depth:.84,facing:-1,z:4,mx:82,my:49,delay:-2.2,dur:2.9},
+ {x:57,y:84,roomDepth:.93,depth:1.0,facing:1,z:7,mx:18,my:91,delay:-.6,dur:3.3},
+ {x:69.5,y:85,roomDepth:.97,depth:1.02,facing:1,z:7,mx:50,my:92,delay:-1.7,dur:3.0},
+ {x:81.5,y:83,roomDepth:.91,depth:1.0,facing:-1,z:7,mx:82,my:91,delay:-2.5,dur:3.4}
 ]);
 const forestFireflies=Object.freeze([[23,58,0],[29,64,.8],[35,53,1.5],[42,66,.4],[47,57,1.9],[53,62,1.1],[57,49,.6]]);
 const crownSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 17.6L5.1 8.4L9.4 12L12 5.5L14.6 12L18.9 8.4L20.6 17.6H3.4Z"/><path d="M4.2 20H19.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="4.2" r="1.25"/><circle cx="4.8" cy="7.4" r="1.05"/><circle cx="19.2" cy="7.4" r="1.05"/></svg>';
@@ -149,8 +149,8 @@ function warmTavern(){
  if(!lessMotion.matches)for(const id of new Set([...squadPicks,focusedHero]))if(id)motionSheet(walkAtlas(id),'low');
 }
 const warmAtlas=(ids,source)=>ids.map(id=>{const img=new Image;img.decoding='async';img.src=source(id);return img});
-const bookPreloaded=warmAtlas(['desk-bg.webp?v=clean-desk1','book-cover-front.webp?v=3','interface-ui/wax-seal-ring.webp?v=1','interface-ui/guide-parchment-note.webp?v=3','interface-ui/settings-watch.webp?v=1','interface-ui/loading-tip-note.webp?v=1','interface-ui/loading-bar-frame.webp?v=1','interface-ui/loading-bar-fill.webp?v=1','interface-ui/loading-bar-spark.webp?v=1','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-floor.webp','popup-tavern-walls.webp','popup-tavern-bar.webp','tavern-keeper.webp?v=2','loading-book-spread.webp?v=2','vista-woods.webp'],f=>'assets/'+f);
-if(window.PaperTurn)PaperTurn.preload(['assets/spread-forest-art.webp','assets/tavern-building.webp','assets/spread-tavern-floor.webp','assets/popup-tavern-walls.webp','assets/popup-tavern-bar.webp','assets/loading-book-spread.webp']);
+const bookPreloaded=warmAtlas(['desk-bg.webp?v=clean-desk1','book-cover-front.webp?v=3','interface-ui/wax-seal-ring.webp?v=1','interface-ui/guide-parchment-note.webp?v=3','interface-ui/settings-watch.webp?v=1','interface-ui/loading-tip-note.webp?v=1','interface-ui/loading-bar-frame.webp?v=1','interface-ui/loading-bar-fill.webp?v=1','interface-ui/loading-bar-spark.webp?v=1','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-room.webp','popup-tavern-bar.webp','tavern-keeper.webp?v=2','loading-book-spread.webp?v=2','vista-woods.webp'],f=>'assets/'+f);
+if(window.PaperTurn)PaperTurn.preload(['assets/spread-forest-art.webp','assets/tavern-building.webp','assets/spread-tavern-room.webp','assets/popup-tavern-bar.webp','assets/loading-book-spread.webp']);
 const keeperQuotes=Object.freeze({
  frostmage:'「<strong>冰法师塞蕾娜</strong>？她的霜镜魔法可帮了我大忙——大热天连冰窖都省了，弹指就能帮我冻冻酒杯！」',
  warden:'「<strong>夜巡者薇拉</strong>脚步轻得像猫，上回地窖溜进偷酒贼，她弯月刃一闪，贼人全乖乖把酒桶扛回来了。」',
@@ -462,7 +462,7 @@ function heroNoteMarkup(id){
 function tavernFigure(id,idx){
  const h=H[id],s=tavernSpots[idx]||tavernSpots[0];
  const picked=squadPicks.includes(id),lead=squadLeader===id,focused=focusedHero===id,full=squadPicks.length>=3&&!picked;
- const style='--tx:'+s.x+'%;--ty:'+s.y+'%;--mx:'+s.mx+'%;--my:'+s.my+'%;--depth:'+s.depth+';--facing:'+s.facing+';--tz:'+s.z+';--pop-i:'+idx+';--sway-delay:'+s.delay+'s;--sway-dur:'+s.dur+'s;'+figureStyle(id);
+ const style='--tx:'+s.x+'%;--ty:'+s.y+'%;--mx:'+s.mx+'%;--my:'+s.my+'%;--depth:'+s.depth+';--room-depth:'+s.roomDepth+';--facing:'+s.facing+';--tz:'+s.z+';--pop-i:'+idx+';--sway-delay:'+s.delay+'s;--sway-dur:'+s.dur+'s;'+figureStyle(id);
  const cls='tavern-hero'+(picked?' picked':'')+(lead?' is-lead':'')+(focused?' focused':'')+(id==='blossom'?' airborne':'');
  return '<div class="'+cls+'" data-hero="'+id+'" style="'+style+'">'+
  '<div class="hero-actions" role="group" aria-label="'+h.title+'操作">'+
@@ -652,7 +652,6 @@ function book(opts={}){
  '<div class="interactive-book is-open tavern-book"><div class="book-desk-shadow" aria-hidden="true"></div>'+
  '<div class="book-body"><div class="book-open-base"><img class="book-shell-img" src="assets/book-open-shell.webp" alt="" draggable="false"><div class="book-spread-art spread-tavern-floor" aria-hidden="true"></div><div class="book-spine-crease" aria-hidden="true"></div></div>'+
  '<div class="book-diorama tavern-diorama'+(opening?' is-folded':'')+'">'+
- '<div class="origami-piece origami-tavern-walls" aria-hidden="true"><span class="origami-fold"><img src="assets/popup-tavern-walls.webp" alt="" draggable="false"><span class="hearth-glow"></span><span class="lantern-glow"></span></span></div>'+
  '<div class="tavern-keeper-wrap" aria-hidden="true"><span class="origami-fold"><img class="tavern-keeper-img" src="assets/tavern-keeper.webp?v=2" alt="" draggable="false"></span></div>'+
  '<div class="origami-piece origami-tavern-bar" aria-hidden="true"><span class="origami-fold"><img src="assets/popup-tavern-bar.webp" alt="" draggable="false"></span></div>'+
  '<div class="tavern-cast" role="group" aria-label="戈多雷酒馆六位候选英雄">'+leadOffer.map(tavernFigure).join('')+'</div>'+

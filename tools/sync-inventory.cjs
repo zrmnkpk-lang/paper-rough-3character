@@ -10,7 +10,7 @@ const add=(name,files)=>{
  groups.set(name,[...new Set(files)]);
 };
 const per=(prefix,suffix)=>P.ids.map(id=>prefix+id+suffix);
-add('主流程背景',['book0.webp','book1.webp','desk-bg.webp','book-cover-front.webp','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-floor.webp','popup-tavern-walls.webp','popup-tavern-bar.webp','tavern-keeper.webp','loading-book-spread.webp']);
+add('主流程背景',['book0.webp','book1.webp','desk-bg.webp','book-cover-front.webp','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-floor.webp','popup-tavern-walls.webp','spread-tavern-room.webp','popup-tavern-bar.webp','tavern-keeper.webp','loading-book-spread.webp']);
 add('现役三章底图及远景',['vista-woods.webp','vista-city-nocturne.webp','vista-throne-ruins.webp','vista-throne-highkeep.webp']);
 add('宽屏角落修补',['scenery/city-clear.webp','scenery/palace-clear.webp']);
 add('独立透明前景贴片',['scenery/city-left.webp','scenery/city-right.webp','scenery/palace-left.webp','scenery/palace-right.webp']);

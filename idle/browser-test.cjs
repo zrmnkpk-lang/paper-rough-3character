@@ -36,7 +36,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    assert.equal(await page.locator('.book-tavern .shelf').count(),0);
    assert.equal(await page.locator('.book-tavern .tavern-dock').count(),0);
    assert.equal(await page.locator('.book-tavern .desk-title').count(),0);
-   assert.equal(await page.locator('.origami-tavern-walls').count(),1);
+   assert.equal(await page.locator('.origami-tavern-walls').count(),0);
+   assert.match(await page.locator('.spread-tavern-floor').evaluate(e=>getComputedStyle(e).backgroundImage),/spread-tavern-room\.webp/);
    assert.equal(await page.locator('.origami-tavern-bar').count(),1);
    assert.equal(await page.locator('.tavern-keeper-img').count(),1);
    const offered=await page.locator('.tavern-hero').evaluateAll(els=>els.map(el=>el.dataset.hero));

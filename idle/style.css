@@ -560,7 +560,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  background-size:cover;background-position:50% 50%;background-repeat:no-repeat;
 }
 .book-spread-art.spread-forest{background-image:url(assets/spread-forest-art.webp)}
-.book-spread-art.spread-tavern-floor{background-image:url(assets/spread-tavern-floor.webp)}
+.book-spread-art.spread-tavern-floor{background-image:url(assets/spread-tavern-room.webp);background-position:50% 22%;background-size:93% 94%}
 .book-spread-art:after{
  content:'';position:absolute;inset:0;pointer-events:none;
  box-shadow:inset 0 0 24px #1d100648;
@@ -789,7 +789,6 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .tavern-card-popup{transition-delay:.06s}
 .pine-left .origami-fold{transition-delay:.10s}
 .pine-right .origami-fold{transition-delay:.14s}
-.origami-tavern-walls .origami-fold{transition-delay:.02s}
 .tavern-keeper-wrap .origami-fold{transition-delay:.12s}
 .origami-tavern-bar .origami-fold{transition-delay:.18s}
 
@@ -989,24 +988,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .book-prologue.is-entering .tavern-card-popup{transform:rotateX(55deg) scaleY(.45);opacity:.3;transition:transform .24s ease-in,opacity .24s ease}
 .book-prologue.is-entering .prologue-footer,.book-prologue.is-entering .book-nav-arrow{opacity:0;transform:translateY(10px)}
 
-/* 戈多雷酒馆 Interior: 3D multi-layer folded origami walls + plump keeper 戈多雷 + front folded origami oak bar + 6 large heroes! */
-.origami-tavern-walls{
- left:50%;bottom:35%;width:86%;aspect-ratio:1072/521;z-index:6;
-}
-.origami-tavern-walls img{filter:drop-shadow(0 12px 12px #090401cc)}
-.hearth-glow{
- position:absolute;left:16%;top:72%;width:20%;height:34%;transform:translate(-50%,-50%);
- pointer-events:none;mix-blend-mode:screen;
- background:radial-gradient(ellipse,#ff9d3b54 0,#ff6a1a20 46%,transparent 74%);
- animation:hearth-flicker 3.1s ease-in-out infinite alternate;
-}
-.lantern-glow{
- position:absolute;left:58%;top:34%;width:42%;height:30%;transform:translate(-50%,-50%);
- pointer-events:none;mix-blend-mode:screen;
- background:radial-gradient(ellipse,#ffd97e2a 0,transparent 70%);
- animation:hearth-flicker 4.3s ease-in-out infinite alternate-reverse;
-}
-
+/* Tavern room is painted on the book; bar, keeper, and hero figures rise from it independently. */
 /* Plump tavern keeper 戈多雷 standing right between the bottle cabinet wall and the folded front oak bar counter. */
 .tavern-keeper-wrap{
  position:absolute;left:30%;bottom:32%;transform:translateX(-50%);
@@ -1080,7 +1062,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  position:absolute;left:var(--tx);top:var(--ty);z-index:var(--tz,4);
  transform:translate(-50%,-100%);pointer-events:auto;
  min-width:clamp(74px,8.2vw,126px);padding:0 2px;
- --standee-h:calc(clamp(126px,min(27.5dvh,18vw),252px)*var(--depth,1)*var(--hero-size,1));
+ --standee-h:calc(clamp(126px,min(27.5dvh,18vw),252px)*var(--room-depth,var(--depth,1))*var(--hero-size,1));
 }
 .tavern-hero.airborne{--fly-shift:calc(var(--standee-h)*.16)}
 .tavern-hero:hover,.tavern-hero.focused,.tavern-hero:focus-within{z-index:20}
@@ -1379,12 +1361,11 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
  }
  .book-tavern .book-body{position:relative;inset:auto;flex:1;display:flex;flex-direction:column;transform-style:flat}
  .book-tavern .book-open-base{position:absolute;inset:0;clip-path:none!important}
- .book-tavern .book-spread-art{clip-path:none;background-size:cover;background-position:center;opacity:.9}
+ .book-tavern .book-spread-art{clip-path:none;background-size:cover;background-position:60% 50%;opacity:.9}
  .book-tavern .book-diorama.tavern-diorama{
   position:relative;inset:auto;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;
   padding:4px 10px max(12px,env(safe-area-inset-bottom));pointer-events:auto;perspective:none;transform-style:flat;
  }
- .book-tavern .origami-tavern-walls{left:50%;top:12%;bottom:auto;width:128%;opacity:.92;z-index:1}
  .book-tavern .origami-tavern-bar,.book-tavern .tavern-keeper-wrap{display:none}
  .book-tavern .keeper-bubble{
   position:relative;left:auto;top:auto;width:100%;flex-shrink:0;order:1;z-index:12;
@@ -2233,7 +2214,6 @@ body.stage-webgl .scene .board{z-index:6}
  body.stage-webgl.stage-cutouts .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .origami-pine img,
  body.stage-webgl.stage-cutouts .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .tavern-hotspot .tavern-card-img,
  body.stage-webgl.stage-cutouts .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .tavern-card-shadow,
- body.stage-webgl.stage-cutouts .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .origami-tavern-walls img,
  body.stage-webgl.stage-cutouts .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .origami-tavern-bar img,
  body.stage-webgl.stage-cutouts .book-desk:is(.book-prologue,.book-tavern,.book-departure):not(.is-book-opening) .tavern-keeper-img{
   opacity:0!important;

@@ -56,7 +56,7 @@ async function newPage(browser,options={}){
  if(!options.noGL){
   await page.evaluate(async()=>{
    if(!Stage.ready)throw Error('WebGL2 required for stage tests');
-   await Stage.preload(['book-cover-front','book-open-shell','spread-forest-art','spread-tavern-floor','popup-pine-left','popup-pine-right','popup-tavern-walls','popup-tavern-bar','tavern-building','tavern-keeper','loading-book-spread'].map(x=>'assets/'+x+'.webp'));
+   await Stage.preload(['book-cover-front','book-open-shell','spread-forest-art','spread-tavern-room','popup-pine-left','popup-pine-right','popup-tavern-bar','tavern-building','tavern-keeper','loading-book-spread'].map(x=>'assets/'+x+'.webp'));
   });
  }
  if(options.real||options.noGL)return page;
@@ -80,7 +80,7 @@ async function newPage(browser,options={}){
    return Math.max(...[-.5,.5].flatMap(x=>[0,1].map(y=>deviation(toPixel(mesh,x,y-h,index),box.left+(x+.5)*box.width,box.bottom-y*box.height))));
   };
   window.popupError=kind=>{
-   const selectors=kind==='forest'?['.pine-mid img','.tavern-card-img','.pine-left img','.pine-right img']:['.origami-tavern-walls img','.tavern-keeper-img','.origami-tavern-bar img'];
+   const selectors=kind==='forest'?['.pine-mid img','.tavern-card-img','.pine-left img','.pine-right img']:['.tavern-keeper-img','.origami-tavern-bar img'];
    const batch=submitted.find(m=>m.geometry.attributes.aLayer);
    check(batch&&batch.count===2+selectors.length*2,'incomplete '+kind+' cutouts');
    return Math.max(...selectors.map((sel,i)=>boxError(batch,rect(sel),batch.count-selectors.length+i)));

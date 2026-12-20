@@ -58,7 +58,6 @@
    { id: 'pine-right', url: 'assets/popup-pine-right.webp', selector: '.origami-pine.pine-right img', zOrder: 3, zOffset: 0.06, swayAmp: 0.017, swayFreq: 0.72, phase: 2.4, foldDelay: 0.14, shadowScale: 0.84 }
   ],
   tavern: [
-   { id: 'tavern-walls', url: 'assets/popup-tavern-walls.webp', selector: '.origami-tavern-walls img', zOrder: 1, zOffset: -0.08, swayAmp: 0.0, swayFreq: 0.0, phase: 0.0, foldDelay: 0.02, shadowScale: 0.88 },
    { id: 'tavern-keeper', url: 'assets/tavern-keeper.webp', selector: '.tavern-keeper-img', zOrder: 2, zOffset: 0.0, swayAmp: 0.016, swayFreq: 1.05, phase: 0.9, foldDelay: 0.12, shadowScale: 0.65 },
    { id: 'tavern-bar', url: 'assets/popup-tavern-bar.webp', selector: '.origami-tavern-bar img', zOrder: 3, zOffset: 0.07, swayAmp: 0.0, swayFreq: 0.0, phase: 0.0, foldDelay: 0.18, shadowScale: 0.86 }
   ]
@@ -440,7 +439,12 @@
     s.async = true;
     s.onload = () => {
      inlineReady = Boolean(global.StageInlineTextures);
-     resolve(inlineReady);
+     if (!inlineReady || global.StageInlineTextures['assets/spread-tavern-room.webp']) { resolve(inlineReady); return; }
+     const tavern = document.createElement('script');
+     tavern.src = 'assets/stage-tavern-inline.js?v=1';
+     tavern.async = true;
+     tavern.onload = tavern.onerror = () => resolve(inlineReady);
+     document.head.appendChild(tavern);
     };
     s.onerror = () => {
      inlineReady = false;
@@ -851,7 +855,7 @@
    const spec = kind === 'forest'
     ? { base: 'assets/spread-forest-art.webp', extras: [{ url: 'assets/tavern-building.webp', mode: 'tavern-ext' }] }
     : kind === 'tavern'
-     ? { base: 'assets/spread-tavern-floor.webp', extras: [{ url: 'assets/popup-tavern-walls.webp', mode: 'walls' }, { url: 'assets/popup-tavern-bar.webp', mode: 'bar' }] }
+     ? { base: 'assets/spread-tavern-room.webp', extras: [{ url: 'assets/popup-tavern-bar.webp', mode: 'bar' }] }
      : kind === 'loadingArt'
       ? { base: 'assets/loading-book-spread.webp', crop: [0.14, 0.11, 0.72, 0.69], extras: [] }
       : kind === 'woods'
@@ -886,10 +890,6 @@
      const ch = H * 0.72;
      const cw = ch * (rec.img.naturalWidth / Math.max(1, rec.img.naturalHeight));
      ctx.drawImage(rec.img, W * 0.68 - cw * 0.5, H * 0.86 - ch, cw, ch);
-    } else if (ex.mode === 'walls') {
-     const ww = W * 0.88;
-     const wh = ww * (rec.img.naturalHeight / Math.max(1, rec.img.naturalWidth));
-     ctx.drawImage(rec.img, W * 0.5 - ww * 0.5, H * 0.04, ww, Math.min(wh, H * 0.68));
     } else if (ex.mode === 'bar') {
      const bw = W * 0.36;
      const bh = bw * (rec.img.naturalHeight / Math.max(1, rec.img.naturalWidth));
@@ -922,7 +922,7 @@
   const spreadBucket = rect => Math.round(100 * spreadRatio(rect));
   function getOpenSpreadHalves(artKind, openRect) {
    const shellUrl = 'assets/book-open-shell.webp';
-   const artUrl = artKind === 'tavern' ? 'assets/spread-tavern-floor.webp' : 'assets/spread-forest-art.webp';
+   const artUrl = artKind === 'tavern' ? 'assets/spread-tavern-room.webp' : 'assets/spread-forest-art.webp';
    if (!canUploadToWebGL(shellUrl) || !canUploadToWebGL(artUrl)) return null;
    const shellRec = loadImageRecord(shellUrl);
    const artRec = loadImageRecord(artUrl);
@@ -3044,8 +3044,7 @@
        'assets/tavern-building.webp',
        'assets/popup-pine-left.webp',
        'assets/popup-pine-right.webp',
-       'assets/spread-tavern-floor.webp',
-       'assets/popup-tavern-walls.webp',
+       'assets/spread-tavern-room.webp',
        'assets/popup-tavern-bar.webp',
        'assets/tavern-keeper.webp',
        'assets/loading-book-spread.webp'
