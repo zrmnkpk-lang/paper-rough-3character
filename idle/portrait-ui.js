@@ -28,7 +28,9 @@ const PaperPortrait=(()=>{
  function battle(id){return '<span class="card-face"><span class="card-turn"><span class="card-front">'+battleImg(id,'normal')+'</span><span class="card-back" aria-hidden="true">'+battleImg(id,'ultimate')+'</span></span></span>';}
  function fullBody(id,title){
   const url=source(id,'idle');
-  return '<a class="paper-full-preview" href="'+url+'" target="_blank" rel="noopener" title="打开透明全身原图"><img src="'+url+'" alt="'+title+' 全身白边剪纸立绘" decoding="async" draggable="false"></a>';
+  const tip=typeof PaperI18n!=='undefined'?PaperI18n.t('portraitFullTitle'):'打开透明全身原图';
+  const alt=typeof PaperI18n!=='undefined'?PaperI18n.t('portraitFullAlt',{title}):title+' 全身白边剪纸立绘';
+  return '<a class="paper-full-preview" href="'+url+'" target="_blank" rel="noopener" title="'+tip+'"><img src="'+url+'" alt="'+alt+'" decoding="async" draggable="false"></a>';
  }
  return {palette,miniature,battle,fullBody};
 })();

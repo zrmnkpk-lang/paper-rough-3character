@@ -28,11 +28,14 @@ const PaperCampRecruit=(()=>{
  }
  const geom=(x,y,s=1)=>'--camp-x:'+x+'%;--camp-y:'+y+'%;--camp-scale:'+s+';--camp-depth:'+Math.round(y);
  const factor=id=>id==='blossom'?.67:({paladin:1.07,nightwatch:1.06,axeman:1.08,alchemist:.90,tinkerer:.92})[id]||1;
- function figure(id,h,slot,{candidate=false,lead=false}={}){
+ const tr=(k,p)=>typeof PaperI18n!=='undefined'?PaperI18n.t(k,p):k;
+ const locHero=(id,h)=>typeof PaperI18n!=='undefined'?PaperI18n.hero(id,h):h;
+ function figure(id,rawH,slot,{candidate=false,lead=false}={}){
+  const h=locHero(id,rawH);
   const [x,y]=slot,n=esc(h.title),role=esc(h.role),name=esc(h.name),key=esc(id);
   const art='<span class="camp-body" aria-hidden="true"><span class="camp-shadow"></span><img draggable="false" decoding="async" alt="" src="assets/heroes/'+key+'-idle.webp?e1"><span class="camp-walk"></span></span>';
   const label='<span class="camp-tag"><strong>'+(lead?'✦ ':'')+n+'</strong>'+(candidate?'<small>'+role+'</small>':'')+'</span>';
-  if(candidate)return '<button type="button" class="camp-person camp-candidate" data-cmd="join:'+key+'" data-camp-hero="'+key+'" style="'+geom(x,y,factor(id))+'" aria-label="邀请 '+n+'，'+name+'，'+role+' 加入">'+art+label+'</button>';
+  if(candidate)return '<button type="button" class="camp-person camp-candidate" data-cmd="join:'+key+'" data-camp-hero="'+key+'" style="'+geom(x,y,factor(id))+'" aria-label="'+esc(tr('campInviteAria',{title:h.title,name:h.name,role:h.role}))+'">'+art+label+'</button>';
   return '<div class="camp-person camp-ally" data-camp-member="'+key+'" style="'+geom(x,y,factor(id))+'" aria-label="'+n+'">'+art+label+'</div>';
  }
  const rocks='<svg class="camp-logs" viewBox="0 0 126 67" aria-hidden="true"><defs><linearGradient id="campwood" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#a86437"/><stop offset=".48" stop-color="#723b28"/><stop offset="1" stop-color="#2c1b19"/></linearGradient><radialGradient id="campcoal"><stop stop-color="#f7ad55"/><stop offset=".38" stop-color="#933923"/><stop offset="1" stop-color="#3e2524"/></radialGradient></defs><ellipse cx="63" cy="48" rx="57" ry="14" fill="#171419" opacity=".59"/><path d="M14 48 24 41 35 43 36 50 26 56 11 53zM91 48 98 41 115 44 119 51 108 55 93 53zM36 54 48 48 59 51 64 57 53 61 39 60zM69 53 82 49 92 55 89 60 73 63 67 59z" fill="#64584d" stroke="#a38365" stroke-width="1.6"/><ellipse cx="62" cy="48" rx="32" ry="9" fill="url(#campcoal)"/><g fill="url(#campwood)" stroke="#3b2520" stroke-width="2.2"><path d="M32 49 81 27 95 33 91 42 46 57z"/><path d="M34 34 45 26 96 51 85 58 34 41z"/></g><g fill="none" stroke="#dc8d4c" opacity=".72" stroke-width="1.3"><path d="m40 36 39 19m3-23L46 49m40-15L65 43m-24-7 12 5"/><ellipse cx="86" cy="53" rx="6" ry="3.2"/><ellipse cx="43" cy="52" rx="4.7" ry="2.8"/></g></svg>';
@@ -57,15 +60,15 @@ const PaperCampRecruit=(()=>{
   const names=offer.filter(id=>hero[id]);const {pick:pickSlots,home}=layout();
   const candidates=names.map((id,i)=>figure(id,hero[id],pickSlots[i]||pickSlots[2],{candidate:true})).join('');
   const members=party.map((p,i)=>figure(p.id,hero[p.id],home[i],{lead:p.id===lead})).join('');
-  root.innerHTML='<section class="camp-recruit">'+header+'<div class="camp-book" aria-label="立体书里的篝火营地">'+
+  root.innerHTML='<section class="camp-recruit">'+header+'<div class="camp-book" aria-label="'+esc(tr('campBookAria'))+'">'+
    '<img class="camp-shell" draggable="false" alt="" src="assets/book-open-shell.webp"><div class="camp-leaf" aria-hidden="true"></div>'+
    '<span class="camp-spotlight" aria-hidden="true"></span><img class="camp-pine camp-pine-left" alt="" src="assets/popup-pine-left.webp"><img class="camp-pine camp-pine-right" alt="" src="assets/popup-pine-right.webp">'+
    '<div class="camp-fire" aria-hidden="true">'+rocks+'<canvas width="148" height="122"></canvas></div>'+
-   '<div class="camp-callout"><p id="camp-invitation" role="status" aria-atomic="true">远方来了三位冒险者，选择一位加入你的队伍</p>'+
-   (late?'<small class="camp-level-note">新伙伴的三项技能从 Lv.1 开始</small>':'')+
-   '</div><span class="camp-crew-label">篝火 · 己方小队</span>'+
-   '<div class="camp-members" role="group" aria-label="现有小队">'+members+'</div>'+
-   '<div class="camp-candidates" role="group" aria-label="可招募的同行者" aria-describedby="camp-invitation">'+candidates+'</div>'+
+   '<div class="camp-callout"><p id="camp-invitation" role="status" aria-atomic="true">'+esc(tr('campInvitation'))+'</p>'+
+   (late?'<small class="camp-level-note">'+esc(tr('campLateNote'))+'</small>':'')+
+   '</div><span class="camp-crew-label">'+esc(tr('campCrewLabel'))+'</span>'+
+   '<div class="camp-members" role="group" aria-label="'+esc(tr('campMembersAria'))+'">'+members+'</div>'+
+   '<div class="camp-candidates" role="group" aria-label="'+esc(tr('campCandidatesAria'))+'" aria-describedby="camp-invitation">'+candidates+'</div>'+
    '</div></section>';
   const scene=root.querySelector('.camp-recruit'), book=scene.querySelector('.camp-book'), fireCanvas=scene.querySelector('canvas');
   const walk=[...scene.querySelectorAll('.camp-candidate')].map((node,i)=>({node,id:node.dataset.campHero,i,done:false}));
@@ -110,7 +113,7 @@ const PaperCampRecruit=(()=>{
   const settings=st.scene.querySelector('.settings-btn');if(settings)settings.disabled=true;
   for(const o of st.walk){o.node.disabled=true;if(o.node!==selected)delete o.node.dataset.walking;}
   const label=st.scene.querySelector('#camp-invitation');
-  label.textContent=st.hero[id].title+'加入队伍。';
+  label.textContent=tr('campJoined',{title:locHero(id,st.hero[id]).title});
   const br=st.book.getBoundingClientRect(),r=selected.getBoundingClientRect();
   const x=(r.left+r.width*.5-br.left)/br.width*100,y=(r.bottom-br.top)/br.height*100;
   // Move the same selected figurine from its current feet to the group's open space.

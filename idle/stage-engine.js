@@ -445,6 +445,8 @@
      const scripts = [];
      if (!global.StageInlineTextures['assets/book-cover-traveler.webp'])
       scripts.push('assets/stage-traveler-cover-inline.js?v=1');
+     if (!global.StageInlineTextures['assets/book-cover-traveler-en.webp'])
+      scripts.push('assets/stage-traveler-cover-en-inline.js?v=1');
      if (!global.StageInlineTextures['assets/spread-tavern-room.webp'])
       scripts.push('assets/stage-tavern-inline.js?v=1');
      Promise.all(scripts.map(src => new Promise(done => {
@@ -707,14 +709,17 @@
     ctx.strokeRect(cx0 + 5, cy0 + 5, cw - 10, ch - 10);
 
     // Typography matching《旅者之书：戈多雷的酒馆》serif aesthetic
+    const isEn = global.PaperI18n ? Boolean(global.PaperI18n.isEn()) : (typeof document !== 'undefined' && document.documentElement.lang === 'en');
+    const insideTitle = global.PaperI18n ? global.PaperI18n.t('stageInsideTitle') : (isEn ? "THE TRAVELER'S BOOK" : '折 昼 残 章');
+    const insideSub = global.PaperI18n ? global.PaperI18n.t('stageInsideSub') : (isEn ? '· PROLOGUE · LANTERNS IN THE DARK WOODS ·' : '·  序  ·   暗 林 灯 火  ·');
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#f5dea6';
-    ctx.font = '700 ' + Math.round(H * 0.056) + 'px "Noto Serif CJK SC","Songti SC",Georgia,serif';
-    ctx.fillText(document.documentElement.lang==='en'?'TRAVELER’S BOOK':'折 昼 残 章', W * 0.5, cy0 + ch * 0.39);
+    ctx.font = '700 ' + Math.round(H * (isEn ? 0.040 : 0.056)) + 'px Georgia,"Noto Serif CJK SC","Songti SC",serif';
+    ctx.fillText(insideTitle, W * 0.5, cy0 + ch * 0.39, cw * 0.90);
     ctx.fillStyle = 'rgba(218, 182, 114, 0.86)';
-    ctx.font = '600 ' + Math.round(H * 0.022) + 'px Georgia,"Noto Serif CJK SC",serif';
-    ctx.fillText(document.documentElement.lang==='en'?'·   PROLOGUE   ·':'·  序  ·   暗 林 灯 火  ·', W * 0.5, cy0 + ch * 0.74);
+    ctx.font = '600 ' + Math.round(H * (isEn ? 0.017 : 0.022)) + 'px Georgia,"Noto Serif CJK SC",serif';
+    ctx.fillText(insideSub, W * 0.5, cy0 + ch * 0.74, cw * 0.92);
 
     // Outer gilt leather tooling lines + ornate corner diamonds
     ctx.strokeStyle = 'rgba(212, 170, 92, 0.82)';
@@ -767,7 +772,10 @@
     drawCorner(0, H, 1, -1);
 
     const tex = configureTex(new THREE.CanvasTexture(c), true);
-    tex.userData = { hasArt: Boolean(forestRec && forestRec.ready && canUploadToWebGL('assets/spread-forest-art.webp')) };
+    tex.userData = {
+     hasArt: Boolean(forestRec && forestRec.ready && canUploadToWebGL('assets/spread-forest-art.webp')),
+     lang: global.PaperI18n?.lang() || 'zh'
+    };
     return tex;
    }
 
@@ -848,7 +856,8 @@
   function getLeafTexture(kind) {
    if (leafTextures.has(kind)) {
     const cached = leafTextures.get(kind);
-    if (kind === 'innerCover' && !cached.userData?.hasArt && canUploadToWebGL('assets/spread-forest-art.webp') && loadImageRecord('assets/spread-forest-art.webp').ready) {
+    const curLang = global.PaperI18n?.lang() || 'zh';
+    if (kind === 'innerCover' && (cached.userData?.lang !== curLang || (!cached.userData?.hasArt && canUploadToWebGL('assets/spread-forest-art.webp') && loadImageRecord('assets/spread-forest-art.webp').ready))) {
      cached.dispose();
      leafTextures.delete(kind);
     } else {
@@ -1748,7 +1757,8 @@
    const bookEl = opts.bookEl || document.querySelector('.book-open-base');
    const coverEl = opts.coverEl || document.querySelector('.book-front-cover');
 
-   if (reducedMotion || mode !== 'webgl' || !ready || !bookEl || !canUploadToWebGL('assets/book-cover-traveler.webp')) {
+   const coverAsset = global.PaperI18n ? global.PaperI18n.coverAsset() : 'assets/book-cover-traveler.webp';
+   if (reducedMotion || mode !== 'webgl' || !ready || !bookEl || !canUploadToWebGL(coverAsset)) {
     const t1 = setTimeout(() => opts.onReveal?.(), reducedMotion ? 0 : 420);
     const t2 = setTimeout(() => opts.onDone?.(), reducedMotion ? 0 : 1060);
     const cancel = () => { clearTimeout(t1); clearTimeout(t2); };
@@ -1756,7 +1766,7 @@
     return cancel;
    }
 
-   const coverTex = getImageTexture('assets/book-cover-traveler.webp');
+   const coverTex = getImageTexture(coverAsset);
    const openRect0 = syncAnchorBox(bookEl);
    const halves = getOpenSpreadHalves('forest', openRect0);
    if (!coverTex || !halves || !openRect0) {
@@ -3047,7 +3057,7 @@
     ensureInlineTexturesLoaded().then(ok => {
      if (ok && ready && generation === initEpoch) {
       preload([
-       'assets/book-cover-traveler.webp',
+       global.PaperI18n ? global.PaperI18n.coverAsset() : 'assets/book-cover-traveler.webp',
        'assets/book-open-shell.webp',
        'assets/spread-forest-art.webp',
        'assets/tavern-building.webp',

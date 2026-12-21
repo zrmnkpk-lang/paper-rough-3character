@@ -9,6 +9,7 @@ const outFile = path.join(assetsDir, 'stage-textures-inline.js');
 
 const manifest = [
  'book-cover-traveler.webp',
+ 'book-cover-traveler-en.webp',
  'book-open-shell.webp',
  'spread-forest-art.webp',
  'spread-tavern-room.webp',

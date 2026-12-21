@@ -1,6 +1,7 @@
 'use strict';
 // Player copy is intentionally lighter than the battle spec shown in the art workbench.
 const PaperSkillCopy=(()=>{
+ const getI18n=()=>typeof PaperI18n!=='undefined'?PaperI18n:typeof require==='function'?require('./i18n.js'):null;
  const specs={
   warden:['有概率闪避。','闪到生命最低的敌人身后并提高攻速。','闪到生命最低的敌人身后重击。'],
   hunter:['提高自己的暴击率。','直线射出可穿透多个敌人的箭。','仰弓射出 8 支箭，分别结算命中。'],
@@ -41,7 +42,14 @@ const PaperSkillCopy=(()=>{
   tinkerer:'全队技能和被动产生的护盾 +25%。',
   stormcaller:'开战 6 秒内，友军攻速 +15%，敌人移速 −15%。'
  };
- const leader=(id,detailed)=>{const name=detailed.split('｜')[0];return leaders[id]?name+'：'+leaders[id]:detailed;};
+ const leader=(id,detailed)=>{
+  const i18n=getI18n();
+  if(i18n?.isEn()){
+   const e=i18n.HEROES_EN?.[id];
+   return e?e.leaderName+': '+e.leaderBrief:detailed;
+  }
+  const name=detailed.split('｜')[0];return leaders[id]?name+'：'+leaders[id]:detailed;
+ };
  const PERCENT='([0-9.]+%)',NUMBER='([0-9.]+)',SEC='([0-9.]+) 秒',DOT='([0-9.]+) 点';
  const rule=(label,pattern,suffix='')=>({label,pattern:new RegExp(pattern),suffix});
  const pct=(label,pattern)=>rule(label,pattern.replace('@',PERCENT));
@@ -88,20 +96,31 @@ const PaperSkillCopy=(()=>{
  const get=(r,text)=>text.match(r.pattern)?.slice(1).find(v=>v!==undefined);
  const models=(id,slot)=>rules[id]?.[slot]??[];
  function brief(budget,id,slot,lv){
-  const i=slotId(slot),level=budget.level(lv),des=budget.describe(id,i,level),base=specs[id]?.[i];
+  const i=slotId(slot),level=budget.level(lv),des=budget.describe(id,i,level),i18n=getI18n(),en=Boolean(i18n?.isEn());
+  const base=en?i18n.SKILL_COPY_EN?.specs?.[id]?.[i]:specs[id]?.[i];
   if(!base||!des)return des?.mechanic??'';
-  const values=models(id,i).slice(0,2).flatMap(r=>{const x=get(r,des.mechanic);return x?[r.label+' '+x+r.suffix]:[];});
-  const extra=level===budget.skillCap?additions[id]?.[i]:'';
+  const values=models(id,i).slice(0,2).flatMap(r=>{
+   const x=get(r,des.mechanic);
+   if(!x)return [];
+   const label=en?(i18n.SKILL_COPY_EN.ruleLabels[r.label]||r.label):r.label;
+   const suffix=en?(i18n.SKILL_COPY_EN.suffixes[r.suffix]??r.suffix):r.suffix;
+   return [label+' '+x+suffix];
+  });
+  const extra=level===budget.skillCap?(en?i18n.SKILL_COPY_EN?.additions?.[id]?.[i]:additions[id]?.[i]):'';
+  if(en)return base+(values.length?' '+values.join('; ')+'.':'')+(extra?' '+extra+'.':'');
   return base+(values.length?' '+values.join('；')+'。':'')+(extra?' '+extra+'。':'');
  }
  function changes(budget,id,slot,upgrade){
   if(!upgrade)return [];
-  const i=slotId(slot),{before,after,to}=upgrade;
+  const i=slotId(slot),{before,after,to}=upgrade,i18n=getI18n(),en=Boolean(i18n?.isEn());
   const lines=models(id,i).flatMap(r=>{
    const a=get(r,before),b=get(r,after);
-   return a&&b&&a!==b?[r.label+' '+a+' → '+b+r.suffix]:[];
+   if(!a||!b||a===b)return [];
+   const label=en?(i18n.SKILL_COPY_EN.ruleLabels[r.label]||r.label):r.label;
+   const suffix=en?(i18n.SKILL_COPY_EN.suffixes[r.suffix]??r.suffix):r.suffix;
+   return [label+' '+a+' → '+b+suffix];
   });
-  const feature=to===budget.skillCap?additions[id]?.[i]:'';
+  const feature=to===budget.skillCap?(en?i18n.SKILL_COPY_EN?.additions?.[id]?.[i]:additions[id]?.[i]):'';
   if(feature)lines.push(feature);
   // Wording-only fallback for new authored effects, never show the entire skill again.
   if(!lines.length){

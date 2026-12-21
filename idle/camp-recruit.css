@@ -80,3 +80,6 @@
  font-size:clamp(13px,1.8vmin,16px);line-height:1.4;font-weight:600;
  background:#161214d9;border:1px solid #8d6b44;border-radius:4px;
 }
+html[data-lang="en"] .camp-crew-label{letter-spacing:.08em}
+html[data-lang="en"] .camp-tag strong{font-size:clamp(11px,1.35cqw,18px)}
+html[data-lang="en"] .camp-ally .camp-tag strong{font-size:clamp(9px,.95cqw,13px)}

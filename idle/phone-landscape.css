@@ -87,6 +87,7 @@
   .scene .roster {height:var(--card-h);bottom:var(--dock-inset)}
   .scene .roster .slot {min-width:0;padding:0}
   .scene .roster .slot b {bottom:13px;left:0;right:0;letter-spacing:0;font-size:10px;padding:1px;white-space:nowrap}
+  html[data-lang="en"] .scene .roster .slot b {font-size:8.5px;overflow:hidden;text-overflow:ellipsis}
   .scene .roster .slot .meter {height:5px}
   .scene .lead:after {width:21px;height:21px;left:-6px;top:-4px;font-size:10px}
   .scene.battle .roster .slot small {font-size:10px;bottom:14px;right:0;padding:1px 3px}

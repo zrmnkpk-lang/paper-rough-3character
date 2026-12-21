@@ -113,3 +113,12 @@
  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
 }
 .report .report-head #report-heading:focus{outline:none}
+html[data-lang="en"] .report-defeat{font-size:clamp(11px,1.55vw,17px);letter-spacing:.04em}
+html[data-lang="en"] .report .report-table col.report-unit-col{width:29%}
+html[data-lang="en"] .report-unit{overflow-wrap:break-word;font-size:clamp(11px,1.28vw,14px)}
+html[data-lang="en"] .report .report-head{gap:8px 10px}
+html[data-lang="en"] .report .report-head h2{font-size:clamp(19px,2.5vw,29px)}
+html[data-lang="en"] .report-title{gap:clamp(6px,1.1vw,12px)}
+html[data-lang="en"] .report-result{width:clamp(36px,4.8vw,52px)}
+html[data-lang="en"] .report .report-history{flex:0 1 245px;max-width:245px}
+html[data-lang="en"] .report .report-history select{font-size:clamp(11px,1.25vw,13.5px)}
