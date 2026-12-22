@@ -1659,7 +1659,7 @@ function feedback(e){
   const cue=mixing?'alchemy-mix':bomb?'alchemy-bomb':'alchemy-bottle';
   scheduled.push({at,inkEnd:at+seconds,draw:t=>{
    const actor=document.getElementById('u'+a.key),pic=actor?.querySelector('.actor > img');
-   const source=PaperNormalShot.source(a),to=chest(xy(q),q);
+   const source=PaperNormalShot.source(a),aim=()=>bomb?xy(q):chest(xy(q),q),to=aim();
    if(actor&&pic&&acting.has(a.key))frame(a,actor,pic,t+.0001);
    const hand=()=>{
     const sprite=actor?.querySelector('.motion-frame:not(.sheet-pending)')||pic;
@@ -1668,7 +1668,7 @@ function feedback(e){
      [fallback[0]+(to[0]>=fallback[0]?2:-2),fallback[1]];
    };
    const from=hand(),dir=Math.sign(to[0]-from[0])||1;
-   PaperBattleInk.add(board,{cue,p:from,from,to,dir,anchor:mixing?hand:null,toAnchor:()=>q.hp>0?chest(xy(q),q):to,
+   PaperBattleInk.add(board,{cue,p:from,from,to,dir,actorKey:a.key,anchor:mixing?hand:null,toAnchor:()=>q.hp>0?aim():to,
     potion:e.potion,potions:e.potions,index:e.index,batchSize:e.batchSize,
     active:mixing?()=>a.hp>0&&Math.max(a.stun||0,a.frozen||0,a.sleep||0)<=b.time:null,
     replace:mixing?'alchemy-mix:'+a.key:null,
@@ -1678,14 +1678,15 @@ function feedback(e){
   return;
  }
  if(kind==='alchemyApply'){
-  ink('alchemy-apply',q,.68,{potion:e.potion,anchor:()=>xy(q),active:()=>q.hp>0},at);
+  // The Lv.5 blast applies all recipes at once: one shared impact per enemy, not five full-screen splashes.
+  if(action!=='ult')ink('alchemy-apply',q,.86,{p:where,to:chest(where,q),potion:e.potion,follow:false},at);
   ink('alchemy-potion-hold',q,Math.max(.12,(e.until||at+.65)-at),{
    potion:e.potion,anchor:()=>xy(q),active:()=>q.hp>0&&q.alchemyEffects?.[e.potion]?.until>b.time,
    replace:'alchemy-pot:'+q.key+':'+e.potion,lingering:true
   },at);
   return;
  }
- if(kind==='alchemyBlast'){ink('alchemy-blast',q,1.08,{p:where,radius:e.radius,follow:false},at);return;}
+ if(kind==='alchemyBlast'){ink('alchemy-blast',q,1.34,{p:where,radius:e.radius,follow:false},at);return;}
  if(kind==='alchemyRefund'){ink('alchemy-refund',q,.62,{anchor:()=>xy(q),active:()=>q.hp>0},at);return;}
  if(kind==='alchemyDrain'){ink('alchemy-coolant-tick',q,.40,{anchor:()=>xy(q),active:()=>q.hp>0,replace:'alchemy-drain:'+q.key},at);return;}
  if(kind==='alchemyBrew')return;

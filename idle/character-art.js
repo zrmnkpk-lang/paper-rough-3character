@@ -196,7 +196,7 @@ function skillSection(q){
   const url=pathFor(s);if(!url)return '';
   const id=s.overviewId.replaceAll('.','-')+'-playback',files=PaperSkillPreview.assets(q.slug,s.slot);
   return '<button type="button" class="skill-note skill-preview-button" data-play-skill="'+esc(url)+'" data-preview-title="'+esc(s.name)+'" aria-controls="'+esc(id)+'" aria-expanded="false">实战预览</button>'+
-   (files.length?'<details class="skill-preview-assets"><summary>现役实战素材 · '+files.length+'</summary><div class="vfx-current-grid">'+files.map(f=>'<a target="_blank" rel="noopener" href="'+esc(f)+'">'+(f.endsWith('.webp')?'<img loading="lazy" decoding="async" src="'+esc(f)+'" alt="'+esc(f.split('/').pop())+'">':'')+'<small>'+esc(f.split('/').pop())+'</small></a>').join('')+'</div></details>':'');
+   (files.length?'<details class="skill-preview-assets"><summary>现役实战素材 · '+files.length+'</summary><div class="vfx-current-grid">'+files.map(f=>'<a target="_blank" rel="noopener" href="'+esc(f)+'">'+(f.endsWith('.webp')?'<img loading="lazy" decoding="async" src="'+esc(f)+'" alt="'+esc(f.split('/').pop())+'">':'')+'<small>'+esc(f==='live-vfx-alchemy.js'?'分层特效绘制源文件':f.split('/').pop())+'</small></a>').join('')+'</div></details>':'');
  };
  const playbackHost=s=>pathFor(s)?'<div hidden class="skill-playback-host" id="'+esc(s.overviewId.replaceAll('.','-'))+'-playback"></div>':'';
 

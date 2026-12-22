@@ -14,7 +14,6 @@
   'wind-line':['wind-line','line',1.7,.8], 'wind-vortex':['wind-vortex','vortex',1,.85], 'wind-burst':['wind-vortex','area',1,.69],
   'hunter-pierce':['hunter-pierce','line',1.15,.6], 'hunter-rain-land':['hunter-rain-land','fall',.89,.84],
   'gunslinger-impact':['silver-impact','burst',.76,.84],
-  'alchemy-apply':['alchemy-splash','potion',.9,.85], 'alchemy-blast':['alchemy-blast','area',1,.78],
   'druid-thorn-aura':['druid-thorn','grow',1.06,.75], 'druid-vines':['druid-vines','grow',1.13,.84],
   'blossom-weak':['blossom-weak','mist',.9,.77], 'blossom-sleep-target':['blossom-sleep','mist',1.0,.70],
   'cleric-skill':['cleric-quick','rise',1.1,.87], 'cleric-regen':['cleric-regen','rain',1.1,.54],
@@ -25,7 +24,7 @@
  const heroes={
   axeman:['axe-cleave','axe-spin'],paladin:['paladin-ward','paladin-dome'],nightwatch:['nightwatch-challenge','nightwatch-quake'],
   ember:['fire-impact','fire-front'],frostmage:['ice-cooling','ice-blizzard'],stormcaller:['wind-line','wind-vortex'],hunter:['hunter-pierce','hunter-rain-land'],
-  gunslinger:['silver-impact','sniper-impact'],alchemist:['alchemy-splash','alchemy-blast'],druid:['druid-thorn','druid-vines'],blossom:['blossom-weak','blossom-sleep'],
+  gunslinger:['silver-impact','sniper-impact'],druid:['druid-thorn','druid-vines'],blossom:['blossom-weak','blossom-sleep'],
   cleric:['cleric-quick','cleric-regen'],witchdoctor:['witch-rejuvenate','witch-burst'],bard:['bard-march','bard-chord'],tinkerer:['mech-deploy','mech-muzzle']
  };
  const base='assets/vfx/material-v2/',images=new Map();

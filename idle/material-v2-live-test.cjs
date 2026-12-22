@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 const expected={
  axeman:['axe-cleave','axe-spin'],paladin:['paladin-ward','paladin-dome'],nightwatch:['nightwatch-challenge','nightwatch-quake'],
  ember:['ember-orb-hit','fire-front'],frostmage:['ice-cooling','ice-field'],stormcaller:['wind-line','wind-vortex'],
- hunter:['hunter-pierce','hunter-rain-land'],gunslinger:['gunslinger-impact','gunslinger-impact'],alchemist:['alchemy-apply','alchemy-blast'],
+ hunter:['hunter-pierce','hunter-rain-land'],gunslinger:['gunslinger-impact','gunslinger-impact'],
  druid:['druid-thorn-aura','druid-vines'],blossom:['blossom-weak','blossom-sleep-target'],cleric:['cleric-skill','cleric-regen'],
  witchdoctor:['witch-rejuvenation','witch-burst'],bard:['bard-march','bard-chord'],tinkerer:['mech-deploy','mech-deploy']
 };

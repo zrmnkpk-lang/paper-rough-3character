@@ -35,7 +35,7 @@
  }
  function vessel(c,x,y,b,angle,colors,large,p,type){
   const [mx,my,outline]=shape[type]||shape.corrosive;
-  const [bright,dark,light]=colors,w=b*(large?.147:.133*mx),h=b*(large?.19:.147*my);
+  const [bright,dark,light]=colors,w=b*(large?.205:.148*mx),h=b*(large?.265:.167*my);
   c.save();c.translate(x,y);c.rotate(angle);
   const path=()=>{
    c.beginPath();c.moveTo(-w*.31,-h);c.lineTo(w*.31,-h);c.lineTo(w*.31,-h*.51);
@@ -46,10 +46,11 @@
   path();c.save();c.clip();
   const glass=c.createLinearGradient(-w,0,w,0);
   glass.addColorStop(0,rgba(light,.58));glass.addColorStop(.26,rgba(dark,.83));glass.addColorStop(.64,rgba(bright,.48));glass.addColorStop(1,rgba(light,.77));c.fillStyle=glass;c.fillRect(-w*1.2,-h,w*2.4,h*2.1);
-  c.save();c.rotate(Math.sin(p*T)*.32);
+  // The meniscus lags behind the spinning glass instead of being painted on it.
+  c.save();c.rotate(-angle*.78+Math.sin(p*T)*.31);
   const liquid=c.createLinearGradient(0,-h*.09,0,h);
   liquid.addColorStop(0,rgba(light,.98));liquid.addColorStop(.23,rgba(bright,.96));liquid.addColorStop(1,rgba(dark,1));
-  c.beginPath();c.moveTo(-w*1.3,-h*.10);c.quadraticCurveTo(-w*.28,-h*.24,w*1.3,-h*.07);c.lineTo(w*1.3,h*1.8);c.lineTo(-w*1.3,h*1.8);c.closePath();c.fillStyle=liquid;c.fill();c.restore();
+  c.beginPath();c.moveTo(-w*1.3,-h*.10);c.quadraticCurveTo(-w*.28,-h*.24,w*1.3,-h*.07);c.lineTo(w*2.0,h*2.2);c.lineTo(-w*2.0,h*2.2);c.closePath();c.fillStyle=liquid;c.fill();c.restore();
   for(let i=0;i<(large?6:3);i++){
    const z=rand(i*21+6),yy=h*(.2+(.56+p*(.7+z)+rand(i+91))%.63);
    ellipse(c,(rand(i*2)-.52)*w,yy,w*(.072+z*.1),w*(.079+z*.09),light,.68);
@@ -67,6 +68,9 @@
    else stroke(c,0,z-h*.19,0,z+h*.16,light,Math.max(.95,b*.014),.82);
   }
   if(large){
+   // Copper binding and a mirrored glass shoulder help the heavy bomb read at speed.
+   c.beginPath();c.ellipse(0,h*.18,w*.96,h*.20,0,.08,Math.PI-.07);c.strokeStyle='#74472e';c.lineWidth=Math.max(1,b*.038);c.stroke();c.strokeStyle='#ecbd83';c.lineWidth=Math.max(.65,b*.014);c.stroke();
+   c.beginPath();c.arc(0,h*.15,w*.74,3.55,4.28);c.strokeStyle=rgba(light,.91);c.lineWidth=Math.max(.8,b*.021);c.stroke();
    ellipse(c,0,h*.38,w*.45,h*.22,'48,39,47',.82);
    stroke(c,-w*.19,h*.40,w*.15,h*.40,white,Math.max(1,b*.014),.82);
    stroke(c,-w*.02,h*.29,-w*.02,h*.52,white,Math.max(1,b*.014),.82);
@@ -96,79 +100,177 @@
   }
   c.restore();
  }
+ // A common visual clock but different emission times, gravity, geometry and lifetimes.
+ const age=(p,start,end)=>clamp((p-start)/(end-start)),ease=u=>1-(1-u)**3;
+ const bell=p=>Math.sin(clamp(p)*Math.PI),dry=u=>1-u*u*(3-2*u);
+ const bombPig=['100,221,203','26,67,79','231,255,222'], emberPig=['255,158,65','112,42,51','255,242,164'];
+ function polygon(c,pts,col,alpha,rim,w){
+  c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);c.closePath();
+  c.fillStyle=rgba(col,alpha);c.fill();if(rim&&w){c.strokeStyle=rgba(rim,alpha*.78);c.lineWidth=w;c.stroke()}
+ }
+ function gleam(c,x,y,r,col,a){
+  if(r<.3||a<=0)return;
+  c.beginPath();c.moveTo(x-r,y);c.quadraticCurveTo(x-r*.13,y-r*.1,x,y-r*.73);
+  c.quadraticCurveTo(x+r*.10,y-r*.10,x+r,y);c.quadraticCurveTo(x+r*.10,y+r*.12,x,y+r*.73);
+  c.quadraticCurveTo(x-r*.13,y+r*.12,x-r,y);c.fillStyle=rgba(col,a);c.fill();
+ }
  function airborne(c,f,p,bomb){
-  const color=bomb?['242,179,106','81,48,67',white]:pigment[f.potion]||pigment.corrosive;
-  const b=f.body,[x,y]=where(f,p,bomb),[prevX,prevY]=where(f,Math.max(0,p-.07),bomb),dir=Math.sign(f.to[0]-f.from[0])||1;
-  if(!f.still){
-   for(let i=f.low?3:6;i>=1;i--){
-    const q=Math.max(0,p-i*.021),[u,v]=where(f,q,bomb),fade=clamp(p*8)*(1-i*.12);
-    glow(c,u,v,b*(bomb?.18:.09)*(1+i*.19),b*(bomb?.12:.045)*(1+i*.24),i%2?color[0]:color[1],fade*.29);
-    if(bomb||i%2)ellipse(c,u,v,b*(bomb?.019:.012),b*.013,color[2],fade*.67);
+  const col=bomb?bombPig:pigment[f.potion]||pigment.corrosive,b=f.body,dir=Math.sign(f.to[0]-f.from[0])||1,
+   [x,y]=where(f,p,bomb),prev=where(f,Math.max(0,p-.022),bomb);
+  // A widening wet ribbon and separated beads, not motion-blurred copies of the bottle.
+  if(!f.still&&p>.035){
+   const n=f.low?6:10,upper=[],lower=[],life=Math.min(.32,p);
+   for(let i=0;i<=n;i++){
+    const t=i/n,q=p-life*(1-t),[xx,yy]=where(f,q,bomb),[dx,dy]=where(f,Math.max(0,q-.012),bomb),
+     m=Math.hypot(xx-dx,yy-dy)||1,s=b*(bomb?.10:.05)*t*(.4+.6*Math.sin(t*3.5+.5)**2),
+     nx=-(yy-dy)/m,ny=(xx-dx)/m;
+    upper.push([xx+nx*s,yy+ny*s]);lower.push([xx-nx*s*.5,yy-ny*s*.5]);
+    if(i%3===1){
+     const d=1-t,sag=b*d*d*.20;
+     ellipse(c,xx-nx*s*2,yy-ny*s*2+sag,b*.024*(.3+t),b*.021*(.3+t),col[2],.36+t*.40);
+    }
+   }
+   polygon(c,[...upper,...lower.reverse()],col[0],.59);
+   c.beginPath();upper.forEach(([xx,yy],i)=>i?c.lineTo(xx,yy):c.moveTo(xx,yy));
+   c.lineWidth=Math.max(.6,b*(bomb?.017:.009));c.strokeStyle=rgba(col[2],.73);c.stroke();
+  }
+  const a=f.still?dir*.2:dir*(-.92+p*(bomb?4.7:8.45));
+  if(bomb){glow(c,x,y,b*.45,b*.39,col[0],.37);glow(c,x,y,b*.27,b*.21,emberPig[0],.55)}
+  vessel(c,x,y,b*(bomb?1.08:1),a,col,bomb,p,f.potion);
+  const tick=bell((p-.56)/.27);if(tick)gleam(c,x-b*.065,y-b*.09,tick*b*(bomb?.22:.12),col[2],tick*.92);
+ }
+ // Thin-walled liquid crown. Silhouette opens, tears into tongues, then drops
+ // back into the paper. Back and front half are drawn separately in depth order.
+ function crown(c,x,y,rx,ry,h,p,seed,col,n){
+  if(p<=0||p>=1)return;
+  const reach=ease(p),lift=bell(p)**.72*(1-p*.45),fade=dry(p)*.92;
+  for(const side of [1,0]){
+   for(let j=0;j<n;j++){
+    const slot=side*n+j,grain=rand(seed+slot*39+23),k=rand(seed+slot*17+45);
+    if((slot+Math.floor(seed))%5===1||p>.50+k*.38)continue;
+    const theta=q=>Math.PI*(side+(q+(q>0&&q<n?(rand(seed+side*67+q*31)-.5)*.74:0))/n);
+    const a=theta(j),end=theta(j+1),b=a+(end-a)*(.59+grain*.34),m=a+(b-a)*(.19+.63*k);
+    const ax=x+Math.cos(a)*rx*reach,ay=y+Math.sin(a)*ry*reach,bx=x+Math.cos(b)*rx*reach,by=y+Math.sin(b)*ry*reach;
+    const tx=x+Math.cos(m)*rx*(reach+lift*(.15+.36*grain)),ty=y+Math.sin(m)*ry*reach-h*(.23+1.12*k*k)*lift;
+    const curl=rx*(.026+.065*grain)*lift*(Math.cos(m)>=0?1:-1),tip=Math.max(.4,h*.035*lift);
+    const grad=c.createLinearGradient(ax,ay,tx+1,ty-1);
+    grad.addColorStop(0,rgba(col[1],.64*fade));grad.addColorStop(.43,rgba(col[0],.68*fade));grad.addColorStop(1,rgba(col[2],.84*fade));
+    c.beginPath();c.moveTo(ax,ay);
+    c.bezierCurveTo(ax+curl,ay-h*.05*lift,tx-curl,ty+h*.36*lift,tx-tip,ty+tip*.46);
+    c.quadraticCurveTo(tx+curl*.72,ty-tip*.6,tx+curl*.68,ty+tip);
+    c.bezierCurveTo(tx+curl*.21,ty+tip*.3,tx+curl*.60,by+h*.06*lift,bx,by);
+    c.quadraticCurveTo((ax+bx)*.5,(ay+by)*.5+tip,ax,ay);c.fillStyle=grad;c.fill();
+    // The glint runs inside only one flank and detaches into beads; no closed bright outline.
+    c.beginPath();c.moveTo(tx+curl*.49,ty+tip*.53);c.quadraticCurveTo(tx-curl*.3,ty+tip*.5,tx-curl*.21,ty+h*.22*lift);
+    c.strokeStyle=rgba(col[2],.68*fade);c.lineWidth=Math.max(.56,h*.020);c.stroke();
+    if(k>.47)ellipse(c,tx+curl*.68,ty-h*.055*lift,tip*.69,tip*.86,col[2],.76*fade);
    }
   }
-  const a=f.still?.19*dir:(Math.atan2(y-prevY,x-prevX)||0)+dir*(p*(bomb?3.7:8)-1.3);
-  if(bomb&&!f.still){
-   const pressure=Math.sin(Math.PI*p)**.85;
-   // Flasks throw a wet fluid ribbon along the curved flight, not another glowing projectile.
-   for(let j=0;j<(f.low?2:4);j++){
-    const near=Math.max(0,p-j*.043),far=Math.max(0,near-.21);
-    const [x1,y1]=where(f,far,true),[x2,y2]=where(f,near,true),delta=(j-1.5)*b*.022;
-    c.beginPath();c.moveTo(x1,y1+delta);c.quadraticCurveTo((x1+x2)/2,(y1+y2)/2-b*.11-j*b*.02,x2,y2+delta);
-    c.strokeStyle=rgba(j%2?color[2]:color[0],pressure*(.44-j*.06));c.lineWidth=Math.max(.65,b*(.018-j*.003));c.stroke();
+ }
+ function shards(c,x,y,b,rx,ry,p,seed,col,n){
+  for(let i=0;i<n;i++){
+   const k=rand(seed+i*29),t=age(p,.05+k*.13,.62+k*.32);if(t<=0||t>=1)continue;
+   const angle=i*T/n+rand(seed+97+i)*.73,s=b*(.028+k*.054)*(1-t*.45),r=(.42+.65*k)*(1-(1-t)**1.6),
+    xx=x+Math.cos(angle)*rx*r,yy=y+Math.sin(angle)*ry*r-b*(.42+.68*k)*4*t*(1-t);
+   const alpha=dry(t)*.93;
+   c.save();c.translate(xx,yy);c.rotate(angle+t*(k-.4)*9);
+   polygon(c,[[-s*1.4,-s*.15],[s*.43,-s*.48],[s*.72,s*.64]],col[1],alpha,col[2],Math.max(.55,b*.009));
+   stroke(c,-s*1.3,-s*.14,s*.35,-s*.42,col[2],Math.max(.6,s*.23),alpha);c.restore();
+  }
+ }
+ function drops(c,x,y,b,rx,ry,p,seed,col,n){
+  for(let i=0;i<n;i++){
+   const k=rand(seed+i*67),a=i*2.39996+k*.8,t=age(p,k*.16,.56+k*.39);if(t<=0||t>=1)continue;
+   const r=(.29+.7*k)*ease(t),z=b*(.2+.84*rand(seed+i*19+4))*4*t*(1-t);
+   const xx=x+Math.cos(a)*rx*r,yy=y+Math.sin(a)*ry*r-z,s=b*(.013+.027*k)*(1-t*.39);
+   const alpha=.94*dry(t);
+   c.save();c.translate(xx,yy);c.rotate(Math.cos(a)*(.45-t));ellipse(c,0,0,s*.76,s*(1.1+Math.abs(t-.5)),col[0],alpha);
+   ellipse(c,-s*.24,-s*.48,s*.32,s*.27,col[2],alpha);c.restore();
+  }
+ }
+ // Flat, irregular menisci and capillary islands. No gameplay damage after impact.
+ function stains(c,x,y,rx,ry,p,seed,col,n){
+  if(p<=0||p>=1)return;const fade=dry(age(p,.54,1)),spread=ease(age(p,0,.60));
+  for(let i=0;i<n;i++){
+   const k=rand(seed+i*19),a=i*2.39996,v=i===0?0:.24+k*.62;
+   const xx=x+Math.cos(a)*rx*v*spread,yy=y+Math.sin(a)*ry*v*spread;
+   const w=rx*(i===0?.41:.065+.09*k)*spread,h=ry*(i===0?.32:.045+k*.09)*spread;
+   if(w<.1||h<.1)continue;
+   const edge=[];for(let j=0;j<12;j++){const q=T*j/12,z=.73+rand(seed+11*i+j)*.45;edge.push([xx+Math.cos(q)*w*z,yy+Math.sin(q)*h*z])}
+   polygon(c,edge,col[1],fade*.58);c.beginPath();c.moveTo(xx-w*.65,yy-h*.38);c.quadraticCurveTo(xx-w*.08,yy-h*.9,xx+w*.51,yy-h*.40);
+   c.strokeStyle=rgba(col[0],fade*.9);c.lineWidth=Math.max(.7,h*.22);c.stroke();
+  }
+ }
+ function reaction(c,f,x,y,p,col,type){
+  const b=f.body,n=f.low?4:7,alpha=bell(p)**.68,spread=ease(p),seed=f.key||0;
+  if(p<=0||p>=1)return;
+  for(let i=0;i<n;i++){
+   const k=rand(i*17+seed),dir=i%2?1:-1,a=i*T/n+.4*k,r=(.18+k*.47)*spread,
+    xx=x+Math.cos(a)*r*b,yy=y+Math.sin(a)*b*.19*spread;
+   if(type==='toxin'){ // slow buoyant translucent bubbles, hoop specular, mobile keeps 4.
+    const life=age(p,k*.19,.78+.21*k);if(life>=1||!life)continue;
+    const cy=yy-b*(.04+life*(.44+.55*k)),s=b*(.055+.09*k)*bell(life)**.55;
+    glow(c,xx,cy,s*1.7,s*1.35,col[0],alpha*.41);ellipse(c,xx,cy,s,s,col[1],alpha*.64);
+    c.beginPath();c.arc(xx,cy,s,-2.85,-.53);c.strokeStyle=rgba(col[2],alpha*.90);c.lineWidth=Math.max(.7,s*.16);c.stroke();
+   }else if(type==='adhesive'){ // two points move apart, pulling a thinning gum filament.
+    const tip=yy-b*(.15+k*.29)*bell(p),tail=x+(xx-x)*.25;
+    c.beginPath();c.moveTo(tail,y);c.quadraticCurveTo((tail+xx)/2,tip+b*(.08+.38*p),xx,tip);
+    c.lineWidth=Math.max(.7,b*(.048+.022*k)*(1-p));c.strokeStyle=rgba(col[0],alpha*.85);c.stroke();ellipse(c,xx,tip,b*.026,b*.031,col[2],alpha*.88);
+   }else if(type==='coolant'){ // branching needles grow, frost tips shear and fall.
+    const len=b*(.19+.30*k)*Math.min(1,p*4),dx=Math.cos(a)*len,dy=-Math.abs(Math.sin(a))*.55*len,cy=yy+b*age(p,.55,1)**2*.38;
+    stroke(c,xx,cy,xx+dx,cy+dy,col[2],Math.max(1,b*.018),alpha);
+    for(const k2 of [.43,.72])stroke(c,xx+dx*k2,cy+dy*k2,xx+dx*k2+dx*.07+dir*b*.07,cy+dy*k2-b*.07,col[0],Math.max(.7,b*.012),alpha);
+   }else if(type==='frailty'){ // garnet flakes peel off and fold back inward.
+    const cx=xx+dir*b*.12*bell(p),cy=yy-b*(.12+p*(.29+k*.40)),s=b*(.06+k*.058);
+    c.save();c.translate(cx,cy);c.rotate(dir*(a+p*2.5));polygon(c,[[-s,-s*.3],[0,-s*.66],[s,s*.28],[-s*.32,s*.42]],col[0],alpha*.82,col[2],.8);c.restore();
+   }else{ // sizzling amber etchant: a crooked runnel drips down from the hit.
+    const fall=b*(.18+.42*k)*spread,endY=yy+fall,bend=dir*b*.048;
+    c.beginPath();c.moveTo(xx,yy);c.bezierCurveTo(xx+bend,yy+fall*.27,xx-bend,endY-fall*.21,xx+bend*.34,endY);
+    c.lineWidth=Math.max(.7,b*.027*(1-p*.65));c.strokeStyle=rgba(col[0],alpha*.83);c.stroke();
+    ellipse(c,xx+bend*.34,endY,b*.023,b*.033,col[2],alpha*.8);
    }
   }
-  vessel(c,x,y,b,a,color,bomb,p,f.potion);
  }
  function application(c,f,p){
-  const [bright,dark,light]=pigment[f.potion]||pigment.corrosive;
-  const [x,z]=f.p,b=f.body,y=z-b*.31,fade=Math.max(0,1-p),exp=.12+.88*(1-(1-p)**3);
-  glow(c,x,y,b*.54*exp,b*.47*exp,dark,fade*.62);
-  glow(c,x,y,b*.27*exp,b*.19*exp,bright,fade*.72);
-  for(let i=0;i<(f.low?9:18);i++){
-   const k=rand(f.key+i*14),theta=i*T/17+k*.65,dx=Math.cos(theta)*b*exp*(.23+k*.41),dy=Math.sin(theta)*b*exp*(.15+k*.30);
-   let xx=x+dx,yy=y+dy+b*(p*k*.23-.09);
-   if(f.potion==='toxin'){yy-=b*p*(.21+k*.68);glow(c,xx,yy,b*(.062+k*.13),b*(.09+k*.08),bright,fade*.47);}
-   else if(f.potion==='adhesive'){
-    c.beginPath();c.moveTo(x+dx*.35,y+dy*.30);c.quadraticCurveTo(xx+b*.14,yy+b*.06,xx,yy+b*.18);
-    c.lineWidth=Math.max(.8,b*.016*(1+k));c.strokeStyle=rgba(bright,fade*.73);c.stroke();
-   }else if(f.potion==='coolant'){
-    yy-=b*p*.2;stroke(c,xx,yy,xx+b*.028,yy-b*.052,light,1+k,fade*.71);
-   }else if(f.potion==='frailty'){
-    stroke(c,xx,yy,xx-Math.cos(theta)*b*.14,yy-Math.sin(theta)*b*.08,bright,1+k,fade*.68);
-   }else{
-    yy+=b*p*.21;stroke(c,xx,yy,xx+b*.057,yy-b*.04,light,1+k,fade*.77);
-   }
-   if(i%3===0)ellipse(c,xx,yy,b*(.010+k*.015),b*(.016+k*.013),light,fade*.85);
-  }
+  const col=pigment[f.potion]||pigment.corrosive,b=f.body,[x,floor]=f.p,y=Number.isFinite(f.to?.[1])?f.to[1]:floor-b*.43;
+  // At the actual struck body first; the low residue stays at the sampled foot position.
+  const k=f.key||0,rx=b*.65,ry=b*.25;
+  stains(c,x,floor,rx,ry,age(p,.30,1),k,col,f.low?3:5);
+  const flash=1-age(p,0,.15);
+  if(flash>0){glow(c,x,y,b*.42,b*.30,col[0],flash*.73);gleam(c,x,y,b*.24*flash,col[2],flash*.93)}
+  crown(c,x,y,rx*.77,ry*.8,b*.36,age(p,.015,.49),k,col,f.low?3:4);
+  shards(c,x,y,b*.76,rx,ry,p,k+14,col,f.low?3:6);
+  drops(c,x,y,b*.76,rx,ry,p,k+61,col,f.low?4:9);
+  reaction(c,f,x,y,age(p,.12,.96),col,f.potion);
  }
  function explosion(c,f,p){
-  const [x,y]=f.p,b=f.body,fade=1-p,reach=1-(1-p)**3;
-  const rx=f.rX,ry=f.rY;
-  glow(c,x,y,rx*reach,ry*reach,'109,61,48',fade*.43);
-  glow(c,x,y-b*.24,b*(.46+reach*.74),b*(.43+reach*.61),'228,119,71',fade**2*.93);
-  glow(c,x,y-b*.36,b*(.35+reach*.58),b*(.29+reach*.34),white,fade**4*.98);
-  // The pressure front follows the actual ground projection; asymmetric drips remain
-  // after the glass arcs fan upward (purely visual, no lingering hazard).
-  const pool=(1-p)**1.1;
-  for(let i=0;i<(f.low?6:11);i++){
-   const k=rand(f.key+i*40),a=i*T/11+k*.51,r=(.23+k*.73)*reach,xx=x+Math.cos(a)*rx*r,yy=y+Math.sin(a)*ry*r;
-   ellipse(c,xx,yy,b*(.055+k*.13)*(.55+.45*reach),b*(.012+k*.025),pigment[keys[i%keys.length]][1],pool*.57);
-   if(i%2===0)stroke(c,xx,yy-b*.008,xx+b*(.061+k*.06),yy+b*.005,white,pool*.85,pool*.55);
-  }
-  const n=f.low?22:38;
-  for(let i=0;i<n;i++){
-   const k=rand(f.key+i*17),v=rand(f.key+i*23+8),a=i*T/n+.5*k,colors=pigment[keys[i%keys.length]],t=reach*(.44+k*.55);
-   const dx=Math.cos(a)*rx*t,dy=Math.sin(a)*ry*t,xx=x+dx,yy=y+dy;
-   if(i%2)glow(c,xx,yy,rx*(.08+k*.09),ry*(.07+k*.11),colors[i%3?0:1],fade*(.23+v*.31));
-   const launch=b*(.28+v*.77)*Math.sin(T*.5*p),qx=xx+dx*.08,qy=yy-launch;
-   if(i%3)stroke(c,qx,qy,qx-dx*.09,qy-dy*.08+b*.07,colors[2],1+k*1.1,fade**1.2*.87);
-   else {
-    const s=b*(.019+k*.023);
-    c.save();c.translate(qx,qy);c.rotate(a+p*T);c.beginPath();c.moveTo(-s,-s*.46);c.lineTo(s,-s*.15);c.lineTo(.32*s,s);c.closePath();c.fillStyle=rgba(colors[0],fade*.95);c.fill();
-    stroke(c,-s,-s*.46,s,-s*.15,white,.72,fade*.92);c.restore();
+  const [x,y]=f.p,b=f.body,rx=f.rX,ry=f.rY,k=f.key||0,low=f.low,still=f.still;
+  stains(c,x,y,rx,ry,age(p,.10,1),k,bombPig,low?5:10);
+  // Dark volume before the luminous ejection gives the blast a readable edge on pale paper.
+  const core=bell(age(p,0,.20));if(core>0){glow(c,x,y-b*.14,b*.96,b*.68,emberPig[1],core*.85);glow(c,x,y-b*.17,b*.68,b*.47,emberPig[0],core);gleam(c,x,y-b*.19,b*.48*core,emberPig[2],core)}
+  const t=age(p,.08,.70),fade=bell(t);
+  if(fade>0){
+   // Finite outward pressure wave, broken into foam segments rather than a permanent range ring.
+   for(let i=0;i<(low?4:9);i++){
+    const n=low?4:9,angle=T*i/n+.06,extent=.55+.38*rand(k+i);
+    c.beginPath();c.ellipse(x,y,Math.max(.5,rx*ease(t)),Math.max(.5,ry*ease(t)),0,angle,angle+T/n*extent);
+    c.strokeStyle=rgba(i%3?bombPig[0]:emberPig[2],fade*(.57+.24*rand(k+i*9)));c.lineWidth=Math.max(.9,b*.049*(1-t));c.stroke();
    }
   }
+  // Billowing chemical vapor shears sideways behind the transparent liquid crown.
+  if(!still){for(let i=0;i<(low?3:7);i++){
+   const q=rand(k+19*i),u=age(p,.15+q*.12,.66+q*.28);if(u<=0||u>=1)continue;
+   const a=i*2.4,xx=x+Math.cos(a)*rx*(.12+q*.45)*ease(u),yy=y+Math.sin(a)*ry*.26-b*u*(.40+q*.66);
+   glow(c,xx,yy,b*(.15+.26*u),b*(.17+.34*u),i%3?bombPig[1]:emberPig[1],bell(u)*.56);
+   glow(c,xx-b*.04,yy-b*.05,b*(.10+.23*u),b*(.11+.26*u),i%3?bombPig[0]:emberPig[0],bell(u)*.42);
+  }}
+  crown(c,x,y,rx*.69,ry*.60,b*(still?.65:1.19),age(p,.025,.56),k,bombPig,low?4:6);
+  crown(c,x+b*.026,y+b*.018,rx*.38,ry*.40,b*.70,age(p,.07,.44),k+7,emberPig,low?2:4);
+  shards(c,x,y-b*.05,b,rx,ry,p,k+38,bombPig,low?8:16);
+  drops(c,x,y,b,rx,ry,p,k+74,bombPig,low?10:22);
+  drops(c,x,y,b*.72,rx*.74,ry*.75,p,k+5,emberPig,low?4:9);
  }
+
  function contact(c,f,p){
   const [x,y]=f.p,b=f.body,amp=Math.sin(Math.PI*p)**.72,m=f.bonus?2:0;
   for(let i=0;i<(f.low?4:7);i++){
