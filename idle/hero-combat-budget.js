@@ -89,9 +89,10 @@ const PaperHeroBudget=(()=>{
  const captain=Object.freeze({
   rumSeconds:10,rumCap:3,missChance:.20,
   mitigation:Object.freeze([.15,.15,.16,.17,.18,.19]),
-  healPerSecond:Object.freeze([.084375,.084375,.10546875,.1265625,.14765625,.16875].map(v=>v*sustainedBenefitPremium(10))),
+  // Direct live-tick tuning; 20% is the delivered amount, including the duration premium.
+  healPerSecond:Object.freeze([.20,.20,.25,.30,.35,.40]),
   burstHeal:Object.freeze([1.8,1.8,2.25,2.7,3.15,3.6]),
-  chantCooldown:Object.freeze([8,8,7,6,5,4.5]),
+  chantCooldown:Object.freeze([7,7,6,5,4,3.5]),
   // Narrow moving ship: two-target planning tier (75% each). Reserve stun
   // and conditional Rum distribution separately; these are not guaranteed hits.
   rear:2,shipScale,shipArtLength,shipWidth,shipHull,shipStun,

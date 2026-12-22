@@ -13,6 +13,8 @@ function scene({lead='captain',levels=[1,1,1],ids=['captain','cleric','ember'],p
  const cast=(kind,caster=u)=>{caster.cd=0;caster.rage=kind==='ult'?100:0;caster.skill=kind==='skill'?0:200;const events=run(.05);caster.cd=200;return events;};
  return {r,b,u,foes,friends,run,cast};
 }
+a.deepEqual(K.healPerSecond,[.20,.20,.25,.30,.35,.40]);
+a.deepEqual(K.chantCooldown,[7,7,6,5,4,3.5]);
 { // Opening is one-shot, absent in formation and under another leader.
  for(const [lead,preview,n] of [['captain',false,3],['captain',true,0],['cleric',false,0]]){
   const s=scene({lead,preview}),ev=s.run(.05);
@@ -26,7 +28,7 @@ function scene({lead='captain',levels=[1,1,1],ids=['captain','cleric','ember'],p
  Object.assign(weak,{max:1e5,hp:5e4});Object.assign(other,{max:60000,hp:45000});
  const q=foes[0];q.power=40;q.cd=0;
  const old=u.hp;run(.05);near(old-u.hp,34,'one layer reduces incoming damage by 15%');
- const begin=cast('skill');a.ok(begin.some(e=>e.kind==='skill'));near(u.skill,8);
+ const begin=cast('skill');a.ok(begin.some(e=>e.kind==='skill'));near(u.skill,7);
  const chanted=run(.50);
  a.deepEqual(chanted.filter(e=>e.kind==='rumApply').map(e=>e.v),[u.key,weak.key]);
  a.equal(u.rum.length,2);a.equal(other.rum.length,1);
@@ -41,7 +43,7 @@ function scene({lead='captain',levels=[1,1,1],ids=['captain','cleric','ember'],p
  a.equal(u.rum.length,3);a.ok(u.rum.every(x=>x.until>10));
  run(10);a.ok(u.rum.every(layer=>layer.until<=b.time));
 }
-for(const [lv,cd] of [[1,8],[2,7],[3,6],[4,5],[5,4.5]]){
+for(const [lv,cd] of [[0,7],[1,7],[2,6],[3,5],[4,4],[5,3.5]]){
  const {u,cast,friends,run}=scene({levels:[5,lv,1]});friends.forEach(q=>q.hp=0);
  cast('skill');near(u.skill,cd);const chant=run(.55).filter(e=>e.kind==='rumApply'&&e.action==='skill');
  a.deepEqual(chant.map(e=>e.v),[u.key]);
