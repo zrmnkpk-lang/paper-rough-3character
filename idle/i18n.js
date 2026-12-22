@@ -316,6 +316,7 @@ const PaperI18n=(()=>{
    '回血所需出手':'Hits to Heal',
    '自身治疗量':'Self Heal',
    '反击概率':'Counter Chance',
+   '反击持续时间':'Counter Duration',
    '斩击次数':'Slashes',
    '每击伤害':'DMG/Slash',
    '护盾量':'Shield',

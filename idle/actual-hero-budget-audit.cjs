@@ -36,7 +36,7 @@ if(require.main===module){
  close(find('cleric','skill').sumHeal,2.7);close(find('cleric','ult').sumHeal,28.8);
  close(find('frostmage','skill').sumDamage,8.775);close(find('frostmage','ult').sumDamage,22.4);
  close(find('stormcaller','ult').sumDamage,12.642);
- close(find('witchdoctor','ult').sumDamage,16);close(find('swordsman','ult').sumDamage,5.9);
+ close(find('witchdoctor','ult').sumDamage,16);close(find('swordsman','ult').sumDamage,8.05);
  // The key issue: independently verify actual ten ticks and amounts at each rank.
  for(let l=0;l<=5;l++){
   const r=inspect('cleric','ult',l),expected=9.6*[1,1.25,1.5,1.75,2,2.5][l]*(l===5?1.15:1);

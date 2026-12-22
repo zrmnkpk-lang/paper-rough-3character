@@ -1386,7 +1386,7 @@ const Paper = (() => {
    if(kind==='skill'){
     queue(.44,()=>{
      if(hardStopped(u))return;
-     const duration=buffDuration(u,swordKit.counterDuration);u.swordGuardUntil=t+duration;
+     const duration=buffDuration(u,swordKit.counterDuration[level(u.skills[1])]);u.swordGuardUntil=t+duration;
      emit('swordGuard',u,u,0,0,{duration,until:u.swordGuardUntil,radius:swordKit.counterRadius});
     });
     return;

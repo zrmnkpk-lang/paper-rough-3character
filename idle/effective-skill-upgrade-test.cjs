@@ -1,6 +1,6 @@
 'use strict';
 const a=require('node:assert/strict'),P=require('./engine.js'),C=require('./skill-player-copy.js'),B=P.heroBudget;
-const cases=[['swordsman',2,0,1],['swordsman',0,0,1],['warden',0,1,null],['warden',1,1,5],['paladin',0,1,null],['frostmage',0,4,5],['frostmage',1,4,5],['tinkerer',0,4,5],['tinkerer',1,4,5],['stormcaller',0,4,5],['stormcaller',1,4,5],['ember',2,4,5]];
+const cases=[['swordsman',1,0,2],['swordsman',1,2,3],['swordsman',1,4,5],['swordsman',2,0,1],['swordsman',0,0,1],['warden',0,1,null],['warden',1,1,5],['paladin',0,1,null],['frostmage',0,4,5],['frostmage',1,4,5],['tinkerer',0,4,5],['tinkerer',1,4,5],['stormcaller',0,4,5],['stormcaller',1,4,5],['ember',2,4,5]];
 for(const [id,i,lv,to] of cases)a.equal(B.nextUpgrade(id,i,lv)?.to??null,to);
 const key=(i)=>['passive','skill','ult'][i];
 for(const id of P.ids)for(let i=0;i<3;i++)for(let from=0;from<=P.skillCap;from++){

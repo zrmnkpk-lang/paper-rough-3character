@@ -24,8 +24,8 @@ for(const lead of ['swordsman','bard']){
  const [e1,e2,e3]=foes;
  e1.y=u.y-1.5;e2.y=u.y-1.25;e3.y=u.y-1.51;
  a.ok(foes.some(q=>P.enemies.cards[q.id].far));
- const protectedAction=cast(u,'skill');a.equal(protectedAction.find(e=>e.kind==='skill').v,u.key);near(u.skill,15);
- const guard=run(.50).find(e=>e.kind==='swordGuard');near(guard.duration,lead==='bard'?12.5:10);near(guard.radius,1.5);
+ const protectedAction=cast(u,'skill');a.equal(protectedAction.find(e=>e.kind==='skill').v,u.key);near(u.skill,12);
+ const guard=run(.50).find(e=>e.kind==='swordGuard');near(guard.duration,lead==='bard'?7.5:6);near(guard.radius,1.5);
  const hitsBefore=u.hits;
  for(let i=0;i<3;i++)a.ok(!cast(e3).some(e=>e.kind==='swordCounter'),'outside 1.5');
  for(const e of [e1,e2]){
@@ -34,7 +34,7 @@ for(const lead of ['swordsman','bard']){
    const hp=u.hp,oldCd=u.cd,events=cast(e),blocked=events.some(evt=>evt.kind==='swordCounter');
    near(u.cd,oldCd-.05);
    if(blocked){
-    blocks++;near(u.hp,hp+(u.hits%5===0?562.5:0));
+    blocks++;near(u.hp,Math.min(u.max,hp+(u.hits%5===0?562.5:0)));
     a.equal(events.filter(evt=>evt.kind==='hit'&&evt.u===u.key&&evt.v===e.key&&evt.swordStrike==='counter').length,1);
     a.ok(!events.some(evt=>evt.kind==='basic'&&evt.u===u.key));
    }else a.ok(u.hp<hp);
@@ -60,10 +60,34 @@ for(const lead of ['swordsman','bard']){
  const all=[...events,...run(.05)];
  const flashes=all.filter(e=>e.kind==='swordFlash'),swings=all.filter(e=>e.kind==='hit'&&e.swordStrike==='flash');
  a.equal(flashes.length,7);a.equal(swings.length,7);a.ok(new Set(flashes.map(e=>e.v)).size>1);
- flashes.forEach((e,i)=>{near(e.at-start.at,(i+1)*.2);a.equal(e.index,i+1);a.equal(e.v,swings[i].v);near(-swings[i].delta,(10-21*.075-1.4*.75/2)/7*100);});
+ flashes.forEach((e,i)=>{near(e.at-start.at,(i+1)*.2);a.equal(e.index,i+1);a.equal(e.v,swings[i].v);near(-swings[i].delta,1.15*1.25*100);});
  a.ok(all.some(e=>e.kind==='swordFlurryEnd'));
  a.equal(u.hits,10);near(u.hp,10000);
  near(u.rage,7*P.rageBudget.attack+1.4*P.rageBudget.natural);
  const post=cast(target);a.ok(post.some(e=>e.kind==='hit'&&e.v===u.key),'immune only during the flurry');
 }
 console.log('Swordsman: shared 5/4-hit self healing, exact range/status duration and independent guard timer, full damage negation for ranged and melee, seven random timed basic strikes with rage and ghost-only movement.');
+
+for(let rank=0;rank<=5;rank++){
+ const {u,cast,run}=scene({rank,lead:'swordsman'});
+ cast(u,'skill');near(u.skill,12);
+ const guard=run(.50).find(e=>e.kind==='swordGuard');near(guard.duration,[6,6,7,8,9,9][rank]);
+ const shot=scene({rank,lead:'swordsman'});const e=[...shot.cast(shot.u,'ult'),...shot.run(1.45)];
+ const strikes=e.filter(x=>x.kind==='hit'&&x.swordStrike==='flash');
+ a.equal(strikes.length,7);
+ const factor=[1,1.25,1.5,1.75,2,2.5][rank];
+ strikes.forEach(x=>near(-x.delta,115*factor));
+ a.ok(shot.u.rage>=21,"seven basic attacks return at least 21 Rage");
+}
+console.log('Six ranks: actual counter duration and cooldown, seven strengthened basic strikes and Rage.');
+for(const rank of [1,5]){
+ let blocked=0,attempts=0;
+ for(let seed=1;seed<=200;seed++){
+  const {u,foes,cast,run}=scene({rank,seed});
+  cast(u,'skill');run(.5);foes[0].y=u.y-1;foes[0].power=1;
+  const events=cast(foes[0]);attempts++;if(events.some(e=>e.kind==='swordCounter'))blocked++;
+ }
+ const rate=blocked/attempts;
+ a.ok(Math.abs(rate-(rank===5?.8:.6))<.09,`rank ${rank} actual roll rate ${rate}`);
+ console.log('Rank',rank,'actual counter',blocked+'/'+attempts);
+}

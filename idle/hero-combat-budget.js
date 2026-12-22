@@ -117,8 +117,8 @@ const PaperHeroBudget=(()=>{
  const swordsmanLeaderAttack=.20;
  const swordsman=Object.freeze({
   healEvery:5,healEveryCap:4,heal:Object.freeze(factors.map((growth,l)=>EFFECT_BUDGET.passivePerBasic*growth*EFFECT_BUDGET.heal*(l===5?4:5))),
-  counterDuration:10,counterCooldown:15,counterRadius:1.5,
-  counterChance:Object.freeze([.40,.40,.44,.47,.50,.50]),flurryCount:7,flurryTick:.2,flurryDamage:Object.freeze(factors.map(g=>(EFFECT_BUDGET.ultimate*g-7*3*EFFECT_BUDGET.ragePoint-1.4*.75/2)/7))
+  counterDuration:Object.freeze([6,6,7,8,9,9]),counterCooldown:12,counterRadius:1.5,
+  counterChance:Object.freeze([.60,.60,.60,.60,.60,.80]),flurryCount:7,flurryTick:.2,flurryDamage:Object.freeze(factors.map(g=>1.15*g))
  });
  const redesign=Object.freeze({
   swordsman:['剑锋领阵｜担任队长时，己方近战英雄攻击力提高 '+Math.round(swordsmanLeaderAttack*100)+'%','剑意','反击','四星斩'],
@@ -420,11 +420,11 @@ const PaperHeroBudget=(()=>{
      capstone='每 '+s.healEveryCap+' 次出手触发一次回复。';
     }
     if(i===1){
-     mechanic='摆出反击架势，基础持续 '+sec(s.counterDuration)+'，冷却 '+sec(s.counterCooldown)+'。受到 '+s.counterRadius+' 单位内敌人的直接攻击时，不分近战或远程，有 '+pct(s.counterChance[l])+' 概率挡下这一次伤害，并还以一次普攻。不重置普攻间隔；持续伤害、反伤和反击不触发。';
+     mechanic='摆出反击架势，基础持续 '+sec(s.counterDuration[l])+'，冷却 '+sec(s.counterCooldown)+'。受到 '+s.counterRadius+' 单位内敌人的直接攻击时，不分近战或远程，有 '+pct(s.counterChance[l])+' 概率挡下这一次伤害，并还以一次普攻。不重置普攻间隔；持续伤害、反伤和反击不触发。';
      capstone='';
     }
     if(i===2){
-     mechanic='原地无敌 '+sec(s.flurryCount*s.flurryTick)+'；每 '+sec(s.flurryTick)+' 从全场存活敌人中重新随机选一人，连斩 '+s.flurryCount+' 次，可重复选中同一人。每击造成 '+pct(s.flurryDamage[l])+' 攻击力伤害，获取正常普攻怒气并计入剑意。释放期间本体消失，仅在真实目标身边随机出现两种持剑攻击姿态之一的白色虚影；连斩结束后本体恢复原位。';
+     mechanic='原地无敌 '+sec(s.flurryCount*s.flurryTick)+'；每 '+sec(s.flurryTick)+' 从全场存活敌人中重新随机选一人，连斩 '+s.flurryCount+' 次，可重复选中同一人。每击造成 '+pct(s.flurryDamage[l])+' 攻击力伤害（强化普攻），获取正常普攻怒气并计入剑意。释放期间本体消失，仅在真实目标身边随机出现两种持剑攻击姿态之一的白色虚影；连斩结束后本体恢复原位。';
      capstone='';
     }
     break;
@@ -592,7 +592,7 @@ const PaperHeroBudget=(()=>{
    frostmage:[['寒意15秒；冻结'+ice.freezeSeconds[l]+'秒','Chill 15s; Freeze '+ice.freezeSeconds[l]+'s'],['持续6秒，每秒1次','6s, every 1s'],['引导'+(f?7:5)+'秒，每秒1次','Channel '+(f?7:5)+'s; every 1s']],
    cleric:[['每次普攻即时治疗','Instant heal per basic'],['即时治疗','Instant heal'],['持续10秒，每秒1次','10s; every 1s']],
    axeman:[['常驻，随生命动态变化','Always active; scales with HP'],['易伤8秒','Vulnerability 8s'],['旋斩2秒，每0.5秒1次','Spin 2s; every 0.5s']],
-   swordsman:[['每'+(f?4:5)+'次出手即时回复','Instant heal every '+(f?4:5)+' strikes'],['反击10秒','Counter stance 10s'],['无敌1.4秒，每0.2秒1击','Invulnerable 1.4s; strike every 0.2s']],
+   swordsman:[['每'+(f?4:5)+'次出手即时回复','Instant heal every '+(f?4:5)+' strikes'],['反击'+swordsman.counterDuration[l]+'秒','Counter stance '+swordsman.counterDuration[l]+'s'],['无敌1.4秒，每0.2秒1击','Invulnerable 1.4s; strike every 0.2s']],
    druid:[['每5秒触发；护盾8秒','Every 5s; Shield 8s'],['荆棘10秒；即时治疗','Thorns 10s; instant heal'],['缠绕'+druidVines(l)[0]+'秒','Bind '+druidVines(l)[0]+'s']],
    bard:[['每3次普攻；进攻音符6秒','Every 3 basics; attack note 6s'],['急速8秒','Haste 8s'],['引导'+bard.chordDuration[l]+'秒，每0.5秒一拍','Channel '+bard.chordDuration[l]+'s; every 0.5s']],
    nightwatch:[['减伤常驻；触发护盾8秒','Always active; triggered Shield 8s'],['嘲讽10秒；护盾8秒','Taunt 10s; Shield 8s'],['嘲讽5秒；条件眩晕2.5秒','Taunt 5s; conditional Stun 2.5s']],
