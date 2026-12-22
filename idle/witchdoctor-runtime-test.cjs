@@ -57,7 +57,7 @@ for(const lead of ['ember','witchdoctor']){
  a.equal(burst.stacks,2);a.equal(foes[0].witchPoisonStacks,0);
  run(6);a.equal(target.witchRegen,null);
  a.equal(cast(target,'basic').some(evt=>evt.kind==='witchPoison'),false);
- close(w.stats.healing,84.375);
+ close(w.stats.healing,124.875);
 }
 {
  const {w,foes,run,cast}=scene({levels:[5,1,1]});

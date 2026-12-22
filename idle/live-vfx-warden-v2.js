@@ -66,7 +66,7 @@
   }c.restore();
  }
  K.draw=function(c,fx){
-   const t=sat(fx.phase??fx.age/fx.duration),base=fx.body||100,b=base*(fx.low?1.23:1.35),[x,y]=fx.p,[sx,sy]=fx.from||fx.p;
+   const t=sat(fx.phase??fx.age/fx.duration),base=fx.body||100,b=base*(fx.opticalBody?1.10:fx.low?1.23:1.35),[x,y]=fx.p,[sx,sy]=fx.from||fx.p;
    const flip=fx.dir||1,seed=Array.from(String(fx.key||'warden')).reduce((n,ch)=>(n*31+ch.charCodeAt(0))%997,1);
    const cx=x+flip*base*.03,cy=y-base*.54;
    c.save();

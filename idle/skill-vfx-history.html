@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>技能特效版本档案 · 旅者之书</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#191b1a;color:#f3e9d9;font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif}main{width:min(1200px,calc(100% - 28px));margin:24px auto 42px}h1{font-size:clamp(25px,5vw,44px);margin:3px 0}h2{font-size:19px;margin:0}h3{margin:0 0 5px}p{margin:4px 0;color:#c5bca9}a{color:#e8c68a}nav{display:flex;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid #574d3c;padding:13px 0 15px}section{margin:14px 0}.chip{font-size:12px;border:1px solid #577760;background:#213a30;padding:2px 7px;border-radius:4px;color:#a5d8ae}.old{color:#dac7a0;border-color:#86744c;background:#383024}.versions,.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:9px}.card{border:1px solid #504936;border-radius:7px;padding:12px;background:#232523;min-width:0}.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:5px;margin:8px 0}.files a{min-width:0;display:flex;flex-direction:column;align-items:center;background:#171a1a;padding:3px;border-radius:4px;border:1px solid #3d4037;overflow:hidden}.files img{width:100%;height:110px;object-fit:contain}.files small{font-size:10px;max-width:100%;overflow-wrap:anywhere}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0}.buttons a{border:1px solid #695635;padding:3px 8px;border-radius:3px;text-decoration:none}.archive{margin-top:9px;border-top:1px solid #514936;padding-top:7px}.muted{color:#b8ad99}.search{width:min(350px,100%);padding:7px 10px;background:#171a1a;color:#efe5d5;border:1px solid #695e49;border-radius:5px}details summary{cursor:pointer;color:#e0bf83}
+</style>
+<main><nav><a href="workbench.html">工作台</a><a href="character-art.html">角色资产库</a><a href="art-standards.html#skills">通用规范</a><a href="skill-vfx-plan.html">实装清单</a></nav>
+<header><small>ART WORKBENCH / VERSION HISTORY</small><h1>技能特效版本档案</h1><p>现役素材按角色、技能归档，可进入真实战斗重播。历史版本保留源码索引，不混入现役素材。早期分镜只是制作参考，不代表已实装。</p></header>
+<section><h2>版本时间线</h2><div class="versions">
+<article class="card"><span class="chip">现行</span><h3>V3 · 脚底锚点 / 实机光学尺寸</h3><p>人物保留折纸帧感；连续时间动态材质。虚影与常态等高，局部特效参考实际身高，场地效果由战斗范围投影。</p><a href="art-standards.html#skills">现行规范</a></article>
+<article class="card"><span class="chip">仍在使用</span><h3>V2 · 30 张独立精绘透明材质</h3><p>15位角色小技与大招素材挂接实际事件，原有箭、枪弹、冰锥、火浪、粒子与机制底层保留。刺客、剑客、船长有独立素材组。</p><a href="https://github.com/zrmnkpk-lang/paper-rough-3character/tree/d6d798c3c38b4c984047e8b19c79d18d99f13445/idle/assets/vfx">固定版本源码</a></article>
+<article class="card"><span class="chip old">历史 / 部分仍在用</span><h3>V1.5 · 刺客 / 剑客 / 船长</h3><p>交叉刀光、两种剑客攻击虚影、投杯与蓝色淡黄泡沫。现版继续复用源画，尺寸、锚点、播放强度由V3覆盖。</p><a href="https://github.com/zrmnkpk-lang/paper-rough-3character/tree/48bd4e783be83fe85491da156c81ee47c0bcd4a4/idle">固定版本源码</a></article>
+<article class="card"><span class="chip old">历史参照</span><h3>V1 · 独立动态绘制 / 三帧分镜</h3><p>程序绘制的基础运动层仍可作为底层或降级保障；早期样片和设计稿只用于历史对照，不作现役成品。</p><a href="skill-production.html">早期样片</a> · <a href="https://github.com/zrmnkpk-lang/paper-rough-3character/blob/main/docs/旧稿归档索引.md">旧稿索引</a></article>
+</div></section><section><h2>18 位英雄 · 现役素材及已归档版本</h2><input class="search" id="search" placeholder="搜索角色名称或 ID" aria-label="搜索角色"><div id="heroes" class="heroes"></div></section></main>
+<script src="skill-live-preview.js?v=timings1"></script><script>
+const names={warden:'夜巡者',hunter:'星弦猎手',ember:'烬火祭司',paladin:'圣骑士',gunslinger:'火枪手',frostmage:'冰法师',cleric:'神官',axeman:'巨斧手',swordsman:'剑客',druid:'德鲁伊',bard:'吟游诗人',nightwatch:'守夜人',captain:'船长',alchemist:'炼金学徒',blossom:'精灵花仙',witchdoctor:'巫医',tinkerer:'巧匠',stormcaller:'飓风术士'};
+const old='https://github.com/zrmnkpk-lang/paper-rough-3character/blob/48bd4e783be83fe85491da156c81ee47c0bcd4a4/idle/';
+const specific={warden:'交叉刀光六张材质；全队潜行及闪避残影，现行加强亮度和身高',swordsman:'七次闪斩的两个专属姿态；透明像素有效高度统一校准',captain:'杯子抛掷和泡沫；幽灵船保留独立场景实体'};
+function render(){
+ let value=document.querySelector('#search').value.toLowerCase().trim();
+ document.querySelector('#heroes').innerHTML=Object.entries(names).filter(([id,name])=>(id+name).toLowerCase().includes(value)).map(([id,name])=>{
+  const assets=[...new Set(['leader','skill','ult'].flatMap(s=>PaperSkillPreview.assets(id,s)))];
+  const role=PaperSkillPreview.scenes[id];
+  return '<article class="card" id="'+id+'"><span class="chip">现行 · V3</span><h3>'+name+' <small class="muted">'+id+'</small></h3><p>'+(specific[id]||'独立精绘技能材质，按实战事件连续播放')+'</p><div class="buttons"><a href="character-art.html?character=hero%3A'+id+'">角色工作台</a><a href="'+PaperSkillPreview.url(id,'skill')+'">小技演练</a><a href="'+PaperSkillPreview.url(id,'ult')+'">大招演练</a></div><div class="files">'+assets.filter(f=>f.endsWith('.webp')).map(f=>'<a href="'+f+'" target="_blank" rel="noopener"><img loading="lazy" src="'+f+'" alt="'+f.split('/').pop()+'"><small>'+f.split('/').pop()+'</small></a>').join('')+'</div><details class="archive"><summary>历史版本 / 关联源码</summary><p>旧动态程序底层或备用表现：<a href="'+old+role+'" target="_blank" rel="noopener">'+role+'</a>。历史示意与旧版本不默认替换实战。</p></details></article>';
+ }).join('');
+}
+document.querySelector('#search').addEventListener('input',render);render();
+</script></html>

@@ -31,7 +31,7 @@ function scene({lead='captain',levels=[1,1,1],ids=['captain','cleric','ember'],p
  a.deepEqual(chanted.filter(e=>e.kind==='rumApply').map(e=>e.v),[u.key,weak.key]);
  a.equal(u.rum.length,2);a.equal(other.rum.length,1);
  near(u.rum[0].until,10);a.ok(u.rum[1].until>10);
- const oldWeak=weak.hp;run(.55);near(weak.hp-oldWeak,u.power*.06,'first rum heal tick');
+ const oldWeak=weak.hp;run(.55);near(weak.hp-oldWeak,u.power*.108,'first rum heal tick');
  const getThird=cast('skill').concat(run(.55));
  a.equal(getThird.filter(e=>e.kind==='rumBurst').length,2);
  const actual=getThird.find(e=>e.kind==='heal'&&e.v===weak.key&&e.action==='skill'&&e.amount>20);

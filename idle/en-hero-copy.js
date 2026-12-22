@@ -53,6 +53,6 @@ const PaperEnglishHeroes=(()=>{
   tinkerer:{2:'Place two immobile turrets behind you for 15 seconds each. They fire across the battlefield at your base attack rate.'},
   stormcaller:{2:text.replace(' and drains up to 30 Rage','')}
  })[id]?.[i]??text:text;
- return Object.freeze(Object.fromEntries(rows.map(([id,name,title,role,leaderName,leaderDetail,basic,...rest])=>[id,Object.freeze({name,title,role,leader:leaderName+'｜'+leaderDetail,basic,skills:Object.freeze([0,1,2].map(i=>Object.freeze({name:rest[i*2],description:rest[i*2+1],describe:(rank,budget)=>{const l=budget.level(rank),base=rankCopy(id,i,rest[i*2+1],l),extra=detail[id]?.[i]?.(budget,l);return extra?base+' '+extra:base;}})))})])));
+ return Object.freeze(Object.fromEntries(rows.map(([id,name,title,role,leaderName,leaderDetail,basic,...rest])=>[id,Object.freeze({name,title,role,leader:leaderName+'｜'+leaderDetail,basic,skills:Object.freeze([0,1,2].map(i=>Object.freeze({name:rest[i*2],description:rest[i*2+1],describe:(rank,budget)=>{const l=budget.level(rank),base=rankCopy(id,i,rest[i*2+1],l),extra=detail[id]?.[i]?.(budget,l);return (extra?base+' '+extra:base)+' '+budget.skillTiming(id,i,l,true);}})))})])));
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=PaperEnglishHeroes;

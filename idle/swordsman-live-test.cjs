@@ -2,11 +2,14 @@
 const assert=require('node:assert/strict'),{chromium}=require('playwright'),path=require('node:path');
 const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.join(__dirname,'index.html')).href+'?balance=official';
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox','--allow-file-access-from-files']});
+ const pack=process.env.STAGED_MATERIAL_TEST?(await import('/tmp/vfx-preview-deps/node_modules/@sparticuz/chromium/build/index.js')).default:null;
+ const browser=await chromium.launch({executablePath:pack?await pack.executablePath():process.env.CHROME||undefined,args:pack?pack.args:['--no-sandbox','--allow-file-access-from-files']});
  try{
   for(const width of [1440,390]){
    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:width===390?'reduce':'no-preference'}),errs=[];
-   page.on('pageerror',error=>errs.push(error.message));await page.goto(url);
+   page.on('pageerror',error=>errs.push(error.message));
+   if(pack)await page.route('https://zrmnkpk-lang.github.io/paper-rough-3character/idle/**',async route=>{const fs=require('fs'),rel=decodeURIComponent(new URL(route.request().url()).pathname.split('/idle/')[1]||'index.html'),file=path.join(__dirname,rel);if(fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({path:file});return route.continue()});
+   await page.goto(pack?'https://zrmnkpk-lang.github.io/paper-rough-3character/idle/index.html?balance=official':url);
    const result=await page.evaluate(async()=>{
     r=P.startSquad('swordsman',['swordsman','cleric','ember']);r.enemySeed=23;
     r.party.find(q=>q.id==='swordsman').skills=[5,5,5];field(true);cancelAnimationFrame(tick);
@@ -33,7 +36,7 @@ const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.joi
       if(u.swordFlurry)tracked.push([u.x,u.y,actor().style.left,actor().style.top,getComputedStyle(actor().querySelector('.actor')).visibility]);
       for(const n of document.querySelectorAll('.sword-reflection')){
        const which=n.dataset.swordGhost+':'+n.dataset.beat;
-       if(!ghosts.has(which))ghosts.set(which,{which,left:Number.parseFloat(n.style.left),top:Number.parseFloat(n.style.top),art:n.dataset.swordArt});
+       if(!ghosts.has(which))ghosts.set(which,{which,left:Number.parseFloat(n.style.left),top:Number.parseFloat(n.style.top),art:n.dataset.swordArt,height:n.getBoundingClientRect().height*Number(n.dataset.alphaHeight),reference:Number(n.dataset.visibleHeight)});
       }
       const cv=document.querySelector('.battle-ink'),active=cv?.dataset.inkCues?.split(' ').filter(Boolean)||[];
       for(const cue of active)cues.add(cue);
@@ -47,7 +50,7 @@ const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.joi
      u.rage=type==='ult'?100:0;u.cd=0;u.skill=type==='skill'?0:200;
      run(b.time+.05);u.cd=200;
     }
-    run(.10);cast('skill');run(1.50);
+    run(.10);const normalHeight=swordOpticalHeight(document.querySelector('.board'));cast('skill');run(1.50);
     const guard=actor().querySelector('[data-status="swordGuardUntil"]');await guard.decode();
     cast('basic');
     const seq=acting.get(u.key),ordinary=e=>e.kind==='basic'&&e.u===u.key;
@@ -63,7 +66,7 @@ const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.joi
     const slash=ev.filter(e=>e.kind==='swordFlash');
     const projected=slash.map(e=>({landing:xy(e.landing),from:xy(e.from)}));
     const ghostList=[...ghosts.values()].filter(q=>q.which.startsWith('flash:'));
-    return {width:document.documentElement.scrollWidth,cues:[...cues],pixels,tracked,ghostList,counters,flashes,projected,noCadenceReset,
+    return {normalHeight,width:document.documentElement.scrollWidth,cues:[...cues],pixels,tracked,ghostList,counters,flashes,projected,noCadenceReset,
      guard:guard.getAttribute('src'),immuneBadge,start,slash,ordinary:ev.filter(ordinary).length,
      counterHits:ev.filter(e=>e.kind==='hit'&&e.swordStrike==='counter').length,flashHits:ev.filter(e=>e.kind==='hit'&&e.swordStrike==='flash').length,
      noEndGhost:!document.querySelector('.sword-reflection'),noEndPose:!actor().classList.contains('is-sword-flurrying')};
@@ -76,6 +79,7 @@ const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.joi
    for(let i=0;i<7;i++){
     const [x,y]=result.projected[i].landing,g=result.ghostList[i],effect=result.flashes[i];
     assert.equal(g.which,'flash:'+(i+1));assert.match(g.art,/^strike-[12]$/);
+    assert(g.reference>0&&Math.abs(g.height/result.normalHeight-1)<.03,'optical equality '+JSON.stringify(g)+' normal '+result.normalHeight);
     assert(Math.abs(g.left-x)<.001&&Math.abs(g.top-y)<.001);
     assert(Math.abs(effect.time-result.start.at-(i+1)*.2)<1e-6);
     assert.deepEqual(effect.to,result.projected[i].landing);assert.deepEqual(effect.from,result.projected[i].from);
@@ -84,7 +88,7 @@ const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.joi
    assert(result.tracked.every(row=>row[4]==='hidden'),'body must be invisible throughout actual flurry');
    assert.equal(new Set(result.ghostList.map(row=>row.art)).size,2,'both attack poses are sampled');
    assert(result.noEndGhost&&result.noEndPose);assert.equal(result.width,width);assert.deepEqual(errs,[]);
-   console.log(width+'px: original attack cadence untouched, distinct counter, seven authored white strike ghosts at exact landings, hidden and cleaned source');
+   console.log(width+'px: normal optical '+result.normalHeight.toFixed(2)+'px; ghost heights '+result.ghostList.map(q=>q.height.toFixed(2)).join(', ')+'; seven strikes and actual body hidden.');
    await page.close();
   }
  }finally{await browser.close();}

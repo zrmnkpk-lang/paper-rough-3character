@@ -24,10 +24,10 @@ for(const lead of ['cleric','bard']){
  const {b,u}=fixture('paladin',lead);
  u.rage=100;u.cd=0;b.step();
  const ward=u.wards.find(w=>w.key==='paladin-ult'),duration=lead==='bard'?10:8;
- assert.ok(ward);eq(ward.left,160);eq(ward.until-b.time,duration);
+ assert.ok(ward);eq(ward.left,B.supportAudit.paladinWard(0)*E.shield*100);eq(ward.until-b.time,duration);
  const before=u.hp;u.cd=200;
  b.step(duration-.05);assert.ok(u.wards.includes(ward));
  b.step(.05);assert.ok(!u.wards.includes(ward));eq(u.shield,0);
- eq(u.hp-before,12*(duration/2)); // bard extends active healing window by the same 25%.
+ eq(u.hp-before,B.supportAudit.paladinPulse(0)*100*(duration/2)); // bard extends active healing window by the same 25%.
 }
 console.log('54 isolated real-action smoke checks; 150% shield, 8s expiry and 10s with Bard; four base healing pulses.');

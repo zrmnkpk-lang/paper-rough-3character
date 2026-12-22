@@ -11,7 +11,7 @@ for(const id of P.ids)for(let i=0;i<3;i++)for(let from=0;from<=P.skillCap;from++
  a.ok(changes.every(x=>x.length<55&&!/Lv\.|等效|预算/.test(x)),changes.join('/'));
  a.equal(B.nextUpgrade(id,key(i),from).to,q.to);
 }
-a.deepEqual(C.changes(B,'cleric',2,B.nextUpgrade('cleric',2,1)),['每秒治疗 30% → 36%']);
+a.deepEqual(C.changes(B,'cleric',2,B.nextUpgrade('cleric',2,1)),['每秒治疗 120% → 144%']);
 a.deepEqual(C.changes(B,'swordsman',0,B.nextUpgrade('swordsman',0,0)),['自身治疗量 450% → 562.5%']);
 a.deepEqual(C.changes(B,'frostmage',1,B.nextUpgrade('frostmage',1,4)),['开战自动施放一次']);
 {

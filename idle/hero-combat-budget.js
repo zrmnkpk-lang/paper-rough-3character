@@ -6,6 +6,8 @@ const PaperHeroBudget=(()=>{
  // Premium is applied once to the authored damage component, not to control or incidental animations.
  const dotPremium=seconds=>1+Math.max(0,seconds)*EFFECT_BUDGET.dotPerSecond;
  const channelPremium=seconds=>1+Math.max(0,seconds)*EFFECT_BUDGET.channelPerSecond;
+ // Sustained healing follows the user-approved 8%/s schedule; healing delivered gradually carries the timing risk.
+ const sustainedBenefitPremium=channelPremium;
  const factors=Object.freeze([1,1.25,1.5,1.75,2,2.5]);
  const skillCap=factors.length-1;
  const rankBudget=(amount)=>Object.freeze(factors.map((g,l)=>amount(g,l)));
@@ -54,7 +56,8 @@ const PaperHeroBudget=(()=>{
   ascension:Object.freeze([.08,.10,.1333333333,.1666666667,.20,.20]),extraLife:5,
   guardHP:Object.freeze([.20,.25,.30,.35,.40,.40]),guardRadius:2,guardTaunt:5,guardLife:30,guardCooldown:15,
   guardBlastRadius:2.8,guardBlastDamage:2,
-  towerPower:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*g/(l===5?2*15/2:25/2))),towerHP:.10,towerLife:25,doubleLife:15,towerSpeed:20,windup:.31
+  // Actual 25s base-life fixture fires 17 times; two 15s turrets fire 10 times each.
+  towerReferenceShots:Object.freeze([17,17,17,17,17,20]),towerPower:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*g/(l===5?20:17))),towerHP:.10,towerLife:25,doubleLife:15,towerSpeed:20,windup:.31
  });
  const alchemy=Object.freeze({
   types:Object.freeze(['corrosive','toxin','adhesive','frailty','coolant']),
@@ -71,7 +74,7 @@ const PaperHeroBudget=(()=>{
  const captain=Object.freeze({
   rumSeconds:10,rumCap:3,missChance:.20,
   mitigation:Object.freeze([.15,.15,.16,.17,.18,.19]),
-  healPerSecond:Object.freeze([.06,.06,.07,.085,.10,.10]),
+  healPerSecond:Object.freeze([.06,.06,.07,.085,.10,.10].map(v=>v*sustainedBenefitPremium(10))),
   burstHeal:Object.freeze([1.3,1.3,1.6,1.9,2.2,2.3]),
   chantCooldown:Object.freeze([8,8,7,6,5,4.5]),
   rear:2,shipWidth:3,shipDamage:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*g*(2/3)-[1.5,1.5,1.75,2,2.25,2.5][l]*.45-(.15*5*.75+.06*10/.9)/3)),
@@ -91,7 +94,7 @@ const PaperHeroBudget=(()=>{
   dotBonus:.35,poisonTick:1,poisonDuration:6,poisonCapDuration:8,
   poisonDamage:Object.freeze([.12,.12,.16,.20,.24,.24].map((v,l)=>v*dotPremium(l===5?8:6))),basicPoisonTick:l=>{const seconds=level(l)===5?8:6;return factors[level(l)]*dotPremium(seconds)/seconds;},
   rejuvenationTick:1,rejuvenationDuration:6,rejuvenationCooldown:10,
-  rejuvenationHeal:rankBudget(g=>(3*(10/8)-6/2)*g*EFFECT_BUDGET.heal/6),
+  rejuvenationHeal:rankBudget(g=>(3*(10/8)-6/2)*g*EFFECT_BUDGET.heal/6*sustainedBenefitPremium(6)),
   burstTargets:3,burstDamage:rankBudget((g,l)=>fixedAreaUlt*g-(l===5?3*.24*8:0)),burstCapStacks:3
  });
  const bard=Object.freeze({
@@ -154,9 +157,9 @@ const PaperHeroBudget=(()=>{
   druidWard:l=>2.5*factors[level(l)]-(isCapstone(l)?0.5:0),
   paladinGuard:l=>3*factors[Math.min(4,level(l))],
   paladinExtraGuard:1.5,
-  // Five intended beneficiaries in the Paladin design; two thirds of the budget buys shields.
-  paladinWard:l=>(EFFECT_BUDGET.ultimate*factors[level(l)]-(isCapstone(l)?2.4:0))*(2/3)/5,
-  paladinPulse:l=>(EFFECT_BUDGET.ultimate*factors[level(l)]-(isCapstone(l)?2.4:0))/3/5*.9/4,
+  // Three-plus target rate is per recipient, not a fixed pool split by five.
+  paladinWard:l=>(EFFECT_BUDGET.ultimate*factors[level(l)]-(isCapstone(l)?2.4:0))*(2/3)*(2/3),
+  paladinPulse:l=>(EFFECT_BUDGET.ultimate*factors[level(l)]-(isCapstone(l)?2.4:0))*(2/3)/3*.9*sustainedBenefitPremium(EFFECT_BUDGET.shieldSeconds)/4,
   // Frontline plate: two eligible 0.75A hits per reference cycle; reduction contributes .30A.
   watchProcWard:l=>(factors[level(l)]-.3)/(.2*2),
   // Redirection, not stun: original authoring rate .14A/s. Avoid double charging overlapping stun seconds.
@@ -166,7 +169,8 @@ const PaperHeroBudget=(()=>{
   druidThorn:l=>5.625*.6/5*factors[Math.min(4,level(l))],
   druidExtraThorn:5.625*.5/5,
   clericBurst:l=>3*.9*factors[Math.min(4,level(l))],
-  clericPulse:l=>EFFECT_BUDGET.ultimate*.9/3/10*factors[level(l)]
+  clericRegenSeconds:10,
+  clericPulse:l=>EFFECT_BUDGET.ultimate*(2/3)*sustainedBenefitPremium(10)/10*factors[level(l)]
  });
  const druidVines=l=>{
   l=level(l);const seconds=[2,2.5,3,3.5,4,3][l],cap=l===5?5:3;
@@ -540,7 +544,7 @@ const PaperHeroBudget=(()=>{
     mechanic=[
       '每次完成普攻为生命比例最低的友军回复 '+pct(clericBasicHeal(l))+' 攻击力生命。'+(f?'自身造成的所有治疗提高 15%。':''),
       '为生命比例最低的友军立即回复 '+pct(supportAudit.clericBurst(l))+' 攻击力生命。冷却 8 秒。'+(f?'先清除该目标全部可净化的负面状态。':''),
-      '全队 10 秒内每秒各回复 '+pct(supportAudit.clericPulse(l))+' 攻击力生命。'
+      '全队 '+supportAudit.clericRegenSeconds+' 秒内每秒各回复 '+pct(supportAudit.clericPulse(l))+' 攻击力生命。'
     ][i];capstone=['自身施加的所有治疗 +15%','治疗前清除目标所有可净化的负面状态','尚未指定额外质变'][i];break;
   }
   // These capstones already run in the engine but their old mechanic text omitted them.
@@ -562,7 +566,7 @@ const PaperHeroBudget=(()=>{
    : '自己和攻击力最高的另一名友方英雄攻击速度提高 '+pct(bard.haste[l])+'，基础持续 '+sec(bard.hasteSeconds)+'。没有其他存活英雄时只对自己生效。基础冷却 '+sec(bard.songCooldown)+'。';
   return Object.freeze({mechanic,capstone,budget:total(kind,l),level:l});
  }
- function describe(id,slot,lv){
+ function bareDescription(id,slot,lv){
   const i=typeof slot==='number'?slot:({basic:0,passive:0,skill:1,small:1,ult:2})[slot];
   if(id==='bard'&&(i===0||i===1||i===2))return bardDescription(i,level(lv));
   if(redesign[id]&&Number.isInteger(i)&&i>=0&&i<3)return redesignDescription(id,i,level(lv));
@@ -572,6 +576,42 @@ const PaperHeroBudget=(()=>{
   const mechanic=i===0?describeBasic(id,raw,f,l):i===1?describeSkill(id,raw,f,l)+
    (id==='frostmage'?'基础冷却 8 秒，由被动「冰脉」缩短。':'冷却 '+sec(cooldownSeconds(id,l))+'。'):describeUlt(id,raw,f);
   return Object.freeze({mechanic,capstone,budget,level:l});
+ }
+ // Timing metadata is shared by gameplay copy and the workbench. Values
+ // are base authored durations, before leader buffs; instant events have no
+ // independent status duration. Projectile travel follows actual distance.
+ function skillTiming(id,slot,lv,en=false){
+  const l=level(lv),f=isCapstone(l),i=typeof slot==='number'?slot:({basic:0,passive:0,skill:1,small:1,ult:2})[slot];
+  const bilingual=(zh,eng)=>en?eng:zh;
+  const table={
+   warden:[['常驻','Always active'],['急速5秒','Haste 5s'],['瞬时重击','Instant strike']],
+   hunter:[['常驻','Always active'],f?['命中眩晕2秒','Stun 2s on hit']:['弹道命中即结算','On projectile impact'],['8箭间隔0.065秒，飞行时间随距离','8 arrows at 0.065s intervals; travel varies']],
+   ember:[['每层灼烧2秒','Burn 2s per stack'],['命中灼烧2秒','Burn 2s on hit'],['火浪行进随距离；每层灼烧2秒','Wave travel varies; Burn 2s per stack']],
+   paladin:[['常驻','Always active'],['护盾8秒','Shield 8s'],[f?'护盾8秒，每2秒回复；无敌2秒':'护盾8秒，每2秒回复',f?'Shield 8s; heal every 2s; invulnerable 2s':'Shield 8s; heal every 2s']],
+   gunslinger:[['过热:'+gunslinger.cooling[l]+'秒','Overheat: '+gunslinger.cooling[l]+'s'],['弹道命中即结算','On projectile impact'],['重伤5秒','Wound 5s']],
+   frostmage:[['寒意15秒；冻结'+ice.freezeSeconds[l]+'秒','Chill 15s; Freeze '+ice.freezeSeconds[l]+'s'],['持续6秒，每秒1次','6s, every 1s'],['引导'+(f?7:5)+'秒，每秒1次','Channel '+(f?7:5)+'s; every 1s']],
+   cleric:[['每次普攻即时治疗','Instant heal per basic'],['即时治疗','Instant heal'],['持续10秒，每秒1次','10s; every 1s']],
+   axeman:[['常驻，随生命动态变化','Always active; scales with HP'],['易伤8秒','Vulnerability 8s'],['旋斩2秒，每0.5秒1次','Spin 2s; every 0.5s']],
+   swordsman:[['每'+(f?4:5)+'次出手即时回复','Instant heal every '+(f?4:5)+' strikes'],['反击10秒','Counter stance 10s'],['无敌1.4秒，每0.2秒1击','Invulnerable 1.4s; strike every 0.2s']],
+   druid:[['每5秒触发；护盾8秒','Every 5s; Shield 8s'],['荆棘10秒；即时治疗','Thorns 10s; instant heal'],['缠绕'+druidVines(l)[0]+'秒','Bind '+druidVines(l)[0]+'s']],
+   bard:[['每3次普攻；进攻音符6秒','Every 3 basics; attack note 6s'],['急速8秒','Haste 8s'],['引导'+bard.chordDuration[l]+'秒，每0.5秒一拍','Channel '+bard.chordDuration[l]+'s; every 0.5s']],
+   nightwatch:[['减伤常驻；触发护盾8秒','Always active; triggered Shield 8s'],['嘲讽10秒；护盾8秒','Taunt 10s; Shield 8s'],['嘲讽5秒；条件眩晕2.5秒','Taunt 5s; conditional Stun 2.5s']],
+   captain:[['每层朗姆酒10秒；每秒回血','Rum 10s per stack; heal every 1s'],['朗姆酒10秒','Rum 10s'],['航行随距离；朗姆酒10秒；眩晕'+captain.shipStun[l]+'秒','Travel varies; Rum 10s; Stun '+captain.shipStun[l]+'s']],
+   alchemist:[['药剂10秒','Brew 10s'],['各药剂10秒','Each brew 10s'],[f?'即时爆炸；药剂刷新至10秒':'即时爆炸',f?'Instant blast; refresh brews to 10s':'Instant blast']],
+   blossom:[['易伤5秒','Vulnerability 5s'],['虚弱7秒','Weakness 7s'],['沉睡'+Number(blossomSleep(l).toFixed(2))+'秒','Sleep '+Number(blossomSleep(l).toFixed(2))+'s']],
+   witchdoctor:[['每层中毒'+(f?8:6)+'秒','Poison '+(f?8:6)+'s per stack'],['回春6秒，每秒1次；附毒按被动时长','Rejuvenation 6s; every 1s; poison follows passive'],[f?'即时引爆；新增毒层按被动时长':'即时引爆',f?'Instant burst; new stacks follow passive duration':'Instant burst']],
+   tinkerer:[['常驻；满级召唤延长5秒','Always active; max rank extends summon life by 5s'],['机甲30秒；嘲讽5秒','Mech 30s; Taunt 5s'],['每座炮台'+(f?15:25)+'秒','Each turret '+(f?15:25)+'s']],
+   stormcaller:[['减攻速5秒','Attack Slow 5s'],['穿越场地；命中即时击退','Travels across field; instant knockback'],[f?'涡旋2秒，每0.5秒1次；条件眩晕3秒':'涡旋2秒，每0.5秒1次',f?'Vortex 2s, every 0.5s; conditional Stun 3s':'Vortex 2s; every 0.5s']]
+  };
+  const row=table[id]?.[i];if(!row)return '';
+  const detail=bilingual(row[0],row[1]);
+  const cooldown=i===1?bilingual('基础冷却 '+cooldownSeconds(id,l)+' 秒','Base cooldown '+cooldownSeconds(id,l)+'s'):i===2?bilingual('100怒气释放，无固定冷却','100 Rage; no fixed cooldown'):bilingual('被动触发，无独立冷却','Passive trigger; no separate cooldown');
+  return detail+bilingual('；','; ')+cooldown+bilingual('。','.');
+ }
+ function describe(id,slot,lv){
+  const base=bareDescription(id,slot,lv);if(!base)return base;
+  const timing=skillTiming(id,slot,lv);
+  return Object.freeze({...base,mechanic:base.mechanic+(timing?' 时序：'+timing:'')});
  }
  const upgrades=new Map();
  function nextUpgrade(id,slot,current){
@@ -585,7 +625,7 @@ const PaperHeroBudget=(()=>{
   }
   upgrades.set(key,null);return null;
  }
- return Object.freeze({EFFECT_BUDGET,dotPremium,channelPremium,emberBurnRatio,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,windUltParts,ice,iceTick,mech,alchemy,captain,rumDamageFactor,axeman,witchdoctor,bard,chordNote,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,emberOrbDamage,emberWaveDamage,hunterPierceDamage,hunterRainDamage,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,support,supportAudit,act,run:act,describe,nextUpgrade});
+ return Object.freeze({EFFECT_BUDGET,dotPremium,channelPremium,sustainedBenefitPremium,emberBurnRatio,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,windUltParts,ice,iceTick,mech,alchemy,captain,rumDamageFactor,axeman,witchdoctor,bard,chordNote,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,emberOrbDamage,emberWaveDamage,hunterPierceDamage,hunterRainDamage,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,support,supportAudit,act,run:act,describe,skillTiming,nextUpgrade});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

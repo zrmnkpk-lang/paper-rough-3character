@@ -148,6 +148,8 @@ const captainThrows=new Map(),captainTossArt='assets/heroes/captain-rum-throw.we
 const captainTossHand=Object.freeze({x:.665,y:.218});
 const rumFlight=e=>Math.min(.66,.40+.045*Math.hypot(e.dst.x-e.src.x,e.dst.y-e.src.y));
 const swordGhostArt=Object.freeze(['assets/heroes/swordsman-flash-1.webp?v=two-strikes1','assets/heroes/swordsman-flash-2.webp?v=two-strikes1']);
+// Optical alpha bounds from the original raster poses (alpha > 75).
+const swordGhostBounds=Object.freeze([{height:319/460,foot:448/460},{height:379/460,foot:448/460}]);
 // Stable visual-only pseudo-randomness; never consumes combat RNG.
 function swordPose(cast,beat){let seed=(Math.imul((cast||1),0x9e3779b1)^Math.imul(beat||1,0x85ebca6b))>>>0;seed=Math.imul(seed^(seed>>>16),0x7feb352d)>>>0;seed=Math.imul(seed^(seed>>>15),0x846ca68b)>>>0;return (seed^(seed>>>16))&1;}
 // These casts already have a full battlefield performance; the banner stays
@@ -305,7 +307,7 @@ const heroSkillBadge=(id,slot)=>{
 function info(id,skills=[0,0,0]){
  const h=heroInfo(id),leaderText=typeof PaperSkillCopy==='undefined'?h.leader:PaperSkillCopy.leader(id,H[id].leader),quote=L.keeperQuote(id,keeperQuotes[id]),memo=quote?'<p class="keeper-memo"><small>'+L.t('infoGossip')+'</small>'+quote+'</p>':'';
  const stats=balanceMode?'<p>'+L.t('infoBalanceStats',{hp:h.hp,power:h.power,reach:id==='gunslinger'&&h.reach===P.fullBoardReach?L.t('infoFullBoard'):h.reach,delay:Number((h.delay*P.attackIntervalScale).toFixed(4))})+'</p>':'';
- return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">'+heroSkillBadge(id,'leader')+L.t('infoLeader')+escapeSkillText(leaderText)+'</p><p>'+heroSkillBadge(id,'main')+L.t('infoBasic',{name:h.basic})+'</p>'+h.moves.map(([title],i)=>{
+ return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">'+heroSkillBadge(id,'leader')+L.t('infoLeader')+escapeSkillText(leaderText)+'</p><p>'+heroSkillBadge(id,'main')+L.t('infoBasic',{name:h.basic})+' '+(L.isEn()?'Base attack interval: ':'基础攻击间隔：')+Number((h.delay*P.attackIntervalScale).toFixed(3))+(L.isEn()?'s.':'秒。')+'</p>'+h.moves.map(([title],i)=>{
   const level=skills[i]??0;
   return '<details><summary>'+heroSkillBadge(id,['passive','skill','ult'][i])+L.trackName(i,P.tracks[i])+' · '+title+(L.isEn()?' · ':'　')+'Lv.'+level+' / ' +HERO_SKILL_CAP+'</summary><p>'+skillUi(id,i,level)+'</p></details>';
  }).join('')+(id==='tinkerer'?'<p><a href="mechanical-review.html" target="_blank" rel="noopener">'+L.t('infoMechLink')+'</a></p>':'');
@@ -1120,16 +1122,32 @@ function skillLayer(board,type,p,at,{dst=null,seconds=.55,strip=null,drop=null,t
  return {node:n,a,t:at,end:at+seconds,follow};
 }
 
+// Measure the same optical height used by the actual standee, not a separate
+// viewport clamp. The idle atlas is 242 visible pixels in a 320px cell.
+function unitOpticalHeight(el){
+ const actor=el?.querySelector('.actor'),atlas=actor?.querySelector('.motion-frame');
+ if(atlas){const h=parseFloat(getComputedStyle(atlas).height);
+  if(h>0)return h*(el.dataset.hero==='swordsman'?242/320:1/PaperGrid.factor);}
+ const img=actor?.querySelector('img'),h=img?.getBoundingClientRect().height;
+ return h>0?h*(el?.dataset.hero==='swordsman'?634/640:1):0;
+}
+function swordOpticalHeight(board){return unitOpticalHeight(board.querySelector('[data-hero=swordsman].unit'));}
+window.PaperFootAnchor=Object.freeze({
+ // ROOT = projected logical foot, H = the actual optical standee height.
+ root:xy, height:unitOpticalHeight,
+ offset(root,H,lateral,up,facing=1){return [root[0]+lateral*H*facing,root[1]-up*H];},
+});
 // A detached paper impression reuses the hero's authored strike frame; it never changes unit placement or cadence.
 function swordReflection(board,point,dir,t,beat,counter=false,variant=0){
  const node=document.createElement('span'),seconds=counter?.27:.19,frame=PaperDuo.frame('swordsman','basic',.327);
  node.className='sword-reflection'+(counter?' counter':'');node.dataset.swordGhost=counter?'counter':'flash';node.dataset.beat=String(beat??0);
  node.setAttribute('aria-hidden','true');node.style.left=point[0]+'%';node.style.top=point[1]+'%';node.style.setProperty('--ghost-facing',dir);
- const ghostSrc=swordGhostArt[variant];
+ const ghostSrc=swordGhostArt[variant],optical=swordOpticalHeight(board);
+ let bounds={height:242/320,foot:299/320};
  if(!counter&&motionIsReady(motionImages.get(ghostSrc)||motionSheet(ghostSrc))){
   node.style.backgroundImage='url("'+ghostSrc+'")';
   node.style.backgroundSize='100% 100%';node.style.backgroundPosition='center bottom';
-  node.style.setProperty('--ghost-ratio','640 / 460');node.dataset.swordArt='strike-'+(variant+1);node.dataset.swordPose=String(variant+1);
+  node.style.setProperty('--ghost-ratio','640 / 460');node.dataset.swordArt='strike-'+(variant+1);node.dataset.swordPose=String(variant+1);bounds=swordGhostBounds[variant];
  }else if(frame&&motionIsReady(motionImages.get(frame.src)||motionSheet(frame.src))){
   node.style.backgroundImage='url("'+frame.src+'")';
   node.style.backgroundSize=(100*frame.cols)+'% '+(100*frame.rows)+'%';
@@ -1137,8 +1155,9 @@ function swordReflection(board,point,dir,t,beat,counter=false,variant=0){
   node.style.setProperty('--ghost-ratio',PaperGrid.aspect);node.dataset.swordArt='strike-frame';
  }else{
   node.style.backgroundImage='url("'+art('swordsman')+'")';
-  node.style.backgroundSize='contain';node.style.backgroundPosition='center bottom';node.dataset.swordArt='paper-fallback';
+  node.style.backgroundSize='contain';node.style.backgroundPosition='center bottom';node.dataset.swordArt='paper-fallback';bounds={height:634/640,foot:637/640};
  }
+ if(optical>0){node.style.height=(optical/bounds.height)+'px';node.style.setProperty('--ghost-foot',(100*bounds.foot)+'%');node.dataset.visibleHeight=String(optical);node.dataset.alphaHeight=String(bounds.height);}
  board.appendChild(node);
  const still=lessMotion.matches,max=counter?.79:.87;
  const a=node.animate(still?[{opacity:max*.64},{opacity:max*.69,offset:.48},{opacity:0}]:[
@@ -1154,6 +1173,7 @@ function dodgeReflection(board,u,p,dir,t){
  node.className='dodge-impression';node.dataset.dodgeGhost=u.id;node.setAttribute('aria-hidden','true');
  node.style.left=p[0]+'%';node.style.top=p[1]+'%';node.style.setProperty('--echo-dir',String(dir));
  node.style.setProperty('--echo-facing',String(-Math.sign(u.facingY)||1));node.style.setProperty('--echo-size',String((bodySize[u.id]||1)*1.18));
+ const optical=unitOpticalHeight(board.querySelector('#u'+u.key));if(optical>0)node.style.height=(optical*1.18)+'px';
  pic.src=art(u.id);pic.alt='';pic.draggable=false;node.append(pic);board.appendChild(node);
  const still=lessMotion.matches;
  const anim=node.animate(still?[{opacity:.75},{opacity:.85,offset:.28},{opacity:0}]:[
@@ -1429,7 +1449,7 @@ function feedback(e){
   const dir=opts.dir||Math.sign(to[0]-from[0])||1;
   const anchor=opts.follow===false?null:opts.anchor;
   scheduled.push({at:when,inkEnd:opts.lingering?0:when+Math.min(1.18,seconds),draw:t=>{
-   PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,active:opts.active,replace:opts.replace,settle:opts.settle,screen:opts.screen,overscan:opts.overscan,moving:opts.moving,radius:opts.radius,size:u.ally?(bodySize[u.id]||1):1,
+   PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,active:opts.active,replace:opts.replace,settle:opts.settle,screen:opts.screen,overscan:opts.overscan||action==='ult',moving:opts.moving,radius:opts.radius,actorKey:u.key,size:u.ally?(bodySize[u.id]||1):1,
     cue,id:a.id,potion:opts.potion,bonus:opts.bonus,key:(e.cast||0)*641+u.key*7+(e.index??e.step??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };

@@ -1532,7 +1532,7 @@ const Paper = (() => {
     case 'blossom':foes().forEach(q=>sleep(u,q,heroBudget.blossomSleep(z),true));return;
     case 'cleric':{
      team().forEach(q=>{
-      const duration=buffDuration(q,10),effect={until:t+duration};q.regenEffect=effect;q.regen=effect.until;emit('regen',u,q,0,0,{until:q.regen});
+      const duration=buffDuration(q,heroBudget.supportAudit.clericRegenSeconds),effect={until:t+duration};q.regenEffect=effect;q.regen=effect.until;emit('regen',u,q,0,0,{until:q.regen});
       buffTicks(duration,1,(fraction)=>{if(q.regenEffect===effect)heal(u,q,power*heroBudget.supportAudit.clericPulse(z)*fraction/heroBudget.effectScale('ult'));});
      });return;
     }

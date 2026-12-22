@@ -8,7 +8,7 @@ for(let rank=0;rank<=5;rank++){
  same(B.hunterPierceDamage(rank)+(cap?2*.45:0),3*g*2/3);
  same(B.iceTick('ult',rank)*(cap?7:5),8*g*(cap?1.56:1.40)*2/3);
  same(B.witchdoctor.basicPoisonTick(rank)*(cap?8:6),g*(cap?1.4:1.3));
- same(B.witchdoctor.rejuvenationHeal[rank]*6/.9+3*g,3.75*g);
+ same(B.witchdoctor.rejuvenationHeal[rank]*6/.9/1.48+3*g,3.75*g);
  same(B.witchdoctor.burstDamage[rank]+(cap?3*.24*8:0),8*g*2/3);
  same(B.alchemy.bombDamage[rank]*1.75,8*(cap?2:g)*2/3);
  const w=B.windUltParts(rank);

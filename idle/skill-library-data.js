@@ -62,7 +62,11 @@ const PaperSkillLibrary=(()=>{
  }
  function mechanicFor(id,slot,q,levels){
   const [kind,slug]=id.split(':');
-  if(kind==='hero')return levels[0]?.mechanic??q.mechanic;
+  if(kind==='hero'){
+   if(slot==='main')return q.mechanic+' 基础攻击间隔 '+Number((P.heroes[slug].delay*P.attackIntervalScale).toFixed(3))+' 秒。';
+   if(slot==='leader')return q.mechanic+(slug==='captain'?' 每层朗姆酒持续10秒。':'')+' 队长技无独立冷却。';
+   return levels[0]?.mechanic??q.mechanic;
+  }
  const card=P?.enemies.cards[slug];
   if(!card||slot==='main'||q.status==='concept')return q.mechanic;
   const latest=slot==='ult'?card.ult:card.skill;

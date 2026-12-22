@@ -46,9 +46,9 @@ const PaperSkillCopy=(()=>{
   const i18n=getI18n();
   if(i18n?.isEn()){
    const e=i18n.HEROES_EN?.[id];
-   return e?e.leaderName+': '+e.leaderBrief:detailed;
+   return e?e.leaderName+': '+e.leaderBrief+(id==='captain'?' Rum lasts 10s per stack.':'')+' No cooldown.':detailed;
   }
-  const name=detailed.split('｜')[0];return leaders[id]?name+'：'+leaders[id]:detailed;
+  const name=detailed.split('｜')[0];return leaders[id]?name+'：'+leaders[id]+(id==='captain'?' 每层10秒。':'')+' 无独立冷却。':detailed;
  };
  const PERCENT='([0-9.]+%)',NUMBER='([0-9.]+)',SEC='([0-9.]+) 秒',DOT='([0-9.]+) 点';
  const rule=(label,pattern,suffix='')=>({label,pattern:new RegExp(pattern),suffix});
@@ -107,8 +107,9 @@ const PaperSkillCopy=(()=>{
    return [label+' '+x+suffix];
   });
   const extra=level===budget.skillCap?(en?i18n.SKILL_COPY_EN?.additions?.[id]?.[i]:additions[id]?.[i]):'';
-  if(en)return base+(values.length?' '+values.join('; ')+'.':'')+(extra?' '+extra+'.':'');
-  return base+(values.length?' '+values.join('；')+'。':'')+(extra?' '+extra+'。':'');
+  const timing=budget.skillTiming?.(id,i,level,en)||'';
+  if(en)return base+(values.length?' '+values.join('; ')+'.':'')+(extra?' '+extra+'.':'')+(timing?' '+timing:'');
+  return base+(values.length?' '+values.join('；')+'。':'')+(extra?' '+extra+'。':'')+(timing?' '+timing:'');
  }
  function changes(budget,id,slot,upgrade){
   if(!upgrade)return [];
