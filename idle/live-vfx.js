@@ -41,7 +41,7 @@
   for(const effect of s.list){
    const {cue,id,key,t,end}=effect,age=Math.max(0,time-t),duration=end-t,clip=Math.min(1,age/duration);
    const opticalBody=optical(effect),body=opticalBody||Math.min(148,Math.max(44,(effect.size??1)*Math.min(.235*h,.25*w)));
-   const fx={cue,id,key,bonus:effect.bonus,edge:effect.edge?px(effect.edge):null,potion:effect.potion,potions:effect.potions,index:effect.index,batchSize:effect.batchSize,age,duration,opticalBody,worldLength:effect.worldLength,worldWidth:effect.worldWidth,phase:still&&cue!=='wind-line'&&cue!=='wind-vortex'?.59:effect.settle?Math.min(1,Math.min(clip,age/.9)*.8+clip*.2):clip,body,p:px(effect.anchor?.()||effect.p),from:px(effect.from||effect.p),to:px(effect.toAnchor?.()||effect.to||effect.p),rX:w*.114*(effect.radius??2.8),rY:h*.156/.87*(effect.radius??2.8),dir:effect.dir||1,still,low,w,h};
+   const fx={cue,id,key,bonus:effect.bonus,edge:effect.edge?px(effect.edge):null,stern:effect.stern?px(effect.stern):null,footprint:effect.footprint?.map(px),potion:effect.potion,potions:effect.potions,index:effect.index,batchSize:effect.batchSize,age,duration,opticalBody,worldLength:effect.worldLength,worldWidth:effect.worldWidth,phase:still&&cue!=='wind-line'&&cue!=='wind-vortex'?.59:effect.settle?Math.min(1,Math.min(clip,age/.9)*.8+clip*.2):clip,body,p:px(effect.anchor?.()||effect.p),from:px(effect.from||effect.p),to:px(effect.toAnchor?.()||effect.to||effect.p),rX:w*.114*(effect.radius??2.8),rY:h*.156/.87*(effect.radius??2.8),dir:effect.dir||1,still,low,w,h};
    if(effect.moving)fx.p=[mix(fx.from[0],fx.to[0],clip),mix(fx.from[1],fx.to[1],clip)];
    if(effect.screen&&scene){fx.p=[scene.left-rect.left+scene.width/2,scene.top-rect.top+scene.height/2];fx.rX=scene.width/2;fx.rY=scene.height/2;}
    ctx.save();

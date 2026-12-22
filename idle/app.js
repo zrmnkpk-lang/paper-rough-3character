@@ -1616,11 +1616,12 @@ function feedback(e){
   ink('axe-lifesteal',q,.45,{p:where,anchor:()=>xy(q),replace:'axe-heal:'+q.key},startAt);return;
  }
  if(kind==='captainShip'){
-  const {start,end,width,duration}=e,from=xy(start),to=xy(end);
+  const {start,end,width,length,hull,duration}=e,from=xy(start),to=xy(end);
   const dx=end.x-start.x,dy=end.y-start.y,n=Math.hypot(dx,dy)||1;
-  const edge=xy({x:start.x+dy*width/(2*n),y:start.y-dx*width/(2*n)});
+  const project=(along,cross)=>xy({x:start.x+(dx*along+dy*cross)/n,y:start.y+(dy*along-dx*cross)/n});
+  const edge=project(0,width/2),stern=project(-length,0),footprint=hull.map(([along,cross])=>project(along,cross));
   scheduled.push({at,inkEnd:at+duration,draw:t=>{
-   PaperBattleInk.add(board,{cue:'captain-ship',id:a.id,key:e.cast,size:1,p:from,from,to,edge,
+   PaperBattleInk.add(board,{cue:'captain-ship',id:a.id,key:e.cast,size:1,p:from,from,to,edge,stern,footprint,
     dir:Math.sign(to[0]-from[0])||1,moving:true,overscan:true,t,end:t+duration,finish:true});
    return null;
   }});

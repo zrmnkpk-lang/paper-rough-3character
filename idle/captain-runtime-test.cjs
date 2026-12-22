@@ -31,11 +31,11 @@ function scene({lead='captain',levels=[1,1,1],ids=['captain','cleric','ember'],p
  a.deepEqual(chanted.filter(e=>e.kind==='rumApply').map(e=>e.v),[u.key,weak.key]);
  a.equal(u.rum.length,2);a.equal(other.rum.length,1);
  near(u.rum[0].until,10);a.ok(u.rum[1].until>10);
- const oldWeak=weak.hp;run(.55);near(weak.hp-oldWeak,u.power*.108,'first rum heal tick');
+ const oldWeak=weak.hp;run(.55);near(weak.hp-oldWeak,u.power*K.healPerSecond[1],'first rum heal tick');
  const getThird=cast('skill').concat(run(.55));
  a.equal(getThird.filter(e=>e.kind==='rumBurst').length,2);
  const actual=getThird.find(e=>e.kind==='heal'&&e.v===weak.key&&e.action==='skill'&&e.amount>20);
- a.ok(actual);near(actual.delta,u.power*1.3,'third layer burst, unaffected by skill heal normalization');
+ a.ok(actual);near(actual.delta,u.power*K.burstHeal[1],'third layer burst, unaffected by skill heal normalization');
  a.equal(u.rum.length,3);a.equal(weak.rum.length,3);
  const repeated=cast('skill').concat(run(.55));a.ok(!repeated.some(e=>e.kind==='rumBurst'),'refreshing a full stack cannot burst again');
  a.equal(u.rum.length,3);a.ok(u.rum.every(x=>x.until>10));
@@ -48,25 +48,43 @@ for(const [lv,cd] of [[1,8],[2,7],[3,6],[4,5],[5,4.5]]){
 }
 {
  const {u,friends,foes,run,cast}=scene({levels:[1,1,5]});
- Object.assign(friends[0],{x:1.10,y:5.6});
- Object.assign(friends[1],{x:4.11,y:5.7});
- foes.forEach((f,i)=>Object.assign(f,{x:[2.6,1.10,4.11][i],y:[3.2,1.8,.8][i]}));
- cast('ult');const events=run(3.2),route=events.find(e=>e.kind==='captainShip');
- near(route.width,3);near(route.start.x,u.x);near(route.start.y,6.2);a.ok(route.end.y<P.arena.y0);
+ Object.assign(friends[0],{x:2.60,y:5.6});
+ Object.assign(friends[1],{x:3.66,y:5.7});
+ foes.forEach((f,i)=>Object.assign(f,{x:[2.6,1.55,3.66][i],y:[3.2,1.8,.8][i]}));
+ cast('ult');const events=run(8),route=events.find(e=>e.kind==='captainShip');
+ near(route.width,2.1);near(route.length,5.6);near(route.start.x,u.x);near(route.start.y,6.2);a.ok(route.end.y<P.arena.y0);
  const distance=Math.hypot(route.end.x-route.start.x,route.end.y-route.start.y);
  near(route.duration,Math.max(1.2,distance/5.6)/.7);
  const shipSpeed=distance/route.duration;
 
  const hit=events.filter(e=>e.kind==='hit'&&e.action==='ult'),round=events.filter(e=>e.kind==='rumApply'&&e.action==='ult');
- a.deepEqual(hit.map(e=>e.v),foes.slice(0,2).map(q=>q.key),'exact cross-lane edge included; outside excluded');
+ a.deepEqual(hit.map(e=>e.v),foes.slice(0,2).map(q=>q.key),'exact maximum ship hull edge included; outside excluded');
  a.ok(hit.every(e=>Math.abs(-e.delta-u.power*P.heroBudget.captain.shipDamage[5])<1e-6));a.ok(hit[0].at>route.at&&hit[1].at>hit[0].at);
  for(const [i,e] of hit.entries()){
-  const expected=route.at+(route.start.y-foes[i].y)/shipSpeed;
+  const expected=route.at+(route.start.y-foes[i].y+(i===1?2.352:0))/shipSpeed;
   a.ok(e.at>=expected-1e-8&&e.at<=expected+.05+1e-8,'damage arrives when the slower bow reaches the target');
  }
 
  a.deepEqual(round.map(e=>e.v),[friends[0].key,u.key]);a.ok(round[0].at<hit[0].at);
  events.filter(e=>e.kind==='stun').forEach(e=>near(e.until-e.at,2.5));
+}
+{ // Small skill delivers ten independent heals, using the shared passive amount.
+ const {u,friends,run,cast}=scene({lead:'cleric',levels:[1,1,1]});
+ u.hp=50000;friends[0].hp=40000;friends[1].hp=60000;
+ const old=u.hp,partner=friends[0],oldPartner=partner.hp;
+ cast('skill');run(10.6);
+ near(u.hp-old,u.power*K.healPerSecond[1]*10);
+ near(partner.hp-oldPartner,u.power*K.healPerSecond[1]*10);
+}
+{ // A target can escape the thin bow before the widest part reaches it.
+ const {u,foes,run,cast}=scene({lead:'cleric'});
+ foes.forEach((q,i)=>Object.assign(q,{x:[2.6,3.55,4.0][i],y:[3.2,3.0,1.0][i]}));
+ cast('ult');const route=run(.65).find(e=>e.kind==='captainShip');a.ok(route);
+ const speed=Math.hypot(route.end.x-route.start.x,route.end.y-route.start.y)/route.duration;
+ const first=run((route.start.y-foes[1].y+.1)/speed+.05);
+ a.ok(!first.some(e=>e.kind==='captainShipHit'&&e.v===foes[1].key),'side of the pointed bow does not hit');
+ foes[1].x=4.2;
+ a.ok(!run(9).some(e=>e.kind==='captainShipHit'&&e.v===foes[1].key),'escaping before the hull widens avoids the hit');
 }
 let misses=0;
 for(let seed=1;seed<=96;seed++){

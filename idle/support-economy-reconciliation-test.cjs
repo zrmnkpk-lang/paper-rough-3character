@@ -21,7 +21,7 @@ for(let l=0;l<=5;l++){
  const a=B.axeman,v=a.cleaveVulnerable[l];
  eq(a.cleaveDamage[l]*(1+v)+v*8,3*g);
  eq(a.spinDamage[l]*4,8*(l===5?2:g)*2/3*1.16);
- eq(B.captain.shipDamage[l]+B.captain.shipStun[l]*.45+(.15*.75*5+.06*10/.9)/3,u*2/3);
+ eq(B.captain.shipDamage[l]+B.captain.shipStun[l]*.45+B.captain.shipRumAllowance*g,u*.75);
  const [duration,raw]=B.druidVines(l);
  if(l===5)eq(raw*1.6*5,B.druidVines(4)[1]*1.6*3);
  else eq(raw*1.6/(1+.05*duration)+duration*.375,u*2/3);

@@ -81,14 +81,21 @@ const PaperHeroBudget=(()=>{
   smallCooldown:Object.freeze([10,10,9,8,7,7]),smallBottles:3,capstoneBottles:4,
   radius:2,bombDamage:rankBudget((g,l)=>fixedAreaUlt*(l===5?2:g)/(1+.15*5)),bonusPerType:.15
  });
+ // Fleet geometry is shared by collision and the renderer, in battlefield units.
+ // Longitudinal coordinates are relative to the bow; the sail and wake are not solid.
+ const shipScale=.7,shipArtLength=8*shipScale,shipWidth=3*shipScale;
+ const shipHull=Object.freeze([[0,0],[-.19,.40],[-.42,.50],[-.75,.42],[-.85,.26],[-.85,-.26],[-.75,-.42],[-.42,-.50],[-.19,-.40]].map(([a,b])=>Object.freeze([a*shipArtLength,b*shipWidth])));
+ const shipStun=Object.freeze([1.5,1.5,1.75,2,2.25,2.5]);
  const captain=Object.freeze({
   rumSeconds:10,rumCap:3,missChance:.20,
   mitigation:Object.freeze([.15,.15,.16,.17,.18,.19]),
-  healPerSecond:Object.freeze([.06,.06,.07,.085,.10,.10].map(v=>v*sustainedBenefitPremium(10))),
-  burstHeal:Object.freeze([1.3,1.3,1.6,1.9,2.2,2.3]),
+  healPerSecond:Object.freeze([.084375,.084375,.10546875,.1265625,.14765625,.16875].map(v=>v*sustainedBenefitPremium(10))),
+  burstHeal:Object.freeze([1.8,1.8,2.25,2.7,3.15,3.6]),
   chantCooldown:Object.freeze([8,8,7,6,5,4.5]),
-  rear:2,shipWidth:3,shipDamage:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*g*(2/3)-[1.5,1.5,1.75,2,2.25,2.5][l]*.45-(.15*5*.75+.06*10/.9)/3)),
-  shipStun:Object.freeze([1.5,1.5,1.75,2,2.25,2.5])
+  // Narrow moving ship: two-target planning tier (75% each). Reserve stun
+  // and conditional Rum distribution separately; these are not guaranteed hits.
+  rear:2,shipScale,shipArtLength,shipWidth,shipHull,shipStun,
+  shipRumAllowance:.325,shipDamage:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*g*.75-shipStun[l]*EFFECT_BUDGET.stun-.325*g))
  });
  const rumDamageFactor=layers=>layers.reduce((remaining,layer)=>remaining*(1-captain.mitigation[level(layer.rank)]),1);
  const axeman=Object.freeze({
@@ -481,7 +488,7 @@ const PaperHeroBudget=(()=>{
      capstone='基础冷却缩短至 '+sec(captain.chantCooldown[5])+'。';
     }
     if(i===2){
-     mechanic='幽灵船从船长身后 '+captain.rear+' 单位处出现，沿直线冲向敌方并驶出战场，航道全宽 '+captain.shipWidth+' 单位。每名被经过的友军获得 1 层朗姆酒；每名被撞到的敌人受到 '+pct(captain.shipDamage[l])+' 攻击力伤害并眩晕 '+sec(captain.shipStun[l])+'。同一单位只结算一次。';
+     mechanic='幽灵船从船长身后 '+captain.rear+' 单位处出现，沿直线冲向敌方并驶出战场，船体水面最宽 '+Number(captain.shipWidth.toFixed(2))+' 单位，按实际船体轮廓碰撞（船帆、尾浪不计）。每名被经过的友军获得 1 层朗姆酒；每名被撞到的敌人受到 '+pct(captain.shipDamage[l])+' 攻击力伤害并眩晕 '+sec(captain.shipStun[l])+'。同一单位只结算一次。';
      capstone='撞击造成 '+pct(captain.shipDamage[5])+' 攻击力伤害，眩晕延长至 '+sec(captain.shipStun[5])+'。';
     }
     break;
@@ -675,7 +682,7 @@ const PaperHeroBudget=(()=>{
    druid:[pair('每'+rules.druidWardInterval+'秒触发；护盾'+sh+'秒','Every '+rules.druidWardInterval+'s; Shield '+sh+'s'),dur('荆棘','Thorns',rules.druidThornSeconds),dur('缠绕','Bind',druidVines(l)[0])],
    bard:[pair('每'+bard.basicInterval+'次普攻；进攻音符'+bard.toneAttackSeconds+'秒','Every '+bard.basicInterval+' basics; attack note '+bard.toneAttackSeconds+'s'),dur('急速','Haste',bard.hasteSeconds),pair('引导'+bard.chordDuration[l]+'秒，每'+bard.chordTick+'秒一拍','Channel '+bard.chordDuration[l]+'s; every '+bard.chordTick+'s')],
    nightwatch:[dur('触发护盾','Triggered Shield',sh),pair('嘲讽'+rules.nightwatchTauntSeconds+'秒；护盾'+sh+'秒','Taunt '+rules.nightwatchTauntSeconds+'s; Shield '+sh+'s'),pair('嘲讽'+rules.nightwatchQuakeTaunt+'秒；条件眩晕'+rules.nightwatchQuakeStun+'秒','Taunt '+rules.nightwatchQuakeTaunt+'s; conditional Stun '+rules.nightwatchQuakeStun+'s')],
-   captain:[dur('每层朗姆酒','Rum per stack',captain.rumSeconds),dur('朗姆酒','Rum',captain.rumSeconds),pair('航行随距离；朗姆酒'+captain.rumSeconds+'秒；眩晕'+captain.shipStun[l]+'秒','Travel varies; Rum '+captain.rumSeconds+'s; Stun '+captain.shipStun[l]+'s')],
+   captain:[dur('每层朗姆酒','Rum per stack',captain.rumSeconds),dur('朗姆酒','Rum',captain.rumSeconds),pair('船体最宽'+Number(captain.shipWidth.toFixed(2))+'；航行随距离；朗姆酒'+captain.rumSeconds+'秒；眩晕'+captain.shipStun[l]+'秒','Hull width '+Number(captain.shipWidth.toFixed(2))+'; travel varies; Rum '+captain.rumSeconds+'s; Stun '+captain.shipStun[l]+'s')],
    alchemist:[dur('药剂','Brew',alchemy.potionSeconds),dur('各药剂','Each brew',alchemy.potionSeconds),f?dur('即时爆炸；药剂刷新至','Instant blast; refresh brews to',alchemy.potionSeconds):instant],
    blossom:[dur('易伤','Vulnerability',rules.blossomMarkSeconds),dur('虚弱','Weakness',rules.blossomWeakSeconds),dur('沉睡','Sleep',num(blossomSleep(l)))],
    witchdoctor:[dur('每层中毒','Poison per stack',f?witchdoctor.poisonCapDuration:witchdoctor.poisonDuration),pair('回春'+witchdoctor.rejuvenationDuration+'秒，每'+witchdoctor.rejuvenationTick+'秒1次；附毒按被动时长','Rejuvenation '+witchdoctor.rejuvenationDuration+'s; every '+witchdoctor.rejuvenationTick+'s; poison follows passive'),f?pair('即时引爆；新增毒层按被动时长','Instant burst; new stacks follow passive duration'):instant],

@@ -1193,17 +1193,34 @@ const Paper = (() => {
     const start={x:u.x-captainKit.rear*dx,y:u.y-captainKit.rear*dy};
     const xExit=dx>clockEps?(arena.x1-u.x)/dx:dx<-clockEps?(arena.x0-u.x)/dx:Infinity;
     const yExit=dy>clockEps?(arena.y1-u.y)/dy:dy<-clockEps?(arena.y0-u.y)/dy:Infinity;
-    const reach=captainKit.rear+Math.max(0,Math.min(xExit,yExit))+2.15;
+    const reach=captainKit.rear+Math.max(0,Math.min(xExit,yExit))+captainKit.shipArtLength+2.15;
     const end={x:start.x+reach*dx,y:start.y+reach*dy},duration=Math.max(1.2,reach/5.6)/.7,rank=level(u.skills[2]);
     const route={u,start,dx,dy,reach,duration,time:t,head:0,seen:new Set(),prior:new Map(),action,cast,credited,hit,rank};
     for(const q of units)if(q.hp)route.prior.set(q.key,shipCoords(route,q));
     ships.push(route);
-    emit('captainShip',u,u,0,0,{start,end,width:captainKit.shipWidth,duration,src:start,dst:end});
+    emit('captainShip',u,u,0,0,{start,end,width:captainKit.shipWidth,length:captainKit.shipArtLength,hull:captainKit.shipHull,duration,src:start,dst:end});
    });
   }
   function shipCoords(route,q){
    const x=q.x-route.start.x,y=q.y-route.start.y;
    return [x*route.dx+y*route.dy,x*route.dy-y*route.dx];
+  }
+  // Clip relative target motion against every edge of the same convex hull
+  // that is projected under the sprite. This also catches moving targets and
+  // front/tail contacts between simulation ticks, without a hidden wide lane.
+  function shipContact(a,b){
+   let lo=0,hi=1;
+   const polygon=captainKit.shipHull;
+   for(let i=0;i<polygon.length;i++){
+    const p=polygon[i],q=polygon[(i+1)%polygon.length],dx=q[0]-p[0],dy=q[1]-p[1];
+    const side=v=>dx*(v[1]-p[1])-dy*(v[0]-p[0]);
+    const x=side(a),y=side(b),d=y-x;
+    if(Math.abs(d)<clockEps){if(x < -clockEps)return false;continue;}
+    const t=(-clockEps-x)/d;
+    if(d>0)lo=Math.max(lo,t);else hi=Math.min(hi,t);
+    if(lo>hi+clockEps)return false;
+   }
+   return true;
   }
   function advanceShips(){
    for(let i=ships.length-1;i>=0;i--){
@@ -1214,10 +1231,7 @@ const Paper = (() => {
      if(!q.hp||w.seen.has(q.key))continue;
      const now=shipCoords(w,q),old=w.prior.get(q.key)||now;
      w.prior.set(q.key,now);
-     const along=interval(old[0]-w.head,now[0]-head,-.9,0);
-     const cross=interval(old[1],now[1],-captainKit.shipWidth/2,captainKit.shipWidth/2);
-     const path=interval(old[0],now[0],0,w.reach);
-     if(!along||!cross||!path||Math.max(along[0],cross[0],path[0])>Math.min(along[1],cross[1],path[1])+clockEps)continue;
+     if(!shipContact([old[0]-w.head,old[1]],[now[0]-head,now[1]]))continue;
      w.seen.add(q.key);
      if(q.ally){serveRum(w.u,q);continue;}
      if(q.immune>t)continue;

@@ -2,11 +2,17 @@
 const assert=require('node:assert/strict'),{chromium}=require('playwright'),path=require('node:path');
 const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.join(__dirname,'index.html')).href+'?balance=official';
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox','--allow-file-access-from-files']});
+ const pack=process.env.CHROME_PACKAGE?(await import(process.env.CHROME_PACKAGE)).default:null;
+ const browser=await chromium.launch({executablePath:pack?await pack.executablePath():process.env.CHROME||undefined,args:pack?pack.args:['--no-sandbox','--allow-file-access-from-files']});
  try{
   for(const width of [1440,390]){
    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:width===390?'reduce':'no-preference'}),errs=[];
-   page.on('pageerror',error=>errs.push(error.message));await page.goto(url);
+   page.on('pageerror',error=>errs.push(error.message));
+   if(process.env.STAGED_CAPTAIN_TEST)await page.route(new URL('.',url).href+'**',async route=>{
+    const fs=require('fs'),rel=decodeURIComponent(new URL(route.request().url()).pathname.split('/idle/')[1]||'index.html'),file=path.join(__dirname,rel);
+    if(fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({path:file});return route.continue();
+   });
+   await page.goto(url);
    assert.equal(await page.evaluate(()=>typeof PaperLiveInk.captain),'function');
    const result=await page.evaluate(async()=>{
     r=P.startSquad('captain',['captain','cleric','ember']);r.enemySeed=23;
@@ -14,12 +20,12 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
     field(true);cancelAnimationFrame(tick);
     const u=b.units.find(q=>q.id==='captain'),friends=b.units.filter(q=>q.ally&&q!==u),foes=b.units.filter(q=>!q.ally);
     for(const q of b.units)Object.assign(q,{hp:100000,max:100000,reach:20,cd:200,skill:200,rage:0});
-    Object.assign(u,{x:2.6,y:4.20});Object.assign(friends[0],{x:1.10,y:5.60,hp:60000});Object.assign(friends[1],{x:4.11,y:5.70});
-    foes.forEach((q,i)=>Object.assign(q,{x:[2.60,1.10,4.11][i],y:[3.20,1.80,.80][i]}));
-    const sprite=new Image();sprite.src='assets/combat-vfx/captain-fleet-hull.webp?v=1';await sprite.decode();
+    Object.assign(u,{x:2.6,y:4.20});Object.assign(friends[0],{x:2.60,y:5.60,hp:60000});Object.assign(friends[1],{x:3.66,y:5.70});
+    foes.forEach((q,i)=>Object.assign(q,{x:[2.60,1.55,3.66][i],y:[3.20,1.80,.80][i]}));
+    const sprite=new Image();sprite.src='assets/combat-vfx/captain-fleet-hull.webp?v=1';await sprite.decode().catch(e=>{throw Error("hull: "+e)});
     const events=[],pixels={},seen=new Set(),rays=[],positions=[],cups=[];let tossFrames=0;
-    await motionSheet(captainTossArt).decode();
-    await Promise.all(['tankard','splash','bubbles'].map(async k=>{const img=new Image();img.src='assets/vfx/captain-rum/'+k+'.webp?v=foam1';await img.decode()}));
+    await motionSheet(captainTossArt).decode().catch(e=>{throw Error("throw: "+e)});
+    await Promise.all(['tankard','splash','bubbles'].map(async k=>{const img=new Image();img.src='assets/vfx/captain-rum/'+k+'.webp?v=foam1';await img.decode().catch(e=>{throw Error(k+": "+e)})}));
     let paintedHull=0;const hullScales=[];let expectedHullScale=0;
     const realAdd=PaperBattleInk.add,realPaint=PaperLiveInk.captain;
     PaperBattleInk.add=(board,props)=>{
@@ -29,7 +35,7 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
     };
     PaperLiveInk.captain=(ctx,f)=>{
      if(f.cue==='captain-ship'){
-      positions.push(f.p);expectedHullScale=3*Math.min(180,Math.max(99,f.body*1.49))/178;
+      positions.push(f.p);expectedHullScale=Math.hypot(f.stern[0]-f.from[0],f.stern[1]-f.from[1])/384;
       if(!ctx.__fleetSpy){
        const draw=ctx.drawImage.bind(ctx);
        ctx.drawImage=(art,...args)=>{if(art instanceof HTMLImageElement&&art.src.includes('captain-fleet-hull')){
@@ -59,7 +65,7 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
     }
     run(.08);
     const badge=()=>document.querySelector('#u'+u.key+' [data-status="rum"]');
-    await badge().querySelector('img').decode();
+    await badge().querySelector('img').decode().catch(e=>{throw Error('badge: '+e)});
     const states=[{count:badge().innerText,full:badge().dataset.full}];
     cast(u,'skill');run(b.time+.50);states.push({count:badge().innerText,full:badge().dataset.full});
     cast(u,'skill');run(b.time+.50);states.push({count:badge().innerText,full:badge().dataset.full,title:badge().title});
@@ -83,10 +89,10 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
     assert(final.cues.includes(cue)&&final.pixels[cue]>(cue==='captain-ship'?140:1),cue+': '+JSON.stringify(final));
    assert.deepEqual(final.states.map(s=>[s.count,s.full]),[['1','false'],['2','false'],['3','true']]);assert.match(final.states[2].title,/20%.*打空/);
    assert.ok(final.paintedHull>1,'painted hull decoded and rendered along route');
-   assert.ok(final.hullScales.every(q=>Math.abs(q-1)<1e-6),'the artwork is exactly three times its previous drawn size');
+   assert.ok(final.hullScales.every(q=>Math.abs(q-1)<1e-6),'the artwork is scaled to the projected hull geometry');
    assert.ok(Math.abs(final.rays[0].duration-final.shipDuration)<1e-8,'art and hit timing share the same travel duration');
 
-   assert.equal(final.width,3);assert.equal(final.rays.length,1);assert.deepEqual(final.rays[0].from,final.from);assert.deepEqual(final.rays[0].to,final.to);
+   assert.ok(Math.abs(final.width-2.1)<1e-8);assert.equal(final.rays.length,1);assert.deepEqual(final.rays[0].from,final.from);assert.deepEqual(final.rays[0].to,final.to);
    assert(final.positions.at(-1)[0]>final.positions[0][0]+100,'ship crossed the field in actual drawn frames');
    assert.deepEqual(final.hit,final.expectedHit);assert.deepEqual(final.buff,final.expectedBuff);assert(final.miss);
    assert(final.tossFrames>0,'dedicated cup throw pose sampled');assert.equal(final.cups.length,final.applications,'one cup per real allocation');assert(final.cups.every(c=>c.duration>=.399&&c.duration<=.661));assert.equal(final.screen,width);assert.deepEqual(errs,[]);

@@ -108,13 +108,34 @@
  }
  function hull(c,f,p,fade){
   const [x,y]=f.p,[fx,fy]=f.from,[tx,ty]=f.to;
-  const dir=Math.sign(tx-fx)||f.dir,b=f.body,dim=Math.min(180,Math.max(99,b*1.49)),k=dim/178;
-  const bob=f.still?0:Math.sin(T*p*1.6)*2.6,flutter=f.still?0:Math.sin(T*p*3.2),pitch=f.still?0:Math.sin(T*p*1.6)*.018;
-  const angle=clamp(Math.abs(ty-fy)/Math.max(1,Math.abs(tx-fx)))*Math.sign((ty-fy)*dir)*.16;
-  // Enlarge only the artwork around the prow. The bounded wake still shows the original hit lane.
-  c.save();c.translate(x,y+bob);c.scale(dir*k*3,k*3);
-  // Bow is at the hit front; the visible hull and wake are behind it.
-  c.rotate(angle+pitch);
+  const dir=Math.sign(tx-fx)||f.dir,b=f.body;
+  const length=f.stern?Math.hypot(f.stern[0]-fx,f.stern[1]-fy):384*3*Math.min(180,Math.max(99,b*1.49))/178*.7;
+  const k=length/384,flutter=f.still?0:Math.sin(T*p*3.2);
+  // The painted contact surface is the exact collision polygon, translated
+  // with the simulation bow. Sails and trailing foam remain decorative.
+  if(f.footprint){
+   c.save();c.beginPath();f.footprint.forEach((q,i)=>c[i?'lineTo':'moveTo'](x+q[0]-fx,y+q[1]-fy));c.closePath();
+   const g=c.createLinearGradient(x,y,x+(f.stern[0]-fx),y+(f.stern[1]-fy));
+   g.addColorStop(0,rgba(foam,fade*.23));g.addColorStop(.43,rgba(teal,fade*.18));g.addColorStop(1,rgba(blue,fade*.06));
+   c.fillStyle=g;c.fill();c.clip();
+   // Soft translucent water and irregular foam slivers, not a flat GUI polygon.
+   const tide=f.still?0:p*2.2,pts=f.footprint.map(q=>[x+q[0]-fx,y+q[1]-fy]);
+   for(let i=0;i<pts.length;i++){
+    const a=pts[i],b=pts[(i+1)%pts.length],n=f.low?4:8;
+    for(let j=0;j<n;j++){
+     const r=random(f.key+i*31+j*11),v=(j/n+tide*.12+r*.11)%1,xx=mix(a[0],b[0],v),yy=mix(a[1],b[1],v);
+     const step=Math.min(.16,.04+r*.09),ex=mix(a[0],b[0],Math.min(1,v+step)),ey=mix(a[1],b[1],Math.min(1,v+step));
+     c.beginPath();c.moveTo(xx,yy);c.quadraticCurveTo((xx+ex)/2,(yy+ey)/2-2-r*4,ex,ey);
+     c.strokeStyle=rgba(foam,fade*(.25+r*.44));c.lineWidth=.8+r*2;c.stroke();
+     haze(c,xx,yy,6+r*13,2+r*5,teal,fade*.18);
+    }
+   }
+   c.restore();
+  }
+  // Artwork is world-sized, pointed along the projected path; its waterline
+  // and bow are anchored (no visual bob or independent size multiplier).
+  const angle=Math.atan2((ty-fy)*dir,Math.abs(tx-fx));
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(dir*k,k);
   if(shipArt.complete&&shipArt.naturalWidth){
    const width=384,height=width*shipArt.naturalHeight/shipArt.naturalWidth;
    // Sprite tip is at .985 of width and foam waterline at .93 of height.
@@ -124,7 +145,7 @@
    c.restore();return;
   }
   // Immediate fallback until the sprite decodes or if artwork is unavailable.
-  c.translate(-79,-1);c.globalAlpha=fade*.91;
+  c.scale(384/178,384/178);c.translate(-79,-1);c.globalAlpha=fade*.91;
   haze(c,-12,-35,111,76,teal,.29);haze(c,-31,-9,127,30,blue,.61);
   c.lineJoin='round';
   for(const [ma,h,ex] of [[-55,69,-73],[-9,103,27],[35,78,65]]){
