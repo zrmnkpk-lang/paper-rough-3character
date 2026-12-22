@@ -2,8 +2,8 @@
 const P=Paper,L=PaperI18n,A=document.querySelector('#app'),D=document.querySelector('#help');
 const English=typeof PaperEnglishUI==='undefined'?null:PaperEnglishUI,EN=!!English;
 const Sound=typeof PaperGameAudio==='undefined'?null:PaperGameAudio;
-const skillPreview=PaperSkillPreview.parse(location.search);
-let previewHero=null,previewStart=0,previewEnd=0,previewRank=1,previewArmed=false;
+let skillPreview=PaperSkillPreview.parse(location.search);
+let previewHero=null,previewStart=0,previewEnd=0,previewRank=0,previewArmed=false,previewCastDone=false,previewStats=null;
 const balanceOption=EN?'official':new URLSearchParams(location.search).get('balance');
 const manualBalance=balanceOption==='draft';
 const selectedBalance=manualBalance||balanceOption===null&&PaperBalance.getAutoApply()?PaperBalance.inspectDraft(P):null;
@@ -876,29 +876,84 @@ function syncMechArt(u,node,t){
  node.style.setProperty('--mech-tilt',Math.max(-.27,Math.min(.27,Math.atan2(dy,Math.max(3,Math.abs(dx)))))*effort+'rad');
  node.style.setProperty('--mech-kick',(dx<0?1:-1)*(lessMotion.matches?0:recoil)+'px');
 }
-function startSkillPreview(){
+// A preview session owns an isolated campaign. Changing selections rebuilds
+// the sandbox but never starts a cast until the player chooses Release.
+function startSkillPreview(play=true){
  const {id,slot}=skillPreview;
  cancelAnimationFrame(tick);
  r=PaperSkillPreview.create(P,id,slot,previewRank);field(true);
  previewHero=PaperSkillPreview.arrange(b,id,slot);
  previewStart=b.time;visual=b.time;previewEnd=b.time+PaperSkillPreview.duration(id,slot);
- previewArmed=false;paused=false;
+ previewArmed=false;previewCastDone=false;previewStats={hit:0,damage:0,heal:0,shield:0};paused=play!==true;
+ if(paused){cancelAnimationFrame(tick);Stage?.pause();}else Stage?.resume();
  for(const q of b.units) shown[q.key]={...q,shieldPeak:q.shield};
- sync();
- document.querySelector('#live-preview-play').textContent=L.t('previewReplay');
- document.querySelector('#live-preview-state').textContent='';
+ paint();sync();
+ refreshPreviewControls(paused?'ready':'playing');
+}
+const previewSlotKeys={main:'previewSlotMain',leader:'previewSlotLeader',passive:'previewSlotPassive',skill:'previewSlotSkill',ult:'previewSlotUlt'};
+function previewSkillName(id,slot){
+ if(slot==='main')return heroInfo(id).basic;
+ if(slot==='leader')return heroInfo(id).leader.split(/[｜:：]/)[0];
+ const i={passive:0,skill:1,ult:2}[slot];
+ return L.heroSkillName(id,i,H[id].moves[i][0]);
+}
+function refreshPreviewControls(state){
+ const bar=document.querySelector('.skill-playback-bar');if(!bar)return;
+ const {id,slot}=skillPreview,observe=PaperSkillPreview.isObservation(slot);
+ bar.querySelector('#live-preview-rank').disabled=slot==='leader'; // passive level may modify basic attacks
+ bar.querySelector('#live-preview-play').textContent=L.t(state==='ready'?(observe?'previewObserve':'previewRelease'):'previewReplay');
+ bar.querySelector('#live-preview-pause').disabled=state==='ready'||state==='done';
+ bar.querySelector('#live-preview-pause').textContent=L.t(paused?'battleResume':'battlePause');
+ bar.querySelector('#live-preview-state').textContent=L.t(state==='ready'?'previewReady':state==='done'?'previewDone':'previewPlaying');
+ bar.querySelector('#live-preview-detail').textContent=slot==='leader'?PaperSkillCopy.leader(id,H[id].leader,P.heroBudget):slot==='main'?L.t('infoBasic',{name:heroInfo(id).basic}):PaperSkillCopy.brief(P.heroBudget,id,{passive:0,skill:1,ult:2}[slot],previewRank);
+ const f=bar.querySelector('#live-preview-stats'),z=previewStats;
+ f.textContent=z?L.t('previewStats',{hit:z.hit,damage:Math.round(z.damage),heal:Math.round(z.heal),shield:Math.round(z.shield)}):'';
 }
 function installSkillPreview(){
- const {id,slot}=skillPreview;document.body.classList.add('skill-playback');
+ document.body.classList.add('skill-playback');
  const bar=document.createElement('div');bar.className='skill-playback-bar';bar.setAttribute('aria-label',L.t('previewAria'));
- const slotKeys={main:'previewSlotMain',leader:'previewSlotLeader',skill:'previewSlotSkill',ult:'previewSlotUlt'};
- const name=document.createElement('strong');name.textContent=heroName(id)+' · '+L.t(slotKeys[slot]||'previewSlotSkill');
- bar.innerHTML='<span class="skill-playback-label">'+L.t('previewLabel')+'</span><label>'+L.t('previewRankLabel')+'<select aria-label="'+L.t('previewRankAria')+'"><option value="1">Lv.1</option><option value="2">Lv.2</option><option value="3">Lv.3</option><option value="4">Lv.4</option><option value="5">Lv.5</option></select></label><button type="button" id="live-preview-play">'+L.t('previewPlay')+'</button><span id="live-preview-state" aria-live="polite"></span>';
- bar.prepend(name);document.body.append(bar);
- bar.querySelector('select').disabled=slot==='leader'||slot==='main';
- bar.querySelector('select').onchange=e=>{previewRank=Number(e.target.value);startSkillPreview();};
- bar.querySelector('button').onclick=startSkillPreview;
- startSkillPreview();
+ bar.innerHTML='<div class="skill-lab-head"><strong>'+L.t('previewLabTitle')+'</strong><span class="skill-playback-label">'+L.t('previewLabel')+'</span><a href="workbench.html">'+L.t('previewBack')+'</a></div>'+
+  '<div class="skill-lab-controls"><label>'+L.t('previewHeroLabel')+'<select id="live-preview-hero" aria-label="'+L.t('previewHeroLabel')+'"></select></label>'+
+  '<label>'+L.t('previewSkillLabel')+'<select id="live-preview-slot" aria-label="'+L.t('previewSkillLabel')+'"></select></label>'+
+  '<label>'+L.t('previewRankLabel')+'<select id="live-preview-rank" aria-label="'+L.t('previewRankAria')+'">'+Array.from({length:P.skillCap+1},(_,i)=>'<option value="'+i+'">Lv.'+i+'</option>').join('')+'</select></label>'+
+  '<label>'+L.t('previewSpeed')+'<select id="live-preview-speed" aria-label="'+L.t('previewSpeed')+'"><option value=".5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option></select></label>'+
+  '<button type="button" id="live-preview-play"></button><button type="button" id="live-preview-pause"></button></div>'+
+  '<div class="skill-lab-meta"><span id="live-preview-state" aria-live="polite"></span><span id="live-preview-stats"></span></div>'+
+  '<details class="skill-lab-detail"><summary>'+L.t('previewDetails')+'</summary><p id="live-preview-detail"></p></details>';
+ document.body.append(bar);
+ const hero=bar.querySelector('#live-preview-hero'),slot=bar.querySelector('#live-preview-slot'),rank=bar.querySelector('#live-preview-rank');
+ for(const id of P.ids){const opt=new Option(heroName(id),id);hero.append(opt);}
+ hero.value=skillPreview.id;rank.value=String(previewRank);
+ function options(){
+  slot.replaceChildren(...PaperSkillPreview.slots.map(s=>new Option(L.t(previewSlotKeys[s])+' · '+previewSkillName(hero.value,s),s)));
+  slot.value=skillPreview.slot;
+ }
+ options();
+ function select(){
+  skillPreview={...skillPreview,id:hero.value,slot:slot.value};
+  previewRank=Number(rank.value);startSkillPreview(false);
+ }
+ hero.onchange=()=>{options();select();};slot.onchange=select;rank.onchange=select;
+ bar.querySelector('#live-preview-speed').onchange=e=>{speed=Number(e.target.value);Stage?.setSpeed(speed);};
+ bar.querySelector('#live-preview-play').onclick=()=>startSkillPreview(true);
+ bar.querySelector('#live-preview-pause').onclick=()=>{
+  paused=!paused;if(paused){Stage?.pause();cancelAnimationFrame(tick);}else resumeClock();
+  bar.querySelector('#live-preview-pause').textContent=L.t(paused?'battleResume':'battlePause');
+ };
+ // Existing direct hero links keep autoplay; independent tester waits for Release.
+ startSkillPreview(!skillPreview.manual);
+}
+function previewCapture(e){
+ if(!skillPreview||!previewHero||!previewStats)return;
+ const u=b.units[e.u];if(e.u!==previewHero.key&&u?.ownerKey!==previewHero.key)return;
+ if(e.kind==='hit'){previewStats.hit++;previewStats.damage+=Math.max(0,-(e.delta||0))+Math.max(0,-(e.shieldDelta||0));}
+ if(e.kind==='heal'||e.kind==='vitals')previewStats.heal+=Math.max(0,e.delta||0);
+ if(e.kind==='shield')previewStats.shield+=Math.max(0,e.shieldDelta||0);
+ if(PaperSkillPreview.isObservation(skillPreview.slot)||previewCastDone||e.u!==previewHero.key)return;
+ const kind=skillPreview.slot==='main'?'basic':skillPreview.slot;
+ if(e.kind===kind){
+  previewCastDone=true;previewHero.cd=200;previewHero.skill=200;previewHero.nextGuard=200;
+ }
 }
 function field(fight=false){
  warmParty(r.party.map(p=>p.id));
@@ -2087,7 +2142,7 @@ function loop(now){
     previewArmed=true;
     if(skillPreview.slot==='ult')previewHero.rage=100;
    }
-   b.step();b.events.forEach(feedback);carry-=.05;
+   b.step();b.events.forEach(e=>{feedback(e);if(skillPreview)previewCapture(e);});carry-=.05;
   }
   visual=b.time+carry;
   const ultHold=key=>webglUlts.has(key)&&Stage?.mode==='webgl'&&!lessMotion.matches?1.12:2;
@@ -2098,7 +2153,7 @@ function loop(now){
  last=now;
  if(skillPreview&&(visual>=previewEnd||b.result&&visual>=endAt)){
   paused=true;
-  document.querySelector('#live-preview-state').textContent=L.t('previewDone');
+  refreshPreviewControls('done');
   return;
  }
  if(endAt===null||visual<endAt){tick=requestAnimationFrame(loop);return}

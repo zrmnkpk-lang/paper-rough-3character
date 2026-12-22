@@ -24,10 +24,15 @@ const PaperSkillPreview=(()=>{
  const dynamic={"axeman":["axe-cleave","axe-spin"],"paladin":["paladin-ward","paladin-dome"],"nightwatch":["nightwatch-challenge","nightwatch-quake"],"ember":["fire-impact","fire-front"],"frostmage":["ice-cooling","ice-blizzard"],"stormcaller":["wind-line","wind-vortex"],"hunter":["hunter-pierce","hunter-rain-land"],"gunslinger":["silver-impact","sniper-impact"],"alchemist":["alchemy-splash","alchemy-blast"],"druid":["druid-thorn","druid-vines"],"blossom":["blossom-weak","blossom-sleep"],"cleric":["cleric-quick","cleric-regen"],"witchdoctor":["witch-rejuvenate","witch-burst"],"bard":["bard-march","bard-chord"],"tinkerer":["mech-deploy","mech-muzzle"]};
  const assets=(id,slot)=>[...(files[id+'.'+slot]||[]),...((dynamic[id]&&['skill','ult'].includes(slot))?[('assets/vfx/material-v2/'+dynamic[id][slot==='skill'?0:1]+'.webp')]:[])];
  const leaderFX=new Set(['warden','hunter','nightwatch','captain','stormcaller','cleric']);
- const canPlay=(id,slot)=>Object.hasOwn(scenes,id)&&(['main','skill','ult'].includes(slot)||slot==='leader'&&leaderFX.has(id));
+ const slots=Object.freeze(['main','skill','ult','passive','leader']);
+ const canPlay=(id,slot)=>Object.hasOwn(scenes,id)&&slots.includes(slot);
  const url=(id,slot)=>canPlay(id,slot)?'index.html?balance=official&skillPreview='+id+'.'+slot:null;
- const parse=search=>{const [id,slot,extra]=(new URLSearchParams(search).get('skillPreview')||'').split('.');
-  return !extra&&canPlay(id,slot)?{id,slot}:null};
+ const parse=search=>{
+  const params=new URLSearchParams(search),[id,slot,extra]=(params.get('skillPreview')||'').split('.');
+  if(!extra&&canPlay(id,slot))return {id,slot,manual:params.get('skillLab')==='1'};
+  return params.get('skillLab')==='1'?{id:'stormcaller',slot:'skill',manual:true}:null;
+ };
+ const isObservation=slot=>slot==='passive'||slot==='leader';
  function create(P,id,slot,level){
   const allies=[id,...['hunter','warden','blossom'].filter(x=>x!==id)].slice(0,3);
   // With non-leader demonstrations, avoid opening effects from unrelated leaders.
@@ -40,7 +45,7 @@ const PaperSkillPreview=(()=>{
   const hero=b.units.find(q=>q.ally&&q.id===id);
   const friends=b.units.filter(q=>q.ally&&q!==hero);
   const foes=b.units.filter(q=>!q.ally);
-  const close=['warden','axeman','nightwatch','swordsman','paladin'].includes(id)&&slot!=='main';
+  const close=['warden','axeman','nightwatch','swordsman','paladin'].includes(id);
   for(const q of b.units){
    Object.assign(q,{max:3200,hp:q.ally?2100:3200,cd:200,skill:200,rage:0,stun:q===hero?0:200,reach:8});
    if(q.ally&&q.id==='paladin'&&!(q===hero&&slot==='skill'))q.nextGuard=200;
@@ -54,15 +59,36 @@ const PaperSkillPreview=(()=>{
    hero.cd=0;hero.skill=0;b.step();
    hero.cd=200;hero.skill=200;hero.stun=200;
    while(b.time<29.25-1e-6)b.step();
-  }else if(slot==='leader')hero.stun=200;
-  else if(!(id==='paladin'&&slot==='skill')){
+  }else if(slot==='leader'){
+   if(leaderFX.has(id))hero.stun=200;
+   else{
+    // Always-on leadership effects are observed with an allied action/normal
+    // combat sample; they are not fabricated as active casts.
+    hero.cd=.53;hero.skill=.53;
+    if(id==='alchemist'&&friends[0]){friends[0].stun=0;friends[0].cd=.53;friends[0].rage=100;}
+    if(id==='paladin')hero.nextGuard=.53;
+    if(id==='druid')hero.nextFoliage=.53;
+   }
+  }else if(slot==='passive'){
+   hero.cd=.53;hero.skill=200;
+   // On-hit / on-damage / threshold effects need their genuine triggering action.
+   if(['warden','paladin','nightwatch','axeman'].includes(id)&&foes[0]){
+    Object.assign(foes[0],{x:hero.x,y:hero.y-1,stun:0,cd:.65,skill:200,rage:0});
+   }
+   if(id==='nightwatch')hero.skill=.53;
+   if(id==='druid')hero.nextFoliage=.53;
+   if(id==='captain')hero.skill=.53;
+   if(id==='gunslinger')hero.heat=90;
+   if(id==='frostmage'&&foes[0]){foes[0].chill=90;foes[0].chillUntil=b.time+15;}
+  }else if(!(id==='paladin'&&slot==='skill')){
    hero.cd=.53;
    if(slot==='skill')hero.skill=.53;
   }
   return hero;
  }
- const pops={frostmage:8.5,cleric:11,captain:6,tinkerer:7,bard:6,ember:6,witchdoctor:7};
- const duration=(id,slot)=>slot==='ult'?pops[id]||5.8:slot==='skill'&&id==='frostmage'?8:5.8;
- return Object.freeze({canPlay,url,parse,create,arrange,duration,scenes,assets});
+ const pops={frostmage:9,cleric:12,captain:12,tinkerer:32,bard:7,ember:8,witchdoctor:10,paladin:10};
+ const smalls={frostmage:8,paladin:10,nightwatch:12,druid:12,captain:12,witchdoctor:8,tinkerer:32,alchemy:12,alchemist:12,swordsman:11,blossom:9};
+ const duration=(id,slot)=>slot==='ult'?pops[id]||6:slot==='skill'?smalls[id]||6:slot==='passive'?12:slot==='leader'?9:4;
+ return Object.freeze({canPlay,url,parse,create,arrange,duration,scenes,assets,slots,isObservation,leaderFX});
 })();
 if(typeof module!=='undefined')module.exports=PaperSkillPreview;
