@@ -63,13 +63,13 @@ const slot='paper-dawn/party-v1';
    await click('depart');await page.waitForSelector('.scene');
    const fresh=await save();assert.equal(fresh.stage,0);assert.deepEqual(fresh.party.map(p=>p.id),offered.slice(0,3));
    await page.reload();await click('continue-game');assert.deepEqual(await save(),fresh);
-   for(const [phase,stage,cmd] of [['reward',2,'choose:0'],['recruit',8,'join:blossom']]){
+   for(const [phase,stage,cmd] of [['reward',1,'choose:0'],['recruit',10,'join:blossom'],['event',2,'event-continue:ch1-event-3']]){
     await checkSave(phase,stage);
     await page.reload();await click('continue-game');
     assert.equal((await save()).phase,phase);
     await page.locator('[data-cmd="'+cmd+'"]').first().waitFor();
    }
-   const completed=await checkSave('end',47);
+   const completed=await checkSave('end',59);
    await page.reload();assert.equal(await button.isDisabled(),true);
    assert.deepEqual(await save(),completed,'the ended slot is not resumable or silently cleared');
    await click('open-book');assert.equal(await page.locator('.book-prologue').count(),1);

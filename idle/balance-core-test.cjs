@@ -33,7 +33,7 @@ const server=http.createServer(async(req,res)=>{
    await page.goto(home);
    assert.equal(await page.locator('.balance-trial-banner').count(),0);
    const saved=await page.evaluate(()=>{
-    const run=P.run('ember');P.join(run,'ember');run.stage=2;run.phase='deploy';
+    const run=P.run('ember');P.join(run,'ember');run.stage=3;run.phase='deploy';
     localStorage.setItem(key,JSON.stringify(run));sessionStorage.setItem(stageKey,'tavern');
     const hero={ember:{hp:401,power:52,reach:4.5,delay:1.5}},enemy={};
     for(const name in P.enemies.cards)enemy[name]={hp:350,power:22.625,reach:1.4,delay:.95};
@@ -67,7 +67,7 @@ const server=http.createServer(async(req,res)=>{
    assert.equal(await page.locator('.balance-trial-banner').count(),0);
    await page.getByRole('button',{name:'继续游戏'}).click();
    assert.deepEqual(await page.evaluate(()=>[r.stage,r.party[0].hp,P.heroes.ember.hp,P.enemies.cards.hound.hp]),
-    [2,official.hero.ember.hp,official.hero.ember.hp,official.enemy.hound.hp]);
+    [3,official.hero.ember.hp,official.hero.ember.hp,official.enemy.hound.hp]);
    await page.evaluate(()=>localStorage.setItem(PaperBalance.key,'{"hero":{"ember":{"hp":"700"}}}'));
    await page.goto(home+'?balance=draft');
    await page.locator('.balance-trial-banner').getByText('草稿无效 · 使用正式数值').waitFor();
@@ -85,7 +85,7 @@ const server=http.createServer(async(req,res)=>{
    assert.deepEqual(await page.evaluate(()=>[r.stage,r.party[0].hp,P.heroes.ember.hp,localStorage.getItem(key)]),[3,411,411,saved.run]);
    await page.goto(home+'?balance=official');
    await page.getByRole('button',{name:'继续游戏'}).click();
-   assert.deepEqual(await page.evaluate(()=>[r.stage,r.party[0].hp,P.heroes.ember.hp]),[2,official.hero.ember.hp,official.hero.ember.hp]);
+   assert.deepEqual(await page.evaluate(()=>[r.stage,r.party[0].hp,P.heroes.ember.hp]),[3,official.hero.ember.hp,official.hero.ember.hp]);
    await page.evaluate(()=>PaperBalance.writeDraft(P,{hero:{ember:{hp:412}}}));
    await page.goto(home);
    assert.deepEqual(await page.evaluate(()=>[r,P.heroes.ember.hp,localStorage.getItem(key)]),[null,412,saved.run],'new effective stats start clean variant');

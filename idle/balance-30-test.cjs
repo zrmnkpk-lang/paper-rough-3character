@@ -3,7 +3,7 @@ const A=require('node:assert/strict'),P=require('./engine.js'),B=P.heroBudget;
 const close=(a,b)=>A.ok(Math.abs(a-b)<1e-7,a+' != '+b);
 A.deepEqual([B.EFFECT_BUDGET.hpAttackRatio,B.total('skill',0),B.total('ult',0),B.EFFECT_BUDGET.shield],[30,3,8,1.5]);
 A.deepEqual([P.heroes.paladin.hp,P.heroes.paladin.power,P.heroes.ember.hp,P.heroes.ember.power],[1088,29,450,45]);
-close(P.enemies.multiplier(15),1.182);close(P.enemies.multiplier(16),1.182);
+close(P.enemies.multiplier(15),1.182);close(P.enemies.multiplier(19),1.234);close(P.enemies.multiplier(20),1.234);
 {
  const r=P.startSquad('ember',['ember','paladin','druid']);r.healthVersion=1;r.party[0].hp=188;r.party[1].hp=906;r.party[2].hp=0;
  P.migrate(r);A.deepEqual(r.party.map(x=>x.hp),[226,1088,0]);A.equal(r.healthVersion,2);
@@ -27,7 +27,7 @@ for(const [kind,mult] of [['skill',3],['ult',8]]){
  while(b.time<1.4)b.step();close(5000-v.hp,gun.power*mult);
 }
 {
- const {b,u,boss}=fixture('swordsman',['swordsman','paladin','ember'],15);
+ const {b,u,boss}=fixture('swordsman',['swordsman','paladin','ember'],19);
  Object.assign(boss,{x:2,y:3.55,cd:0,stun:0,skill:0});b.step();
  close(boss.shield,boss.power*3*1.5);A.match(P.enemies.cards.bastion.skill.detail,/450%/);
 }

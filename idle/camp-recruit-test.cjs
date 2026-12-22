@@ -9,8 +9,8 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{pat
    await p.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?balance=official');
    await p.evaluate(n=>{
     r=P.startSquad('cleric',['cleric','paladin','ember']);
-    if(n===4){r.stage=8;r.wins=8;r.phase='recruit';r.offer=['captain','hunter','druid'];P.join(r,'captain');}
-    r.stage=n===4?22:8;r.wins=r.stage;r.phase='recruit';r.offer=['gunslinger','stormcaller','druid'];
+    if(n===4){r.stage=10;r.wins=10;r.phase='recruit';r.offer=['captain','hunter','druid'];P.join(r,'captain');}
+    r.stage=n===4?28:10;r.wins=r.stage;r.phase='recruit';r.offer=['gunslinger','stormcaller','druid'];
     render();
    },partySize);
    const scene=p.locator('.camp-recruit'), candidates=scene.locator('.camp-candidate');
@@ -37,7 +37,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright'),{pat
    assert.equal(await scene.getAttribute('data-joining'),'yes');
    assert.match(await scene.locator('[role=status]').textContent(),/飓风术士加入队伍/);
    const early=await p.evaluate(()=>({phase:r.phase,party:r.party.map(o=>o.id),stage:r.stage}));
-   assert.equal(early.phase,'deploy');assert.equal(early.party.length,partySize+1);assert.equal(early.party.at(-1),'stormcaller');assert.equal(early.stage,partySize===4?22:8);
+   assert.equal(early.phase,'deploy');assert.equal(early.party.length,partySize+1);assert.equal(early.party.at(-1),'stormcaller');assert.equal(early.stage,partySize===4?29:11);
    if(motion!=='reduce'){
     await scene.locator('[data-chosen=yes][data-arrival=joined]').waitFor({timeout:2000});
     assert.equal(await scene.locator('button.camp-candidate:enabled').count(),0);

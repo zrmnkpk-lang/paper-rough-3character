@@ -225,7 +225,7 @@ const keeperQuotes=Object.freeze({
 });
 const img=(id,pose='idle')=>'<img alt="" draggable="false" '+(pose==='idle'?'class="hero-art'+(id==='blossom'?' flying':'')+'" style="'+figureStyle(id)+'" ':'')+'src="'+art(id,pose)+'">';
 const btn=(cmd,text,c='')=>'<button type="button" class="'+c+'" data-cmd="'+cmd+'">'+text+'</button>';
-const resumablePhases=new Set(['deploy','reward','recruit']);
+const resumablePhases=new Set(['deploy','reward','recruit','event']);
 function readCampaign(){
  try{
   const saved=JSON.parse(storyLocal.getItem(key));
@@ -278,9 +278,10 @@ function stageProgress(st){
    continue;
   }
   const x=list[targetN-1];
-  const cls='stage-dot dist-'+dist+(x.n<st.n?' done':x.n===st.n?' now':'')+(x.boss?' is-boss':'');
-  const tip=L.t('progressStageTip',{n:x.n})+(x.boss?L.t('progressBossSuffix'):'');
-  slots.push('<span class="stage-slot"><span class="'+cls+'" data-stage-n="'+x.n+'" title="'+tip+'"'+(x.n===st.n?' aria-current="step"':'')+'>'+(x.boss?demonSvg:'')+'</span></span>');
+  const special=x.eventType!=='battle';
+  const cls='stage-dot dist-'+dist+(x.n<st.n?' done':x.n===st.n?' now':'')+(x.boss?' is-boss':special?' is-event':'')+(x.eventType==='recruit'?' is-recruit':'');
+  const tip=L.t('progressStageTip',{n:x.n})+(x.boss?L.t('progressBossSuffix'):special?L.t(x.eventType==='recruit'?'progressRecruitSuffix':'progressEventSuffix'):'');
+  slots.push('<span class="stage-slot"><span class="'+cls+'" data-stage-n="'+x.n+'" data-event-type="'+x.eventType+'" title="'+tip+'"'+(x.n===st.n?' aria-current="step"':'')+'>'+(x.boss?demonSvg:special?(x.eventType==='recruit'?'+':'✦'):'')+'</span></span>');
  }
  const cls='stage-progress'+(hasMoreLeft?' has-more-left':'')+(hasMoreRight?' has-more-right':'');
  return '<div class="'+cls+'" role="progressbar" aria-label="'+L.t('progressAria')+'" aria-valuemin="1" aria-valuemax="'+total+'" aria-valuenow="'+st.n+'">'+
@@ -822,19 +823,21 @@ function rewardCard(o,index){
 }
 function rewardPage(st){
  const progress=L.t('rewardProgress',{wins:r.wins,total:P.stages.length});
- const fifthRecruit=r.wins===P.chapterSize+6&&r.party.length===4;
+ const next=P.stages[r.stage+1],isEvent=next&&next.eventType!=='battle';
+ const recruitNext=next?.eventType==='recruit'&&r.party.length<5;
  A.innerHTML='<section class="cards reward-page">'+
   header(L.t('rewardTitle'),L.t('rewardSub',{chapter:chapterTitle(st),stage:st.boss?L.t('rewardBoss'):st.n}),progress)+
-  (fifthRecruit?'<p class="reward-camp-next">'+L.t('rewardFifthNotice')+'</p>':'')+
+  (isEvent?'<p class="reward-camp-next">'+L.t(recruitNext?'rewardRecruitNotice':'rewardEventNotice')+'</p>':'')+
   '<div class="picks">'+r.offer.map(rewardCard).join('')+'</div></section>';
  if(reports().length)A.querySelector('.game-header').insertAdjacentHTML('beforeend',btn('report',L.t('rewardReport'),'plain reward-report'));
 }
 function cards(){
  Stage?.setScene('cards');Sound?.enter('cards');Stage?.releaseUnused();
  const st=P.stages[r.stage];
- if(r.phase!=='recruit')return rewardPage(st);
- const late=P.isLate?P.isLate(r):r.wins===16;
- PaperCampRecruit.show(A,{header:header(L.t('campHeaderTitle'),L.t('campHeaderSub',{count:r.party.length}),stageProgress(st)),party:r.party,offer:r.offer,hero:H,late,lead:r.lead});
+ if(r.phase==='reward')return rewardPage(st);
+ const event=P.eventDefinitions[st.eventId],recruit=r.phase==='recruit';
+ const late=P.isLate(r);
+ PaperCampRecruit.show(A,{header:header(L.t(recruit?'campHeaderTitle':'eventHeaderTitle'),L.stageSubtitle(st,P.chapterSize)+' · '+L.t('campHeaderSub',{count:r.party.length}),stageProgress(st)),party:r.party,offer:recruit?r.offer:[],hero:H,late,lead:r.lead,event,recruit});
 }
 // Pointed hexagons: one tile per column, three quarters of a tile per row.
 const TILE_HEIGHT=20.8,ROW_STEP=TILE_HEIGHT*.75,FIELD_CENTER=87.8;
@@ -2280,6 +2283,7 @@ document.addEventListener('click',e=>{
    },finish)&&P.join(r,id))finish();
    break;
   }
+  case 'event-continue':if(r&&id===P.stages[r.stage]?.eventId&&P.completeEvent(r)){selected=null;render()}break;
   case 'choose':if(P.choose(r,+id)){selected=null;render()}break;
   case 'cell':clickDeployCell(+id);break;
   case 'field-hero':pickDeployHero(id);break;

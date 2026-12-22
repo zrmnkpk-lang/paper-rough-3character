@@ -5,7 +5,7 @@
 .camp-book{--camp-tall:clamp(100px,22cqh,185px);position:relative;isolation:isolate;container-type:size;width:min(96vw,155dvh,1470px);height:min(71dvh,55vw,780px);min-height:390px;filter:drop-shadow(0 20px 22px #070a13bc);}
 .camp-shell,.camp-leaf{position:absolute;pointer-events:none;}
 .camp-shell{inset:0;width:100%;height:100%;object-fit:fill;z-index:0;filter:brightness(.82) saturate(.84);}
-.camp-leaf{inset:0;z-index:1;clip-path:polygon(15% 5%,27% 3.5%,38% 1.8%,46% 3.4%,50% 7.1%,54% 3.4%,62% 1.8%,73% 3.5%,85% 5%,91.4% 86%,81% 86.3%,72% 84.5%,61% 83.7%,54% 85.4%,50% 89.2%,46% 85.4%,39% 83.7%,28% 84.5%,19% 86.3%,8.6% 86%);background:linear-gradient(90deg,#121d2599,#14243216 44%,#04101c6e 50%,#8899a214 51%,#152b4122 78%,#121b3288),linear-gradient(0deg,#09141cba 1%,#102c4122 72%),url('assets/spread-forest-art.webp') center 51%/100% 100% no-repeat;box-shadow:inset 0 0 40px #1b1b19;}
+.camp-leaf{inset:0;z-index:1;clip-path:polygon(15% 5%,27% 3.5%,38% 1.8%,46% 3.4%,50% 7.1%,54% 3.4%,62% 1.8%,73% 3.5%,85% 5%,91.4% 86%,81% 86.3%,72% 84.5%,61% 83.7%,54% 85.4%,50% 89.2%,46% 85.4%,39% 83.7%,28% 84.5%,19% 86.3%,8.6% 86%);background:linear-gradient(90deg,#121d2599,#14243216 44%,#04101c6e 50%,#8899a214 51%,#152b4122 78%,#121b3288),linear-gradient(0deg,#09141cba 1%,#102c4122 72%),var(--event-background,url('assets/spread-forest-art.webp')) center 51%/100% 100% no-repeat;box-shadow:inset 0 0 40px #1b1b19;}
 .camp-spotlight{position:absolute;z-index:2;left:74.6%;top:75%;width:43%;height:32%;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(ellipse,#ffbd7171 0%,#e77a2a44 26%,#d98a3921 41%,#e07f3e00 69%);mix-blend-mode:screen;animation:camp-glow 2.9s ease-in-out infinite alternate;}
 @keyframes camp-glow{0%,27%{opacity:.70}52%{opacity:.95}72%{opacity:.75}100%{opacity:1}}
 .camp-pine{z-index:98;position:absolute;pointer-events:none;width:15%;max-height:47%;object-fit:contain;object-position:bottom;filter:brightness(.52) saturate(.79) drop-shadow(2px 7px 3px #09101398);}
@@ -83,3 +83,13 @@
 html[data-lang="en"] .camp-crew-label{letter-spacing:.08em}
 html[data-lang="en"] .camp-tag strong{font-size:clamp(11px,1.35cqw,18px)}
 html[data-lang="en"] .camp-ally .camp-tag strong{font-size:clamp(9px,.95cqw,13px)}
+
+/* Non-combat event: independent book page using the shared scene shell. */
+.camp-event .camp-callout{pointer-events:auto;top:24%;max-width:36%;min-width:25%;padding:clamp(12px,2cqw,26px)}
+.camp-event .camp-callout::after{display:none}
+.camp-event-continue{display:block;margin:clamp(10px,2cqh,20px) auto 0;min-height:44px;padding:8px 15px;font-size:clamp(12px,1.2cqw,16px)}
+.stage-dot.is-event{border-color:#acb5d5;background:#2b314a;color:#dcd8fc;font:700 10px/1 system-ui,sans-serif;display:grid;place-items:center}
+.stage-dot.is-event.is-recruit{border-color:#bcd391;background:#344329;color:#e2e9bc}
+.stage-dot.is-event.done{opacity:.8}
+.stage-dot.is-event.now{outline:2px solid #e9d4a1;outline-offset:2px;font-size:12px}
+@media(max-width:620px) and (orientation:portrait){.camp-event .camp-callout{top:13%;left:12%;max-width:43%;padding:10px}.camp-event-continue{min-height:44px;margin-top:10px;width:100%;padding:6px}}

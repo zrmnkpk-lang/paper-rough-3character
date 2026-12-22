@@ -1,0 +1,56 @@
+'use strict';
+const assert=require('node:assert/strict'),{chromium}=require('playwright');
+(async()=>{
+ const pack=process.env.CHROME_PACKAGE?(await import(process.env.CHROME_PACKAGE)).default:null;
+ const browser=await chromium.launch({executablePath:pack?await pack.executablePath():process.env.CHROME,args:pack?pack.args:['--no-sandbox']});
+ try{for(const [entry,width,height] of [['index.html',1440,900],['en.html',390,844]]){
+ const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const base=process.env.GAME_URL||'http://localhost:8273/idle/';
+ if(process.env.STAGED_EVENT_TEST)await page.route(base+'**',async route=>{
+  const fs=require('fs'),path=require('path'),rel=decodeURIComponent(new URL(route.request().url()).pathname.split('/idle/')[1]||'index.html'),file=path.join(__dirname,rel);
+  if(fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({path:file});return route.continue();
+ });
+ const url=base+entry+'?balance=official';
+ await page.goto(url);await page.waitForFunction(()=>typeof P!=='undefined'&&typeof render==='function');
+ const click=cmd=>page.locator('[data-cmd="'+cmd+'"]:visible').first().click();
+ await page.evaluate(()=>{r=P.startSquad('paladin',['paladin','cleric','ember']);r.stage=1;r.wins=1;render()});
+ await click('fight');await page.evaluate(()=>{b.units.filter(u=>!u.ally).forEach(u=>u.hp=0)});
+ await page.locator('.reward-page [data-cmd="choose:0"]').waitFor();await click('choose:0');
+ await page.locator('.camp-event').waitFor();
+ assert.equal(await page.locator('.camp-event').getAttribute('data-event-id'),'ch1-event-3');
+ assert.equal(await page.locator('.camp-candidate').count(),0);assert.equal(await page.locator('.camp-ally').count(),3);
+ assert.equal(await page.locator('.stage-dot.now').getAttribute('data-event-type'),'story');
+ assert.equal(await page.locator('.stage-progress').getAttribute('aria-valuemax'),'20');
+ assert.equal(await page.locator('[data-cmd="fight"]').count(),0);assert.equal(await page.locator('.reward-page').count(),0);
+ assert.equal(await page.evaluate(()=>b),null);
+ const pageSnapshot=await page.evaluate(()=>JSON.stringify(r));
+ await page.reload();await click('continue-game');await page.locator('.camp-event').waitFor();
+ assert.equal(await page.evaluate(()=>JSON.stringify(r)),pageSnapshot);
+ const layout=await page.locator('.camp-callout').evaluate(n=>{const b=n.getBoundingClientRect(),p=n.parentElement.getBoundingClientRect();return {inside:b.left>=p.left&&b.right<=p.left+p.width*.6&&b.bottom<p.bottom,overflow:document.documentElement.scrollWidth>innerWidth}});
+ assert(layout.inside&&!layout.overflow,JSON.stringify(layout));
+ await click('event-continue:ch1-event-3');await page.locator('.scene:not(.battle)').waitFor();
+ assert.equal(await page.evaluate(()=>r.stage),3);assert.equal(await page.evaluate(()=>b.time),0);
+ // Feed an actual previous battle victory into each recruit stop and verify that
+ // the saved choice survives reopening and joins exactly once, then deployment.
+ for(const [previous,size] of [[9,3],[27,4]]){
+  await page.evaluate(({previous,size})=>{
+   if(size===4&&r.party.length===3){r.phase='recruit';r.offer=['hunter'];P.join(r,'hunter')}
+   r.stage=previous;r.wins=previous;r.phase='reward';r.offer=P.drawRewards(r,()=>.2);render()
+  },{previous,size});
+  await click('choose:0');await page.locator('.camp-recruit:not(.camp-event)').waitFor();
+  assert.equal(await page.locator('.camp-ally').count(),size);assert.equal(await page.locator('.camp-candidate').count(),3);
+  assert.equal(await page.locator('.stage-dot.now').getAttribute('data-event-type'),'recruit');
+  const candidate=await page.locator('.camp-candidate').first().getAttribute('data-camp-hero');
+  const saved=await page.evaluate(()=>JSON.stringify(r));
+  await page.reload();await click('continue-game');
+  assert.equal(await page.evaluate(()=>JSON.stringify(r)),saved);
+  await click('join:'+candidate);await page.locator('.scene:not(.battle)').waitFor();
+  const state=await page.evaluate(()=>({stage:r.stage,wins:r.wins,party:r.party,time:b.time}));
+  assert.equal(state.stage,previous+2);assert.equal(state.wins,previous+2);
+  assert.equal(state.party.length,size+1);assert.equal(state.party.at(-1).id,candidate);
+  assert.deepEqual(state.party.at(-1).skills,Array(3).fill(size===4?1:0));assert.equal(state.time,0);
+ }
+ assert.deepEqual(errors,[]);console.log(entry,width,height,'battle → reward → story → reload → deploy, both recruitment events, no overflow or JS errors');await page.close();
+ }}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -98,9 +98,22 @@ const Paper = (() => {
    (rarity==='uncommon'?uncappedAttributeMultiplier:1)*attributeUnits);
  const blessingDelta=(i,rarity)=>attributeDeltaUnits(i,rarity)/attributeUnits;
  const offerRarity=o=>o.id==='team'?(o.rarity==='uncommon'?'uncommon':'common'):rewardTiers[o.i];
- const stages=chapters.flatMap((name,ch)=>Array.from({length:chapterSize},(_,i)=>Object.freeze({
-  name,ch,n:i+1,boss:i===chapterSize-1,eventType:'battle'
- })));
+ // Each chapter is a fixed sequence of 19 regular pages and one boss page.
+ // Event IDs and background assets are independent, so future events can replace
+ // the placeholder content without changing progression or the shared book frame.
+ const eventPages=Object.freeze([
+  {3:'story',7:'story',11:'recruit',15:'story',18:'story'},
+  {3:'story',6:'story',9:'recruit',13:'story',17:'story'},
+  {3:'story',7:'story',11:'story',15:'story',18:'story'}
+ ].map(Object.freeze));
+ const eventDefinitions=Object.freeze(Object.fromEntries(eventPages.flatMap((pages,ch)=>Object.entries(pages).map(([n,type])=>{
+  const id='ch'+(ch+1)+'-event-'+n;
+  return [id,Object.freeze({id,type,background:'assets/spread-forest-art.webp',requiredParty:type==='recruit'?ch+3:null})];
+ }))));
+ const stages=chapters.flatMap((name,ch)=>Array.from({length:chapterSize},(_,i)=>{
+  const eventType=eventPages[ch][i+1]||'battle',eventId=eventType==='battle'?null:'ch'+(ch+1)+'-event-'+(i+1);
+  return Object.freeze({name,ch,n:i+1,boss:i===chapterSize-1,eventType,eventId});
+ }));
  // Retain original tile IDs and world centers; only the playable mask changes.
  const legacyCells=[];
  const addCell=(row,depth)=>legacyCells.push(Object.freeze({
@@ -212,29 +225,44 @@ const Paper = (() => {
    r.effectiveSkillRewardVersion=2;
    return r;
   };
-  if(r.campaign===3)return finish();
-  const oldLengths=r.campaign===2?[13,13,13]:[11,9,9];
-  const convert=index=>{
-   if(!Number.isInteger(index)||index<0)return index;
+  if(r.campaign===4)return finish();
+  const oldLengths=r.campaign===3?[16,16,16]:r.campaign===2?[13,13,13]:[11,9,9];
+  function oldPage(index){
+   if(!Number.isInteger(index)||index<0)return null;
    let rem=index;
    for(let ch=0;ch<oldLengths.length;ch++){
-    const length=oldLengths[ch];
-    if(rem<length)return ch*chapterSize+(rem===length-1?chapterSize-1:rem);
-    rem-=length;
+    if(rem<oldLengths[ch])return {ch,ordinal:rem,boss:rem===oldLengths[ch]-1};
+    rem-=oldLengths[ch];
    }
-   return index;
-  };
-  r.stage=convert(r.stage);
-  if(Array.isArray(r.reports))r.reports.forEach(q=>{q.stage=convert(q.stage)});
-  const final=r.stage===stages.length-1&&r.phase==='reward';
-  if(final){r.phase='end';r.offer=[]}
+   return null;
+  }
+  // Translate by combat ordinal, not by absolute page number. New story pages
+  // before the current fight are treated as already visited. No old rewards or
+  // recruits are discarded; the old fifteenth regular fight maps to the last
+  // regular page (or the boss if it is still awaiting deployment).
+  function convert(index,phase){
+   const old=oldPage(index);if(!old)return index;
+   const {ch,ordinal,boss}=old,list=stages.filter(s=>s.ch===ch);
+   if(phase==='recruit'&&r.party.length>=3){
+    const recruit=list.find(s=>s.eventType==='recruit');
+    if(recruit)return ch*chapterSize+recruit.n-1;
+   }
+   if(boss)return ch*chapterSize+chapterSize-1;
+   const regular=list.filter(s=>s.eventType==='battle'&&!s.boss);
+   if(ordinal>=regular.length&&phase==='deploy')return ch*chapterSize+chapterSize-1;
+   return ch*chapterSize+regular[Math.min(ordinal,regular.length-1)].n-1;
+  }
+  r.stage=convert(r.stage,r.phase);
+  if(Array.isArray(r.reports))r.reports.forEach(q=>{q.stage=convert(q.stage,q.result==='win'?'reward':undefined)});
+  if(r.stage===stages.length-1&&r.phase==='reward'){r.phase='end';r.offer=[]}
   r.wins=r.stage+Number(['reward','end'].includes(r.phase));
-  r.enemySeed=seedForRun();r.campaign=3;
+  if(!Number.isInteger(r.enemySeed))r.enemySeed=seedForRun();
+  r.campaign=4;
   return finish();
  }
  const seedForRun=()=>Math.floor(Math.random()*4294967296);
  const isLate=r=>r.party.length===4&&r.phase==='recruit';
- function run(lead,excluded=[]){return {campaign:3,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,effectiveSkillRewardVersion:2,blessingVersion:1,healthVersion,captainRedesignVersion:1,mechVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
+ function run(lead,excluded=[]){return {campaign:4,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,effectiveSkillRewardVersion:2,blessingVersion:1,healthVersion,captainRedesignVersion:1,mechVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
  const mechStat=p=>p.id==='tinkerer'?1+mech.ascension[heroBudget.level(p.skills?.[0])]:1;
  const maxHP=(r,p)=>{
   const melee=meleeRoster.has(p.id);
@@ -269,6 +297,7 @@ const Paper = (() => {
   if(!heroes[id]||r.party.length>=5||r.party.some(p=>p.id===id)||r.phase!=='recruit'||(r.party.length?r.offer.indexOf(id)<0:id!==r.lead))return false;
   addMember(r,id);
   if(r.party.length<3)r.offer=pick(recruitPool(r),rng);
+  else if(stages[r.stage]?.eventType==='recruit')completePage(r,rng);
   else{r.phase='deploy';r.offer=[]}return true;
  }
  function place(r,id,cell){
@@ -287,7 +316,7 @@ const Paper = (() => {
  }
  function drawRewards(r,rng=Math.random){
   const stage=stages[r.stage];
-  if(!stage||r.stage===stages.length-1)return [];
+  if(!stage||stage.eventType!=='battle'||r.stage===stages.length-1)return [];
   let available=pool(r);
   if(stage.boss)return pick(available.filter(o=>o.rarity==='rare'),rng);
   const weights=rewardOdds[stage.ch],out=[];
@@ -303,16 +332,33 @@ const Paper = (() => {
   }
   return out;
  }
+ function enterPage(r,rng){
+  r.offer=[];
+  const st=stages[r.stage];
+  if(st.eventType==='battle'){r.phase='deploy';return}
+  const event=eventDefinitions[st.eventId];
+  // Old saves may already have the companion; do not add a sixth hero.
+  if(event.type==='recruit'&&r.party.length<5&&r.party.length<=event.requiredParty){
+   r.offer=pick(recruitPool(r),rng);
+   if(r.offer.length){r.phase='recruit';return}
+  }
+  r.phase='event';
+ }
  function advanceReward(r,rng){
   r.offer=[];
-  if(r.wins===stages.length){r.phase='end';return}
-  r.stage++;r.phase='deploy';
-  if((r.wins===8&&r.party.length===3)||(r.wins===chapterSize+6&&r.party.length===4)){
-   r.phase='recruit';r.offer=pick(recruitPool(r),rng)
-  }
+  if(r.wins>=stages.length){r.phase='end';return}
+  r.stage++;enterPage(r,rng);
+ }
+ function completePage(r,rng){
+  r.wins=r.stage+1;
+  advanceReward(r,rng);
+ }
+ function completeEvent(r,rng){
+  if(r.phase!=='event'||stages[r.stage]?.eventType==='battle')return false;
+  completePage(r,rng);return true;
  }
  function win(r,b,rng){
-  if(r.phase!=='deploy'||b.result!=='win'||b.stage!==r.stage)return false;
+  if(r.phase!=='deploy'||stages[r.stage]?.eventType!=='battle'||b.result!=='win'||b.stage!==r.stage)return false;
   r.wins++;
   if(r.stage===stages.length-1){r.party.forEach((p,i)=>{p.hp=Math.ceil(b.units[i].hp)});r.phase='end';r.offer=[];return true}
   r.party.forEach((p,i)=>{const hp=maxHP(r,p);p.hp=Math.min(hp,Math.ceil(b.units[i].hp+.2*hp))});
@@ -1723,6 +1769,6 @@ const Paper = (() => {
   }
   return {stage:s,units,step,events,get time(){return t},get result(){return result}};
  }
- return {fullBoardReach,enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,blessings,skillCap,rewardTiers,rewardOdds,offerRarity,boostValue,blessingDelta,attributeUnits,drawRewards,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
+ return {eventPages,eventDefinitions,completeEvent,fullBoardReach,enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,blessings,skillCap,rewardTiers,rewardOdds,offerRarity,boostValue,blessingDelta,attributeUnits,drawRewards,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
 })();
 if(typeof module!=='undefined')module.exports=Paper;

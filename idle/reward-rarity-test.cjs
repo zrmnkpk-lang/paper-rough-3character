@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),P=require('./engine.js');
 const squad=()=>P.startSquad('paladin',['paladin','ember','hunter']);
 const rngWith=(...a)=>()=>a.length?a.shift():0;
-const stage=[0,16,32],cuts=[[.60,.90],[.50,.85],[.40,.80]];
+const stage=[0,20,40],cuts=[[.60,.90],[.50,.85],[.40,.80]];
 for(const [ch,s] of stage.entries()){
  const r=squad();r.stage=s;
  const [u,rare]=cuts[ch];
@@ -23,7 +23,7 @@ for(const [ch,s] of stage.entries()){
  }
  P.rewardTiers.forEach((t,i)=>assert.ok(Math.abs(freq[t]/15000-P.rewardOdds[ch][i]/100)<.012,[ch,t,freq[t]]));
 }
-for(const s of [15,31]){
+for(const s of [19,39]){
  for(let eligible=0;eligible<=3;eligible++){
   const r=P.startSquad('paladin',['paladin','frostmage','hunter']);r.stage=s;r.wins=s;
   r.party.forEach((p,i)=>{p.skills[2]=i<eligible?4:5});
@@ -39,8 +39,8 @@ for(const s of [15,31]){
  }
 }
 {
- const r=squad();r.stage=47;r.wins=47;
- assert.ok(P.win(r,{result:'win',stage:47,units:r.party.map(p=>({hp:p.hp}))}));
+ const r=squad();r.stage=59;r.wins=59;
+ assert.ok(P.win(r,{result:'win',stage:59,units:r.party.map(p=>({hp:p.hp}))}));
  assert.equal(r.phase,'end');assert.deepEqual(r.offer,[]);
 }
 {
@@ -55,7 +55,7 @@ for(const s of [15,31]){
  assert(P.pool(r).some(o=>o.id==='team'&&o.i===0));
 }
 {
- const r=squad();r.stage=15;r.wins=16;r.phase='reward';r.offer=[{id:'team',i:0,lv:3}];
+ const r=squad();r.stage=19;r.wins=20;r.phase='reward';r.offer=[{id:'team',i:0,lv:3}];
  delete r.rewardTierVersion;delete r.attributeBoost;r.boost=[2,1,3,0,0,1,0];
  const hp=r.party.map(p=>p.hp);
  P.migrate(r);

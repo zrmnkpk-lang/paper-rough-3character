@@ -89,7 +89,7 @@ const {pathToFileURL}=require('node:url');
    assert.doesNotMatch(help,/NaN%/);
    await page.locator('[data-cmd="close"]').click();
    await page.evaluate(()=>{
-    r.stage=15;r.wins=16;r.phase='reward';
+    r.stage=19;r.wins=20;r.phase='reward';
     r.party.forEach((p,i)=>p.skills[2]=i===0?4:5);
     r.offer=P.drawRewards(r,()=>0);render();
    });
@@ -99,7 +99,7 @@ const {pathToFileURL}=require('node:url');
    assert.doesNotMatch(await picks.innerText(),/质变/);
    await picks.click();
    await page.locator('.scene').waitFor();
-   assert.equal(await page.evaluate(()=>r.stage),16);
+   assert.equal(await page.evaluate(()=>r.stage),20);
    assert.deepEqual(errors,[]);
    await page.close();
    console.log(width,'reward labels, selected scope and cumulative help validated');

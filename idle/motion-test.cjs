@@ -12,10 +12,10 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
    await Promise.all(atlases.map(i=>i.decode()));
    return [P.ids.length,atlases.length,P.stages.length];
   });
-  assert.deepEqual(good,[18,18,48]);
+  assert.deepEqual(good,[18,18,60]);
   const stage=async (party,mode='ult',spacing=1.03)=>p.evaluate(({ids,mode,spacing})=>{
    r=P.run(ids[0]); r.party=ids.map((id,i)=>{const u={id,skills:[3,3,3],cell:P.cells.filter(c=>c.ally)[i*3].id};u.hp=P.maxHP(r,u)-30;return u});
-   r.phase='deploy';r.stage=18; r.wins=18; field(true);
+   r.phase='deploy';r.stage=21; r.wins=21; field(true);
    // Fixture: bring a foe into range so the real auto-combat step emits a cast.
    const u=b.units[0],v=b.units.find(q=>!q.ally);v.x=u.x;v.y=u.y-spacing;
    b.units.forEach(z=>{z.cd=z===u?.05:5;z.walk=false});
@@ -161,7 +161,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   await p.waitForFunction(()=>{const id=shotTrace[0]?.id;return id!==undefined&&Math.abs(b.units[id].hp-shown[id].hp)<.01});
   if(process.env.SHOTS){
    await p.evaluate(()=>{
-    cancelAnimationFrame(tick);r=P.run('paladin');r.phase='deploy';r.stage=18;r.wins=18;
+    cancelAnimationFrame(tick);r=P.run('paladin');r.phase='deploy';r.stage=21;r.wins=21;
     r.party=[['paladin',3,2],['nightwatch',3,4],['alchemist',5,2],['blossom',5,4],['axeman',5,5]].map(([id,dep,row])=>{
      const p={id,skills:[2,2,2],cell:P.cells.find(c=>c.depth===dep&&c.row===row).id};p.hp=P.maxHP(r,p);return p
     });field();
@@ -192,6 +192,6 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   assert.equal(shieldCheck.first.pct,'100%');assert.ok(shieldCheck.depleted>0&&shieldCheck.depleted<100,JSON.stringify(shieldCheck));
   assert.equal(shieldCheck.filled,100);assert.equal(shieldCheck.max,shieldCheck.peak);assert.equal(shieldCheck.removed,true);
   assert.deepEqual(errors,[]);
-  console.log('18 atlases, 48 stages; basic .8s, skill 1.2s, ult 1.8s; cast names and half-speed readable FX; blade arc; normalized height and hover; foot fixed');
+  console.log('18 atlases, 60 pages; basic .8s, skill 1.2s, ult 1.8s; cast names and half-speed readable FX; blade arc; normalized height and hover; foot fixed');
  } finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

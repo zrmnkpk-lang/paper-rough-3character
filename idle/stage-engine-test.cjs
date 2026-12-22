@@ -91,7 +91,7 @@ async function newPage(browser,options={}){
    applyLoadingProgress(document.querySelector('.book-loading'),46);
   };
   window.deploy=async(ch=0)=>{
-   pendingRun=null;r=P.startSquad('hunter',['hunter','warden','ember']);r.stage=16*ch;field(false);
+   pendingRun=null;r=P.startSquad('hunter',['hunter','warden','ember']);r.stage=P.chapterSize*ch;field(false);
    await Stage.preload(stageAssets(r));
   };
   window.volley=(clock=0)=>{

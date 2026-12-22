@@ -12,7 +12,7 @@ function fixture(stage,id){
  return {b,heroes:b.units.filter(q=>q.ally),foes:b.units.filter(q=>!q.ally)};
 }
 for(const rank of [0,1,2,3,4,5])for(let n=1;n<=5;n++){
- const {b,heroes:[druid],foes}=fixture(47);
+ const {b,heroes:[druid],foes}=fixture(59);
  assert(foes.length>=5);foes.slice(n).forEach(q=>{q.hp=0});
  druid.skills[2]=rank;druid.rage=100;druid.cd=0;
  b.step();const caught=b.events.filter(e=>e.kind==='root'&&e.u===druid.key);
@@ -23,8 +23,8 @@ for(const rank of [0,1,2,3,4,5])for(let n=1;n<=5;n++){
 for(const {id,stage,slot,amount,cap} of [
  {id:'marsh-caller',stage:0,slot:'skill',amount:225,cap:2},
  {id:'marsh-caller',stage:0,slot:'ult',amount:800*2/3,cap:3},
- {id:'boss',stage:31,slot:'ult',amount:800*2/3,cap:5},
- {id:'regent',stage:47,slot:'ult',amount:100*(8*2/3-(10/9)/2*1.2*(206/6)/54),cap:5}
+ {id:'boss',stage:39,slot:'ult',amount:800*2/3,cap:5},
+ {id:'regent',stage:59,slot:'ult',amount:100*(8*2/3-(10/9)/2*1.2*(206/6)/54),cap:5}
 ])for(let n=1;n<=5;n++){
  const {b,heroes,foes}=fixture(stage,id);
  const v=foes.find(q=>q.id===id);assert(v,id);
@@ -36,7 +36,7 @@ for(const {id,stage,slot,amount,cap} of [
  if(id==='regent')hits.forEach(e=>eq(b.units[e.v].stun-b.time,10/9));
 }
 for(let n=1;n<=5;n++){
- const {b,foes}=fixture(15,'wood-oracle');
+ const {b,foes}=fixture(19,'wood-oracle');
  const singer=foes.find(v=>v.id==='wood-oracle');assert(singer);
  const available=[singer,...foes.filter(v=>v!==singer)].slice(0,n);
  foes.filter(v=>!available.includes(v)).forEach(v=>{v.hp=0});

@@ -1,6 +1,6 @@
 /* Enemy families, cards and encounter composition shared by the game and review page. */
 const PaperEnemies = (() => {
- const chapterSize=16, bosses=['bastion','boss','regent'];
+ const chapterSize=20, bosses=['bastion','boss','regent'];
  const stageGrowth=.013, strongRatio=1.10, chapterRatio=1.20;
  const cards={}, pools=Array.from({length:3},()=>({weak:[[],[]],strong:[[],[]]}));
  // The skill keys are interpreted by the same battle engine as player actions.
@@ -139,8 +139,8 @@ const PaperEnemies = (() => {
   if(global)m.damagePerTarget=m.value;
   m.detail=(global?'全体敌人各受':'单体受到')+'约 '+pct(m.value)+' 攻击力伤害，并眩晕 '+(+m.seconds.toFixed(2))+' 秒';
  }
- const probability=n=>n<=5?0:Math.min(1,.5+(n-6)/18);
- // Stage 16 is the Boss encounter; it uses the same multiplier as 15.
+ const probability=n=>n<=5?0:Math.min(1,.5+(n-6)/(2*(chapterSize-1-6)));
+ // Boss uses the last regular page multiplier; event pages count toward the curve.
  const multiplier=n=>1+(Math.min(chapterSize-1,n)-1)*stageGrowth;
  const rangedBounds=count=>count<2?[0,0]:[Math.ceil(count/3),Math.floor(count/2)];
  function draw(stage,size,rng=Math.random){

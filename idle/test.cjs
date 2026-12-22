@@ -1,11 +1,11 @@
 // node test.cjs: reproducible simulation, no DOM or dependencies.
 const P=require('./engine.js'),assert=require('node:assert/strict');
-assert.deepEqual(P.stages.map((s,i)=>s.boss?i+1:null).filter(Boolean),[16,32,48]);
+assert.deepEqual(P.stages.map((s,i)=>s.boss?i+1:null).filter(Boolean),[20,40,60]);
 for(const ch of [0,1,2]){
  const chapter=P.stages.filter(s=>s.ch===ch);
- assert.equal(chapter.length,16);
- assert.deepEqual(chapter.map(s=>s.n),Array.from({length:16},(_,i)=>i+1));
- assert.ok(chapter.slice(0,15).every(s=>!s.boss)&&chapter[15].boss);
+ assert.equal(chapter.length,20);
+ assert.deepEqual(chapter.map(s=>s.n),Array.from({length:20},(_,i)=>i+1));
+ assert.ok(chapter.slice(0,19).every(s=>!s.boss)&&chapter[19].boss);
 }
 assert.equal(P.cells.length,32);
 assert.equal(P.cells.filter(c=>c.ally).length,15);
@@ -109,7 +109,8 @@ for(let j=0;j<70;j++){
    assert.equal(new Set(r.offer).size,3);assert(r.offer.every(id=>!r.party.some(p=>p.id===id)));
    assert(P.join(r,r.offer[0],rand));
    const p=r.party.at(-1);assert.equal(p.hp,P.maxHP(r,p));
-   assert.deepEqual(p.skills,Array(3).fill(r.wins===22?1:0));
+   assert.deepEqual(p.skills,Array(3).fill(r.party.length===5?1:0));
+  }else if(r.phase==='event'){assert(P.completeEvent(r,rand));
   }else if(r.phase==='reward'){
    assert.equal(new Set(r.offer.map(x=>x.id+x.i)).size,r.offer.length);
    assert(r.offer.length>=1&&r.offer.length<=3);
@@ -118,7 +119,7 @@ for(let j=0;j<70;j++){
    assert(r.offer.every(x=>x.id==='team'?P.blessingDelta(x.i,x.rarity)>0:x.lv<=P.skillCap&&r.party.some(p=>p.id===x.id)));
    assert(P.choose(r,0,rand));assert(!P.choose(r,0,rand));
   }else{
-   assert.equal(r.party.length,r.stage<8?3:r.stage<22?4:5);
+   assert.equal(r.party.length,r.stage<10?3:r.stage<28?4:5);
    const [p,q]=r.party,c=p.cell;
    assert(!P.place(r,p.id,14));assert(P.place(r,p.id,q.cell));assert.equal(q.cell,c);assert(P.place(r,p.id,c));
    const b=P.battle(r);assert.equal(new Set(b.units.map(u=>u.cell)).size,b.units.length);
@@ -129,7 +130,7 @@ for(let j=0;j<70;j++){
    assert(!P.win(r,b,rand));r.party.forEach((p,i)=>assert.equal(p.hp,Math.min(P.maxHP(r,p),Math.ceil(b.units[i].hp+(r.phase==='end'?0:.2)*P.maxHP(r,p)))));
   }
  }
- if(r.phase==='end'){assert.equal(r.wins,48);assert.equal(r.stage,47);success++}
+ if(r.phase==='end'){assert.equal(r.wins,60);assert.equal(r.stage,59);success++}
 }
 // Random first-choice runs cover offer and battle invariants, not a strategy.
 assert(fights>=70&&casts>0);
@@ -143,13 +144,14 @@ assert(fights>=70&&casts>0);
  const score=q=>q.id==='team'?(q.i===1?55:q.i===0?30:15):q.i===2?92+(q.id==='ember'?10:0)+(q.lv===5?16:0):q.i===1?48+(q.lv===5?20:0):25+(q.lv===5?30:0);
  while(r.phase!=='end'){
   if(r.phase==='recruit')assert(P.join(r,[...r.offer].sort((a,b)=>priority(a)-priority(b))[0],rng));
+  else if(r.phase==='event')assert(P.completeEvent(r,rng));
   else if(r.phase==='reward')assert(P.choose(r,r.offer.map((q,i)=>[score(q),i]).sort((a,b)=>b[0]-a[0])[0][1],rng));
   else{
    const b=P.battle(r);while(!b.result)b.step();
    assert(P.win(r,b,rng),'composed campaign should win after stage '+r.wins);
   }
  }
- assert.equal(r.wins,48);
+ assert.equal(r.wins,60);
 }
 
 for(const id of P.ids){
@@ -166,7 +168,7 @@ for(const id of P.ids){
  }
 }
 console.log({success,fights,casts});
-for(const [old,stage,phase] of [[6,6,'recruit'],[10,15,'deploy'],[11,16,'deploy'],[16,21,'recruit'],[19,31,'reward'],[20,32,'deploy'],[28,47,'end']]){
+for(const [old,stage,phase] of [[6,10,'recruit'],[10,19,'deploy'],[11,20,'deploy'],[16,28,'recruit'],[19,39,'reward'],[20,40,'deploy'],[28,59,'end']]){
  const save={stage:old,phase,party:Array(old===16?4:3).fill({}),offer:['bard']};
  assert.equal(P.migrate(save),save);
  assert.equal(P.migrate(save).stage,stage);assert.equal(save.wins,stage+Number(['reward','end'].includes(phase)));
@@ -194,7 +196,7 @@ assert.equal(P.ids.length,18);
  assert.deepEqual(r.excluded,rejected);
  assert.equal(P.recruitPool(r).length,12);
  assert.ok(rejected.every(id=>!P.recruitPool(r).includes(id)));
- for(const milestone of [8,P.chapterSize+6]){
+ for(const milestone of [10,P.chapterSize+8]){
   r.wins=milestone;r.stage=milestone-1;r.phase='reward';r.offer=[{id:'team',i:0,lv:1}];
   assert(P.choose(r,0,rand));assert.equal(r.phase,'recruit');assert.equal(r.offer.length,3);
   assert.ok(r.offer.every(id=>!rejected.includes(id)),'rejected tavern heroes must never return in recruit offers');

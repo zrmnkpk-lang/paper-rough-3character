@@ -18,7 +18,7 @@ const location=pathToFileURL(path.join(__dirname,'index.html')).href;
       await page.goto(location);
       const result=await page.evaluate(async()=>{
         r=Paper.run('paladin');for(const id of ['paladin','blossom','hunter']){r.phase='recruit';r.offer=[id];Paper.join(r,id)}
-        r.stage=47;render();
+        r.stage=59;render();
         const board=document.querySelector('.board'), scene=document.querySelector('.scene'), edge=scene.getBoundingClientRect();
         const still=id=>document.querySelector('.friend[data-hero="'+id+'"] .actor img');
         const sizeOf=i=>{const p=i.getBoundingClientRect();return p.height*Math.min(1,p.width/p.height*i.naturalHeight/i.naturalWidth)};

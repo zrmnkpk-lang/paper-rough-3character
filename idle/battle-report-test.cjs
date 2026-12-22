@@ -23,7 +23,7 @@ for(const card of Object.values(P.enemies.cards)){
     r=P.startSquad('nightwatch',['blossom','bard','nightwatch']);r.stage=5;r.phase='reward';r.wins=6;
     r.offer=[{id:'team',i:0,lv:1,rarity:'common'}];
     r.reports=[
-     {stage:47, result:'loss',time:34.2,rows:[row('blossom',true,10000,0,2000,0,false),row('regent',false,25000,0,10000,0)]},
+     {stage:59, result:'loss',time:34.2,rows:[row('blossom',true,10000,0,2000,0,false),row('regent',false,25000,0,10000,0)]},
      {stage:5,lead:'nightwatch',result:'win',time:12.3,rows:[
       row('blossom',true,271.4,0,0,0),row('bard',true,259.2,89.3,0,0),
       row('nightwatch',true,783,186.2,400,14.9),

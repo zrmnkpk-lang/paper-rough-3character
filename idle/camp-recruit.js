@@ -56,21 +56,23 @@ const PaperCampRecruit=(()=>{
    c.globalAlpha=(1-p)*.8;c.fillStyle=i%4?'#fa973a':'#ffe1a7';c.fillRect(x,y,1+(i%3)*.5,1+(i%2)*.5);
   }c.globalAlpha=1;
  }
- function show(root,{header,party,offer,hero,late,lead}){
+ function show(root,{header,party,offer,hero,late,lead,event,recruit=true}){
   const names=offer.filter(id=>hero[id]);const {pick:pickSlots,home}=layout();
   const candidates=names.map((id,i)=>figure(id,hero[id],pickSlots[i]||pickSlots[2],{candidate:true})).join('');
   const members=party.map((p,i)=>figure(p.id,hero[p.id],home[i],{lead:p.id===lead})).join('');
-  root.innerHTML='<section class="camp-recruit">'+header+'<div class="camp-book" aria-label="'+esc(tr('campBookAria'))+'">'+
+  root.innerHTML='<section class="camp-recruit'+(recruit?'':' camp-event')+'" data-event-id="'+esc(event?.id||'')+'">'+header+'<div class="camp-book" aria-label="'+esc(tr('campBookAria'))+'">'+
    '<img class="camp-shell" draggable="false" alt="" src="assets/book-open-shell.webp"><div class="camp-leaf" aria-hidden="true"></div>'+
    '<span class="camp-spotlight" aria-hidden="true"></span><img class="camp-pine camp-pine-left" alt="" src="assets/popup-pine-left.webp"><img class="camp-pine camp-pine-right" alt="" src="assets/popup-pine-right.webp">'+
    '<div class="camp-fire" aria-hidden="true">'+rocks+'<canvas width="148" height="122"></canvas></div>'+
-   '<div class="camp-callout"><p id="camp-invitation" role="status" aria-atomic="true">'+esc(tr('campInvitation'))+'</p>'+
-   (late?'<small class="camp-level-note">'+esc(tr('campLateNote'))+'</small>':'')+
+   '<div class="camp-callout"><p id="camp-invitation" role="status" aria-atomic="true">'+esc(tr(recruit?'campInvitation':'eventPlaceholder'))+'</p>'+
+   (recruit&&late?'<small class="camp-level-note">'+esc(tr('campLateNote'))+'</small>':'')+
+   (!recruit?'<button type="button" class="gold camp-event-continue" data-cmd="event-continue:'+esc(event?.id)+'">'+esc(tr('eventContinue'))+'</button>':'')+
    '</div><span class="camp-crew-label">'+esc(tr('campCrewLabel'))+'</span>'+
    '<div class="camp-members" role="group" aria-label="'+esc(tr('campMembersAria'))+'">'+members+'</div>'+
    '<div class="camp-candidates" role="group" aria-label="'+esc(tr('campCandidatesAria'))+'" aria-describedby="camp-invitation">'+candidates+'</div>'+
    '</div></section>';
   const scene=root.querySelector('.camp-recruit'), book=scene.querySelector('.camp-book'), fireCanvas=scene.querySelector('canvas');
+  if(event?.background)book.style.setProperty('--event-background','url("'+event.background+'")');
   const walk=[...scene.querySelectorAll('.camp-candidate')].map((node,i)=>({node,id:node.dataset.campHero,i,done:false}));
   walk.forEach(o=>preload(o.id));
   const state={scene,book,hero,home,walk,start:performance.now(),joining:false,reduced:reduced()};

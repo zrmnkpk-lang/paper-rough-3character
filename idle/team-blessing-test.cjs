@@ -69,7 +69,7 @@ assert.equal(P.blessingDelta(0,'uncommon'),.0345);
  const ranged=P.startSquad('hunter',['hunter','ember','cleric']);
  assert.deepEqual(choices(ranged),[0,1,2,3,6]);
  // Saved rewards remain acceptable even if no member currently benefits.
- r.offer=[{id:'team',i:3,lv:1}];r.phase='reward';r.wins=8;
+ r.offer=[{id:'team',i:3,lv:1}];r.phase='reward';r.stage=9;r.wins=10;
  assert(P.choose(r,0,()=>0));
  r.offer=['hunter'];assert(P.join(r,'hunter'));
  const h=P.battle(r,{preview:true}).units.find(u=>u.ally&&u.id==='hunter');

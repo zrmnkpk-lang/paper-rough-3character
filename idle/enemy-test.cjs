@@ -4,7 +4,7 @@ const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<.00015,actual+
 const mean=(pool,key)=>pool.reduce((sum,x)=>sum+x[key],0)/pool.length;
 assert.equal(Object.keys(E.cards).length,51);
 assert.equal(new Set(Object.values(E.cards).map(c=>E.sprite(c))).size,51);
-assert.equal(P.stages.length,48);
+assert.equal(P.stages.length,60);
 assert.deepEqual(E.bosses,['bastion','boss','regent']);
 assert.deepEqual(E.bosses.map(id=>[E.cards[id].ch,E.cards[id].far,E.cards[id].hp,E.cards[id].power]),[[0,false,780,24],[1,true,1182,36],[2,true,1776,54]]);
 assert.equal(E.cards.knight.ch,1);assert.equal(E.cards.knight.tier,'weak');
@@ -23,10 +23,11 @@ for(let ch=0;ch<3;ch++){
 }
 for(let i=0;i<P.stages.length;i++){
  const st=P.stages[i];
- assert.equal(st.eventType,'battle');assert.equal(st.n,i%16+1);assert.equal(st.boss,st.n===16);
- near(E.multiplier(st.n),1+(Math.min(st.n,15)-1)*.013);
- const p=st.n<=5?0:st.n>=15?1:.5+(st.n-6)/18;
+ assert.equal(st.n,i%E.chapterSize+1);assert.equal(st.boss,st.n===E.chapterSize);
+ near(E.multiplier(st.n),1+(Math.min(st.n,E.chapterSize-1)-1)*.013);
+ const p=st.n<=5?0:st.n>=19?1:.5+(st.n-6)/26;
  near(E.probability(st.n),p);
+ if(st.eventType!=='battle')continue;
  let strong=0,total=0,seen=new Set(),hasDuplicate=false;
  for(let seed=0;seed<700;seed++)for(let size=1;size<=5;size++){
   const picks=E.draw(st,size,E.seeded(seed,i));
@@ -47,7 +48,8 @@ for(let i=0;i<P.stages.length;i++){
  assert.equal(seen.size,(p===0||p===1)?8:16);
 }
 function run(){const r=P.run('paladin');r.enemySeed=1330;for(let i=0;i<3;i++)assert(P.join(r,i?r.offer[0]:r.lead,()=>0));return r}
-for(let stage=0;stage<48;stage++){
+for(let stage=0;stage<P.stages.length;stage++){
+ if(P.stages[stage].eventType!=='battle')continue;
  const r=run();r.stage=stage;
  const before=P.battle(r,{preview:true}).units.filter(q=>!q.ally);
  const after=P.battle(JSON.parse(JSON.stringify(r))).units.filter(q=>!q.ally);
@@ -57,7 +59,8 @@ for(let stage=0;stage<48;stage++){
 for(const [id,q] of Object.entries(E.cards)){
  const r=run();
  // Find a real stage/seed where the exact card appears, then drive each ability through step().
- outer:for(let i=16*q.ch;i<16*(q.ch+1);i++){
+ outer:for(let i=E.chapterSize*q.ch;i<E.chapterSize*(q.ch+1);i++){
+  if(P.stages[i].eventType!=='battle')continue;
   r.stage=i;
   for(let seed=1;seed<=200;seed++){r.enemySeed=seed;if(E.draw(P.stages[i],3,E.seeded(seed,i)).some(x=>x.id===id))break outer}
  }
@@ -104,15 +107,15 @@ for(const [id,q] of Object.entries(E.cards)){
   }
  }
 }
-for(const end of [15,31,47]){
+for(const end of [19,39,59]){
  const r=run();r.stage=end;r.wins=end;
  const b=P.battle(r);b.units.filter(q=>!q.ally).forEach(q=>q.hp=0);b.step();
  assert(P.win(r,b,()=>0));assert.equal(r.wins,end+1);
- if(end===47){assert.equal(r.phase,'end');assert.deepEqual(r.offer,[]);assert(!P.choose(r,0))}
+ if(end===59){assert.equal(r.phase,'end');assert.deepEqual(r.offer,[]);assert(!P.choose(r,0))}
  else{assert.equal(r.phase,'reward');assert.ok(P.choose(r,0,()=>0));assert.equal(r.stage,end+1)}
 }
-for(const [oldStage,oldPhase,stage,phase] of [[0,'deploy',0,'deploy'],[12,'reward',15,'reward'],[13,'deploy',16,'deploy'],[18,'reward',21,'reward'],[25,'reward',31,'reward'],[26,'deploy',32,'deploy'],[38,'reward',47,'end'],[38,'end',47,'end']]){
+for(const [oldStage,oldPhase,stage,phase] of [[0,'deploy',0,'deploy'],[12,'reward',19,'reward'],[13,'deploy',20,'deploy'],[18,'reward',27,'reward'],[25,'reward',39,'reward'],[26,'deploy',40,'deploy'],[38,'reward',59,'end'],[38,'end',59,'end']]){
  const r={...run(),campaign:2,stage:oldStage,phase:oldPhase,reports:[{stage:oldStage}]};P.migrate(r);
- assert.equal(r.campaign,3);assert.equal(r.stage,stage);assert.equal(r.phase,phase);assert.equal(r.reports[0].stage,stage);assert.equal(P.migrate(r).stage,stage);
+ assert.equal(r.campaign,4);assert.equal(r.stage,stage);assert.equal(r.phase,phase);assert.equal(r.reports[0].stage,stage);assert.equal(P.migrate(r).stage,stage);
 }
-console.log('51 enemies and abilities; 48 stages; exact within-category means, quota, probability, reset, stable preview and finale verified');
+console.log('51 enemies and abilities; 60 pages; exact within-category means, quota, probability, reset, stable preview and finale verified');

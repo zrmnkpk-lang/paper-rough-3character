@@ -28,7 +28,7 @@ for(const [width,height] of [[1440,1100],[390,844]]){
  await p.evaluate(async()=>Promise.all([...document.querySelectorAll('.tavern-hero img')].map(x=>x.decode())));
  assert.ok((await p.locator('.tavern-hero img').evaluateAll(els=>els.map(x=>x.src))).every(x=>x.includes('-idle.webp')));
  const scenes=[];
- for(const n of [0,16,32]) scenes.push(await p.evaluate(async n=>{
+ for(const n of [0,20,40]) scenes.push(await p.evaluate(async n=>{
   r=Paper.run('bard');for(const id of ['bard','alchemist','warden','paladin','hunter']){r.phase='recruit';r.offer=[id];Paper.join(r,id)}r.stage=n;selected='bard';field(false);
   const all=s=>[...document.querySelectorAll(s)], box=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]};
   await Promise.all(all('.stage-props img,.slot img').map(i=>i.decode()));

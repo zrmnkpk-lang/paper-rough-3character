@@ -33,20 +33,20 @@ const url=f=>process.env.ENEMY_GAME_URL?new URL(f,process.env.ENEMY_GAME_URL).hr
    await pg.locator('#tier').selectOption('strong');
    assert.equal(await pg.locator('.card').count(),4);
    const hp=await pg.locator('.card dd').first().innerText();
-   await pg.locator('#stage').selectOption('16');
+   await pg.locator('#stage').selectOption('20');
    assert.notEqual(await pg.locator('.card dd').first().innerText(),hp);
-   assert.match(await pg.locator('#rule').innerText(),/\+18%.*100%/);
+   assert.match(await pg.locator('#rule').innerText(),/\+23%.*100%/);
    if(process.env.ENEMY_SHOTS)await pg.screenshot({path:path.join(process.env.ENEMY_SHOTS,'gallery-'+viewport.width+'.png')});
    await pg.goto(url('index.html'));
    await pg.evaluate(()=>{
     r=Paper.run('paladin');r.enemySeed=443;for(let i=0;i<3;i++)Paper.join(r,i?r.offer[0]:r.lead,()=>0);
-    r.stage=47;r.wins=47;render();
+    r.stage=59;r.wins=59;render();
    });
-   for(const [stage,name] of [[15,'城门卫长'],[31,'暮月主教'],[47,'辉日摄政王']]){
+   for(const [stage,name] of [[19,'城门卫长'],[39,'暮月主教'],[59,'辉日摄政王']]){
     await pg.evaluate(stage=>{r.stage=stage;r.wins=stage;render()},stage);
     assert.equal(await pg.locator('.unit.foe.giant img').getAttribute('alt'),name);
    }
-   assert.match(await pg.locator('.scene header small').innerText(),/第 16 \/ 16/);
+   assert.match(await pg.locator('.scene header small').innerText(),/第 20 \/ 20/);
    assert.equal(await pg.locator('.unit.foe').count(),4);
    assert.equal(await pg.locator('.unit.foe.giant img').getAttribute('alt'),'辉日摄政王');
    assert.equal(await pg.locator('#enemy-paper-cut').count(),1);
@@ -58,7 +58,7 @@ const url=f=>process.env.ENEMY_GAME_URL?new URL(f,process.env.ENEMY_GAME_URL).hr
    await pg.evaluate(()=>b.units.filter(x=>!x.ally).forEach(x=>x.hp=0));
    await pg.locator('.finale').waitFor({timeout:8500});
    assert.equal(await pg.locator('.picks').count(),0);
-   assert.equal(await pg.evaluate(()=>JSON.parse(localStorage.getItem('paper-dawn/party-v1')).reports.at(-1).stage),47);
+   assert.equal(await pg.evaluate(()=>JSON.parse(localStorage.getItem('paper-dawn/party-v1')).reports.at(-1).stage),59);
    assert.deepEqual(errors,[]);
    console.log(viewport.width,'everyone decoded, gallery filters and scale, final Boss preserves preview and ends with no reward');
    await pg.close();

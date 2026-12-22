@@ -3,7 +3,7 @@ const E=Paper.enemies, $=id=>document.getElementById(id);
 const labels=['森林与村庄','城市','城堡与宫殿'];
 const tiers={weak:'弱怪池',strong:'强怪池',boss:'首领'};
 const round=n=>new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2}).format(n);
-$('stage').innerHTML=Array.from({length:E.chapterSize},(_,i)=>'<option value="'+(i+1)+'">'+(i===E.chapterSize-1?'第 16 关 · 首领':'第 '+(i+1)+' 关')+'</option>').join('');
+$('stage').innerHTML=Array.from({length:E.chapterSize},(_,i)=>'<option value="'+(i+1)+'">'+(i===E.chapterSize-1?'第 '+E.chapterSize+' 关 · 首领':'第 '+(i+1)+' 关')+'</option>').join('');
 function card(q,scale){
  const url=E.sprite(q);
  const move=(kind,{title,detail})=>'<p class="move"><span>'+kind+'</span><b>'+title+'</b>　'+detail+'</p>';

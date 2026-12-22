@@ -464,6 +464,13 @@ const PaperI18n=(()=>{
    progressAria:'本章关卡进度',
    progressStageTip:'第 {n} 关',
    progressBossSuffix:' · 首领战',
+   progressEventSuffix:' · 旅途事件',
+   progressRecruitSuffix:' · 招募同行者',
+   eventHeaderTitle:'旅途见闻',
+   eventPlaceholder:'小队在此稍作停留。本页的事件内容将在后续更新。',
+   eventContinue:'继续旅程',
+   rewardRecruitNotice:'选完赐福后，前往篝火招募同行者。',
+   rewardEventNotice:'选完赐福后，进入下一页旅途事件。',
    lossAria:'战斗结果',
    lossTitle:'此页未竟',
    lossBody:'本关进度已保留，试试调整前排站位。',
@@ -661,6 +668,13 @@ const PaperI18n=(()=>{
    progressAria:'Chapter stage progress',
    progressStageTip:'Stage {n}',
    progressBossSuffix:' · Boss',
+   progressEventSuffix:' · Journey event',
+   progressRecruitSuffix:' · Recruit companion',
+   eventHeaderTitle:'Along the Journey',
+   eventPlaceholder:'The party pauses here. This event will receive its story and choices in a future update.',
+   eventContinue:'Continue Journey',
+   rewardRecruitNotice:'After choosing a blessing, head to the campfire to recruit a companion.',
+   rewardEventNotice:'After choosing a blessing, turn the page to a journey event.',
    lossAria:'Battle Outcome',
    lossTitle:'Page Unfinished',
    lossBody:'Your stage progress is preserved. Try adjusting your frontline formation.',
@@ -839,13 +853,13 @@ const PaperI18n=(()=>{
  function guideIntro({naturalRage,autoBalance,manualBalance,saveNote}){
   if(!isEn()){
    const saveLine=autoBalance?'草稿试玩进度独立于正式版；仅改弹速不会重开这套草稿进度。':manualBalance?'草稿数值会保留；此局试玩进度不写入正式存档，重新打开会从头开始。':(saveNote||'布阵、招募和结算进度会自动保存到当前浏览器。')+'回到封面可继续未通关的冒险；若在战斗中离开，回来会从本关布阵开始。';
-   return '<h2>旅者之书：戈多雷的酒馆</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。第一章第八关、第二章第六关获胜后再各招一人。每章 15 个小关与 1 场首领战。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>点击场上英雄或下方卡片选中，再点左侧地块移动；选中时点另一位英雄可交换站位，再次点击当前角色可取消选中，也支持直接拖拽布阵。五排共 32 格：左侧 15 格为我方、右侧 15 格为敌方；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气：活着时每秒 +'+naturalRage+'、普攻 +3、有效受击 +1.5，满 100 后下次可行动自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="projectile-review.html" target="_blank" rel="noopener">弹道对照</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+saveLine+'</p>';
+   return '<h2>旅者之书：戈多雷的酒馆</h2><p>在戈多雷酒馆从随机刷出的六位英雄中挑选三位组成初始小队，并推举其中一位担任领队（默认首位选中者为领队，仅领队的主将技生效）。选满三人后点击右侧门口金色箭头推门出发。酒馆中未被选中的三位英雄不会出现在后续招募流程。每章 19 个常规关卡（14 场战斗、5 个事件）与 1 场首领战。第一章第 11 关、第二章第 9 关为招募同行者事件；其他事件暂可直接继续。<a href="enemy-review.html" target="_blank" rel="noopener">查看敌人图鉴</a> · <a href="character-art.html" target="_blank" rel="noopener">角色美术资产库</a>。</p><p>点击场上英雄或下方卡片选中，再点左侧地块移动；选中时点另一位英雄可交换站位，再次点击当前角色可取消选中，也支持直接拖拽布阵。五排共 32 格：左侧 15 格为我方、右侧 15 格为敌方；两处无色地块不可布阵。战斗自动索敌、移动和施法；绿条为生命，金条为怒气：活着时每秒 +'+naturalRage+'、普攻 +3、有效受击 +1.5，满 100 后下次可行动自动施放大招。点击战斗书签可暂停查看详情。×1 时，普攻 0.8 秒、小技能 1.2 秒、大招 1.8 秒；普攻 0.30 秒出手，0.80 秒结束；18 位英雄统一五帧普攻，0.67 秒收势；各自有六帧行走动作，精灵花仙用振翅代替步行。英雄出招时原地站定，收招后再追击。<a href="balance.html" target="_blank" rel="noopener">数值看板</a> · <a href="projectile-review.html" target="_blank" rel="noopener">弹道对照</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">对照查看全部英雄的动作</a>。小技能有独立前摇帧。大招期间对应卡牌放大并闪金 2 秒。</p><p>胜利后全队恢复最大生命的 20%，阵亡者复苏。打败第三章首领后直接进入结局，不再选择战利品。每小关布阵时怒气、护盾清零；开场主将技在本场开战时重新触发。失利可重新布阵。'+saveLine+'</p>';
   }
   const saveLine=autoBalance?'Draft trial progress is stored separately from official play; changing only projectile speed keeps your draft run.'
    :manualBalance?'Draft stat overrides remain active; this trial run is not saved to official storage and restarts on reload.'
    :(saveNote||'Deployment, recruitment, and reward progress auto-save in your current browser.')+' Return to the cover to continue an unfinished adventure; leaving mid-battle returns you to that stage\'s deployment phase.';
   return "<h2>The Traveler's Book: Gordoray's Tavern</h2>"+
-   '<p>In Gordoray\'s Tavern, choose 3 heroes from 6 random candidates to form your starting squad, and crown one as Leader (defaults to your first pick; only the Leader\'s aura takes effect). Once 3 are chosen, tap the golden arrow by the door to depart. Unpicked tavern guests will not reappear during later recruitment. After clearing Ch. I Stage 8 and Ch. II Stage 6, you will recruit a 4th and 5th companion. Each chapter features 15 stages and 1 Boss battle. <a href="enemy-review.html" target="_blank" rel="noopener">Enemy Codex</a> · <a href="character-art.html" target="_blank" rel="noopener">Art Gallery</a>.</p>'+
+   '<p>In Gordoray\'s Tavern, choose 3 heroes from 6 random candidates to form your starting squad, and crown one as Leader (defaults to your first pick; only the Leader\'s aura takes effect). Once 3 are chosen, tap the golden arrow by the door to depart. Unpicked tavern guests will not reappear during later recruitment. Each chapter has 19 regular pages (14 battles and 5 events) and one boss. Recruit a fourth companion at Chapter I Stage 11 and a fifth at Chapter II Stage 9. Other events can currently be continued without a reward. <a href="enemy-review.html" target="_blank" rel="noopener">Enemy Codex</a> · <a href="character-art.html" target="_blank" rel="noopener">Art Gallery</a>.</p>'+
    '<p>Tap a hero on the board or a card below to select, then tap a left-side hex to move; tap another ally while selected to swap positions, tap the same hero to deselect, or drag directly to deploy. Five rows form 32 hexes: 15 allied on the left, 15 enemy on the right, and 2 neutral tiles that cannot be deployed on. Combat runs automatically—green bars show HP and gold bars show Rage (+'+naturalRage+'/s alive, +3 per basic attack, +1.5 when hit; at 100 Rage the hero casts their Ultimate automatically). Tap any combat card to pause and inspect details. At ×1 speed, basic attacks take 0.8s, skills 1.2s, and Ultimates 1.8s. <a href="balance.html" target="_blank" rel="noopener">Balance Sheet</a> · <a href="projectile-review.html" target="_blank" rel="noopener">Projectiles</a> · <a href="duo-motion-review.html" target="_blank" rel="noopener" style="color:inherit">Hero Motion Review</a>. Ultimate cards flip into stained glass and gleam in gold for 2s.</p>'+
    '<p>After each win, the party heals 20% Max HP and fallen allies revive. Defeating the Chapter III Boss leads directly to the finale. Rage and shields reset before each stage, while battle-start Leader Skills re-trigger every fight. On defeat, you can redeploy and retry. '+saveLine+'</p>';
  }
