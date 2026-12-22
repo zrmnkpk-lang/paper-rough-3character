@@ -46,7 +46,7 @@
    path.push([vx,b*.07*Math.sin(Math.PI*q)*Math.sin(q*4)+Math.sin(q*38)*b*.004]);
   }
   c.globalCompositeOperation='screen';
-  for(const [w,col,k] of [[.095,'#784399',.31],[.044,'#c47cfa',.77],[.020,'#fbceff',1],[.007,'#fff9fc',1]]){
+  for(const [w,col,k] of [[.115,'#784399',.46],[.052,'#bb67f4',.94],[.025,'#fbceff',1],[.009,'#fff9fc',1]]){
    const g=c.createLinearGradient(-b*.95,0,b*.95,0);
    g.addColorStop(0,'rgba(119,53,156,0)');g.addColorStop(.12,col);g.addColorStop(.45,'#fcf0ff');g.addColorStop(.82,col);g.addColorStop(1,'rgba(222,179,246,0)');
    c.strokeStyle=g;c.globalAlpha=a*k;c.lineWidth=Math.max(.55,b*w);c.lineCap='round';c.beginPath();path.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();
@@ -66,9 +66,9 @@
   }c.restore();
  }
  K.draw=function(c,fx){
-   const t=sat(fx.phase??fx.age/fx.duration),b=fx.body||100,[x,y]=fx.p,[sx,sy]=fx.from||fx.p;
+   const t=sat(fx.phase??fx.age/fx.duration),base=fx.body||100,b=base*(fx.low?1.23:1.35),[x,y]=fx.p,[sx,sy]=fx.from||fx.p;
    const flip=fx.dir||1,seed=Array.from(String(fx.key||'warden')).reduce((n,ch)=>(n*31+ch.charCodeAt(0))%997,1);
-   const cx=x+flip*b*.03,cy=y-b*.54;
+   const cx=x+flip*base*.03,cy=y-base*.54;
    c.save();
    // Vacated point and landing trail.
    // Phase 1 (0–0.22s): violet smoke condenses before any blade light.
@@ -79,14 +79,14 @@
    light(c,cx,cy,b*.69,pulse(t,.065,.21,.37)*.30);
    // Phase 2 (~0.215s and ~0.316s): two fast crossing diagonal slashes.
    const q1=ramp(t,.265,.315),q2=ramp(t,.39,.44);
-   mat(c,'sweep',cx,cy,b*(1.78+.30*q1),b*(.91+.15*q1),pulse(t,.265,.32,.455)*.88,.18*flip,flip);
-   mat(c,'reverse',cx,cy,b*(1.76+.32*q2),b*(.55+.14*q2),pulse(t,.39,.45,.58),-.12*flip,-flip);
+   mat(c,'sweep',cx,cy,b*(1.78+.30*q1),b*(.91+.15*q1),pulse(t,.265,.32,.485),.18*flip,flip);
+   mat(c,'reverse',cx,cy,b*(1.76+.32*q2),b*(.55+.14*q2),pulse(t,.39,.45,.61),-.12*flip,-flip);
    edge(c,cx,cy,b,t,flip,false);
    edge(c,cx,cy,b,t,flip,true);
    light(c,cx,cy,b*.42,pulse(t,.28,.32,.39)*1.14);
    light(c,cx,cy,b*.52,pulse(t,.40,.44,.52)*1.2);
    const hit=pulse(t,.39,.48,.68);
-   mat(c,'impact',cx,cy,b*(.88+.58*ramp(t,.39,.66)),b*(.76+.36*ramp(t,.39,.66)),hit*.78,.18*flip,flip);
+   mat(c,'impact',cx,cy,b*(.88+.58*ramp(t,.39,.66)),b*(.76+.36*ramp(t,.39,.66)),hit*.91,.18*flip,flip);
    if(!fx.still)sparks(c,cx,cy,b,t,seed,flip);
    // Phase 3: after the second slash, light dies immediately; chips fly out and disappear.
    const shatter=ramp(t,.52,1);

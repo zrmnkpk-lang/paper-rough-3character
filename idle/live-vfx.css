@@ -55,8 +55,8 @@
  position:absolute;z-index:98;pointer-events:none;display:block;
  height:calc(clamp(84px,25cqh,169px)*var(--echo-size,1));aspect-ratio:4/3;
  transform:translate(-50%,-98%) scaleX(var(--echo-facing,1));transform-origin:50% 98%;
- mask-image:linear-gradient(to bottom,#000 0%,#000 38%,rgba(0,0,0,.70) 52%,transparent 66%);
- mix-blend-mode:screen;
- filter:grayscale(1) sepia(.75) hue-rotate(225deg) saturate(1.75) brightness(1.86) drop-shadow(0 0 3px #c894f5a0);
+ mask-image:linear-gradient(to bottom,#000 0%,#000 49%,rgba(0,0,0,.88) 62%,rgba(0,0,0,.43) 74%,transparent 86%);
+ mix-blend-mode:normal;
+ filter:grayscale(1) sepia(.65) hue-rotate(225deg) saturate(2) brightness(1.48) contrast(1.12) drop-shadow(0 0 2px #f1dcff) drop-shadow(0 0 6px #a96cf0dd);
 }
 .dodge-impression img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}

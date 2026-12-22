@@ -900,6 +900,7 @@ function installSkillPreview(){
 }
 function field(fight=false){
  warmParty(r.party.map(p=>p.id));
+ window.PaperMaterialVFX?.warmParty(r.party.map(p=>p.id));
  if(r.party.some(p=>p.id==='warden'))window.WardenVfxV2?.load().catch(()=>{});
  const st=P.stages[r.stage];Stage?.clearBattleFX?.();Stage?.setScene('battle',{chapter:st.ch});Sound?.enter(fight?'battle':'deploy');
  const battleAssets=stageAssets(r);
@@ -1149,15 +1150,15 @@ function swordReflection(board,point,dir,t,beat,counter=false,variant=0){
 // An actual dodge snapshots the defender's own paper silhouette, clipped to a
 // translucent upper-body echo. It is presentation-only, never a second unit.
 function dodgeReflection(board,u,p,dir,t){
- const node=document.createElement('span'),pic=document.createElement('img'),seconds=.34;
+ const node=document.createElement('span'),pic=document.createElement('img'),seconds=.48;
  node.className='dodge-impression';node.dataset.dodgeGhost=u.id;node.setAttribute('aria-hidden','true');
  node.style.left=p[0]+'%';node.style.top=p[1]+'%';node.style.setProperty('--echo-dir',String(dir));
- node.style.setProperty('--echo-facing',String(-Math.sign(u.facingY)||1));node.style.setProperty('--echo-size',String(bodySize[u.id]||1));
+ node.style.setProperty('--echo-facing',String(-Math.sign(u.facingY)||1));node.style.setProperty('--echo-size',String((bodySize[u.id]||1)*1.18));
  pic.src=art(u.id);pic.alt='';pic.draggable=false;node.append(pic);board.appendChild(node);
  const still=lessMotion.matches;
- const anim=node.animate(still?[{opacity:.44},{opacity:.53,offset:.28},{opacity:0}]:[
-  {opacity:.28,translate:'0 0'},{opacity:.62,translate:(dir*9)+'px -2px',offset:.18},
-  {opacity:.43,translate:(dir*18)+'px -4px',offset:.42},{opacity:0,translate:(dir*28)+'px -6px'}
+ const anim=node.animate(still?[{opacity:.75},{opacity:.85,offset:.28},{opacity:0}]:[
+  {opacity:.78,translate:(dir*12)+'px -1px'},{opacity:.95,translate:(dir*20)+'px -3px',offset:.16},
+  {opacity:.72,translate:(dir*28)+'px -5px',offset:.48},{opacity:0,translate:(dir*42)+'px -8px'}
  ],{duration:seconds*1000,fill:'both',easing:'ease-out'});
  anim.pause();anim.currentTime=0;
  return {node,a:anim,t,end:t+seconds};
@@ -1309,7 +1310,7 @@ function liveBattleEffect(draw,a,q,e){
    const exec=e.skill==='ult';
    const seq=acting.get(a.key);if(seq)seq.dir=Math.sign(xy(q)[0]-xy(e.dst)[0])||seq.dir;
    const victim=xy(q),landing=xy(e.dst);
-   draw(exec?'warden-execution':'warden-step',a,exec?.81:.67,{p:exec?victim:landing,
+   draw(exec?'warden-execution':'warden-step',a,exec?.81:.67,{p:exec?victim:landing,overscan:exec,
     dir:exec?(Math.sign(victim[0]-landing[0])||seq?.dir||1):undefined,follow:false});
    return true;
   }
@@ -1637,7 +1638,7 @@ function feedback(e){
  if(kind==='mech-impact'){ink('mech-impact',q,.44,{p:chest(where,q),follow:false},at);return;}
  if(kind==='dodge'&&a.ally&&!a.summon){
   const p=xy(e.src),enemy=xy(e.dst),dir=Math.sign(p[0]-enemy[0])||-Math.sign(a.facingY)||1;
-  scheduled.push({at:startAt,inkEnd:startAt+.34,draw:t=>dodgeReflection(board,a,p,dir,t)});
+  scheduled.push({at:startAt,inkEnd:startAt+.48,draw:t=>dodgeReflection(board,a,p,dir,t)});
  }
  const owned=(a.summon&&kind==='hit')||liveBattleEffect(ink,a,q,e);
  if(['haste','stealth','dodge','crit','execution-chain','teleport','thorns-hit','overheat'].includes(kind))return;

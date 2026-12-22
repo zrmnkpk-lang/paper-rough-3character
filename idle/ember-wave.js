@@ -213,6 +213,7 @@ const PaperEmberWave=(()=>{
    plume(c,rootX,rootY,w,h,tilt,tick+.09,seed+91,arrive,dir<0);
    if(i%3!==0)plume(c,rootX-dir*w*.12,rootY+h*.025,w*.83,h*.63,tilt+.13*dir,tick+.23,seed+9,arrive*.82,dir<0);
   }
+  globalThis.PaperMaterialVFX?.flameFront(c,f,y,b,tick,dir,arrive,low);
   sparks(c,f-dir*b*.2,y,-dir*b*.67,b*.64,tick,b,low?13:39,29,arrive);
  }
  function fit(node,container,low){

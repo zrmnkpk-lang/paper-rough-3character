@@ -21,7 +21,8 @@ const PaperSkillPreview=(()=>{
   'tinkerer.skill':['assets/constructs/guard.webp'],
   'tinkerer.ult':['assets/constructs/tower.webp']
  };
- const assets=(id,slot)=>files[id+'.'+slot]||[];
+ const dynamic={"axeman":["axe-cleave","axe-spin"],"paladin":["paladin-ward","paladin-dome"],"nightwatch":["nightwatch-challenge","nightwatch-quake"],"ember":["fire-impact","fire-front"],"frostmage":["ice-cooling","ice-blizzard"],"stormcaller":["wind-line","wind-vortex"],"hunter":["hunter-pierce","hunter-rain-land"],"gunslinger":["silver-impact","sniper-impact"],"alchemist":["alchemy-splash","alchemy-blast"],"druid":["druid-thorn","druid-vines"],"blossom":["blossom-weak","blossom-sleep"],"cleric":["cleric-quick","cleric-regen"],"witchdoctor":["witch-rejuvenate","witch-burst"],"bard":["bard-march","bard-chord"],"tinkerer":["mech-deploy","mech-muzzle"]};
+ const assets=(id,slot)=>[...(files[id+'.'+slot]||[]),...((dynamic[id]&&['skill','ult'].includes(slot))?[('assets/vfx/material-v2/'+dynamic[id][slot==='skill'?0:1]+'.webp')]:[])];
  const leaderFX=new Set(['warden','hunter','nightwatch','captain','stormcaller','cleric']);
  const canPlay=(id,slot)=>Object.hasOwn(scenes,id)&&(['main','skill','ult'].includes(slot)||slot==='leader'&&leaderFX.has(id));
  const url=(id,slot)=>canPlay(id,slot)?'index.html?balance=official&skillPreview='+id+'.'+slot:null;
