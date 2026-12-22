@@ -171,21 +171,24 @@
   c.save();c.lineCap='round';c.lineJoin='round';
   switch(cue){
    case 'warden-stealth':{
+    if(root.WardenVfxV2?.ready()){root.WardenVfxV2.stealth(c,fx);break;}
     for(let i=0;i<8;i++){
      const k=random(seed,i),dt=t*(.8+k*.22);
      dust(c,x+(k-.5)*b*(.37+dt*.56),y-b*(.08+dt*(.43+i%3*.14)),b*(.13+k*.2),b*.095,S,alive*(.32+i%3*.11),k-.5);
     }
-    crescent(c,x+d*b*.11,y-b*.62,b*.38,b*.63,-d*.38,Math.min(1,t*2.4),alive*.42,S,seed);
+    // Stealth is conveyed by the real actor's fade and drifting side mist; no solid cap.
     spray(c,x,y-b*.36,b,t,seed,S,12,[-Math.PI,Math.PI],.62);break;
    }
    case 'warden-dodge':{
+    if(root.WardenVfxV2?.ready()){root.WardenVfxV2.dodge(c,fx);break;}
     for(let i=0;i<5;i++){
      const h=.1+i*.15;dust(c,x-d*b*(t*.65+h*.22),y-b*h,b*.17,b*.12,S,alive*.57);
     }
-    crescent(c,x+d*b*.16,y-b*.54,b*.46,b*.45,-d*.48,t*2.8,alive*.83,S,seed);
+    // The separate upper-body impression is the readable dodge feedback.
     spray(c,x,y-b*.54,b,t,seed,S,11,[d>0?1.8:-1.2,1.4],.75);break;
    }
    case 'warden-step':{
+    if(root.WardenVfxV2?.ready()){root.WardenVfxV2.step(c,fx);break;}
     const aa=[src[0],src[1]-b*.43], bb=[dst[0],dst[1]-b*.43];
     const k=ease(ramp(t,.04,.54)), h=point(aa,bb,k);
     for(let i=0;i<12;i++){
@@ -197,6 +200,7 @@
     spray(c,bb[0],bb[1],b,ramp(t,.43,1),seed,S,18,[-Math.PI,Math.PI],.9);break;
    }
    case 'warden-execution-kill':{
+    if(root.WardenVfxV2?.ready()){root.WardenVfxV2.shed(c,fx);break;}
     // Two vanes unzip into separate barbs at the defeated enemy's last feet.
     // It is a spent cloak, not a second blade hitting the new victim.
     const loose=fx.still?.55:ease(t),alpha=envelope(t,.12,.56);
@@ -215,6 +219,7 @@
     break;
    }
    case 'warden-execution':{
+    if(root.WardenVfxV2?.ready()){root.WardenVfxV2.draw(c,fx);break;}
     // At the vacated foot point a tapered seam snaps shut; at the actual
     // victim the two blades turn back from the mapped behind-target landing.
     const close=1-ease(ramp(t,0,.56)),a0=envelope(t,.03,.37);

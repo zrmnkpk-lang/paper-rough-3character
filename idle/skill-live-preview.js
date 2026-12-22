@@ -10,6 +10,9 @@ const PaperSkillPreview=(()=>{
   tinkerer:'live-vfx-mech.js',stormcaller:'live-vfx-wind.js'
  });
  const files={
+  'warden.skill':['assets/vfx/warden-v2/depart.webp','assets/vfx/warden-v2/residue.webp'],
+  'warden.ult':['depart','sweep','reverse','impact','break','residue'].map(x=>'assets/vfx/warden-v2/'+x+'.webp'),
+  'swordsman.ult':['assets/heroes/swordsman-flash-1.webp','assets/heroes/swordsman-flash-2.webp'],
   'frostmage.ult':['assets/heroes/frostmage-ult-channel.webp',...['wind-leading','wind-trailing','ground-cracks','spear','impact','splinters'].map(x=>'assets/ice-storm/'+x+'.webp')],
   'captain.ult':['assets/combat-vfx/captain-fleet-hull.webp'],
   'hunter.ult':['assets/heroes/hunter-rain-release.webp'],

@@ -29,6 +29,10 @@ function assets(characterId){
   art('atlas.basic',release?'普攻五帧图集':'普攻三帧图集',release?.src||stem+'-basic.webp','atlas',{cols:release?.cols||3,cell:release?.cell??2,relatedPaths:release?['assets/heroes/motion-anchors.js','duo-motion.js']:['assets/heroes/motion-anchors.js']}),
   art('atlas.motion','通用动作图集',stem+'-motion.webp?e1','atlas',{relatedPaths:['assets/heroes/motion-anchors.js']}));
   if(i==='frostmage')a.push(art('atlas.ult-hold','极寒领域 · 引导双帧纸偶',stem+'-ult-hold.webp?v=icehold1','atlas',{cols:2,relatedPaths:['app.js','live-vfx-ice.js'],motionDetail:'双脚固定，持杖至实际引导结束；只抬掌与短袍微动'}));
+  if(i==='warden')for(const [name,label] of [['depart','暗影云'],['sweep','主剪切'],['reverse','交叉斩'],['impact','命中爆发'],['break','碎片'],['residue','残烟']])a.push(art('vfx.warden.'+name,'影袭处决 · '+label,'assets/vfx/warden-v2/'+name+'.webp?v=blade1','',{relatedPaths:['live-vfx-warden-v2.js','live-vfx-duo.js']}));
+  if(i==='swordsman')a.push(
+   art('atlas.ult-ghost-a','四星斩 · 残影攻击 A（突刺）',stem+'-flash-1.webp?v=two-strikes1','',{relatedPaths:['app.js','live-vfx.css']}),
+   art('atlas.ult-ghost-b','四星斩 · 残影攻击 B（下斩）',stem+'-flash-2.webp?v=two-strikes1','',{relatedPaths:['app.js','live-vfx.css']}));
   if(i==='hunter')a.push(art('atlas.ult-release','箭雨 · 仰弓松弦',stem+'-rain-release.webp?v=1','atlas',{cols:1,relatedPaths:['app.js','live-vfx-ranged-roles.js'],motionDetail:'只用于箭雨的八次发射；与抬弓起势、远程普攻分开'}));
   if(walk)a.push(art('atlas.walk',duo.travel(i)==='hover'?'悬飞六帧图集':'行走六帧图集',walk.src,'atlas',{relatedPaths:['assets/heroes/motion-anchors.js','duo-motion.js'],cols:walk.cols,timing:duo.times(i,'walk'),motionDetail:duo.description(i)}));
  }else a.push(art('standing','实机待机纸偶',Enemies.sprite(q.q)));

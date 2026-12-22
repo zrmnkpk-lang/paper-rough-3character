@@ -77,8 +77,8 @@
  function slash(c,f,p,counter){
   const [x,z]=f.p,b=f.body,y=z-b*(counter?.44:.38),dir=f.dir;
   const t=counter?p:clamp((p-.115)/.885),fade=(1-t)**1.25*(counter?1:clamp(p*14)),wave=.49+(1-(1-t)**3)*.53;
-  if(!counter)blink(c,f,p);
-  if(!counter&&p<.085)return;
+  // The ghost appears immediately beside the target, not as a flying beam between targets.
+  if(!counter&&p<.035)return;
   const beat=Number(f.bonus)||1;
   // Read successive real strikes as draw / return strokes, even when they all
   // land on the same unit. No extra slash is scheduled between events.

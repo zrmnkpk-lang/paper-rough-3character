@@ -143,6 +143,10 @@ function poseSlot(id,pose,type){
  return artSlots[pose];
 }
 const webglUlts=new Set();
+const swordGhostUntil=new Map();
+const swordGhostArt=Object.freeze(['assets/heroes/swordsman-flash-1.webp?v=two-strikes1','assets/heroes/swordsman-flash-2.webp?v=two-strikes1']);
+// Stable visual-only pseudo-randomness; never consumes combat RNG.
+function swordPose(cast,beat){let seed=(Math.imul((cast||1),0x9e3779b1)^Math.imul(beat||1,0x85ebca6b))>>>0;seed=Math.imul(seed^(seed>>>16),0x7feb352d)>>>0;seed=Math.imul(seed^(seed>>>15),0x846ca68b)>>>0;return (seed^(seed>>>16))&1;}
 // These casts already have a full battlefield performance; the banner stays
 // in the roster so it cannot cover the volley, shields or the start of a storm.
 const inRosterUlt=new Set(['frostmage','hunter','captain','cleric','paladin']);
@@ -184,7 +188,8 @@ function motionSheet(src,priority='auto'){
 const motionIsReady=img=>Boolean(img?.complete&&img.naturalWidth>0);
 const warmParty=(ids,walk=!lessMotion.matches)=>ids.flatMap(id=>[
  motionSheet(atlas(id)),motionSheet(basicAtlas(id)),...(walk?[motionSheet(walkAtlas(id))]:[]),
- ...(id==='frostmage'?[motionSheet(frostHoldAtlas)]:[])
+ ...(id==='frostmage'?[motionSheet(frostHoldAtlas)]:[]),
+ ...(id==='swordsman'?swordGhostArt.map(src=>motionSheet(src)):[])
 ]).filter(Boolean);
 function warmTavern(){
  if(!lessMotion.matches)for(const id of new Set([...squadPicks,focusedHero]))if(id)motionSheet(walkAtlas(id),'low');
@@ -891,13 +896,14 @@ function installSkillPreview(){
 }
 function field(fight=false){
  warmParty(r.party.map(p=>p.id));
+ if(r.party.some(p=>p.id==='warden'))window.WardenVfxV2?.load().catch(()=>{});
  const st=P.stages[r.stage];Stage?.clearBattleFX?.();Stage?.setScene('battle',{chapter:st.ch});Sound?.enter(fight?'battle':'deploy');
  const battleAssets=stageAssets(r);
  Stage?.releaseUnused(battleAssets);
  Stage?.preload(battleAssets);
  b=P.battle(r,{preview:!fight});paused=false;
  if(fight)Sound?.prime(b.units,P.enemies.cards);
- visual=0;acting.clear();strikes.clear();ultCards.clear();webglUlts.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
+ visual=0;acting.clear();strikes.clear();ultCards.clear();webglUlts.clear();swordGhostUntil.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(fight||!r.party.some(p=>p.id===selected))selected=null;
  const cells=P.cells.map(c=>{
   const side=c.neutral?'neutral':c.ally?'ally':'enemy';
@@ -1110,11 +1116,16 @@ function skillLayer(board,type,p,at,{dst=null,seconds=.55,strip=null,drop=null,t
 }
 
 // A detached paper impression reuses the hero's authored strike frame; it never changes unit placement or cadence.
-function swordReflection(board,point,dir,t,beat,counter=false){
+function swordReflection(board,point,dir,t,beat,counter=false,variant=0){
  const node=document.createElement('span'),seconds=counter?.27:.19,frame=PaperDuo.frame('swordsman','basic',.327);
  node.className='sword-reflection'+(counter?' counter':'');node.dataset.swordGhost=counter?'counter':'flash';node.dataset.beat=String(beat??0);
  node.setAttribute('aria-hidden','true');node.style.left=point[0]+'%';node.style.top=point[1]+'%';node.style.setProperty('--ghost-facing',dir);
- if(frame&&motionIsReady(motionImages.get(frame.src)||motionSheet(frame.src))){
+ const ghostSrc=swordGhostArt[variant];
+ if(!counter&&motionIsReady(motionImages.get(ghostSrc)||motionSheet(ghostSrc))){
+  node.style.backgroundImage='url("'+ghostSrc+'")';
+  node.style.backgroundSize='100% 100%';node.style.backgroundPosition='center bottom';
+  node.style.setProperty('--ghost-ratio','640 / 460');node.dataset.swordArt='strike-'+(variant+1);node.dataset.swordPose=String(variant+1);
+ }else if(frame&&motionIsReady(motionImages.get(frame.src)||motionSheet(frame.src))){
   node.style.backgroundImage='url("'+frame.src+'")';
   node.style.backgroundSize=(100*frame.cols)+'% '+(100*frame.rows)+'%';
   node.style.backgroundPosition=(frame.cell%frame.cols)*100/Math.max(1,frame.cols-1)+'% '+(frame.rows===1?0:Math.floor(frame.cell/frame.cols)*100/(frame.rows-1))+'%';
@@ -1124,12 +1135,28 @@ function swordReflection(board,point,dir,t,beat,counter=false){
   node.style.backgroundSize='contain';node.style.backgroundPosition='center bottom';node.dataset.swordArt='paper-fallback';
  }
  board.appendChild(node);
- const still=lessMotion.matches,max=counter?.79:1;
+ const still=lessMotion.matches,max=counter?.79:.87;
  const a=node.animate(still?[{opacity:max*.64},{opacity:max*.69,offset:.48},{opacity:0}]:[
-  {opacity:max*.24},{opacity:max,offset:.16},{opacity:max*.57,offset:.54},{opacity:0}
+  {opacity:max*.82},{opacity:max,offset:.10},{opacity:max*.65,offset:.55},{opacity:0}
  ],{duration:seconds*1000,fill:'both',easing:'ease-out'});
  a.pause();a.currentTime=0;
  return {node,a,t,end:t+seconds};
+}
+// An actual dodge snapshots the defender's own paper silhouette, clipped to a
+// translucent upper-body echo. It is presentation-only, never a second unit.
+function dodgeReflection(board,u,p,dir,t){
+ const node=document.createElement('span'),pic=document.createElement('img'),seconds=.34;
+ node.className='dodge-impression';node.dataset.dodgeGhost=u.id;node.setAttribute('aria-hidden','true');
+ node.style.left=p[0]+'%';node.style.top=p[1]+'%';node.style.setProperty('--echo-dir',String(dir));
+ node.style.setProperty('--echo-facing',String(-Math.sign(u.facingY)||1));node.style.setProperty('--echo-size',String(bodySize[u.id]||1));
+ pic.src=art(u.id);pic.alt='';pic.draggable=false;node.append(pic);board.appendChild(node);
+ const still=lessMotion.matches;
+ const anim=node.animate(still?[{opacity:.44},{opacity:.53,offset:.28},{opacity:0}]:[
+  {opacity:.28,translate:'0 0'},{opacity:.62,translate:(dir*9)+'px -2px',offset:.18},
+  {opacity:.43,translate:(dir*18)+'px -4px',offset:.42},{opacity:0,translate:(dir*28)+'px -6px'}
+ ],{duration:seconds*1000,fill:'both',easing:'ease-out'});
+ anim.pause();anim.currentTime=0;
+ return {node,a:anim,t,end:t+seconds};
 }
 const liveStatusSpec=[
  ['frozen','冻结','freeze'],['chillUntil','寒意','chill.svg'],['iceCooling','极速冷却','ice-cooling.svg'],['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
@@ -1223,7 +1250,7 @@ function liveBattleEffect(draw,a,q,e){
   ...track(q,()=>stat==='burn'?q.burnStacks>0:q[stat]>b.time-1e-7),replace:stat+':'+q.key,settle:['thorns','root'].includes(stat)
  });
  if(kind==='thorns-hit'){source('druid-thorn-snap',.62,{to:xy(q)});return true}
- if(kind==='dodge'){source('warden-dodge',.55,{to:xy(q)});return true}
+ if(kind==='dodge'){source('warden-dodge',.34,{to:xy(q),follow:false});return true}
  if(kind==='crit'){if(a.ally)target('hunter-critical',.44,{bonus:action==='ult'?1:0});return false}
  if(!a.ally)return false;
  if(id==='swordsman'&&['hit','rumMiss'].includes(kind)&&e.swordStrike)return true;
@@ -1422,8 +1449,10 @@ function feedback(e){
  if(kind==='swordFlash'){
   const launch=xy(e.from||e.src),land=e.landing?xy(e.landing):[where[0]-(Math.sign(where[0]-launch[0])||1)*3.1,where[1]+.68],
    dir=Math.sign(where[0]-land[0])||Math.sign(where[0]-launch[0])||1;
-  scheduled.push({at,inkEnd:at+.20,draw:t=>swordReflection(board,land,dir,t,e.index)});
-  ink('sword-flash',q,.25,{p:where,from:launch,to:land,dir,bonus:e.index,follow:false},at);
+  const variant=swordPose(e.cast,e.index);
+  swordGhostUntil.set(a.key,Math.max(swordGhostUntil.get(a.key)||0,at+.19));
+  scheduled.push({at,inkEnd:at+.19,draw:t=>swordReflection(board,land,dir,t,e.index,false,variant)});
+  ink('sword-flash',q,.19,{p:where,from:launch,to:land,dir,bonus:variant+1,follow:false},at);
   return;
  }
  if(kind==='swordFlurryEnd'){
@@ -1589,6 +1618,10 @@ function feedback(e){
   return;
  }
  if(kind==='mech-impact'){ink('mech-impact',q,.44,{p:chest(where,q),follow:false},at);return;}
+ if(kind==='dodge'&&a.ally&&!a.summon){
+  const p=xy(e.src),enemy=xy(e.dst),dir=Math.sign(p[0]-enemy[0])||-Math.sign(a.facingY)||1;
+  scheduled.push({at:startAt,inkEnd:startAt+.34,draw:t=>dodgeReflection(board,a,p,dir,t)});
+ }
  const owned=(a.summon&&kind==='hit')||liveBattleEffect(ink,a,q,e);
  if(['haste','stealth','dodge','crit','execution-chain','teleport','thorns-hit','overheat'].includes(kind))return;
  if(kind==='pierce-arrow'||kind==='rain-arrow'){
@@ -1958,7 +1991,7 @@ function sync(){
   const visible=shown[u.key];
   const live=visible.hp>.001;
   el.classList.toggle('dead',!live);el.classList.toggle('moving',u.walk&&live);
-  if(u.id==='swordsman')el.classList.toggle('is-sword-flurrying',Boolean(u.swordFlurry&&live));
+  if(u.id==='swordsman')el.classList.toggle('is-sword-flurrying',Boolean(live&&(u.swordFlurry||(swordGhostUntil.get(u.key)||0)>visual+1e-8)));
   if(u.summon)syncMechArt(u,el,visual);else if(u.ally)frame(u,el,pic);else enemyBeat(u,el);
   const hp=100*Math.max(0,Math.min(1,visible.hp/u.max))+'%';
   el.querySelector('.life i').style.width=hp;
@@ -1969,6 +2002,9 @@ function sync(){
   shieldBar.setAttribute('aria-valuenow',hasShield?Math.ceil(visible.shield):0);
   shieldBar.title=L.t('battleShieldTitle',{now:Math.ceil(visible.shield),peak:Math.ceil(visible.shieldPeak)});
   el.classList.toggle('has-shield',hasShield);
+  const stealth=live&&u.ally?P.heroBudget.duo.stealthRate((u.stealthUntil||0)-b.time):0;
+  el.classList.toggle('is-stealthy',stealth>0);
+  if(stealth>0){const fade=stealth/.6;el.style.setProperty('--stealth-opacity',String(1-.33*fade));el.style.setProperty('--stealth-light',String(1-.36*fade));}
   el.classList.toggle('ember-rim',live&&u.emberRim>visual);
   el.classList.toggle('is-smoldering',live&&u.burnStacks>0);
   el.classList.toggle('has-thorn-aura',live&&u.thorns>b.time);

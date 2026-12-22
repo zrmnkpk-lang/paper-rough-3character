@@ -416,7 +416,7 @@ const PaperHeroBudget=(()=>{
      capstone='';
     }
     if(i===2){
-     mechanic='原地无敌 '+sec(s.flurryCount*s.flurryTick)+'；每 '+sec(s.flurryTick)+' 从全场存活敌人中重新随机选一人，连斩 '+s.flurryCount+' 次，可重复选中同一人。每击造成 '+pct(s.flurryDamage[l])+' 攻击力伤害，获取正常普攻怒气并计入剑意。白影不移动本体。';
+     mechanic='原地无敌 '+sec(s.flurryCount*s.flurryTick)+'；每 '+sec(s.flurryTick)+' 从全场存活敌人中重新随机选一人，连斩 '+s.flurryCount+' 次，可重复选中同一人。每击造成 '+pct(s.flurryDamage[l])+' 攻击力伤害，获取正常普攻怒气并计入剑意。释放期间本体消失，仅在真实目标身边随机出现两种持剑攻击姿态之一的白色虚影；连斩结束后本体恢复原位。';
      capstone='';
     }
     break;

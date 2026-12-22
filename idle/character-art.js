@@ -39,8 +39,8 @@ try{db=localLedger()}catch{say('未能读取此浏览器的已有批注。')}
 let q=byId.get(new URL(location.href).searchParams.get('character'))||roster[0], scope=fromURL(), edit=null;
 const kinds=new Set(), groups=new Set(), statuses=new Set(), scopes=new Set(scope?[scope]:[]);
 const toggle=(set,id)=>set.has(id)?set.delete(id):set.add(id);
-const categories={portrait:'立绘与边框',motion:'动作帧',projectile:'弹道与锚点',skill:'技能与分镜'};
-const category=a=>a.group==='skill'?'skill':a.key.startsWith('atlas.')?'motion':a.key.startsWith('projectile.')?'projectile':'portrait';
+const categories={portrait:'立绘与边框',motion:'动作帧',projectile:'弹道与锚点',effect:'技能专属特效材质',skill:'技能与分镜'};
+const category=a=>a.group==='skill'?'skill':a.key.startsWith('atlas.')?'motion':a.key.startsWith('projectile.')?'projectile':a.key.startsWith('vfx.')?'effect':'portrait';
 const keyOf=a=>a.key??a.id;
 const chip=(attr,key,label,on)=>'<button type="button" data-'+attr+'="'+esc(key)+'" aria-pressed="'+on+'">'+esc(label)+'</button>';
 function fromURL(){const asset=new URL(location.href).searchParams.get('asset');return assets(q).some(a=>a.key===asset)?asset:null}

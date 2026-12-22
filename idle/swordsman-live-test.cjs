@@ -18,6 +18,7 @@ const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.joi
     foes.forEach((q,i)=>Object.assign(q,{x:[2.6,1.5,4.21][i],y:[3.57,2.05,1.05][i],power:5}));
     const strike=PaperDuo.frame('swordsman','basic',.327);
     await motionSheet(strike.src).decode();
+    await Promise.all(swordGhostArt.map(src=>motionSheet(src).decode()));
     const ev=[],cues=new Set(),pixels={},tracked=[],ghosts=new Map(),counters=[],flashes=[];
     const add=PaperBattleInk.add;
     PaperBattleInk.add=(board,f)=>{
@@ -29,7 +30,7 @@ const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.joi
     function run(to){
      while(b.time<to-1e-7){
       b.step();ev.push(...b.events);b.events.forEach(feedback);visual=b.time;paint();sync();for(const f of present)f.follow?.();
-      if(u.swordFlurry)tracked.push([u.x,u.y,actor().style.left,actor().style.top]);
+      if(u.swordFlurry)tracked.push([u.x,u.y,actor().style.left,actor().style.top,getComputedStyle(actor().querySelector('.actor')).visibility]);
       for(const n of document.querySelectorAll('.sword-reflection')){
        const which=n.dataset.swordGhost+':'+n.dataset.beat;
        if(!ghosts.has(which))ghosts.set(which,{which,left:Number.parseFloat(n.style.left),top:Number.parseFloat(n.style.top),art:n.dataset.swordArt});
@@ -74,14 +75,16 @@ const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.joi
    assert.equal(result.slash.length,7);assert.equal(result.flashHits,7);assert.equal(result.ghostList.length,7);
    for(let i=0;i<7;i++){
     const [x,y]=result.projected[i].landing,g=result.ghostList[i],effect=result.flashes[i];
-    assert.equal(g.which,'flash:'+(i+1));assert.equal(g.art,'strike-frame');
+    assert.equal(g.which,'flash:'+(i+1));assert.match(g.art,/^strike-[12]$/);
     assert(Math.abs(g.left-x)<.001&&Math.abs(g.top-y)<.001);
     assert(Math.abs(effect.time-result.start.at-(i+1)*.2)<1e-6);
     assert.deepEqual(effect.to,result.projected[i].landing);assert.deepEqual(effect.from,result.projected[i].from);
    }
    assert(result.tracked.length>20&&new Set(result.tracked.map(x=>x.join(','))).size===1);
+   assert(result.tracked.every(row=>row[4]==='hidden'),'body must be invisible throughout actual flurry');
+   assert.equal(new Set(result.ghostList.map(row=>row.art)).size,2,'both attack poses are sampled');
    assert(result.noEndGhost&&result.noEndPose);assert.equal(result.width,width);assert.deepEqual(errs,[]);
-   console.log(width+'px: original attack cadence untouched, distinct counter, seven authored white strike ghosts at exact landings, stationary and cleaned source');
+   console.log(width+'px: original attack cadence untouched, distinct counter, seven authored white strike ghosts at exact landings, hidden and cleaned source');
    await page.close();
   }
  }finally{await browser.close();}
