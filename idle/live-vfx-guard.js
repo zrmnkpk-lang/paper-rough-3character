@@ -80,6 +80,27 @@ function lantern(c,x,y,h,t,k,cue){
  const mid=mark?y-h*.58:y-h*.44,s=h*scale;
  cloud(c,x,mid,s*.65,s*.55,coal,.56*fade);
  cloud(c,x,mid,s*.43,s*.32,violet,.25*fade);
+ if(opening||challenge){
+  // The beacon's metal cage opens around a moving flame. Front and back bars
+  // are painted with separate values; the light is never a circular badge.
+  const launch=ease(t*3.6),glint=clamp((1-t)*2.9)*launch,side=opening?-1:1,
+   cx=x+side*h*(.18+.17*launch),cy=y-h*(.42+.32*launch),size=h*(opening?.26:.22);
+  c.save();c.translate(cx,cy);c.rotate(side*Math.sin(t*PI*1.48)*.23);
+  cloud(c,0,0,size*1.5,size*1.8,violet,.55*glint);
+  const amber=c.createLinearGradient(0,-size,0,size);amber.addColorStop(0,rgb('93,49,144',glint*.32));amber.addColorStop(.59,rgb('238,156,108',glint*.90));amber.addColorStop(1,rgb('251,199,117',glint*.57));
+  shape(c,[[-size*.52,-size*.6],[size*.52,-size*.6],[size*.36,size*.62],[-size*.36,size*.62]],amber);
+  for(let n=0;n<3;n++){
+   const g=n/2,dx=size*(g-.5)*.43,w=size*(.20-g*.048),top=-size*(.48+.13*Math.sin(t*24+n*2));
+   c.beginPath();c.moveTo(dx,size*.45);c.bezierCurveTo(dx-w,size*.25,dx-w*.9,0,dx+Math.sin(t*19+n)*w*.59,top);
+   c.bezierCurveTo(dx+w*.15,-size*.12,dx+w*1.23,size*.17,dx,size*.45);c.fillStyle=rgb(n?'255,228,143':'255,166,99',glint*.83);c.fill();
+  }
+  for(let i=0;i<4;i++){const xx=(i/3-.5)*size,sh=xx*.36;
+   line(c,[[xx,-size*.61],[xx*.72,size*.63]],rgb(i===1?'118,85,88':'59,39,60',glint*.92),Math.max(.65,size*.1));
+   line(c,[[xx+size*.023,-size*.61],[xx*.72+size*.022,size*.59]],rgb(i%2?'237,178,143':blue,glint*.64),Math.max(.5,size*.033));}
+  shape(c,[[-size*.68,-size*.6],[0,-size*.95],[size*.68,-size*.6],[size*.49,-size*.48],[-size*.48,-size*.48]],rgb('73,47,68',glint));
+  line(c,[[-size*.66,-size*.59],[0,-size*.91],[size*.66,-size*.59]],rgb('251,196,154',glint*.86),Math.max(.7,size*.059));
+  line(c,[[-size*.39,size*.62],[0,size*.77],[size*.39,size*.62]],rgb(blue,glint),Math.max(.7,size*.091));c.restore();
+ }
  if(opening){
   // Unfurl broad lantern smoke, like torn strips twisting outward from the actor.
   for(let j=0;j<6;j++){
@@ -130,8 +151,8 @@ function buckler(c,x,y,h,t,k,dir){
 }
 function quake(c,x,y,h,t,k,rx,ry,impact){
  const f=ease(t*1.45),a=1-clamp((t-.48)/.52);
- rx=impact?h*.6:Math.max(h*1.05,rx||0);
- ry=impact?h*.22:Math.max(h*.47,ry||0);
+ rx=impact?h*.6:(rx>0?rx:h*1.05);
+ ry=impact?h*.22:(ry>0?ry:h*.47);
  cloud(c,x,y,rx*f,ry*f,coal,.74*a);
  cloud(c,x,y,rx*f*.84,ry*f*.60,dust,.44*a);
  for(let j=0;j<(impact?8:17);j++){
@@ -143,6 +164,31 @@ function quake(c,x,y,h,t,k,rx,ry,impact){
   }
   line(c,pts,rgb('22,12,27',a*.9),h*(.025+l*.025));
   if(j%3!==0)line(c,pts,rgb(j%3===1?'218,103,124':blue,a*(.44+l*.32)),Math.max(1,h*(.006+l*.011)));
+ }
+ // The leading compression breaks in segments. Each filament is grown along a
+ // fault before its hot core goes dark; gravel has its own lift and gravity.
+ const legs=impact?5:10;
+ for(let i=0;i<legs;i++){
+  const start=noise(i+83,k)*.18,tt=clamp((t-start)/(impact?.58:.68));
+  if(tt<=0||tt>=1)continue;
+  const n=6,dir=(i+noise(i+141,k)*.58)*TAU/legs,front=ease(tt*1.4),bright=clamp(tt*12)*(1-tt)**.8,pts=[];
+  for(let j=0;j<=n;j++){
+   const along=(j/n)*front,sway=(noise(19*i+j+18,k)-.5)*.16,angle=dir+sway;
+   pts.push([x+Math.cos(angle)*rx*along*.97,y+Math.sin(angle)*ry*along*.97]);
+  }
+  line(c,pts,rgb('42,29,56',bright),h*.057);
+  line(c,pts,rgb('203,128,221',bright*.93),Math.max(.8,h*.024));
+  line(c,pts.slice(3),rgb('255,220,187',bright),Math.max(.62,h*.010));
+  const [cx,cy]=pts[n],theta=dir+PI*.43,dist=(1-front)*.21;
+  line(c,[pts[n-2],[cx+Math.cos(theta)*rx*dist,cy+Math.sin(theta)*ry*dist]],rgb(blue,bright*.69),Math.max(.6,h*.012));
+  if(!impact){
+   const v=noise(i+179,k),lift=h*(.10+.18*v)*Math.sin(tt*PI);
+   cloud(c,cx,cy-lift*.4,h*(.10+.20*tt),h*(.07+.13*tt),dust,bright*.48);
+   const size=h*(.044+.033*v);
+   c.save();c.translate(cx,cy-lift);c.rotate((v-.42)*tt*5);
+   shape(c,[[-size,size*.10],[-size*.4,-size*.49],[size*.65,-size*.39],[size*.9,size*.22],[0,size*.60]],rgb('75,52,66',bright));
+   shape(c,[[-size*.4,-size*.49],[size*.65,-size*.39],[size*.9,size*.22]],rgb('218,170,168',bright));c.restore();
+  }
  }
  // The shock front is mineral dust lit from below, not a perfect UI ring.
  for(let j=0;j<(impact?10:23);j++){

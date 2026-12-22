@@ -3,30 +3,13 @@
 (function(root){
  'use strict';
  const T=Math.PI*2,clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+ // The old cut-and-warp sheets are retired for upgraded heroes. Preserve the
+ // existing archer landing effect and the untouched mechanic's V2 assets.
  const map={
-  'axe-cleave':['axe-cleave','slash',1.6,.88], 'axe-spin':['axe-spin','spin',1,.82],
-  'paladin-ward':['paladin-ward','ward',1.14,.69],'paladin-dome':['paladin-dome','ward',1.25,.72],
-  'paladin-ward-keep':['paladin-ward','ward',1.05,.25],
-  'nightwatch-challenge':['nightwatch-challenge','burst',1.4,.74], 'nightwatch-quake':['nightwatch-quake','area',1,.87],
-  'ember-orb-hit':['fire-impact','burst',1.05,.9],
-  'ice-cooling':['ice-cooling','grow',.95,.58],'ice-cooling-tick':['ice-cooling','burst',.7,.45],
-  'ice-field':['ice-blizzard','snow',1,.48],
-  'wind-line':['wind-line','line',1.7,.8], 'wind-vortex':['wind-vortex','vortex',1,.85], 'wind-burst':['wind-vortex','area',1,.69],
-  'hunter-pierce':['hunter-pierce','line',1.15,.6], 'hunter-rain-land':['hunter-rain-land','fall',.89,.84],
-  'gunslinger-impact':['silver-impact','burst',.76,.84],
-  'druid-thorn-aura':['druid-thorn','grow',1.06,.75], 'druid-vines':['druid-vines','grow',1.13,.84],
-  'blossom-weak':['blossom-weak','mist',.9,.77], 'blossom-sleep-target':['blossom-sleep','mist',1.0,.70],
-  'cleric-skill':['cleric-quick','rise',1.1,.87], 'cleric-regen':['cleric-regen','rain',1.1,.54],
-  'witch-rejuvenation':['witch-rejuvenate','grow',1.03,.62], 'witch-burst':['witch-burst','burst',1.5,.89],
-  'bard-march':['bard-march','line',1.4,.65], 'bard-chord':['bard-chord','orbit',1.65,.75],
-  'mech-deploy':['mech-deploy','burst',1.35,.80], 'mech-muzzle':['mech-muzzle','line',.86,.89],
+  'hunter-rain-land':['hunter-rain-land','fall',.89,.84],
+  'mech-deploy':['mech-deploy','burst',1.35,.80], 'mech-muzzle':['mech-muzzle','line',.86,.89]
  };
- const heroes={
-  axeman:['axe-cleave','axe-spin'],paladin:['paladin-ward','paladin-dome'],nightwatch:['nightwatch-challenge','nightwatch-quake'],
-  ember:['fire-impact','fire-front'],frostmage:['ice-cooling','ice-blizzard'],stormcaller:['wind-line','wind-vortex'],hunter:['hunter-pierce','hunter-rain-land'],
-  gunslinger:['silver-impact','sniper-impact'],druid:['druid-thorn','druid-vines'],blossom:['blossom-weak','blossom-sleep'],
-  cleric:['cleric-quick','cleric-regen'],witchdoctor:['witch-rejuvenate','witch-burst'],bard:['bard-march','bard-chord'],tinkerer:['mech-deploy','mech-muzzle']
- };
+ const heroes={hunter:['hunter-rain-land'],tinkerer:['mech-deploy','mech-muzzle']};
  const base='assets/vfx/material-v2/',images=new Map();
  function load(name){
   if(images.has(name))return images.get(name);

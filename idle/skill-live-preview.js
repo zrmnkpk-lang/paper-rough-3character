@@ -24,8 +24,9 @@ const PaperSkillPreview=(()=>{
   'tinkerer.skill':['assets/constructs/guard.webp'],
   'tinkerer.ult':['assets/constructs/tower.webp']
  };
- const dynamic={"axeman":["axe-cleave","axe-spin"],"paladin":["paladin-ward","paladin-dome"],"nightwatch":["nightwatch-challenge","nightwatch-quake"],"ember":["fire-impact","fire-front"],"frostmage":["ice-cooling","ice-blizzard"],"stormcaller":["wind-line","wind-vortex"],"hunter":["hunter-pierce","hunter-rain-land"],"gunslinger":["silver-impact","sniper-impact"],"druid":["druid-thorn","druid-vines"],"blossom":["blossom-weak","blossom-sleep"],"cleric":["cleric-quick","cleric-regen"],"witchdoctor":["witch-rejuvenate","witch-burst"],"bard":["bard-march","bard-chord"],"tinkerer":["mech-deploy","mech-muzzle"]};
- const assets=(id,slot)=>[...(files[id+'.'+slot]||[]),...((dynamic[id]&&['skill','ult'].includes(slot))?[('assets/vfx/material-v2/'+dynamic[id][slot==='skill'?0:1]+'.webp')]:[])];
+ const dynamic={tinkerer:['mech-deploy','mech-muzzle'],hunter:[null,'hunter-rain-land']};
+ const enhanced={axeman:['live-vfx-axeman.js','live-vfx-v7.js'],paladin:['live-vfx-support.js','live-vfx-guard.js'],nightwatch:['live-vfx-guard.js'],ember:['ember-wave.js','live-vfx.js','live-vfx-v7.js'],frostmage:['live-vfx-ice.js'],stormcaller:['live-vfx-wind.js','live-vfx-v7.js'],hunter:['live-vfx-ranged-roles.js','live-vfx-duo.js'],gunslinger:['live-vfx-ranged-roles.js','live-vfx-v7.js'],druid:['live-vfx-grove.js','live-vfx-v7.js'],blossom:['live-vfx-grove.js','live-vfx-v7.js'],cleric:['live-vfx-support.js'],witchdoctor:['live-vfx-witchdoctor.js','live-vfx-v7.js'],bard:['live-vfx-bard.js'],captain:['live-vfx-captain.js','live-vfx-v7.js']};
+ const assets=(id,slot)=>{const index=slot==='skill'?0:1,name=['skill','ult'].includes(slot)?dynamic[id]?.[index]:null;return [...new Set([...(files[id+'.'+slot]||[]),...(['skill','ult'].includes(slot)?enhanced[id]||[]:[]),...(name?['assets/vfx/material-v2/'+name+'.webp']:[])])]};
  const leaderFX=new Set(['warden','hunter','nightwatch','captain','stormcaller','cleric']);
  const slots=Object.freeze(['main','skill','ult','passive','leader']);
  const canPlay=(id,slot)=>Object.hasOwn(scenes,id)&&slots.includes(slot);

@@ -59,10 +59,30 @@
   if(wide<4)return [f.from[0]+f.dir*b*.25*Math.sin(q*Math.PI),f.from[1]-b*lift*Math.sin(q*Math.PI)];
   return [lerp(f.from[0],f.to[0],q),lerp(f.from[1],f.to[1],q)-b*lift*Math.sin(q*Math.PI)];
  }
+ // A note drags three vibrating filaments. Sample the actual curved flight path,
+ // offset in its tangent frame and taper the tail; never stretch a note sprite.
+ function flightStrings(c,f,t,mode,tone){
+  const b=f.body,start=Math.max(0,t-.37),count=f.low?7:13;
+  for(let j=-1;j<=1;j++){
+   const [sx,sy]=route(f,start,mode),[ex,ey]=route(f,t,mode);
+   const pigment=c.createLinearGradient(sx,sy,ex+.001,ey+.001);
+   pigment.addColorStop(0,rgba(tone.shade,0));pigment.addColorStop(.37,rgba(tone.glow,.50));pigment.addColorStop(.85,rgba(tone.line,.86));pigment.addColorStop(1,rgba(tone.core,.98));
+   c.beginPath();
+   for(let i=0;i<=count;i++){
+    const u=i/count,q=lerp(start,t,u),curr=route(f,q,mode),next=route(f,Math.min(1,q+.008),mode);
+    const dx=next[0]-curr[0],dy=next[1]-curr[1],len=Math.hypot(dx,dy)||1,
+     spread=Math.sin(u*Math.PI)*b*(.034+.045*Math.sin(t*9+u*7+j*.78));
+    const xx=curr[0]-dy/len*j*spread,yy=curr[1]+dx/len*j*spread;
+    if(i)c.lineTo(xx,yy);else c.moveTo(xx,yy);
+   }
+   c.strokeStyle=pigment;c.lineWidth=Math.max(.7,b*(j?.011:.026));c.lineCap='round';c.stroke();
+  }
+ }
  function spell(c,f,p,mode){
   const tone=notes[mode],b=f.body,fly=.43,t=clip(p/fly);
   if(p<fly){
    const [x,y]=route(f,t,mode),strength=.61+t*.39;
+   if(!f.still)flightStrings(c,f,t,mode,tone);
    haze(c,x,y,b*.27,b*.21,tone.glow,strength*.51);
    if(!f.still)for(let j=0;j<(f.low?4:8);j++){
     const q=clip(t-j*.056),[xx,yy]=route(f,q,mode),offset=(j%3-1)*b*.045;
@@ -73,6 +93,23 @@
   }
   const q=(p-fly)/(1-fly),a=(1-q)**1.24,[x,y]=f.to,grow=.3+q*.7;
   haze(c,x,y-b*q*.16,b*(.23+grow*.28),b*(.16+grow*.37),tone.glow,a*.63);
+  // Different beat endings: a struck brass tongue, soft upward leaves, snapped blue sparks.
+  if(!f.still&&q<.88){for(let j=0;j<3;j++){
+   const u=clip(q*1.35-j*.11),ener=Math.sin(u*Math.PI);
+   if(ener<.001)continue;
+   const dir=j%2?-1:1,spread=b*(.16+.37*u),rise=b*(.09+.48*u),ox=x+dir*b*.035;
+   c.save();c.globalAlpha*=ener*.85;
+   if(mode==='attack'){
+    c.beginPath();c.moveTo(ox,y);c.quadraticCurveTo(ox+dir*spread*.35,y-rise*.85,ox+dir*spread,y-rise*.52);
+    c.quadraticCurveTo(ox+dir*spread*.45,y-rise*.94,ox,y+b*.025);c.fillStyle=rgba(tone.line,.85);c.fill();
+   }else if(mode==='heal'){
+    c.save();c.translate(ox+dir*spread*.56,y-rise*.78);c.rotate(-dir*(.26+.65*u));
+    bead(c,0,0,b*.044,b*.073,ener,tone);c.restore();
+   }else{
+    c.beginPath();c.moveTo(ox,y);c.lineTo(ox+dir*spread*.35,y-rise*.49);c.lineTo(ox+dir*spread*.18,y-rise*.45);c.lineTo(ox+dir*spread*.58,y-rise);
+    c.lineWidth=Math.max(.75,b*.014);c.strokeStyle=rgba(tone.core,.94);c.stroke();
+   }c.restore();
+  }}
   const n=f.low?7:14;
   for(let i=0;i<n;i++){
    const k=rand(f.key+i*17),theta=i*T/n+k*.53,dx=Math.cos(theta)*b*grow*(.21+k*.31),dy=Math.sin(theta)*b*grow*(.17+k*.33),xx=x+dx,yy=y+dy-b*q*(.31+k*.20);
@@ -90,8 +127,20 @@
   if(!f.still&&mode==='heal')note(c,x+b*.12,y-b*q*.52,b*.18,0,mode,tone,a*.89);
   if(!f.still&&mode==='rage')note(c,x-b*.10,y-b*q*.57,b*.17,-.16,mode,tone,a*.83);
  }
+ function PI2(u,p,j){return T*(u*1.52-p*2.6+j*.20);}
  function march(c,f,p){
   const [x,y]=f.p,b=f.body,fade=(1-p)**1.1,rise=1-(1-p)**2,dir=f.dir||1;
+  // The local gust is a plucked instrument string with moving antinodes,
+  // not a static line passing across the target.
+  if(!f.still)for(let row=0;row<3;row++){
+   c.beginPath();
+   for(let j=0;j<=16;j++){
+    const u=j/16,xx=x+b*dir*(u-.50),center=y-b*(.22+row*.067+u*.20);
+    const yy=center+Math.sin(PI2(u,p,row))*Math.sin(u*Math.PI)*b*.079*fade;
+    if(j)c.lineTo(xx,yy);else c.moveTo(xx,yy);
+   }
+   c.strokeStyle=rgba(row===1?'240,220,151':'119,193,159',.78*fade);c.lineWidth=Math.max(.7,b*(row===1?.019:.010));c.stroke();
+  }
   const jade='136,200,166',gold='231,199,113',bright='250,237,184',base='85,116,91';
   // Paired forward-pointing ankle ribbons, not an orbit or another floating note.
   haze(c,x,y-b*.09,b*(.56+.27*rise),b*.24,base,fade*.59);
@@ -127,6 +176,21 @@
     g.addColorStop(0,rgba(sky,0));g.addColorStop(.23,rgba(sky,fade*.51));
     g.addColorStop(.53,rgba(pearl,fade*(i===2?.76:.53)));g.addColorStop(.78,rgba(brass,fade*.67));g.addColorStop(1,rgba(brass,0));
     c.strokeStyle=g;c.lineWidth=Math.max(.65,b*(i===2?.015:.009))*scale;c.lineCap='round';c.stroke();
+   }
+  }
+  // A pulse physically propagates across the score at the half-second cadence;
+  // recipient notes are still emitted only by the simulation and never faked.
+  if(!f.still){
+   const phases=[['attack','heal','rage'][Math.floor(age*2)%3],['rage','attack','heal'][Math.floor(age*2)%3]];
+   for(let i=0;i<2;i++){
+    const tone=notes[phases[i]],dir=i?-1:1;
+    c.beginPath();
+    for(let j=0;j<=24;j++){
+     const u=j/24,win=Math.exp(-Math.pow((u-beat)*8,2)),xx=x+dir*b*(u*1.51-.74);
+     const yy=y+b*(.11*Math.sin(2*Math.PI*u+i*.7)-.08+i*.14)+b*.12*Math.sin((u-beat)*22)*win;
+     if(j)c.lineTo(xx,yy);else c.moveTo(xx,yy);
+    }
+    c.strokeStyle=rgba(tone.core,fade*.74);c.lineWidth=Math.max(.9,b*.017);c.stroke();
    }
   }
   const tones=Object.keys(notes);

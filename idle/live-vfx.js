@@ -48,7 +48,8 @@
    if(layers.enemyUlt?.(ctx,fx)||layers.rangedRoles?.(ctx,fx)||layers.support?.(ctx,fx)||layers.swordsman?.(ctx,fx)||layers.bard?.(ctx,fx)||layers.witchdoctor?.(ctx,fx)||layers.axeman?.(ctx,fx)||layers.captain?.(ctx,fx)||layers.alchemy?.(ctx,fx)||layers.mech?.(ctx,fx)||layers.ice?.(ctx,fx)||layers.wind?.(ctx,fx)||layers.grove?.(ctx,fx)||layers.guard?.(ctx,fx)||layers.duo?.(ctx,fx)||ember(ctx,fx))names.add(cue);
    ctx.restore();
    ctx.save();
-   if(global.PaperMaterialVFX?.draw(ctx,fx))names.add('material:'+cue);
+   if(global.PaperVfxV7?.draw(ctx,fx))names.add('v7:'+cue);
+   else if(global.PaperMaterialVFX?.draw(ctx,fx))names.add('material:'+cue);
    ctx.restore();
   }
   canvas.dataset.inkCues=[...names].join(' ');

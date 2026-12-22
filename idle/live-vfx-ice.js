@@ -102,7 +102,8 @@ function snowfield(c,f,x,y,p,k){
   const px=x+rx*r*Math.cos(angle),py=y+ry*r*Math.sin(angle);
   const H=b*(i===0?1.45:1.12+.21*hash(j+2)),W=H*(.27+.032*hash(j+4));
   if(T<.58){
-   const m=T/.58,lead=cl(.09+m*4.5),drop=(1-m*m)*b*(1.03+.40*hash(j+6));
+   // Linger at the crest, then plunge in 0.32 s. Keep the authored impact beat.
+   const m=cl((T-.26)/.32),lead=cl(.09+T*5+m*2),drop=(1-m*m)*b*(1.03+.40*hash(j+6));
    const dx=-drop*(.17+.12*hash(j+8)),headX=px+dx,headY=py-drop;
    stroke(c,headX-.28*b,headY-H*1.13,headX-W*.09,headY-H*.41,1.3+3*m,white,a*lead*.43);
    stroke(c,headX-.22*b,headY-H*1.10,headX+W*.11,headY-H*.40,1.9,cyan,a*lead*.51);
@@ -145,31 +146,44 @@ function encase(c,f,x,y,p,k){
 }
 // Fast cooling is skin-tight creeping hoarfrost on two skill recipients, not
 // a miniature storm. End and refresh repeat only while its real status holds.
+// Target-bound rime: three growing hand-faceted dendrites. This is a spell
+// on two discrete bodies, not an area/freeze decal. Never hide the face.
 function cooling(c,f,x,y,p,k){
- const b=f.body,t=f.still?.71:f.age,e=cl(p*14+.04)*cl((1-p)*10);
- glow(c,x,y-b*.31,b*.44,b*.53,slate,e*.28);
- glow(c,x,y-b*.035,b*.37,b*.13,cyan,e*.28);
- for(let j=0;j<(f.low?9:15);j++){
-  const z=hash(k+13*j),v=(hash(k+13*j+4)+t*(.47+.25*z))%1;
-  const theta=j*.82+t*2.7,rx=b*(.17+.19*v);
-  const X=x+Math.cos(theta)*rx,Y=y-b*(.11+.59*(1-v))+Math.sin(theta)*b*.074;
-  const a=e*(.29+.58*z)*Math.sin(v*Math.PI)**.5;
-  const d=b*(.029+.055*z),side=Math.sin(theta)>=0?1:-1;
-  // Short angular branch veins form from the ankles upward and peel away.
-  stroke(c,X,Y,X+side*d*.73,Y-d,1.05+z*.58,cyan,a*.97);
-  stroke(c,X+side*d*.18,Y-d*.27,X+side*d*1.14,Y-d*.42,.66,white,a*.79);
-  stroke(c,X+side*d*.38,Y-d*.53,X+side*d*.09,Y-d*1.12,.7,white,a*.69);
-  if(j%3===0)crystal(c,X+side*d*.73,Y-d,b*(.024+z*.02),b*(.071+z*.054),-.24+side*.18,a*.86);
+ const b=f.body,t=f.still?.79:f.age,fade=cl(p*21+.09)*cl((1-p)*20+.02);
+ const tau=t*.88, grow=cl(t*2+.1);
+ glow(c,x,y-b*.29,b*.42,b*.48,slate,fade*.34);
+ for(let v=0;v<3;v++){
+  const side=v===1?1:-1,off=(v===2?.02:.21)*b*side;
+  const nodes=[[x+off*.52,y-b*(v===2?.20:.035)]];
+  for(let j=1;j<=6;j++){
+   const z=hash(k+v*31+j*7),a=nodes[j-1],fr=cl(grow*7-j+.75);
+   const xx=x+off*(.44+j*.19)+side*(z-.35)*b*.085,yy=y-b*((v===2?.2:.035)+j*(v===2?.083:.09));
+   const e=[mix(a[0],xx,fr),mix(a[1],yy,fr)];nodes.push(e);
+   if(fr<=0)continue;
+   const pulse=(.5+.5*Math.cos(tau*4.3-j*.83-v*1.4))**3,op=fade*(.49+.48*pulse);
+   stroke(c,...a,...e,b*(.026-j*.0022),night,op);stroke(c,...a,...e,b*.012,white,op);
+   const arm=b*(.07+.08*z)*fr;
+   for(let d=0;d<2;d++){
+    const dir=d?1:-1,ex=e[0]+dir*arm,ey=e[1]-arm*(.39+.37*z);
+    stroke(c,...e,ex,ey,b*.011,cyan,op*.9);
+    if(!f.low)stroke(c,mix(e[0],ex,.65),mix(e[1],ey,.65),ex-dir*arm*.15,ey-arm*.32,b*.007,white,op);
+   }
+   if(j===5||j===3&&v!==2)crystal(c,e[0],e[1],b*(.044+.025*pulse),b*(.14+.07*z),side*(.28+.24*z),op);
+  }
  }
+ // Vapor drifts above the shoulder, rather than expanding the affected area.
+ for(let i=0;i<(f.low?3:6);i++){const j=k+i*13,u=(hash(j)+t*.68)%1,side=i%2?1:-1;
+  glow(c,x+side*b*(.13+u*.22),y-b*(.29+.43*u+.1*hash(j+2)),b*(.08+.08*u),b*(.035+.03*u),cyan,fade*Math.sin(Math.PI*u)*.18);}
 }
 function coolingTick(c,f,x,y,p,k){
- const b=f.body,a=cl(p*8)*cl((1-p)*2),r=.15+.85*(1-(1-p)**2);
- const Y=y-b*.48;
- glow(c,x,Y,b*.36,b*.41,cyan,a*.38);
- for(let i=0;i<12;i++){
-  const j=k+23*i,v=hash(j+1),side=i%2?1:-1;
-  const px=x+side*b*(.10+.29*v*r),py=Y-b*(.27-.60*hash(j+3))*r-b*.19*Math.sin(Math.PI*p);
-  crystal(c,px,py,b*(.025+.017*v),b*(.052+.077*v),side*(.37+p*.93),a*(.52+.45*v));
+ const b=f.body,open=1-(1-p)**3,a=cl(p*16)*cl((1-p)*2.5),Y=y-b*.40;
+ glow(c,x,Y,b*.48,b*.46,white,a*(1-p)*.57);
+ for(let i=0;i<(f.low?9:18);i++){
+  const j=k+i*27,v=hash(j),ang=TAU*hash(j+2);
+  const dx=Math.cos(ang)*b*(.21+.32*v),dy=Math.sin(ang)*b*(.14+.28*v);
+  const xx=x+dx*open,yy=Y+dy*open+b*.17*p*p;
+  crystal(c,xx,yy,b*(.027+.035*v)*(1-p*.51),b*(.08+.12*v)*(1-p*.47),ang+p*(v-.5)*5,a*(.55+.4*v));
+  if(i%2===0)stroke(c,xx-dx*.17*(1-p),yy-dy*.17*(1-p),xx,yy,b*.012,white,a*.78);
  }
 }
 function fieldContact(c,f,x,y,p,k){

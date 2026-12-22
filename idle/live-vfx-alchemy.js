@@ -80,6 +80,10 @@
  function where(f,p,bomb){
   const spread=bomb?0:(f.index??0)-((f.batchSize??1)-1)*.5;
   const fan=f.body*Math.sin(p*Math.PI);
+  if(!bomb&&(f.batchSize||1)>1){
+   const peak=f.body*(f.still?.26:1.05+spread*.34),dash=4*p*(1-p);
+   return [L(f.from[0],f.to[0],p)+fan*spread*(f.still?.13:.34),L(f.from[1],f.to[1],p)-dash*peak];
+  }
   const lift=bomb?1.04:.62+spread*.32;
   return [L(f.from[0],f.to[0],p)+fan*spread*.24,L(f.from[1],f.to[1],p)-fan*(f.still?spread*.18:lift)];
  }
@@ -174,7 +178,9 @@
   }
   const a=f.still?dir*.2:dir*(-.92+p*(bomb?4.7:8.45));
   if(bomb){glow(c,x,y,b*.45,b*.39,col[0],.37);glow(c,x,y,b*.27,b*.21,emberPig[0],.55)}
-  vessel(c,x,y,b*(bomb?1.08:1),a,col,bomb,p,f.potion);
+  const batch=!bomb&&(f.batchSize||1)>1;
+  if(batch){glow(c,x,y,b*.21,b*.19,col[0],.32);}
+  vessel(c,x,y,b*(bomb?1.08:batch?1.40:1),batch&&!f.still?a+dir*((f.index||0)-1)*(.24+p*.67):a,col,bomb,p,f.potion);
   const tick=bell((p-.56)/.27);if(tick)gleam(c,x-b*.065,y-b*.09,tick*b*(bomb?.22:.12),col[2],tick*.92);
  }
  // Thin-walled liquid crown. Silhouette opens, tears into tongues, then drops
@@ -385,6 +391,63 @@
   drops(c,x,y,b*.72,rx*.74,ry*.75,p,k+5,emberPig,low?4:9);
  }
 
+
+ // Contact-local burst: the simultaneous flasks do not deal area damage.
+ // Stretched liquid ligaments follow distinct ballistic paths; glass only flashes
+ // once per turn. The collapsed liquid leaves a low, wet footprint below the hit.
+ function salvoHit(c,f,p){
+  const type=f.potion,col=pigment[type]||pigment.corrosive,iType=rowOf(col),b=f.body,
+   [fx,fy]=f.p,tx=f.to?.[0]??fx,ty=f.to?.[1]??fy-b*.43,k=(f.key||0)+iType*97+51,
+   sec=p*f.duration,rx=b*.71,ry=b*.21,n=f.still?3:f.low?5:9,
+   end=dry(age(p,.64,1)),floorP=age(p,.16,1);
+  if(!end)return;
+  if(plate.naturalWidth){
+   wetGround(c,fx,fy,rx,ry,floorP,k,col,f.low?4:8);
+   if(!f.still)vapor(c,tx,ty,b*(type==='toxin'?.93:.76),rx,ry,age(p,.055,.97),k+11,col,f.low?2:5);
+  }else stains(c,fx,fy,rx,ry,floorP,k,col,f.low?4:7);
+  const flash=1-age(sec,.025,.185);
+  if(flash>0){glow(c,tx,ty,b*.39,b*.32,col[0],flash*.89);gleam(c,tx,ty,b*.16*flash,col[2],flash*.91);}
+  // Front/back ribs share a coherent curved impact shell; these are fluid
+  // silhouettes, not a billboard quad. The rim sheds a droplet as it tears.
+  crown(c,tx,ty,rx*.71,ry*.76,b*(f.still?.33:.59),age(sec,.012,.48),k,col,f.low?3:5);
+  if(plate.naturalWidth)wetSheet(c,tx,ty,b*1.02,rx,ry,age(sec,0,.61),k,col,f.low?3:5);
+  shards(c,tx,ty,b*.99,rx,ry,age(sec,0,.74),k+29,col,f.low?5:9);
+  for(let i=0;i<n;i++){
+   const q=rand(k+31*i),r=rand(k+53*i+7),a=i*2.39996+k*.12,
+    start=.017+q*.09,fall=(f.still?.35:.47)+r*.24,tt=(sec-start)/fall;
+   if(tt<=0)continue;
+   const t=clamp(tt),dx=Math.cos(a)*rx*(.35+.62*r),dy=Math.sin(a)*ry*(.31+.63*q),
+    lift=b*(f.still?.12:(.34+.39*q))*(type==='adhesive'?.72:1), lx=fx+dx,ly=fy+dy,
+    point=u=>[L(tx,lx,u),L(ty,ly,u)-4*lift*u*(1-u)];
+   if(tt<1){
+    const [xx,yy]=point(t),[px,py]=point(Math.max(0,t-(type==='adhesive'?.25:.083))),
+     radius=b*(.022+.019*q)*(1-t*.29),rot=Math.atan2(yy-py,xx-px);
+    stroke(c,px,py,xx,yy,col[1],Math.max(.75,radius*1.57),.70);
+    stroke(c,px,py,xx,yy,col[0],Math.max(.60,radius),.94);
+    c.save();c.translate(xx,yy);c.rotate(rot);
+    ellipse(c,0,0,radius*1.47,radius,col[1],.96);
+    ellipse(c,-radius*.08,-radius*.1,radius*1.20,radius*.76,col[0],.97);
+    ellipse(c,-radius*.27,-radius*.28,radius*.53,radius*.23,col[2],.96);c.restore();
+   }else{
+    const land=sec-(start+fall),t2=age(land,0,.26+q*.07);
+    if(t2>0&&t2<1){
+     const rr=b*(.035+.07*q)*ease(t2);c.beginPath();
+     c.ellipse(lx,ly,Math.max(.12,rr),Math.max(.12,rr*.34),0,.12,4.92);c.lineWidth=Math.max(.55,b*.013*(1-t2));
+     c.strokeStyle=rgba(col[2],(1-t2)*.87);c.stroke();
+    }
+   }
+  }
+  if(plate.naturalWidth)spray(c,tx,ty,b*.79,rx*.81,ry,age(sec,0,1.04),k+67,col,f.low?4:8);
+  reaction(c,f,tx,ty,age(p,.15,.94),col,type);
+  // Last glancing highlights sit on liquid, never on the sprite/UI.
+  if(p>.42&&p<.98){
+   for(let i=0;i<(f.low?2:4);i++){
+    const q=rand(k+33*i),a=rand(k+i*75+18)*T,d=i?(.13+.73*q):0,
+     xx=fx+Math.cos(a)*rx*d,yy=fy+Math.sin(a)*ry*d,shine=bell(age(p,.43+i*.055,.69+i*.085));
+    stroke(c,xx-b*.033,yy,xx+b*.032,yy-b*.007,col[2],Math.max(.60,b*.009),shine*.66);
+   }
+  }
+ }
  function contact(c,f,p){
   const [x,y]=f.p,b=f.body,amp=Math.sin(Math.PI*p)**.72,m=f.bonus?2:0;
   for(let i=0;i<(f.low?4:7);i++){
@@ -404,11 +467,12 @@
   }
  }
  layers.alchemy=(c,f)=>{
-  if(!['alchemy-mix','alchemy-bottle','alchemy-apply','alchemy-bomb','alchemy-blast','alchemy-blast-contact','alchemy-refund'].includes(f.cue))return false;
+  if(!['alchemy-mix','alchemy-bottle','alchemy-apply','alchemy-salvo-hit','alchemy-bomb','alchemy-blast','alchemy-blast-contact','alchemy-refund'].includes(f.cue))return false;
   const p=f.still?clamp(f.age/f.duration):f.phase;
   if(f.cue==='alchemy-mix')mixBottles(c,f,p);
   else if(f.cue==='alchemy-bottle'||f.cue==='alchemy-bomb')airborne(c,f,p,f.cue==='alchemy-bomb');
   else if(f.cue==='alchemy-apply')application(c,f,p);
+  else if(f.cue==='alchemy-salvo-hit')salvoHit(c,f,p);
   else if(f.cue==='alchemy-blast')explosion(c,f,p);
   else if(f.cue==='alchemy-blast-contact')contact(c,f,p);
   else refund(c,f,p);

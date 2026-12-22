@@ -80,7 +80,8 @@
  // Moss-green pigment underlays are painted as tapered ribbons with irregular
  // folded edges. The steel sprite remains independent and leads the wake.
  function arrowWake(c,fx,b,t,key,src,dst){
-  const arc=fx.h*(fx.bonus||0)*.01,bend=q=>[mix(src[0],dst[0],q),mix(src[1],dst[1],q)-4*arc*q*(1-q)];
+  const arc=fx.h*(fx.bonus||0)*.01;
+  const bend=q=>[mix(src[0],dst[0],q),mix(src[1],dst[1],q)-arc*(q<1/3?1-(1-3*q)**2:1-((3*q-1)/2)**2)];
   const pathDistance=Math.hypot(dst[0]-src[0],dst[1]-src[1])+arc*.68;
   const span=clamp(b*.84/Math.max(30,pathDistance),.14,.34);
   const a=Math.max(0,t-span),z=Math.max(0,t-.018);
@@ -274,6 +275,20 @@
    case 'hunter-impact':
    case 'hunter-critical':{
     const crit=cue.endsWith('critical'),ink=crit?(fx.bonus?palette.forest:H):J,sz=crit?1.04:.65;
+    if(cue==='hunter-impact'){
+     // A narrow puncture, not an area blast: entry pin, splintered exit and
+     // corkscrewing leaf fibres. Render only on the engine-confirmed victims.
+     const v=ease(t),g=envelope(t,.045,.62),dir=d||1;
+     for(let i=0;i<(fx.low?7:14);i++){
+      const q=random(seed,i+71),q2=random(seed,i+8),ang=(q2-.5)*.98;
+      const dx=dir*b*(.17+.50*q)*v*Math.cos(ang),dy=b*(Math.sin(ang)*v*(.21+q*.33)+.18*t*t);
+      const X=chest[0]+dx,Y=chest[1]+dy;
+      line(c,[X-dx*.28*(1-t),Y-dy*.26*(1-t)],[X,Y],b*(.009+.012*q),q>.44?'#e1f5be':'#60ad80',g);
+      if(i%4===0)leafChip(c,X,Y,ang+dir*t*2,b*(.021+q*.04),'#80c391',g,false);
+     }
+     dust(c,...chest,b*(.10+.11*v),b*.07,['#f5ffdb','#73b289'],g);
+     break;
+    }
     dust(c,...chest,b*.34*sz,b*.25*sz,[ink[3],ink[2]],envelope(t,.08,.25)*.73);
     filament(c,[chest[0]-d*b*.27*sz,chest[1]+b*.08],[chest[0]+d*b*.36*sz,chest[1]-b*.12],b*.045*sz,ink,alive);
     spray(c,...chest,b*sz,t,seed,ink,crit?18:10,[d>0?-1.35:1.8,2.4]);break;

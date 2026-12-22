@@ -1416,7 +1416,7 @@ function liveBattleEffect(draw,a,q,e){
  }
  if(id==='ember'){
   if(kind==='burn'){hold('ember-burn','burn');return true}
-  if(kind==='hit'&&action==='skill'&&e.projectileResolved){target('ember-orb-hit',.62,{follow:false});return true}
+  if(kind==='hit'&&action==='skill'&&e.projectileResolved){target('ember-orb-hit',.88,{follow:false});return true}
  }
  if(id==='paladin'){
   if(kind==='shield'){if(e.shieldDelta>0){
@@ -1595,9 +1595,9 @@ function feedback(e){
    replace:'witch-rejuvenation:'+q.key,lingering:true},at);
   return;
  }
- if(kind==='witchBurst'){ink('witch-burst',q,.87,{p:where,bonus:e.stacks,follow:false},at);return;}
+ if(kind==='witchBurst'){ink('witch-burst',q,1.18,{p:where,bonus:e.stacks,follow:false},at);return;}
  if(kind==='axeCleave'){
-  ink('axe-cleave',q,.68,{p:where,follow:false},at);return;
+  ink('axe-cleave',q,.94,{p:where,follow:false},at);return;
  }
  if(kind==='axeSpin'){
   const spin=a.axeSpin,dir=acting.get(a.key)?.dir||-Math.sign(a.facingY)||1;
@@ -1626,7 +1626,7 @@ function feedback(e){
   }});
   return;
  }
- if(kind==='captainShipHit'){ink('captain-ship-hit',q,.54,{p:where,follow:false},at);return;}
+ if(kind==='captainShipHit'){ink('captain-ship-hit',q,.72,{p:where,follow:false},at);return;}
  if(kind==='rumChant')return; // Actual applications below drive each individual cup.
  if(kind==='rumApply'){
   const fleet=action==='ult',source=xy(e.src),target=chest(where,q),seconds=rumFlight(e);
@@ -1646,7 +1646,7 @@ function feedback(e){
    PaperBattleInk.add(board,{cue:'captain-rum-cup',id:a.id,key:(e.cast||0)*991+q.key*37,p:from,from,to:target,toAnchor:()=>q.hp>0?chest(xy(q),q):target,dir,size:bodySize[q.id]||1,t,end:t+seconds,finish:true});
    return null;
   }});
-  if(!e.burst)ink(fleet?'captain-ship-rum':'captain-rum',q,.57,{p:target,anchor:()=>chest(xy(q),q),replace:'rum:'+q.key},at+seconds);
+  if(!e.burst)ink(fleet?'captain-ship-rum':'captain-rum',q,.82,{p:target,anchor:()=>chest(xy(q),q),replace:'rum:'+q.key},at+seconds);
   return;
  }
  if(kind==='rumRage'){scheduled.push({at:at+rumFlight(e),draw:t=>label(board,{...e,dst:q},q,t)});return;}
@@ -1679,7 +1679,7 @@ function feedback(e){
  }
  if(kind==='alchemyApply'){
   // The Lv.5 blast applies all recipes at once: one shared impact per enemy, not five full-screen splashes.
-  if(action!=='ult')ink('alchemy-apply',q,1.08,{p:where,to:chest(where,q),potion:e.potion,follow:false},at);
+  if(action!=='ult'){const salvo=action==='skill';ink(salvo?'alchemy-salvo-hit':'alchemy-apply',q,salvo?1.44:1.08,{p:where,to:chest(where,q),potion:e.potion,follow:false,fullTail:salvo},at);}
   ink('alchemy-potion-hold',q,Math.max(.12,(e.until||at+.65)-at),{
    potion:e.potion,anchor:()=>xy(q),active:()=>q.hp>0&&q.alchemyEffects?.[e.potion]?.until>b.time,
    replace:'alchemy-pot:'+q.key+':'+e.potion,lingering:true
@@ -1720,30 +1720,31 @@ function feedback(e){
   const p=xy(e.src),enemy=xy(e.dst),dir=Math.sign(p[0]-enemy[0])||-Math.sign(a.facingY)||1;
   scheduled.push({at:startAt,inkEnd:startAt+.48,draw:t=>dodgeReflection(board,a,p,dir,t)});
  }
+ if(kind==='hit'&&e.shieldDelta<0&&q.ally&&!q.summon)ink('ward-absorb-v6',q,.38,{p:where,anchor:()=>xy(q),dir:-Math.sign(q.facingY)||1},at);
  const owned=(a.summon&&kind==='hit')||liveBattleEffect(ink,a,q,e);
  if(['haste','stealth','dodge','crit','execution-chain','teleport','thorns-hit','overheat'].includes(kind))return;
  if(kind==='pierce-arrow'||kind==='rain-arrow'){
   const dst=chest(where,q),seconds=Number(e.travel)||.4;
   scheduled.push({at:startAt,draw:t=>{
    const source=document.getElementById('u'+a.key),rain=kind==='rain-arrow',index=e.index||0;
-   const arch=rain&&!still?14+(index%4)*2:0;
+   const arch=rain&&!still?2*(14+(index%4)*2):0;
    const picture=source?.querySelector('.actor > img');
    if(source&&picture&&acting.has(a.key))frame(a,source,picture,t+.0001);
    const sprite=source?.querySelector('.motion-frame'),anchor=rain&&sprite?.dataset.sheet==='rain-release'?hunterUpBow:PaperNormalShot.source(a);
    const src=sprite&&anchor?PaperNormalShot.point(sprite,board,anchor):chest(xy(e.src),a);
    const shot=skillLayer(board,'duo-'+kind,src,t,{dst,seconds,arc:arch,image:duoArt(rain?'rain-arrow':'piercing-arrow')});
    shot.node.classList.add('hunter-bow-carrier');shot.node.dataset.source=String(a.key);shot.node.dataset.target=String(q.key);
-   const [x1,y1]=boardPtToPx(src),[x2,y2]=boardPtToPx(dst),rise=board.getBoundingClientRect().height*arch*.04;
-   if(arch)shot.a.effect.setKeyframes(Array.from({length:13},(_,i)=>{
-    const u=i/12;
-    return {left:(src[0]+(dst[0]-src[0])*u)+'%',top:(src[1]+(dst[1]-src[1])*u-4*arch*u*(1-u))+'%',opacity:1-u*u*.48,offset:u};
+   const [x1,y1]=boardPtToPx(src),[x2,y2]=boardPtToPx(dst),rise=board.getBoundingClientRect().height*arch*.01;
+   if(arch)shot.a.effect.setKeyframes(Array.from({length:37},(_,i)=>{
+    const u=i/36; const height=u<1/3?1-(1-3*u)**2:1-((3*u-1)/2)**2;
+    return {left:(src[0]+(dst[0]-src[0])*u)+'%',top:(src[1]+(dst[1]-src[1])*u-arch*height)+'%',opacity:1-u*u*.48,offset:u};
    }));
    const direction=Math.sign(x2-x1)||1,existing=shot.follow;
    shot.node.style.setProperty('--duo-arrow-facing',String(direction));
    shot.follow=()=>{
     existing?.();
     const progress=(shot.a.currentTime||0)/(seconds*1000);
-    shot.node.style.setProperty('--duo-arrow-angle',Math.atan2(y2-y1-rise*(1-2*progress),Math.max(.1,Math.abs(x2-x1)))*180/Math.PI+'deg');
+    shot.node.style.setProperty('--duo-arrow-angle',Math.atan2(y2-y1-rise*(progress<1/3?6*(1-3*progress):-1.5*(3*progress-1)),Math.max(.1,Math.abs(x2-x1)))*180/Math.PI+'deg');
    };
    shot.follow();
    PaperBattleInk.add(board,{cue:rain?'hunter-rain':'hunter-pierce',id:a.id,p:src,from:src,to:dst,dir:direction,

@@ -181,6 +181,34 @@
   }
   haze(c,h[0],h[1],b*(rain?.095:.155),b*(rain?.063:.105),pal,a*(rain?.49:.69));
  }
+ // A physical penetrating arrow: split pressure fronts run out of the bow,
+ // roll outward and peel off the silver-green wake; the actual arrowhead
+ // remains the existing travelling sprite, not an oversized generic weapon.
+ function cloudPiercer(c,f,p){
+  const b=f.body,dx=f.to[0]-f.from[0],dy=f.to[1]-f.from[1],D=Math.hypot(dx,dy);
+  if(D<.5||p<=0||p>=1)return;
+  const a=clamp(p*20)*clamp((1-p)*21),s=D*p,tail=Math.min(s,b*(.84+.30*Math.sin(p*Math.PI))),k=f.key||0;
+  c.save();c.translate(...f.from);c.rotate(Math.atan2(dy,dx));
+  const g=c.createLinearGradient(s-tail,0,s,0);
+  g.addColorStop(0,rgba(P.moss[0],0));g.addColorStop(.38,rgba(P.moss[0],a*.78));g.addColorStop(.78,rgba(P.moss[1],a*.91));g.addColorStop(1,rgba(P.moss[2],a));
+  for(const side of [-1,1]){
+   c.beginPath();c.moveTo(s-tail,0);c.bezierCurveTo(s-tail*.71,side*b*.105,s-tail*.31,-side*b*.044,s,0);
+   c.bezierCurveTo(s-tail*.3,side*b*.057,s-tail*.6,side*b*.18,s-tail,0);c.fillStyle=g;c.fill();
+   line(c,s-tail*.53,side*b*.045,s-b*.06,0,b*.013,P.moss[2],a*.87);
+  }
+  const max=f.low?3:5;
+  for(let i=0;i<max;i++){
+   const at=.10+i*.17,u=(p-at)/.30;if(u<0||u>1)continue;
+   const op=Math.sin(Math.PI*u)**.65*a,r=b*(.028+.18*u),xx=D*at+b*.14*u;
+   for(const side of [-1,1]){
+    c.beginPath();c.moveTo(xx-b*.11*u,side*r);c.bezierCurveTo(xx+b*.08,side*r*.81,xx+b*.095,side*r*.3,xx+b*.076,side*r*.18);
+    c.lineWidth=Math.max(.7,b*.018*(1-u*.7));c.strokeStyle=rgba(P.moss[2],op*.88);c.stroke();
+    for(let j=0;j<(f.low?2:4);j++){const z=noise(k+i*19+j*7),ex=xx-b*u*(.13+z*.41),ey=side*r*(1+z*.75);
+     line(c,ex-b*.05*(1-u),ey+side*b*.015,ex,ey,b*(.008+z*.008),P.moss[1],op*.83);}
+   }
+  }
+  haze(c,s-b*.06,0,b*.16,b*.046,P.moss,a*.70);c.restore();
+ }
  function haste(c,f){
   const [x,y]=f.p,b=f.body,pal=P.moss,a=clamp((f.duration-f.age)*5);
   const bloom=f.still?.21:Math.exp(-Math.max(0,f.age-.15)*3.8);
@@ -266,7 +294,7 @@
    case 'gunslinger-overheat':heat(c,f,p);break;
    case 'gunslinger-wound':wounded(c,f);break;
    case 'hunter-haste':haste(c,f);break;
-   case 'hunter-pierce':arrowWake(c,f,p,false);break;
+   case 'hunter-pierce':cloudPiercer(c,f,p);break;
    case 'alchemy-potion-hold':potionHold(c,f);break;
    case 'alchemy-coolant-tick':coolantTick(c,f,p);break;
    case 'mech-deploy':clockwork(c,f,p);break;
