@@ -67,9 +67,10 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
     const badge=()=>document.querySelector('#u'+u.key+' [data-status="rum"]');
     await badge().querySelector('img').decode().catch(e=>{throw Error('badge: '+e)});
     const states=[{count:badge().innerText,full:badge().dataset.full}];
-    cast(u,'skill');run(b.time+.50);states.push({count:badge().innerText,full:badge().dataset.full});
+    run(.55);states.push({count:badge().innerText,full:badge().dataset.full});
+    if(events.filter(e=>e.kind==='skill'&&e.u===u.key).length!==1)throw Error('missing one real opening Shanty');
     cast(u,'skill');run(b.time+.50);states.push({count:badge().innerText,full:badge().dataset.full,title:badge().title});
-    for(let i=0;i<20&&!events.some(e=>e.kind==='rumMiss');i++){cast(u,'basic');run(b.time+.03);}
+    cast(u,'basic');run(b.time+.03);
     run(b.time+.35);
     cast(u,'ult');run(b.time+.62);
     const ship=events.find(e=>e.kind==='captainShip');
@@ -85,18 +86,18 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
    assert.match(result,/captain-ship/);
    if(process.env.CAPTAIN_SHOTS)await page.screenshot({path:process.env.CAPTAIN_SHOTS+'-'+width+'.png'});
    const final=await page.evaluate(()=>window.captainProof.finish());
-   for(const cue of ['captain-ship','captain-ship-hit','captain-ship-rum','captain-rum-cup','captain-rum','captain-rum-burst','captain-rum-miss'])
+   for(const cue of ['captain-ship','captain-ship-hit','captain-ship-rum','captain-rum-cup','captain-rum','captain-rum-burst'])
     assert(final.cues.includes(cue)&&final.pixels[cue]>(cue==='captain-ship'?140:1),cue+': '+JSON.stringify(final));
-   assert.deepEqual(final.states.map(s=>[s.count,s.full]),[['1','false'],['2','false'],['3','true']]);assert.match(final.states[2].title,/20%.*打空/);
+   assert.deepEqual(final.states.map(s=>[s.count,s.full]),[['1','false'],['2','false'],['3','true']]);assert.match(final.states[2].title,/回怒.*净化/);
    assert.ok(final.paintedHull>1,'painted hull decoded and rendered along route');
    assert.ok(final.hullScales.every(q=>Math.abs(q-1)<1e-6),'the artwork is scaled to the projected hull geometry');
    assert.ok(Math.abs(final.rays[0].duration-final.shipDuration)<1e-8,'art and hit timing share the same travel duration');
 
    assert.ok(Math.abs(final.width-2.1)<1e-8);assert.equal(final.rays.length,1);assert.deepEqual(final.rays[0].from,final.from);assert.deepEqual(final.rays[0].to,final.to);
    assert(final.positions.at(-1)[0]>final.positions[0][0]+100,'ship crossed the field in actual drawn frames');
-   assert.deepEqual(final.hit,final.expectedHit);assert.deepEqual(final.buff,final.expectedBuff);assert(final.miss);
+   assert.deepEqual(final.hit,final.expectedHit);assert.deepEqual(final.buff,final.expectedBuff);assert(!final.miss);
    assert(final.tossFrames>0,'dedicated cup throw pose sampled');assert.equal(final.cups.length,final.applications,'one cup per real allocation');assert(final.cups.every(c=>c.duration>=.399&&c.duration<=.661));assert.equal(final.screen,width);assert.deepEqual(errs,[]);
-   console.log(width+'px: one moving nautical silhouette, radar-bounded wake, actual hit and rum arrivals, stacked tooltip, thrown cup / foam / miss pixels PASS');
+   console.log(width+'px: one moving nautical silhouette, radar-bounded wake, actual hit and rum arrivals, stacked tooltip, thrown cup / foam / cleanse pixels PASS');
    await page.close();
   }
  }finally{await browser.close();}

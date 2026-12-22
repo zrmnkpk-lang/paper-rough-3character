@@ -47,11 +47,7 @@ assert.match(Budget.describe('swordsman','skill',5).mechanic,/1.5.*50%/);
 assert.match(Budget.describe('swordsman','ult',1).mechanic,/1.4 秒.*0.2 秒.*7 次/);
 assert.equal(Budget.isCapstone(4),false);
 assert.equal(Budget.isCapstone(5),true);
-assert.deepEqual(Budget.captain.mitigation,[.15,.15,.16,.17,.18,.19]);
-for (const [rank,intake] of [[0,.85],[1,.85],[5,.81]]){
- for(let n=0;n<=3;n++)close(Budget.rumDamageFactor(Array.from({length:n},()=>({rank}))),intake**n);
-}
-close(Budget.rumDamageFactor([{rank:1},{rank:5}]),.85*.81);
-assert.match(Copy.brief(Budget,'captain','passive',1),/10 秒.*每层减免剩余伤害 15%/);
-assert.ok(Copy.changes(Budget,'captain','passive',Budget.nextUpgrade('captain',0,1)).includes('每层减免剩余伤害 15% → 16%'));
+assert.deepEqual(Budget.captain.rageGain,[10,10,12.5,15,17.5,20]);
+assert.match(Copy.brief(Budget,'captain','passive',1),/每次获得回怒 10/);
+assert.ok(Copy.changes(Budget,'captain','passive',Budget.nextUpgrade('captain',0,1)).some(x=>x.includes('每次获得回怒 10 → 12.5')));
 console.log('Hero combat budget: all hero descriptions and legacy action budgets verified; exact 1/2/3/4/5 AoE scaling.');

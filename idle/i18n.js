@@ -106,7 +106,7 @@ const PaperI18n=(()=>{
    moves:['Vigil Bulwark','Challenge','Nightfall Quake']
   },
   captain:{
-   title:'Captain',name:'Rowan Tideborn',role:'Melee · Mitigation & Heal',basic:'Wave Slash',
+   title:'Captain',name:'Rowan Tideborn',role:'Melee · Rage & Healing',basic:'Wave Slash',
    leaderName:'All Hands on Deck',
    moves:['Rum','Sea Shanty','Ghost Fleet']
   },
@@ -236,7 +236,7 @@ const PaperI18n=(()=>{
    druid:['Periodically shields the frontmost ally (can include self).','Heals the frontmost ally and grants Thorns that retaliate against melee hits.','Roots several random enemies with thorns, disarming basics and dealing DoT.'],
    bard:['Basic attacks periodically send alternating Attack, Heal, and Rage notes.','Boosts Attack Speed for self and the highest-ATK other ally.','Channels in place, sending a pair of notes per beat, each cleansing a debuff.'],
    nightwatch:['Takes less damage from taunted foes; chance to gain a shield when hit.','Taunts the closest enemy and shields self on success.','Slams nearby foes and applies Taunt; already-taunted foes are stunned.'],
-   captain:['Each Rum stack reduces damage taken and heals over time. Reaching full stacks triggers a big heal, but basics may miss.','Adds Rum to self and the ally with the lowest health percentage.','A ghost ship pours Rum for allies it passes, then crashes into enemies for damage and Stun.'],
+   captain:['Each Rum stack heals over time. Gaining a stack restores Rage; reaching three stacks heals and cleanses all dispellable debuffs.','Adds Rum to self and the ally with the lowest health percentage.','A ghost ship pours Rum for allies it passes, then crashes into enemies for damage and Stun.'],
    alchemist:['Basic attacks brew a random potion; different types stack simultaneously.','Hurls multiple random potions at random enemies at once.','Throws a giant bomb dealing bonus damage per distinct Alchemist potion on the target.'],
    blossom:['Basic attacks make targets take increased damage.','Weakens the highest-ATK enemy.','Puts all enemies to sleep; taking damage does not wake them.'],
    witchdoctor:['Basic attacks stack Venom infinitely, each stack timed separately.','Heals the ally with the lowest health percentage over time; their basic attacks apply Deadly Venom.','Strikes random enemies and instantly detonates own remaining Venom.'],
@@ -293,7 +293,7 @@ const PaperI18n=(()=>{
    '受击护盾':'On-Hit Shield',
    '嘲讽成功护盾':'Taunt Shield',
    '震击伤害':'Quake DMG',
-   '每层减免剩余伤害':'DMG Cut/Stack',
+   '每次获得回怒':'Rage per application',
    '三层即时治疗':'3-Stack Burst Heal',
    '撞击伤害':'Impact DMG',
    '眩晕时间':'Stun',
@@ -845,9 +845,9 @@ const PaperI18n=(()=>{
    ? 'Poison: '+stacks+' Witch Doctor stack'+(stacks===1?'':'s')+(hasToxin?'; also Venom Vial (separate)':'')
    : '中毒：巫医毒素 '+stacks+' 层'+(hasToxin?'；另有毒性药剂（独立结算）':''),
   witchRegen:()=>isEn()?'Rejuvenation: heals over time; basic hits apply Deadly Venom':'回春：持续治疗，普攻命中可施加致命毒药',
-  rum:(count,cap,reduction,summon,full,missPct)=>isEn()
-   ? 'Rum '+count+' / '+cap+': '+reduction+'% DMG reduction'+(summon?' (constructs cannot heal)':'; heals over time')+(full&&!summon?'; '+missPct+'% basic miss chance (skills unaffected)':'')
-   : '朗姆酒 '+count+' / '+cap+'：伤害减免 '+reduction+'%'+(summon?'（机械不回血）':'；持续回复')+(full&&!summon?'；普攻有 '+missPct+'% 概率打空，技能不受影响':''),
+  rum:(count,cap)=>isEn()
+   ? 'Rum '+count+' / '+cap+': heals over time; each application restores Rage; reaching three stacks heals and cleanses'
+   : '朗姆酒 '+count+' / '+cap+'：持续回复；每次获得回怒；叠满三层时大量回血并净化',
   joinSep:()=>isEn()?', ':'、'
  };
  function guideIntro({naturalRage,autoBalance,manualBalance,saveNote}){

@@ -19,12 +19,8 @@ function hit(ranks,expired=false,shield=0){
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} !== ${b}`);
 const raw=hit([]).hp;
 assert.ok(raw>0);
-for(const [rank,intake] of [[0,.85],[1,.85],[5,.81]]){
- for(let count=1;count<=3;count++)close(hit(Array(count).fill(rank)).hp,raw*intake**count);
-}
-close(hit([1,5]).hp,raw*.85*.81);
-close(hit([5],true).hp,raw);
+for(const rank of [0,1,5])for(let count=1;count<=3;count++)close(hit(Array(count).fill(rank)).hp,raw);
+close(hit([1,5]).hp,raw);close(hit([5],true).hp,raw);
 const shielded=hit([1,1,1],false,40);
-close(shielded.shield,40);
-close(shielded.hp,raw*.85**3-40);
-console.log('Captain rum: actual resolved hits for 1–3 layers, mixed ranks, expiry, and shield priority.');
+close(shielded.shield,40);close(shielded.hp,raw-40);
+console.log('Captain rum: no mitigation at any layer/rank; ordinary shield priority preserved.');

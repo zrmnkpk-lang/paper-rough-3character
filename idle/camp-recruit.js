@@ -61,13 +61,16 @@ const PaperCampRecruit=(()=>{
   const candidates=names.map((id,i)=>figure(id,hero[id],pickSlots[i]||pickSlots[2],{candidate:true})).join('');
   const members=party.map((p,i)=>figure(p.id,hero[p.id],home[i],{lead:p.id===lead})).join('');
   const theme=event?.theme||'default',props=event?.foreground||['assets/popup-pine-left.webp','assets/popup-pine-right.webp'];
-  // Layer the established paper trees into the print, keeping the path and actors independent.
-  const canopy=theme==='forest'?'<div class="camp-canopy" aria-hidden="true">'+[
-   [18,43,34,0],[28,39,28,1],[37,42,35,1],[46,38,31,0],
-   [57,40,37,1],[68,41,35,0],[80,41,31,1],[88,44,38,0],
-   [15,57,56,0],[32,50,45,1],[50,49,51,0],[73,54,57,0],
-   [87,55,48,1],[94,63,61,0]
-  ].map(([x,y,h,i])=>'<img alt="" draggable="false" src="'+esc(props[i])+'" style="--tree-x:'+x+'%;--tree-y:'+y+'%;--tree-h:'+h+'%">').join('')+'</div>':'';
+  // All coordinates are roots on the printed meadow, not a sky-layer baseline.
+  // Grass begins at 53–56% in the picture; the central cobbled path is kept clear.
+  const grove=[
+   [18,56,34,0],[25,55,32,1],[38,55,31,1],[46,56,34,0],
+   [56,55,36,1],[65,56,34,0],[76,55,32,1],[85,56,37,0],
+   [15,65,48,0],[42,62,44,1],[53,62,45,0],[72,63,44,0],
+   [86,65,46,1],[89,65,49,0]
+  ];
+  const tree=(x,y,h,i)=>'<span class="camp-rooted-tree" style="--tree-x:'+x+'%;--tree-y:'+y+'%;--tree-h:'+h+'%"><img alt="" draggable="false" src="'+esc(props[i])+'"></span>';
+  const canopy=theme==='forest'?'<div class="camp-canopy" aria-hidden="true">'+grove.map(v=>tree(...v)).join('')+'</div>':'';
   root.innerHTML='<section class="camp-recruit'+(recruit?'':' camp-event')+'" data-event-id="'+esc(event?.id||'')+'">'+header+'<div class="camp-book" data-camp-theme="'+esc(theme)+'" aria-label="'+esc(tr('campBookAria'))+'">'+
    '<img class="camp-shell" draggable="false" alt="" src="assets/book-open-shell.webp"><div class="camp-leaf" aria-hidden="true"></div>'+canopy+
    '<span class="camp-spotlight" aria-hidden="true"></span><img class="camp-pine camp-pine-left" alt="" src="'+esc(props[0])+'"><img class="camp-pine camp-pine-right" alt="" src="'+esc(props[1])+'">'+

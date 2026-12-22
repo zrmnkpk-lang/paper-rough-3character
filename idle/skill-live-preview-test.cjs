@@ -5,7 +5,7 @@ let count=0;
 for(const id of P.ids)for(const slot of Object.keys(keys)){
  if(!V.canPlay(id,slot))continue;
  for(const level of [1,5]){
-  const b=P.battle(V.create(P,id,slot,level));
+  const b=P.battle(V.create(P,id,slot,level),{skipCaptainOpening:true});
   const u=V.arrange(b,id,slot),start=b.time;
   let events=[],charged=false;
   while(!b.result&&b.time<start+4){

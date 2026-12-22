@@ -87,18 +87,16 @@ const PaperHeroBudget=(()=>{
  const shipHull=Object.freeze([[0,0],[-.19,.40],[-.42,.50],[-.75,.42],[-.85,.26],[-.85,-.26],[-.75,-.42],[-.42,-.50],[-.19,-.40]].map(([a,b])=>Object.freeze([a*shipArtLength,b*shipWidth])));
  const shipStun=Object.freeze([1.5,1.5,1.75,2,2.25,2.5]);
  const captain=Object.freeze({
-  rumSeconds:10,rumCap:3,missChance:.20,
-  mitigation:Object.freeze([.15,.15,.16,.17,.18,.19]),
+  rumSeconds:10,rumCap:3,rageGain:Object.freeze([10,10,12.5,15,17.5,20]),
   // Direct live-tick tuning; 20% is the delivered amount, including the duration premium.
   healPerSecond:Object.freeze([.20,.20,.25,.30,.35,.40]),
   burstHeal:Object.freeze([1.8,1.8,2.25,2.7,3.15,3.6]),
-  chantCooldown:Object.freeze([7,7,6,5,4,3.5]),
+  chantCooldown:Object.freeze([8,8,7,6,5,4]),
   // Narrow moving ship: two-target planning tier (75% each). Reserve stun
   // and conditional Rum distribution separately; these are not guaranteed hits.
   rear:2,shipScale,shipArtLength,shipWidth,shipHull,shipStun,
   shipRumAllowance:.325,shipDamage:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*g*.75-shipStun[l]*EFFECT_BUDGET.stun-.325*g))
  });
- const rumDamageFactor=layers=>layers.reduce((remaining,layer)=>remaining*(1-captain.mitigation[level(layer.rank)]),1);
  const axeman=Object.freeze({
   passiveCap:Object.freeze([.30,.30,.35,.40,.45,.45]),
   cleaveVulnerable:Object.freeze([.20,.20,.22,.24,.26,.30]),
@@ -481,11 +479,11 @@ const PaperHeroBudget=(()=>{
    }
    case 'captain':{
     if(i===0){
-     mechanic='朗姆酒每层独立持续 '+sec(captain.rumSeconds)+'，最多 '+captain.rumCap+' 层。每层减少 '+pct(captain.mitigation[l])+' 剩余伤害（逐层相乘），每秒回复相当于船长 '+pct(captain.healPerSecond[l])+' 攻击力的生命。从不足 '+captain.rumCap+' 层叠满时，立即回复相当于船长 '+pct(captain.burstHeal[l])+' 攻击力的生命；满层时再获得会刷新最早的一层，不再次触发立即回复。保持满层时，自己的普攻有 '+pct(captain.missChance)+' 概率打空，不影响技能。机械单位只获得减伤，不能回血，其炮台射击不受打空影响。';
-     capstone='每层减伤 '+pct(captain.mitigation[5])+'；叠满时立即回复相当于船长 '+pct(captain.burstHeal[5])+' 攻击力的生命。';
+     mechanic='朗姆酒每层独立持续 '+sec(captain.rumSeconds)+'，最多 '+captain.rumCap+' 层。每次获得立即恢复 '+captain.rageGain[l]+' 点怒气，每层每秒回复相当于船长 '+pct(captain.healPerSecond[l])+' 攻击力的生命。从不足 '+captain.rumCap+' 层叠满时，清除全部可驱散负面状态并立即回复相当于船长 '+pct(captain.burstHeal[l])+' 攻击力的生命；满层时刷新最早一层并正常回怒，不重复触发净化与瞬时治疗。机械单位不获得朗姆酒。';
+     capstone='每次回怒 '+captain.rageGain[5]+' 点；叠满时清除负面状态并立即回复相当于船长 '+pct(captain.burstHeal[5])+' 攻击力的生命。';
     }
     if(i===1){
-     mechanic='给自己与当前生命百分比最低的另一名存活友军各施加 1 层朗姆酒。没有其他可选队友时只给自己；机械单位不会被选中。基础冷却 '+sec(captain.chantCooldown[l])+'。';
+     mechanic='开战自动释放一次，随后每次给自己与当前生命百分比最低的另一名存活友军各施加 1 层朗姆酒。没有其他可选队友时只给自己；机械单位不会被选中。基础冷却 '+sec(captain.chantCooldown[l])+'。';
      capstone='基础冷却缩短至 '+sec(captain.chantCooldown[5])+'。';
     }
     if(i===2){
@@ -656,7 +654,7 @@ const PaperHeroBudget=(()=>{
    druid:[[P('护盾量',supportAudit.druidWard(l)*EFFECT_BUDGET.shield)],[P('治疗量',supportAudit.druidHeal(l)),P('荆棘反伤',supportAudit.druidThorn(l))],[N('缠绕人数',f?rules.druidVineCapTargets:rules.druidVineTargets,' 人'),N('缠绕时间',D[0],' 秒'),P('每人总伤害',D[1]*effectScale('ult'))]],
    bard:[[P('攻击音符',bard.attackNote[l]),P('治疗音符',bard.passiveHealNote(l)),N('怒气音符',bard.rageNote[l],' 点')],[P('攻速',bard.haste[l])],[N('演奏时间',bard.chordDuration[l],' 秒'),N('演奏拍数',Math.round(bard.chordDuration[l]/bard.chordTick),' 次'),P('和弦进攻音',C.attack),P('和弦治疗音',C.heal),N('和弦怒气音',C.rage,' 点')]],
    nightwatch:[[P('受击护盾',supportAudit.watchProcWard(l)*EFFECT_BUDGET.shield)],[P('嘲讽成功护盾',supportAudit.watchActiveWard(l)*EFFECT_BUDGET.shield)],[P('震击伤害',supportAudit.watchQuake(l))]],
-   captain:[[P('每层减免剩余伤害',captain.mitigation[l]),P('每秒治疗',captain.healPerSecond[l]),P('三层即时治疗',captain.burstHeal[l])],[N('冷却',captain.chantCooldown[l],' 秒')],[P('撞击伤害',captain.shipDamage[l]),N('眩晕时间',captain.shipStun[l],' 秒')]],
+   captain:[[N('每次获得回怒',captain.rageGain[l],' 点'),P('每秒治疗',captain.healPerSecond[l]),P('三层即时治疗',captain.burstHeal[l])],[N('冷却',captain.chantCooldown[l],' 秒')],[P('撞击伤害',captain.shipDamage[l]),N('眩晕时间',captain.shipStun[l],' 秒')]],
    alchemist:[[P('蚀盾',alchemy.shieldReduction[l]),P('每秒毒伤',alchemy.toxinDamage[l]),P('攻速与移速降低',alchemy.speedReduction[l]),P('普攻伤害降低',alchemy.basicReduction[l]),N('每秒扣怒',alchemy.rageDrain[l],' 点')],[N('瓶数',f?alchemy.capstoneBottles:alchemy.smallBottles,' 瓶'),N('冷却',alchemy.smallCooldown[l],' 秒')],[P('爆炸伤害',alchemy.bombDamage[l])]],
    blossom:[[P('易伤',blossomVulnerability(l))],[P('造成的伤害降低',blossomWeakness(l))],[N('沉睡时间',blossomSleep(l),' 秒')]],
    witchdoctor:[[N('每层持续',f?witchdoctor.poisonCapDuration:witchdoctor.poisonDuration,' 秒'),P('每秒毒伤',witchdoctor.basicPoisonTick(l))],[P('每秒治疗',witchdoctor.rejuvenationHeal[l])],[P('直接伤害',witchdoctor.burstDamage[l])]],
@@ -683,7 +681,7 @@ const PaperHeroBudget=(()=>{
    druid:[pair('每'+rules.druidWardInterval+'秒触发；护盾'+sh+'秒','Every '+rules.druidWardInterval+'s; Shield '+sh+'s'),dur('荆棘','Thorns',rules.druidThornSeconds),dur('缠绕','Bind',druidVines(l)[0])],
    bard:[pair('每'+bard.basicInterval+'次普攻；进攻音符'+bard.toneAttackSeconds+'秒','Every '+bard.basicInterval+' basics; attack note '+bard.toneAttackSeconds+'s'),dur('急速','Haste',bard.hasteSeconds),pair('引导'+bard.chordDuration[l]+'秒，每'+bard.chordTick+'秒一拍','Channel '+bard.chordDuration[l]+'s; every '+bard.chordTick+'s')],
    nightwatch:[dur('触发护盾','Triggered Shield',sh),pair('嘲讽'+rules.nightwatchTauntSeconds+'秒；护盾'+sh+'秒','Taunt '+rules.nightwatchTauntSeconds+'s; Shield '+sh+'s'),pair('嘲讽'+rules.nightwatchQuakeTaunt+'秒；条件眩晕'+rules.nightwatchQuakeStun+'秒','Taunt '+rules.nightwatchQuakeTaunt+'s; conditional Stun '+rules.nightwatchQuakeStun+'s')],
-   captain:[dur('每层朗姆酒','Rum per stack',captain.rumSeconds),dur('朗姆酒','Rum',captain.rumSeconds),pair('船体最宽'+Number(captain.shipWidth.toFixed(2))+'；航行随距离；朗姆酒'+captain.rumSeconds+'秒；眩晕'+captain.shipStun[l]+'秒','Hull width '+Number(captain.shipWidth.toFixed(2))+'; travel varies; Rum '+captain.rumSeconds+'s; Stun '+captain.shipStun[l]+'s')],
+   captain:[dur('每层朗姆酒','Rum per stack',captain.rumSeconds),pair('开战释放一次；朗姆酒'+captain.rumSeconds+'秒','Casts once at battle start; Rum '+captain.rumSeconds+'s'),pair('船体最宽'+Number(captain.shipWidth.toFixed(2))+'；航行随距离；朗姆酒'+captain.rumSeconds+'秒；眩晕'+captain.shipStun[l]+'秒','Hull width '+Number(captain.shipWidth.toFixed(2))+'; travel varies; Rum '+captain.rumSeconds+'s; Stun '+captain.shipStun[l]+'s')],
    alchemist:[dur('药剂','Brew',alchemy.potionSeconds),dur('各药剂','Each brew',alchemy.potionSeconds),f?dur('即时爆炸；药剂刷新至','Instant blast; refresh brews to',alchemy.potionSeconds):instant],
    blossom:[dur('易伤','Vulnerability',rules.blossomMarkSeconds),dur('虚弱','Weakness',rules.blossomWeakSeconds),dur('沉睡','Sleep',num(blossomSleep(l)))],
    witchdoctor:[dur('每层中毒','Poison per stack',f?witchdoctor.poisonCapDuration:witchdoctor.poisonDuration),pair('回春'+witchdoctor.rejuvenationDuration+'秒，每'+witchdoctor.rejuvenationTick+'秒1次；附毒按被动时长','Rejuvenation '+witchdoctor.rejuvenationDuration+'s; every '+witchdoctor.rejuvenationTick+'s; poison follows passive'),f?pair('即时引爆；新增毒层按被动时长','Instant burst; new stacks follow passive duration'):instant],
@@ -712,7 +710,7 @@ const PaperHeroBudget=(()=>{
   }
   upgrades.set(key,null);return null;
  }
- return Object.freeze({EFFECT_BUDGET,rules,dotPremium,channelPremium,sustainedBenefitPremium,emberBurnRatio,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,windGustDamage,windUltParts,ice,iceTick,mech,alchemy,captain,rumDamageFactor,axeman,witchdoctor,bard,chordNote,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,emberOrbDamage,emberWaveDamage,hunterPierceDamage,hunterRainDamage,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,support,supportAudit,act,run:act,describe,skillTiming,skillNumbers,leaderSummary,capstoneSummary,nextUpgrade});
+ return Object.freeze({EFFECT_BUDGET,rules,dotPremium,channelPremium,sustainedBenefitPremium,emberBurnRatio,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,windGustDamage,windUltParts,ice,iceTick,mech,alchemy,captain,axeman,witchdoctor,bard,chordNote,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,emberOrbDamage,emberWaveDamage,hunterPierceDamage,hunterRainDamage,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,support,supportAudit,act,run:act,describe,skillTiming,skillNumbers,leaderSummary,capstoneSummary,nextUpgrade});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

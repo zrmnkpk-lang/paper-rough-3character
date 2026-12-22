@@ -4,7 +4,7 @@
 const P=require('./engine.js'),Preview=require('./skill-live-preview.js'),A=require('node:assert/strict');
 const round=v=>+v.toFixed(3);
 function inspect(id,slot,rank=0){
- const r=Preview.create(P,id,slot,rank),b=P.battle(r),u=Preview.arrange(b,id,slot);
+ const r=Preview.create(P,id,slot,rank),b=P.battle(r,{skipCaptainOpening:true}),u=Preview.arrange(b,id,slot);
  const friends=b.units.filter(q=>q.ally),foes=b.units.filter(q=>!q.ally);
  for(const q of b.units)Object.assign(q,{max:100000,hp:q.ally?50000:100000,shield:0,wards:[],cd:200,skill:200,rage:0,reach:8});
  foes.forEach((q,i)=>Object.assign(q,{x:2.6+i*.15,y:3-i*.2,rage:60}));

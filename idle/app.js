@@ -966,7 +966,7 @@ function field(fight=false){
  const battleAssets=stageAssets(r);
  Stage?.releaseUnused(battleAssets);
  Stage?.preload(battleAssets);
- b=P.battle(r,{preview:!fight});paused=false;
+ b=P.battle(r,{preview:!fight,skipCaptainOpening:Boolean(skillPreview)});paused=false;
  if(fight)Sound?.prime(b.units,P.enemies.cards);
  visual=0;acting.clear();strikes.clear();ultCards.clear();webglUlts.clear();swordGhostUntil.clear();captainThrows.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(fight||!r.party.some(p=>p.id===selected))selected=null;
@@ -1272,9 +1272,8 @@ function syncUnitStatuses(u,el,t){
   const effect=u.alchemyEffects?.[potion];if(effect?.left>0)active.push(['alchemy-'+potion,spec.name+(L.isEn()?': ':'：')+spec.tip(effect.amount),spec.art]);
  }
  const rumKit=P.heroBudget.captain,rumLayers=u.rum?.filter(layer=>layer.until>t+1e-8)??[],rumCount=rumLayers.length;
- const rumReduction=((1-P.heroBudget.rumDamageFactor(rumLayers))*100).toFixed(1).replace(/\.0$/,'');
  const rumFull=rumCount>=rumKit.rumCap;
- if(rumCount>0)active.push(['rum',L.statusDetails.rum(rumCount,rumKit.rumCap,rumReduction,u.summon,rumFull,Math.round(rumKit.missChance*100)),'rum.svg']);
+ if(rumCount>0)active.push(['rum',L.statusDetails.rum(rumCount,rumKit.rumCap),'rum.svg']);
  const row=el.querySelector('.unit-statuses');
  const cooling=Math.max(0,Math.ceil((u.overheat||0)-t)),burnStacks=Math.max(0,Number(u.burnStacks)||0);
  const sortRank=([key])=>key==='burn'&&!burnStacks?Infinity:(STATUS_COUNTER_ORDER.get(key)??Infinity);
@@ -1650,6 +1649,7 @@ function feedback(e){
   if(!e.burst)ink(fleet?'captain-ship-rum':'captain-rum',q,.57,{p:target,anchor:()=>chest(xy(q),q),replace:'rum:'+q.key},at+seconds);
   return;
  }
+ if(kind==='rumRage'){scheduled.push({at:at+rumFlight(e),draw:t=>label(board,{...e,dst:q},q,t)});return;}
  if(kind==='rumBurst'){
   ink('captain-rum-burst',q,.69,{p:chest(where,q),anchor:()=>chest(xy(q),q),replace:'rum:'+q.key},at+rumFlight(e));return;
  }
@@ -1968,9 +1968,9 @@ function castName(board,u,kind,at,caption){
 }
 function label(board,e,w,at){
  const heal=e.kind==='heal'||e.kind==='revive',n=document.createElement('span');
- n.className='float '+(heal?'heal':e.kind==='rumMiss'?'rum-miss':'hit');n.style.cssText=loc(e.dst);
+ n.className='float '+(e.kind==='rumRage'?'rum-rage':heal?'heal':e.kind==='rumMiss'?'rum-miss':'hit');n.style.cssText=loc(e.dst);
  n.style.marginLeft=((e.u%3)-1)*12+'px';
- n.textContent=heal?'+'+e.amount:e.amount||L.t('battleBlock');
+ n.textContent=e.kind==='rumRage'?'+'+e.amount+' '+(L.lang()==='en'?'Rage':'怒气'):heal?'+'+e.amount:e.amount||L.t('battleBlock');
  board.appendChild(n);
  const frames=lessMotion.matches?[{opacity:1},{opacity:0}]:[
  {transform:'translate(-50%,-17cqh)',opacity:1},{transform:'translate(-50%,-30cqh)',opacity:0}];

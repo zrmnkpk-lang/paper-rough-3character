@@ -51,7 +51,7 @@ const Paper = (() => {
  ['不眠','每三次普攻获得最大生命 7% 的护盾，每级 +2%','同时眩晕目标 1 秒'],
  ['鸣钟','单体造成 145% 伤害，每级 +25%，嘲讽目标 3 秒','嘲讽扩展至全体敌人'],
  ['长夜禁行','周围敌人受到 170% 伤害，每级 +30%，眩晕 2 秒','额外获得最大生命 25% 的护盾']);
- hero('captain','罗安·潮生','船长','近战 · 减伤与回复',620,35,1.13,1.2,'','浪斩');
+ hero('captain','罗安·潮生','船长','近战 · 回怒与治疗',620,35,1.13,1.2,'','浪斩');
  hero('alchemist','妮珂·铜蓝','炼金学徒','半远程 · 炼药与减益',425,33,1,2.2,'','试剂弹');
  hero('blossom','莉露·露蕊','精灵花仙','远程 · 减益与治疗',320,30,.98,3.5,'花信｜全队攻击易伤目标时回复实际伤害的 12%','花针',
  ['萎香','普攻施加 15% 易伤，持续 1 秒，每级延长 0.4 秒','同时治疗最虚弱友军，回复攻击力的 40%'],
@@ -395,7 +395,7 @@ const Paper = (() => {
   for(const q of b.units)if(q.summon&&rows[q.ownerKey])rows[q.ownerKey].damage+=q.stats.damage;
   return {stage:b.stage,result:b.result,time:Math.round(b.time*10)/10,rows};
  }
- function battle(r,{preview=false}={}){
+ function battle(r,{preview=false,skipCaptainOpening=false}={}){
   repairPartyCells(r);
   const s=r.stage,st=stages[s];
   if(st?.eventType!=='battle')throw new Error('Current stage is not a battle');
@@ -424,7 +424,6 @@ const Paper = (() => {
   const bottleTargetsRng=enemies.seeded((r.enemySeed??101)+27821,s);
   const swordRng=enemies.seeded((r.enemySeed??101)+52787,s);
   const chordRng=enemies.seeded((r.enemySeed??101)+44119,s);
-  const rumRng=enemies.seeded((r.enemySeed??101)+34109,s);
   const scale=enemies.multiplier(n);
   const lines=[2,4,1,5,3];
   let close=0,far=0;
@@ -620,7 +619,6 @@ const Paper = (() => {
     x*=1-Math.min(.95,magnitude(u,'weakness',.18));
     x*=1-Math.min(.95,magnitude(v,'brace',.30));
    }
-   if(v.ally&&!fixed)x*=heroBudget.rumDamageFactor(liveRum(v));
    if(targeted&&action==='basic'&&!dot&&!reflect)x*=1-alchemyEffect(u,'frailty');
    if(nearGuard&&!fixed)x*=1-rules.paladinGuardReduction;
    if(nightGuard&&!fixed)x*=1-rules.nightwatchReduction;
@@ -671,7 +669,7 @@ const Paper = (() => {
   function act(u,v,kind,swordStrike=null){
    const [p,m,z]=u.skills,id=u.id,foes=()=>alive(!u.ally),team=()=>members(u.ally),weak=()=>team().sort(low)[0];
    const power=u.power;
-   const missed=kind==='basic'&&u.ally&&liveRum(u).length>=captainKit.rumCap&&rumRng()<captainKit.missChance;
+   const missed=false; // Rum no longer causes basic attacks to miss.
    function hit(q,mult,options={}){
     if(!q)return;
     if(missed){
@@ -1156,7 +1154,7 @@ const Paper = (() => {
    if(v.hp)queue(1,()=>rumPulse(v,layer),-1);
   }
   function serveRum(u,v){
-   if(!v?.hp||!v.ally)return;
+   if(!v?.hp||!v.ally||v.summon)return;
    const layers=liveRum(v),rank=level(u.skills[0]),until=t+buffDuration(v,captainKit.rumSeconds);
    const wasFull=layers.length>=captainKit.rumCap;
    if(wasFull){
@@ -1169,7 +1167,10 @@ const Paper = (() => {
    }
    const burst=!wasFull&&layers.length===captainKit.rumCap&&!v.summon;
    emit('rumApply',u,v,layers.length,0,{until,burst});
+   const gain=Math.min(captainKit.rageGain[rank],rageBudget.cap-v.rage);
+   if(gain>0){v.rage+=gain;emit('rumRage',u,v,gain,0,{amount:Number(gain.toFixed(2))});}
    if(burst){
+    clean(u,v); // Remove wounded before the immediate heal, and clear all other dispellable effects.
     const amount=u.power*captainKit.burstHeal[rank];
     emit('rumBurst',u,v,amount);
     heal(u,v,amount/heroBudget.effectScale(action));
@@ -1654,6 +1655,8 @@ const Paper = (() => {
     if(captain?.id==='captain')skillProc(captain,'leader',()=>{for(const q of alive(true))serveRum(captain,q);});
     if(captain?.id==='nightwatch')skillProc(captain,'leader',()=>{emit('leader',captain,captain);alive(false).forEach(q=>taunt(captain,q,rules.nightwatchLeaderTaunt));});
     for(const u of members(true)){
+     // Sea Shanty starts every real battle, regardless of captain selection or rank.
+     if(u.id==='captain'&&!skipCaptainOpening){act(u,u,'skill');action='';credited=null;}
      if(u.id==='frostmage'&&is5(u.skills[1])){
       const target=controlReady(u,'skill');
       if(target){act(u,target,'skill');action='';credited=null;}

@@ -50,6 +50,14 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   assert.equal(art.theme,theme);assert.equal(art.path,theme==='forest'?'assets/spread-forest-art.webp':'assets/event-scenes/recruit-town.webp');assert(art.w>=1000&&art.h>=560);
   assert(art.props.every(f=>f.includes(size===3?'popup-pine':'scenery/city-')));
   assert.equal(await page.locator('.camp-canopy img').count(),size===3?14:0);
+  if(theme==='forest'){
+   const rootData=await page.locator('.camp-book').evaluate(el=>{
+    const b=el.getBoundingClientRect(),rel=(q)=>({x:(q.left+q.width*.5-b.left)/b.width*100,y:(q.bottom-b.top)/b.height*100,w:q.width,h:q.height});
+    return {grove:[...el.querySelectorAll('.camp-rooted-tree img')].map(q=>rel(q.getBoundingClientRect())),front:[...el.querySelectorAll('.camp-pine')].map(q=>rel(q.getBoundingClientRect()))};
+   });
+   assert(rootData.grove.every(q=>q.y>=54&&q.y<=66&&q.w>0&&q.h>0),JSON.stringify(rootData));
+   assert(rootData.front.every(q=>q.y>=79&&q.y<=84&&q.x>=12&&q.x<=88&&q.w>0),JSON.stringify(rootData));
+  }
   if(process.env.CAMP_SCENE_SHOTS){
    await page.waitForTimeout(350);await page.screenshot({path:process.env.CAMP_SCENE_SHOTS+'-'+theme+'-'+width+'.jpg',quality:86});
   }

@@ -17,7 +17,7 @@ const PaperEnglishHeroes=(()=>{
    frostmage:[()=> 'Freeze at '+b.ice.chillThreshold+' Chill.','',()=> 'Radius: '+b.ice.fieldRadius+'. Interrupting the cast ends the blizzard.'],
    druid:['','',''],
    nightwatch:[()=> 'Taunted enemies deal '+pct(r.nightwatchReduction)+' less damage; shield chance: '+pct(r.nightwatchProcChance)+'.',()=> 'Taunt range: '+r.nightwatchTauntRange+'.',()=> 'Radius: '+r.nightwatchQuakeRadius+'.'],
-   captain:[()=> 'At '+b.captain.rumCap+' stacks, basic attacks have a '+pct(b.captain.missChance)+' chance to miss.','',''],
+   captain:[()=> 'At '+b.captain.rumCap+' stacks, cleanse all dispellable debuffs and heal.','',''],
    alchemist:['','',()=> 'Radius: '+b.alchemy.radius+'. Bonus damage per distinct brew: '+pct(b.alchemy.bonusPerType)+'.'],
    swordsman:['',()=> 'Counters attacks from within '+b.swordsman.counterRadius+' units.',''],
    witchdoctor:['','',()=> 'Up to '+b.witchdoctor.burstTargets+' distinct enemies.'],

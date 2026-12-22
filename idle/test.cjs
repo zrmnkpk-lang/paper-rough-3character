@@ -159,7 +159,7 @@ for(const id of P.ids){
  r.party[0].skills=[P.skillCap,P.skillCap,P.skillCap];
  assert(!P.pool(r).some(x=>x.id===id));
  for(const kind of ['basic','skill','ult']){
-  const b=P.battle(r),u=b.units[0],enemy=b.units.find(x=>!x.ally);
+  const b=P.battle(r,{skipCaptainOpening:true}),u=b.units[0],enemy=b.units.find(x=>!x.ally);
   // Lv.5 Shadowstep and Rapid Cooling consume their opening casts before ordinary action checks.
   if(id==='warden'||id==='frostmage')for(let j=0;j<24;j++)b.step();
   u.hp*=.5;u.x=enemy.x;u.y=enemy.y+.5;u.cd=0;u.skill=kind==='skill'?0:5;u.rage=kind==='ult'?100:0;
