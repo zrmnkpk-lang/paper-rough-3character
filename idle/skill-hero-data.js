@@ -307,7 +307,7 @@ const PaperHeroSkills = {
     "main": {"name":"风刃","copy":"短杖挑出一道浅色风刃。","mechanic":"对单个目标造成 100% 攻击力的伤害。","status":"live","motif":"wind","palette":["#e9f3ff","#a6c9e7","#626b99"],"phases":["杖头聚风","薄刃沿直线射出","敌身风刃碎散"]},
     "passive": {"name":"逆风侵蚀","copy":"每次造成伤害都会留下交错的逆风剪切。","mechanic":"减攻速及满级减回怒数值见实战规则。","status":"live","motif":"wind","palette":["#dcf7ff","#95bbd5","#5c7094"],"phases":["敌人受伤生出逆风","两道错开的风刃压过胸口","淡蓝风丝散去，头顶保留减攻速图标"]},
     "skill": {"name":"穿阵劲风","copy":"杖锋指向目标，一道劲风将途经敌人推出去。","mechanic":"长 3 宽 2，穿过整场，每人最多命中一次。","status":"live","motif":"wind","palette":["#f3fdff","#a2d2d9","#4c6d7a"],"phases":["短杖蓄势","宽阔风舌贴地推过","落点扬起斜向碎尘"]},
-    "ult": {"name":"涡旋","copy":"在敌阵重心压缩出球形气团，卷向中央后爆开。","mechanic":"在存活敌人的站位中心生成半径 3 的气团，持续 2 秒。范围内敌人每秒被拉近 1 单位，每 0.5 秒受到 17.6% 攻击力的伤害；气团最后爆炸，造成 216% 攻击力的伤害并削减每个目标最多 30 点怒气。","status":"live","motif":"storm","palette":["#f3fbff","#95b9c8","#405d76"],"phases":["雾带内旋聚成气团","球形云层吸扯敌人","气团坍缩爆开并抽离怒气"]}
+    "ult": {"name":"涡旋","copy":"在敌阵重心压缩出球形气团，卷向中央后爆开。","mechanic":"在存活敌人的站位中心生成半径 3 的气团，持续 2 秒。范围内敌人每秒被拉近 1 单位，每 0.5 秒受到 17.6% 攻击力的伤害；气团最后爆炸，造成 351% 攻击力的伤害并削减每个目标最多 30 点怒气。","status":"live","motif":"storm","palette":["#f3fbff","#95b9c8","#405d76"],"phases":["雾带内旋聚成气团","球形云层吸扯敌人","气团坍缩爆开并抽离怒气"]}
   }
 };
 if(typeof module!=='undefined')module.exports=PaperHeroSkills;

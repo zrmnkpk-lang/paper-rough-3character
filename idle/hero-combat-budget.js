@@ -31,15 +31,19 @@ const PaperHeroBudget=(()=>{
   openingSeconds:6,openingRate:.15,passiveSeconds:5,attackSlow:Object.freeze([.12,.15,.175,.20,.225,.225]),
   rageSuppression:3,gustDamage:1.5,gustLength:3,gustWidth:2,gustSpeed:8,gustPush:2,gustDrain:30,
   vortexRadius:3,vortexSeconds:2,vortexPull:1,vortexTick:.5,vortexTickDamage:.20,vortexBurst:2.7,
-  vortexDrain:30,vortexDrainPlus:50,vortexExtra:1.5,vortexStun:3
+  vortexDrain:30,vortexDrainPlus:50,vortexExtra:1.5,vortexStun:3,
+  vortexRagePoint:.03,vortexPullBudget:17/60,vortexExhaustExpected:.5
  });
  // Price four ticks, the burst, rage removal and control in ONE fixed
- // per-target allocation. Keep the existing Lv.0 pull allowance (not damage).
+ // per-target allocation. Enemy rage removal delays a cast instead of always
+ // preventing it. Price at 3% A per point; reserve conditional capstone
+ // damage/stun at a 50% planning rate, not as guaranteed damage.
  const windUltParts=l=>{
   const rank=level(l),cap=rank===5,extra=cap?3:0,baseTick=.16*factors[rank];
-  const pull=fixedAreaUlt-2.8-wind.vortexDrain*EFFECT_BUDGET.ragePoint;
-  const drain=(cap?wind.vortexDrainPlus:wind.vortexDrain)*EFFECT_BUDGET.ragePoint;
-  return {tick:baseTick*dotPremium(wind.vortexSeconds),extra,burst:fixedAreaUlt*factors[rank]-pull-drain-4*baseTick-extra-(cap?wind.vortexStun*EFFECT_BUDGET.stun:0)};
+  const pull=wind.vortexPullBudget;
+  const drain=(cap?wind.vortexDrainPlus:wind.vortexDrain)*wind.vortexRagePoint;
+  const conditional=cap?wind.vortexExhaustExpected*(extra+wind.vortexStun*EFFECT_BUDGET.stun):0;
+  return {tick:baseTick*dotPremium(wind.vortexSeconds),extra,burst:fixedAreaUlt*factors[rank]-pull-drain-4*baseTick-conditional};
  };
  const ice=Object.freeze({
   cooldownMultiplier:.8,coolingCooldown:12,coolingSeconds:6,fieldRadius:3.5,fieldSeconds:5,fieldCapstoneSeconds:7,

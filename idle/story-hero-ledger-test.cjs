@@ -12,7 +12,7 @@ for(let rank=0;rank<=5;rank++){
  same(B.witchdoctor.burstDamage[rank]+(cap?3*.24*8:0),8*g*2/3);
  same(B.alchemy.bombDamage[rank]*1.75,8*(cap?2:g)*2/3);
  const w=B.windUltParts(rank);
- same(4*w.tick/1.1+w.burst+w.extra+(cap?50:30)*.075+17/60+(cap?3*.45:0),8*g*2/3);
+ same(4*w.tick/1.1+w.burst+(cap?50:30)*B.wind.vortexRagePoint+B.wind.vortexPullBudget+(cap?(w.extra+3*.45)*B.wind.vortexExhaustExpected:0),8*g*2/3);
  same(B.bard.passiveHealNote(rank)/.9,3*g*(cap?.75:1));
  same(B.bard.rageNote[rank]*.075,3*g*(cap?.75:1));
  same(B.bard.attackNote[rank]*3,3*g*(cap?.75:1));

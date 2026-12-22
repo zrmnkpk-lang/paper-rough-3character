@@ -40,6 +40,6 @@ A.match(B.describe('hunter','skill',0).mechanic,/200%/);
 A.match(B.describe('hunter','ult',0).mechanic,/每支造成 100%/);
 A.match(B.describe('ember','ult',0).mechanic,/533\.33%/);
 A.match(B.describe('axeman','ult',0).mechanic,/154\.67%/);
-A.match(B.describe('stormcaller','ult',0).mechanic,/216%/);
+A.match(B.describe('stormcaller','ult',0).mechanic,/351%/);
 A.match(B.describe('witchdoctor','ult',0).mechanic,/533\.33%/);
 console.log('Hero damage rebalance: actual casts, 1/2/3 targets, separate crits, four axe beats, rank-preserving vortex ticks, and matching player descriptions.');
