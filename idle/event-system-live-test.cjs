@@ -41,6 +41,18 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   await click('choose:0');await page.locator('.camp-recruit:not(.camp-event)').waitFor();
   assert.equal(await page.locator('.camp-ally').count(),size);assert.equal(await page.locator('.camp-candidate').count(),3);
   assert.equal(await page.locator('.stage-dot.now').getAttribute('data-event-type'),'recruit');
+  const theme=size===3?'forest':'town';
+  const art=await page.locator('.camp-book').evaluate(async el=>{
+   const path=el.style.getPropertyValue('--event-background').match(/url\("(.+)"\)/)[1],bg=new Image();bg.src=path;await bg.decode();
+   const props=[...el.querySelectorAll('.camp-pine')];await Promise.all([...props,...el.querySelectorAll('.camp-body>img'),...el.querySelectorAll('.camp-canopy img')].map(i=>i.decode()));
+   return {theme:el.dataset.campTheme,path,w:bg.naturalWidth,h:bg.naturalHeight,props:props.map(i=>i.getAttribute('src'))};
+  });
+  assert.equal(art.theme,theme);assert.equal(art.path,theme==='forest'?'assets/spread-forest-art.webp':'assets/event-scenes/recruit-town.webp');assert(art.w>=1000&&art.h>=560);
+  assert(art.props.every(f=>f.includes(size===3?'popup-pine':'scenery/city-')));
+  assert.equal(await page.locator('.camp-canopy img').count(),size===3?14:0);
+  if(process.env.CAMP_SCENE_SHOTS){
+   await page.waitForTimeout(350);await page.screenshot({path:process.env.CAMP_SCENE_SHOTS+'-'+theme+'-'+width+'.jpg',quality:86});
+  }
   const candidate=await page.locator('.camp-candidate').first().getAttribute('data-camp-hero');
   const saved=await page.evaluate(()=>JSON.stringify(r));
   await page.reload();await click('continue-game');

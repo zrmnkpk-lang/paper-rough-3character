@@ -13,7 +13,11 @@ for(let ch=0;ch<3;ch++){
  assert(stages.at(-1).boss);
 }
 assert.equal(Object.keys(P.eventDefinitions).length,15);
-assert(Object.values(P.eventDefinitions).every(e=>e.background==='assets/spread-forest-art.webp'));
+assert(Object.values(P.eventDefinitions).filter(e=>e.type==='story').every(e=>e.background==='assets/spread-forest-art.webp'));
+assert.equal(P.eventDefinitions['ch1-event-11'].theme,'forest');
+assert.equal(P.eventDefinitions['ch2-event-9'].theme,'town');
+assert.notEqual(P.eventDefinitions['ch1-event-11'].background,P.eventDefinitions['ch2-event-9'].background);
+assert(P.eventDefinitions['ch2-event-9'].foreground.every(f=>f.includes('scenery/city-')));
 let r=newRun();
 let battlesInChapter=0;
 while(r.phase!=='end'){

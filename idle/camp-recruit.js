@@ -60,9 +60,17 @@ const PaperCampRecruit=(()=>{
   const names=offer.filter(id=>hero[id]);const {pick:pickSlots,home}=layout();
   const candidates=names.map((id,i)=>figure(id,hero[id],pickSlots[i]||pickSlots[2],{candidate:true})).join('');
   const members=party.map((p,i)=>figure(p.id,hero[p.id],home[i],{lead:p.id===lead})).join('');
-  root.innerHTML='<section class="camp-recruit'+(recruit?'':' camp-event')+'" data-event-id="'+esc(event?.id||'')+'">'+header+'<div class="camp-book" aria-label="'+esc(tr('campBookAria'))+'">'+
-   '<img class="camp-shell" draggable="false" alt="" src="assets/book-open-shell.webp"><div class="camp-leaf" aria-hidden="true"></div>'+
-   '<span class="camp-spotlight" aria-hidden="true"></span><img class="camp-pine camp-pine-left" alt="" src="assets/popup-pine-left.webp"><img class="camp-pine camp-pine-right" alt="" src="assets/popup-pine-right.webp">'+
+  const theme=event?.theme||'default',props=event?.foreground||['assets/popup-pine-left.webp','assets/popup-pine-right.webp'];
+  // Layer the established paper trees into the print, keeping the path and actors independent.
+  const canopy=theme==='forest'?'<div class="camp-canopy" aria-hidden="true">'+[
+   [18,43,34,0],[28,39,28,1],[37,42,35,1],[46,38,31,0],
+   [57,40,37,1],[68,41,35,0],[80,41,31,1],[88,44,38,0],
+   [15,57,56,0],[32,50,45,1],[50,49,51,0],[73,54,57,0],
+   [87,55,48,1],[94,63,61,0]
+  ].map(([x,y,h,i])=>'<img alt="" draggable="false" src="'+esc(props[i])+'" style="--tree-x:'+x+'%;--tree-y:'+y+'%;--tree-h:'+h+'%">').join('')+'</div>':'';
+  root.innerHTML='<section class="camp-recruit'+(recruit?'':' camp-event')+'" data-event-id="'+esc(event?.id||'')+'">'+header+'<div class="camp-book" data-camp-theme="'+esc(theme)+'" aria-label="'+esc(tr('campBookAria'))+'">'+
+   '<img class="camp-shell" draggable="false" alt="" src="assets/book-open-shell.webp"><div class="camp-leaf" aria-hidden="true"></div>'+canopy+
+   '<span class="camp-spotlight" aria-hidden="true"></span><img class="camp-pine camp-pine-left" alt="" src="'+esc(props[0])+'"><img class="camp-pine camp-pine-right" alt="" src="'+esc(props[1])+'">'+
    '<div class="camp-fire" aria-hidden="true">'+rocks+'<canvas width="148" height="122"></canvas></div>'+
    '<div class="camp-callout"><p id="camp-invitation" role="status" aria-atomic="true">'+esc(tr(recruit?'campInvitation':'eventPlaceholder'))+'</p>'+
    (recruit&&late?'<small class="camp-level-note">'+esc(tr('campLateNote'))+'</small>':'')+

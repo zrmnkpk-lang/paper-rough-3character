@@ -93,3 +93,24 @@ html[data-lang="en"] .camp-ally .camp-tag strong{font-size:clamp(9px,.95cqw,13px
 .stage-dot.is-event.done{opacity:.8}
 .stage-dot.is-event.now{outline:2px solid #e9d4a1;outline-offset:2px;font-size:12px}
 @media(max-width:620px) and (orientation:portrait){.camp-event .camp-callout{top:13%;left:12%;max-width:43%;padding:10px}.camp-event-continue{min-height:44px;margin-top:10px;width:100%;padding:6px}}
+
+/* Chapter-specific recruitment environments, with the original book and foot anchors. */
+.camp-book[data-camp-theme="forest"] .camp-leaf{background-image:linear-gradient(90deg,#10252148,#0d252619 44%,#05171954 50%,#78958b0d 51%,#162f2222 78%,#101e2299),linear-gradient(0deg,#0b181ca2 1%,#142e2510 72%),var(--event-background)}
+.camp-book[data-camp-theme="forest"] .camp-pine-left{width:18%;left:.5%;bottom:12%}
+.camp-book[data-camp-theme="forest"] .camp-pine-right{width:13%;right:.5%;bottom:14%}
+.camp-book[data-camp-theme="town"] .camp-leaf{background-image:linear-gradient(90deg,#20213533,#35332911 44%,#11131c61 50%,#9e8d7111 51%,#2e282f22 78%,#25213677),linear-gradient(0deg,#12141b9f 1%,#19202611 72%),var(--event-background)}
+.camp-book[data-camp-theme="town"] .camp-pine{width:19%;max-height:44%;filter:brightness(.8) saturate(.88) drop-shadow(2px 7px 3px #13101998)}
+.camp-book[data-camp-theme="town"] .camp-pine-left{left:.6%;bottom:12%}
+.camp-book[data-camp-theme="town"] .camp-pine-right{width:14%;right:.4%;bottom:13%}
+@media(max-width:620px) and (orientation:portrait){
+ .camp-book[data-camp-theme="forest"] .camp-pine-left{width:21%;left:0}
+ .camp-book[data-camp-theme="forest"] .camp-pine-right{width:16%;right:0}
+ .camp-book[data-camp-theme="town"] .camp-pine-left{width:22%;left:0}
+ .camp-book[data-camp-theme="town"] .camp-pine-right{width:17%;right:0}
+}
+
+.camp-canopy{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;clip-path:polygon(15% 5%,27% 3.5%,38% 1.8%,46% 3.4%,50% 7.1%,54% 3.4%,62% 1.8%,73% 3.5%,85% 5%,91.4% 86%,81% 86.3%,72% 84.5%,61% 83.7%,54% 85.4%,50% 89.2%,46% 85.4%,39% 84.5%,28% 84.5%,19% 86.3%,8.6% 86%)}
+.camp-canopy img{position:absolute;left:var(--tree-x);top:var(--tree-y);height:var(--tree-h);width:auto;transform:translate(-50%,-100%);object-fit:contain;filter:brightness(.39) saturate(.75) contrast(.8) drop-shadow(2px 5px 4px #111d25aa);opacity:.82}
+.camp-canopy img:nth-child(even){filter:brightness(.35) saturate(.77) contrast(.8) drop-shadow(2px 5px 4px #111d25aa);transform:translate(-50%,-100%) scaleX(-1)}
+.camp-canopy img:nth-child(n+9){filter:brightness(.52) saturate(.86) contrast(.92) drop-shadow(3px 6px 5px #090f17b0);opacity:.97}
+.camp-canopy img:nth-last-child(-n+2){filter:brightness(.43) saturate(.8) drop-shadow(3px 6px 5px #090f17b0);opacity:1}

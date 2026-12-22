@@ -108,7 +108,10 @@ const Paper = (() => {
  ].map(Object.freeze));
  const eventDefinitions=Object.freeze(Object.fromEntries(eventPages.flatMap((pages,ch)=>Object.entries(pages).map(([n,type])=>{
   const id='ch'+(ch+1)+'-event-'+n;
-  return [id,Object.freeze({id,type,background:'assets/spread-forest-art.webp',requiredParty:type==='recruit'?ch+3:null})];
+  const theme=type==='recruit'?(ch===0?'forest':'town'):'default';
+  const background=theme==='town'?'assets/event-scenes/recruit-town.webp':'assets/spread-forest-art.webp';
+  const foreground=theme==='town'?['assets/scenery/city-left.webp','assets/scenery/city-right.webp']:['assets/popup-pine-left.webp','assets/popup-pine-right.webp'];
+  return [id,Object.freeze({id,type,theme,background,foreground:Object.freeze(foreground),requiredParty:type==='recruit'?ch+3:null})];
  }))));
  const stages=chapters.flatMap((name,ch)=>Array.from({length:chapterSize},(_,i)=>{
   const eventType=eventPages[ch][i+1]||'battle',eventId=eventType==='battle'?null:'ch'+(ch+1)+'-event-'+(i+1);
