@@ -85,7 +85,7 @@
   let [name,mode,scale,opacity]=m;
   if(f.cue==='gunslinger-impact'&&f.bonus>=2)name='sniper-impact';
   const i=load(name);if(!ready(i))return false;
-  const p=f.phase,t=f.still?.48:f.age,b=f.body,[x,y]=f.p,low=f.low,aspect=i.naturalHeight/i.naturalWidth;
+  const flowing=f.cue==='wind-line'||f.cue==='wind-vortex',p=flowing?clamp(f.age/f.duration):f.phase,t=flowing?f.age:f.still?.48:f.age,b=f.body,[x,y]=f.p,low=f.low,aspect=i.naturalHeight/i.naturalWidth;
   const rise=smooth(p*9),fade=smooth((1-p)*4),a=opacity*rise*fade;
   const hold=opacity*smooth(t*5)*smooth((f.duration-f.age)*4);
   const col=mode==='snow'||name.startsWith('wind')||name.startsWith('ice')?'#cef2ff':name.includes('druid')||name.includes('witch')?'#c9e69c':name.includes('blossom')?'#e9b7df':'#ffe1a8';
@@ -125,6 +125,18 @@
    layer(c,i,x+drift,center,w*emerge,h*emerge,hold,t,mode==='orbit'?Math.sin(t*2)*.15:0,false,.065,low);
    layer(c,i,x-drift*.75,center-h*.06,w*emerge*.86,h*emerge*.85,hold*.24,t+1.4,0,true,.07,low);
    embers(c,x,center,w,h,t,p,col,10,'loop',low);
+  }else if(f.cue==='wind-line'){
+   const a0=Math.atan2(f.to[1]-f.from[1],f.to[0]-f.from[0]),sx=f.w*.114,sy=f.h*.156/.87;
+   const L=(f.worldLength||3)/Math.sqrt((Math.cos(a0)/sx)**2+(Math.sin(a0)/sy)**2);
+   const W=(f.worldWidth||2)/Math.sqrt((Math.sin(a0)/sx)**2+(Math.cos(a0)/sy)**2);
+   c.translate(x,y);c.rotate(a0);
+   // Multiple independently advected gust tongues, with changing silhouettes
+   // and a continuous trailing dissolve, instead of a single travelling decal.
+   for(let j=0;j<5;j++){
+    const q=(t*(1.65+j*.19)+j*.21)%1,env=Math.sin(Math.PI*q);
+    const cx=-L*(.1+.74*(1-q)),cy=Math.sin(t*9+j*1.7)*W*.19+(j-2)*W*.10;
+    layer(c,i,cx,cy,L*(.28+.44*env),W*(.28+.35*env),a*env*.82,t+j*.56,Math.sin(t*10+j)*.14,true,.22,low);
+   }
   }else if(mode==='line'){
    const angle=Math.atan2(f.to[1]-f.from[1],f.to[0]-f.from[0]);
    const isTravel=f.cue==='wind-line'||f.cue==='hunter-pierce';

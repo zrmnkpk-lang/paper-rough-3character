@@ -29,23 +29,33 @@ const PaperHeroBudget=(()=>{
   attackRate:.5,cooling:Object.freeze([7,7,6,4,3,2]),shieldMultiplier:2,woundSeconds:5,
   charge:Object.freeze({skill:.53,ult:.62})
  });
+ const rules=Object.freeze({
+  rageCap:100,emberBurnSeconds:2,emberBurnTicks:2,emberOrbRadius:3,emberOrbCount:3,emberWaveWidth:4,
+  hunterArrowCount:8,hunterArrowInterval:.065,hunterPierceStun:2,hunterCapCrit:.20,hunterAllyCrit:.15,
+  paladinGuardRadius:1.6,paladinGuardReduction:.30,paladinGuardInterval:8,paladinHealTick:2,paladinInvuln:2,paladinLeaderShield:.30,
+  nightwatchReduction:.20,nightwatchProcChance:.20,nightwatchTauntRange:2,nightwatchTauntSeconds:10,nightwatchQuakeRadius:2.8,nightwatchQuakeTaunt:5,nightwatchQuakeStun:2.5,nightwatchLeaderTaunt:5,
+  druidWardInterval:5,druidThornSeconds:10,druidVineTargets:3,druidVineCapTargets:5,druidCapHeal:.45,druidElfBonus:.50,
+  blossomMarkSeconds:5,blossomWeakSeconds:7,blossomSleepMax:6,blossomLeaderDuration:.25,
+  clericHealTick:1,clericCapHealBonus:.15,clericLeaderTimes:Object.freeze([30,45]),clericLeaderRatio:.50,tinkererLeaderShield:.25,emberLeaderRage:1,axemanLeaderMarkBonus:.30,
+ });
  const wind=Object.freeze({
   openingSeconds:6,openingRate:.15,passiveSeconds:5,attackSlow:Object.freeze([.12,.15,.175,.20,.225,.225]),
-  rageSuppression:3,gustDamage:1.5,gustLength:3,gustWidth:2,gustSpeed:8,gustPush:2,gustDrain:30,
-  vortexRadius:3,vortexSeconds:2,vortexPull:1,vortexTick:.5,vortexTickDamage:.20,vortexBurst:2.7,
-  vortexDrain:30,vortexDrainPlus:50,vortexExtra:1.5,vortexStun:3,
+  rageSuppression:3,gustDamage:EFFECT_BUDGET.activeSkill*(2/3),gustLength:3,gustWidth:2,gustSpeed:8,gustPush:2,gustDrain:30,
+  vortexRadius:3,vortexSeconds:2,vortexPull:1,vortexPullTick:.1,vortexTick:.5,vortexTickDamage:.16,
+  vortexDrain:30,vortexDrainPlus:50,vortexExtra:3,vortexStun:3,
   vortexRagePoint:.03,vortexPullBudget:17/60,vortexExhaustExpected:.5
  });
  // Price four ticks, the burst, rage removal and control in ONE fixed
  // per-target allocation. Enemy rage removal delays a cast instead of always
  // preventing it. Price at 3% A per point; reserve conditional capstone
  // damage/stun at a 50% planning rate, not as guaranteed damage.
+ const windGustDamage=l=>wind.gustDamage*factors[Math.min(4,level(l))];
  const windUltParts=l=>{
-  const rank=level(l),cap=rank===5,extra=cap?3:0,baseTick=.16*factors[rank];
+  const rank=level(l),cap=rank===5,extra=cap?wind.vortexExtra:0,baseTick=wind.vortexTickDamage*factors[rank];
   const pull=wind.vortexPullBudget;
   const drain=(cap?wind.vortexDrainPlus:wind.vortexDrain)*wind.vortexRagePoint;
   const conditional=cap?wind.vortexExhaustExpected*(extra+wind.vortexStun*EFFECT_BUDGET.stun):0;
-  return {tick:baseTick*dotPremium(wind.vortexSeconds),extra,burst:fixedAreaUlt*factors[rank]-pull-drain-4*baseTick-conditional};
+  return {tick:baseTick*dotPremium(wind.vortexSeconds),extra,burst:fixedAreaUlt*factors[rank]-pull-drain-(wind.vortexSeconds/wind.vortexTick)*baseTick-conditional};
  };
  const ice=Object.freeze({
   cooldownMultiplier:.8,coolingCooldown:12,coolingSeconds:6,fieldRadius:3.5,fieldSeconds:5,fieldCapstoneSeconds:7,
@@ -141,11 +151,11 @@ const PaperHeroBudget=(()=>{
  });
  const redesignGrowth=l=>[.8,1,4/3,5/3,2,2][level(l)];
  // Three-target damage tier, established when authoring the spell; live hits never reweight it.
- const emberBurnRatio=(l,kind)=>dotPremium(2)*(kind==='basic'?factors[level(l)]:.20*redesignGrowth(l));
+ const emberBurnRatio=(l,kind)=>dotPremium(rules.emberBurnSeconds)*(kind==='basic'?factors[level(l)]:.20*redesignGrowth(l));
  const emberOrbDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*factors[level(l)];
  const emberWaveDamage=l=>EFFECT_BUDGET.ultimate*(2/3)*factors[level(l)];
- const hunterPierceDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*factors[level(l)]-(level(l)===5?2*EFFECT_BUDGET.stun:0);
- const hunterRainDamage=l=>EFFECT_BUDGET.ultimate/8*factors[level(l)]/(level(l)===5?1+.20*(duo.critMultiplier-1):1);
+ const hunterPierceDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*factors[level(l)]-(level(l)===5?rules.hunterPierceStun*EFFECT_BUDGET.stun:0);
+ const hunterRainDamage=l=>EFFECT_BUDGET.ultimate/rules.hunterArrowCount*factors[level(l)]/(level(l)===5?1+rules.hunterCapCrit*(duo.critMultiplier-1):1);
  const blossomVulnerability=l=>factors[Math.min(4,level(l))]/5; // two allies, 5s at 2s per basic: 5A before the mark
  const blossomWeakness=l=>[.40,.40,.43,.46,.50,.50][level(l)];
  const blossomSleep=l=>{const floor=EFFECT_BUDGET.ultimate/(5*.75*1.2/2);return floor+(6-floor)*(factors[level(l)]-1)/1.5;}; // five-hostile baseline, interpolate to the authored hard ceiling of six seconds
@@ -483,15 +493,15 @@ const PaperHeroBudget=(()=>{
     break;
 
    case 'frostmage':
-    if(i===0){mechanic='每次造成有效伤害，施加 '+ice.chillGain[level(l)]+' 点寒意，持续 15 秒；后续命中刷新。寒意满 100 点扣除 100 点、保留余量，使目标冻结 '+sec(ice.freezeSeconds[level(l)])+'。';capstone='触发冻结时额外造成 200% 攻击力伤害；这次伤害不叠寒意。';}
-    if(i===1){mechanic='对最近的最多 2 名敌人施加极速冷却 6 秒。每秒各造成 '+pct(iceTick('skill',l))+' 攻击力伤害，并叠加一次寒意。基础冷却 12 秒。';capstone='战斗开始时立即释放一次，此次施法进入正常冷却。';}
-    if(i===2){mechanic='锁定施法时存活敌人的站位中心，引导 '+(f?ice.fieldCapstoneSeconds:ice.fieldSeconds)+' 秒，在该点半径 3.5 内降下暴风雪。每秒对圈内敌人各造成 '+pct(iceTick('ult',l))+' 攻击力伤害，并叠加一次寒意。引导中不移动；被打断时风雪消失。';capstone='引导延长 2 秒，共 7 秒，多 2 次伤害与寒意。';}
+    if(i===0){mechanic='每次造成有效伤害，施加 '+ice.chillGain[level(l)]+' 点寒意，持续 '+sec(ice.chillSeconds)+'；后续命中刷新。寒意满 '+ice.chillThreshold+' 点扣除 '+ice.chillThreshold+' 点、保留余量，使目标冻结 '+sec(ice.freezeSeconds[level(l)])+'。';capstone='触发冻结时额外造成 200% 攻击力伤害；这次伤害不叠寒意。';}
+    if(i===1){mechanic='对最近的最多 2 名敌人施加极速冷却 '+sec(ice.coolingSeconds)+'。每秒各造成 '+pct(iceTick('skill',l))+' 攻击力伤害，并叠加一次寒意。基础冷却 '+sec(ice.coolingCooldown)+'。';capstone='战斗开始时立即释放一次，此次施法进入正常冷却。';}
+    if(i===2){mechanic='锁定施法时存活敌人的站位中心，引导 '+(f?ice.fieldCapstoneSeconds:ice.fieldSeconds)+' 秒，在该点半径 '+ice.fieldRadius+' 内降下暴风雪。每秒对圈内敌人各造成 '+pct(iceTick('ult',l))+' 攻击力伤害，并叠加一次寒意。引导中不移动；被打断时风雪消失。';capstone='引导延长 2 秒，共 7 秒，多 2 次伤害与寒意。';}
     break;
 
    case 'stormcaller':
-    if(i===0){mechanic='自身造成伤害时，使目标攻击速度降低 '+pct(wind.attackSlow[level(l)])+'，持续 5 秒；重复命中刷新。';capstone='同时使目标每秒自然回复的怒气减少 3 点，不影响攻击和受击回怒。';}
-    if(i===1){mechanic='向目标方向释放长 3、宽 2 的劲风，直线贯穿战场。每个命中的敌人被击退最多 2 单位，并受到 '+pct(wind.gustDamage*g)+' 攻击力的伤害。冷却 8 秒。';capstone='每个命中的敌人额外失去最多 30 点怒气。';}
-    if(i===2){mechanic='在存活敌人的站位中心生成半径 3 的气团，持续 2 秒。范围内敌人每秒被拉近 1 单位，每 0.5 秒受到 '+pct(windUltParts(l).tick)+' 攻击力的伤害；气团最后爆炸，造成 '+pct(windUltParts(l).burst)+' 攻击力的伤害并削减每个目标最多 '+(f?wind.vortexDrainPlus:wind.vortexDrain)+' 点怒气。';capstone='爆炸改为削减最多 50 点怒气；若将目标现有怒气扣至 0，额外造成 '+pct(windUltParts(l).extra)+' 攻击力的伤害并使其眩晕 3 秒。';}
+    if(i===0){mechanic='自身造成伤害时，使目标攻击速度降低 '+pct(wind.attackSlow[level(l)])+'，持续 '+sec(wind.passiveSeconds)+'；重复命中刷新。';capstone='同时使目标每秒自然回复的怒气减少 '+wind.rageSuppression+' 点，不影响攻击和受击回怒。';}
+    if(i===1){mechanic='向目标方向释放长 '+wind.gustLength+'、宽 '+wind.gustWidth+' 的劲风，直线贯穿战场。每个命中的敌人被击退最多 '+wind.gustPush+' 单位，并受到 '+pct(windGustDamage(l))+' 攻击力的伤害。冷却 '+sec(cooldownSeconds(id,l))+'。';capstone='每个命中的敌人额外失去最多 '+wind.gustDrain+' 点怒气。';}
+    if(i===2){mechanic='在存活敌人的站位中心生成半径 '+wind.vortexRadius+' 的气团，持续 '+sec(wind.vortexSeconds)+'。范围内敌人每秒被拉近 '+wind.vortexPull+' 单位，每 '+sec(wind.vortexTick)+'受到 '+pct(windUltParts(l).tick)+' 攻击力的伤害；气团最后爆炸，造成 '+pct(windUltParts(l).burst)+' 攻击力的伤害并削减每个目标最多 '+(f?wind.vortexDrainPlus:wind.vortexDrain)+' 点怒气。';capstone='爆炸改为削减最多 '+wind.vortexDrainPlus+' 点怒气；若将目标现有怒气扣至 0，额外造成 '+pct(windUltParts(l).extra)+' 攻击力的伤害并使其眩晕 '+sec(wind.vortexStun)+'。';}
     break;
 
    case 'gunslinger':
@@ -503,7 +513,7 @@ const PaperHeroBudget=(()=>{
    case 'hunter':
     mechanic=['普攻暴击率 +'+pct(duo.basicCrit(l))+'，普攻暴击伤害 300%；主动技能暴击率 '+pct(duo.crit[l])+'、暴击伤害 150%。'+(f?'攻击力最高的其他存活友军也获得 +15% 暴击率。':''),
      '沿直线释放贯穿箭，对接触到的敌人各造成 '+pct(hunterPierceDamage(l))+' 攻击力的伤害。冷却 8 秒。'+(f?'命中的敌人额外眩晕 2 秒。':''),
-     '向空中发射 8 支箭，每支造成 '+pct(hunterRainDamage(l))+' 攻击力的伤害。'+(f?'每支箭额外获得 20 个百分点的暴击率。':'')][i];
+     '向空中发射 '+rules.hunterArrowCount+' 支箭，每支造成 '+pct(hunterRainDamage(l))+' 攻击力的伤害。'+(f?'每支箭额外获得 20 个百分点的暴击率。':'')][i];
     capstone=['其他攻击力最高友军获得 15% 暴击率','命中眩晕 2 秒','箭雨每箭额外 +20 个百分点暴击率'][i];break;
    case 'warden':
     mechanic=['受到伤害时，有 25% 概率闪避。',
@@ -512,39 +522,39 @@ const PaperHeroBudget=(()=>{
     capstone=['暂未指定额外质变','开战立即施放一次','首击击杀后，对合法目标追加一次'][i];break;
    case 'ember':
     mechanic=[
-      '每次命中叠加一层持续 2 秒的灼烧，每层独立。累计额外伤害：普攻为本次有效伤害的 '+pct(emberBurnRatio(l,'basic'))+'，主动技能为 '+pct(emberBurnRatio(l,'skill'))+'。',
+       '每次命中叠加一层持续 '+sec(rules.emberBurnSeconds)+'的灼烧，每层独立。累计额外伤害：普攻为本次有效伤害的 '+pct(emberBurnRatio(l,'basic'))+'，主动技能为 '+pct(emberBurnRatio(l,'skill'))+'。',
       '向当前目标与其半径 3 内至多两名随机敌人各发一颗火球。每颗火球造成 '+pct(emberOrbDamage(l))+' 攻击力伤害，不随命中人数变化。冷却 8 秒。',
-      '从自身向敌方后沿水平推出宽 4 单位的火浪，扫到的敌人各受 '+pct(emberWaveDamage(l))+' 攻击力伤害。'
+       '从自身向敌方后沿水平推出宽 '+rules.emberWaveWidth+' 单位的火浪，扫到的敌人各受 '+pct(emberWaveDamage(l))+' 攻击力伤害。'
     ][i];capstone='尚未指定额外质变';break;
    case 'paladin':
     mechanic=[
-      '受到自身 1.6 单位内敌人的伤害降低 30%。',
-      '开战及之后每 8 秒给自己 '+pct(supportAudit.paladinGuard(l)*EFFECT_BUDGET.shield)+' 攻击力的护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。'+(f?'同时给当前生命最低的另一名友军 '+pct(supportAudit.paladinExtraGuard*EFFECT_BUDGET.shield)+' 攻击力的护盾。':''),
-      '为全体友军给予持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'的护盾；每人固定 '+pct(supportAudit.paladinWard(l)*EFFECT_BUDGET.shield)+' 攻击力。护盾存在的每位友军每 2 秒各回复 '+pct(supportAudit.paladinPulse(l))+' 攻击力生命，最多四次。'+(f?'施加时全队无敌 2 秒。':'')
+      '受到自身 '+rules.paladinGuardRadius+' 单位内敌人的伤害降低 '+pct(rules.paladinGuardReduction)+'。',
+      '开战及之后每 '+sec(rules.paladinGuardInterval)+'给自己 '+pct(supportAudit.paladinGuard(l)*EFFECT_BUDGET.shield)+' 攻击力的护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。'+(f?'同时给当前生命最低的另一名友军 '+pct(supportAudit.paladinExtraGuard*EFFECT_BUDGET.shield)+' 攻击力的护盾。':''),
+      '为全体友军给予持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'的护盾；每人固定 '+pct(supportAudit.paladinWard(l)*EFFECT_BUDGET.shield)+' 攻击力。护盾存在的每位友军每 '+sec(rules.paladinHealTick)+'各回复 '+pct(supportAudit.paladinPulse(l))+' 攻击力生命，最多四次。'+(f?'施加时全队无敌 '+sec(rules.paladinInvuln)+'。':'')
     ][i];capstone=['尚未指定额外质变','还给生命最低的另一名友军 '+pct(supportAudit.paladinExtraGuard*EFFECT_BUDGET.shield)+' 攻击力护盾','施加护盾时全队无敌 2 秒'][i];break;
    case 'nightwatch':
     mechanic=[
-      '来自自己所嘲讽敌人的伤害降低 20%。此类有效受击有 20% 概率获得 '+pct(supportAudit.watchProcWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。',
-      '嘲讽 2 单位内最近的敌人 10 秒；成功则获得 '+pct(supportAudit.watchActiveWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。冷却 15 秒。',
-      '对自身半径 2.8 内敌人各造成 '+pct(supportAudit.watchQuake(l))+' 攻击力伤害并嘲讽 5 秒；命中前已经被嘲讽的目标额外眩晕 2.5 秒。'
+      '来自自己所嘲讽敌人的伤害降低 '+pct(rules.nightwatchReduction)+'。此类有效受击有 '+pct(rules.nightwatchProcChance)+' 概率获得 '+pct(supportAudit.watchProcWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。',
+       '嘲讽 '+rules.nightwatchTauntRange+' 单位内最近的敌人 '+sec(rules.nightwatchTauntSeconds)+'；成功则获得 '+pct(supportAudit.watchActiveWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。冷却 15 秒。',
+      '对自身半径 '+rules.nightwatchQuakeRadius+' 内敌人各造成 '+pct(supportAudit.watchQuake(l))+' 攻击力伤害并嘲讽 '+sec(rules.nightwatchQuakeTaunt)+'；命中前已经被嘲讽的目标额外眩晕 '+sec(rules.nightwatchQuakeStun)+'。'
     ][i];capstone='尚未指定额外质变';break;
    case 'druid':
     mechanic=[
-      '每 5 秒给最前方的友军（含自身） '+pct(supportAudit.druidWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。'+(f?'并回复 45% 攻击力生命。':''),
-      '给最前方的友军（含自身）回复 '+pct(supportAudit.druidHeal(l))+' 攻击力生命，并施加荆棘 10 秒；被近战敌人直接击中时，荆棘反刺 '+pct(supportAudit.druidThorn(l))+' 攻击力。冷却 15 秒。'+(f?'额外给第二靠前友军荆棘，每次反刺 '+pct(supportAudit.druidExtraThorn)+'。':''),
-      '全场随机缠绕最多 '+(f?5:3)+' 名敌人 '+sec(druidVines(l)[0])+'，禁普攻不禁技能。'+'每人累计受到 '+out(druidVines(l)[1])+' 攻击力的伤害。'
+       '每 '+sec(rules.druidWardInterval)+'给最前方的友军（含自身） '+pct(supportAudit.druidWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。'+(f?'并回复 45% 攻击力生命。':''),
+      '给最前方的友军（含自身）回复 '+pct(supportAudit.druidHeal(l))+' 攻击力生命，并施加荆棘 '+sec(rules.druidThornSeconds)+'；被近战敌人直接击中时，荆棘反刺 '+pct(supportAudit.druidThorn(l))+' 攻击力。冷却 15 秒。'+(f?'额外给第二靠前友军荆棘，每次反刺 '+pct(supportAudit.druidExtraThorn)+'。':''),
+      '全场随机缠绕最多 '+(f?rules.druidVineCapTargets:rules.druidVineTargets)+' 名敌人 '+sec(druidVines(l)[0])+'，禁普攻不禁技能。'+'每人累计受到 '+out(druidVines(l)[1])+' 攻击力的伤害。'
     ][i];capstone=['套盾时额外治疗 45% 攻击力','荆棘扩至两个最靠前友军','最多缠绕 5 人，减为 3 秒；每人的伤害固定，不随实际命中人数改变'][i];break;
    case 'blossom':
     mechanic=[
-      '普攻使命中目标易伤 '+pct(blossomVulnerability(l))+'，持续 5 秒。'+(f?'普攻分裂到最多三人，每发 50% 普攻伤害；副目标易伤 '+pct(blossomVulnerability(l)*.5)+'。':''),
-      '使攻击力最高的敌人虚弱 7 秒，造成的伤害降低 '+pct(blossomWeakness(l))+'。冷却 8 秒。'+(f?'开战立即施放一次。':''),
+      '普攻使命中目标易伤 '+pct(blossomVulnerability(l))+'，持续 '+sec(rules.blossomMarkSeconds)+'。'+(f?'普攻分裂到最多三人，每发 50% 普攻伤害；副目标易伤 '+pct(blossomVulnerability(l)*.5)+'。':''),
+       '使攻击力最高的敌人虚弱 '+sec(rules.blossomWeakSeconds)+'，造成的伤害降低 '+pct(blossomWeakness(l))+'。冷却 8 秒。'+(f?'开战立即施放一次。':''),
       '使全场敌人沉睡 '+sec(blossomSleep(l))+'，最多 6 秒；不造成伤害，受伤不会惊醒，仍可净化。'
     ][i];capstone=['普攻分裂至额外两人，每发 50% 伤害','开战自动施放单体虚弱','沉睡最多 6 秒，无治疗增益'][i];break;
    case 'cleric':
     mechanic=[
-      '每次完成普攻为生命比例最低的友军回复 '+pct(clericBasicHeal(l))+' 攻击力生命。'+(f?'自身造成的所有治疗提高 15%。':''),
+      '每次完成普攻为生命比例最低的友军回复 '+pct(clericBasicHeal(l))+' 攻击力生命。'+(f?'自身造成的所有治疗提高 '+pct(rules.clericCapHealBonus)+'。':''),
       '为生命比例最低的友军立即回复 '+pct(supportAudit.clericBurst(l))+' 攻击力生命。冷却 8 秒。'+(f?'先清除该目标全部可净化的负面状态。':''),
-      '全队 '+supportAudit.clericRegenSeconds+' 秒内每秒各回复 '+pct(supportAudit.clericPulse(l))+' 攻击力生命。'
+      '全队 '+sec(supportAudit.clericRegenSeconds)+'内每秒各回复 '+pct(supportAudit.clericPulse(l))+' 攻击力生命。'
     ][i];capstone=['自身施加的所有治疗 +15%','治疗前清除目标所有可净化的负面状态','尚未指定额外质变'][i];break;
   }
   // These capstones already run in the engine but their old mechanic text omitted them.
@@ -580,32 +590,101 @@ const PaperHeroBudget=(()=>{
  // Timing metadata is shared by gameplay copy and the workbench. Values
  // are base authored durations, before leader buffs; instant events have no
  // independent status duration. Projectile travel follows actual distance.
+ function leaderSummary(id,en=false){
+  const table={
+   warden:['开战全队闪避率 +'+pct(duo.stealthRate(duo.stealthSeconds))+'，'+duo.stealthSeconds+' 秒内逐步归零。','At battle start, the party gains +'+pct(duo.stealthRate(duo.stealthSeconds))+' Dodge, fading to zero in '+duo.stealthSeconds+'s.'],
+   hunter:['开战全队攻速 +'+pct(duo.hunterHaste)+'，持续 '+sec(duo.hunterHasteSeconds)+'。','At battle start, all allies gain +'+pct(duo.hunterHaste)+' Attack Speed for '+duo.hunterHasteSeconds+'s.'],
+   ember:['全队每秒额外回复 '+rules.emberLeaderRage+' 点自然怒气。','All allies gain '+rules.emberLeaderRage+' extra natural Rage per second.'],
+   paladin:['全队获盾量 +'+pct(rules.paladinLeaderShield)+'。','All allies gain '+pct(rules.paladinLeaderShield)+' more Shield.'],
+   gunslinger:['远程英雄射程 +'+gunslinger.extraReach+'，距离越远伤害越高（'+gunslinger.benchmark+'单位达到最高 +'+pct(gunslinger.maxBonus)+'）。','Ranged allies gain '+gunslinger.extraReach+' range and up to '+pct(gunslinger.maxBonus)+' damage at '+gunslinger.benchmark+' units.'],
+   frostmage:['全队小技能冷却 −'+pct(1-ice.cooldownMultiplier)+'。','Party skill cooldowns reduced by '+pct(1-ice.cooldownMultiplier)+'.'],
+   cleric:['第 '+rules.clericLeaderTimes.join('、')+' 秒，各将有效治疗量的 '+pct(rules.clericLeaderRatio)+' 转为伤害，均分给敌人。','At '+rules.clericLeaderTimes.join('s and ')+'s, convert '+pct(rules.clericLeaderRatio)+' of effective party healing into damage split among foes.'],
+   axeman:['全队对易伤敌人额外造成 '+pct(rules.axemanLeaderMarkBonus)+' 伤害。','Allies deal '+pct(rules.axemanLeaderMarkBonus)+' extra damage to Vulnerable enemies.'],
+   swordsman:['己方近战英雄攻击力 +'+pct(swordsmanLeaderAttack)+'。','Allied melee heroes gain '+pct(swordsmanLeaderAttack)+' Attack.'],
+   druid:['德鲁伊对精灵的治疗和护盾 +'+pct(rules.druidElfBonus)+'。','Druid healing and Shields on Elves are '+pct(rules.druidElfBonus)+' stronger.'],
+   bard:['己方增益持续时间 +'+pct(bard.buffBonus)+'。','Allied buffs last '+pct(bard.buffBonus)+' longer.'],
+   nightwatch:['开战嘲讽全体敌人 '+sec(rules.nightwatchLeaderTaunt)+'。','Taunt all enemies for '+rules.nightwatchLeaderTaunt+'s at battle start.'],
+   captain:['开战给全队各一层朗姆酒，每层 '+sec(captain.rumSeconds)+'。','Grant all allies a Rum stack at battle start, each lasting '+captain.rumSeconds+'s.'],
+   alchemist:['友军英雄释放大招后各自回复 '+alchemy.rageRefund+' 点怒气。','Each allied hero regains '+alchemy.rageRefund+' Rage after using an ultimate.'],
+   blossom:['全队施加的控制和减益延长 '+pct(rules.blossomLeaderDuration)+'。','Allied crowd control and debuffs last '+pct(rules.blossomLeaderDuration)+' longer.'],
+   witchdoctor:['全队造成的持续伤害 +'+pct(witchdoctor.dotBonus)+'。','Allied damage over time gains '+pct(witchdoctor.dotBonus)+' damage.'],
+   tinkerer:['全队技能和被动产生的护盾 +'+pct(rules.tinkererLeaderShield)+'。','Allied skill and passive Shields gain '+pct(rules.tinkererLeaderShield)+'.'],
+   stormcaller:['开战 '+sec(wind.openingSeconds)+'内，友军攻速 +'+pct(wind.openingRate)+'，敌人移速 −'+pct(wind.openingRate)+'。','For '+wind.openingSeconds+'s from battle start, allies gain '+pct(wind.openingRate)+' Attack Speed and enemies lose '+pct(wind.openingRate)+' Move Speed.']
+  };
+  return table[id]?.[en?1:0]||'';
+ }
+ function capstoneSummary(id,i,en=false){
+  const table={
+   warden:[['',''],['开战自动施放一次','Also casts at battle start'],['击杀后最多追加一斩','A kill allows one follow-up strike']],
+   hunter:[['攻击最高的另一名友军获得 '+pct(rules.hunterAllyCrit)+' 暴击率','Highest-ATK other ally gains '+pct(rules.hunterAllyCrit)+' critical chance'],['贯穿命中后眩晕 '+sec(rules.hunterPierceStun),'Piercing hits Stun for '+rules.hunterPierceStun+'s'],['每支落箭额外 +'+num(rules.hunterCapCrit*100)+' 个百分点暴击率','Each arrow gains '+num(rules.hunterCapCrit*100)+' percentage points critical chance']],
+   paladin:[['',''],['额外为生命最低的队友套盾','Also Shields the lowest-HP teammate'],['全队获得 '+sec(rules.paladinInvuln)+'无敌','Party is invulnerable for '+rules.paladinInvuln+'s']],
+   frostmage:[['冻结时额外造成 '+pct(ice.shatterDamage)+' 攻击力伤害','Freeze deals '+pct(ice.shatterDamage)+' extra ATK damage'],['开战自动施放一次','Also casts at battle start'],['','']],
+   cleric:[['自身治疗效果额外提高 '+pct(rules.clericCapHealBonus),'Own healing increases by '+pct(rules.clericCapHealBonus)],['治疗前清除目标的全部可净化减益','Cleanse all cleansable debuffs before healing'],['','']],
+   axeman:[['攻击加成改为常驻，不再受生命比例影响','Attack bonus stays active regardless of HP'],['',''],['旋斧每次击杀后，后续伤害额外提高 '+pct(axeman.spinKillBonus),'Each spin kill raises subsequent damage by '+pct(axeman.spinKillBonus)]],
+   druid:[['套盾时额外回复 '+pct(rules.druidCapHeal)+' 攻击力的生命','Shield also heals '+pct(rules.druidCapHeal)+' ATK'],['额外保护第二名最靠前的友军','Also protect the next foremost ally'],['扩展覆盖但总伤害不变','Wider coverage, unchanged total damage']],
+   bard:[['同一种音符送给两名不同的友军','Each note targets two different allies'],['',''],['','']],
+   alchemist:[['不再连续投出同种药剂','No consecutive matching brews'],['',''],['爆炸后给存活目标补上全部药剂','Apply every brew to surviving targets']],
+   blossom:[['普攻额外分裂给两名敌人，每发伤害减半','Basic attacks split into two extra foes at half damage per shot'],['开战自动施放一次','Also casts at battle start'],['','']],
+   witchdoctor:[['',''],['',''],['引爆后给仍存活的目标各补 '+witchdoctor.burstCapStacks+' 层毒','Apply '+witchdoctor.burstCapStacks+' fresh Poison stacks after burst']],
+   tinkerer:[['召唤物各延长 '+sec(mech.extraLife),'Constructs last '+mech.extraLife+'s longer'],['机甲消失时额外造成范围伤害','Decoy explodes when destroyed or expired'],['炮台数量 1 → 2；每座持续 '+mech.towerLife+' → '+sec(mech.doubleLife),'Two turrets; each lasts '+mech.doubleLife+'s instead of '+mech.towerLife+'s']],
+   stormcaller:[['同时使敌人每秒少回 '+wind.rageSuppression+' 点自然怒气','Enemy natural Rage recovery reduced by '+wind.rageSuppression+'/s'],['命中时额外扣除最多 '+wind.gustDrain+' 点怒气','Drain up to '+wind.gustDrain+' Rage on hit'],['怒气被扣至 0 时，额外伤害并眩晕 '+sec(wind.vortexStun),'Targets drained to zero take additional damage and are Stunned for '+wind.vortexStun+'s']]
+  };
+  return table[id]?.[i]?.[en?1:0]||'';
+ }
+ function skillNumbers(id,slot,lv){
+  const l=level(lv),f=isCapstone(l),i=typeof slot==='number'?slot:({basic:0,passive:0,skill:1,small:1,ult:2})[slot];
+  const P=(label,value)=>({label,value,unit:'%'}),N=(label,value,unit='')=>({label,value,unit});
+  const W=windUltParts(l),D=druidVines(l),C=chordNote(l);
+  const table={
+   warden:[[P('闪避率',duo.dodge)],[P('攻速',duo.wardenHaste)],[P('伤害',total('ult',Math.min(4,l)))]],
+   hunter:[[P('普攻暴击率',duo.basicCrit(l)),P('普攻暴伤',duo.basicCritMultiplier)],[P('伤害',hunterPierceDamage(l))],[P('每箭伤害',hunterRainDamage(l))]],
+   ember:[[P('普攻灼烧总伤害',emberBurnRatio(l,'basic'))],[P('每颗火球伤害',emberOrbDamage(l))],[P('火浪伤害',emberWaveDamage(l))]],
+   paladin:[[P('近身减伤',rules.paladinGuardReduction)],[P('自身护盾',supportAudit.paladinGuard(l)*EFFECT_BUDGET.shield)],[P('每人护盾',supportAudit.paladinWard(l)*EFFECT_BUDGET.shield),P('每次治疗',supportAudit.paladinPulse(l))]],
+   gunslinger:[[N('过热时间',gunslinger.cooling[l],' 秒')],[P('伤害',total('skill',l))],[P('伤害',total('ult',l))]],
+   frostmage:[[N('每击寒意',ice.chillGain[l],' 点'),N('冻结时间',ice.freezeSeconds[l],' 秒')],[P('每人每跳',iceTick('skill',l))],[N('引导时间',f?ice.fieldCapstoneSeconds:ice.fieldSeconds,' 秒'),P('每人每跳',iceTick('ult',l))]],
+   cleric:[[P('治疗量',clericBasicHeal(l))],[P('治疗量',supportAudit.clericBurst(l))],[P('每秒治疗',supportAudit.clericPulse(l))]],
+   axeman:[[P('最高吸血率',axeman.passiveCap[l]),P('最高攻击加成',axeman.passiveCap[l])],[P('易伤',axeman.cleaveVulnerable[l]),P('伤害',axeman.cleaveDamage[l])],[P('每次旋斧伤害',axeman.spinDamage[l])]],
+   swordsman:[[N('回血所需出手',f?swordsman.healEveryCap:swordsman.healEvery,' 次'),P('自身治疗量',swordsman.heal[l])],[P('反击概率',swordsman.counterChance[l]),N('反击持续时间',swordsman.counterDuration[l],' 秒')],[N('斩击次数',swordsman.flurryCount,' 次'),P('每击伤害',swordsman.flurryDamage[l])]],
+   druid:[[P('护盾量',supportAudit.druidWard(l)*EFFECT_BUDGET.shield)],[P('治疗量',supportAudit.druidHeal(l)),P('荆棘反伤',supportAudit.druidThorn(l))],[N('缠绕人数',f?rules.druidVineCapTargets:rules.druidVineTargets,' 人'),N('缠绕时间',D[0],' 秒'),P('每人总伤害',D[1]*effectScale('ult'))]],
+   bard:[[P('攻击音符',bard.attackNote[l]),P('治疗音符',bard.passiveHealNote(l)),N('怒气音符',bard.rageNote[l],' 点')],[P('攻速',bard.haste[l])],[N('演奏时间',bard.chordDuration[l],' 秒'),N('演奏拍数',Math.round(bard.chordDuration[l]/bard.chordTick),' 次'),P('和弦进攻音',C.attack),P('和弦治疗音',C.heal),N('和弦怒气音',C.rage,' 点')]],
+   nightwatch:[[P('受击护盾',supportAudit.watchProcWard(l)*EFFECT_BUDGET.shield)],[P('嘲讽成功护盾',supportAudit.watchActiveWard(l)*EFFECT_BUDGET.shield)],[P('震击伤害',supportAudit.watchQuake(l))]],
+   captain:[[P('每层减免剩余伤害',captain.mitigation[l]),P('每秒治疗',captain.healPerSecond[l]),P('三层即时治疗',captain.burstHeal[l])],[N('冷却',captain.chantCooldown[l],' 秒')],[P('撞击伤害',captain.shipDamage[l]),N('眩晕时间',captain.shipStun[l],' 秒')]],
+   alchemist:[[P('蚀盾',alchemy.shieldReduction[l]),P('每秒毒伤',alchemy.toxinDamage[l]),P('攻速与移速降低',alchemy.speedReduction[l]),P('普攻伤害降低',alchemy.basicReduction[l]),N('每秒扣怒',alchemy.rageDrain[l],' 点')],[N('瓶数',f?alchemy.capstoneBottles:alchemy.smallBottles,' 瓶'),N('冷却',alchemy.smallCooldown[l],' 秒')],[P('爆炸伤害',alchemy.bombDamage[l])]],
+   blossom:[[P('易伤',blossomVulnerability(l))],[P('造成的伤害降低',blossomWeakness(l))],[N('沉睡时间',blossomSleep(l),' 秒')]],
+   witchdoctor:[[N('每层持续',f?witchdoctor.poisonCapDuration:witchdoctor.poisonDuration,' 秒'),P('每秒毒伤',witchdoctor.basicPoisonTick(l))],[P('每秒治疗',witchdoctor.rejuvenationHeal[l])],[P('直接伤害',witchdoctor.burstDamage[l])]],
+   tinkerer:[[P('生命与攻击提升',mech.ascension[l])],[P('机甲生命',mech.guardHP[l])],[P('炮台攻击力',mech.towerPower[l])]],
+   stormcaller:[[P('攻速降低',wind.attackSlow[l])],[P('劲风伤害',windGustDamage(l))],[P('每次牵引伤害',W.tick),P('爆炸伤害',W.burst),N('爆炸扣怒',f?wind.vortexDrainPlus:wind.vortexDrain,' 点')]]
+  };
+  return table[id]?.[i]||[];
+ }
  function skillTiming(id,slot,lv,en=false){
   const l=level(lv),f=isCapstone(l),i=typeof slot==='number'?slot:({basic:0,passive:0,skill:1,small:1,ult:2})[slot];
   const bilingual=(zh,eng)=>en?eng:zh;
+  const sh=EFFECT_BUDGET.shieldSeconds, pair=(zh,en)=>[zh,en],instant=pair('即时结算','Instant effect'),always=pair('常驻','Always active');
+  const dur=(zh,eng,n)=>pair(zh+n+'秒',eng+' '+n+'s');
   const table={
-   warden:[['常驻','Always active'],['急速5秒','Haste 5s'],['瞬时重击','Instant strike']],
-   hunter:[['常驻','Always active'],f?['命中眩晕2秒','Stun 2s on hit']:['弹道命中即结算','On projectile impact'],['8箭间隔0.065秒，飞行时间随距离','8 arrows at 0.065s intervals; travel varies']],
-   ember:[['每层灼烧2秒','Burn 2s per stack'],['命中灼烧2秒','Burn 2s on hit'],['火浪行进随距离；每层灼烧2秒','Wave travel varies; Burn 2s per stack']],
-   paladin:[['常驻','Always active'],['护盾8秒','Shield 8s'],[f?'护盾8秒，每2秒回复；无敌2秒':'护盾8秒，每2秒回复',f?'Shield 8s; heal every 2s; invulnerable 2s':'Shield 8s; heal every 2s']],
-   gunslinger:[['过热:'+gunslinger.cooling[l]+'秒','Overheat: '+gunslinger.cooling[l]+'s'],['弹道命中即结算','On projectile impact'],['重伤5秒','Wound 5s']],
-   frostmage:[['寒意15秒；冻结'+ice.freezeSeconds[l]+'秒','Chill 15s; Freeze '+ice.freezeSeconds[l]+'s'],['持续6秒，每秒1次','6s, every 1s'],['引导'+(f?7:5)+'秒，每秒1次','Channel '+(f?7:5)+'s; every 1s']],
-   cleric:[['每次普攻即时治疗','Instant heal per basic'],['即时治疗','Instant heal'],['持续10秒，每秒1次','10s; every 1s']],
-   axeman:[['常驻，随生命动态变化','Always active; scales with HP'],['易伤8秒','Vulnerability 8s'],['旋斩2秒，每0.5秒1次','Spin 2s; every 0.5s']],
-   swordsman:[['每'+(f?4:5)+'次出手即时回复','Instant heal every '+(f?4:5)+' strikes'],['反击'+swordsman.counterDuration[l]+'秒','Counter stance '+swordsman.counterDuration[l]+'s'],['无敌1.4秒，每0.2秒1击','Invulnerable 1.4s; strike every 0.2s']],
-   druid:[['每5秒触发；护盾8秒','Every 5s; Shield 8s'],['荆棘10秒；即时治疗','Thorns 10s; instant heal'],['缠绕'+druidVines(l)[0]+'秒','Bind '+druidVines(l)[0]+'s']],
-   bard:[['每3次普攻；进攻音符6秒','Every 3 basics; attack note 6s'],['急速8秒','Haste 8s'],['引导'+bard.chordDuration[l]+'秒，每0.5秒一拍','Channel '+bard.chordDuration[l]+'s; every 0.5s']],
-   nightwatch:[['减伤常驻；触发护盾8秒','Always active; triggered Shield 8s'],['嘲讽10秒；护盾8秒','Taunt 10s; Shield 8s'],['嘲讽5秒；条件眩晕2.5秒','Taunt 5s; conditional Stun 2.5s']],
-   captain:[['每层朗姆酒10秒；每秒回血','Rum 10s per stack; heal every 1s'],['朗姆酒10秒','Rum 10s'],['航行随距离；朗姆酒10秒；眩晕'+captain.shipStun[l]+'秒','Travel varies; Rum 10s; Stun '+captain.shipStun[l]+'s']],
-   alchemist:[['药剂10秒','Brew 10s'],['各药剂10秒','Each brew 10s'],[f?'即时爆炸；药剂刷新至10秒':'即时爆炸',f?'Instant blast; refresh brews to 10s':'Instant blast']],
-   blossom:[['易伤5秒','Vulnerability 5s'],['虚弱7秒','Weakness 7s'],['沉睡'+Number(blossomSleep(l).toFixed(2))+'秒','Sleep '+Number(blossomSleep(l).toFixed(2))+'s']],
-   witchdoctor:[['每层中毒'+(f?8:6)+'秒','Poison '+(f?8:6)+'s per stack'],['回春6秒，每秒1次；附毒按被动时长','Rejuvenation 6s; every 1s; poison follows passive'],[f?'即时引爆；新增毒层按被动时长':'即时引爆',f?'Instant burst; new stacks follow passive duration':'Instant burst']],
-   tinkerer:[['常驻；满级召唤延长5秒','Always active; max rank extends summon life by 5s'],['机甲30秒；嘲讽5秒','Mech 30s; Taunt 5s'],['每座炮台'+(f?15:25)+'秒','Each turret '+(f?15:25)+'s']],
-   stormcaller:[['减攻速5秒','Attack Slow 5s'],['穿越场地；命中即时击退','Travels across field; instant knockback'],[f?'涡旋2秒，每0.5秒1次；条件眩晕3秒':'涡旋2秒，每0.5秒1次',f?'Vortex 2s, every 0.5s; conditional Stun 3s':'Vortex 2s; every 0.5s']]
+   warden:[always,dur('急速','Haste',duo.wardenHasteSeconds),instant],
+   hunter:[always,f?dur('命中眩晕','Stun on hit',rules.hunterPierceStun):instant,pair(rules.hunterArrowCount+'箭间隔'+rules.hunterArrowInterval+'秒，飞行时间随距离',rules.hunterArrowCount+' arrows at '+rules.hunterArrowInterval+'s intervals; travel varies')],
+   ember:[dur('每层灼烧','Burn per stack',rules.emberBurnSeconds),dur('命中灼烧','Burn on hit',rules.emberBurnSeconds),pair('火浪行进随距离；每层灼烧'+rules.emberBurnSeconds+'秒','Wave travel varies; Burn '+rules.emberBurnSeconds+'s per stack')],
+   paladin:[always,dur('护盾','Shield',sh),pair('护盾'+sh+'秒，每'+rules.paladinHealTick+'秒回复'+(f?'；无敌'+rules.paladinInvuln+'秒':''),'Shield '+sh+'s; heal every '+rules.paladinHealTick+'s'+(f?'; invulnerable '+rules.paladinInvuln+'s':''))],
+   gunslinger:[dur('过热','Overheat',gunslinger.cooling[l]),instant,dur('重伤','Wound',gunslinger.woundSeconds)],
+   frostmage:[pair('寒意'+ice.chillSeconds+'秒；冻结'+ice.freezeSeconds[l]+'秒','Chill '+ice.chillSeconds+'s; Freeze '+ice.freezeSeconds[l]+'s'),dur('持续伤害','Damage over time',ice.coolingSeconds),dur('持续引导','Channel',f?ice.fieldCapstoneSeconds:ice.fieldSeconds)],
+   cleric:[pair('每次普攻即时治疗','Instant heal per basic'),instant,pair('持续'+supportAudit.clericRegenSeconds+'秒，每'+rules.clericHealTick+'秒1次',supportAudit.clericRegenSeconds+'s; every '+rules.clericHealTick+'s')],
+   axeman:[always,dur('易伤','Vulnerability',axeman.cleaveMarkSeconds),pair('旋斩'+axeman.spinDuration+'秒，每'+axeman.spinTick+'秒1次','Spin '+axeman.spinDuration+'s; every '+axeman.spinTick+'s')],
+   swordsman:[pair('每'+(f?swordsman.healEveryCap:swordsman.healEvery)+'次出手即时回复','Instant heal every '+(f?swordsman.healEveryCap:swordsman.healEvery)+' strikes'),dur('反击','Counter stance',swordsman.counterDuration[l]),pair('无敌'+num(swordsman.flurryCount*swordsman.flurryTick)+'秒，每'+swordsman.flurryTick+'秒1击','Invulnerable '+num(swordsman.flurryCount*swordsman.flurryTick)+'s; strike every '+swordsman.flurryTick+'s')],
+   druid:[pair('每'+rules.druidWardInterval+'秒触发；护盾'+sh+'秒','Every '+rules.druidWardInterval+'s; Shield '+sh+'s'),dur('荆棘','Thorns',rules.druidThornSeconds),dur('缠绕','Bind',druidVines(l)[0])],
+   bard:[pair('每'+bard.basicInterval+'次普攻；进攻音符'+bard.toneAttackSeconds+'秒','Every '+bard.basicInterval+' basics; attack note '+bard.toneAttackSeconds+'s'),dur('急速','Haste',bard.hasteSeconds),pair('引导'+bard.chordDuration[l]+'秒，每'+bard.chordTick+'秒一拍','Channel '+bard.chordDuration[l]+'s; every '+bard.chordTick+'s')],
+   nightwatch:[dur('触发护盾','Triggered Shield',sh),pair('嘲讽'+rules.nightwatchTauntSeconds+'秒；护盾'+sh+'秒','Taunt '+rules.nightwatchTauntSeconds+'s; Shield '+sh+'s'),pair('嘲讽'+rules.nightwatchQuakeTaunt+'秒；条件眩晕'+rules.nightwatchQuakeStun+'秒','Taunt '+rules.nightwatchQuakeTaunt+'s; conditional Stun '+rules.nightwatchQuakeStun+'s')],
+   captain:[dur('每层朗姆酒','Rum per stack',captain.rumSeconds),dur('朗姆酒','Rum',captain.rumSeconds),pair('航行随距离；朗姆酒'+captain.rumSeconds+'秒；眩晕'+captain.shipStun[l]+'秒','Travel varies; Rum '+captain.rumSeconds+'s; Stun '+captain.shipStun[l]+'s')],
+   alchemist:[dur('药剂','Brew',alchemy.potionSeconds),dur('各药剂','Each brew',alchemy.potionSeconds),f?dur('即时爆炸；药剂刷新至','Instant blast; refresh brews to',alchemy.potionSeconds):instant],
+   blossom:[dur('易伤','Vulnerability',rules.blossomMarkSeconds),dur('虚弱','Weakness',rules.blossomWeakSeconds),dur('沉睡','Sleep',num(blossomSleep(l)))],
+   witchdoctor:[dur('每层中毒','Poison per stack',f?witchdoctor.poisonCapDuration:witchdoctor.poisonDuration),pair('回春'+witchdoctor.rejuvenationDuration+'秒，每'+witchdoctor.rejuvenationTick+'秒1次；附毒按被动时长','Rejuvenation '+witchdoctor.rejuvenationDuration+'s; every '+witchdoctor.rejuvenationTick+'s; poison follows passive'),f?pair('即时引爆；新增毒层按被动时长','Instant burst; new stacks follow passive duration'):instant],
+   tinkerer:[f?dur('召唤物额外延长','Extra summon life',mech.extraLife):always,pair('机甲'+mech.guardLife+'秒；嘲讽'+mech.guardTaunt+'秒','Mech '+mech.guardLife+'s; Taunt '+mech.guardTaunt+'s'),dur('每座炮台','Each turret',f?mech.doubleLife:mech.towerLife)],
+   stormcaller:[dur('减攻速','Attack Slow',wind.passiveSeconds),pair('穿越场地；命中即时击退','Travels across field; instant knockback'),pair('涡旋'+wind.vortexSeconds+'秒，每'+wind.vortexTick+'秒1次'+(f?'；条件眩晕'+wind.vortexStun+'秒':''),'Vortex '+wind.vortexSeconds+'s; every '+wind.vortexTick+'s'+(f?'; conditional Stun '+wind.vortexStun+'s':''))]
   };
   const row=table[id]?.[i];if(!row)return '';
   const detail=bilingual(row[0],row[1]);
-  const cooldown=i===1?bilingual('基础冷却 '+cooldownSeconds(id,l)+' 秒','Base cooldown '+cooldownSeconds(id,l)+'s'):i===2?bilingual('100怒气释放，无固定冷却','100 Rage; no fixed cooldown'):bilingual('被动触发，无独立冷却','Passive trigger; no separate cooldown');
+  const cooldown=i===1?bilingual('基础冷却 '+cooldownSeconds(id,l)+' 秒','Base cooldown '+cooldownSeconds(id,l)+'s'):i===2?bilingual(rules.rageCap+'怒气释放，无固定冷却',rules.rageCap+' Rage; no fixed cooldown'):bilingual('被动触发，无独立冷却','Passive trigger; no separate cooldown');
   return detail+bilingual('；','; ')+cooldown+bilingual('。','.');
  }
  function describe(id,slot,lv){
@@ -625,7 +704,7 @@ const PaperHeroBudget=(()=>{
   }
   upgrades.set(key,null);return null;
  }
- return Object.freeze({EFFECT_BUDGET,dotPremium,channelPremium,sustainedBenefitPremium,emberBurnRatio,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,windUltParts,ice,iceTick,mech,alchemy,captain,rumDamageFactor,axeman,witchdoctor,bard,chordNote,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,emberOrbDamage,emberWaveDamage,hunterPierceDamage,hunterRainDamage,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,support,supportAudit,act,run:act,describe,skillTiming,nextUpgrade});
+ return Object.freeze({EFFECT_BUDGET,rules,dotPremium,channelPremium,sustainedBenefitPremium,emberBurnRatio,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,windGustDamage,windUltParts,ice,iceTick,mech,alchemy,captain,rumDamageFactor,axeman,witchdoctor,bard,chordNote,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,emberOrbDamage,emberWaveDamage,hunterPierceDamage,hunterRainDamage,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,support,supportAudit,act,run:act,describe,skillTiming,skillNumbers,leaderSummary,capstoneSummary,nextUpgrade});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

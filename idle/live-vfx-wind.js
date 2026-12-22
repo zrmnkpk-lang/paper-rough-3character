@@ -52,29 +52,30 @@
   }
  }
  function gust(c,f){
-  const [sx,sy]=f.from,[tx,ty]=f.to;
-  const [x,y]=f.p,[dx,dy]=[tx-sx,ty-sy], angle=Math.atan2(dy,dx);
-  const p=f.still?unit(f.age/(f.duration||1)):f.phase,k=f.key;
+  const [sx,sy]=f.from,[tx,ty]=f.to,[x,y]=f.p,angle=Math.atan2(ty-sy,tx-sx);
+  const p=unit(f.age/(f.duration||1)),clock=f.age,k=f.key||1;
   const boardX=f.w*.114,boardY=f.h*.156/.87;
-  // Length 3 along the ray and width 2 across it, both projected onto the board.
-  const L=3/Math.sqrt((Math.cos(angle)/boardX)**2+(Math.sin(angle)/boardY)**2);
-  const W=1/Math.sqrt((Math.sin(angle)/boardX)**2+(Math.cos(angle)/boardY)**2);
-  const alive=ease(p*9)*(1-unit((p-.91)/.09)*.38), wave=Math.sin(p*15.5);
+  // Actual ray geometry; only the visual forward flow changes phase.
+  const L=(f.worldLength||3)/Math.sqrt((Math.cos(angle)/boardX)**2+(Math.sin(angle)/boardY)**2);
+  const W=(f.worldWidth||2)/2/Math.sqrt((Math.sin(angle)/boardX)**2+(Math.cos(angle)/boardY)**2);
+  const alive=ease(p*11)*(1-unit((p-.9)/.1)*.65),wave=Math.sin(clock*15);
   c.translate(x,y);c.rotate(angle);
-  mist(c,-L*.44,0,L*.69,W*1.13,deep,.71*alive);
-  mist(c,-L*.31,0,L*.62,W*.97,emerald,.41*alive);
-  mist(c,-L*.17,0,L*.38,W*.82,pale,.25*alive);
-  for(let i=0;i<(f.low?12:24);i++){
-   const a=rng(k+i*4),b=rng(k+i*4+1),q=rng(k+i*4+2);
-   const yy=(a-.5)*W*1.86, xx=-L*(q*.56+.015)+Math.sin(i+p*8)*L*.058;
-   const len=L*(.24+.55*b), amp=W*.31*(a-.5);
-   ribbon(c,xx,yy,len,amp+wave*W*.11,
-    .55+b*W*.082,alive*(.22+b*.65),i%3?silver:pale);
-   if(i%3===0)mist(c,xx-L*.29,yy,L*(.17+b*.15),W*(.16+b*.14),b>.5?deep:silver,.24*alive,amp*.008);
+  // Mutable leading crest and trailing, continuously shearing air layers.
+  for(let j=0;j<4;j++){
+   const d=(clock*(1.9+j*.37)+j*.23)%1,phase=Math.sin(Math.PI*d);
+   mist(c,-L*(.09+.67*d),W*Math.sin(d*T+j*2)*.28,L*(.27+.28*phase),W*(.54+.42*phase),j%2?emerald:deep,alive*phase*.42);
   }
-  for(let i=0;i<(f.low?11:22);i++){
-   const q=(rng(k+i*8)+p*.83)%1, a=rng(k+i*8+3), r=rng(k+i*8+6);
-   leaf(c,-q*L,(a-.50)*W*1.72,1+r*4,Math.sin(i+p*11)*1.72,alive*(1-q)*.81,i%3?pale:emerald);
+  for(let i=0;i<(f.low?15:36);i++){
+   const a=rng(k+i*4),b=rng(k+i*4+1),q=rng(k+i*4+2),flow=(q+clock*(1.9+b*2.3))%1;
+   const yy=(a-.5)*W*1.74+Math.sin(clock*11+i*.83+flow*6)*W*.17;
+   const xx=-L*(1-flow),len=L*(.12+.53*b)*(.65+.35*Math.sin(flow*Math.PI));
+   const amp=W*(.22*Math.sin(i*.7+clock*9+flow*4)+.16*wave);
+   const envelope=Math.sin(Math.PI*flow);
+   ribbon(c,xx,yy,len,amp, .65+b*W*.061,alive*(.24+b*.7)*envelope,i%4?silver:pale);
+  }
+  for(let i=0;i<(f.low?12:30);i++){
+   const q=(rng(k+i*8)+clock*(1.4+rng(i+20)*2.5))%1,a=rng(k+i*8+3),r=rng(k+i*8+6);
+   leaf(c,-L*(1-q),(a-.5)*W*1.85+Math.sin(clock*7+i)*W*.15,1+r*5,clock*(3+r*7)+i,alive*Math.sin(q*Math.PI)*.9,i%3?pale:emerald);
   }
  }
  const bite=width=>Math.max(1,Math.min(4,width*.023));
@@ -90,7 +91,7 @@
   mist(c,x,floor,rx*form,ry*form,emerald,a*(burst?.26:.15));
   mist(c,x,y,wide,tall,deep,a*.68);
   mist(c,x+wide*.12,y-tall*.11,wide*.87,tall*.85,silver,a*(burst?.71:.23));
-  const when=f.still?.6:age, turn=when*(burst?6.5:3.45);
+  const when=age, turn=when*(burst?6.5:3.45);
   for(let row=0;row<2;row++){
    for(let i=0;i<(f.low?11:20);i++){
     const u=rng(k+i*19+4),v=rng(k+i*19+6),z=rng(k+i*19+7);

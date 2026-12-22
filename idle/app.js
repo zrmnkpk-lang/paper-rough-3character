@@ -305,7 +305,7 @@ const heroSkillBadge=(id,slot)=>{
  return url?'<img width="23" height="23" class="inline-skill-badge" alt="" src="'+url+'">':'';
 };
 function info(id,skills=[0,0,0]){
- const h=heroInfo(id),leaderText=typeof PaperSkillCopy==='undefined'?h.leader:PaperSkillCopy.leader(id,H[id].leader),quote=L.keeperQuote(id,keeperQuotes[id]),memo=quote?'<p class="keeper-memo"><small>'+L.t('infoGossip')+'</small>'+quote+'</p>':'';
+ const h=heroInfo(id),leaderText=typeof PaperSkillCopy==='undefined'?h.leader:PaperSkillCopy.leader(id,H[id].leader,P.heroBudget),quote=L.keeperQuote(id,keeperQuotes[id]),memo=quote?'<p class="keeper-memo"><small>'+L.t('infoGossip')+'</small>'+quote+'</p>':'';
  const stats=balanceMode?'<p>'+L.t('infoBalanceStats',{hp:h.hp,power:h.power,reach:id==='gunslinger'&&h.reach===P.fullBoardReach?L.t('infoFullBoard'):h.reach,delay:Number((h.delay*P.attackIntervalScale).toFixed(4))})+'</p>':'';
  return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">'+heroSkillBadge(id,'leader')+L.t('infoLeader')+escapeSkillText(leaderText)+'</p><p>'+heroSkillBadge(id,'main')+L.t('infoBasic',{name:h.basic})+' '+(L.isEn()?'Base attack interval: ':'基础攻击间隔：')+Number((h.delay*P.attackIntervalScale).toFixed(3))+(L.isEn()?'s.':'秒。')+'</p>'+h.moves.map(([title],i)=>{
   const level=skills[i]??0;
@@ -1316,7 +1316,7 @@ function liveBattleEffect(draw,a,q,e){
   if(kind==='haste'){target('wind-haste',.82);return true}
   if(kind==='moveSlow'){target('wind-slow',.78);return true}
   if(kind==='attackSlow'){if(e.fresh)target('wind-attack-slow',.68);return true}
-  if(kind==='wind-line'){draw('wind-line',a,e.travel,{follow:false,moving:true});return true}
+  if(kind==='wind-line'){draw('wind-line',a,e.travel,{follow:false,moving:true,overscan:true,worldLength:e.length,worldWidth:e.width});return true}
   if(kind==='wind-knock'){target('wind-knock',.58,{follow:false});return true}
   if(kind==='wind-vortex'){draw('wind-vortex',q,e.duration,{p:xy(e.dst),radius:e.radius,follow:false});return true}
   if(kind==='wind-burst'){draw('wind-burst',q,.92,{p:xy(e.dst),radius:e.radius,follow:false});return true}
@@ -1449,7 +1449,7 @@ function feedback(e){
   const dir=opts.dir||Math.sign(to[0]-from[0])||1;
   const anchor=opts.follow===false?null:opts.anchor;
   scheduled.push({at:when,inkEnd:opts.lingering?0:when+Math.min(1.18,seconds),draw:t=>{
-   PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,active:opts.active,replace:opts.replace,settle:opts.settle,screen:opts.screen,overscan:opts.overscan||action==='ult',moving:opts.moving,radius:opts.radius,actorKey:u.key,size:u.ally?(bodySize[u.id]||1):1,
+   PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,active:opts.active,replace:opts.replace,settle:opts.settle,screen:opts.screen,overscan:opts.overscan||action==='ult',moving:opts.moving,radius:opts.radius,worldLength:opts.worldLength,worldWidth:opts.worldWidth,actorKey:u.key,size:u.ally?(bodySize[u.id]||1):1,
     cue,id:a.id,potion:opts.potion,bonus:opts.bonus,key:(e.cast||0)*641+u.key*7+(e.index??e.step??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };

@@ -45,7 +45,7 @@ function scene({lead='stormcaller',levels=[1,1,1]}={}){
  const line=events.find(e=>e.kind==='wind-line');
  assert.ok(line&&line.dst.y<P.arena.y0);assert.equal(line.length,3);assert.equal(line.width,2);
  assert.deepEqual(events.filter(e=>e.kind==='hit'&&e.u===u.key).map(e=>e.v),foes.slice(0,2).map(q=>q.key));
- for(const q of foes.slice(0,2))close(q.max-q.hp,u.power*3);
+ for(const q of foes.slice(0,2))close(q.max-q.hp,u.power*4);
  close(foes[2].hp,foes[2].max);close(foes[0].y,1.45);
  assert.deepEqual(events.filter(e=>e.kind==='wind-drain').map(e=>e.amount),[30,30]);
  assert.ok(foes.every(q=>P.insideArena(q.x,q.y)));
@@ -84,6 +84,16 @@ function scene({lead='stormcaller',levels=[1,1,1]}={}){
  assert.ok(!events.some(e=>e.kind==='hit'&&e.u===u.key&&e.v===foes[0].key),'outside-radius outlier takes neither tick nor burst');
  close(foes[0].y,-.55,'outlier is not pulled');
 }
-assert.ok(P.heroBudget.describe('stormcaller','skill',1).mechanic.includes('150%'));
+assert.ok(P.heroBudget.describe('stormcaller','skill',1).mechanic.includes('250%'));
 assert.ok(P.heroBudget.describe('stormcaller','ult',5).mechanic.includes('50 点'));
 console.log('Wind runtime: opener, march speed, attack cadence, rage per second, gust dimensions and push, centroid/ticks, conditional Lv.5 damage and stun.');
+
+for(let rank=0;rank<=5;rank++){
+ const {u,foes,run,cast}=scene({lead:'cleric',levels:[0,rank,0]});
+ foes.forEach((q,i)=>Object.assign(q,{x:2.6,y:3.4-i*.3}));
+ const events=[...cast('skill'),...run(2)];
+ const hits=events.filter(e=>e.kind==='hit'&&e.u===u.key);
+ assert.equal(hits.length,3);
+ hits.forEach(e=>close(-e.delta,u.power*[2,2.5,3,3.5,4,4][rank]));
+}
+console.log('All six ranks: fixed per-target gust damage from 200% base, capstone rage drain.');
