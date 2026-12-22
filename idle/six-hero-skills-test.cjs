@@ -59,7 +59,7 @@ function fixture(id,{captain=id,levels=[1,1,1],companions=['warden','hunter'],fo
  assert.equal(cast('skill').filter(e=>e.kind==='thorns').length,2);
  const vine=cast('ult');assert.equal(vine.filter(e=>e.kind==='root').length,3);
  const targets=foes.map(q=>q.hp);const dots=step(61);assert.equal(dots.filter(e=>e.dot).length,9);
- foes.forEach((q,i)=>close(targets[i]-q.hp,33*(16*2/3-4*.375)*3/5));
+ foes.forEach((q,i)=>close(targets[i]-q.hp,33*(16*2/3-4*.375)*3/5*1.2));
 }
 {
  const {b,foes,cast}=fixture('blossom',{captain:'warden'});

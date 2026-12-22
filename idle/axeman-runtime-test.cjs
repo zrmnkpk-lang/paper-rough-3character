@@ -52,8 +52,8 @@ for(const lead of ['cleric','axeman']){
  const start=cast('ult').find(e=>e.kind==='axeSpin'),events=run(2.15);
  const ticks=events.filter(e=>e.kind==='axeSpinTick'),hits=events.filter(e=>e.kind==='hit'&&e.v===foes[1].key);
  a.deepEqual(ticks.map(e=>e.bonus),[0,.2,.2,.2]);a.equal(hits.length,4);
- a.equal(hits[0].amount,Math.round(u.power*(4/3)*2*1.45));
- a.ok(hits.slice(1).every(e=>e.amount===Math.round(u.power*(4/3)*2*1.45*1.2)));
+ a.equal(hits[0].amount,Math.round(u.power*(4/3)*2*1.45*1.16));
+ a.ok(hits.slice(1).every(e=>e.amount===Math.round(u.power*(4/3)*2*1.45*1.16*1.2)));
  a.ok(!events.some(e=>e.kind==='hit'&&e.v===foes[2].key));
  near(u.x,x);near(u.y,y);near(events.find(e=>e.kind==='axeSpinEnd').at-start.at,2);
 }

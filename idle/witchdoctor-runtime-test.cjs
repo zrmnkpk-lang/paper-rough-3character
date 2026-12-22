@@ -23,12 +23,12 @@ for(const lead of ['ember','witchdoctor','blossom']){
  a.equal(p1.stacks,1);a.equal(p2.stacks,2);close(p1.until-p1.at,duration);close(p2.until-p2.at,duration);
  close(q.max-q.hp,200);run(duration-.50);
  a.equal(q.witchPoisonStacks,1);
- run(.60);a.equal(q.witchPoisonStacks,0);close(q.max-q.hp,200+2*duration*(125/6)*factor);
+ run(.60);a.equal(q.witchPoisonStacks,0);close(q.max-q.hp,200+2*duration*(125/6)*1.3*factor);
 }
 for(const lead of ['ember','witchdoctor']){
  const {e,w,foes,run,cast}=scene({lead}),q=foes[0];e.y=4.25;e.skills[0]=1;cast(e,'basic');run(2.05);
  const factor=lead==='witchdoctor'?1.35:1;
- close(q.max-q.hp,100+125*factor);
+ close(q.max-q.hp,100+125*1.1*factor);
  // Basic hit gains no DoT bonus and ultimate direct likewise.
  const before=q.hp;
  cast(w,'ult');run(.7);
@@ -48,7 +48,7 @@ for(const lead of ['ember','witchdoctor']){
  a.equal(first.u,target.key);a.equal(first.v,foes[0].key);a.equal(first.stacks,1);
  close(first.until-first.at,6);
  a.equal(cast(target,'basic').find(evt=>evt.kind==='witchPoison').stacks,2);
- for(const layer of foes[0].witchPoisons){a.equal(layer.source,w);close(layer.amount,125/6);}
+ for(const layer of foes[0].witchPoisons){a.equal(layer.source,w);close(layer.amount,125/6*1.3);}
  foes[0].immune=100;
  a.equal(cast(target,'basic').some(evt=>evt.kind==='witchPoison'),false);
  foes[0].immune=0;
@@ -79,11 +79,11 @@ for(const rank of [1,5]){
  const prev=q.hp;cast(w,'ult');
  const list=run(.7),bursts=list.filter(e=>e.kind==='witchBurst');
  a.equal(new Set(bursts.map(ev=>ev.v)).size,3);
- close(prev-q.hp,(rank===5?4000/3-576:2000/3)+15*(250/8)*1.35);
+ close(prev-q.hp,(rank===5?4000/3-576:2000/3)+15*(250/8)*1.4*1.35);
  a.ok(q.witchPoisons.includes(foreign));a.equal(q.alchemyEffects.toxin,alchemy);
  a.equal(q.witchPoisons.filter(layer=>layer.source===w).length,rank===5?3:0);
  run(1);
- close(prev-q.hp,(rank===5?4000/3-576+3*24*1.35:2000/3)+15*(250/8)*1.35);
+ close(prev-q.hp,(rank===5?4000/3-576+3*24*1.4*1.35:2000/3)+15*(250/8)*1.4*1.35);
 }
 {
  const choices=[];

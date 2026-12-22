@@ -18,7 +18,7 @@ for(const rank of [0,1,2,3,4,5])for(let n=1;n<=5;n++){
  b.step();const caught=b.events.filter(e=>e.kind==='root'&&e.u===druid.key);
  assert.equal(caught.length,Math.min(n,rank===5?5:3));
  const dot=[];while(b.time<4.7){b.step();dot.push(...b.events.filter(e=>e.kind==='hit'&&e.dot&&e.u===druid.key));}
- for(const q of foes.slice(0,n))eq(dot.filter(e=>e.v===q.key).reduce((sum,e)=>sum-e.delta,0),caught.some(e=>e.v===q.key)?(rank===5?(16*2/3-4*.375)*3/5:8*[1,1.25,1.5,1.75,2][rank]*2/3-[2,2.5,3,3.5,4][rank]*.375)*100:0);
+ for(const q of foes.slice(0,n))eq(dot.filter(e=>e.v===q.key).reduce((sum,e)=>sum-e.delta,0),caught.some(e=>e.v===q.key)?(rank===5?(16*2/3-4*.375)*3/5*1.2:8*[1,1.25,1.5,1.75,2][rank]*2/3-[2,2.5,3,3.5,4][rank]*.375)*(rank===5?1:1+.05*[2,2.5,3,3.5,4][rank])*100:0);
 }
 for(const {id,stage,slot,amount,cap} of [
  {id:'marsh-caller',stage:0,slot:'skill',amount:225,cap:2},

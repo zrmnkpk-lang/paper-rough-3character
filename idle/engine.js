@@ -544,7 +544,7 @@ const Paper = (() => {
   }
   function burn(u,v,dealt){
    const duration=debuffDuration(u,v,2),layer={until:t+duration};
-   const tickScale=action==='basic'?heroBudget.factors[level(u.skills[0])]/2:.10*sg(u.skills[0]);
+   const tickScale=heroBudget.emberBurnRatio(u.skills[0],action)/2;
    v.burns.push(layer);v.burnStacks=v.burns.length;v.burn=Math.max(v.burn,layer.until);
    emit('burn',u,v,0,0,{until:v.burn,stacks:v.burnStacks});
    for(let n=1;n<=2;n++)queue(duration*n/2,()=>{

@@ -11,8 +11,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
    await page.evaluate(()=>popup(info('frostmage',[0,0,0])));
    const dialog=page.locator('dialog');
    for(const summary of (await dialog.locator('summary').all()).slice(1))await summary.click();
-   assert.match(await dialog.innerText(),/每人每跳 56\.25%/);
-   assert.match(await dialog.innerText(),/每人每跳 133\.33%/);
+   assert.match(await dialog.innerText(),/每人每跳 73\.13%/);
+   assert.match(await dialog.innerText(),/每人每跳 149\.33%/);
    await page.locator('dialog [data-cmd="close"]').click();
    await page.evaluate(()=>{
     r=P.startSquad('frostmage',['frostmage','paladin','cleric']);
@@ -21,8 +21,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
     render();
    });
    const cards=page.locator('.picks .pick');
-   assert.match(await cards.nth(0).innerText(),/133\.33% → 166\.67%/);
-   assert.match(await cards.nth(1).innerText(),/56\.25% → 70\.31%/);
+   assert.match(await cards.nth(0).innerText(),/149\.33% → 186\.67%/);
+   assert.match(await cards.nth(1).innerText(),/73\.13% → 91\.41%/);
    for(const p of await cards.locator('aside p').all()){
     assert.ok(await p.evaluate(el=>el.scrollHeight<=el.clientHeight+1&&el.getBoundingClientRect().bottom<el.closest('.pick').getBoundingClientRect().bottom+1));
    }

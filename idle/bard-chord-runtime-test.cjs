@@ -29,8 +29,8 @@ for(const [lv,duration] of [[1,2],[2,2.5],[3,3],[4,3.5],[5,4.5]]){
  }
  a.deepEqual(notes.slice(0,2).map(e=>e.v),[a1.key,a2.key]);
  a.ok(notes.slice(6,8).some(e=>e.v===u.key),'second attack beat reaches an unserved Bard');
- near(notes[0].strength,8*[1,1.25,1.5,1.75,2,2.5][lv]*.75*.75/(duration*2)/3);near(notes[0].duration,7.5);
- near(notes[2].amount,Math.round(50*8*[1,1.25,1.5,1.75,2,2.5][lv]*.75*.75/(duration*2)*.9)); // spell rank and pulse count, independent of passive
+ near(notes[0].strength,8*[1,1.25,1.5,1.75,2,2.5][lv]*(.75+.08*duration)*.75/(duration*2)/3);near(notes[0].duration,7.5);
+ near(notes[2].amount,Math.round(50*8*[1,1.25,1.5,1.75,2,2.5][lv]*(.75+.08*duration)*.75/(duration*2)*.9)); // spell rank and pulse count, independent of passive
  a.equal(runLog.filter(e=>e.kind==='bardChordEnd').length,1);a.ok(!u.bardChord);
  a.equal(u.hits,0);a.ok(!runLog.some(e=>e.kind==='basic'&&e.u===u.key));
  // When the cast ends at this precise step, movement can resume normally.

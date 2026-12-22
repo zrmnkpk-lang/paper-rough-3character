@@ -38,7 +38,7 @@ for(const id of ids)for(let l=0;l<=Budget.skillCap;l++)for(const [i,k] of ['basi
 assert.match(Budget.describe('axeman','ult',5).mechanic,/半径 1.8.*0.5 秒.*共 4 次/);
 assert.equal(Budget.EFFECT_BUDGET.hpAttackRatio,30);
 assert.equal(Budget.EFFECT_BUDGET.ragePoint,.075);
-assert.match(Budget.describe('ember','passive',1).mechanic,/普攻为本次有效伤害的 125%，主动技能为 20%/);
+assert.match(Budget.describe('ember','passive',1).mechanic,/普攻为本次有效伤害的 137.5%，主动技能为 22%/);
 const shield=fake('tinkerer','ult',0,1).actions.filter(q=>q.x==='shield');
 assert.equal(shield.length,2);
 for(const a of shield)close(a.k,50*5*.75);

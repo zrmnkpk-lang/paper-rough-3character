@@ -2,7 +2,10 @@
 // All coefficients are in the caster's unmodified base-attack units. Slot 0
 // in old saves is the unenhanced base ability.
 const PaperHeroBudget=(()=>{
- const EFFECT_BUDGET=Object.freeze({attack:1,passivePerBasic:1,hpAttackRatio:30,activeSkill:3,ultimate:8,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1.5,shieldSeconds:8,stun: .45,markPerSecond:1,smallCooldown:8,ragePoint:.075});
+ const EFFECT_BUDGET=Object.freeze({attack:1,passivePerBasic:1,hpAttackRatio:30,activeSkill:3,ultimate:8,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1.5,shieldSeconds:8,dotPerSecond:.05,channelPerSecond:.08,stun: .45,markPerSecond:1,smallCooldown:8,ragePoint:.075});
+ // Premium is applied once to the authored damage component, not to control or incidental animations.
+ const dotPremium=seconds=>1+Math.max(0,seconds)*EFFECT_BUDGET.dotPerSecond;
+ const channelPremium=seconds=>1+Math.max(0,seconds)*EFFECT_BUDGET.channelPerSecond;
  const factors=Object.freeze([1,1.25,1.5,1.75,2,2.5]);
  const skillCap=factors.length-1;
  const rankBudget=(amount)=>Object.freeze(factors.map((g,l)=>amount(g,l)));
@@ -33,13 +36,13 @@ const PaperHeroBudget=(()=>{
  // Price four ticks, the burst, rage removal and control in ONE fixed
  // per-target allocation. Keep the existing Lv.0 pull allowance (not damage).
  const windUltParts=l=>{
-  const rank=level(l),cap=rank===5,extra=cap?3:0,tick=.16*factors[rank];
+  const rank=level(l),cap=rank===5,extra=cap?3:0,baseTick=.16*factors[rank];
   const pull=fixedAreaUlt-2.8-wind.vortexDrain*EFFECT_BUDGET.ragePoint;
   const drain=(cap?wind.vortexDrainPlus:wind.vortexDrain)*EFFECT_BUDGET.ragePoint;
-  return {tick,extra,burst:fixedAreaUlt*factors[rank]-pull-drain-4*tick-extra-(cap?wind.vortexStun*EFFECT_BUDGET.stun:0)};
+  return {tick:baseTick*dotPremium(wind.vortexSeconds),extra,burst:fixedAreaUlt*factors[rank]-pull-drain-4*baseTick-extra-(cap?wind.vortexStun*EFFECT_BUDGET.stun:0)};
  };
  const ice=Object.freeze({
-  cooldownMultiplier:.8,coolingCooldown:12,coolingSeconds:6,channelPremium:1.25,fieldRadius:3.5,fieldSeconds:5,fieldCapstoneSeconds:7,
+  cooldownMultiplier:.8,coolingCooldown:12,coolingSeconds:6,fieldRadius:3.5,fieldSeconds:5,fieldCapstoneSeconds:7,
   chillThreshold:100,chillSeconds:15,chillGain:Object.freeze([8,10,12,14,16,16]),
   freezeSeconds:Object.freeze([2.5,3,3.3,3.6,4,4]),shatterDamage:2
  });
@@ -54,7 +57,7 @@ const PaperHeroBudget=(()=>{
   names:Object.freeze({corrosive:'蚀盾药剂',toxin:'毒性药剂',adhesive:'粘着药剂',frailty:'腐蚀药剂',coolant:'冷却药剂'}),
   potionSeconds:10,rageRefund:20,
   shieldReduction:Object.freeze([.5,.5,.55,.60,.65,.65]),
-  toxinDamage:Object.freeze([.12,.12,.16,.20,.24,.24]),
+  toxinDamage:Object.freeze([.12,.12,.16,.20,.24,.24].map(v=>v*dotPremium(10))),
   speedReduction:Object.freeze([.15,.15,.20,.25,.30,.30]),
   basicReduction:Object.freeze([.5,.5,.55,.60,.65,.65]),
   rageDrain:Object.freeze([2,2,2.5,3,3.5,3.5]),
@@ -78,11 +81,11 @@ const PaperHeroBudget=(()=>{
   cleaveMarkSeconds:8,cleaveCooldown:8,
   spinRadius:1.8,spinDuration:2,spinTick:.5,
   // Fixed 3+ target preset divided over four strikes. At Lv5, kill chaining is paid instead of raising every strike.
-  spinDamage:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*(2/3)/4*(l===5?2:g))),spinKillBonus:.20
+  spinDamage:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*(2/3)/4*(l===5?2:g)*channelPremium(2))),spinKillBonus:.20
  });
  const witchdoctor=Object.freeze({
   dotBonus:.35,poisonTick:1,poisonDuration:6,poisonCapDuration:8,
-  poisonDamage:Object.freeze([.12,.12,.16,.20,.24,.24]),basicPoisonTick:l=>factors[level(l)]/(level(l)===5?8:6),
+  poisonDamage:Object.freeze([.12,.12,.16,.20,.24,.24].map((v,l)=>v*dotPremium(l===5?8:6))),basicPoisonTick:l=>{const seconds=level(l)===5?8:6;return factors[level(l)]*dotPremium(seconds)/seconds;},
   rejuvenationTick:1,rejuvenationDuration:6,rejuvenationCooldown:10,
   rejuvenationHeal:rankBudget(g=>(3*(10/8)-6/2)*g*EFFECT_BUDGET.heal/6),
   burstTargets:3,burstDamage:rankBudget((g,l)=>fixedAreaUlt*g-(l===5?3*.24*8:0)),burstCapStacks:3
@@ -99,7 +102,9 @@ const PaperHeroBudget=(()=>{
  // coefficient. Reserve one quarter of its authored pool for conditional cleanses.
  const chordNote=(l)=>{
   const rank=level(l),n=Math.round(bard.chordDuration[rank]/bard.chordTick);
-  const points=EFFECT_BUDGET.ultimate*factors[rank]*.75*.75/n;
+  // The full channel budget receives +8% per authored second. The original
+  // cleanser reserve stays fixed; the risk premium funds actual notes.
+  const points=EFFECT_BUDGET.ultimate*factors[rank]*(channelPremium(bard.chordDuration[rank])-.25)*.75/n;
   return {attack:points/(bard.toneAttackSeconds/EFFECT_BUDGET.basicSeconds),heal:points*EFFECT_BUDGET.heal,rage:points/EFFECT_BUDGET.ragePoint};
  };
  const swordsmanLeaderAttack=.20;
@@ -129,6 +134,7 @@ const PaperHeroBudget=(()=>{
  });
  const redesignGrowth=l=>[.8,1,4/3,5/3,2,2][level(l)];
  // Three-target damage tier, established when authoring the spell; live hits never reweight it.
+ const emberBurnRatio=(l,kind)=>dotPremium(2)*(kind==='basic'?factors[level(l)]:.20*redesignGrowth(l));
  const emberOrbDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*factors[level(l)];
  const emberWaveDamage=l=>EFFECT_BUDGET.ultimate*(2/3)*factors[level(l)];
  const hunterPierceDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*factors[level(l)]-(level(l)===5?2*EFFECT_BUDGET.stun:0);
@@ -162,7 +168,8 @@ const PaperHeroBudget=(()=>{
   l=level(l);const seconds=[2,2.5,3,3.5,4,3][l],cap=l===5?5:3;
   // Price missed basics separately; Lv5 spends the extra tier on the two new captures.
   const per=l===5?(EFFECT_BUDGET.ultimate*factors[4]*(2/3)-4*.75/2)*3/cap:EFFECT_BUDGET.ultimate*factors[l]*(2/3)-seconds*.75/2;
-  return [seconds,per/effectScale('ult')];
+  // Preserve the user's explicit capstone: equal total damage at full coverage to Lv4.
+  return [seconds,per*dotPremium(l===5?4:seconds)/effectScale('ult')];
  };
  const redesignedCooldown=id=>({nightwatch:15,druid:15,tinkerer:mech.guardCooldown,axeman:axeman.cleaveCooldown,witchdoctor:witchdoctor.rejuvenationCooldown,bard:bard.songCooldown,swordsman:swordsman.counterCooldown})[id]||8;
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
@@ -181,10 +188,11 @@ const PaperHeroBudget=(()=>{
  const spread=n=>n<=0?0:n===1?1:n===2 ? .75:2/3;
  // Chill is budgeted as a passive, not deducted a second time from either active.
  const iceTick=(kind,lv)=>{
-  const growth=kind==='ult'?factors[level(lv)]*(level(lv)===5?ice.fieldSeconds/ice.fieldCapstoneSeconds:1):factors[Math.min(4,level(lv))];
+  const growth=kind==='ult'?factors[level(lv)]:factors[Math.min(4,level(lv))];
+  const seconds=kind==='skill'?ice.coolingSeconds:(level(lv)===5?ice.fieldCapstoneSeconds:ice.fieldSeconds);
   const perTarget=kind==='skill'
-   ? EFFECT_BUDGET.activeSkill*(ice.coolingCooldown/EFFECT_BUDGET.smallCooldown)/ice.coolingSeconds
-   : EFFECT_BUDGET.ultimate*ice.channelPremium/ice.fieldSeconds;
+   ? EFFECT_BUDGET.activeSkill*(ice.coolingCooldown/EFFECT_BUDGET.smallCooldown)*dotPremium(seconds)/seconds
+   : EFFECT_BUDGET.ultimate*channelPremium(seconds)/seconds;
   // Class is authored by maximum coverage, not by how many targets are currently present.
   return perTarget*growth*spread(kind==='skill'?2:3);
  };
@@ -496,7 +504,7 @@ const PaperHeroBudget=(()=>{
     capstone=['暂未指定额外质变','开战立即施放一次','首击击杀后，对合法目标追加一次'][i];break;
    case 'ember':
     mechanic=[
-      '每次命中叠加一层持续 2 秒的灼烧，每层独立。累计额外伤害：普攻为本次有效伤害的 '+pct(factors[l])+'，主动技能为 '+pct(.20*g)+'。',
+      '每次命中叠加一层持续 2 秒的灼烧，每层独立。累计额外伤害：普攻为本次有效伤害的 '+pct(emberBurnRatio(l,'basic'))+'，主动技能为 '+pct(emberBurnRatio(l,'skill'))+'。',
       '向当前目标与其半径 3 内至多两名随机敌人各发一颗火球。每颗火球造成 '+pct(emberOrbDamage(l))+' 攻击力伤害，不随命中人数变化。冷却 8 秒。',
       '从自身向敌方后沿水平推出宽 4 单位的火浪，扫到的敌人各受 '+pct(emberWaveDamage(l))+' 攻击力伤害。'
     ][i];capstone='尚未指定额外质变';break;
@@ -573,7 +581,7 @@ const PaperHeroBudget=(()=>{
   }
   upgrades.set(key,null);return null;
  }
- return Object.freeze({EFFECT_BUDGET,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,windUltParts,ice,iceTick,mech,alchemy,captain,rumDamageFactor,axeman,witchdoctor,bard,chordNote,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,emberOrbDamage,emberWaveDamage,hunterPierceDamage,hunterRainDamage,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,support,supportAudit,act,run:act,describe,nextUpgrade});
+ return Object.freeze({EFFECT_BUDGET,dotPremium,channelPremium,emberBurnRatio,factors,skillCap,passiveScale,paladinDamageShare,level,isCapstone,tiers,total,authoredTotal,effectScale,spread,multiFactor:spread,smallCooldown:cooldownSeconds,wardenLeech,damageTaken,damageBonus,attackPassive,clericBasicHeal,duo,gunslinger,wind,windUltParts,ice,iceTick,mech,alchemy,captain,rumDamageFactor,axeman,witchdoctor,bard,chordNote,swordsmanLeaderAttack,swordsman,redesign,redesignGrowth,emberOrbDamage,emberWaveDamage,hunterPierceDamage,hunterRainDamage,blossomVulnerability,blossomWeakness,blossomSleep,druidVines,support,supportAudit,act,run:act,describe,nextUpgrade});
 })();
 const HeroCombatBudget=PaperHeroBudget;
 if(typeof module!=='undefined')module.exports=PaperHeroBudget;

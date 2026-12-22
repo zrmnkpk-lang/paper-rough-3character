@@ -20,7 +20,7 @@ function cast(id,type,count,rank=0){
 }
 for(const count of [1,2,3])for(const [id,type,expected,n] of [
  ['hunter','skill',2,count],['hunter','ult',1,8],['ember','ult',16/3,count],
- ['axeman','ult',4/3*1.3,4*count],['witchdoctor','ult',16/3,count]
+ ['axeman','ult',4/3*1.3*1.16,4*count],['witchdoctor','ult',16/3,count]
 ]){
  const {hits,get}=cast(id,type,count);
  A.equal(hits.length,n,id+' '+type+' '+count);
@@ -39,7 +39,7 @@ for(const rank of [0,1,4,5]){
 A.match(B.describe('hunter','skill',0).mechanic,/200%/);
 A.match(B.describe('hunter','ult',0).mechanic,/每支造成 100%/);
 A.match(B.describe('ember','ult',0).mechanic,/533\.33%/);
-A.match(B.describe('axeman','ult',0).mechanic,/133\.33%/);
+A.match(B.describe('axeman','ult',0).mechanic,/154\.67%/);
 A.match(B.describe('stormcaller','ult',0).mechanic,/216%/);
 A.match(B.describe('witchdoctor','ult',0).mechanic,/533\.33%/);
 console.log('Hero damage rebalance: actual casts, 1/2/3 targets, separate crits, four axe beats, rank-preserving vortex ticks, and matching player descriptions.');

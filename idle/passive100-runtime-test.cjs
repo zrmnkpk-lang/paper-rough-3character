@@ -18,10 +18,10 @@ const setup=(id,seed=12,rank=0)=>{
 {
  const {q,start,run}=setup('ember');start();close(10000-q.hp,100);
  const ticks=run(2).filter(e=>e.kind==='hit'&&e.dot&&e.v===q.key);
- assert.equal(ticks.length,2);ticks.forEach(e=>close(-e.delta,50));close(10000-q.hp,200);
+ assert.equal(ticks.length,2);ticks.forEach(e=>close(-e.delta,55));close(10000-q.hp,210);
 }
 {
- const {q,start,run}=setup('witchdoctor');start();close(10000-q.hp,100);run(6);close(10000-q.hp,200);
+ const {q,start,run}=setup('witchdoctor');start();close(10000-q.hp,100);run(6);close(10000-q.hp,230);
 }
 let normal=0,crit=0;
 for(let seed=1;seed<=72;seed++){

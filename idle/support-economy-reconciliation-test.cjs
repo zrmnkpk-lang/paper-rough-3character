@@ -19,11 +19,11 @@ for(let l=0;l<=5;l++){
  eq(B.swordsman.heal[l]/.9/(l===5?4:5),g);
  const a=B.axeman,v=a.cleaveVulnerable[l];
  eq(a.cleaveDamage[l]*(1+v)+v*8,3*g);
- eq(a.spinDamage[l]*4,8*(l===5?2:g)*2/3);
+ eq(a.spinDamage[l]*4,8*(l===5?2:g)*2/3*1.16);
  eq(B.captain.shipDamage[l]+B.captain.shipStun[l]*.45+(.15*.75*5+.06*10/.9)/3,u*2/3);
  const [duration,raw]=B.druidVines(l);
  if(l===5)eq(raw*1.6*5,B.druidVines(4)[1]*1.6*3);
- else eq(raw*1.6+duration*.375,u*2/3);
+ else eq(raw*1.6/(1+.05*duration)+duration*.375,u*2/3);
  for(const [id,num] of [['paladin',S.paladinWard(l)*1.5],['cleric',S.clericPulse(l)],['druid',raw*1.6],['nightwatch',S.watchQuake(l)],['tinkerer',B.mech.towerPower[l]],['captain',B.captain.shipDamage[l]],['axeman',B.axeman.spinDamage[l]],['swordsman',B.swordsman.flurryDamage[l]]]){
   const needle=pct(num);assert(B.describe(id,2,l).mechanic.includes(needle)&&english[id].skills[2].describe(l,B).includes(needle),id+'/'+l+'/'+needle);
  }
