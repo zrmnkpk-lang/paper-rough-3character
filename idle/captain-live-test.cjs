@@ -17,10 +17,13 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
     Object.assign(u,{x:2.6,y:4.20});Object.assign(friends[0],{x:1.10,y:5.60,hp:60000});Object.assign(friends[1],{x:4.11,y:5.70});
     foes.forEach((q,i)=>Object.assign(q,{x:[2.60,1.10,4.11][i],y:[3.20,1.80,.80][i]}));
     const sprite=new Image();sprite.src='assets/combat-vfx/captain-fleet-hull.webp?v=1';await sprite.decode();
-    const events=[],pixels={},seen=new Set(),rays=[],positions=[];
+    const events=[],pixels={},seen=new Set(),rays=[],positions=[],cups=[];let tossFrames=0;
+    await motionSheet(captainTossArt).decode();
+    await Promise.all(['tankard','splash','bubbles'].map(async k=>{const img=new Image();img.src='assets/vfx/captain-rum/'+k+'.webp?v=foam1';await img.decode()}));
     let paintedHull=0;const hullScales=[];let expectedHullScale=0;
     const realAdd=PaperBattleInk.add,realPaint=PaperLiveInk.captain;
     PaperBattleInk.add=(board,props)=>{
+     if(props.cue==='captain-rum-cup')cups.push({from:props.from,to:props.to,duration:props.end-props.t});
      if(props.cue==='captain-ship')rays.push({from:props.from,to:props.to,edge:props.edge,duration:props.end-props.t});
      return realAdd(board,props);
     };
@@ -41,7 +44,7 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
     function run(to){
      while(b.time<to-1e-7){
       b.step();events.push(...b.events);b.events.forEach(feedback);
-      visual=b.time;paint();sync();for(const f of present)f.follow?.();
+      visual=b.time;paint();sync();for(const f of present)f.follow?.();if(document.querySelector('#u'+u.key+' [data-sheet=rum-throw]'))tossFrames++;
       const cv=document.querySelector('.battle-ink'),cues=cv?.dataset.inkCues?.split(' ').filter(Boolean)||[];
       for(const cue of cues)seen.add(cue);
       if(!cues.length)continue;
@@ -66,8 +69,8 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
     const ship=events.find(e=>e.kind==='captainShip');
     run(ship.at+.57*ship.duration);
     window.captainProof={finish:()=>{
-     run(ship.at+ship.duration+.35);
-     return {screen:document.documentElement.scrollWidth,paintedHull,hullScales,shipDuration:ship.duration,cues:[...seen],pixels,states,positions,rays,from:xy(ship.start),to:xy(ship.end),width:ship.width,
+     run(ship.at+ship.duration+1.1);
+     return {screen:document.documentElement.scrollWidth,tossFrames,cups,applications:events.filter(e=>e.kind==='rumApply').length,paintedHull,hullScales,shipDuration:ship.duration,cues:[...seen],pixels,states,positions,rays,from:xy(ship.start),to:xy(ship.end),width:ship.width,
       hit:events.filter(e=>e.kind==='captainShipHit').map(e=>e.v),buff:events.filter(e=>e.kind==='rumApply'&&e.action==='ult').map(e=>e.v),
       expectedHit:foes.slice(0,2).map(q=>q.key),expectedBuff:[friends[0].key,u.key],miss:events.some(e=>e.kind==='rumMiss')};
     }};
@@ -76,7 +79,7 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
    assert.match(result,/captain-ship/);
    if(process.env.CAPTAIN_SHOTS)await page.screenshot({path:process.env.CAPTAIN_SHOTS+'-'+width+'.png'});
    const final=await page.evaluate(()=>window.captainProof.finish());
-   for(const cue of ['captain-ship','captain-ship-hit','captain-ship-rum','captain-chant-pour','captain-rum','captain-toast','captain-rum-burst','captain-rum-miss'])
+   for(const cue of ['captain-ship','captain-ship-hit','captain-ship-rum','captain-rum-cup','captain-rum','captain-rum-burst','captain-rum-miss'])
     assert(final.cues.includes(cue)&&final.pixels[cue]>(cue==='captain-ship'?140:1),cue+': '+JSON.stringify(final));
    assert.deepEqual(final.states.map(s=>[s.count,s.full]),[['1','false'],['2','false'],['3','true']]);assert.match(final.states[2].title,/20%.*打空/);
    assert.ok(final.paintedHull>1,'painted hull decoded and rendered along route');
@@ -86,8 +89,8 @@ const url=process.env.CAPTAIN_LIVE_URL||require('node:url').pathToFileURL(path.j
    assert.equal(final.width,3);assert.equal(final.rays.length,1);assert.deepEqual(final.rays[0].from,final.from);assert.deepEqual(final.rays[0].to,final.to);
    assert(final.positions.at(-1)[0]>final.positions[0][0]+100,'ship crossed the field in actual drawn frames');
    assert.deepEqual(final.hit,final.expectedHit);assert.deepEqual(final.buff,final.expectedBuff);assert(final.miss);
-   assert.equal(final.screen,width);assert.deepEqual(errs,[]);
-   console.log(width+'px: one moving nautical silhouette, radar-bounded wake, actual hit and rum arrivals, stacked tooltip, toast/heal/miss pixels PASS');
+   assert(final.tossFrames>0,'dedicated cup throw pose sampled');assert.equal(final.cups.length,final.applications,'one cup per real allocation');assert(final.cups.every(c=>c.duration>=.399&&c.duration<=.661));assert.equal(final.screen,width);assert.deepEqual(errs,[]);
+   console.log(width+'px: one moving nautical silhouette, radar-bounded wake, actual hit and rum arrivals, stacked tooltip, thrown cup / foam / miss pixels PASS');
    await page.close();
   }
  }finally{await browser.close();}

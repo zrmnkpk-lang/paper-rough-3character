@@ -144,6 +144,9 @@ function poseSlot(id,pose,type){
 }
 const webglUlts=new Set();
 const swordGhostUntil=new Map();
+const captainThrows=new Map(),captainTossArt='assets/heroes/captain-rum-throw.webp?v=rum-throw1';
+const captainTossHand=Object.freeze({x:.665,y:.218});
+const rumFlight=e=>Math.min(.66,.40+.045*Math.hypot(e.dst.x-e.src.x,e.dst.y-e.src.y));
 const swordGhostArt=Object.freeze(['assets/heroes/swordsman-flash-1.webp?v=two-strikes1','assets/heroes/swordsman-flash-2.webp?v=two-strikes1']);
 // Stable visual-only pseudo-randomness; never consumes combat RNG.
 function swordPose(cast,beat){let seed=(Math.imul((cast||1),0x9e3779b1)^Math.imul(beat||1,0x85ebca6b))>>>0;seed=Math.imul(seed^(seed>>>16),0x7feb352d)>>>0;seed=Math.imul(seed^(seed>>>15),0x846ca68b)>>>0;return (seed^(seed>>>16))&1;}
@@ -189,7 +192,8 @@ const motionIsReady=img=>Boolean(img?.complete&&img.naturalWidth>0);
 const warmParty=(ids,walk=!lessMotion.matches)=>ids.flatMap(id=>[
  motionSheet(atlas(id)),motionSheet(basicAtlas(id)),...(walk?[motionSheet(walkAtlas(id))]:[]),
  ...(id==='frostmage'?[motionSheet(frostHoldAtlas)]:[]),
- ...(id==='swordsman'?swordGhostArt.map(src=>motionSheet(src)):[])
+ ...(id==='swordsman'?swordGhostArt.map(src=>motionSheet(src)):[]),
+ ...(id==='captain'?[motionSheet(captainTossArt)]:[])
 ]).filter(Boolean);
 function warmTavern(){
  if(!lessMotion.matches)for(const id of new Set([...squadPicks,focusedHero]))if(id)motionSheet(walkAtlas(id),'low');
@@ -903,7 +907,7 @@ function field(fight=false){
  Stage?.preload(battleAssets);
  b=P.battle(r,{preview:!fight});paused=false;
  if(fight)Sound?.prime(b.units,P.enemies.cards);
- visual=0;acting.clear();strikes.clear();ultCards.clear();webglUlts.clear();swordGhostUntil.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
+ visual=0;acting.clear();strikes.clear();ultCards.clear();webglUlts.clear();swordGhostUntil.clear();captainThrows.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(fight||!r.party.some(p=>p.id===selected))selected=null;
  const cells=P.cells.map(c=>{
   const side=c.neutral?'neutral':c.ally?'ally':'enemy';
@@ -1544,18 +1548,31 @@ function feedback(e){
   return;
  }
  if(kind==='captainShipHit'){ink('captain-ship-hit',q,.54,{p:where,follow:false},at);return;}
- if(kind==='rumChant'){
-  ink('captain-toast',a,.68,{p:xy(e.src),anchor:()=>xy(a)},at);
-  if(q!==a)ink('captain-chant-pour',q,.60,{from:xy(e.src),to:where,follow:false},at);
-  return;
- }
+ if(kind==='rumChant')return; // Actual applications below drive each individual cup.
  if(kind==='rumApply'){
-  // The third pour has its own burst; do not hide it under a second identical sip.
-  if(action==='ult')ink('captain-ship-rum',q,.61,{p:where,anchor:()=>xy(q),replace:'fleet-rum:'+q.key},at);
-  else ink('captain-rum',q,.59,{p:where,anchor:()=>xy(q),replace:'rum:'+q.key},at);
+  const fleet=action==='ult',source=xy(e.src),target=chest(where,q),seconds=rumFlight(e);
+  const dir=Math.sign(target[0]-source[0])||-Math.sign(a.facingY)||1;
+  // The captain's personal opening/chant throws use a bespoke one-frame gesture.
+  // A passing ghost ship throws its own cup, without interrupting the captain's ship pose.
+  if(!fleet){
+   const current=captainThrows.get(a.key);
+   if(!current||q!==a||current.until<at)captainThrows.set(a.key,{from:at,until:at+.28,dir});
+  }
+  scheduled.push({at,inkEnd:at+seconds,draw:t=>{
+   const el=document.getElementById('u'+a.key),pic=el?.querySelector('.actor > img');
+   if(!fleet&&el&&pic)frame(a,el,pic,t+.0001);
+   const spr=el?.querySelector('.motion-frame:not(.sheet-pending)'),fallback=chest(source,a);
+   const from=fleet?[target[0]-dir*6,target[1]-3]:
+    spr?.dataset.sheet==='rum-throw'&&spr.getBoundingClientRect().width?PaperNormalShot.point(spr,board,captainTossHand):[fallback[0]+dir*2.2,fallback[1]-1.3];
+   PaperBattleInk.add(board,{cue:'captain-rum-cup',id:a.id,key:(e.cast||0)*991+q.key*37,p:from,from,to:target,toAnchor:()=>q.hp>0?chest(xy(q),q):target,dir,size:bodySize[q.id]||1,t,end:t+seconds,finish:true});
+   return null;
+  }});
+  if(!e.burst)ink(fleet?'captain-ship-rum':'captain-rum',q,.57,{p:target,anchor:()=>chest(xy(q),q),replace:'rum:'+q.key},at+seconds);
   return;
  }
- if(kind==='rumBurst'){ink('captain-rum-burst',q,.80,{p:where,anchor:()=>xy(q),replace:'rum:'+q.key},at);return;}
+ if(kind==='rumBurst'){
+  ink('captain-rum-burst',q,.69,{p:chest(where,q),anchor:()=>chest(xy(q),q),replace:'rum:'+q.key},at+rumFlight(e));return;
+ }
  if(kind==='alchemyMix'||kind==='alchemyBottle'||kind==='alchemyBomb'){
   const mixing=kind==='alchemyMix',bomb=kind==='alchemyBomb';
   const seconds=Math.max(.10,Number(mixing?e.duration:e.flight)||.24);
@@ -1950,10 +1967,12 @@ function frame(u,el,pic,sample=visual){
    pose='settle';drawing={src:frostHoldAtlas,cols:4,rows:1,cell:3};
   }else delete layer.dataset.iceReleaseEnd;
  }else delete layer.dataset.iceReleaseEnd;
+ const toss=captainThrows.get(u.key),heldToss=u.id==='captain'&&u.hp>0&&toss&&sample>=toss.from-1e-8&&sample<toss.until;
+ if(heldToss){pose='cast';drawing={src:captainTossArt,cols:1,rows:1,cell:0};dir=toss.dir;}
  const frostSettling=releasingIce&&drawing?.src===frostHoldAtlas;
- const action=u.iceChannel||spin||heldChord||frostSettling?'ult':seq?.type||(drawing?'walk':'');
+ const action=heldToss?'skill':u.iceChannel||spin||heldChord||frostSettling?'ult':seq?.type||(drawing?'walk':'');
  if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==action||
-  ((heldIce||frostSettling)&&(layer.dataset.src!==frostHoldAtlas||layer.dataset.cell!==String(drawing.cell)))){
+  ((heldIce||frostSettling)&&(layer.dataset.src!==frostHoldAtlas||layer.dataset.cell!==String(drawing.cell)))||Boolean(heldToss)!==(layer.dataset.sheet==='rum-throw')){
   const upcast=u.id==='hunter'&&action==='ult'&&pose==='cast';
   const n=upcast?0:(drawing?.cell??poseSlot(u.id,pose,seq?.type)),isBasic=action==='basic';
   const cols=upcast?1:(drawing?.cols??(isBasic?3:PaperGrid.cols)),rows=upcast?1:(drawing?.rows??(isBasic?1:PaperGrid.rows));
@@ -1962,7 +1981,7 @@ function frame(u,el,pic,sample=visual){
    layer.dataset.src=src;layer.style.backgroundImage='url("'+src+'")';motionSheet(src);
   }
   layer.style.backgroundSize=(100*cols)+'% '+(100*rows)+'%';
-  layer.dataset.sheet=heldIce||frostSettling?'channel':upcast?'rain-release':action==='walk'?'walk':isBasic?'basic':'motion';
+  layer.dataset.sheet=heldToss?'rum-throw':heldIce||frostSettling?'channel':upcast?'rain-release':action==='walk'?'walk':isBasic?'basic':'motion';
   layer.dataset.attackMode=u.reach<2?'melee':'ranged';
   layer.dataset.motion=pose;layer.dataset.facing=dir;layer.dataset.action=action;
   layer.dataset.cell=String(n);

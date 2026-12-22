@@ -29,6 +29,7 @@ function assets(characterId){
   art('atlas.basic',release?'普攻五帧图集':'普攻三帧图集',release?.src||stem+'-basic.webp','atlas',{cols:release?.cols||3,cell:release?.cell??2,relatedPaths:release?['assets/heroes/motion-anchors.js','duo-motion.js']:['assets/heroes/motion-anchors.js']}),
   art('atlas.motion','通用动作图集',stem+'-motion.webp?e1','atlas',{relatedPaths:['assets/heroes/motion-anchors.js']}));
   if(i==='frostmage')a.push(art('atlas.ult-hold','极寒领域 · 引导双帧纸偶',stem+'-ult-hold.webp?v=icehold1','atlas',{cols:2,relatedPaths:['app.js','live-vfx-ice.js'],motionDetail:'双脚固定，持杖至实际引导结束；只抬掌与短袍微动'}));
+  if(i==='captain'){a.push(art('atlas.rum-throw','朗姆酒 · 投杯释放帧',stem+'-rum-throw.webp?v=rum-throw1','atlas',{cols:1,relatedPaths:['app.js','live-vfx-captain.js']}));for(const [name,label] of [['tankard','木杯弹体'],['splash','啤酒泡沫及液体溅射'],['bubbles','尾部泡沫气泡']])a.push(art('vfx.captain.'+name,'朗姆酒 · '+label,'assets/vfx/captain-rum/'+name+'.webp?v=foam1','',{relatedPaths:['live-vfx-captain.js','app.js']}));}
   if(i==='warden')for(const [name,label] of [['depart','暗影云'],['sweep','主剪切'],['reverse','交叉斩'],['impact','命中爆发'],['break','碎片'],['residue','残烟']])a.push(art('vfx.warden.'+name,'影袭处决 · '+label,'assets/vfx/warden-v2/'+name+'.webp?v=blade1','',{relatedPaths:['live-vfx-warden-v2.js','live-vfx-duo.js']}));
   if(i==='swordsman')a.push(
    art('atlas.ult-ghost-a','四星斩 · 残影攻击 A（突刺）',stem+'-flash-1.webp?v=two-strikes1','',{relatedPaths:['app.js','live-vfx.css']}),

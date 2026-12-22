@@ -6,7 +6,8 @@
  const shipArt=new Image();
  shipArt.decoding='async';
  shipArt.src='assets/combat-vfx/captain-fleet-hull.webp?v=1';
- const cues=new Set(['captain-ship-rum','captain-chant-pour','captain-ship','captain-ship-hit','captain-rum','captain-toast','captain-rum-burst','captain-rum-miss']);
+ const rumArt=Object.fromEntries(['tankard','splash','bubbles'].map(k=>{const img=new Image();img.decoding='async';img.src='assets/vfx/captain-rum/'+k+'.webp?v=foam1';return [k,img]}));
+ const cues=new Set(['captain-rum-cup','captain-ship-rum','captain-ship','captain-ship-hit','captain-rum','captain-rum-burst','captain-rum-miss']);
  const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t;
  const rgba=(rgb,a)=>'rgba('+rgb+','+clamp(a)+')';
  function random(i){const x=Math.sin(i*74.91+.44)*67913.271;return x-Math.floor(x);}
@@ -169,46 +170,38 @@
   for(let i=0;i<4;i++)fleck(c,(i-1.5)*r*.31,-r*(.60+(i%2)*.11),r*.24,gold,alpha*.97);
   c.restore();
  }
- function rum(c,f,p,mode){
-  const [x,z]=f.p,b=f.body,y=z-b*.48,fade=(1-p)**1.26,up=Math.sin(Math.PI*p);
-  const n=f.low?10:17;
-  if(mode==='captain-rum-miss'){
-   haze(c,x,y,b*.51,b*.32,'133,95,62',fade*.43);
-   for(let i=0;i<5;i++)line(c,x-b*(.22+p*.15)+i*b*.11,y+b*(i%2?.045:-.07),x-b*.16+i*b*.11,y-b*.13,gold,1.2,fade*.76);
-   return;
-  }
-  if(mode==='captain-toast'||mode==='captain-rum'||mode==='captain-ship-rum'){
-   const fleet=mode==='captain-ship-rum',toast=mode==='captain-toast',center=x+(toast?f.dir*b*.25:0);
-   if(toast)tankard(c,center,y-b*.02,b*.077,f.dir*(-.17+p*.64),Math.min(1,fade*2.6));
-   haze(c,center,y,b*.32,b*.36,amber,fade*.36);
-   for(let i=0;i<3;i++){
-    const zz=y+b*(.18-i*.105-p*.27),reach=b*(.17+i*.055)*(fleet?1.28:1);
-    c.lineWidth=Math.max(1,b*(.014-i*.0025));c.strokeStyle=rgba(i%2?gold:amber,up*(.66-i*.13));
-    c.beginPath();c.moveTo(center-f.dir*reach,zz+b*.05);
-    c.bezierCurveTo(center-f.dir*reach*.45,zz+b*.18,center+f.dir*reach*.32,zz-b*.11,center+f.dir*reach,zz-b*.10);
-    c.stroke();
-   }
-  }else{
-   haze(c,x,y,b*(.44+p*.31),b*(.60+p*.15),mint,fade*.71);
-   haze(c,x,y-b*.07,b*.31,b*.32,gold,fade**3*.67);
-   for(let i=0;i<3;i++){
-    const k=b*(.10+p*.25),xx=x+(i-1)*b*.25,yy=y-b*(.12+p*.66+(i%2)*.3);
-    line(c,xx-k*.18,yy,xx+k*.18,yy,gold,2,fade*.87);line(c,xx,yy-k*.17,xx,yy+k*.18,mint,2,fade*.92);
-   }
-  }
-  for(let i=0;i<n;i++){
-   const a=random(f.key+i*9),q=random(f.key+i*17),vx=(a-.5)*(mode==='captain-rum'?.72:1.44),vy=.22+q*.83;
-   const xx=x+vx*b*(.26+p),yy=y-b*(p*vy+.10)+Math.sin(i)*b*.11;
-   fleck(c,xx,yy,b*(.008+q*.017),i%4?gold:amber,fade*.9);
+ function rumTexture(c,k,x,y,w,h,a,rot=0,dir=1){
+  const img=rumArt[k];if(!img?.complete||!img.naturalWidth||a<.006)return false;
+  c.save();c.translate(x,y);c.rotate(rot);c.scale(dir,1);c.globalAlpha=clamp(a);
+  c.drawImage(img,-w/2,-h/2,w,h);c.restore();return true;
+ }
+ function flyingCup(c,f,p){
+  const [sx,sy]=f.from,[tx,ty]=f.to,b=f.body,dist=Math.hypot(tx-sx,ty-sy),
+   lift=Math.min(b*.95,Math.max(b*.48,dist*.20)),arc=q=>[mix(sx,tx,q),mix(sy,ty,q)-4*lift*q*(1-q)];
+  const [x,y]=arc(p),rot=f.dir*(-.32+p*2.04),w=b*.29;
+  if(!rumTexture(c,'tankard',x,y,w,w*1.06,clamp(Math.min(p*18+.55,(1-p)*8+.1)),rot,f.dir))
+   tankard(c,x,y,w*.48,rot,clamp((1-p)*5+.2));
+  // Small loose pale beer droplets trail behind, not a luminous path or ring.
+  for(let i=1;i<6;i++){
+   const q=Math.max(0,p-i*.038),pt=arc(q),a=clamp((p-i*.025)*8)*(1-p)*(.92-i*.09),d=b*(.012+.006*(i%3));
+   if(!f.still)rumTexture(c,'bubbles',pt[0]-f.dir*b*.025*i,pt[1]-b*.025*i,d*3,d*2,a,.19*i);
   }
  }
- function pour(c,f,p){
-  const a=clamp(p*12)*(1-p),b=f.body,[sx,sy]=f.from,[tx,ty]=f.to;
-  if(Math.hypot(tx-sx,ty-sy)<2)return;
-  for(let i=0;i<(f.low?8:15);i++){
-   const drift=random(f.key+i*11),r=clamp(p*1.7-i*.041);
-   const x=mix(sx,tx,r),y=mix(sy-b*.52,ty-b*.41,r)-Math.sin(Math.PI*r)*b*.35+(drift-.5)*b*.10;
-   fleck(c,x,y,(.6+drift*1.7)*(1-.45*p),i%3?gold:amber,a*(.54+drift*.4));
+ function rum(c,f,p,mode){
+  const [x,y]=f.p,b=f.body,fade=(1-p)**1.25,up=Math.sin(Math.PI*p),burst=mode==='captain-rum-burst',s=burst?1.24:1;
+  if(mode==='captain-rum-miss'){
+   rumTexture(c,'bubbles',x,y-b*.42,b*.48,b*.29,fade*.68,.1*f.dir);
+   for(let i=0;i<4;i++)fleck(c,x+(i-1.5)*b*.08,y-b*(.1+p*.26),b*.013,foam,fade*.76);
+   return;
+  }
+  // Blue liquid and pale beer foam erupt at the actual recipient, then break
+  // into tiny wet bubbles. No gilded magic aura or persistent glowing ring.
+  if(!rumTexture(c,'splash',x,y-b*.04,b*(.45+.58*p)*s,b*(.35+.49*p)*s,Math.min(1,fade*1.7)*clamp(p*8+.18),f.dir*.12,f.dir)){
+   for(let i=0;i<12;i++){const k=random(f.key+i*11),a=i*T/12;fleck(c,x+Math.cos(a)*b*up*k,y+Math.sin(a)*b*up*k,b*(.015+k*.02),i%3?foam:'240,225,173',fade);}
+  }
+  for(let i=0;i<(f.low?5:12);i++){
+   const k=random(f.key+i*11),d=random(f.key+i*17+8),xx=x+(k-.5)*b*p*(1.12+s*.35),yy=y-b*(.11+p*(.18+d*.60)) + b*.24*p*p,sz=b*(.028+k*.055)*(1-.34*p);
+   rumTexture(c,'bubbles',xx,yy,sz*2.6,sz*1.8,fade*(.45+k*.44),i*.4);
   }
  }
  function hit(c,f,p){
@@ -250,7 +243,7 @@
    const fade=clamp(Math.min(p*11+.05,(1-p)*10+.02));
    wake(c,f,p,fade);hull(c,f,p,fade);
   }else if(f.cue==='captain-ship-hit')hit(c,f,p);
-  else if(f.cue==='captain-chant-pour')pour(c,f,p);
+  else if(f.cue==='captain-rum-cup')flyingCup(c,f,p);
   else rum(c,f,p,f.cue);
   return true;
  };
