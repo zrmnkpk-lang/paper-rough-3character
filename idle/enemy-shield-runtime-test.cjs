@@ -32,12 +32,13 @@ for(const factor of [.5,1,1.5]){
  attack(first+second*.5);eq(v.hp,hp);eq(v.shield,second*.5);
 }
 {
- // Combine the actual untimed enemy guard shield with timed wards in the same
+ // Combine the actual timed enemy guard shield with timed wards in the same
  // target fixture. Damage debits the first to expire; only its remnant expires.
  const {b,v,ward,attack}=fight(),s=ward(),hp=v.hp;
  v.wards.push({key:'early',left:75,until:b.time+.25},{key:'late',left:40,until:b.time+.6});v.shield+=115;
- attack(50);eq(v.wards[0].left,25);eq(v.shield,s+65);eq(v.hp,hp);
+ attack(50);eq(v.wards.find(w=>w.key==='early').left,25);eq(v.shield,s+65);eq(v.hp,hp);
  while(b.time<.3-1e-7)b.step();eq(v.shield,s+40);
  while(b.time<.7)b.step();eq(v.shield,s);eq(v.hp,hp);
+ while(b.time<8.1)b.step();eq(v.shield,0);eq(v.hp,hp);
 }
 console.log('Enemy shield: below/equal/overflow, real guard stacking, and mixed expiry order passed.');

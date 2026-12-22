@@ -78,7 +78,7 @@ for(const [id,q] of Object.entries(E.cards)){
   if(kind==='basic')basicDamage=caster.stats.damage;
   if(kind==='skill'&&q.skill.every){
    if(q.skill.kind==='hit')near(caster.stats.damage,basicDamage*(1+q.skill.every));
-   if(q.skill.kind==='shield')near(caster.shield-shieldBefore,caster.power*q.skill.every*1.25);
+   if(q.skill.kind==='shield')near(caster.shield-shieldBefore,caster.power*q.skill.every*1.5);
    if(q.skill.kind==='selfheal')near(caster.hp-hpBefore,caster.power*q.skill.every*.9);
    if(q.skill.kind==='mark'){
     assert.equal(victim.timed.marked.length,1);

@@ -52,7 +52,7 @@ for(const lead of ['bard','paladin']){
  const {u,friends,run,cast}=scene({lead,partner:'paladin'});
  const knight=friends.find(q=>q.id==='paladin');knight.skills=[1,1,5];
  const e=cast(knight,'ult'),ward=e.find(e=>e.kind==='shield'&&e.v===u.key),immune=e.find(e=>e.kind==='ward'&&e.v===u.key);
- near(ward.until-ward.at,lead==='bard'?7.5:6);near(immune.until-immune.at,lead==='bard'?2.5:2);
+ near(ward.until-ward.at,lead==='bard'?10:8);near(immune.until-immune.at,lead==='bard'?2.5:2);
 }
 {
  const {u,friends:[cleric],run,cast}=scene({lead:'bard',partner:'cleric'});

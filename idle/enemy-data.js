@@ -7,7 +7,7 @@ const PaperEnemies = (() => {
  // A triggered passive is budgeted separately from the normal 100% basic hit.
  // At one own attack's worth of value per basic, an every-N trigger spends N.
  const passivePerAttack=1,passiveBudget=every=>passivePerAttack*every;
- const healConversion=.9,shieldConversion=1.25,markExpectedAttackers=2,markAttackPeriod=2;
+ const healConversion=.9,shieldConversion=1.5,markExpectedAttackers=2,markAttackPeriod=2;
  const smallBudget=3,ultimateBudget=8,wide=2/3,benchmarkTargetAttack=206/6,stunWeight=1.2;
  const markRate=(budget,hit,seconds)=>(budget-hit)/(markExpectedAttackers*seconds/markAttackPeriod);
  const breakRate=markRate(smallBudget,1.5,6),punishRate=markRate(ultimateBudget,6.4,6);
@@ -23,17 +23,17 @@ const PaperEnemies = (() => {
   break:['单体 150% 伤害，附加 '+pct(breakRate)+' 易伤 6 秒','mark',1.5,6,1,0,{amount:breakRate}],
   stun:['','stun',0,.8],
   splash:['最多命中 2 个邻近目标，各受 225% 攻击力伤害','area',3,1.6,2,0,{damagePerTarget:3*.75}],
-  guard:['自身获得攻击力 375% 的护盾','shield',3,0,1,0,{basis:'attack'}],
+  guard:['自身获得攻击力 '+pct(3*shieldConversion)+' 的护盾，持续 8 秒','shield',3,0,1,0,{basis:'attack'}],
   rescue:['治疗最虚弱友军，回复攻击力的 270%','heal',2.7],
   fury:['每三次普攻额外造成攻击力 '+pct(furyDamage)+' 的伤害','hit',furyDamage,0,1,furyEvery],
-  ward:['每三次普攻获得攻击力 '+pct(wardBudget*shieldConversion)+' 的自身护盾','shield',wardBudget,0,1,wardEvery,{basis:'attack'}],
+  ward:['每三次普攻获得攻击力 '+pct(wardBudget*shieldConversion)+' 的自身护盾，持续 8 秒','shield',wardBudget,0,1,wardEvery,{basis:'attack'}],
   venom:['每两次普攻令目标易伤 '+pct(venomMark)+'，持续 '+venomSeconds+' 秒','mark',0,venomSeconds,1,venomEvery,{amount:venomMark}],
   drain:['每两次普攻按攻击力的 '+pct(drainHeal)+' 治疗自身','selfheal',drainHeal,0,1,drainEvery],
   execute:['优先打击生命比例最低的敌人，造成 800% 伤害','weak',8],
   punish:['单体 640% 伤害，附加约 '+pct(punishRate)+' 易伤 6 秒','mark',6.4,6,1,0,{amount:punishRate}],
   eclipse:['','stun',0,1.1],
   cleave:['攻击最多 3 名邻近敌人，各受约 533.3% 攻击力伤害','area',8,1.7,3,0,{damagePerTarget:8*(2/3)}],
-  bulwark:['自身获得攻击力 1000% 的护盾','shield',8,0,1,0,{basis:'attack'}],
+  bulwark:['自身获得攻击力 '+pct(8*shieldConversion)+' 的护盾，持续 8 秒','shield',8,0,1,0,{basis:'attack'}],
   rally:['最多两名最虚弱友军；单体治疗 720% 攻击力，两人时各治疗 540%','heal',7.2,0,2],
   anthem:['全体友军伤害各提高约 '+pct(anthemRate)+'，持续 10 秒','anthem',0,10,1,0,{amount:anthemRate}],
   reckoning:['攻击全体敌人，各受约 533.3% 攻击力伤害','all',8,0,1,0,{damagePerTarget:8*(2/3)}],

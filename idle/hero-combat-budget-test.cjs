@@ -42,7 +42,7 @@ assert.match(Budget.describe('ember','passive',1).mechanic,/普攻为本次有�
 const shield=fake('tinkerer','ult',0,1).actions.filter(q=>q.x==='shield');
 assert.equal(shield.length,2);
 for(const a of shield)close(a.k,50*5*.75);
-assert.match(Budget.describe('paladin','ult',1).mechanic,/每人固定 166.67%/);
+assert.match(Budget.describe('paladin','ult',1).mechanic,/每人固定 200%/);
 assert.match(Budget.describe('swordsman','skill',5).mechanic,/1.5.*50%/);
 assert.match(Budget.describe('swordsman','ult',1).mechanic,/1.4 秒.*0.2 秒.*7 次/);
 assert.equal(Budget.isCapstone(4),false);

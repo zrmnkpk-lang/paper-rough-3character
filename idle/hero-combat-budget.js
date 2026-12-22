@@ -2,7 +2,7 @@
 // All coefficients are in the caster's unmodified base-attack units. Slot 0
 // in old saves is the unenhanced base ability.
 const PaperHeroBudget=(()=>{
- const EFFECT_BUDGET=Object.freeze({attack:1,passivePerBasic:1,hpAttackRatio:30,activeSkill:3,ultimate:8,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1.25,stun: .45,markPerSecond:1,smallCooldown:8,ragePoint:.075});
+ const EFFECT_BUDGET=Object.freeze({attack:1,passivePerBasic:1,hpAttackRatio:30,activeSkill:3,ultimate:8,basicSeconds:2,mMulti:Object.freeze([0,1,1.5,2]),heal:.9,shield:1.5,shieldSeconds:8,stun: .45,markPerSecond:1,smallCooldown:8,ragePoint:.075});
  const factors=Object.freeze([1,1.25,1.5,1.75,2,2.5]);
  const skillCap=factors.length-1;
  const rankBudget=(amount)=>Object.freeze(factors.map((g,l)=>amount(g,l)));
@@ -146,7 +146,7 @@ const PaperHeroBudget=(()=>{
   paladinExtraGuard:1.5,
   // Five intended beneficiaries in the Paladin design; two thirds of the budget buys shields.
   paladinWard:l=>(EFFECT_BUDGET.ultimate*factors[level(l)]-(isCapstone(l)?2.4:0))*(2/3)/5,
-  paladinPulse:l=>(EFFECT_BUDGET.ultimate*factors[level(l)]-(isCapstone(l)?2.4:0))/3/5*.9/3,
+  paladinPulse:l=>(EFFECT_BUDGET.ultimate*factors[level(l)]-(isCapstone(l)?2.4:0))/3/5*.9/4,
   // Frontline plate: two eligible 0.75A hits per reference cycle; reduction contributes .30A.
   watchProcWard:l=>(factors[level(l)]-.3)/(.2*2),
   // Redirection, not stun: original authoring rate .14A/s. Avoid double charging overlapping stun seconds.
@@ -503,18 +503,18 @@ const PaperHeroBudget=(()=>{
    case 'paladin':
     mechanic=[
       '受到自身 1.6 单位内敌人的伤害降低 30%。',
-      '开战及之后每 8 秒给自己 '+pct(supportAudit.paladinGuard(l)*EFFECT_BUDGET.shield)+' 攻击力的护盾，持续 16 秒。'+(f?'同时给当前生命最低的另一名友军 '+pct(supportAudit.paladinExtraGuard*EFFECT_BUDGET.shield)+' 攻击力的护盾。':''),
-      '为全体友军给予持续 6 秒的护盾；每人固定 '+pct(supportAudit.paladinWard(l)*EFFECT_BUDGET.shield)+' 攻击力。护盾存在的每位友军每 2 秒各回复 '+pct(supportAudit.paladinPulse(l))+' 攻击力生命，最多三次。'+(f?'施加时全队无敌 2 秒。':'')
+      '开战及之后每 8 秒给自己 '+pct(supportAudit.paladinGuard(l)*EFFECT_BUDGET.shield)+' 攻击力的护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。'+(f?'同时给当前生命最低的另一名友军 '+pct(supportAudit.paladinExtraGuard*EFFECT_BUDGET.shield)+' 攻击力的护盾。':''),
+      '为全体友军给予持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'的护盾；每人固定 '+pct(supportAudit.paladinWard(l)*EFFECT_BUDGET.shield)+' 攻击力。护盾存在的每位友军每 2 秒各回复 '+pct(supportAudit.paladinPulse(l))+' 攻击力生命，最多四次。'+(f?'施加时全队无敌 2 秒。':'')
     ][i];capstone=['尚未指定额外质变','还给生命最低的另一名友军 '+pct(supportAudit.paladinExtraGuard*EFFECT_BUDGET.shield)+' 攻击力护盾','施加护盾时全队无敌 2 秒'][i];break;
    case 'nightwatch':
     mechanic=[
-      '来自自己所嘲讽敌人的伤害降低 20%。此类有效受击有 20% 概率获得 '+pct(supportAudit.watchProcWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 16 秒。',
-      '嘲讽 2 单位内最近的敌人 10 秒；成功则获得 '+pct(supportAudit.watchActiveWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 16 秒。冷却 15 秒。',
+      '来自自己所嘲讽敌人的伤害降低 20%。此类有效受击有 20% 概率获得 '+pct(supportAudit.watchProcWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。',
+      '嘲讽 2 单位内最近的敌人 10 秒；成功则获得 '+pct(supportAudit.watchActiveWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。冷却 15 秒。',
       '对自身半径 2.8 内敌人各造成 '+pct(supportAudit.watchQuake(l))+' 攻击力伤害并嘲讽 5 秒；命中前已经被嘲讽的目标额外眩晕 2.5 秒。'
     ][i];capstone='尚未指定额外质变';break;
    case 'druid':
     mechanic=[
-      '每 5 秒给最前方的友军（含自身） '+pct(supportAudit.druidWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 16 秒。'+(f?'并回复 45% 攻击力生命。':''),
+      '每 5 秒给最前方的友军（含自身） '+pct(supportAudit.druidWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。'+(f?'并回复 45% 攻击力生命。':''),
       '给最前方的友军（含自身）回复 '+pct(supportAudit.druidHeal(l))+' 攻击力生命，并施加荆棘 10 秒；被近战敌人直接击中时，荆棘反刺 '+pct(supportAudit.druidThorn(l))+' 攻击力。冷却 15 秒。'+(f?'额外给第二靠前友军荆棘，每次反刺 '+pct(supportAudit.druidExtraThorn)+'。':''),
       '全场随机缠绕最多 '+(f?5:3)+' 名敌人 '+sec(druidVines(l)[0])+'，禁普攻不禁技能。'+'每人累计受到 '+out(druidVines(l)[1])+' 攻击力的伤害。'
     ][i];capstone=['套盾时额外治疗 45% 攻击力','荆棘扩至两个最靠前友军','最多缠绕 5 人，减为 3 秒；每人的伤害固定，不随实际命中人数改变'][i];break;

@@ -1,7 +1,7 @@
 'use strict';
 const A=require('node:assert/strict'),P=require('./engine.js'),B=P.heroBudget;
 const close=(a,b)=>A.ok(Math.abs(a-b)<1e-7,a+' != '+b);
-A.deepEqual([B.EFFECT_BUDGET.hpAttackRatio,B.total('skill',0),B.total('ult',0),B.EFFECT_BUDGET.shield],[30,3,8,1.25]);
+A.deepEqual([B.EFFECT_BUDGET.hpAttackRatio,B.total('skill',0),B.total('ult',0),B.EFFECT_BUDGET.shield],[30,3,8,1.5]);
 A.deepEqual([P.heroes.paladin.hp,P.heroes.paladin.power,P.heroes.ember.hp,P.heroes.ember.power],[1088,29,450,45]);
 close(P.enemies.multiplier(15),1.182);close(P.enemies.multiplier(16),1.182);
 {
@@ -29,12 +29,12 @@ for(const [kind,mult] of [['skill',3],['ult',8]]){
 {
  const {b,u,boss}=fixture('swordsman',['swordsman','paladin','ember'],15);
  Object.assign(boss,{x:2,y:3.55,cd:0,stun:0,skill:0});b.step();
- close(boss.shield,boss.power*3*1.25);A.match(P.enemies.cards.bastion.skill.detail,/375%/);
+ close(boss.shield,boss.power*3*1.5);A.match(P.enemies.cards.bastion.skill.detail,/450%/);
 }
 {
  const {b,u}=fixture('paladin',['paladin','ember','druid']);
- u.skills[1]=1;b.step();close(u.shield,29*B.supportAudit.paladinGuard(1)*1.25*1.30);
- A.match(B.describe('paladin','skill',1).mechanic,/468.75%/);
+ u.skills[1]=1;b.step();close(u.shield,29*B.supportAudit.paladinGuard(1)*1.5*1.30);
+ A.match(B.describe('paladin','skill',1).mechanic,/562.5%/);
  A.match(B.describe('ember','skill',1).mechanic,/每颗火球造成 250%/);
  A.match(B.describe('warden','ult',5).mechanic,/1600%.*800%/);
 }
