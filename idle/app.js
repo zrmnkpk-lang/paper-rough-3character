@@ -2262,7 +2262,8 @@ document.addEventListener('click',e=>{
    if(!canRestartStage()||!D.open||D.dataset.bookDialog!=='confirm')break;
    // r is the stage-entry checkpoint; the live battle owns its own mutable units.
    // Rebuild from r, not the currently wounded actors, and keep the same enemy seed.
-   cancelAnimationFrame(tick);visited=false;D.close();selected=null;showStage(true);break;
+   // Restart returns to the deployment phase; only the Fight button starts combat.
+   cancelAnimationFrame(tick);visited=false;D.close();selected=null;render();break;
   }
   case 'exit-cover':{
    if(!r)break;
