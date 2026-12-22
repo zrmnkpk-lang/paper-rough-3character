@@ -18,9 +18,9 @@ const PaperSkillPreview=(()=>{
   'captain.skill':['assets/heroes/captain-rum-throw.webp',...['tankard','splash','bubbles'].map(x=>'assets/vfx/captain-rum/'+x+'.webp')],
   'captain.ult':['assets/combat-vfx/captain-fleet-hull.webp',...['tankard','splash','bubbles'].map(x=>'assets/vfx/captain-rum/'+x+'.webp')],
   'hunter.ult':['assets/heroes/hunter-rain-release.webp'],
-  'alchemist.main':['live-vfx-alchemy.js'],
-  'alchemist.skill':['live-vfx-alchemy.js'],
-  'alchemist.ult':['live-vfx-alchemy.js'],
+  'alchemist.main':['live-vfx-alchemy.js','assets/vfx/alchemy-fluid-v5.webp'],
+  'alchemist.skill':['live-vfx-alchemy.js','assets/vfx/alchemy-fluid-v5.webp'],
+  'alchemist.ult':['live-vfx-alchemy.js','assets/vfx/alchemy-fluid-v5.webp'],
   'tinkerer.skill':['assets/constructs/guard.webp'],
   'tinkerer.ult':['assets/constructs/tower.webp']
  };

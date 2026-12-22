@@ -104,6 +104,44 @@
  const age=(p,start,end)=>clamp((p-start)/(end-start)),ease=u=>1-(1-u)**3;
  const bell=p=>Math.sin(clamp(p)*Math.PI),dry=u=>1-u*u*(3-2*u);
  const bombPig=['100,221,203','26,67,79','231,255,222'], emberPig=['255,158,65','112,42,51','255,242,164'];
+ const plate=new Image();plate.src='assets/vfx/alchemy-fluid-v5.webp';
+ const rowOf=col=>col===bombPig?5:col===emberPig?6:Math.max(0,keys.findIndex(k=>pigment[k]===col));
+ function paint(c,i,row,x,y,w,h,a,alpha,flip=false){
+  if(w<.45||h<.45||alpha<.012||!plate.naturalWidth)return;
+  c.save();c.translate(x,y);c.rotate(a);if(flip)c.scale(-1,1);c.globalAlpha*=clamp(alpha);
+  c.drawImage(plate,i*144,row*144,144,144,-w/2,-h/2,w,h);c.restore();
+ }
+ function wetSheet(c,x,y,b,rx,ry,p,seed,col,n){
+  if(p<=0||p>=1)return;const v=ease(p),lift=bell(p)**.68;
+  for(let i=0;i<n;i++){
+   const r=rand(seed+i*37),q=rand(seed+i*17+33),a=rand(seed+i*83+12)*T,t=age(p,.02+.16*q,.62+.37*r);if(t<=0||t>=1)continue;
+   const dir=Math.cos(a),dx=dir*rx*(.08+.57*r)*v,dy=Math.sin(a)*ry*(.1+.62*q)*v,h=b*(.28+.81*r)*lift*(1-t*.23),w=b*(.23+.40*q)*v,angle=dir*(.17+.67*q)*ease(t);
+   paint(c,i%2,rowOf(col),x+dx+Math.sin(angle)*h*.36,y+dy-h*.39,w,h,angle,dry(p)*(.81+.15*q),r>.5);
+  }
+ }
+ function wetGround(c,x,y,rx,ry,p,seed,col,n){
+  if(p<=0||p>=1)return;const v=ease(age(p,0,.64)),fade=dry(age(p,.60,1));
+  for(let i=0;i<n;i++){
+   const r=rand(seed+33*i),a=rand(seed+i*75+18)*T,d=i?(.13+.73*r)*v:0;
+   const dx=Math.cos(a)*rx*d,dy=Math.sin(a)*ry*d,w=rx*(i?.09+.18*r:.75)*v,h=ry*(i?.12+.23*r:.85)*v;
+   paint(c,i%2?4:6,rowOf(col),x+dx,y+dy,w,h,Math.sin(a)*.18,fade*(i?.77:.86),r>.5);
+  }
+ }
+ function vapor(c,x,y,b,rx,ry,p,seed,col,n){
+  if(p<=0||p>=1)return;
+  for(let i=0;i<n;i++){
+   const r=rand(seed+i*11),q=rand(seed+i*21+77),a=i*2.39996+q,u=age(p,.08+r*.17,.61+q*.37);if(u<=0||u>=1)continue;
+   const dx=Math.cos(a)*rx*(.10+.44*q)*ease(u)+b*u*u*.19,dy=Math.sin(a)*ry*.24-b*u*(.28+.85*r),size=b*(.18+u*.73)*(.82+.47*q);
+   paint(c,2+i%2,rowOf(col),x+dx,y+dy,size*1.23,size*(1.02+.41*u),r*1.6+u*(q-.5),bell(u)**.69*.76,!!(i%2));
+  }
+ }
+ function spray(c,x,y,b,rx,ry,p,seed,col,n){
+  for(let i=0;i<n;i++){
+   const q=rand(seed+i*41),r=rand(seed+i*67+30),a=rand(seed+91*i+4)*T,u=age(p,.03+.15*q,.59+.39*r);if(u<=0||u>=1)continue;
+   const v=(.22+.77*r)*ease(u),z=b*(.21+.94*q)*4*u*(1-u),s=b*(.022+.049*r)*(1-u*.20),angle=Math.atan2(Math.cos(a)*(.10+(1-u)*.89),1.6*u-.75);
+   paint(c,5,rowOf(col),x+Math.cos(a)*rx*v,y+Math.sin(a)*ry*v-z,s,s*(1.13+1.18*Math.abs(.5-u)),angle,dry(u)*.97);
+  }
+ }
  function polygon(c,pts,col,alpha,rim,w){
   c.beginPath();c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);c.closePath();
   c.fillStyle=rgba(col,alpha);c.fill();if(rim&&w){c.strokeStyle=rgba(rim,alpha*.78);c.lineWidth=w;c.stroke()}
@@ -173,7 +211,14 @@
    const angle=i*T/n+rand(seed+97+i)*.73,s=b*(.028+k*.054)*(1-t*.45),r=(.42+.65*k)*(1-(1-t)**1.6),
     xx=x+Math.cos(angle)*rx*r,yy=y+Math.sin(angle)*ry*r-b*(.42+.68*k)*4*t*(1-t);
    const alpha=dry(t)*.93;
-   c.save();c.translate(xx,yy);c.rotate(angle+t*(k-.4)*9);
+   c.save();c.translate(xx,yy);const rotation=angle+t*(k-.4)*9;c.rotate(rotation);
+   if(plate.naturalWidth){
+    const facet=Math.cos(rotation*2.2),face=Math.abs(facet),w=s*(.10+.29*face);
+    c.beginPath();c.moveTo(-s*.91,0);c.quadraticCurveTo(-s*.20,-w*.62,s*.67,-w*.88);
+    c.lineTo(s*.36,w);c.lineTo(-s*.70,w*.65);c.closePath();
+    const film=c.createLinearGradient(-s,-w,s,w);film.addColorStop(0,rgba('84,111,106',alpha*.49));film.addColorStop(.47,rgba('208,224,217',alpha*(.26+.59*face)));film.addColorStop(1,rgba('111,132,125',alpha*.38));
+    c.fillStyle=film;c.fill();stroke(c,-s*.68,0,s*.49,-w*.75,'244,244,223',Math.max(.52,b*.010),alpha*(.17+.80*Math.max(0,facet)**8));c.restore();continue;
+   }
    polygon(c,[[-s*1.4,-s*.15],[s*.43,-s*.48],[s*.72,s*.64]],col[1],alpha,col[2],Math.max(.55,b*.009));
    stroke(c,-s*1.3,-s*.14,s*.35,-s*.42,col[2],Math.max(.6,s*.23),alpha);c.restore();
   }
@@ -210,6 +255,11 @@
    if(type==='toxin'){ // slow buoyant translucent bubbles, hoop specular, mobile keeps 4.
     const life=age(p,k*.19,.78+.21*k);if(life>=1||!life)continue;
     const cy=yy-b*(.04+life*(.44+.55*k)),s=b*(.055+.09*k)*bell(life)**.55;
+    if(plate.naturalWidth){
+     paint(c,5,rowOf(col),xx,cy,s*1.75,s*(1.76+.12*Math.sin(p*8+i)),dir*.19,alpha*.94);
+     if(i%2===0)paint(c,3,rowOf(col),xx+s,cy-s*.72,s*4.4,s*3.3,i*.8+p*.24,alpha*.54);
+     continue;
+    }
     glow(c,xx,cy,s*1.7,s*1.35,col[0],alpha*.41);ellipse(c,xx,cy,s,s,col[1],alpha*.64);
     c.beginPath();c.arc(xx,cy,s,-2.85,-.53);c.strokeStyle=rgba(col[2],alpha*.90);c.lineWidth=Math.max(.7,s*.16);c.stroke();
    }else if(type==='adhesive'){ // two points move apart, pulling a thinning gum filament.
@@ -235,6 +285,14 @@
   const col=pigment[f.potion]||pigment.corrosive,b=f.body,[x,floor]=f.p,y=Number.isFinite(f.to?.[1])?f.to[1]:floor-b*.43;
   // At the actual struck body first; the low residue stays at the sampled foot position.
   const k=f.key||0,rx=b*.65,ry=b*.25;
+  if(plate.naturalWidth){
+   wetGround(c,x,floor,rx,ry,age(p,.25,1),k,col,f.low?4:8);
+   wetSheet(c,x,y,b*.72,rx*.94,ry*.75,age(p,0,.47),k,col,f.low?4:7);
+   shards(c,x,y,b*.76,rx,ry,p,k+14,col,f.low?3:6);
+   spray(c,x,y,b*.81,rx,ry,p,k+61,col,f.low?7:15);
+   if(!f.still)vapor(c,x,y,b*.65,rx,ry,age(p,.06,.95),k,col,f.low?2:4);
+   reaction(c,f,x,y,age(p,.12,.96),col,f.potion);return;
+  }
   stains(c,x,floor,rx,ry,age(p,.30,1),k,col,f.low?3:5);
   const flash=1-age(p,0,.15);
   if(flash>0){glow(c,x,y,b*.42,b*.30,col[0],flash*.73);gleam(c,x,y,b*.24*flash,col[2],flash*.93)}
@@ -245,6 +303,18 @@
  }
  function explosion(c,f,p){
   const [x,y]=f.p,b=f.body,rx=f.rX,ry=f.rY,k=f.key||0,low=f.low,still=f.still;
+  if(plate.naturalWidth){
+   wetGround(c,x,y,rx,ry,age(p,.06,1),k,bombPig,low?8:16);
+   if(!still)vapor(c,x,y,b,rx,ry,p,k,bombPig,low?7:17);
+   wetSheet(c,x,y,b*(still?.78:1.45),rx,ry,age(p,.008,.58),k,bombPig,low?7:12);
+   wetSheet(c,x,y,b*.96,rx*.64,ry*.67,age(p,.04,.47),k+67,emberPig,low?3:6);
+   const hot=bell(age(p,0,.17));if(hot>0){glow(c,x,y-b*.1,b*.48,b*.34,emberPig[0],hot*.63);glow(c,x-b*.06,y-b*.14,b*.24,b*.16,emberPig[2],hot*.59)}
+   shards(c,x,y-b*.04,b,rx,ry,p,k+38,bombPig,low?7:13);
+   spray(c,x,y,b*1.16,rx,ry,p,k+74,bombPig,low?16:42);
+   spray(c,x,y,b*.82,rx*.9,ry*.91,p,k+5,emberPig,low?6:16);
+   if(!still)vapor(c,x,y,b*.50,rx*.80,ry*.79,age(p,.20,1),k+89,emberPig,low?2:5);
+   return;
+  }
   stains(c,x,y,rx,ry,age(p,.10,1),k,bombPig,low?5:10);
   // Dark volume before the luminous ejection gives the blast a readable edge on pale paper.
   const core=bell(age(p,0,.20));if(core>0){glow(c,x,y-b*.14,b*.96,b*.68,emberPig[1],core*.85);glow(c,x,y-b*.17,b*.68,b*.47,emberPig[0],core);gleam(c,x,y-b*.19,b*.48*core,emberPig[2],core)}
