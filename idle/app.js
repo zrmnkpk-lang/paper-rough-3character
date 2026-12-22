@@ -1505,7 +1505,7 @@ function feedback(e){
   const snapshot=opts.p??xy(u===a?e.src:e.dst),from=opts.from??xy(e.src),to=opts.to??xy(e.dst);
   const dir=opts.dir||Math.sign(to[0]-from[0])||1;
   const anchor=opts.follow===false?null:opts.anchor;
-  scheduled.push({at:when,inkEnd:opts.lingering?0:when+Math.min(1.18,seconds),draw:t=>{
+  scheduled.push({at:when,inkEnd:opts.lingering?0:when+(opts.fullTail?seconds:Math.min(1.18,seconds)),draw:t=>{
    PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,active:opts.active,replace:opts.replace,settle:opts.settle,screen:opts.screen,overscan:opts.overscan||action==='ult',moving:opts.moving,radius:opts.radius,worldLength:opts.worldLength,worldWidth:opts.worldWidth,actorKey:u.key,size:u.ally?(bodySize[u.id]||1):1,
     cue,id:a.id,potion:opts.potion,bonus:opts.bonus,key:(e.cast||0)*641+u.key*7+(e.index??e.step??0),finish:!opts.lingering,t,end:t+seconds});
   }});
@@ -1679,14 +1679,14 @@ function feedback(e){
  }
  if(kind==='alchemyApply'){
   // The Lv.5 blast applies all recipes at once: one shared impact per enemy, not five full-screen splashes.
-  if(action!=='ult')ink('alchemy-apply',q,.86,{p:where,to:chest(where,q),potion:e.potion,follow:false},at);
+  if(action!=='ult')ink('alchemy-apply',q,1.08,{p:where,to:chest(where,q),potion:e.potion,follow:false},at);
   ink('alchemy-potion-hold',q,Math.max(.12,(e.until||at+.65)-at),{
    potion:e.potion,anchor:()=>xy(q),active:()=>q.hp>0&&q.alchemyEffects?.[e.potion]?.until>b.time,
    replace:'alchemy-pot:'+q.key+':'+e.potion,lingering:true
   },at);
   return;
  }
- if(kind==='alchemyBlast'){ink('alchemy-blast',q,1.34,{p:where,radius:e.radius,follow:false},at);return;}
+ if(kind==='alchemyBlast'){ink('alchemy-blast',q,2.05,{p:where,radius:e.radius,follow:false,fullTail:true},at);return;}
  if(kind==='alchemyRefund'){ink('alchemy-refund',q,.62,{anchor:()=>xy(q),active:()=>q.hp>0},at);return;}
  if(kind==='alchemyDrain'){ink('alchemy-coolant-tick',q,.40,{anchor:()=>xy(q),active:()=>q.hp>0,replace:'alchemy-drain:'+q.key},at);return;}
  if(kind==='alchemyBrew')return;

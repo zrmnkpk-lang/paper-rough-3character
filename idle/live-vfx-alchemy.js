@@ -301,18 +301,62 @@
   drops(c,x,y,b*.76,rx,ry,p,k+61,col,f.low?4:9);
   reaction(c,f,x,y,age(p,.12,.96),col,f.potion);
  }
+ // The accelerating fluid front maps to the same 2-unit projected ellipse as damage.
+ // Independent, tinted splashes, not a drawn circular radius indicator.
+ // Textured gas lobes overlap at different projected radii. Rapid pressure expansion,
+ // chromatic scattering, then dissipation; no thin perimeter outline.
+ function blastCloud(c,x,y,b,rx,ry,sec,seed,low){
+  const n=low?10:21;
+  for(let i=0;i<n;i++){
+   const q=rand(seed+39*i+13),r=rand(seed+59*i+87),co=pigment[keys[i%keys.length]],
+    t=age(sec,.015+q*.05,.70+r*.40);if(t<=0||t>=1)continue;
+   const a=i*2.39996+q*.37,reach=(.27+r*.56)*ease(Math.min(1,t*2.5)),
+    dx=Math.cos(a)*rx*reach,dy=Math.sin(a)*ry*reach,
+    h=b*(.42+.45*r)*Math.min(1,t*6)*(1+t*.23),w=h*(1.07+.53*q),
+    fade=Math.min(1,t*7)*dry(age(t,.38,1));
+   paint(c,2+i%2,rowOf(co),x+dx,y+dy-b*(.10+t*.39)*(1-reach*.45),w,h,r*2.4,fade*.93,i%2===1);
+   if(i%3===0&&sec<.36)glow(c,x+dx,y+dy-b*.13,w*.47,h*.32,co[0],fade*.44*(1-sec/.36));
+  }
+ }
+ function blastFront(c,x,y,b,rx,ry,sec,seed,low){
+  const n=low?12:25;
+  for(let i=0;i<n;i++){
+   const q=rand(seed+i*31+9),r=rand(seed+i*47+23),delay=.015+q*.055,
+    t=age(sec,delay,.40+r*.13);if(t<=0||t>=1)continue;
+   const a=i*2.39996+q*.55,co=pigment[keys[i%keys.length]],reach=.08+Math.min(1,t*2.25)*(.47+r*.43),
+    dx=Math.cos(a)*rx*reach,dy=Math.sin(a)*ry*reach,
+    up=b*(.10+.24*q)*Math.sin(t*Math.PI),dir=Math.atan2(-Math.cos(a)*rx,Math.sin(a)*ry),
+    width=b*(.27+.25*r),height=b*(.44+.29*q),fade=Math.min(1,t*7)*dry(age(t,.53,1));
+   paint(c,i%2,rowOf(co),x+dx,y+dy-up,width,height,dir,fade*.96,i%2===0);
+   const sx=b*(.055+.025*q);
+   paint(c,5,rowOf(co),x+dx,y+dy-up*.65,sx,sx*1.35,dir,fade);
+   const a2=a+(r-.5)*.13,reach2=Math.min(.98,reach+.07);
+   paint(c,5,rowOf(co),x+Math.cos(a2)*rx*reach2,y+Math.sin(a2)*ry*reach2-up*.35,sx*.65,sx,dir,fade*.92);
+  }
+ }
  function explosion(c,f,p){
   const [x,y]=f.p,b=f.body,rx=f.rX,ry=f.rY,k=f.key||0,low=f.low,still=f.still;
   if(plate.naturalWidth){
+   // Blast expands quickly; the remaining duration is colored vapor, falling droplets and wet residue.
+   const sec=p*f.duration,impact=age(sec,0,.70),drift=age(sec,.17,f.duration);
    wetGround(c,x,y,rx,ry,age(p,.06,1),k,bombPig,low?8:16);
-   if(!still)vapor(c,x,y,b,rx,ry,p,k,bombPig,low?7:17);
-   wetSheet(c,x,y,b*(still?.78:1.45),rx,ry,age(p,.008,.58),k,bombPig,low?7:12);
-   wetSheet(c,x,y,b*.96,rx*.64,ry*.67,age(p,.04,.47),k+67,emberPig,low?3:6);
-   const hot=bell(age(p,0,.17));if(hot>0){glow(c,x,y-b*.1,b*.48,b*.34,emberPig[0],hot*.63);glow(c,x-b*.06,y-b*.14,b*.24,b*.16,emberPig[2],hot*.59)}
-   shards(c,x,y-b*.04,b,rx,ry,p,k+38,bombPig,low?7:13);
-   spray(c,x,y,b*1.16,rx,ry,p,k+74,bombPig,low?16:42);
-   spray(c,x,y,b*.82,rx*.9,ry*.91,p,k+5,emberPig,low?6:16);
-   if(!still)vapor(c,x,y,b*.50,rx*.80,ry*.79,age(p,.20,1),k+89,emberPig,low?2:5);
+   for(let i=0;i<keys.length;i++){
+    const a=i*2.39996+k*.07+1.33,co=pigment[keys[i]],xx=x+Math.cos(a)*rx*.45,yy=y+Math.sin(a)*ry*.45,seed=k+i*113;
+    wetGround(c,xx,yy,rx*.40,ry*.40,age(sec,.24+i*.015,f.duration),seed,co,low?2:4);
+    if(!still)vapor(c,xx,yy,b*.78,rx*.42,ry*.42,age(sec,.12+i*.027,f.duration),seed,co,low?2:5);
+    wetSheet(c,x,y,b*(still?.90:1.50),rx,ry,age(sec,.012+i*.016,.52+i*.025),seed,co,low?3:5);
+    spray(c,x,y,b*1.12,rx,ry,age(sec,.03+i*.018,Math.min(f.duration,1.25+i*.08)),seed,co,low?5:10);
+   }
+   if(!still)vapor(c,x,y,b,rx,ry,drift,k,bombPig,low?4:11);
+   blastCloud(c,x,y,b,rx,ry,sec,k+270,low);
+   const flash=1-age(sec,.035,.34);
+   if(flash>0){
+    glow(c,x,y-b*.10,b*.83,b*.51,emberPig[0],flash*.78);
+    glow(c,x,y-b*.15,b*.45,b*.27,white,flash*.95);
+    for(let i=0;i<5;i++){const a=i*T/5,co=pigment[keys[i]];glow(c,x+Math.cos(a)*rx*.12,y+Math.sin(a)*ry*.12-b*.12,b*.35,b*.26,co[0],flash*.60)}
+   }
+   blastFront(c,x,y,b,rx,ry,sec,k,low);
+   shards(c,x,y-b*.04,b,rx,ry,impact,k+38,bombPig,low?8:16);
    return;
   }
   stains(c,x,y,rx,ry,age(p,.10,1),k,bombPig,low?5:10);
