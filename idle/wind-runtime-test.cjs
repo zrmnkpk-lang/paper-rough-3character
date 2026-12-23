@@ -30,10 +30,10 @@ function scene({lead='stormcaller',levels=[1,1,1]}={}){
 {
  const {b,u,foes,run,cast}=scene({lead:'cleric',levels:[5,1,1]});
  const q=foes[0];const ev=cast('basic');const eff=ev.find(e=>e.kind==='attackSlow');
- assert.equal(eff?.v,q.key);close(q.attackSlow-b.time,5);close(q.timed.attackSlow[0].strength,.225);
+ assert.equal(eff?.v,q.key);close(q.attackSlow-b.time,5);close(q.timed.attackSlow[0].strength,wind.attackSlow[5]);
  close(q.timed.rageSuppressed[0].strength,3);
  const before=q.rage;run(1);close(q.rage-before,1.5,'natural +4.5 minus 3');
- q.cd=0;q.skill=200;q.rage=0;run(.05);close(q.cd,Math.max(q.delay/(1-.225),.8));
+ q.cd=0;q.skill=200;q.rage=0;run(.05);close(q.cd,Math.max(q.delay/(1-wind.attackSlow[5]),.8));
  assert.ok(u.hp>0);
 }
 {
@@ -97,3 +97,11 @@ for(let rank=0;rank<=5;rank++){
  hits.forEach(e=>close(-e.delta,u.power*[2,2.5,3,3.5,4,4][rank]));
 }
 console.log('All six ranks: fixed per-target gust damage from 200% base, capstone rage drain.');
+
+for(let rank=0;rank<=5;rank++){
+ const {u,foes,cast,run}=scene({lead:'cleric',levels:[rank,1,1]});
+ const q=foes[0],ev=cast('basic');assert(ev.some(e=>e.kind==='attackSlow'&&e.v===q.key));
+ close(q.timed.attackSlow[0].strength,[.30,.375,.4375,.50,.5625,.5625][rank]);
+ q.cd=0;q.skill=200;q.rage=0;run(.05);close(q.cd,Math.max(q.delay/(1-wind.attackSlow[rank]),.8));
+}
+console.log('Wind slow base 30% / all ranks, actual attack intervals verified');

@@ -41,7 +41,7 @@ const PaperHeroBudget=(()=>{
   clericHealTick:1,clericCapHealBonus:.15,clericLeaderTimes:Object.freeze([30,45]),clericLeaderRatio:.50,tinkererLeaderShield:.25,emberLeaderRage:1,axemanLeaderMarkBonus:.30,
  });
  const wind=Object.freeze({
-  openingSeconds:6,openingRate:.15,passiveSeconds:5,attackSlow:Object.freeze([.12,.15,.175,.20,.225,.225]),
+  openingSeconds:6,openingRate:.15,passiveSeconds:5,attackSlow:Object.freeze([.30,.375,.4375,.50,.5625,.5625]),
   rageSuppression:3,gustDamage:EFFECT_BUDGET.activeSkill*(2/3),gustLength:3,gustWidth:2,gustSpeed:8,gustPush:2,gustDrain:30,
   vortexRadius:3,vortexSeconds:2,vortexPull:1,vortexPullTick:.1,vortexTick:.5,vortexTickDamage:.16,
   vortexDrain:30,vortexDrainPlus:50,vortexExtra:3,vortexStun:3,
@@ -76,8 +76,9 @@ const PaperHeroBudget=(()=>{
   names:Object.freeze({corrosive:'蚀盾药剂',toxin:'毒性药剂',adhesive:'粘着药剂',frailty:'腐蚀药剂',coolant:'冷却药剂'}),
   potionSeconds:10,rageRefund:20,
   shieldReduction:Object.freeze([.5,.5,.55,.60,.65,.65]),
-  toxinDamage:Object.freeze([.12,.12,.16,.20,.24,.24].map(v=>v*dotPremium(10))),
-  speedReduction:Object.freeze([.15,.15,.20,.25,.30,.30]),
+  // Delivered poison tick (includes duration premium); 10-second potion duration remains unchanged.
+  toxinDamage:Object.freeze([.20,.20,4/15,1/3,.40,.40]),
+  speedReduction:Object.freeze([.30,.30,.40,.50,.60,.60]),
   basicReduction:Object.freeze([.5,.5,.55,.60,.65,.65]),
   rageDrain:Object.freeze([2,2,2.5,3,3.5,3.5]),
   smallCooldown:Object.freeze([10,10,9,8,7,7]),smallBottles:3,capstoneBottles:4,

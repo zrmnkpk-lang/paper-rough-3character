@@ -94,3 +94,19 @@ for(const lead of ['alchemist','cleric']){
  run(10);for(const v of Object.values(q.alchemyEffects))near(v.left,0);
 }
 console.log('Alchemy: no idle stock, one matching basic flask and hit, all 5 colors, skill throws distinct/overlapping aims simultaneously across the field, unchanged blast/refund/statuses.');
+
+// The base potion tick and adhesive magnitude are delivered by the actual hit pipeline.
+a.equal(C.potionSeconds,10);near(C.toxinDamage[0],.20);near(C.speedReduction[0],.30);
+for(const type of ['toxin','adhesive']){
+ let tested=false;
+ for(let seed=1;seed<=64&&!tested;seed++){
+  const {u,foes,cast,run}=scene({lead:'cleric',levels:[0,0,0],seed});
+  cast('basic');const log=run(.8),ev=log.find(e=>e.kind==='alchemyApply'&&e.potion===type);if(!ev)continue;
+  const q=foes.find(q=>q.key===ev.v);a.ok(q?.alchemyEffects[type]);
+  if(type==='toxin'){const hp=q.hp;const tick=run(1).filter(e=>e.kind==='hit'&&e.dot&&e.v===q.key);a.equal(tick.length,1);near(hp-q.hp,u.power*.20);}
+  else{q.reach=.1;q.cd=99;const y=q.y;run(.05);near(q.y-y,.05*1.45*.70);q.reach=20;q.cd=0;q.skill=200;q.rage=0;run(.05);near(q.cd,Math.max(.8,q.delay/.70));}
+  tested=true;
+ }
+ a.ok(tested,type+' base potion was applied');
+}
+console.log('Alchemy base toxin 20% per second and adhesive 30% real attack/move speed verified');
