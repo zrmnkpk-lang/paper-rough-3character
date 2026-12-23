@@ -48,7 +48,7 @@ const PaperSkillCopy=(()=>{
  Z(`闪至生命值最低的敌人身后，提升自身${p(t.wardenHaste)}攻击速度，持续${t.wardenHasteSeconds}秒。`,`Blink behind the lowest-HP enemy and gain ${p(t.wardenHaste)} attack speed for ${t.wardenHasteSeconds}s.`),
  Z(`闪至生命值最低的敌人身后，以暗影双刃造成${p(b.total('ult',Math.min(4,l)))}攻击力的伤害。`,`Blink behind the lowest-HP enemy and strike for ${p(b.total('ult',Math.min(4,l)))} ATK damage.`)],
  hunter:[
- Z(`普攻暴击率为${p(t.basicCrit(l))}，暴击伤害为${p(t.basicCritMultiplier)}；技能暴击率为${p(t.crit[l])}，暴击伤害为${p(t.critMultiplier)}。`,`Basic attacks have ${p(t.basicCrit(l))} critical chance and ${p(t.basicCritMultiplier)} critical damage. Skills have ${p(t.crit[l])} critical chance and ${p(t.critMultiplier)} critical damage.`),
+ Z(`普攻、技能和终结技共用${p(t.critChance(l))}暴击率，暴击造成${p(t.critMultiplier)}伤害。`,`Basic attacks, skills and ultimates share ${p(t.critChance(l))} critical chance and deal ${p(t.critMultiplier)} damage on a critical hit.`),
  Z(`射出贯穿箭矢，对路径上的敌人各造成${p(b.hunterPierceDamage(l))}攻击力的伤害。`,`Fire a piercing arrow that deals ${p(b.hunterPierceDamage(l))} ATK damage to each enemy in its path.`),
  Z(`射出${r.hunterArrowCount}支箭矢，分别追击敌人，每支造成${p(b.hunterRainDamage(l))}攻击力的伤害。`,`Rain down ${r.hunterArrowCount} arrows, each dealing ${p(b.hunterRainDamage(l))} ATK damage to its target.`)],
  ember:[

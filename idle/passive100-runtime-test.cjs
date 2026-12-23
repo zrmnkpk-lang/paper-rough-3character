@@ -27,10 +27,10 @@ let normal=0,crit=0;
 for(let seed=1;seed<=72;seed++){
  const {start,u}=setup('hunter',seed);
  const e=start().find(e=>e.kind==='hit'&&e.u===u.key);
- if(e.amount===300)crit++;else if(e.amount===100)normal++;else assert.fail(e.amount);
+ if(e.amount===200)crit++;else if(e.amount===100)normal++;else assert.fail(e.amount);
 }
 assert.ok(normal>0&&crit>0);
-close(P.heroBudget.duo.basicCrit(0)*(P.heroBudget.duo.basicCritMultiplier-1),1);
-assert.equal(P.heroBudget.duo.crit[0],.15);
+close(P.heroBudget.duo.basicCrit(0)*(P.heroBudget.duo.basicCritMultiplier-1),.5);
+assert.equal(P.heroBudget.duo.crit[0],.5);
 assert.equal(P.heroBudget.effectScale('basic'),1,'ordinary attacks do not inherit the passive budget');
-console.log('100% passive budget checked in actual Cleric healing, two Ember ticks, Witchdoctor stack and Hunter basic crit.');
+console.log('Passive budgets checked in actual Cleric healing, Ember ticks, Witchdoctor stack; Hunter follows the shared 50% / 200% critical stat.');

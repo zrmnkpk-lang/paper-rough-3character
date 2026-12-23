@@ -681,11 +681,10 @@ const Paper = (() => {
     if(u.ally&&r.lead==='axeman'&&q.marked>t)x*=1+rules.axemanLeaderMarkBonus;
     const archer=members(u.ally).find(a=>a.id==='hunter');
     const shared=archer&&is5(archer.skills[0])&&members(u.ally).filter(q=>q!==archer).sort((a,b)=>b.power-a.power||a.key-b.key)[0]===u;
-    const hunterBasic=u.ally&&u.id==='hunter'&&kind==='basic';
-    const crit=(hunterBasic?heroBudget.duo.basicCrit(p):u.id==='hunter'?heroBudget.duo.crit[level(p)]:shared?rules.hunterAllyCrit:0)+(options.critBonus??0);
+    const crit=Math.min(1,(u.id==='hunter'?heroBudget.duo.critChance(p):shared?rules.hunterAllyCrit:0)+(options.critBonus??0));
     const rolled=crit>0&&combatRng()<crit;
     const before=q.hp;
-    const dealt=damage(u,q,x*(rolled?(hunterBasic?heroBudget.duo.basicCritMultiplier:heroBudget.duo.critMultiplier):1),{...options,critical:rolled});
+    const dealt=damage(u,q,x*(rolled?heroBudget.duo.critMultiplier:1),{...options,critical:rolled});
     if(rolled&&dealt>0)emit('crit',u,q,dealt,0,{projectileResolved:options.projectileResolved??false});
     if(options.onDamage&&dealt>0)options.onDamage(q);
     // Attribute borrowed poison to the Witch Doctor so Venom Burst can settle it.

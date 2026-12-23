@@ -10,7 +10,7 @@ const PaperEnglishHeroes=(()=>{
   const r=b.rules;
   const rows={
    warden:['','',''],
-   hunter:[()=> 'Skill critical chance: '+pct(b.duo.crit[l])+'.','',''],
+   hunter:['','',''],
    ember:[()=> 'Burn from skill damage: '+pct(b.emberBurnRatio(l,'skill'))+' of effective damage.',()=> 'Up to '+r.emberOrbCount+' fireballs; secondary target radius '+r.emberOrbRadius+'.',()=> 'Wave width: '+r.emberWaveWidth+'.'],
    paladin:[()=> 'Nearby radius: '+r.paladinGuardRadius+'.','',''],
    gunslinger:['',()=> 'Shield damage: '+pct(b.gunslinger.shieldMultiplier)+' of normal damage.',''],

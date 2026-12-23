@@ -23,7 +23,9 @@ const PaperHeroBudget=(()=>{
  const attackPassive=l=>EFFECT_BUDGET.passivePerBasic*factors[Math.min(4,level(l))];
  const clericBasicHeal=l=>attackPassive(l)*EFFECT_BUDGET.heal;
  const stealthSeconds=6,stealthRate=remaining=>Math.max(0,Math.min(stealthSeconds,Math.ceil(remaining-1e-8)))/10;
- const duo=Object.freeze({stealthSeconds,stealthRate,crit:Object.freeze([.15,.1875,.225,.2625,.30,.30]),dodge:.25,critMultiplier:1.5,basicCrit:l=>Math.min(1,attackPassive(l)/2),basicCritMultiplier:3,hunterHaste:.20,hunterHasteSeconds:8,pierceHalfWidth:.34,wardenHaste:.25,wardenHasteSeconds:5});
+ // One critical stat for all direct hits. Preserve the passive rank curve.
+ const hunterCritRates=Object.freeze(factors.map((_,l)=>Math.min(1,attackPassive(l)/2))),hunterCritChance=l=>hunterCritRates[level(l)],criticalMultiplier=2;
+ const duo=Object.freeze({stealthSeconds,stealthRate,critChance:hunterCritChance,critMultiplier:criticalMultiplier,crit:hunterCritRates,basicCrit:hunterCritChance,basicCritMultiplier:criticalMultiplier,dodge:.25,hunterHaste:.20,hunterHasteSeconds:8,pierceHalfWidth:.34,wardenHaste:.25,wardenHasteSeconds:5});
  const gunslinger=Object.freeze({
   extraReach:1,benchmark:5,maxBonus:.15,heatCap:100,heat:Object.freeze({basic:15,skill:20,ult:25}),
   attackRate:.5,cooling:Object.freeze([7,7,6,4,3,2]),shieldMultiplier:2,woundSeconds:5,
@@ -522,7 +524,7 @@ const PaperHeroBudget=(()=>{
      '狙击全场当前生命值最低的敌人，造成 '+pct(total('ult',l))+' 攻击力的伤害。命中存活目标后施加 '+sec(gunslinger.woundSeconds)+' 重伤：无法获得治疗或新护盾。'
     ][i];capstone='';break;
    case 'hunter':
-    mechanic=['普攻暴击率 +'+pct(duo.basicCrit(l))+'，普攻暴击伤害 300%；主动技能暴击率 '+pct(duo.crit[l])+'、暴击伤害 150%。'+(f?'攻击力最高的其他存活友军也获得 +15% 暴击率。':''),
+    mechanic=['普攻、技能和终结技共用 '+pct(duo.critChance(l))+' 暴击率，暴击造成 '+pct(duo.critMultiplier)+' 伤害。'+(f?'攻击力最高的其他存活友军也获得 +15% 暴击率。':''),
      '沿直线释放贯穿箭，对接触到的敌人各造成 '+pct(hunterPierceDamage(l))+' 攻击力的伤害。冷却 8 秒。'+(f?'命中的敌人额外眩晕 2 秒。':''),
      '向空中发射 '+rules.hunterArrowCount+' 支箭，每支造成 '+pct(hunterRainDamage(l))+' 攻击力的伤害。'+(f?'每支箭额外获得 20 个百分点的暴击率。':'')][i];
     capstone=['其他攻击力最高友军获得 15% 暴击率','命中眩晕 2 秒','箭雨每箭额外 +20 个百分点暴击率'][i];break;
@@ -649,7 +651,7 @@ const PaperHeroBudget=(()=>{
   const W=windUltParts(l),D=druidVines(l),C=chordNote(l);
   const table={
    warden:[[P('闪避率',duo.dodge)],[P('攻速',duo.wardenHaste)],[P('伤害',total('ult',Math.min(4,l)))]],
-   hunter:[[P('普攻暴击率',duo.basicCrit(l)),P('普攻暴伤',duo.basicCritMultiplier)],[P('伤害',hunterPierceDamage(l))],[P('每箭伤害',hunterRainDamage(l))]],
+   hunter:[[P('暴击率',duo.critChance(l)),P('暴击伤害',duo.critMultiplier)],[P('伤害',hunterPierceDamage(l))],[P('每箭伤害',hunterRainDamage(l))]],
    ember:[[P('普攻灼烧总伤害',emberBurnRatio(l,'basic'))],[P('每颗火球伤害',emberOrbDamage(l))],[P('火浪伤害',emberWaveDamage(l))]],
    paladin:[[P('近身减伤',rules.paladinGuardReduction)],[P('自身护盾',supportAudit.paladinGuard(l)*EFFECT_BUDGET.shield)],[P('每人护盾',supportAudit.paladinWard(l)*EFFECT_BUDGET.shield),P('每次治疗',supportAudit.paladinPulse(l))]],
    gunslinger:[[N('过热时间',gunslinger.cooling[l],' 秒')],[P('伤害',total('skill',l))],[P('伤害',total('ult',l))]],
@@ -672,7 +674,7 @@ const PaperHeroBudget=(()=>{
   // than falsely displaying them using this skill's level.
   const extra={
    warden:[[],[],f?[P('追加斩伤害',total('ult',4)*.5),N('最多追加',1,' 次')]:[]],
-   hunter:[[P('技能暴击率',duo.crit[l]),P('技能暴伤',duo.critMultiplier),...(f?[P('友军额外暴击率',rules.hunterAllyCrit)]:[])],[N('贯穿宽度',duo.pierceHalfWidth*2,' 单位'),...(f?[N('眩晕时间',rules.hunterPierceStun,' 秒')]:[])],[N('箭矢数量',rules.hunterArrowCount,' 支'),...(f?[P('额外箭雨暴击率',rules.hunterCapCrit)]:[])]],
+   hunter:[f?[P('友军额外暴击率',rules.hunterAllyCrit)]:[],[N('贯穿宽度',duo.pierceHalfWidth*2,' 单位'),...(f?[N('眩晕时间',rules.hunterPierceStun,' 秒')]:[])],[N('箭矢数量',rules.hunterArrowCount,' 支'),...(f?[P('额外箭雨暴击率',rules.hunterCapCrit)]:[])]],
    ember:[[P('技能灼烧总伤害',emberBurnRatio(l,'skill')),N('每层灼烧跳数',rules.emberBurnTicks,' 次')],[N('最多火球',rules.emberOrbCount,' 颗'),N('目标邻近半径',rules.emberOrbRadius,' 单位')],[N('火浪宽度',rules.emberWaveWidth,' 单位'),N('推进速度',rules.emberWaveSpeed,' 单位/秒')]],
    paladin:[[N('减伤半径',rules.paladinGuardRadius,' 单位')],f?[P('额外友军护盾',supportAudit.paladinExtraGuard*EFFECT_BUDGET.shield)]:[],[N('最多治疗次数',EFFECT_BUDGET.shieldSeconds/rules.paladinHealTick,' 次')]],
    gunslinger:[[N('普攻增热',gunslinger.heat.basic,' 点'),N('小技能增热',gunslinger.heat.skill,' 点'),N('大招增热',gunslinger.heat.ult,' 点'),N('过热阈值',gunslinger.heatCap,' 点'),P('过热攻速降低',1-gunslinger.attackRate)],[N('护盾伤害倍数',gunslinger.shieldMultiplier,' 倍')],[]],

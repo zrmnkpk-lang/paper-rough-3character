@@ -317,6 +317,8 @@ const PaperI18n=(()=>{
    '冷却':'Cooldown',
    '闪避率':'Dodge',
    '攻速':'Attack Speed',
+   '暴击率':'Critical Chance',
+   '暴击伤害':'Critical Damage',
    '普攻暴击率':'Basic Crit Rate',
    '普攻暴伤':'Basic Crit DMG',
    '每箭伤害':'Damage/Arrow',
