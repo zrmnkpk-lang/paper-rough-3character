@@ -841,8 +841,9 @@ function cards(){
 }
 // Pointed hexagons: one tile per column, three quarters of a tile per row.
 const TILE_HEIGHT=20.8,ROW_STEP=TILE_HEIGHT*.75,FIELD_CENTER=87.8;
-const xy=u=>[50+(2.5-u.y)*11.4,FIELD_CENTER+(u.x/.87-3)*ROW_STEP];
-const depth=u=>Math.round(10+u.x*10);
+const renderPosition=u=>PaperWindKnockMotion.sample(u,visual,lessMotion.matches);
+const xy=u=>{const p=renderPosition(u);return [50+(2.5-p.y)*11.4,FIELD_CENTER+(p.x/.87-3)*ROW_STEP];};
+const depth=u=>Math.round(10+renderPosition(u).x*10);
 const unitLoc=u=>{const [x]=xy(u);return loc(u)+';z-index:'+depth(u)+';--sprite-safe:'+Math.max(12,2*Math.min(x,100-x)-1)+'cqw'+(u.ally?';'+figureStyle(u.id):';--board-from-center:'+(x-50)+'cqw')};
 const loc=u=>{let [x,y]=xy(u);return 'left:'+x+'%;top:'+y+'%'};
 const shieldMeter=u=>'<span class="meter shield-meter" '+(u.shield>0?'':'hidden ')+'role="meter" aria-label="'+L.t('battleShieldAria')+'" aria-valuemin="0" aria-valuemax="'+Math.max(1,Math.ceil(u.shield))+'" aria-valuenow="'+Math.ceil(u.shield)+'"><i style="width:'+(u.shield>0?100:0)+'%"></i></span>';
@@ -969,7 +970,7 @@ function field(fight=false){
  Stage?.preload(battleAssets);
  b=P.battle(r,{preview:!fight,skipCaptainOpening:Boolean(skillPreview)});paused=false;
  if(fight)Sound?.prime(b.units,P.enemies.cards);
- visual=0;acting.clear();strikes.clear();ultCards.clear();webglUlts.clear();swordGhostUntil.clear();captainThrows.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
+ visual=0;PaperWindKnockMotion.clear();acting.clear();strikes.clear();ultCards.clear();webglUlts.clear();swordGhostUntil.clear();captainThrows.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(fight||!r.party.some(p=>p.id===selected))selected=null;
  const cells=P.cells.map(c=>{
   const side=c.neutral?'neutral':c.ally?'ally':'enemy';
@@ -1375,7 +1376,7 @@ function liveBattleEffect(draw,a,q,e){
   if(kind==='moveSlow'){target('wind-slow',.78);return true}
   if(kind==='attackSlow'){if(e.fresh)target('wind-attack-slow',.68);return true}
   if(kind==='wind-line'){draw('wind-line',a,e.travel,{follow:false,moving:true,overscan:true,worldLength:e.length,worldWidth:e.width});return true}
-  if(kind==='wind-knock'){target('wind-knock',.58,{follow:false});return true}
+  if(kind==='wind-knock'){target('wind-knock',.58,{p:xy(e.src),from:xy(e.src),to:xy(e.dst),replace:'wind-knock:'+q.key});return true}
   if(kind==='wind-vortex'){draw('wind-vortex',q,e.duration,{p:xy(e.dst),radius:e.radius,follow:false});return true}
   if(kind==='wind-burst'){draw('wind-burst',q,.92,{p:xy(e.dst),radius:e.radius,follow:false});return true}
   if(kind==='wind-exhaust'){target('wind-exhaust',.78,{follow:false});return true}
@@ -1475,6 +1476,7 @@ function feedback(e){
  const board=A.querySelector('.board');if(!board)return;
  const el=ensureMech(q,board);ensureMech(a,board);if(!el)return;
  const fxId=a.ally?a.id:enemyArt(a);
+ if(e.kind==='wind-knock')PaperWindKnockMotion.enqueue(q,e);
  const {at,action,kind}=e,off=e.swordStrike||e.delayed||!["basic","skill","ult"].includes(action)?0:PM.release(action);
  const missile=PaperNormalShot.source(a),anchor=action==='basic'||e.fired?missile:null;
  const travel=Boolean(!e.swordStrike&&!e.alchemyPotion&&action!=='leader'&&(!e.delayed||e.fired)&&!e.projectileResolved&&(anchor||PM.travel(fxId,action))),where=xy(e.dst);
@@ -2104,7 +2106,10 @@ function sync(){
   el.style.cssText=unitLoc(u);
   const visible=shown[u.key];
   const live=visible.hp>.001;
-  el.classList.toggle('dead',!live);el.classList.toggle('moving',u.walk&&live);
+  const slide=renderPosition(u),knocked=Boolean(live&&slide.sliding);
+  el.classList.toggle('is-wind-knocked',knocked);
+  if(knocked)el.style.setProperty('--wind-knock-lean',(slide.lean||0).toFixed(2)+'deg');
+  el.classList.toggle('dead',!live);el.classList.toggle('moving',u.walk&&live&&!knocked);
   if(u.id==='swordsman')el.classList.toggle('is-sword-flurrying',Boolean(live&&(u.swordFlurry||(swordGhostUntil.get(u.key)||0)>visual+1e-8)));
   if(u.summon)syncMechArt(u,el,visual);else if(u.ally)frame(u,el,pic);else enemyBeat(u,el);
   const hp=100*Math.max(0,Math.min(1,visible.hp/u.max))+'%';

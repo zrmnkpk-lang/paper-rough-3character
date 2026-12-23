@@ -535,7 +535,7 @@ const PaperHeroBudget=(()=>{
     mechanic=[
        '每次命中叠加一层持续 '+sec(rules.emberBurnSeconds)+'的灼烧，每层独立。累计额外伤害：普攻为本次有效伤害的 '+pct(emberBurnRatio(l,'basic'))+'，主动技能为 '+pct(emberBurnRatio(l,'skill'))+'。',
       '向当前目标与其半径 3 内至多两名随机敌人各发一颗火球。每颗火球造成 '+pct(emberOrbDamage(l))+' 攻击力伤害，不随命中人数变化。冷却 8 秒。',
-       '从自身向敌方后沿水平推出宽 '+rules.emberWaveWidth+' 单位的火浪，以每秒 '+rules.emberWaveSpeed+' 单位推进至战场之外，扫到的敌人各受 '+pct(emberWaveDamage(l))+' 攻击力伤害。'
+       '从自身向敌方后沿水平推出宽 '+rules.emberWaveWidth+' 单位的火龙形火浪，以每秒 '+rules.emberWaveSpeed+' 单位推进至战场之外，扫到的敌人各受 '+pct(emberWaveDamage(l))+' 攻击力伤害。'
     ][i];capstone='尚未指定额外质变';break;
    case 'paladin':
     mechanic=[

@@ -226,7 +226,7 @@ const PaperI18n=(()=>{
   specs:{
    warden:['Chance to dodge incoming hits.','Blinks behind the lowest-HP enemy and boosts Attack Speed.','Blinks behind the lowest-HP enemy for a heavy strike.'],
    hunter:['Increases own Critical Rate.','Fires a piercing arrow straight through multiple enemies.','Looses a rain of arrows, each resolving separately.'],
-   ember:['Damage stacks Burn; each stack has an independent timer.','Launches a fireball at the current target and nearby foes.','Sends a sweeping fire wave across the battlefield.'],
+   ember:['Damage stacks Burn; each stack has an independent timer.','Launches a fireball at the current target and nearby foes.','Summons a dragon-shaped fire wave that sweeps the battlefield, damaging foes it contacts.'],
    paladin:['Takes reduced damage from nearby enemies.','Shields self at battle start and periodically thereafter.','Shields all allies; heals while the shield holds.'],
    gunslinger:['Full-board range. Consecutive shots build Heat, briefly slowing attacks on overheat.','Fires a silver slug dealing bonus damage to shields.','Snipes the lowest-HP enemy, briefly blocking healing and new shields.'],
    frostmage:['Damage builds Chill; freezes the target when Chill reaches its threshold.','Continuously damages and chills the closest enemies.','Channels a blizzard in place, dealing damage over time and building Chill.'],

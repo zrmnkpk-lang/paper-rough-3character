@@ -6,6 +6,39 @@
  const T=2*Math.PI;
  const unit=n=>Math.max(0,Math.min(1,n));
  const mix=(a,b,k)=>a+(b-a)*k;
+ // Rendering only: the engine has already resolved the legal knockback
+ // coordinate. Reconstruct the old foot position with a fading offset,
+ // using combat time rather than CSS or wall time. Overlapping pushes add
+ // offsets so a second hit never snaps the standee to a new origin.
+ let slides=new WeakMap();
+ function enqueue(target,event){
+  if(!target||!event?.src||!event?.dst)return false;
+  const dx=event.src.x-event.dst.x,dy=event.src.y-event.dst.y,dist=Math.hypot(dx,dy);
+  if(!Number.isFinite(dist)||dist<1e-6)return false; // blocked at arena edge
+  const start=Number.isFinite(event.visualAt)?event.visualAt:event.at;
+  if(!Number.isFinite(start))return false;
+  const duration=Math.min(.36,.12+.12*dist);
+  const list=slides.get(target)||[];
+  list.push({dx,dy,start,duration,side:Math.sign(dy)||0});
+  slides.set(target,list);return true;
+ }
+ function sample(target,clock,reduced=false){
+  const list=target&&slides.get(target);
+  if(!list?.length||reduced)return target;
+  const active=list.filter(s=>clock<s.start+s.duration);
+  if(!active.length){slides.delete(target);return target}
+  if(active.length!==list.length)slides.set(target,active);
+  let x=target.x,y=target.y,lean=0;
+  for(const s of active){
+   const p=unit((clock-s.start)/s.duration);
+   // Quick initial recoil, gradual friction at the end of the slide.
+   const remaining=(1-p)**2;
+   x+=s.dx*remaining;y+=s.dy*remaining;
+   lean+=s.side*9*Math.sin(Math.PI*p)*(1-p*.48);
+  }
+  return {x,y,sliding:true,lean:Math.max(-11,Math.min(11,lean))};
+ }
+ scope.PaperWindKnockMotion=Object.freeze({enqueue,sample,clear(){slides=new WeakMap();}});
  const ease=x=>{x=unit(x);return x*x*(3-2*x)};
  const rng=i=>{const x=Math.sin(i*127.1+237.32)*43758.5453;return x-Math.floor(x)};
  const tone=(rgb,a)=>'rgba('+rgb+','+unit(a)+')';
