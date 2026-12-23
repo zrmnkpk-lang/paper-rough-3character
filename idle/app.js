@@ -886,7 +886,7 @@ function startSkillPreview(play=true){
  cancelAnimationFrame(tick);
  r=PaperSkillPreview.create(P,id,slot,previewRank);field(true);
  previewHero=PaperSkillPreview.arrange(b,id,slot);
- previewStart=b.time;visual=b.time;previewEnd=b.time+PaperSkillPreview.duration(id,slot);
+ previewStart=b.time;visual=b.time;previewEnd=b.time+PaperSkillPreview.duration(id,slot,previewRank,P.heroBudget);
  previewArmed=false;previewCastDone=false;previewStats={hit:0,damage:0,heal:0,shield:0};paused=play!==true;
  if(paused){cancelAnimationFrame(tick);Stage?.pause();}else Stage?.resume();
  for(const q of b.units) shown[q.key]={...q,shieldPeak:q.shield};
@@ -948,6 +948,7 @@ function installSkillPreview(){
 }
 function previewCapture(e){
  if(!skillPreview||!previewHero||!previewStats)return;
+ PaperSkillPreview.afterEvent(skillPreview.id,skillPreview.slot,previewHero,b.units,e);
  const u=b.units[e.u];if(e.u!==previewHero.key&&u?.ownerKey!==previewHero.key)return;
  if(e.kind==='hit'){previewStats.hit++;previewStats.damage+=Math.max(0,-(e.delta||0))+Math.max(0,-(e.shieldDelta||0));}
  if(e.kind==='heal'||e.kind==='vitals')previewStats.heal+=Math.max(0,e.delta||0);

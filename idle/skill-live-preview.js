@@ -37,6 +37,7 @@ const PaperSkillPreview=(()=>{
   return params.get('skillLab')==='1'?{id:'stormcaller',slot:'skill',manual:true}:null;
  };
  const isObservation=slot=>slot==='passive'||slot==='leader';
+ const borrowedInterval=2,borrowedSwings=3;
  function create(P,id,slot,level){
   const allies=[id,...['hunter','warden','blossom'].filter(x=>x!==id)].slice(0,3);
   // With non-leader demonstrations, avoid opening effects from unrelated leaders.
@@ -61,7 +62,7 @@ const PaperSkillPreview=(()=>{
   if(id==='witchdoctor'&&slot==='skill'&&friends.length){
    // Rejuvenation must visibly demonstrate its actual borrowed poison.
    // Only this ally attacks; enemies stay passive and the other ally is frozen.
-   Object.assign(friends[0],{hp:1000,stun:0,cd:2.0,delay:2,skill:200,rage:0});
+   Object.assign(friends[0],{hp:1000,stun:0,cd:borrowedInterval,delay:borrowedInterval,skill:200,rage:0});
   }
   if(id==='cleric'&&slot==='leader'){
    // Build real effective healing, then start just before the real 30s Reckoning.
@@ -96,8 +97,19 @@ const PaperSkillPreview=(()=>{
   return hero;
  }
  const pops={frostmage:9,cleric:12,captain:12,tinkerer:32,bard:7,ember:8,witchdoctor:10,paladin:10};
- const smalls={frostmage:8,paladin:10,nightwatch:12,druid:12,captain:12,witchdoctor:8,tinkerer:32,alchemy:12,alchemist:12,swordsman:11,blossom:9};
- const duration=(id,slot)=>slot==='ult'?pops[id]||6:slot==='skill'?smalls[id]||6:slot==='passive'?12:slot==='leader'?9:4;
- return Object.freeze({canPlay,url,parse,create,arrange,duration,scenes,assets,slots,isObservation,leaderFX});
+ const smalls={frostmage:8,paladin:10,nightwatch:12,druid:12,captain:12,tinkerer:32,alchemy:12,alchemist:12,swordsman:11,blossom:9};
+ // A single Rejuvenation cast borrows three real ally basics at 2, 4, 6s.
+ // Finish only AFTER the last poison layer settles, with a short visual tail.
+ const duration=(id,slot,rank=5,budget)=>id==='witchdoctor'&&slot==='skill'?
+  borrowedInterval*borrowedSwings+(rank>=5?(budget?.witchdoctor.poisonCapDuration??8):(budget?.witchdoctor.poisonDuration??6))+.5:
+  slot==='ult'?pops[id]||6:slot==='skill'?smalls[id]||6:slot==='passive'?12:slot==='leader'?9:4;
+ function afterEvent(id,slot,hero,units,event){
+  if(id!=='witchdoctor'||slot!=='skill'||event.kind!=='basic')return;
+  const ally=units[event.u];
+  // End the supporting actor's attack demonstration after its three eligible
+  // attacks; leave the enemy and existing poison layers alive to tick out.
+  if(ally?.ally&&ally!==hero&&ally.hits>=borrowedSwings){ally.cd=200;ally.skill=200;ally.stun=200;}
+ }
+ return Object.freeze({canPlay,url,parse,create,arrange,duration,afterEvent,scenes,assets,slots,isObservation,leaderFX});
 })();
 if(typeof module!=='undefined')module.exports=PaperSkillPreview;
