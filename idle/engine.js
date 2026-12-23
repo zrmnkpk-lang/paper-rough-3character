@@ -823,13 +823,14 @@ const Paper = (() => {
     const origin={x:u.x,y:u.y},dx=v.x-u.x,dy=v.y-u.y,d=Math.hypot(dx,dy)||1;
     const vx=dx/d,vy=dy/d,reach=Math.hypot(arena.x1-arena.x0,arena.y1-arena.y0)+1,speed=12;
     const shot={x:origin.x+vx*reach,y:origin.y+vy*reach};
-    emit('pierce-arrow',u,v,0,0,{src:origin,dst:shot,travel:reach/speed});
+    const width=heroBudget.duo.pierceHalfWidth*2;
+    emit('pierce-arrow',u,v,0,0,{src:origin,dst:shot,travel:reach/speed,width});
     const seen=new Set();
     for(let end=.6;end<=reach+.59;end+=.6){
      const start=end-.6;
      queue(end/speed,()=>{for(const q of alive(!u.ally)){
       const ax=q.x-origin.x,ay=q.y-origin.y,along=ax*vx+ay*vy,dist=Math.abs(ax*vy-ay*vx);
-      if(!seen.has(q.key)&&along>=start-.09&&along<=end+.09&&dist<=heroBudget.duo.pierceHalfWidth+1e-8){
+      if(!seen.has(q.key)&&along>=start-.09&&along<=end+.09&&dist<=width/2+1e-8){
        seen.add(q.key);
        hit(q,heroBudget.hunterPierceDamage(m)/heroBudget.effectScale('skill'),{projectileResolved:true,onDamage:is5(m)?v=>stun(u,v,t+2):null});
       }

@@ -1758,7 +1758,8 @@ function feedback(e){
    };
    shot.follow();
    PaperBattleInk.add(board,{cue:rain?'hunter-rain':'hunter-pierce',id:a.id,p:src,from:src,to:dst,dir:direction,
-    key:(e.cast||0)*37+index,rainPeak:peak,size:bodySize[a.id]||1,t,end:t+seconds,overscan:true});
+    key:(e.cast||0)*37+index,rainPeak:peak,worldWidth:rain?undefined:(e.width??P.heroBudget.duo.pierceHalfWidth*2),
+    laneSide:rain?undefined:PaperPierceLane.project(e.src,e.dst,e.width??P.heroBudget.duo.pierceHalfWidth*2,xy),size:bodySize[a.id]||1,t,end:t+seconds,overscan:true});
    if(index===0)PaperBattleInk.add(board,{cue:'hunter-bow-twang',id:a.id,p:src,from:src,to:dst,dir:direction,key:e.cast||0,
     size:bodySize[a.id]||1,bonus:rain?1:0,t,end:t+.31,overscan:true,finish:true});
    return shot;

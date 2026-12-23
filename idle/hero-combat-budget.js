@@ -25,7 +25,7 @@ const PaperHeroBudget=(()=>{
  const stealthSeconds=6,stealthRate=remaining=>Math.max(0,Math.min(stealthSeconds,Math.ceil(remaining-1e-8)))/10;
  // One critical stat for all direct hits. Preserve the passive rank curve.
  const hunterCritRates=Object.freeze(factors.map((_,l)=>Math.min(1,attackPassive(l)/2))),hunterCritChance=l=>hunterCritRates[level(l)],criticalMultiplier=2;
- const duo=Object.freeze({stealthSeconds,stealthRate,critChance:hunterCritChance,critMultiplier:criticalMultiplier,crit:hunterCritRates,basicCrit:hunterCritChance,basicCritMultiplier:criticalMultiplier,dodge:.25,hunterHaste:.20,hunterHasteSeconds:8,pierceHalfWidth:.34,wardenHaste:.25,wardenHasteSeconds:5});
+ const duo=Object.freeze({stealthSeconds,stealthRate,critChance:hunterCritChance,critMultiplier:criticalMultiplier,crit:hunterCritRates,basicCrit:hunterCritChance,basicCritMultiplier:criticalMultiplier,dodge:.25,hunterHaste:.20,hunterHasteSeconds:8,pierceHalfWidth:.5,wardenHaste:.25,wardenHasteSeconds:5});
  const gunslinger=Object.freeze({
   extraReach:1,benchmark:5,maxBonus:.15,heatCap:100,heat:Object.freeze({basic:15,skill:20,ult:25}),
   attackRate:.5,cooling:Object.freeze([7,7,6,4,3,2]),shieldMultiplier:2,woundSeconds:5,
@@ -526,7 +526,7 @@ const PaperHeroBudget=(()=>{
     ][i];capstone='';break;
    case 'hunter':
     mechanic=['普攻、技能和终结技共用 '+pct(duo.critChance(l))+' 暴击率，暴击造成 '+pct(duo.critMultiplier)+' 伤害。'+(f?'攻击力最高的其他存活友军也获得 +15% 暴击率。':''),
-     '沿直线释放贯穿箭，对接触到的敌人各造成 '+pct(hunterPierceDamage(l))+' 攻击力的伤害。冷却 8 秒。'+(f?'命中的敌人额外眩晕 2 秒。':''),
+     '沿宽 '+(duo.pierceHalfWidth*2)+' 单位的直线路径释放贯穿箭，对接触到的敌人各造成 '+pct(hunterPierceDamage(l))+' 攻击力的伤害。冷却 8 秒。'+(f?'命中的敌人额外眩晕 2 秒。':''),
      '向空中发射 '+rules.hunterArrowCount+' 支箭，每支造成 '+pct(hunterRainDamage(l))+' 攻击力的伤害。'+(f?'每支箭额外获得 20 个百分点的暴击率。':'')][i];
     capstone=['其他攻击力最高友军获得 15% 暴击率','命中眩晕 2 秒','箭雨每箭额外 +20 个百分点暴击率'][i];break;
    case 'warden':

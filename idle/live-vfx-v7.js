@@ -148,7 +148,7 @@
   'sword-strike':(c,f)=>cut(c,f,[silver,steel],false),'sword-flash':(c,f)=>cut(c,f,[silver,steel],false),'sword-counter':(c,f)=>cut(c,f,[silver,gold],false),
   'axe-cleave':(c,f)=>cut(c,f,[gold,steel,amber],true),'axe-spin-tick':(c,f)=>burst(c,f,{cols:[steel,amber,gold],shard:true,sparks:true,smoke:true,area:true,ground:true,height:.27,count:24}),
   'axe-spin':(c,f)=>{const {x,y,b,k}=local(f);for(let i=0;i<(f.low?8:21);i++){const t=(f.age*(1.1+r(k+i)*.45)+r(k+i*7))%1,a=i*2.39996+f.age*8,rr=.47+.50*t,xx=x+Math.cos(a)*f.rX*rr,yy=y+Math.sin(a)*f.rY*rr-b*.15;puff(c,xx,yy,b*.22,b*.065,i%3?steel:gold,Math.sin(Math.PI*t)*.72,a+Math.PI/2,'grain');}},
-  'hunter-pierce':(c,f)=>{const t=clamp(f.age/f.duration),p=[f.from[0]+(f.to[0]-f.from[0])*t,f.from[1]+(f.to[1]-f.from[1])*t];breeze(c,{...f,p,phase:t},'line');},'hunter-impact':(c,f)=>burst(c,f,{cols:[emerald,lime,steel],leaf:true,sparks:true,spread:.62,count:20}),
+  'hunter-pierce':(c,f)=>{const t=clamp(f.age/f.duration),dx=f.to[0]-f.from[0],dy=f.to[1]-f.from[1],D=Math.hypot(dx,dy)||1,side=f.laneSide||[-dy/D*f.body*.32,dx/D*f.body*.32],angle=Math.atan2(dy,dx),tail=Math.min(t*D,f.body*1.45);for(let i=0;i<(f.low?6:14);i++){const q=r(f.key+i*29),z=r(f.key+i*43),p=(t*3.2+q)%1,at=Math.max(0,t-tail*p/D),k=(z*2-1)*.88*Math.sin(Math.PI*p),x=f.from[0]+dx*at+side[0]*k,y=f.from[1]+dy*at+side[1]*k; puff(c,x,y,f.body*(.12+.18*q),f.body*(.035+.055*z),i%4?emerald:silver,Math.sin(Math.PI*p)*Math.sin(Math.PI*t)*.58,angle,'mist');}},'hunter-impact':(c,f)=>burst(c,f,{cols:[emerald,lime,steel],leaf:true,sparks:true,spread:.62,count:20}),
   'hunter-rain-land':(c,f)=>burst(c,f,{cols:[emerald,lime,steel],leaf:true,sparks:true,ground:true,height:.48,count:21}),
   'gunslinger-impact':(c,f)=>burst(c,f,{cols:[white,steel,copper,amber],smoke:true,sparks:true,shard:true,height:.31,spread:.67,count:25}),
   'ember-orb-hit':(c,f)=>burst(c,f,{cols:[white,amber,fire],smoke:true,sparks:true,height:.57,spread:.86,count:28}),
@@ -166,11 +166,11 @@
   'mech-deploy':(c,f)=>machine(c,f,'deploy'),'mech-burst':(c,f)=>machine(c,f,'blast'),'mech-muzzle':(c,f)=>machine(c,f,'muzzle'),'mech-impact':(c,f)=>machine(c,f,'impact'),
   'witch-rejuvenation':(c,f)=>holy(c,f,'slow'),'witch-burst':(c,f)=>toxin(c,f,'burst'),'witch-poison':(c,f)=>toxin(c,f,'poison')
  };
- const excluded=["warden-","sword-","mech-","paladin-","nightwatch-","cleric-","bard-","ward-absorb-v6","ice-","hunter-"];function draw(c,f){if(excluded.some(k=>f.cue.startsWith(k)))return false;const fn=providers[f.cue];if(!fn)return false;c.save();fn(c,f);c.restore();return true}
+ const excluded=["warden-","sword-","mech-","paladin-","nightwatch-","cleric-","bard-","ward-absorb-v6","ice-","hunter-"];function draw(c,f){if(f.cue!=='hunter-pierce'&&excluded.some(k=>f.cue.startsWith(k)))return false;const fn=providers[f.cue];if(!fn)return false;c.save();fn(c,f);c.restore();return true}
  function fireFront(c,x,y,b,t,dir,a,low){
   for(let i=0;i<(low?10:27);i++){const q=r(i*13),z=r(i*47+2),u=(t*(.8+q*.4)+z)%1,px=x-dir*b*(.11+u*.50),py=y+(q-.5)*b*.78-b*u*.18,fade=Math.sin(Math.PI*u)*a;
    puff(c,px,py,b*(.12+.22*u),b*(.16+.16*u),i%3?amber:fire,fade*.73,-dir*.37,'mist');line(c,px+dir*b*.045,py+b*.03,px,py-b*.08,b*.012,white,fade*.55);}
   return true;
  }
- root.PaperVfxV7=Object.freeze({draw,fireFront,cues:Object.freeze(Object.keys(providers)),covers:cue=>!excluded.some(k=>cue.startsWith(k))&&Object.hasOwn(providers,cue)});
+ root.PaperVfxV7=Object.freeze({draw,fireFront,cues:Object.freeze(Object.keys(providers)),covers:cue=>(cue==='hunter-pierce'||!excluded.some(k=>cue.startsWith(k)))&&Object.hasOwn(providers,cue)});
 })(typeof window!=='undefined'?window:globalThis);

@@ -181,33 +181,65 @@
   }
   haze(c,h[0],h[1],b*(rain?.095:.155),b*(rain?.063:.105),pal,a*(rain?.49:.69));
  }
- // A physical penetrating arrow: split pressure fronts run out of the bow,
- // roll outward and peel off the silver-green wake; the actual arrowhead
- // remains the existing travelling sprite, not an oversized generic weapon.
+ // Project the actual world-space collision corridor, not the actor sprite.
+ // Both edges are displaced by the projected normal, including oblique shots.
+ function projectLane(src,dst,width,xy){
+  const dx=dst.x-src.x,dy=dst.y-src.y,D=Math.hypot(dx,dy)||1,half=width/2;
+  const p=xy(src),q=xy({x:src.x-dy/D*half,y:src.y+dx/D*half});
+  return [q[0]-p[0],q[1]-p[1]];
+ }
+ function laneBasis(from,to,side,fallback){
+  const dx=to[0]-from[0],dy=to[1]-from[1],D=Math.hypot(dx,dy)||1,ux=dx/D,uy=dy/D;
+  if(!side||Math.hypot(...side)<.01)side=[-uy*fallback,ux*fallback];
+  const R=Math.hypot(...side);
+  return {D,R,ux,uy,lx:side[0]/R,ly:side[1]/R};
+ }
+ scope.PaperPierceLane=Object.freeze({project:projectLane,basis:laneBasis});
+ // The sharpened metal arrow stays slender. A broad emerald, silvery
+ // pressure envelope and independently peeling trails delineate the hit lane.
  function cloudPiercer(c,f,p){
-  const b=f.body,dx=f.to[0]-f.from[0],dy=f.to[1]-f.from[1],D=Math.hypot(dx,dy);
+  const b=f.body,{D,R,ux,uy,lx,ly}=laneBasis(f.from,f.to,f.laneSide,b*.32);
   if(D<.5||p<=0||p>=1)return;
-  const a=clamp(p*20)*clamp((1-p)*21),s=D*p,tail=Math.min(s,b*(.84+.30*Math.sin(p*Math.PI))),k=f.key||0;
-  c.save();c.translate(...f.from);c.rotate(Math.atan2(dy,dx));
+  const a=clamp(p*25)*clamp((1-p)*24),s=D*p,tail=Math.min(s,Math.max(b*1.30,R*3.1)),k=f.key||0;
+  c.save();c.transform(ux,uy,lx,ly,f.from[0],f.from[1]);
+  // Transparent outer wake: the widest parts reach the actual ±half tile.
   const g=c.createLinearGradient(s-tail,0,s,0);
-  g.addColorStop(0,rgba(P.moss[0],0));g.addColorStop(.38,rgba(P.moss[0],a*.78));g.addColorStop(.78,rgba(P.moss[1],a*.91));g.addColorStop(1,rgba(P.moss[2],a));
+  g.addColorStop(0,rgba(P.moss[0],0));g.addColorStop(.32,rgba(P.moss[0],a*.45));g.addColorStop(.72,rgba(P.moss[1],a*.67));g.addColorStop(1,rgba(P.moss[2],a*.16));
   for(const side of [-1,1]){
-   c.beginPath();c.moveTo(s-tail,0);c.bezierCurveTo(s-tail*.71,side*b*.105,s-tail*.31,-side*b*.044,s,0);
-   c.bezierCurveTo(s-tail*.3,side*b*.057,s-tail*.6,side*b*.18,s-tail,0);c.fillStyle=g;c.fill();
-   line(c,s-tail*.53,side*b*.045,s-b*.06,0,b*.013,P.moss[2],a*.87);
+   c.beginPath();c.moveTo(s-tail,0);c.bezierCurveTo(s-tail*.84,side*R*.49,s-tail*.45,side*R,s-tail*.18,side*R*.91);
+   c.quadraticCurveTo(s-tail*.03,side*R*.53,s,0);
+   c.bezierCurveTo(s-tail*.22,side*R*.24,s-tail*.66,side*R*.25,s-tail,0);c.closePath();c.fillStyle=g;c.fill();
+   // Thin sharp emerald pressure fronts, distinct from the soft inner vapor.
+   for(let j=0;j<3;j++){
+    const t=(f.age*8+j*.32)%1,q=.50+.23*j,back=s-tail*(.17+t*.64),y=side*R*q;
+    c.beginPath();c.moveTo(Math.max(0,back-tail*.28),y*.50);
+    c.bezierCurveTo(back-tail*.03,y*1.02,back+tail*.13,y*.90,Math.min(s,back+tail*.20),y*.30);
+    c.strokeStyle=rgba(j===2?P.moss[2]:P.moss[1],a*(.59+.18*j)*(1-t*.6));c.lineWidth=Math.max(.9,b*(.010+j*.003));c.stroke();
+   }
+   c.beginPath();c.moveTo(s-tail*.34,side*R);c.quadraticCurveTo(s-tail*.045,side*R*.84,s,0);
+   c.strokeStyle=rgba(P.moss[2],a*.83);c.lineWidth=Math.max(1.1,b*.018);c.stroke();
+   c.beginPath();c.moveTo(s-tail*.64,side*R*.72);c.quadraticCurveTo(s-tail*.30,side*R*.30,s-b*.025,0);
+   c.strokeStyle=rgba(P.moss[2],a*.76);c.lineWidth=Math.max(.8,b*.012);c.stroke();
   }
-  const max=f.low?3:5;
-  for(let i=0;i<max;i++){
-   const at=.10+i*.17,u=(p-at)/.30;if(u<0||u>1)continue;
-   const op=Math.sin(Math.PI*u)**.65*a,r=b*(.028+.18*u),xx=D*at+b*.14*u;
-   for(const side of [-1,1]){
-    c.beginPath();c.moveTo(xx-b*.11*u,side*r);c.bezierCurveTo(xx+b*.08,side*r*.81,xx+b*.095,side*r*.3,xx+b*.076,side*r*.18);
-    c.lineWidth=Math.max(.7,b*.018*(1-u*.7));c.strokeStyle=rgba(P.moss[2],op*.88);c.stroke();
-    for(let j=0;j<(f.low?2:4);j++){const z=noise(k+i*19+j*7),ex=xx-b*u*(.13+z*.41),ey=side*r*(1+z*.75);
-     line(c,ex-b*.05*(1-u),ey+side*b*.015,ex,ey,b*(.008+z*.008),P.moss[1],op*.83);}
+  haze(c,s-tail*.22,0,tail*.27,R*.71,P.moss,a*.40);
+  // Leaves, glints and split vortex streaks evolve independently along
+  // the wake; their breadth is constrained to the collision corridor.
+  const count=f.low?12:28;
+  for(let j=0;j<count;j++){
+   const q=noise(k+j*37+9),z=noise(k+j*17+4),t=(p*3.1+q)%1,side=j%2?1:-1;
+   const xx=Math.max(0,s-tail*(.08+t*.88)),yy=side*R*(.12+z*.82)*(.35+.65*Math.sin(Math.PI*t)),op=a*Math.sin(Math.PI*t)*(.35+.65*z);
+   if(j%4===0)lens(c,xx,yy,b*(.022+.022*q),b*(.009+.011*z),side*(.45+q*1.5)+t*3,P.moss[1],op*.9);
+   else{
+    line(c,xx-b*(.045+.11*q),yy+side*R*.04,xx,yy,Math.max(.6,b*.009),j%5?P.moss[1]:P.moss[2],op*.8);
+    if(j%5===0)haze(c,xx,yy,b*.04,b*.018,P.moss,op*.55);
    }
   }
-  haze(c,s-b*.06,0,b*.16,b*.046,P.moss,a*.70);c.restore();
+  // The intense, narrow steel-green arrow core is layered above the wake.
+  const inner=c.createLinearGradient(s-tail,0,s,0);
+  inner.addColorStop(0,rgba(P.moss[0],0));inner.addColorStop(.75,rgba(P.moss[1],a*.82));inner.addColorStop(1,rgba(P.moss[2],a));
+  c.beginPath();c.moveTo(s-tail,0);c.quadraticCurveTo(s-tail*.39,-R*.075,s,0);c.quadraticCurveTo(s-tail*.35,R*.075,s-tail,0);c.fillStyle=inner;c.fill();
+  haze(c,s-b*.06,0,b*.21,R*.12,P.moss,a*.88);
+  c.restore();
  }
  function haste(c,f){
   const [x,y]=f.p,b=f.body,pal=P.moss,a=clamp((f.duration-f.age)*5);

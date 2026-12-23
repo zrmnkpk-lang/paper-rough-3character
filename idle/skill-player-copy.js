@@ -49,7 +49,7 @@ const PaperSkillCopy=(()=>{
  Z(`闪至生命值最低的敌人身后，以暗影双刃造成${p(b.total('ult',Math.min(4,l)))}攻击力的伤害。`,`Blink behind the lowest-HP enemy and strike for ${p(b.total('ult',Math.min(4,l)))} ATK damage.`)],
  hunter:[
  Z(`普攻、技能和终结技共用${p(t.critChance(l))}暴击率，暴击造成${p(t.critMultiplier)}伤害。`,`Basic attacks, skills and ultimates share ${p(t.critChance(l))} critical chance and deal ${p(t.critMultiplier)} damage on a critical hit.`),
- Z(`射出贯穿箭矢，对路径上的敌人各造成${p(b.hunterPierceDamage(l))}攻击力的伤害。`,`Fire a piercing arrow that deals ${p(b.hunterPierceDamage(l))} ATK damage to each enemy in its path.`),
+ Z(`射出贯穿箭矢，对宽${t.pierceHalfWidth*2}格的直线路径内敌人各造成${p(b.hunterPierceDamage(l))}攻击力的范围伤害。`,`Fire a piercing arrow that deals ${p(b.hunterPierceDamage(l))} ATK area damage to each enemy in a ${t.pierceHalfWidth*2}-tile-wide path.`),
  Z(`射出${r.hunterArrowCount}支箭矢，分别追击敌人，每支造成${p(b.hunterRainDamage(l))}攻击力的伤害。`,`Rain down ${r.hunterArrowCount} arrows, each dealing ${p(b.hunterRainDamage(l))} ATK damage to its target.`)],
  ember:[
  Z(`每次造成伤害时施加一层灼烧，持续${r.emberBurnSeconds}秒。普攻灼烧共造成该次伤害的${p(b.emberBurnRatio(l,'basic'))}，技能灼烧共造成${p(b.emberBurnRatio(l,'skill'))}。灼烧可无限叠加，每层独立计时。`,`Each damaging hit inflicts Burn for ${r.emberBurnSeconds}s. Basic attacks burn for ${p(b.emberBurnRatio(l,'basic'))} of the hit damage; skills burn for ${p(b.emberBurnRatio(l,'skill'))}. Each stack expires independently, with no stack limit.`),
