@@ -603,7 +603,7 @@ const PaperHeroBudget=(()=>{
  // independent status duration. Projectile travel follows actual distance.
  function leaderSummary(id,en=false){
   const table={
-   warden:['开战全队闪避率 +'+pct(duo.stealthRate(duo.stealthSeconds))+'，'+duo.stealthSeconds+' 秒内逐步归零。','At battle start, the party gains +'+pct(duo.stealthRate(duo.stealthSeconds))+' Dodge, fading to zero in '+duo.stealthSeconds+'s.'],
+   warden:['开战全队闪避率 +'+pct(duo.stealthRate(duo.stealthSeconds))+'，每秒降低 '+pct(duo.stealthRate(1))+'（百分点），'+duo.stealthSeconds+' 秒内归零。','At battle start, the party gains +'+pct(duo.stealthRate(duo.stealthSeconds))+' Dodge, losing '+pct(duo.stealthRate(1))+' points each second until zero at '+duo.stealthSeconds+'s.'],
    hunter:['开战全队攻速 +'+pct(duo.hunterHaste)+'，持续 '+sec(duo.hunterHasteSeconds)+'。','At battle start, all allies gain +'+pct(duo.hunterHaste)+' Attack Speed for '+duo.hunterHasteSeconds+'s.'],
    ember:['全队每秒额外回复 '+rules.emberLeaderRage+' 点自然怒气。','All allies gain '+rules.emberLeaderRage+' extra natural Rage per second.'],
    paladin:['全队获盾量 +'+pct(rules.paladinLeaderShield)+'。','All allies gain '+pct(rules.paladinLeaderShield)+' more Shield.'],
@@ -644,7 +644,8 @@ const PaperHeroBudget=(()=>{
  }
  function skillNumbers(id,slot,lv){
   const l=level(lv),f=isCapstone(l),i=typeof slot==='number'?slot:({basic:0,passive:0,skill:1,small:1,ult:2})[slot];
-  const P=(label,value)=>({label,value,unit:'%'}),N=(label,value,unit='')=>({label,value,unit});
+  const basis=label=>['机甲生命','炮台生命'].includes(label)?'casterHP':['普攻灼烧总伤害','技能灼烧总伤害'].includes(label)?'hit': ['伤害','治疗量','自身护盾','每人护盾','每次治疗','每人每跳','每秒治疗','自施每秒治疗','每秒毒伤','每箭伤害','每颗火球伤害','火浪伤害','每次旋斧伤害','自身治疗量','每击伤害','护盾量','荆棘反伤','每人总伤害','治疗音符','和弦治疗音','受击护盾','嘲讽成功护盾','震击伤害','三层即时治疗','撞击伤害','爆炸伤害','直接伤害','炮台攻击力','劲风伤害','每次牵引伤害','追加斩伤害','额外友军护盾','冻结额外伤害','反击普攻伤害','护盾附加治疗','第二名友军反伤','每发普攻伤害','每层总毒伤','机甲爆炸伤害','清空怒气额外伤害'].includes(label)?'casterATK':'';
+  const P=(label,value)=>({label,value,unit:'%',basis:basis(label)}),N=(label,value,unit='')=>({label,value,unit});
   const W=windUltParts(l),D=druidVines(l),C=chordNote(l);
   const table={
    warden:[[P('闪避率',duo.dodge)],[P('攻速',duo.wardenHaste)],[P('伤害',total('ult',Math.min(4,l)))]],
@@ -666,7 +667,30 @@ const PaperHeroBudget=(()=>{
    tinkerer:[[P('生命与攻击提升',mech.ascension[l])],[P('机甲生命',mech.guardHP[l])],[P('炮台攻击力',mech.towerPower[l])]],
    stormcaller:[[P('攻速降低',wind.attackSlow[l])],[P('劲风伤害',windGustDamage(l))],[P('每次牵引伤害',W.tick),P('爆炸伤害',W.burst),N('爆炸扣怒',f?wind.vortexDrainPlus:wind.vortexDrain,' 点')]]
   };
-  return table[id]?.[i]||[];
+  // Additional authored parameters used by player copy and numeric upgrade diffs.
+  // Values that belong to a different skill rank are described as such rather
+  // than falsely displaying them using this skill's level.
+  const extra={
+   warden:[[],[],f?[P('追加斩伤害',total('ult',4)*.5),N('最多追加',1,' 次')]:[]],
+   hunter:[[P('技能暴击率',duo.crit[l]),P('技能暴伤',duo.critMultiplier),...(f?[P('友军额外暴击率',rules.hunterAllyCrit)]:[])],[N('贯穿宽度',duo.pierceHalfWidth*2,' 单位'),...(f?[N('眩晕时间',rules.hunterPierceStun,' 秒')]:[])],[N('箭矢数量',rules.hunterArrowCount,' 支'),...(f?[P('额外箭雨暴击率',rules.hunterCapCrit)]:[])]],
+   ember:[[P('技能灼烧总伤害',emberBurnRatio(l,'skill')),N('每层灼烧跳数',rules.emberBurnTicks,' 次')],[N('最多火球',rules.emberOrbCount,' 颗'),N('目标邻近半径',rules.emberOrbRadius,' 单位')],[N('火浪宽度',rules.emberWaveWidth,' 单位')]],
+   paladin:[[N('减伤半径',rules.paladinGuardRadius,' 单位')],f?[P('额外友军护盾',supportAudit.paladinExtraGuard*EFFECT_BUDGET.shield)]:[],[N('最多治疗次数',EFFECT_BUDGET.shieldSeconds/rules.paladinHealTick,' 次')]],
+   gunslinger:[[N('普攻增热',gunslinger.heat.basic,' 点'),N('小技能增热',gunslinger.heat.skill,' 点'),N('大招增热',gunslinger.heat.ult,' 点'),N('过热阈值',gunslinger.heatCap,' 点'),P('过热攻速降低',1-gunslinger.attackRate)],[N('护盾伤害倍数',gunslinger.shieldMultiplier,' 倍')],[]],
+   frostmage:[[N('冻结阈值',ice.chillThreshold,' 点'),...(f?[P('冻结额外伤害',ice.shatterDamage)]:[])],[N('最多目标',2,' 人'),N('伤害间隔',1,' 秒')],[N('作用半径',ice.fieldRadius,' 单位'),N('伤害间隔',1,' 秒')]],
+   cleric:[f?[P('额外治疗增幅',rules.clericCapHealBonus)]:[],[],[N('治疗跳数',supportAudit.clericRegenSeconds/rules.clericHealTick,' 次')]],
+   axeman:[[],[],[N('作用半径',axeman.spinRadius,' 单位'),N('旋斧次数',axeman.spinDuration/axeman.spinTick,' 次'),...(f?[P('每次击杀后续增伤',axeman.spinKillBonus)]:[])]],
+   swordsman:[[],[N('反击距离',swordsman.counterRadius,' 单位'),P('反击普攻伤害',1)],[]],
+   druid:[f?[P('护盾附加治疗',rules.druidCapHeal)]:[],f?[P('第二名友军反伤',supportAudit.druidExtraThorn)]:[],[]],
+   bard:[[N('音符目标数',f?bard.toneCapTargets:1,' 人')],[N('最多目标',2,' 人')],[N('每拍音符',2,' 个'),N('每音符净化',1,' 项'),N('进攻增益时长',bard.toneAttackSeconds,' 秒')]],
+   nightwatch:[[],[],[]],
+   captain:[[N('朗姆酒最大层数',captain.rumCap,' 层')],[N('最多目标',2,' 人')],[N('每人朗姆酒层数',1,' 层'),N('船体最宽',captain.shipWidth,' 单位')]],
+   alchemist:[[N('药剂种类',alchemy.types.length,' 种')],[],[N('作用半径',alchemy.radius,' 单位'),P('每种药剂增伤',alchemy.bonusPerType),P('最大药剂增伤',alchemy.bonusPerType*alchemy.types.length)]],
+   blossom:[f?[N('普攻最多目标',3,' 人'),P('每发普攻伤害',.5),P('副目标易伤',blossomVulnerability(l)*.5)]:[],[],[]],
+   witchdoctor:[[P('每层总毒伤',witchdoctor.basicPoisonTick(l)*(f?witchdoctor.poisonCapDuration:witchdoctor.poisonDuration))],[],[N('最多目标',witchdoctor.burstTargets,' 人'),...(f?[N('引爆后新增毒层',witchdoctor.burstCapStacks,' 层')]:[])]],
+   tinkerer:[f?[N('造物额外持续',mech.extraLife,' 秒')]:[],[N('嘲讽半径',mech.guardRadius,' 单位'),...(f?[N('机甲爆炸半径',mech.guardBlastRadius,' 单位'),P('机甲爆炸伤害',mech.guardBlastDamage)]:[])],[N('炮台数量',f?2:1,' 座'),P('炮台生命',mech.towerHP)]],
+   stormcaller:[f?[N('自然回怒减少',wind.rageSuppression,' 点/秒')]:[],[N('劲风长度',wind.gustLength,' 单位'),N('劲风宽度',wind.gustWidth,' 单位'),N('最大击退',wind.gustPush,' 单位'),...(f?[N('命中扣怒',wind.gustDrain,' 点')]:[])],[N('作用半径',wind.vortexRadius,' 单位'),N('每秒牵引距离',wind.vortexPull,' 单位'),N('牵引伤害次数',wind.vortexSeconds/wind.vortexTick,' 次'),...(f?[P('清空怒气额外伤害',wind.vortexExtra)]:[])]]
+  };
+  return [...(table[id]?.[i]||[]),...(extra[id]?.[i]||[])];
  }
  function skillTiming(id,slot,lv,en=false){
   const l=level(lv),f=isCapstone(l),i=typeof slot==='number'?slot:({basic:0,passive:0,skill:1,small:1,ult:2})[slot];
