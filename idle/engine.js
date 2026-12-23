@@ -603,7 +603,7 @@ const Paper = (() => {
   }
   function rage(u,a){if(u&&u.hp>0&&!u.summon)u.rage=Math.min(rageBudget.cap,u.rage+a*(u.ally?1+boostValue(r,2):1))}
   function damage(u,v,x,options={}){
-   const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo,skipChill=false,alchemyPotion,undodgeable=false,sustained=false,swordStrike}=options;
+   const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo,skipChill=false,alchemyPotion,undodgeable=false,sustained=false,swordStrike,critical=false,visualAt}=options;
    if(!v?.hp||v.immune>t||v.swordFlurry||!(x>0))return 0;
    const targeted=u!==v&&hostility(u,v);
    const stealth=heroBudget.duo.stealthRate((v.stealthUntil||0)-t);
@@ -635,7 +635,7 @@ const Paper = (() => {
    const actual=Math.min(Math.max(0,x-absorb/shieldMultiplier),v.hp);v.hp-=actual;
    v.stats.hpLost+=actual;v.stats.shieldLost+=absorb;u.stats.damage+=actual+absorb;
    if(actual+absorb>0&&(!credited||!credited.has(v.key))){credited?.add(v.key);rage(v,rageBudget.received)}
-   emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect,fired,ammo,...(swordStrike?{swordStrike}:{}),...(alchemyPotion?{alchemyPotion}:{})});
+   emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect,fired,ammo,critical,...(Number.isFinite(visualAt)?{visualAt}:{}),...(swordStrike?{swordStrike}:{}),...(alchemyPotion?{alchemyPotion}:{})});
    const dealt=actual+absorb;
    if(!v.hp){stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');}
    if(dealt>0){
@@ -685,7 +685,7 @@ const Paper = (() => {
     const crit=(hunterBasic?heroBudget.duo.basicCrit(p):u.id==='hunter'?heroBudget.duo.crit[level(p)]:shared?rules.hunterAllyCrit:0)+(options.critBonus??0);
     const rolled=crit>0&&combatRng()<crit;
     const before=q.hp;
-    const dealt=damage(u,q,x*(rolled?(hunterBasic?heroBudget.duo.basicCritMultiplier:heroBudget.duo.critMultiplier):1),options);
+    const dealt=damage(u,q,x*(rolled?(hunterBasic?heroBudget.duo.basicCritMultiplier:heroBudget.duo.critMultiplier):1),{...options,critical:rolled});
     if(rolled&&dealt>0)emit('crit',u,q,dealt,0,{projectileResolved:options.projectileResolved??false});
     if(options.onDamage&&dealt>0)options.onDamage(q);
     // Attribute borrowed poison to the Witch Doctor so Venom Burst can settle it.
@@ -1603,9 +1603,12 @@ const Paper = (() => {
     }
     case 'ember':queue(.62,()=>{
      if(!u.hp)return;
-     const start=u.y,end=arena.y0,travel=Math.max(.1,(start-end)/4)/1.5;
+     // The arena rectangle stores tile centers, while walking uses the hex hull.
+     // Include the actual far edge (-1.25), not just the last center (-.75).
+     const start=u.y,end=Math.min(arena.y0,...cells.map(c=>c.y-.5))-.55,
+      travel=Math.max(.08,(start-end)/rules.emberWaveSpeed);
      emit('firewave',u,u,0,0,{travel,width:rules.emberWaveWidth,src:{x:u.x,y:start},dst:{x:u.x,y:end}});
-     firewaves.push({u,x:u.x,start,end,time:t,travel,front:start,hit,multiplier:heroBudget.emberWaveDamage(z)/heroBudget.effectScale('ult'),seen:new Set(),prior:new Map(foes().map(q=>[q.key,{x:q.x,y:q.y}])),action,cast,credited});
+     firewaves.push({u,x:u.x,start,end,time:t,travel,front:start,frontTime:t,hit,multiplier:heroBudget.emberWaveDamage(z)/heroBudget.effectScale('ult'),seen:new Set(),prior:new Map(foes().map(q=>[q.key,{x:q.x,y:q.y}])),action,cast,credited});
     });return;
    }
   }
@@ -1624,17 +1627,26 @@ const Paper = (() => {
     const progress=Math.min(1,(t-w.time)/w.travel),next=w.start+(w.end-w.start)*progress;
     action=w.action;cast=w.cast;credited=w.credited;delayed=true;
     for(const v of alive(!w.u.ally)){
-     const old=w.prior.get(v.key)||v,left=old.y-w.front,right=v.y-next;
+     const old=w.prior.get(v.key)||v;
      w.prior.set(v.key,{x:v.x,y:v.y});
-     // Sweep both the advancing front and the enemy's movement during this tick.
-     if(w.seen.has(v.key)||left>clockEps||right<-clockEps)continue;
-     const f=Math.abs(right-left)<clockEps?1:Math.max(0,Math.min(1,-left/(right-left)));
-     const x=old.x+(v.x-old.x)*f;
-     if(Math.abs(x-w.x)<=rules.emberWaveWidth/2+clockEps){
-      w.seen.add(v.key);w.hit(v,w.multiplier,{projectileResolved:true});
-     }
+     if(w.seen.has(v.key))continue;
+     // Sweep the physical leading flame band against target movement. A unit
+     // entering the short burning tail can still be hit, once only; a scorched
+     // stain is not damage. Nothing behind the release origin is eligible.
+     const along=interval(old.y-w.front,v.y-next,0,rules.emberWaveTail),
+      across=interval(old.x-w.x,v.x-w.x,-rules.emberWaveWidth/2,rules.emberWaveWidth/2),
+      forward=interval(old.y,v.y,w.end,w.start);
+     if(!along||!across||!forward)continue;
+     const enter=Math.max(along[0],across[0],forward[0]),exit=Math.min(along[1],across[1],forward[1]);
+     if(enter>exit+clockEps)continue;
+     w.seen.add(v.key);
+     // Combat stays deterministic on its simulation step; the visual event
+     // retains the precise crossing time within that frame for the moving front.
+     const nextTime=Math.min(t,w.time+w.travel);
+     const visualAt=w.frontTime+(nextTime-w.frontTime)*Math.max(0,Math.min(1,enter));
+     w.hit(v,w.multiplier,{projectileResolved:true,visualAt});
     }
-    action='';credited=null;delayed=false;w.front=next;
+    action='';credited=null;delayed=false;w.front=next;w.frontTime=t;
     if(progress>=1)firewaves.splice(i,1);
    }
   }

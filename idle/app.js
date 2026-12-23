@@ -1490,7 +1490,7 @@ function feedback(e){
   if(unit.id==='witchdoctor'||unit.id==='warden')return 'arcane';
   return act==='ult'?'holy':'steel';
  };
- let startAt=at+(action?off:0);
+ let startAt=(Number.isFinite(e.visualAt)?e.visualAt:at)+(action?off:0);
  if(Sound&&['basic','skill','ult','leader'].includes(kind)){
   const soundKind=kind==='leader'?'skill':kind;
   scheduled.push({at:kind==='basic'?startAt:at+.11,draw:()=>{Sound.cast(a,soundKind,P.enemies.cards[a.id],xy(e.src)[0],e.cast);}});
@@ -1727,28 +1727,34 @@ function feedback(e){
   const dst=chest(where,q),seconds=Number(e.travel)||.4;
   scheduled.push({at:startAt,draw:t=>{
    const source=document.getElementById('u'+a.key),rain=kind==='rain-arrow',index=e.index||0;
-   const arch=rain&&!still?2*(14+(index%4)*2):0;
    const picture=source?.querySelector('.actor > img');
    if(source&&picture&&acting.has(a.key))frame(a,source,picture,t+.0001);
    const sprite=source?.querySelector('.motion-frame'),anchor=rain&&sprite?.dataset.sheet==='rain-release'?hunterUpBow:PaperNormalShot.source(a);
    const src=sprite&&anchor?PaperNormalShot.point(sprite,board,anchor):chest(xy(e.src),a);
-   const shot=skillLayer(board,'duo-'+kind,src,t,{dst,seconds,arc:arch,image:duoArt(rain?'rain-arrow':'piercing-arrow')});
+   const rect=board.getBoundingClientRect(),world=board.closest('.world')?.getBoundingClientRect();
+   const peak=rain&&!still?PaperRainPath.worldPeak(rect,world,src,dst,index):null;
+   const shot=skillLayer(board,'duo-'+kind,src,t,{dst,seconds,image:duoArt(rain?'rain-arrow':'piercing-arrow')});
    shot.node.classList.add('hunter-bow-carrier');shot.node.dataset.source=String(a.key);shot.node.dataset.target=String(q.key);
-   const [x1,y1]=boardPtToPx(src),[x2,y2]=boardPtToPx(dst),rise=board.getBoundingClientRect().height*arch*.01;
-   if(arch)shot.a.effect.setKeyframes(Array.from({length:37},(_,i)=>{
-    const u=i/36; const height=u<1/3?1-(1-3*u)**2:1-((3*u-1)/2)**2;
-    return {left:(src[0]+(dst[0]-src[0])*u)+'%',top:(src[1]+(dst[1]-src[1])*u-arch*height)+'%',opacity:1-u*u*.48,offset:u};
+   const direction=Math.sign(dst[0]-src[0])||1,existing=shot.follow;
+   if(peak!==null)shot.a.effect.setKeyframes(Array.from({length:61},(_,i)=>{
+    const u=i/60,[px,py]=PaperRainPath.point(src,dst,peak,u);
+    return {left:px+'%',top:py+'%',opacity:1-u*u*.20,offset:u};
    }));
-   const direction=Math.sign(x2-x1)||1,existing=shot.follow;
+   if(rain)shot.node.dataset.rainPeak=peak===null?'straight':String(peak);
    shot.node.style.setProperty('--duo-arrow-facing',String(direction));
    shot.follow=()=>{
     existing?.();
-    const progress=(shot.a.currentTime||0)/(seconds*1000);
-    shot.node.style.setProperty('--duo-arrow-angle',Math.atan2(y2-y1-rise*(progress<1/3?6*(1-3*progress):-1.5*(3*progress-1)),Math.max(.1,Math.abs(x2-x1)))*180/Math.PI+'deg');
+    const progress=Math.max(0,Math.min(1,(shot.a.currentTime||0)/(seconds*1000)));
+    const [tx,ty]=PaperRainPath.tangent(src,dst,peak,progress),angle=Math.atan2(ty*rect.height,Math.max(.1,Math.abs(tx)*rect.width));
+    shot.node.style.setProperty('--duo-arrow-angle',angle*180/Math.PI+'deg');
+    if(rain){
+     const glint=still?.62:.34+.60*Math.abs(Math.cos(angle+.45+index*.32))**3;
+     shot.node.style.setProperty('--rain-tip-glint',glint.toFixed(3));
+    }
    };
    shot.follow();
    PaperBattleInk.add(board,{cue:rain?'hunter-rain':'hunter-pierce',id:a.id,p:src,from:src,to:dst,dir:direction,
-    key:(e.cast||0)*37+index,bonus:arch,size:bodySize[a.id]||1,t,end:t+seconds,overscan:true});
+    key:(e.cast||0)*37+index,rainPeak:peak,size:bodySize[a.id]||1,t,end:t+seconds,overscan:true});
    if(index===0)PaperBattleInk.add(board,{cue:'hunter-bow-twang',id:a.id,p:src,from:src,to:dst,dir:direction,key:e.cast||0,
     size:bodySize[a.id]||1,bonus:rain?1:0,t,end:t+.31,overscan:true,finish:true});
    return shot;
@@ -1970,7 +1976,7 @@ function castName(board,u,kind,at,caption){
 }
 function label(board,e,w,at){
  const heal=e.kind==='heal'||e.kind==='revive',n=document.createElement('span');
- n.className='float '+(e.kind==='rumRage'?'rum-rage':heal?'heal':e.kind==='rumMiss'?'rum-miss':'hit');n.style.cssText=loc(e.dst);
+ n.className='float '+(e.kind==='rumRage'?'rum-rage':heal?'heal':e.kind==='rumMiss'?'rum-miss':'hit')+(e.kind==='hit'&&e.critical&&e.amount>0?' critical':'');n.style.cssText=loc(e.dst);
  n.style.marginLeft=((e.u%3)-1)*12+'px';
  n.textContent=e.kind==='rumRage'?'+'+e.amount+' '+(L.lang()==='en'?'Rage':'怒气'):heal?'+'+e.amount:e.amount||L.t('battleBlock');
  board.appendChild(n);

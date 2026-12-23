@@ -2394,3 +2394,10 @@ html[data-lang="en"] .reward-choice small{font-size:4.5cqw;letter-spacing:.02em}
 html[data-lang="en"] .reward-choice .reward-changes{font-size:clamp(11px,4.3cqw,16px)}
 html[data-lang="en"] .nav-arrow-label,html[data-lang="en"] .exit-arrow-label,html[data-lang="en"] .guide-label,html[data-lang="en"] .watch-label,html[data-lang="en"] .continue-label{letter-spacing:.03em}
 html[data-lang="en"] .settings-modal h2{letter-spacing:.04em}
+
+/* High-sky rain follows the original arrow material. Two tiny moving specular
+   facets sit directly on its forged arrowhead, not on the green wake. */
+.live-skill-duo-rain-arrow::before,.live-skill-duo-rain-arrow::after{content:"";position:absolute;pointer-events:none;top:50%;transform:translateY(-50%);}
+.live-skill-duo-rain-arrow::before{right:1.2%;width:15.7%;height:46%;clip-path:polygon(0 4%,100% 50%,0 50%,21% 39%);background:linear-gradient(140deg,#fffad3 0%,#d6e8ee 29%,#fcffff 46%,#a6b8bc 62%,#fff2cf 85%);opacity:var(--rain-tip-glint,.65);filter:drop-shadow(0 0 1px #f1fbf4);}
+.live-skill-duo-rain-arrow::after{right:1.7%;width:8.5%;height:25%;background:radial-gradient(ellipse at 65% 47%,#fff 0 10%,#fff7dfb5 25%,#b5dff03a 46%,transparent 72%);opacity:var(--rain-tip-glint,.65);}
+.float.hit.critical{color:#ff4343;text-shadow:0 1px 1px #5c0c0c,0 2px 4px #320303,1px 0 1px #330609,-1px 0 1px #330609;}

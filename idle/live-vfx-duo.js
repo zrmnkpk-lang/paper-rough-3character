@@ -11,6 +11,29 @@
  const ramp=(t,a,b)=>clamp((t-a)/(b-a));
  const envelope=(t,a,b)=>ramp(t,0,a)*(1-ramp(t,b,1));
  const point=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)];
+ // Both the arrow carrier and its ink wake share the exact same trajectory.
+ // Peak is an absolute projected Y coordinate, not a fixed lift on a short board.
+ const peakAt=1/3;
+ const rainPoint=(a,b,peak,t)=>{
+  t=clamp(t);
+  if(!Number.isFinite(peak))return point(a,b,t);
+  const q=t<peakAt?t/peakAt:(t-peakAt)/(1-peakAt);
+  return [mix(a[0],b[0],t),t<peakAt?mix(a[1],peak,1-(1-q)**2):mix(peak,b[1],q*q)];
+ };
+ const rainTangent=(a,b,peak,t)=>{
+  t=clamp(t);
+  return [b[0]-a[0],!Number.isFinite(peak)?b[1]-a[1]:t<peakAt?2*(peak-a[1])*(1-t/peakAt)/peakAt:2*(b[1]-peak)*(t-peakAt)/(1-peakAt)**2];
+ };
+ const worldPeak=(board,scene,src,dst,index)=>{
+  // User reference: the summit lies in the sky at about 6–8% screen height.
+  // Stagger eight separate arrows slightly without lowering their visual peak.
+  const top=scene?.top??board.top-board.height*.36,height=scene?.height??board.height*1.36;
+  const safe=top+Math.max(13,height*.028);
+  const ideal=top+Math.max(22,height*(.065-(index%4)*.008));
+  const high=Math.min(ideal,board.top+Math.min(src[1],dst[1])*board.height*.01-board.height*.12);
+  return (Math.max(safe,high)-board.top)*100/board.height;
+ };
+ root.PaperRainPath=Object.freeze({point:rainPoint,tangent:rainTangent,worldPeak});
  const random=(seed,i)=>{const k=Math.sin((seed+1)*71.143+(i+1)*53.16)*43578.758;return k-Math.floor(k);};
  const palette={
   shadow:['#130e22','#482552','#b170d7','#ffdbfb'],
@@ -80,9 +103,10 @@
  // Moss-green pigment underlays are painted as tapered ribbons with irregular
  // folded edges. The steel sprite remains independent and leads the wake.
  function arrowWake(c,fx,b,t,key,src,dst){
-  const arc=fx.h*(fx.bonus||0)*.01;
-  const bend=q=>[mix(src[0],dst[0],q),mix(src[1],dst[1],q)-arc*(q<1/3?1-(1-3*q)**2:1-((3*q-1)/2)**2)];
-  const pathDistance=Math.hypot(dst[0]-src[0],dst[1]-src[1])+arc*.68;
+  const peak=Number.isFinite(fx.rainPeak)?fx.h*fx.rainPeak*.01:null;
+  const bend=q=>rainPoint(src,dst,peak,q);
+  const climb=peak===null?0:Math.max(0,src[1]-peak)+Math.max(0,dst[1]-peak);
+  const pathDistance=Math.hypot(dst[0]-src[0],dst[1]-src[1])+climb*.56;
   const span=clamp(b*.84/Math.max(30,pathDistance),.14,.34);
   const a=Math.max(0,t-span),z=Math.max(0,t-.018);
   if(z-a<.012)return;

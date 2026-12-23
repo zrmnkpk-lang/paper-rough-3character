@@ -4,7 +4,7 @@
 </style>
 <main><nav><a href="workbench.html">工作台</a><a href="index.html?balance=official&amp;skillLab=1">全英雄测试台</a><a href="character-art.html">角色资产库</a><a href="art-standards.html#skills">通用规范</a><a href="skill-vfx-plan.html">实装清单</a></nav>
 <header><small>ART WORKBENCH / VERSION HISTORY</small><h1>技能特效版本档案</h1><p>现役素材按角色、技能归档，可进入真实战斗重播。历史版本保留源码索引，不混入现役素材。早期分镜只是制作参考，不代表已实装。</p></header>
-<section><h2>版本时间线</h2><div class="versions"><article class="card"><span class="chip">现行 · V7</span><h3>V7 · 分层材质与动作时序优化</h3><p>炼金三瓶/四瓶命中 1.44 秒；冰锥快速下坠、冰冷小技结晶碎裂；箭雨弧高翻倍、下降速度提升50%、穿云箭切风。护盾、雷霆、圣光、和弦由专属效果承载。其余职业保留独立动作主体，接入各自的金属飞屑、风流、孢子、草叶、炮火或海沫等独立运动层，不再覆盖通用切片。刺客、剑客、巧匠保留原样。</p><a href="index.html?balance=official&amp;skillLab=1">实战演练</a></article>
+<section><h2>版本时间线</h2><div class="versions"><article class="card"><span class="chip">现行 · V7</span><h3>V7 · 分层材质与动作时序优化</h3><p>炼金三瓶/四瓶命中 1.44 秒；冰锥自屏幕外快速下坠、冰冷小技结晶碎裂；箭雨高弧直达场景上缘、箭尖金属反光、穿云箭切风。护盾、雷霆、圣光、和弦由专属效果承载。其余职业保留独立动作主体，接入各自的金属飞屑、风流、孢子、草叶、炮火或海沫等独立运动层，不再覆盖通用切片。刺客、剑客、巧匠保留原样。</p><a href="index.html?balance=official&amp;skillLab=1">实战演练</a></article>
 <article class="card"><span class="chip">仍用 · 炼金大招</span><h3>V6 · 五色药液、真实半径冲击与长余波</h3><p>普攻从手中调制一瓶，命中后五种药液各自反应。三瓶齐投时分离抛线；大招的琥珀色反应核心先闪、五色药液快速扩散至实际半径2单位、不规则液舌喷出、玻璃翻落，带细颗粒的蒸汽升起，纸面留下深浅不一的湿痕。特效不改变伤害次数或持续时间。</p><nav><a href="index.html?balance=official&amp;skillPreview=alchemist.main">普攻</a><a href="index.html?balance=official&amp;skillPreview=alchemist.skill">三瓶齐投</a><a href="index.html?balance=official&amp;skillPreview=alchemist.ult">爆裂融合剂</a></nav></article>
 <article class="card"><span class="chip old">历史 · 炼金学徒</span><h3>V5 · 湿润药液</h3><a href="https://github.com/zrmnkpk-lang/paper-rough-3character/blob/ad4f34d3fceea909bfe5e2c8bf9c7c5888d45386/idle/live-vfx-alchemy.js">查看上一版</a></article>
 <article class="card"><span class="chip old">历史 · 炼金学徒</span><h3>V4 · 分阶段液冠与碎玻璃</h3><a href="https://github.com/zrmnkpk-lang/paper-rough-3character/blob/8b0e681d94f7264be8cbd3fdc2f7d2bcb424ad13/idle/live-vfx-alchemy.js">查看上一版</a></article>
@@ -16,7 +16,7 @@
 <script src="skill-live-preview.js?v=nightwatch-roar8"></script><script>
 const names={warden:'夜巡者',hunter:'星弦猎手',ember:'烬火祭司',paladin:'圣骑士',gunslinger:'火枪手',frostmage:'冰法师',cleric:'神官',axeman:'巨斧手',swordsman:'剑客',druid:'德鲁伊',bard:'吟游诗人',nightwatch:'守夜人',captain:'船长',alchemist:'炼金学徒',blossom:'精灵花仙',witchdoctor:'巫医',tinkerer:'巧匠',stormcaller:'飓风术士'};
 const old='https://github.com/zrmnkpk-lang/paper-rough-3character/blob/48bd4e783be83fe85491da156c81ee47c0bcd4a4/idle/';
-const specific={nightwatch:'挑战：随身体前倾从面部爆发暖金声浪、空气压力片和扬尘；镇夜震击：脚底近白灯焰闪爆、2.8单位地面碎裂、立体石块抛飞和滚动尘浪，1.56秒完整尾效。',alchemist:'小技能三/四瓶分离弹道、五种配方独立玻璃化学反应、1.44秒尾效；大招五色液体冲击、半径2单位，2.05秒余波不变。',warden:'交叉刀光六张材质；全队潜行及闪避残影，现行加强亮度和身高',swordsman:'七次闪斩的两个专属姿态；透明像素有效高度统一校准',captain:'杯子抛掷和泡沫；幽灵船保留独立场景实体'};
+const specific={hunter:'八支独立箭矢从弓口飞至场景顶端约5%–7%高度，落点与实际伤害时序不变；金属箭头随飞行角度反光。',frostmage:'极寒领域冰锥自屏幕之外垂落，原有0.32秒快速下坠与破碎节拍不变。',ember:'火浪以7.5单位/秒推进；宽度4，按实际前沿扫掠，覆盖可走六边形最远边界，继续飞至场景外；多层火焰连续翻卷。',nightwatch:'挑战：随身体前倾从面部爆发暖金声浪、空气压力片和扬尘；镇夜震击：脚底近白灯焰闪爆、2.8单位地面碎裂、立体石块抛飞和滚动尘浪，1.56秒完整尾效。',alchemist:'小技能三/四瓶分离弹道、五种配方独立玻璃化学反应、1.44秒尾效；大招五色液体冲击、半径2单位，2.05秒余波不变。',warden:'交叉刀光六张材质；全队潜行及闪避残影，现行加强亮度和身高',swordsman:'七次闪斩的两个专属姿态；透明像素有效高度统一校准',captain:'杯子抛掷和泡沫；幽灵船保留独立场景实体'};
 function render(){
  let value=document.querySelector('#search').value.toLowerCase().trim();
  document.querySelector('#heroes').innerHTML=Object.entries(names).filter(([id,name])=>(id+name).toLowerCase().includes(value)).map(([id,name])=>{

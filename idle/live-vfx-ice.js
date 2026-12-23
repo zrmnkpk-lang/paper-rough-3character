@@ -103,7 +103,11 @@ function snowfield(c,f,x,y,p,k){
   const H=b*(i===0?1.45:1.12+.21*hash(j+2)),W=H*(.27+.032*hash(j+4));
   if(T<.58){
    // Linger at the crest, then plunge in 0.32 s. Keep the authored impact beat.
-   const m=cl((T-.26)/.32),lead=cl(.09+T*5+m*2),drop=(1-m*m)*b*(1.03+.40*hash(j+6));
+   const m=cl((T-.26)/.32),lead=cl(.09+T*5+m*2);
+   // Crystal tip starts ABOVE the visible scene, including on mobile.
+   // Keep the impact beat at .58; only visual travel height changes.
+   const sky=f.sceneTop??(-f.h*.35),altitude=Math.max(b*(1.03+.4*hash(j+6)),py-sky+b*(.24+.18*hash(j+6)));
+   const drop=(1-m*m)*altitude;
    const dx=-drop*(.17+.12*hash(j+8)),headX=px+dx,headY=py-drop;
    stroke(c,headX-.28*b,headY-H*1.13,headX-W*.09,headY-H*.41,1.3+3*m,white,a*lead*.43);
    stroke(c,headX-.22*b,headY-H*1.10,headX+W*.11,headY-H*.40,1.9,cyan,a*lead*.51);

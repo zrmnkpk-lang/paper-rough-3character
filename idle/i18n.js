@@ -258,6 +258,7 @@ const PaperI18n=(()=>{
    '最多火球':'Max Fireballs',
    '目标邻近半径':'Target Radius',
    '火浪宽度':'Wave Width',
+   '推进速度':'Wave Speed',
    '减伤半径':'Mitigation Radius',
    '额外友军护盾':'Additional Ally Shield',
    '最多治疗次数':'Max Heal Ticks',
@@ -394,6 +395,7 @@ const PaperI18n=(()=>{
    ' 人':'',
    ' 瓶':'',
    ' 单位':' units',
+   ' 单位/秒':' units/s',
    ' 点/秒':' pts/s', ' 倍':'×', ' 支':'', ' 颗':'', ' 个':'', ' 项':'', ' 层':'', ' 种':'', ' 座':''
   }
  };

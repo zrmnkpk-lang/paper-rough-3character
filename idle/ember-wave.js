@@ -90,15 +90,17 @@ const PaperEmberWave=(()=>{
  }
  function plume(c,x,y,w,h,tilt,t,seed,opacity=1,reverse=false){
   if(h<5||w<4||opacity<.02)return;
-  const clock=t*13+rnd(seed)*24,n=Math.floor(clock),phase=n%8,variant=Math.floor(rnd(seed+6)*4);
+  const clock=t*23+rnd(seed)*24,n=Math.floor(clock),phase=n%8,blend=clock-n,next=(phase+1)%8,variant=Math.floor(rnd(seed+6)*4);
   c.save();c.translate(x,y);c.rotate(tilt);if(reverse)c.scale(-1,1);
   c.globalAlpha*=opacity;
   if(atlas?.naturalWidth===512){
-   c.drawImage(atlas,phase*64,variant*92,64,92,-w*.5,-h*.94,w,h);
+   const alpha=c.globalAlpha;
+   c.globalAlpha=alpha*(1-blend);c.drawImage(atlas,phase*64,variant*92,64,92,-w*.5,-h*.94,w,h);
+   c.globalAlpha=alpha*blend;c.drawImage(atlas,next*64,variant*92,64,92,-w*.5,-h*.94,w,h);c.globalAlpha=alpha;
   }else if(atlas&&!atlas.complete){
    // The fallback first frame draws immediately even on a slow asset fetch.
    tongue(c,0,0,w*.36,h*.85,0,w*.09,1,.6);
-  }else c.drawImage(cel(variant,phase),-w*.5,-h*.94,w,h);
+  }else{const alpha=c.globalAlpha;c.globalAlpha=alpha*(1-blend);c.drawImage(cel(variant,phase),-w*.5,-h*.94,w,h);c.globalAlpha=alpha*blend;c.drawImage(cel(variant,next),-w*.5,-h*.94,w,h);c.globalAlpha=alpha;}
   c.restore();
  }
  function sparks(c,x,y,dx,rise,time,scale,count,seed=0,alpha=1){
@@ -187,7 +189,7 @@ const PaperEmberWave=(()=>{
   }}
   if(t>seconds){sparks(c,f,y,-dir*b*.42,b*.48,tick,b,low?8:21,81,fade*.73);return;}
   glow(c,f-dir*size*.23,y,size*.41,size*.62,'#ff692b54',arrive);
-  const n=low?12:19;
+  const n=low?15:25;
   // The front moves with the hit band. The low arcing seam is partially
   // buried in smoke, with unequal-height plumes and open gaps over it.
   c.save();c.globalAlpha=arrive*.63;
@@ -197,17 +199,18 @@ const PaperEmberWave=(()=>{
   for(let k=0;k<3;k++){
    c.strokeStyle=seam;c.lineWidth=size*(.024+k*.018);c.beginPath();
    for(let i=0;i<=24;i++){
-    const s=i/12-1,x=f-dir*size*(.035+.46*s*s+.07*k+.018*Math.sin(i*3.1+k));
+    const s=i/12-1,x=f-dir*size*(.008+.025*s*s+.035*k+.008*Math.sin(i*3.1+k+tick*15));
     const yy=y+s*b*.50+Math.sin(i*2+k)*size*.014;
     if(i===0)c.moveTo(x,yy);else c.lineTo(x,yy);
    }c.stroke();
   }
   c.restore();
+  for(let j=0;j<11;j++){const sy=y+(j/10-.5)*b,hot=.65+.25*Math.sin(tick*18+j*1.8);glow(c,f-dir*size*.015,sy,size*.075,size*.09,'#fff1b98c',arrive*hot);}
   for(let i=0;i<n;i++){
    const seed=i*17,s=i/(n-1)*2-1+(rnd(seed+1)-.5)*.041;
-   const rootX=f-dir*size*(.025+.45*s*s+.06*rnd(seed+2)),rootY=y+s*b*.50;
-   const w=size*(.17+.21*rnd(seed+6)),varH=.19+.31*rnd(seed+4)+.12*Math.abs(Math.sin(2.8*s+.7)),h=size*varH*(1-.57*Math.abs(s)**3);
-   const tilt=backwardTilt(dir,rnd(seed+9),Math.sin(tick*8+seed));
+   const rootX=f-dir*size*(.012+.022*s*s+.027*rnd(seed+2)),rootY=y+s*b*.50;
+   const turbulence=.83+.20*Math.sin(tick*(10+4*rnd(seed+29))+seed*.87)+.12*Math.sin(tick*17+seed),w=size*(.16+.21*rnd(seed+6)),varH=.24+.34*rnd(seed+4)+.12*Math.abs(Math.sin(2.8*s+.7)),h=size*varH*(1-.39*Math.abs(s)**3)*turbulence;
+   const tilt=backwardTilt(dir,rnd(seed+9),Math.sin(tick*16+seed));
    if(i%3===1)glow(c,rootX-dir*w*.08,rootY-h*.38,w*.63,h*.61,'#f969243c',arrive*.8);
    plume(c,rootX-dir*w*.33,rootY+h*.025,w*1.08,h*1.15,tilt-.12*dir,tick,seed,arrive*.73,dir<0);
    plume(c,rootX,rootY,w,h,tilt,tick+.09,seed+91,arrive,dir<0);
