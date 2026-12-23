@@ -1143,28 +1143,36 @@ const Paper = (() => {
     });
    });
   }
+  // All Rum stacks share a single expiration and periodic clock. A
+  // refresh must not create another periodic job or delay an already due tick.
   function liveRum(v){
-   if(v.rum)v.rum=v.rum.filter(layer=>layer.until>t+clockEps);
-   return v.rum??[];
+   const layers=v.rum??[];
+   if(layers.length&&layers[0].until<=t+clockEps){v.rum=[];return v.rum;}
+   return layers;
   }
-  function rumPulse(v,layer){
-   if(!v.hp||!v.rum?.includes(layer)||t>layer.until+clockEps)return;
-   const u=layer.source;
-   if(v.hp<v.max-clockEps)heal(u,v,u.power*captainKit.healPerSecond[layer.rank]/heroBudget.effectScale(action));
-   if(v.hp)queue(1,()=>rumPulse(v,layer),-1);
+  function rumPulse(v,layers){
+   if(!v.hp||v.rum!==layers||!layers.length)return;
+   const until=layers[0].until;
+   if(t>until+clockEps){v.rum=[];return;}
+   // All layers heal in the same tick. Retain source/rank attribution
+   // if the party ever contains more than one giver.
+   if(v.hp<v.max-clockEps){
+    const bySource=new Map();
+    for(const layer of layers)bySource.set(layer.source,(bySource.get(layer.source)||0)+layer.source.power*captainKit.healPerSecond[layer.rank]);
+    for(const [u,amount] of bySource)heal(u,v,amount/heroBudget.effectScale(action));
+   }
+   if(t>=until-clockEps){v.rum=[];return;}
+   queue(1,()=>rumPulse(v,layers),-1);
   }
   function serveRum(u,v){
    if(!v?.hp||!v.ally||v.summon)return;
    const layers=liveRum(v),rank=level(u.skills[0]),until=t+buffDuration(v,captainKit.rumSeconds);
-   const wasFull=layers.length>=captainKit.rumCap;
-   if(wasFull){
-    const oldest=layers.reduce((best,current)=>current.until<best.until?current:best);
-    oldest.until=until;oldest.rank=rank;oldest.source=u;
-   }else{
-    const layer={until,rank,source:u};
-    layers.push(layer);v.rum=layers;
-    if(!v.summon)queue(1,()=>rumPulse(v,layer),-1);
-   }
+   const wasEmpty=layers.length===0,wasFull=layers.length>=captainKit.rumCap;
+   if(!wasFull)layers.push({until,rank,source:u});
+   // At the cap this simply refreshes all existing stacks.
+   for(const layer of layers)layer.until=until;
+   v.rum=layers;
+   if(wasEmpty)queue(1,()=>rumPulse(v,layers),-1);
    const burst=!wasFull&&layers.length===captainKit.rumCap&&!v.summon;
    emit('rumApply',u,v,layers.length,0,{until,burst});
    const gain=Math.min(captainKit.rageGain[rank],rageBudget.cap-v.rage);

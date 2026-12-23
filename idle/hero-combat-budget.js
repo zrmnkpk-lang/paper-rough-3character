@@ -487,7 +487,7 @@ const PaperHeroBudget=(()=>{
    }
    case 'captain':{
     if(i===0){
-     mechanic='朗姆酒每层独立持续 '+sec(captain.rumSeconds)+'，最多 '+captain.rumCap+' 层。每次获得立即恢复 '+captain.rageGain[l]+' 点怒气，每层每秒回复相当于船长 '+pct(captain.healPerSecond[l])+' 攻击力的生命。从不足 '+captain.rumCap+' 层叠满时，清除全部可驱散负面状态并立即回复相当于船长 '+pct(captain.burstHeal[l])+' 攻击力的生命；满层时刷新最早一层并正常回怒，不重复触发净化与瞬时治疗。机械单位不获得朗姆酒。';
+     mechanic='朗姆酒持续 '+sec(captain.rumSeconds)+'，每次获得刷新全部层数的持续时间，最多 '+captain.rumCap+' 层。每次获得立即恢复 '+captain.rageGain[l]+' 点怒气，每层每秒回复相当于船长 '+pct(captain.healPerSecond[l])+' 攻击力的生命。从不足 '+captain.rumCap+' 层叠满时，清除全部可驱散负面状态并立即回复相当于船长 '+pct(captain.burstHeal[l])+' 攻击力的生命；满层时刷新全部层数并正常回怒，不重复触发净化与瞬时治疗。机械单位不获得朗姆酒。';
      capstone='每次回怒 '+captain.rageGain[5]+' 点；叠满时清除负面状态并立即回复相当于船长 '+pct(captain.burstHeal[5])+' 攻击力的生命。';
     }
     if(i===1){
@@ -618,7 +618,7 @@ const PaperHeroBudget=(()=>{
    druid:['德鲁伊对精灵的治疗和护盾 +'+pct(rules.druidElfBonus)+'。','Druid healing and Shields on Elves are '+pct(rules.druidElfBonus)+' stronger.'],
    bard:['己方增益持续时间 +'+pct(bard.buffBonus)+'。','Allied buffs last '+pct(bard.buffBonus)+' longer.'],
    nightwatch:['开战嘲讽全体敌人 '+sec(rules.nightwatchLeaderTaunt)+'。','Taunt all enemies for '+rules.nightwatchLeaderTaunt+'s at battle start.'],
-   captain:['开战给全队各一层朗姆酒，每层 '+sec(captain.rumSeconds)+'。','Grant all allies a Rum stack at battle start, each lasting '+captain.rumSeconds+'s.'],
+   captain:['开战给全队各一层朗姆酒，持续 '+sec(captain.rumSeconds)+'。','Grant all allies a Rum stack at battle start for '+captain.rumSeconds+'s.'],
    alchemist:['友军英雄释放大招后各自回复 '+alchemy.rageRefund+' 点怒气。','Each allied hero regains '+alchemy.rageRefund+' Rage after using an ultimate.'],
    blossom:['全队施加的控制和减益延长 '+pct(rules.blossomLeaderDuration)+'。','Allied crowd control and debuffs last '+pct(rules.blossomLeaderDuration)+' longer.'],
    witchdoctor:['全队造成的持续伤害 +'+pct(witchdoctor.dotBonus)+'。','Allied damage over time gains '+pct(witchdoctor.dotBonus)+' damage.'],
@@ -713,7 +713,7 @@ const PaperHeroBudget=(()=>{
    druid:[pair('每'+rules.druidWardInterval+'秒触发；护盾'+sh+'秒','Every '+rules.druidWardInterval+'s; Shield '+sh+'s'),dur('荆棘','Thorns',rules.druidThornSeconds),dur('缠绕','Bind',druidVines(l)[0])],
    bard:[pair('每'+bard.basicInterval+'次普攻；进攻音符'+bard.toneAttackSeconds+'秒','Every '+bard.basicInterval+' basics; attack note '+bard.toneAttackSeconds+'s'),dur('急速','Haste',bard.hasteSeconds),pair('引导'+bard.chordDuration[l]+'秒，每'+bard.chordTick+'秒一拍','Channel '+bard.chordDuration[l]+'s; every '+bard.chordTick+'s')],
    nightwatch:[dur('触发护盾','Triggered Shield',sh),pair('嘲讽'+rules.nightwatchTauntSeconds+'秒；护盾'+sh+'秒','Taunt '+rules.nightwatchTauntSeconds+'s; Shield '+sh+'s'),pair('嘲讽'+rules.nightwatchQuakeTaunt+'秒；条件眩晕'+rules.nightwatchQuakeStun+'秒','Taunt '+rules.nightwatchQuakeTaunt+'s; conditional Stun '+rules.nightwatchQuakeStun+'s')],
-   captain:[dur('每层朗姆酒','Rum per stack',captain.rumSeconds),pair('开战释放一次；朗姆酒'+captain.rumSeconds+'秒','Casts once at battle start; Rum '+captain.rumSeconds+'s'),pair('船体最宽'+Number(captain.shipWidth.toFixed(2))+'；航行随距离；朗姆酒'+captain.rumSeconds+'秒；眩晕'+captain.shipStun[l]+'秒','Hull width '+Number(captain.shipWidth.toFixed(2))+'; travel varies; Rum '+captain.rumSeconds+'s; Stun '+captain.shipStun[l]+'s')],
+   captain:[dur('朗姆酒共享持续','Shared Rum duration',captain.rumSeconds),pair('开战释放一次；朗姆酒'+captain.rumSeconds+'秒','Casts once at battle start; Rum '+captain.rumSeconds+'s'),pair('船体最宽'+Number(captain.shipWidth.toFixed(2))+'；航行随距离；朗姆酒'+captain.rumSeconds+'秒；眩晕'+captain.shipStun[l]+'秒','Hull width '+Number(captain.shipWidth.toFixed(2))+'; travel varies; Rum '+captain.rumSeconds+'s; Stun '+captain.shipStun[l]+'s')],
    alchemist:[dur('药剂','Brew',alchemy.potionSeconds),dur('各药剂','Each brew',alchemy.potionSeconds),f?dur('即时爆炸；药剂刷新至','Instant blast; refresh brews to',alchemy.potionSeconds):instant],
    blossom:[dur('易伤','Vulnerability',rules.blossomMarkSeconds),dur('虚弱','Weakness',rules.blossomWeakSeconds),dur('沉睡','Sleep',num(blossomSleep(l)))],
    witchdoctor:[dur('每层中毒','Poison per stack',f?witchdoctor.poisonCapDuration:witchdoctor.poisonDuration),pair('回春'+witchdoctor.rejuvenationDuration+'秒，每'+witchdoctor.rejuvenationTick+'秒1次；附毒按被动时长','Rejuvenation '+witchdoctor.rejuvenationDuration+'s; every '+witchdoctor.rejuvenationTick+'s; poison follows passive'),f?pair('即时引爆；新增毒层按被动时长','Instant burst; new stacks follow passive duration'):instant],

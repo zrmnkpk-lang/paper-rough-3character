@@ -45,8 +45,8 @@ a.deepEqual(K.chantCooldown,[8,8,7,6,5,4]);
  const chanted=run(.50);
  a.deepEqual(chanted.filter(e=>e.kind==='rumApply').map(e=>e.v),[u.key,weak.key]);
  a.equal(u.rum.length,2);a.equal(other.rum.length,1);
- near(u.rum[0].until,10);a.ok(u.rum[1].until>10);
- const oldWeak=weak.hp;run(.55);near(weak.hp-oldWeak,u.power*K.healPerSecond[1],'first rum heal tick');
+ near(u.rum[0].until,u.rum[1].until);a.ok(u.rum[1].until>10);
+ const oldWeak=weak.hp;run(.55);near(weak.hp-oldWeak,2*u.power*K.healPerSecond[1],'one shared tick includes both active layers');
  Object.assign(weak,{stun:100,wounded:100,weakness:100});
  const getThird=cast('skill').concat(run(.55));
  a.equal(weak.stun,0);a.equal(weak.wounded,0);a.equal(weak.weakness,0);a.ok(getThird.some(e=>e.kind==='cleanse'&&e.v===weak.key));
@@ -55,8 +55,8 @@ a.deepEqual(K.chantCooldown,[8,8,7,6,5,4]);
  a.ok(actual);near(actual.delta,u.power*K.burstHeal[1],'third layer burst, unaffected by skill heal normalization');
  a.equal(u.rum.length,3);a.equal(weak.rum.length,3);
  const repeated=cast('skill').concat(run(.55));a.ok(!repeated.some(e=>e.kind==='rumBurst'||e.kind==='cleanse'),'refreshing a full stack cannot burst/cleanse again');a.ok(repeated.some(e=>e.kind==='rumRage'&&e.v===weak.key));
- a.equal(u.rum.length,3);a.ok(u.rum.every(x=>x.until>10));
- run(10);a.ok(u.rum.every(layer=>layer.until<=b.time));
+ a.equal(u.rum.length,3);a.ok(u.rum.every(x=>x.until===u.rum[0].until&&x.until>10));
+ run(10.6);a.equal(u.rum.length,0);
 }
 for(const [lv,cd] of [[0,8],[1,8],[2,7],[3,6],[4,5],[5,4]]){
  const {u,cast,friends,run}=scene({levels:[5,lv,1]});friends.forEach(q=>q.hp=0);
@@ -85,7 +85,7 @@ for(const [lv,cd] of [[0,8],[1,8],[2,7],[3,6],[4,5],[5,4]]){
  a.deepEqual(round.map(e=>e.v),[friends[0].key,u.key]);a.ok(round[0].at<hit[0].at);
  events.filter(e=>e.kind==='stun').forEach(e=>near(e.until-e.at,2.5));
 }
-{ // Small skill delivers ten independent heals, using the shared passive amount.
+{ // Small skill delivers ten shared-clock heals, using the shared passive amount.
  const {u,friends,run,cast}=scene({lead:'cleric',levels:[1,1,1]});
  u.hp=50000;friends[0].hp=40000;friends[1].hp=60000;
  const old=u.hp,partner=friends[0],oldPartner=partner.hp;
@@ -128,4 +128,16 @@ for(const rank of [0,1,2,3,4,5]){
  a.ok(!out.some(e=>e.kind==='rumApply'&&e.v===tower.key));
  a.equal(tower.hp,1);a.ok(!out.some(e=>e.kind==='heal'&&e.v===tower.key));
 }
-console.log('Captain: opener, independent 10 s layers/healing, one burst and cleanse on stacking, scaled rage and no basic miss, cooldown progression, exact moving route, and unhealable constructs passed.');
+console.log('Captain: opener, shared 10 s layer expiry/healing, one burst and cleanse on stacking, scaled rage and no basic miss, cooldown progression, exact moving route, and unhealable constructs passed.');
+
+{ // Stagger grants eight seconds apart: the first stack must survive its
+ // original expiration, and each refresh (even at max stacks) renews all.
+ const {b,u,friends,run,cast}=scene({lead:'cleric',levels:[0,1,1]});u.hp=30000;friends[0].hp=30000;
+ cast('skill');let one=run(.55).find(e=>e.kind==='rumApply'&&e.v===u.key);a.ok(one);near(u.rum[0].until,one.at+10);
+ run(7.4);cast('skill');let two=run(.55).find(e=>e.kind==='rumApply'&&e.v===u.key);a.ok(two);a.equal(u.rum.length,2);a.ok(u.rum.every(s=>s.until===two.until));
+ run(2.2);a.ok(b.time>one.until);a.equal(u.rum.length,2);const before=u.hp;run(1);near(u.hp-before,u.power*K.healPerSecond[0]*2,'both renewed stacks heal on shared cadence');
+ cast('skill');const third=run(.55);a.equal(u.rum.length,3);a.equal(third.filter(e=>e.kind==='rumBurst'&&e.v===u.key).length,1);a.ok(u.rum.every(s=>s.until===u.rum[0].until));
+ run(3);cast('skill');const full=run(.55);a.equal(full.filter(e=>e.kind==='rumBurst'&&e.v===u.key).length,0);a.equal(u.rum.length,3);a.ok(u.rum.every(s=>s.until===u.rum[0].until));
+ const last=u.rum[0].until;run(1);const health=u.hp;run(Math.ceil((last-b.time+1)/.05)*.05);a.equal(u.rum.length,0);a.ok(u.hp>health);const done=u.hp;run(1);near(u.hp,done,'no ticking after expiry');
+}
+console.log('Staggered and capped refreshes preserve all stacks; shared ticks stop at expiry.');

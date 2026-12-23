@@ -236,7 +236,7 @@ const PaperI18n=(()=>{
    druid:['Periodically shields the frontmost ally (can include self).','Heals the frontmost ally and grants Thorns that retaliate against melee hits.','Roots several random enemies with thorns, disarming basics and dealing DoT.'],
    bard:['Basic attacks periodically send alternating Attack, Heal, and Rage notes.','Boosts Attack Speed for self and the highest-ATK other ally.','Channels in place, sending a pair of notes per beat, each cleansing a debuff.'],
    nightwatch:['Takes less damage from taunted foes; chance to gain a shield when hit.','Taunts the closest enemy and shields self on success.','Slams nearby foes and applies Taunt; already-taunted foes are stunned.'],
-   captain:['Each Rum stack heals over time. Gaining a stack restores Rage; reaching three stacks heals and cleanses all dispellable debuffs.','Adds one Rum stack to self and the other lowest-health ally. Effects follow the passive rank.','A ghost ship pours Rum for allies it passes, then crashes into enemies for damage and Stun.'],
+   captain:['Rum stacks share a duration refreshed by each application. Each layer heals over time; gaining a stack restores Rage, and reaching three stacks heals and cleanses all dispellable debuffs.','Adds one Rum stack to self and the other lowest-health ally. Effects follow the passive rank.','A ghost ship pours Rum for allies it passes, then crashes into enemies for damage and Stun.'],
    alchemist:['Basic attacks brew a random potion; different types stack simultaneously.','Hurls brews at random enemies across the battlefield; targets may repeat. Applies passive-rank brew effects, with no extra direct hit damage.','Throws a giant bomb dealing bonus damage per distinct Alchemist potion on the target.'],
    blossom:['Basic attacks make targets take increased damage.','Weakens the highest-ATK enemy.','Puts all enemies to sleep; taking damage does not wake them.'],
    witchdoctor:['Basic attacks stack Venom infinitely, each stack timed separately.','Heals the lowest-health non-mechanical ally over time; their basic hits apply Deadly Venom at the Witch Doctor\'s passive rank. Self-cast heals more without duplicating Venom.','Strikes random enemies and instantly detonates own remaining Venom.'],
@@ -923,8 +923,8 @@ const PaperI18n=(()=>{
    : '中毒：巫医毒素 '+stacks+' 层'+(hasToxin?'；另有毒性药剂（独立结算）':''),
   witchRegen:()=>isEn()?'Rejuvenation: heals over time; basic hits apply Deadly Venom':'回春：持续治疗，普攻命中可施加致命毒药',
   rum:(count,cap)=>isEn()
-   ? 'Rum '+count+' / '+cap+': heals over time; each application restores Rage; reaching three stacks heals and cleanses'
-   : '朗姆酒 '+count+' / '+cap+'：持续回复；每次获得回怒；叠满三层时大量回血并净化',
+   ? 'Rum '+count+' / '+cap+': heals over time; each application refreshes all stacks and restores Rage; reaching three stacks heals and cleanses'
+   : '朗姆酒 '+count+' / '+cap+'：持续回复；每次获得刷新全部层数并回怒；叠满三层时大量回血并净化',
   joinSep:()=>isEn()?', ':'、'
  };
  function guideIntro({naturalRage,autoBalance,manualBalance,saveNote}){
