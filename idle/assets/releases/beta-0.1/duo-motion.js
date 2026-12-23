@@ -1,0 +1,62 @@
+'use strict';
+// Paper stills: 512 × 320 each, common foot pin (256,300), warm white cut edge.
+// Keep the fourth basic still identical to the old release art for projectile anchors.
+const PaperDuo=(()=>{
+ const swings=['ready','lift','windup','strike','recover'];
+ const attack=Object.freeze({times:Object.freeze([0,.08,.15,.30,.67,.80]),poses:swings,labels:['起手','蓄势','前摇','出手','收势']});
+ const steps=['walk-contact','walk-load','walk-pass','walk-contact-back','walk-load-back','walk-pass-back'];
+ const guard=['guard-plant','guard-weight','guard-slide','guard-plant-back','guard-weight-back','guard-slide-back'];
+ const wings=['hover-rise','hover-upstroke','hover-rest','hover-downstroke','hover-dip','hover-gather'];
+ // The two accepted sheets keep their original timings and URLs. Each added
+ // character has its own six stills and holds; tempo does not change unit speed.
+ const walks={
+  warden:     [[0,.10,.22,.31,.42,.53,.63],['低身探步','收跟蓄足','蹲身换脚','贴地跨步','蹲低落脚','抬眼并步'],'弯刀贴身，低重心潜步'],
+  hunter:     [[0,.12,.21,.35,.47,.56,.70],['潜步接地','缩身抬跟','贴弓过步'],'弓贴身稳肩，低身潜行'],
+  ember:      [[0,.12,.24,.36,.48,.60,.72],['落脚','承重','过步'],'扶杖轻步，披风随步摆动'],
+  paladin:    [[0,.19,.34,.45,.64,.79,.90],['踏地','压盾','贴地过步'],'前盾后剑，重装短步',guard],
+  gunslinger: [[0,.16,.28,.43,.59,.71,.85],['巡步着地','稳住枪身','跟步'],'持枪贴胸，谨慎巡步'],
+  frostmage:  [[0,.16,.28,.42,.58,.70,.84],['探靴落脚','稳杖承重','提裙过步','换脚轻点','后跟离地','拢袍抬膝'],'竖握冰杖，提裙缓行'],
+  cleric:     [[0,.16,.30,.44,.60,.74,.87],['低头展卷','落步读经','提膝翻页','抬眼迈步','沉步落页','收步再读'],'护着经书边走边翻'],
+  axeman:     [[0,.21,.35,.47,.68,.82,.94],['重斧踏地','沉肩承重','抬靴过步'],'单手扛双刃巨斧，沉肩宽步'],
+  swordsman:  [[0,.13,.23,.36,.49,.59,.72],['错步落脚','收胯换重','低剑过步'],'尾持低剑，侧身轻步'],
+  druid:      [[0,.18,.30,.44,.62,.74,.88],['杖脚并落','扶杖承重','提膝过杖','抬杖迈步','前送花杖','伸杖探路'],'花杖点地，踏实换步'],
+  bard:       [[0,.14,.24,.38,.52,.62,.76],['踏拍','踢跟扫弦','提膝扬琴','换步','后踢拨弦','跳步回拍'],'持琴随节拍踢跟、换步'],
+  nightwatch: [[0,.16,.33,.47,.64,.81,.94],['提灯后摆','沉肩垂灯','提膝前荡','换脚前送','落步垂灯','抬膝回灯'],'盾在前，链灯随步来回摆荡'],
+  captain:    [[0,.20,.32,.47,.64,.76,.91],['阔步踏地','稳住刀身','沉身过步'],'沉身稳肩，宽距重踏'],
+  alchemist:  [[0,.14,.26,.35,.50,.61,.74],['抱瓶赶步','低头扶瓶','提膝接稳','撑臂平衡','收瓶踢跟','护瓶抬膝'],'抱瓶赶步，用空手找平衡'],
+  blossom:    [[0,.09,.18,.32,.41,.50,.64],['高展','开翼','压翼滑翔','收翼','回张','上振'],'振翅悬飞，不以脚踏地',wings],
+  witchdoctor:[[0,.15,.25,.39,.54,.64,.78],['低探蛇杖','拄杖换重','屈膝摇肩','收杖落脚','俯身赶步','高抬膝'],'肩鸟随步晃动，屈身高低错步'],
+  tinkerer:   [[0,.10,.23,.34,.44,.56,.67],['短步点地','稳住齿轮','赶步'],'护住齿轮，小碎步快赶'],
+  stormcaller:[[0,.12,.21,.34,.46,.55,.68],['迎风跨步','后跟离地','提膝掠步','换脚迎风','抬跟扬袍','举杖高步'],'单手短杖，披风扬起快步']
+ };
+ const ids=Object.freeze(Object.keys(walks));
+ const sheets=new Map();
+ for(const id of ids){
+  const [times,labels,note,poses=steps]=walks[id];
+  const walk={times:Object.freeze(times),poses,labels:labels.length===3?[...labels,...labels]:labels,note};
+  for(const [kind,plan] of [['basic',attack],['walk',walk]]){
+   const old=id==='ember'||id==='paladin';
+   const version=old?(id==='paladin'&&kind==='walk'?'duo2':'duo1'):'allmotion1';
+   const src='assets/heroes/'+id+'-duo-'+kind+'.webp?v='+version;
+   const frames=plan.poses.map((pose,cell)=>Object.freeze({src,cols:plan.poses.length,rows:1,cell,pose}));
+   sheets.set(id+':'+kind,{...plan,labels:Object.freeze(plan.labels),frames});
+  }
+ }
+ function frame(id,kind,seconds){
+  const plan=sheets.get(id+':'+kind);
+  if(!plan||!Number.isFinite(seconds)||seconds<0)return null;
+  const {times,frames}=plan,end=times[frames.length];
+  const t=kind==='walk'?(seconds+1e-9)%end:seconds+1e-9;
+  if(t>=end)return null;
+  let cell=0;
+  while(t>=times[cell+1])cell++;
+  return frames[cell];
+ }
+ const get=(id,kind)=>sheets.get(id+':'+kind);
+ return Object.freeze({
+  ids,has:id=>Object.hasOwn(walks,id),travel:id=>id==='blossom'?'hover':'walk',
+  times:(id,kind)=>get(id,kind)?.times,phaseLabels:(id,kind)=>get(id,kind)?.labels,
+  description:id=>get(id,'walk')?.note,frame
+ });
+})();
+if(typeof module!=='undefined')module.exports=PaperDuo;

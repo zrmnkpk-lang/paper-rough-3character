@@ -1,0 +1,127 @@
+/* The late-recruit event is a real stop in the open book, not a card layout. */
+.camp-recruit{position:relative;isolation:isolate;min-height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) 44px;justify-items:center;align-items:center;padding:max(12px,env(safe-area-inset-top)) 2vw max(14px,env(safe-area-inset-bottom));box-sizing:border-box;color:#f4dfb1;background:radial-gradient(ellipse at 51% 58%,#30281b44,#090c16ae 88%),url('assets/desk-bg.webp?v=desk-remaster1') center center/cover;}
+.camp-recruit .game-header{position:relative;width:100%;z-index:10;margin:0;min-height:88px;display:flex;justify-content:center;}
+.camp-recruit .game-header .settings-btn{position:absolute;top:2px;right:0;}
+.camp-book{--camp-tall:clamp(100px,22cqh,185px);position:relative;isolation:isolate;container-type:size;width:min(96vw,155dvh,1470px);height:min(71dvh,55vw,780px);min-height:390px;filter:drop-shadow(0 20px 22px #070a13bc);}
+.camp-shell,.camp-leaf{position:absolute;pointer-events:none;}
+.camp-shell{inset:0;width:100%;height:100%;object-fit:fill;z-index:0;filter:brightness(.82) saturate(.84);}
+.camp-leaf{inset:0;z-index:1;clip-path:polygon(15% 5%,27% 3.5%,38% 1.8%,46% 3.4%,50% 7.1%,54% 3.4%,62% 1.8%,73% 3.5%,85% 5%,91.4% 86%,81% 86.3%,72% 84.5%,61% 83.7%,54% 85.4%,50% 89.2%,46% 85.4%,39% 83.7%,28% 84.5%,19% 86.3%,8.6% 86%);background:linear-gradient(90deg,#121d2599,#14243216 44%,#04101c6e 50%,#8899a214 51%,#152b4122 78%,#121b3288),linear-gradient(0deg,#09141cba 1%,#102c4122 72%),var(--event-background,url('assets/spread-forest-art.webp')) center 51%/100% 100% no-repeat;box-shadow:inset 0 0 40px #1b1b19;}
+.camp-spotlight{position:absolute;z-index:2;left:74.6%;top:75%;width:43%;height:32%;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(ellipse,#ffbd7171 0%,#e77a2a44 26%,#d98a3921 41%,#e07f3e00 69%);mix-blend-mode:screen;animation:camp-glow 2.9s ease-in-out infinite alternate;}
+@keyframes camp-glow{0%,27%{opacity:.70}52%{opacity:.95}72%{opacity:.75}100%{opacity:1}}
+.camp-pine{z-index:98;position:absolute;pointer-events:none;width:15%;max-height:47%;object-fit:contain;object-position:bottom;filter:brightness(.52) saturate(.79) drop-shadow(2px 7px 3px #09101398);}
+.camp-pine-left{left:1.5%;bottom:12%;}
+.camp-pine-right{right:1.45%;bottom:15%;width:10.5%;}
+.camp-fire{position:absolute;z-index:73;left:74.6%;top:74%;width:clamp(72px,14cqw,158px);aspect-ratio:1;transform:translate(-50%,-72%);pointer-events:none;}
+.camp-fire canvas,.camp-logs{position:absolute;left:0;width:100%;height:auto;}
+.camp-logs{bottom:0;filter:drop-shadow(0 3px 4px #3a180e);opacity:.96;}
+.camp-fire canvas{bottom:9%;filter:drop-shadow(0 0 11px #ff833f72);}
+.camp-crew-label{position:absolute;z-index:3;color:#f9db9cde;font:600 clamp(11px,1.2cqw,15px) Georgia,'Songti SC',serif;letter-spacing:.29em;text-shadow:0 2px 4px #060e17,0 0 10px #080d15;}
+.camp-crew-label{right:11%;top:39%;}
+.camp-members,.camp-candidates{display:contents;}
+.camp-person{position:absolute;z-index:var(--camp-depth);left:var(--camp-x);top:var(--camp-y);width:calc(var(--camp-tall) * .67 * var(--camp-scale,1));height:calc(var(--camp-tall) * var(--camp-scale,1));transform:translate(calc(-50% + var(--camp-in-x,0px)),calc(-100% + var(--camp-in-y,0px))) scale(var(--camp-approach,1));transform-origin:center bottom;box-sizing:border-box;}
+.camp-person.camp-candidate{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;outline:none;color:inherit;cursor:pointer;margin:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.camp-candidate[disabled]{cursor:default;}
+.camp-body{position:absolute;inset:0;pointer-events:none;}
+.camp-body>img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 2px #0b101b7d);}
+.camp-ally .camp-body>img{filter:sepia(.14) drop-shadow(0 0 4px #ff964f7e) drop-shadow(0 3px 2px #171010bf);}
+.camp-ally:nth-child(2n) .camp-body>img{transform:scaleX(-1);}
+.camp-shadow{position:absolute;bottom:-1%;left:4%;width:100%;height:13%;background:radial-gradient(ellipse,#13121ca9 0%,#10101868 45%,#10101800 71%);transform:rotate(-8deg) translateX(-8%);}
+.camp-walk{display:none;position:absolute;left:50%;bottom:-7%;height:111%;aspect-ratio:1.6;transform:translateX(-50%);background-repeat:no-repeat;filter:drop-shadow(0 4px 2px #0b101b7d);}
+.camp-person[data-walking=yes] .camp-walk{display:block;}
+.camp-person[data-walking=yes] .camp-body>img{visibility:hidden;}
+.camp-candidate:not(:disabled):is(:hover,:focus-visible){z-index:125;}
+.camp-candidate:not(:disabled):is(:hover,:focus-visible) .camp-body>img{filter:drop-shadow(0 0 2px #fff2bf) drop-shadow(0 0 10px #f6bd62a4);}
+.camp-candidate:focus-visible .camp-tag{outline:2px solid #ffeac1;outline-offset:3px;}
+.camp-tag{z-index:130;position:absolute;left:50%;top:calc(100% - 2px);transform:translateX(-50%);display:grid;justify-items:center;gap:2px;color:#fff0d0;width:max-content;max-width:32cqw;line-height:1.23;font-family:Georgia,'Songti SC',serif;text-shadow:0 2px 3px #120a08,0 0 5px #100803,0 0 8px #25150d;pointer-events:none;}
+.camp-tag strong{font-weight:600;font-size:clamp(12px,1.6cqw,22px);}
+.camp-tag small{font:600 clamp(9px,1.03cqw,13px)/1.3 system-ui,sans-serif;color:#dad6bd;white-space:nowrap;}
+.camp-candidate .camp-tag{opacity:var(--camp-arrived,1);padding:2px 7px 4px;background:linear-gradient(90deg,#181a2000,#151b24dd 27%,#171b24e8 73%,#181a2000);border-bottom:1px solid #c9a268a0;transition:opacity .18s;}
+.camp-ally .camp-tag strong{font-size:clamp(9px,1cqw,14px);color:#f9d99b;opacity:.84;}
+.camp-recruit[data-joining=yes] .camp-candidate:not([data-chosen]){opacity:.19;transition:opacity .28s;}
+.camp-recruit[data-joining=yes] .camp-candidate[data-chosen] .camp-tag small{display:none;}
+.camp-callout{
+ position:absolute;z-index:99;inset:13% auto auto 15%;box-sizing:border-box;
+ max-width:33%;padding:clamp(9px,1.1cqh,15px) clamp(11px,1.5cqw,22px);
+ border:1px solid #c59a60;border-radius:8px;
+ color:#ffebbe;background:linear-gradient(145deg,#352a25,#211b1d 82%);
+ box-shadow:0 4px 13px #060710a1,inset 0 0 0 2px #efd29c14;
+ pointer-events:none;
+}
+.camp-callout::after{
+ content:"";position:absolute;bottom:-6px;left:19%;width:10px;height:10px;
+ background:#2d2422;border-right:1px solid #c59a60;border-bottom:1px solid #c59a60;transform:rotate(45deg);
+}
+.camp-callout p{margin:0;font:600 clamp(13px,1.32cqw,18px)/1.47 Georgia,"Songti SC",serif;text-wrap:pretty;}
+.camp-level-note{display:block;margin-top:4px;color:#dcc59c;font:500 clamp(10px,1cqw,12px)/1.4 system-ui,sans-serif;}
+.camp-recruit[data-joining=yes] .camp-level-note{display:none;}
+@media(max-width:620px) and (orientation:portrait){
+ .camp-recruit{grid-template-rows:auto minmax(430px,1fr) 44px;padding-inline:0;}
+ .camp-recruit .game-header{min-height:108px;}
+ .camp-recruit .game-header .settings-btn{right:2vw;}
+ .camp-book{width:100%;height:min(68dvh,590px);min-height:430px;--camp-tall:clamp(67px,14cqh,85px);}
+ .camp-leaf{background-size:100% 100%,100% 100%,165% 100%;}
+ .camp-pine{width:24%;left:0;bottom:14%;}
+ .camp-pine-right{left:auto;right:0;width:17%;}
+ .camp-tag strong{font-size:clamp(10px,3.2cqw,17px);}
+ .camp-tag small{font-size:clamp(8px,2.35cqw,12px);}
+ .camp-ally .camp-tag strong{font-size:clamp(8px,2cqw,12px);}
+ .camp-fire{width:20cqw;}
+ .camp-candidate .camp-tag{padding-inline:3px;}
+ .camp-crew-label{right:13%;top:39%;font-size:9px;letter-spacing:.14em;}
+ .camp-callout{left:12%;top:10%;max-width:37%;padding:6px 8px;border-radius:6px;}
+ .camp-callout p{font-size:clamp(12px,3.2cqw,15px);}
+ .camp-level-note{font-size:10px;}
+}
+@media(prefers-reduced-motion:reduce){.camp-spotlight{animation:none;}.camp-candidate .camp-tag,.camp-recruit[data-joining=yes] .camp-candidate{transition:none;}}
+
+/* Chapter-two reward is a separate screen before the fifth recruit. */
+.cards.reward-page > .reward-camp-next{
+ margin:8px auto 0;padding:4px 12px;text-align:center;color:#ffe3aa;
+ font-size:clamp(13px,1.8vmin,16px);line-height:1.4;font-weight:600;
+ background:#161214d9;border:1px solid #8d6b44;border-radius:4px;
+}
+html[data-lang="en"] .camp-crew-label{letter-spacing:.08em}
+html[data-lang="en"] .camp-tag strong{font-size:clamp(11px,1.35cqw,18px)}
+html[data-lang="en"] .camp-ally .camp-tag strong{font-size:clamp(9px,.95cqw,13px)}
+
+/* Non-combat event: independent book page using the shared scene shell. */
+.camp-event .camp-callout{pointer-events:auto;top:24%;max-width:36%;min-width:25%;padding:clamp(12px,2cqw,26px)}
+.camp-event .camp-callout::after{display:none}
+.camp-event-continue{display:block;margin:clamp(10px,2cqh,20px) auto 0;min-height:44px;padding:8px 15px;font-size:clamp(12px,1.2cqw,16px)}
+.stage-dot.is-event{border-color:#acb5d5;background:#2b314a;color:#dcd8fc;font:700 10px/1 system-ui,sans-serif;display:grid;place-items:center}
+.stage-dot.is-event.is-recruit{border-color:#bcd391;background:#344329;color:#e2e9bc}
+.stage-dot.is-event.done{opacity:.8}
+.stage-dot.is-event.now{outline:2px solid #e9d4a1;outline-offset:2px;font-size:12px}
+@media(max-width:620px) and (orientation:portrait){.camp-event .camp-callout{top:13%;left:12%;max-width:43%;padding:10px}.camp-event-continue{min-height:44px;margin-top:10px;width:100%;padding:6px}}
+
+/* Chapter-specific recruitment environments, with the original book and foot anchors. */
+.camp-book[data-camp-theme="forest"] .camp-leaf{background-image:linear-gradient(90deg,#10252148,#0d252619 44%,#05171954 50%,#78958b0d 51%,#162f2222 78%,#101e2299),linear-gradient(0deg,#0b181ca2 1%,#142e2510 72%),var(--event-background)}
+/* Paper foreground props use the same foot anchor as actors; the whole paper
+   base rests on the grass, not outside the page edge. */
+.camp-book:not([data-camp-theme="town"]) .camp-pine-left{width:14%;left:17%;top:82%;bottom:auto;transform:translate(-50%,-100%)}
+.camp-book:not([data-camp-theme="town"]) .camp-pine-right{width:12%;right:auto;left:84%;top:81%;bottom:auto;transform:translate(-50%,-100%)}
+
+.camp-book[data-camp-theme="town"] .camp-leaf{background-image:linear-gradient(90deg,#20213533,#35332911 44%,#11131c61 50%,#9e8d7111 51%,#2e282f22 78%,#25213677),linear-gradient(0deg,#12141b9f 1%,#19202611 72%),var(--event-background)}
+.camp-book[data-camp-theme="town"] .camp-pine{width:19%;max-height:44%;filter:brightness(.8) saturate(.88) drop-shadow(2px 7px 3px #13101998)}
+.camp-book[data-camp-theme="town"] .camp-pine-left{left:.6%;bottom:12%}
+.camp-book[data-camp-theme="town"] .camp-pine-right{width:14%;right:.4%;bottom:13%}
+@media(max-width:620px) and (orientation:portrait){
+ .camp-book:not([data-camp-theme="town"]) .camp-pine-left{width:16%;left:17%;top:82%}
+ .camp-book:not([data-camp-theme="town"]) .camp-pine-right{width:13%;left:84%;top:81%}
+ .camp-book[data-camp-theme="forest"] .camp-leaf{background-size:100% 100%,100% 100%,100% 100%}
+ .camp-book[data-camp-theme="town"] .camp-pine-left{width:22%;left:0}
+ .camp-book[data-camp-theme="town"] .camp-pine-right{width:17%;right:0}
+}
+
+.camp-canopy{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;clip-path:polygon(15% 5%,27% 3.5%,38% 1.8%,46% 3.4%,50% 7.1%,54% 3.4%,62% 1.8%,73% 3.5%,85% 5%,91.4% 86%,81% 86.3%,72% 84.5%,61% 83.7%,54% 85.4%,50% 89.2%,46% 85.4%,39% 84.5%,28% 84.5%,19% 86.3%,8.6% 86%)}
+/* The foliage is a live cutout with a contact shadow beneath its entire base.
+   Back rows stand on the painted grass and follow the same book coordinate system. */
+.camp-rooted-tree{position:absolute;left:var(--tree-x);top:var(--tree-y);height:min(var(--tree-h),28cqw);width:max-content;transform:translate(-50%,-100%);pointer-events:none}
+.camp-rooted-tree::before{content:"";position:absolute;left:0;right:0;bottom:-1.8%;height:9%;background:radial-gradient(ellipse,#07100cbb 0%,#101a1266 48%,transparent 73%);transform:rotate(-3deg)}
+.camp-rooted-tree img{display:block;position:relative;height:100%;width:auto;object-fit:contain;filter:brightness(.46) saturate(.76) contrast(.85);opacity:.98}
+.camp-rooted-tree:nth-child(even) img{filter:brightness(.42) saturate(.77) contrast(.85);transform:scaleX(-1)}
+.camp-rooted-tree:nth-child(n+9) img{filter:brightness(.57) saturate(.86) contrast(.92);opacity:1}
+.camp-rooted-tree:nth-last-child(-n+2) img{filter:brightness(.48) saturate(.8);opacity:1}
+@media(max-width:620px) and (orientation:portrait){.camp-rooted-tree{height:min(var(--tree-h),37cqw)}}
+
+.float.rum-rage{color:#fce0a4;text-shadow:0 1px 3px #31215c,0 0 6px #8f62d1;font-size:clamp(13px,1.3vw,20px)}

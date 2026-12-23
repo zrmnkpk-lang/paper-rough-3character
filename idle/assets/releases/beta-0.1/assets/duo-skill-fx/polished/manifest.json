@@ -1,0 +1,207 @@
+{
+  "version": 2,
+  "revision": "painted",
+  "skills": [
+    {
+      "key": "hunter.leader",
+      "assets": [
+        "quick-string"
+      ]
+    },
+    {
+      "key": "hunter.passive",
+      "assets": [
+        "critical-flash",
+        "critical-gift",
+        "rain-arrow"
+      ]
+    },
+    {
+      "key": "hunter.skill",
+      "assets": [
+        "piercing-arrow",
+        "arrow-wake",
+        "arrow-hit",
+        "arrow-dust"
+      ]
+    },
+    {
+      "key": "hunter.ult",
+      "assets": [
+        "rain-arrow",
+        "rain-target",
+        "arrow-hit",
+        "critical-flash"
+      ]
+    },
+    {
+      "key": "warden.leader",
+      "assets": [
+        "stealth-fold",
+        "dodge-echo",
+        "stealth-icon"
+      ]
+    },
+    {
+      "key": "warden.passive",
+      "assets": [
+        "dodge-echo"
+      ]
+    },
+    {
+      "key": "warden.skill",
+      "assets": [
+        "vanish-cut",
+        "arrive-cut",
+        "shadow-haste",
+        "shadow-residue"
+      ]
+    },
+    {
+      "key": "warden.ult",
+      "assets": [
+        "vanish-cut",
+        "arrive-cut",
+        "execution-slash",
+        "shadow-hit",
+        "execution-break",
+        "shadow-residue"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "quick-string",
+      "label": "急弦·金绿弓弦双纹",
+      "phase": "apply",
+      "anchor": "受益者 BODY_CENTER",
+      "path": "quick-string.webp"
+    },
+    {
+      "id": "critical-flash",
+      "label": "暴击·琥珀锐星",
+      "phase": "impact",
+      "anchor": "受击者 BODY_CENTER",
+      "path": "critical-flash.webp"
+    },
+    {
+      "id": "critical-gift",
+      "label": "暴击共享·薄金羽纹",
+      "phase": "apply",
+      "anchor": "受益者 BODY_CENTER",
+      "path": "critical-gift.webp"
+    },
+    {
+      "id": "piercing-arrow",
+      "label": "贯穿·长箭实体",
+      "phase": "projectile",
+      "anchor": "武器 WEAPON_RELEASE",
+      "path": "piercing-arrow.webp"
+    },
+    {
+      "id": "arrow-wake",
+      "label": "贯穿·独立短尾迹",
+      "phase": "trail",
+      "anchor": "沿箭矢方向",
+      "path": "arrow-wake.webp"
+    },
+    {
+      "id": "arrow-hit",
+      "label": "箭矢·层叠纸屑命中",
+      "phase": "impact",
+      "anchor": "实际命中者 BODY_CENTER",
+      "path": "arrow-hit.webp"
+    },
+    {
+      "id": "rain-arrow",
+      "label": "箭雨·独立轻箭",
+      "phase": "projectile",
+      "anchor": "各自的 WEAPON_RELEASE",
+      "path": "rain-arrow.webp"
+    },
+    {
+      "id": "rain-target",
+      "label": "箭雨·落点预兆",
+      "phase": "ground",
+      "anchor": "目标格 WORLD_POINT",
+      "path": "rain-target.webp"
+    },
+    {
+      "id": "stealth-fold",
+      "label": "潜行·暗紫折纸披影",
+      "phase": "apply",
+      "anchor": "各近战队友 BODY_CENTER",
+      "path": "stealth-fold.webp"
+    },
+    {
+      "id": "stealth-icon",
+      "label": "潜行·共用状态图标草稿",
+      "phase": "status",
+      "anchor": "HEAD_STATUS；头顶同状态一枚",
+      "path": "stealth-icon.webp"
+    },
+    {
+      "id": "dodge-echo",
+      "label": "闪避·虚影的纸边与残切",
+      "phase": "react",
+      "anchor": "受影响者 BODY_CENTER",
+      "path": "dodge-echo.webp"
+    },
+    {
+      "id": "vanish-cut",
+      "label": "瞬移·起点收拢",
+      "phase": "departure",
+      "anchor": "施放者原 ROOT",
+      "path": "vanish-cut.webp"
+    },
+    {
+      "id": "arrive-cut",
+      "label": "瞬移·终点展开",
+      "phase": "arrival",
+      "anchor": "终点 ROOT",
+      "path": "arrive-cut.webp"
+    },
+    {
+      "id": "shadow-haste",
+      "label": "影步·冷紫急速短环",
+      "phase": "apply",
+      "anchor": "施放者 BODY_CENTER",
+      "path": "shadow-haste.webp"
+    },
+    {
+      "id": "execution-slash",
+      "label": "处决·独立月刃",
+      "phase": "impact",
+      "anchor": "实际命中者 BODY_CENTER",
+      "path": "execution-slash.webp"
+    },
+    {
+      "id": "shadow-hit",
+      "label": "处决·冷紫命中锐光",
+      "phase": "impact",
+      "anchor": "实际命中者 BODY_CENTER",
+      "path": "shadow-hit.webp"
+    },
+    {
+      "id": "shadow-residue",
+      "label": "瞬移·墨雾余韵",
+      "phase": "settle",
+      "anchor": "终点 ROOT",
+      "path": "shadow-residue.webp"
+    },
+    {
+      "id": "arrow-dust",
+      "label": "箭击·细碎余光",
+      "phase": "settle",
+      "anchor": "实际命中者 BODY_CENTER",
+      "path": "arrow-dust.webp"
+    },
+    {
+      "id": "execution-break",
+      "label": "击杀连发·断开的墨羽",
+      "phase": "confirm",
+      "anchor": "确认击杀目标 BODY_CENTER",
+      "path": "execution-break.webp"
+    }
+  ]
+}

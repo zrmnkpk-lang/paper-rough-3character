@@ -1,0 +1,62 @@
+.battle-ink{position:absolute;z-index:97;pointer-events:none;display:block;contain:strict;}
+.ink-fireball-carrier{opacity:0!important;}
+.unit .unit-statuses img[data-status^="alchemy-"]{transform:none}
+
+/* Rum uses its own three-layer status badge rather than reusing healing. */
+.unit-statuses span[data-status=rum]{
+ display:inline-flex;align-items:center;gap:2px;padding:0 3px 0 1px;
+ color:#ffecaf;background:#51331fe8;outline:1px solid #bd8c48ab;
+}
+.unit-statuses span[data-status=rum] img{width:clamp(12px,2vmin,17px);height:clamp(12px,2vmin,17px);transform:none}
+.unit-statuses span[data-status=rum][data-full=true]{
+ color:#fff6ce;background:#7d492ee8;outline:1px solid #f9cc7d;box-shadow:0 0 4px #ffaa7580;
+}
+.float.rum-miss{color:#ffe7ad;font-size:clamp(12px,2.2vmin,16px);text-shadow:0 1px 2px #612d22,0 0 5px #362425;}
+
+/* The rotating paper body pivots from its feet, preserving the moving unit anchor. */
+.battle .friend.is-axe-spinning .actor{
+ rotate:var(--axe-lean,0deg);scale:var(--axe-squeeze,1) 1;
+ transform-origin:50% 98%;animation:none;
+}
+
+/* The shared poison emblem has a count only when stackable witch venom is present. */
+.unit-statuses span[data-status=poison]{
+ display:inline-flex;align-items:center;gap:2px;padding:0 3px 0 1px;
+ color:#e7f5b4;background:#263b2beb;outline:1px solid #a6bd6387;
+}
+.unit-statuses span[data-status=poison] img{
+ width:clamp(12px,2vmin,17px);height:clamp(12px,2vmin,17px);transform:none;
+}
+.unit-statuses span[data-status=witchRegen]{color:#f6ebac;background:#364731f2;outline:1px solid #c6c27872;}
+
+/* The transient swordsman impression is detached from the simulation unit. */
+.sword-reflection{
+ position:absolute;z-index:96;pointer-events:none;display:block;
+ height:clamp(84px,25cqh,169px);aspect-ratio:var(--ghost-ratio,4 / 3);
+ transform:translate(-50%,calc(-1*var(--ghost-foot,98%))) scaleX(var(--ghost-facing,1));transform-origin:50% var(--ghost-foot,98%);
+ background-repeat:no-repeat;mix-blend-mode:screen;
+ filter:grayscale(1) brightness(2.18) contrast(.82) drop-shadow(0 0 5px #e4f2ffe2) drop-shadow(0 0 12px #a1c9f2a8);
+}
+.sword-reflection.counter{
+ height:clamp(74px,23cqh,151px);
+ filter:grayscale(1) sepia(.32) brightness(1.95) contrast(.93) drop-shadow(0 0 6px #ffe2a6a8);
+}
+/* During Four-Star Slash the combat unit stays put, but its body and overhead bars disappear.
+   Only the detached attack-pose ghosts at actual targets are rendered. */
+.battle .unit.friend.is-sword-flurrying :is(.actor,.meter,.unit-statuses){visibility:hidden;opacity:0;pointer-events:none}
+.sword-reflection[data-sword-pose]{filter:grayscale(1) brightness(1.68) contrast(1.08) drop-shadow(0 0 3px #e4f2ffc4) drop-shadow(0 0 8px #9ac2f2a0)}
+
+/* Team stealth fades the actual paper standee; there is no enclosing purple shield. */
+.battle .unit.friend.is-stealthy:not(.is-sword-flurrying) .actor{
+ opacity:var(--stealth-opacity,.67);
+ filter:brightness(var(--stealth-light,.64)) saturate(.86);
+}
+.dodge-impression{
+ position:absolute;z-index:98;pointer-events:none;display:block;
+ height:calc(clamp(84px,25cqh,169px)*var(--echo-size,1));aspect-ratio:4/3;
+ transform:translate(-50%,-98%) scaleX(var(--echo-facing,1));transform-origin:50% 98%;
+ mask-image:linear-gradient(to bottom,#000 0%,#000 49%,rgba(0,0,0,.88) 62%,rgba(0,0,0,.43) 74%,transparent 86%);
+ mix-blend-mode:normal;
+ filter:grayscale(1) sepia(.65) hue-rotate(225deg) saturate(2) brightness(1.48) contrast(1.12) drop-shadow(0 0 2px #f1dcff) drop-shadow(0 0 6px #a96cf0dd);
+}
+.dodge-impression img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}

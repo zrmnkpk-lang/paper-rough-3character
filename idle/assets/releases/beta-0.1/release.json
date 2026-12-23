@@ -1,0 +1,12 @@
+{
+  "version": "0.1",
+  "channel": "public-beta",
+  "base": "8d19135f3d2adaff52abc7aea4517f237e24993b",
+  "releaseDate": "2026-12-23",
+  "languages": [
+    "en",
+    "zh-CN"
+  ],
+  "campaignStorage": "traveler-beta/0.1/campaign-v1",
+  "description": "Frozen public playtest snapshot. No developer tool routes."
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64">
+ <defs>
+  <linearGradient id="glass" x1="0" y1="0" x2=".86" y2="1"><stop stop-color="#e3ffe3"/><stop offset=".24" stop-color="#abd7b6"/><stop offset=".43" stop-color="#568e81"/><stop offset=".73" stop-color="#2b6460"/><stop offset="1" stop-color="#93dab6"/></linearGradient>
+  <radialGradient id="liquid" cx=".63" cy=".38" r=".73"><stop stop-color="#eeffab"/><stop offset=".33" stop-color="#b8e279"/><stop offset=".66" stop-color="#71b570"/><stop offset="1" stop-color="#387560"/></radialGradient>
+  <linearGradient id="seal" x2="0" y2="1"><stop stop-color="#f8dfac"/><stop offset=".52" stop-color="#b88f5e"/><stop offset="1" stop-color="#705138"/></linearGradient>
+ </defs>
+ <path d="m80 17 15 9q4 2 1 6l-7 10-15-10Z" fill="url(#seal)" stroke="#c5a074" stroke-width="1.2"/>
+ <path d="m84 20 9 7m-5-7 6 5m-7 1 6 4" fill="none" stroke="#fff0c2" stroke-width="1.15" stroke-linecap="round" opacity=".75"/>
+ <path d="M20 13q10-13 28-7 9 3 19 11l5 3 8-2 10 8-6 13-7 5q-7 12-19 13c-12 .4-24-10-35-19-8-6-10-16-3-25Z" fill="url(#glass)" stroke="#dbffe4" stroke-width="1.55"/>
+ <path d="M19 24c13-8 24-3 34 4 11 7 14 9 26 9-6 13-11 17-21 17-10-1-23-10-34-19-4-4-6-7-5-11Z" fill="url(#liquid)"/>
+ <path d="M19 24c13-8 24-3 34 4 11 7 14 9 26 9" fill="none" stroke="#f0ffbf" stroke-width="1.8" stroke-linecap="round"/>
+ <path d="m76 18 14 8-6 13-12-8Z" fill="#98c5a1" stroke="#d6efbe" stroke-width="1.1"/>
+ <path d="m77 21 9 5-3 6m-59-14q8-10 26-5l13 8m-33 15 15 10m16 5q8-2 12-8" fill="none" stroke="#f1fff0" stroke-width="2.2" stroke-linecap="round"/>
+ <g fill="#e5ffc2"><circle cx="52" cy="36" r="2.7"/><circle cx="56" cy="45" r="1.9"/><circle cx="43" cy="33" r="1.35"/></g>
+</svg>

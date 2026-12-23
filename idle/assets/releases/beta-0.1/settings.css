@@ -1,0 +1,68 @@
+/* Settings: one restrained book-cover frame; localized to this dialog. */
+dialog#help:has(.settings-modal) {
+ color:#eaddbd;background:none;
+ border:0;outline:none;border-radius:0;
+ width:min(448px,calc(100vw - 28px));max-width:none;
+ max-height:calc(100dvh - 22px);padding:32px 6px 7px;
+ box-sizing:border-box;overflow:auto;scrollbar-width:thin;scrollbar-color:#917045 transparent;overscroll-behavior:contain;
+}
+dialog#help:has(.settings-modal)::backdrop {background:#090c13aa;}
+.settings-modal {
+ --fine:#927145;--settings-script:Georgia,"Noto Serif CJK SC","Songti SC",SimSun,serif;
+ display:block;position:relative;isolation:isolate;
+ box-sizing:border-box;min-height:0;padding:41px 27px 23px;
+ background:radial-gradient(ellipse at 48% 4%,#2e3445 0%,transparent 70%),linear-gradient(140deg,#222a3a,#161b2a 76%,#222638);
+ border:6px solid #25293b;border-radius:9px;
+ box-shadow:0 0 0 1px #151515,0 0 0 2px #997849,0 5px 0 2px #120e0d,0 15px 30px #000a,inset 0 0 0 1px #c9a972,inset 0 0 27px #0008;
+ text-align:center;
+}
+.settings-modal::before,.settings-modal::after {content:"";position:absolute;pointer-events:none;}
+.settings-modal::before {inset:4px;border:1px dashed #8b7655bb;border-radius:3px;}
+.settings-modal::after {
+ inset:7px;border:1px solid #92714588;border-radius:2px;z-index:-1;opacity:.55;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23t)' opacity='.22' d='M0 0h128v128H0z'/%3E%3C/svg%3E");
+ background-blend-mode:soft-light;
+}
+.settings-corner {position:absolute;width:46px;height:46px;z-index:2;pointer-events:none;background:url("assets/interface-ui/settings-brass-corner.svg") center/contain no-repeat;filter:drop-shadow(1px 2px 2px #0e0d0c);}
+.settings-nw{left:-9px;top:-9px}.settings-ne{right:-9px;top:-9px;transform:rotate(90deg)}.settings-se{right:-9px;bottom:-9px;transform:rotate(180deg)}.settings-sw{left:-9px;bottom:-9px;transform:rotate(270deg)}
+.settings-wax {width:67px;height:67px;position:absolute;top:-31px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;background:url("assets/interface-ui/settings-wax.svg") center/contain no-repeat;filter:drop-shadow(0 5px 5px #0008);}
+.settings-modal h2 {font:700 30px/1.12 var(--settings-script);letter-spacing:.10em;color:#fbefd1;margin:0 0 12px;text-shadow:0 2px 2px #120d08;outline:none;}
+.settings-ribbon {position:relative;z-index:0;isolation:isolate;display:inline-flex;justify-content:center;max-width:100%;margin:0 auto 14px;padding:5px 15px;font:700 13px/1.25 var(--settings-script);color:#362819;}
+.settings-ribbon::before,.settings-ribbon::after,.settings-ribbon span::before{content:"";position:absolute;z-index:-1;}
+.settings-ribbon::before,.settings-ribbon::after{top:8px;bottom:-3px;width:29px;background:linear-gradient(#acab80,#795533 53%,#b79b65);}
+.settings-ribbon::before{left:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,25% 50%);}
+.settings-ribbon::after{right:0;clip-path:polygon(0 0,100% 0,75% 50%,100% 100%,0 100%);}
+.settings-ribbon span {position:relative;z-index:1;padding:1px 9px;}
+.settings-ribbon span::before {inset:-4px -4px;z-index:-1;background:linear-gradient(90deg,#9e7750,#dfc396 16%,#ecd6aa 50%,#d2ac77 87%,#9e7750);border:1px solid #8f673c;box-shadow:0 2px 3px #16100d66;border-radius:2px;}
+.settings-inset {padding:10px 13px 9px;background:linear-gradient(#121724,#191f2d);border:1px solid #424455;border-radius:7px;box-shadow:inset 0 1px 7px #090d18cc,0 1px 1px #e6bd7820;}
+.settings-inset h3 {display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 7px;font:700 15px/1.2 var(--settings-script);color:#e9d8b5;}
+.settings-inset h3:before,.settings-inset h3:after {content:"";width:min(20%,62px);height:1px;background:linear-gradient(90deg,transparent,#aa8759);}
+.settings-inset h3:after {transform:rotate(180deg);}
+.settings-quality,.settings-lang {display:grid;align-items:center;grid-template-columns:minmax(4.8em,max-content) minmax(0,1fr);gap:10px;text-align:left;font-size:14px;margin-bottom:6px;}
+.settings-segments {display:grid;grid-template-columns:1fr 1fr;gap:2px;border:1px solid #786544;border-radius:5px;padding:2px;background:#10131e;box-shadow:inset 0 1px 3px #000;}
+.settings-segments button,.settings-shortcut,.settings-action {font-family:var(--settings-script);cursor:pointer;margin:0;}
+.settings-segments button {border:none;color:#d3c3a7;background:transparent;border-radius:3px;font-size:14px;padding:6px 5px;line-height:1.1;}
+.settings-segments button[aria-pressed=true] {font-weight:700;color:#332518;background:linear-gradient(#d1a865,#92703d 48%,#e0bd7d);box-shadow:inset 0 0 0 1px #efd297ff,0 1px 4px #000b;}
+.settings-shortcut {width:100%;display:flex;align-items:center;gap:6px;color:#dbc5a3;background:none;border:0;border-top:1px solid #b89a641e;padding:7px 2px;font-size:13px;text-align:left;}
+.settings-shortcut svg,.settings-action svg {width:16px;height:16px;flex:none;}
+.settings-shortcut span {margin-left:auto;padding:0 5px;color:#d2a772;font:16px/1 Georgia,serif;}
+.settings-divider {display:flex;align-items:center;gap:7px;justify-content:center;color:#c5a66d;line-height:1;margin:12px auto 11px;}
+.settings-divider::before,.settings-divider::after {content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#91754b);}
+.settings-divider::after{transform:rotate(180deg)}
+.settings-divider i {width:7px;height:7px;border:1px solid #e4c286;border-radius:50%;background:#a88757;}
+.settings-actions {display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.settings-actions.settings-single {grid-template-columns:1fr;}
+.settings-action {position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:7px 9px;border-radius:5px;border:1px solid #caa369;font-size:15px;font-weight:700;color:#352617;box-shadow:inset 0 0 0 2px #39301b46,inset 0 0 0 3px #d5b27c87,0 3px 4px #0a0808d0;}
+.settings-action.settings-reset {background:linear-gradient(#eee0bd,#c6a878);}
+.settings-action.settings-home {color:#ffe3c2;background:linear-gradient(#814137,#572720);}
+.settings-action.settings-back {display:flex;width:min(120px,100%);min-height:35px;margin:14px auto 0;border-color:#dab57b;background:linear-gradient(#e1ba76,#a27741);box-shadow:inset 0 0 0 2px #785022,inset 0 0 0 3px #f1d39b88,0 3px 4px #0a0808d0;}
+.settings-resources {display:flex;flex-wrap:wrap;justify-content:center;gap:6px 13px;font-size:12px;margin-top:12px;}
+.settings-resources a {color:#dbc39a;text-underline-offset:3px;}
+.settings-modal :is(button,a):hover{filter:brightness(1.16);}
+.settings-modal :is(button,a):focus-visible{outline:2px solid #ffeead;outline-offset:2px;}
+@media(max-width:500px){.settings-modal{padding:37px 17px 19px}.settings-corner{width:36px;height:36px}.settings-wax{width:59px;height:59px;top:-29px}.settings-modal h2{font-size:26px}.settings-inset{padding-inline:10px}}
+.audio-settings{display:grid;gap:7px;margin:10px 4px 8px;color:#f0dcb2;text-align:left}
+.audio-settings label{display:flex;align-items:center;gap:10px;min-height:28px;font-size:13px;letter-spacing:0}
+.audio-settings input{accent-color:#c29a55}
+.audio-settings input[type=range]{flex:1;min-width:65px}
+@media(max-height:560px){dialog#help:has(.settings-modal){max-height:calc(100dvh - 8px);padding:20px 6px 4px}.settings-modal{padding:21px 18px 10px}.settings-wax{width:46px;height:46px;top:-22px}.settings-modal h2{font-size:21px;margin-bottom:4px}.settings-ribbon{margin-bottom:6px;padding:3px 12px;font-size:11px}.settings-inset{padding:6px 10px 5px}.settings-inset h3{font-size:13px;margin-bottom:4px}.settings-quality,.settings-lang{margin-bottom:4px;font-size:12px}.settings-segments button{padding:3px 5px;font-size:12px}.audio-settings{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin:4px 2px 4px}.audio-settings label{min-height:22px;min-width:0;font-size:12px;gap:6px}.audio-settings input[type=range]{min-width:0;width:100%}.settings-shortcut{padding:4px 2px;font-size:12px}.settings-divider{margin:6px 0}.settings-action{min-height:31px;padding:4px 8px;font-size:13px}.settings-action.settings-back{min-height:29px;margin-top:6px}}

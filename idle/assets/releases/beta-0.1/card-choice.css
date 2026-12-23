@@ -1,0 +1,4 @@
+/* Tint the book scene, never the reward cards, artwork or controls above it. */
+.cards.reward-page {
+  background-image: linear-gradient(180deg, rgb(4 4 7 / 53%), rgb(4 4 7 / 66%)), url(assets/book1.webp);
+}

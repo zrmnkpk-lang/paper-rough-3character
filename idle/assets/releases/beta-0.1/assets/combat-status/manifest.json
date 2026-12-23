@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "iconViewBox": [
+    24,
+    24
+  ],
+  "cueViewBox": [
+    256,
+    256
+  ],
+  "entries": [
+    {
+      "id": "armor-break",
+      "label": "碎甲",
+      "color": "#eab376",
+      "family": "armor",
+      "shape": "两片分开的甲片与碎屑",
+      "cue": "胸前两片甲片向外崩开，碎屑短闪。",
+      "profile": "break",
+      "ms": 340,
+      "status": true,
+      "anchor": "BODY_CENTER",
+      "icon": "icons/armor-break.svg",
+      "cueAsset": "cues/armor-break.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "vulnerable",
+      "label": "易伤",
+      "color": "#f4bd76",
+      "family": "armor",
+      "shape": "整体盾形中有贯穿裂缝",
+      "cue": "命中侧短亮整枚裂盾；不飞出甲片。",
+      "profile": "mark",
+      "ms": 360,
+      "status": true,
+      "anchor": "BODY_CENTER",
+      "icon": "icons/vulnerable.svg",
+      "cueAsset": "cues/vulnerable.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "stun",
+      "label": "眩晕",
+      "color": "#ffe5a2",
+      "family": "control",
+      "shape": "主星与围绕的小星",
+      "cue": "头肩侧掠出一小段星轨，闪一次即止。",
+      "profile": "orbit",
+      "ms": 410,
+      "status": true,
+      "anchor": "HEAD_EFFECT",
+      "icon": "icons/stun.svg",
+      "cueAsset": "cues/stun.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "haste",
+      "label": "急速",
+      "color": "#9beccf",
+      "family": "speed",
+      "shape": "双向前尖角",
+      "cue": "短促的薄荷色向前风纹扫过腰侧。",
+      "profile": "sweep",
+      "ms": 310,
+      "status": true,
+      "anchor": "BODY_CENTER",
+      "icon": "icons/haste.svg",
+      "cueAsset": "cues/haste.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "poison",
+      "label": "中毒",
+      "color": "#cfa5f3",
+      "family": "damage",
+      "shape": "有眼窝的骷髅",
+      "cue": "胸肩旁短暂出现毒雾和几粒圆泡。",
+      "profile": "puff",
+      "ms": 410,
+      "status": true,
+      "anchor": "BODY_CENTER",
+      "icon": "icons/poison.svg",
+      "cueAsset": "cues/poison.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "weakness",
+      "label": "虚弱",
+      "color": "#edabc5",
+      "family": "damage",
+      "shape": "斜剑加下箭头",
+      "cue": "紫红细刃向下压一次，不画金属飞片。",
+      "profile": "drop",
+      "ms": 360,
+      "status": true,
+      "anchor": "BODY_CENTER",
+      "icon": "icons/weakness.svg",
+      "cueAsset": "cues/weakness.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "burn",
+      "label": "灼烧",
+      "color": "#ff9b76",
+      "family": "damage",
+      "shape": "开口分叉的火舌",
+      "cue": "被施加时身体边缘只暖亮一次，不持续绕火。",
+      "profile": "ignite",
+      "ms": 420,
+      "status": true,
+      "anchor": "BODY_CENTER",
+      "icon": "icons/burn.svg",
+      "cueAsset": "cues/burn.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "root",
+      "label": "缠绕",
+      "color": "#b5d494",
+      "family": "control",
+      "shape": "交叉藤带及两片叶",
+      "cue": "藤带贴近踝部收拢一次；不画持久藤笼。",
+      "profile": "bind",
+      "ms": 450,
+      "status": true,
+      "anchor": "GROUND_FX",
+      "icon": "icons/root.svg",
+      "cueAsset": "cues/root.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.6
+      }
+    },
+    {
+      "id": "freeze",
+      "label": "冻结",
+      "color": "#addff5",
+      "family": "control",
+      "shape": "六向雪晶",
+      "cue": "冷色短霜从脚边向内合拢一次。",
+      "profile": "frost",
+      "ms": 450,
+      "status": true,
+      "anchor": "GROUND_FX",
+      "icon": "icons/freeze.svg",
+      "cueAsset": "cues/freeze.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.6
+      }
+    },
+    {
+      "id": "taunt",
+      "label": "嘲讽",
+      "color": "#ffc790",
+      "family": "control",
+      "shape": "扩音喇叭与声线",
+      "cue": "短促的铜金声纹在施加目标肩上亮一次。",
+      "profile": "signal",
+      "ms": 340,
+      "status": true,
+      "anchor": "HEAD_EFFECT",
+      "icon": "icons/taunt.svg",
+      "cueAsset": "cues/taunt.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "slow",
+      "label": "减速",
+      "color": "#bdd5eb",
+      "family": "speed",
+      "shape": "收腰的沙漏",
+      "cue": "两条短弧向下收束，避免与冰爆相混。",
+      "profile": "drop",
+      "ms": 390,
+      "status": true,
+      "anchor": "BODY_CENTER",
+      "icon": "icons/slow.svg",
+      "cueAsset": "cues/slow.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "curse",
+      "label": "诅咒",
+      "color": "#deb0e5",
+      "family": "damage",
+      "shape": "有竖瞳的长眼",
+      "cue": "暗紫眼印在胸前出现，边缘向内收散。",
+      "profile": "mark",
+      "ms": 450,
+      "status": true,
+      "anchor": "BODY_CENTER",
+      "icon": "icons/curse.svg",
+      "cueAsset": "cues/curse.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "heal",
+      "label": "回血",
+      "color": "#b5efb3",
+      "family": "gain",
+      "shape": "实心十字",
+      "cue": "短玉绿半环托起乳白十字。",
+      "profile": "rise",
+      "ms": 420,
+      "status": false,
+      "anchor": "BODY_CENTER",
+      "icon": null,
+      "cueAsset": "cues/heal.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "rage",
+      "label": "回复怒气",
+      "color": "#ffd783",
+      "family": "gain",
+      "shape": "竖向上升折角与星点",
+      "cue": "一笔金环收入身体，两个金色折角短升。",
+      "profile": "rise",
+      "ms": 380,
+      "status": false,
+      "anchor": "BODY_CENTER",
+      "icon": null,
+      "cueAsset": "cues/rage.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "shield",
+      "label": "护盾",
+      "color": "#a9e9ef",
+      "family": "gain",
+      "shape": "边缘完整的盾牌",
+      "cue": "完整青蓝盾缘向外铺开一次，不用裂缝。",
+      "profile": "ward",
+      "ms": 420,
+      "status": false,
+      "anchor": "BODY_CENTER",
+      "icon": null,
+      "cueAsset": "cues/shield.svg",
+      "mode": "once",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  ]
+}
