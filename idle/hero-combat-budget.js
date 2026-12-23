@@ -110,7 +110,12 @@ const PaperHeroBudget=(()=>{
   dotBonus:.35,poisonTick:1,poisonDuration:6,poisonCapDuration:8,
   poisonDamage:Object.freeze([.12,.12,.16,.20,.24,.24].map((v,l)=>v*dotPremium(l===5?8:6))),basicPoisonTick:l=>{const seconds=level(l)===5?8:6;return factors[level(l)]*dotPremium(seconds)/seconds;},
   rejuvenationTick:1,rejuvenationDuration:6,rejuvenationCooldown:10,
-  rejuvenationHeal:rankBudget(g=>(3*(10/8)-6/2)*g*EFFECT_BUDGET.heal/6*sustainedBenefitPremium(6)),
+  // Six-second buff: budget two effective allied basics (the theoretical
+  // maximum at our 2s benchmark is three; movement/control can lose one).
+  // Reserve the base poison budget once, not again at each small-skill rank.
+  // Self-cast adds no poison beyond the passive, so its entire budget heals.
+  rejuvenationHeal:rankBudget(g=>(EFFECT_BUDGET.activeSkill*(10/EFFECT_BUDGET.smallCooldown)*g-2*EFFECT_BUDGET.passivePerBasic)*EFFECT_BUDGET.heal/6*sustainedBenefitPremium(6)),
+  rejuvenationSelfHeal:rankBudget(g=>EFFECT_BUDGET.activeSkill*(10/EFFECT_BUDGET.smallCooldown)*g*EFFECT_BUDGET.heal/6*sustainedBenefitPremium(6)),
   burstTargets:3,burstDamage:rankBudget((g,l)=>fixedAreaUlt*g-(l===5?3*.24*8:0)),burstCapStacks:3
  });
  const bard=Object.freeze({
@@ -452,7 +457,7 @@ const PaperHeroBudget=(()=>{
      capstone='每层的基础持续时间延长至 '+sec(w.poisonCapDuration)+'。';
     }
     if(i===1){
-     mechanic='为生命百分比最低的一名存活非机械友军（可选自己）施加回春 '+sec(w.rejuvenationDuration)+'，每 '+sec(w.rejuvenationTick)+' 回复巫医 '+pct(w.rejuvenationHeal[l])+' 攻击力的生命。期间该友军每次普攻造成伤害时，给命中的敌人施加 1 层巫医的致命毒药。若对自己施放，普攻仍只施加 1 层。基础冷却 '+sec(w.rejuvenationCooldown)+'。';
+     mechanic='为生命百分比最低的一名存活非机械友军（可选自己）施加回春 '+sec(w.rejuvenationDuration)+'，每 '+sec(w.rejuvenationTick)+' 回复巫医 '+pct(w.rejuvenationHeal[l])+' 攻击力的生命。期间该友军每次普攻造成伤害时，给命中的敌人施加 1 层巫医的致命毒药。若对自己施放，普攻仍只施加 1 层，每秒治疗改为巫医 '+pct(w.rejuvenationSelfHeal[l])+' 攻击力的生命。基础冷却 '+sec(w.rejuvenationCooldown)+'。';
      capstone='致命毒药的伤害和持续时间与巫医的普攻相同。';
     }
     if(i===2){
@@ -657,7 +662,7 @@ const PaperHeroBudget=(()=>{
    captain:[[N('每次获得回怒',captain.rageGain[l],' 点'),P('每秒治疗',captain.healPerSecond[l]),P('三层即时治疗',captain.burstHeal[l])],[N('冷却',captain.chantCooldown[l],' 秒')],[P('撞击伤害',captain.shipDamage[l]),N('眩晕时间',captain.shipStun[l],' 秒')]],
    alchemist:[[P('蚀盾',alchemy.shieldReduction[l]),P('每秒毒伤',alchemy.toxinDamage[l]),P('攻速与移速降低',alchemy.speedReduction[l]),P('普攻伤害降低',alchemy.basicReduction[l]),N('每秒扣怒',alchemy.rageDrain[l],' 点')],[N('瓶数',f?alchemy.capstoneBottles:alchemy.smallBottles,' 瓶'),N('冷却',alchemy.smallCooldown[l],' 秒')],[P('爆炸伤害',alchemy.bombDamage[l])]],
    blossom:[[P('易伤',blossomVulnerability(l))],[P('造成的伤害降低',blossomWeakness(l))],[N('沉睡时间',blossomSleep(l),' 秒')]],
-   witchdoctor:[[N('每层持续',f?witchdoctor.poisonCapDuration:witchdoctor.poisonDuration,' 秒'),P('每秒毒伤',witchdoctor.basicPoisonTick(l))],[P('每秒治疗',witchdoctor.rejuvenationHeal[l])],[P('直接伤害',witchdoctor.burstDamage[l])]],
+   witchdoctor:[[N('每层持续',f?witchdoctor.poisonCapDuration:witchdoctor.poisonDuration,' 秒'),P('每秒毒伤',witchdoctor.basicPoisonTick(l))],[P('每秒治疗',witchdoctor.rejuvenationHeal[l]),P('自施每秒治疗',witchdoctor.rejuvenationSelfHeal[l])],[P('直接伤害',witchdoctor.burstDamage[l])]],
    tinkerer:[[P('生命与攻击提升',mech.ascension[l])],[P('机甲生命',mech.guardHP[l])],[P('炮台攻击力',mech.towerPower[l])]],
    stormcaller:[[P('攻速降低',wind.attackSlow[l])],[P('劲风伤害',windGustDamage(l))],[P('每次牵引伤害',W.tick),P('爆炸伤害',W.burst),N('爆炸扣怒',f?wind.vortexDrainPlus:wind.vortexDrain,' 点')]]
   };

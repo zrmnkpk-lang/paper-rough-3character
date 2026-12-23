@@ -239,7 +239,7 @@ const PaperI18n=(()=>{
    captain:['Each Rum stack heals over time. Gaining a stack restores Rage; reaching three stacks heals and cleanses all dispellable debuffs.','Adds Rum to self and the ally with the lowest health percentage.','A ghost ship pours Rum for allies it passes, then crashes into enemies for damage and Stun.'],
    alchemist:['Basic attacks brew a random potion; different types stack simultaneously.','Hurls multiple random potions at random enemies at once.','Throws a giant bomb dealing bonus damage per distinct Alchemist potion on the target.'],
    blossom:['Basic attacks make targets take increased damage.','Weakens the highest-ATK enemy.','Puts all enemies to sleep; taking damage does not wake them.'],
-   witchdoctor:['Basic attacks stack Venom infinitely, each stack timed separately.','Heals the ally with the lowest health percentage over time; their basic attacks apply Deadly Venom.','Strikes random enemies and instantly detonates own remaining Venom.'],
+   witchdoctor:['Basic attacks stack Venom infinitely, each stack timed separately.','Heals the lowest-health ally over time; their basic hits apply the Witch Doctor\'s Deadly Venom. Self-cast heals more without duplicating Venom.','Strikes random enemies and instantly detonates own remaining Venom.'],
    tinkerer:['Increases own Max HP and Attack.','Deploys a Taunt Mech behind the nearest enemy.','Deploys a stationary Turret behind self with full-board range.'],
    stormcaller:['Hits reduce the target\'s Attack Speed.','A fierce gale sweeps the field, knocking back and damaging foes in its path.','A vortex pulls enemies inward, then explodes and drains Rage.']
   },
@@ -267,6 +267,7 @@ const PaperI18n=(()=>{
    '每人每跳':'DMG/Tick',
    '引导时间':'Channel',
    '每秒治疗':'Heal/sec',
+   '自施每秒治疗':'Self-cast heal/sec',
    '最高吸血率':'Max Lifesteal',
    '最高攻击加成':'Max ATK Bonus',
    '易伤':'Vulnerability',

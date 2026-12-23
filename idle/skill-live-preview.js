@@ -58,6 +58,11 @@ const PaperSkillPreview=(()=>{
   Object.assign(hero,{x:2.58,y:close?2.9:4.06});
   friends.forEach((q,i)=>Object.assign(q,{x:1.69+i*1.78,y:3.15+i*.34}));
   foes.forEach((q,i)=>Object.assign(q,{x:[2.55,1.62,3.52][i]??3.6,y:[1.85,1.1,1.05][i]??.75}));
+  if(id==='witchdoctor'&&slot==='skill'&&friends.length){
+   // Rejuvenation must visibly demonstrate its actual borrowed poison.
+   // Only this ally attacks; enemies stay passive and the other ally is frozen.
+   Object.assign(friends[0],{hp:1000,stun:0,cd:2.0,delay:2,skill:200,rage:0});
+  }
   if(id==='cleric'&&slot==='leader'){
    // Build real effective healing, then start just before the real 30s Reckoning.
    hero.cd=0;hero.skill=0;b.step();

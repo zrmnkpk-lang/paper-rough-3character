@@ -1403,7 +1403,7 @@ const Paper = (() => {
      const q=weakest(u.ally);if(!q)return;
      const duration=buffDuration(q,witchKit.rejuvenationDuration),tick=witchKit.rejuvenationTick,
       buff={source:u,until:t+duration},
-      amount=u.power*witchKit.rejuvenationHeal[level(u.skills[1])];
+      amount=u.power*(q===u?witchKit.rejuvenationSelfHeal:witchKit.rejuvenationHeal)[level(u.skills[1])];
      q.witchRegen=buff;
      emit('witchHeal',u,q,0,0,{until:buff.until,duration});
      buffTicks(duration,tick,(fraction,last)=>{
