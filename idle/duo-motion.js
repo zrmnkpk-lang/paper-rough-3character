@@ -42,6 +42,50 @@ const PaperDuo=(()=>{
    sheets.set(id+':'+kind,{...plan,labels:Object.freeze(plan.labels),frames});
   }
  }
+ // Each listed source has a validated physical 512×320-cell atlas.
+ // Missing/failed art retains the original runtime fallback.
+ const shipped={skill:new Set(["alchemist","axeman","bard","blossom","captain","cleric","druid","ember","frostmage","gunslinger","hunter","nightwatch","paladin","stormcaller","swordsman","tinkerer","warden","witchdoctor"]),ult:new Set(["alchemist","axeman","bard","blossom","captain","cleric","druid","ember","frostmage","gunslinger","hunter","nightwatch","paladin","stormcaller","swordsman","tinkerer","warden","witchdoctor"])};
+ const castPlans={
+  skill:{times:[0,.10,.19,.53,.68,.89,1.06,1.20],labels:['起势','移重','蓄势','释放','随势','回收','归位'],poses:['skill-ready','skill-ready','skill-windup','skill-cast','skill-cast','skill-settle','skill-settle']},
+  ult:{times:[0,.12,.28,.46,.62,.83,1.12,1.36,1.50],labels:['起势','移重','提势','蓄势','释放','随势','余势','归位'],poses:['charge','charge','charge','charge','cast','cast','cast','settle']}
+ };
+ for(const [kind,spec] of Object.entries(castPlans))for(const id of shipped[kind]){
+  if(!ids.includes(id))throw Error('Unknown motion id: '+id);
+  const cols=spec.poses.length,src='assets/heroes/'+id+'-'+kind+cols+'.webp?v=cast578a';
+  let times=[...spec.times],poses=[...spec.poses];
+  if(kind==='skill'&&['captain','swordsman','witchdoctor','bard','alchemist'].includes(id))times[3]=.44;
+  if(kind==='skill'&&id==='axeman')times[3]=.46;
+  if(kind==='ult'&&['captain','alchemist'].includes(id))times[4]=.60;
+  // Anticipation and impact are aligned to the actual authored pose, not
+  // forced through a generic release index.
+  if(kind==='skill'&&['captain','axeman','nightwatch','warden'].includes(id)){
+   const release=id==='captain'?.44:id==='axeman'?.46:.53;
+   times=[0,.08,.17,.30,release,.83,1.06,1.20];
+   poses=['skill-ready','skill-ready','skill-windup','skill-windup','skill-cast','skill-settle','skill-settle'];
+   if(id==='captain')times[5]=.66;
+  }
+  if(kind==='ult'&&id==='nightwatch'){
+   times=[0,.10,.22,.37,.49,.62,1.05,1.36,1.50];
+   poses=['charge','charge','charge','charge','charge','cast','cast','settle'];
+  }
+  if(kind==='ult'&&id==='warden'){
+   times=[0,.11,.27,.62,.76,.97,1.18,1.36,1.50];
+   poses=['charge','charge','charge','cast','cast','cast','cast','settle'];
+  }
+  const frames=poses.map((pose,cell)=>Object.freeze({src,cols,rows:1,cell,pose}));
+  const motionLabels=poses.map((pose,j)=>({ 'skill-ready':j?'移重':'起势','skill-windup':'蓄势','skill-cast':'释放／随势','skill-settle':'收势',charge:j?'蓄势':'起势',cast:'释放／随势',settle:'归位'}[pose]||spec.labels[j]));
+  sheets.set(id+':'+kind,Object.freeze({...spec,times:Object.freeze(times),labels:Object.freeze(motionLabels),poses,frames}));
+ }
+ function held(id,age,left,still=false){
+  const p=shipped.ult.has(id)&&sheets.get(id+':ult');if(!p||!Number.isFinite(age)||!Number.isFinite(left)||left<=0)return null;
+  const t=Math.max(0,age);let i;
+  if(still)i=4;
+  else if(id==='frostmage')i=[4,5,6,5][Math.floor((t+1e-8)/.18)%4];
+  else if(id==='bard')i=left<=.13?7:left<=.27?6:t<.20?Math.min(1,Math.floor(t/.10)):[2,3,4,5][Math.floor((t-.20+1e-8)/.125)%4];
+  else if(id==='axeman')i=left<=.14?7:t<.16?Math.min(1,Math.floor(t/.08)):[2,3,4,5][Math.floor((t-.16+1e-8)/.125)%4];
+  else i=left<=.19?7:t<.25?Math.min(3,Math.floor(t*16)):[4,5,6,5][Math.floor((t-.25+1e-8)/.16)%4];
+  return p.frames[i];
+ }
  function frame(id,kind,seconds){
   const plan=sheets.get(id+':'+kind);
   if(!plan||!Number.isFinite(seconds)||seconds<0)return null;
@@ -54,7 +98,7 @@ const PaperDuo=(()=>{
  }
  const get=(id,kind)=>sheets.get(id+':'+kind);
  return Object.freeze({
-  ids,has:id=>Object.hasOwn(walks,id),travel:id=>id==='blossom'?'hover':'walk',
+  ids,held,has:id=>Object.hasOwn(walks,id),travel:id=>id==='blossom'?'hover':'walk',
   times:(id,kind)=>get(id,kind)?.times,phaseLabels:(id,kind)=>get(id,kind)?.labels,
   description:id=>get(id,'walk')?.note,frame
  });

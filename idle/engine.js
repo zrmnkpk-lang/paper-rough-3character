@@ -386,7 +386,7 @@ const Paper = (() => {
  const names=Object.fromEntries(Object.values(enemies.cards).map(q=>[q.id,q.name]));
  const rageBudget=Object.freeze({natural:4.5,attack:3,received:1.5,cap:rules.rageCap});
  const multiFactor=heroBudget.multiFactor;
- const attackIntervalScale=1.3,castTime=Object.freeze({basic:.8,skill:1.2,ult:1.8});
+ const attackIntervalScale=1.3,castTime=Object.freeze({basic:.8,skill:1.2,ult:1.5});
  function summarizeFight(b){
   if(!b?.result)return null;
   const rows=b.units.filter(u=>!u.summon).map(u=>({id:u.id,ally:u.ally,alive:u.hp>0,
@@ -706,7 +706,8 @@ const Paper = (() => {
    }
    const area=(a,k)=>{const targets=foes().filter(q=>gap(q,a)<1.6);const multi=multiFactor(targets.length);targets.forEach(q=>hit(q,k*multi))};
    const schedule=queue;
-   u.pose=kind==='ult'?'ult':'attack';u.until=t+castTime[kind];u.cd=Math.max(u.delay/(kind==='basic'?Math.max(.15,(1+magnitude(u,'haste',0)-magnitude(u,'attackSlow',0))*(1-alchemyEffect(u,'adhesive'))):1),castTime[kind]);
+   const lock=kind==='ult'&&!u.ally?1.8:castTime[kind];
+   u.pose=kind==='ult'?'ult':'attack';u.until=t+lock;u.cd=Math.max(u.delay/(kind==='basic'?Math.max(.15,(1+magnitude(u,'haste',0)-magnitude(u,'attackSlow',0))*(1-alchemyEffect(u,'adhesive'))):1),lock);
    action=kind;cast=++serial;credited=new Set;emit(kind,u,v||u);
    if(!u.ally){
     const card=enemies.cards[id];

@@ -227,6 +227,14 @@ function showZoom(id){
  $('#zoom-title').textContent=target.label;
  const image=new Image();image.id='zoom-image';image.alt=target.label;image.src=selectedUrl;
  $('#zoom-media').replaceChildren(image);
+ if(target.motionKind&&target.timing?.length>1){
+  const m=$('#zoom-media'),fig=document.createElement('figure'),slider=document.createElement('input'),out=document.createElement('output'),lab=document.createElement('a');
+  fig.style.cssText='margin:0 auto;width:min(100%,640px);aspect-ratio:512/320;background-repeat:no-repeat';
+  slider.type='range';slider.min='0';slider.max=String(target.timing.length-2);slider.setAttribute('aria-label','逐帧查看动作');slider.value='0';
+  lab.href='./?balance=official&skillLab=1&skillPreview='+encodeURIComponent(q.slug+'.'+(target.motionKind==='basic'?'main':target.motionKind));lab.textContent=' 实战播放 ↗';
+  const draw=()=>{const n=Number(slider.value),f=PaperDuo.frame(q.slug,target.motionKind,target.timing[n]);if(!f)return;fig.style.backgroundImage='url('+JSON.stringify(f.src)+')';fig.style.backgroundSize=(f.cols*100)+'% '+(f.rows*100)+'%';fig.style.backgroundPosition=(f.cols>1?100*(f.cell%f.cols)/(f.cols-1):0)+'% '+(f.rows>1?100*Math.floor(f.cell/f.cols)/(f.rows-1):0)+'%';out.textContent='第'+(n+1)+'/'+(target.timing.length-1)+'帧 · '+target.timing[n].toFixed(2)+'秒 · '+(target.phaseLabels?.[n]||'');};
+  slider.oninput=draw;m.replaceChildren(fig,slider,out,lab);draw();
+ }
  const original=$('#zoom-original');
  original.href=selectedUrl;original.download=selectedUrl.startsWith('data:')?target.id+'.svg':'';
  original.textContent=selectedUrl.startsWith('data:')?'保存源图':'打开源图';

@@ -99,7 +99,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   await stage(['tinkerer','blossom','witchdoctor','alchemist','stormcaller']);
   await p.waitForFunction(()=>document.querySelectorAll('.paper-fx.ground[data-fx=shield]').length===5);
   const times=await p.evaluate(()=>Object.fromEntries(['basic','skill','ult'].map(k=>[k,[PaperMotion.duration(k),PaperMotion.pose(k,PaperMotion.duration(k)-.00001),PaperMotion.pose(k,PaperMotion.duration(k))]])));
-  assert.deepEqual(times,{basic:[.8,'strike','idle'],skill:[1.2,'skill-settle','idle'],ult:[1.8,'settle','idle']});
+  assert.deepEqual(times,{basic:[.8,'strike','idle'],skill:[1.2,'skill-settle','idle'],ult:[1.5,'settle','idle']});
   for(const [mode,start,windup,release,recovery] of [['basic','ready','windup','strike','recover'],['skill','skill-ready','skill-windup','skill-cast','skill-settle']]){
    await p.evaluate(()=>cancelAnimationFrame(tick));await stage(['frostmage','tinkerer','cleric'],mode);
    if(mode==='skill'){
@@ -192,6 +192,6 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
   assert.equal(shieldCheck.first.pct,'100%');assert.ok(shieldCheck.depleted>0&&shieldCheck.depleted<100,JSON.stringify(shieldCheck));
   assert.equal(shieldCheck.filled,100);assert.equal(shieldCheck.max,shieldCheck.peak);assert.equal(shieldCheck.removed,true);
   assert.deepEqual(errors,[]);
-  console.log('18 atlases, 60 pages; basic .8s, skill 1.2s, ult 1.8s; cast names and half-speed readable FX; blade arc; normalized height and hover; foot fixed');
+  console.log('18 atlases, 60 pages; basic .8s, skill 1.2s, ult 1.5s; cast names and half-speed readable FX; blade arc; normalized height and hover; foot fixed');
  } finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

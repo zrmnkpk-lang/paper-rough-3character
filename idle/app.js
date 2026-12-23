@@ -158,11 +158,14 @@ const inRosterUlt=new Set(['frostmage','hunter','captain','cleric','paladin']);
 let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map,ultCards=new Map;
 const atlas=id=>'assets/heroes/'+id+'-motion.webp?e1';
 const hunterRainRelease='assets/heroes/hunter-rain-release.webp?v=1';
-const hunterUpBow=Object.freeze({x:333/512,y:78/320});
+const hunterUpBow=Object.freeze({x:333/512,y:78/320}),hunterFollowBow=Object.freeze({x:333/512,y:69/320});
 // Hand-measured muzzle of gunslinger-motion.webp: charge cell 4, fire cell 5.
 const sniperScopeMuzzle=Object.freeze({x:339/512,y:49/320});
 const sniperReleaseMuzzle=Object.freeze({x:398/512,y:122/320});
+const sniperAimMuzzles=Object.freeze([[333,224],[359,136],[376,125]].map(([x,y])=>Object.freeze({x:x/512,y:y/320})));
 const basicAtlas=id=>PaperDuo.frame(id,'basic',0)?.src||'assets/heroes/'+id+'-basic.webp';
+const castArt=(id,kind)=>PaperDuo.frame(id,kind,0)?.src;
+function castReady(f){return f&&motionIsReady(motionImages.get(f.src)||motionSheet(f.src))?f:null;}
 const walkAtlas=id=>PaperDuo.frame(id,'walk',0)?.src;
 const frostHoldAtlas='assets/heroes/frostmage-ult-channel.webp?v=1';
 const frostTimes=new WeakMap();
@@ -174,7 +177,7 @@ function frostPose(field,sample,still){
  // Reach → press into the blizzard → briefly gather before the next push.
  return beat<.32?1:beat<.72?2:0;
 }
-const walkTracks=new WeakMap(), motionImages=new Map(), maxHeroSheets=24;
+const walkTracks=new WeakMap(), motionImages=new Map(), maxHeroSheets=32;
 function motionSheet(src,priority='auto'){
  if(!src)return null;
  let img=motionImages.get(src);
@@ -192,7 +195,7 @@ function motionSheet(src,priority='auto'){
 }
 const motionIsReady=img=>Boolean(img?.complete&&img.naturalWidth>0);
 const warmParty=(ids,walk=!lessMotion.matches)=>ids.flatMap(id=>[
- motionSheet(atlas(id)),motionSheet(basicAtlas(id)),...(walk?[motionSheet(walkAtlas(id))]:[]),
+ motionSheet(atlas(id)),motionSheet(basicAtlas(id)),...['skill','ult'].map(kind=>castArt(id,kind)).filter(Boolean).map(src=>motionSheet(src)),...(walk?[motionSheet(walkAtlas(id))]:[]),
  ...(id==='frostmage'?[motionSheet(frostHoldAtlas)]:[]),
  ...(id==='swordsman'?swordGhostArt.map(src=>motionSheet(src)):[]),
  ...(id==='captain'?[motionSheet(captainTossArt)]:[])
@@ -549,6 +552,7 @@ function collectBattlePreloadUrls(next){
   urls.add(art(p.id,'idle'));
   urls.add(atlas(p.id));
   urls.add(basicAtlas(p.id));
+  for(const kind of ['skill','ult']){const src=castArt(p.id,kind);if(src)urls.add(src);}
   const walk=walkAtlas(p.id);if(walk)urls.add(walk);
   urls.add('assets/battle-portraits/'+p.id+'-normal.webp'+cache);
   urls.add('assets/battle-portraits/'+p.id+'-ultimate.webp'+cache);
@@ -1733,7 +1737,7 @@ function feedback(e){
    const source=document.getElementById('u'+a.key),rain=kind==='rain-arrow',index=e.index||0;
    const picture=source?.querySelector('.actor > img');
    if(source&&picture&&acting.has(a.key))frame(a,source,picture,t+.0001);
-   const sprite=source?.querySelector('.motion-frame'),anchor=rain&&sprite?.dataset.sheet==='rain-release'?hunterUpBow:PaperNormalShot.source(a);
+   const sprite=source?.querySelector('.motion-frame'),anchor=rain&&sprite?.dataset.sheet==='rain-release'?(sprite.dataset.cell==='5'?hunterFollowBow:hunterUpBow):PaperNormalShot.source(a);
    const src=sprite&&anchor?PaperNormalShot.point(sprite,board,anchor):chest(xy(e.src),a);
    const rect=board.getBoundingClientRect(),world=board.closest('.world')?.getBoundingClientRect();
    const peak=rain&&!still?PaperRainPath.worldPeak(rect,world,src,dst,index):null;
@@ -1851,7 +1855,7 @@ function feedback(e){
    const muzzle=()=>{
     if(!aim)return xy(a);
     const sprite=document.querySelector('#u'+a.key+' .motion-frame');
-    return sprite?.dataset.motion==='charge'?PaperNormalShot.point(sprite,board,sniperScopeMuzzle):chest(xy(a),a);
+    return sprite?.dataset.motion==='charge'?PaperNormalShot.point(sprite,board,sprite.dataset.sheet==='cast-frames'?(sniperAimMuzzles[Number(sprite.dataset.cell)]||sniperScopeMuzzle):sniperScopeMuzzle):chest(xy(a),a);
    };
    ink(aim?'gunslinger-sniper':'gunslinger-silver',a,P.heroBudget.gunslinger.charge[kind],{
     anchor:muzzle,active:()=>a.hp>0&&Math.max(a.stun||0,a.frozen||0,a.sleep||0)<=b.time
@@ -2026,6 +2030,7 @@ function frame(u,el,pic,sample=visual){
   }else{
    track.start=null;
    if(seq?.type==='basic')drawing=PaperDuo.frame(u.id,'basic',sample-seq.at);
+   else if(seq)drawing=castReady(PaperDuo.frame(u.id,seq.type,sample-seq.at));
   }
   track.x=x;walkTracks.set(u,track);
   if(drawing)pose=drawing.pose;
@@ -2036,7 +2041,7 @@ function frame(u,el,pic,sample=visual){
   if(spin){
    const angle=(sample-spin.start)*Math.PI*4,side=seq?.dir||-Math.sign(u.facingY)||1;
    if(!still){dir=Math.cos(angle)>=0?side:-side;}
-   pose=still||Math.sin(angle)>=-.60?'cast':'charge';drawing=null;
+   pose=still||Math.sin(angle)>=-.60?'cast':'charge';drawing=castReady(PaperDuo.held(u.id,sample-spin.start,spin.until-sample,still));
    actor.style.setProperty('--axe-squeeze',String(still?1:.75+.25*Math.abs(Math.cos(angle))));
    actor.style.setProperty('--axe-lean',(still?0:3.8*Math.sin(angle)*side).toFixed(2)+'deg');
   }else{
@@ -2044,11 +2049,11 @@ function frame(u,el,pic,sample=visual){
   }
  }
  const heldChord=u.id==='bard'&&u.bardChord&&u.hp>0;
- if(u.iceChannel||heldChord){pose='cast';drawing=null;}
+ if(u.iceChannel||heldChord){pose='cast';drawing=heldChord?castReady(PaperDuo.held(u.id,sample-u.bardChord.start,u.bardChord.end-sample,still)):null;}
  const heldIce=u.id==='frostmage'&&u.hp>0&&u.iceChannel;
  if(heldIce){
   pose='cast';
-  drawing={src:frostHoldAtlas,cols:4,rows:1,cell:frostPose(heldIce,sample,still)};
+  drawing=castReady(PaperDuo.held(u.id,sample-(frostTimes.get(heldIce)??sample),heldIce.end-sample,still))||{src:frostHoldAtlas,cols:4,rows:1,cell:frostPose(heldIce,sample,still)};
  }
  const releasingIce=u.id==='frostmage'&&u.hp>0&&!heldIce&&!seq&&!u.walk&&!still&&
   layer.dataset.sheet==='channel'&&!(u.stun>b.time||u.frozen>b.time||u.sleep>b.time);
@@ -2057,24 +2062,24 @@ function frame(u,el,pic,sample=visual){
   const t=Number(layer.dataset.iceReleaseEnd||sample+.13);
   layer.dataset.iceReleaseEnd=String(t);
   if(sample<t){
-   pose='settle';drawing={src:frostHoldAtlas,cols:4,rows:1,cell:3};
+   pose='settle';drawing=castReady(PaperDuo.frame(u.id,'ult',1.36))||{src:frostHoldAtlas,cols:4,rows:1,cell:3};
   }else delete layer.dataset.iceReleaseEnd;
  }else delete layer.dataset.iceReleaseEnd;
- const toss=captainThrows.get(u.key),heldToss=u.id==='captain'&&u.hp>0&&toss&&sample>=toss.from-1e-8&&sample<toss.until;
+ const toss=captainThrows.get(u.key),heldToss=u.id==='captain'&&u.hp>0&&toss&&sample>=toss.from-1e-8&&sample<toss.until&&(!seq||seq.type!=='skill'||drawing?.cols!==7||drawing.cell===4);
  if(heldToss){pose='cast';drawing={src:captainTossArt,cols:1,rows:1,cell:0};dir=toss.dir;}
- const frostSettling=releasingIce&&drawing?.src===frostHoldAtlas;
+ const frostSettling=releasingIce&&Boolean(drawing);
  const action=heldToss?'skill':u.iceChannel||spin||heldChord||frostSettling?'ult':seq?.type||(drawing?'walk':'');
- if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==action||
-  ((heldIce||frostSettling)&&(layer.dataset.src!==frostHoldAtlas||layer.dataset.cell!==String(drawing.cell)))||Boolean(heldToss)!==(layer.dataset.sheet==='rum-throw')){
-  const upcast=u.id==='hunter'&&action==='ult'&&pose==='cast';
+ const rainBow=u.id==='hunter'&&action==='ult'&&pose==='cast';const upcast=rainBow&&!drawing;
   const n=upcast?0:(drawing?.cell??poseSlot(u.id,pose,seq?.type)),isBasic=action==='basic';
   const cols=upcast?1:(drawing?.cols??(isBasic?3:PaperGrid.cols)),rows=upcast?1:(drawing?.rows??(isBasic?1:PaperGrid.rows));
   const src=upcast?hunterRainRelease:(drawing?.src||(isBasic?basicAtlas(u.id):atlas(u.id)));
+  const sheet=heldToss?'rum-throw':heldIce||frostSettling?'channel':rainBow?'rain-release':action==='walk'?'walk':isBasic?'basic':drawing&&['ult','skill'].includes(action)?'cast-frames':'motion';
+  if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==action||layer.dataset.sheet!==sheet||layer.dataset.src!==src||layer.dataset.cell!==String(n)){
   if(layer.dataset.src!==src){
    layer.dataset.src=src;layer.style.backgroundImage='url("'+src+'")';motionSheet(src);
   }
   layer.style.backgroundSize=(100*cols)+'% '+(100*rows)+'%';
-  layer.dataset.sheet=heldToss?'rum-throw':heldIce||frostSettling?'channel':upcast?'rain-release':action==='walk'?'walk':isBasic?'basic':'motion';
+  layer.dataset.sheet=sheet;
   layer.dataset.attackMode=u.reach<2?'melee':'ranged';
   layer.dataset.motion=pose;layer.dataset.facing=dir;layer.dataset.action=action;
   layer.dataset.cell=String(n);

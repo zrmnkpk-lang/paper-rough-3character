@@ -24,7 +24,7 @@ const PaperMotion=(()=>{
  function ultScale(kind,t){
   if(kind!=='ult')return 1;
   const {release,settle}=beats.ult;
-  const swell=t<release?smooth((t-(release-.055))/.055):t<settle?1:1-smooth((t-settle)/.23);
+  const swell=t<release?smooth((t-(release-.055))/.055):t<settle?1:1-smooth((t-settle)/Math.min(.23,beats.ult.end-settle));
   return 1+.15*swell;
  }
  const s=(d,fill='var(--ink)',ex='')=>'<path d="'+d+'" fill="'+fill+'" '+ex+'/>';

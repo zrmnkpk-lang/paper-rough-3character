@@ -26,10 +26,16 @@ function assets(characterId){
   art('frame.normal','旧批注：普通战斗卡金框（通用）','assets/battle-gilt-frame.svg?v=1','',{shared:true,legacyShared:true}),
   art('frame.ultimate','旧批注：玻璃战斗框（通用）','assets/frames/battle-glass-frame.svg','',{shared:true,legacyShared:true}),
   art('portrait.fallback.normal','普通立绘备用图',stem+'-portrait.webp'),art('portrait.fallback.ultimate','大招备用图','assets/glass/ult-'+i+'.webp'),
-  art('atlas.basic',release?'普攻五帧图集':'普攻三帧图集',release?.src||stem+'-basic.webp','atlas',{cols:release?.cols||3,cell:release?.cell??2,relatedPaths:release?['assets/heroes/motion-anchors.js','duo-motion.js']:['assets/heroes/motion-anchors.js']}),
-  art('atlas.motion','通用动作图集',stem+'-motion.webp?e1','atlas',{relatedPaths:['assets/heroes/motion-anchors.js']}));
+  art('atlas.basic',release?'普攻五帧图集':'普攻三帧图集',release?.src||stem+'-basic.webp','atlas',{cols:release?.cols||3,cell:release?.cell??2,motionKind:release?'basic':undefined,timing:release?duo.times(i,'basic'):undefined,phaseLabels:release?duo.phaseLabels(i,'basic'):undefined,relatedPaths:release?['assets/heroes/motion-anchors.js','duo-motion.js']:['assets/heroes/motion-anchors.js']}),
+  art('atlas.motion','通用备用／旧版动作图集',stem+'-motion.webp?e1','atlas',{relatedPaths:['assets/heroes/motion-anchors.js']}));
+  for(const [k,label] of [['skill','小技能'],['ult','大招']]){
+   const f=duo.frame(i,k,0),t=duo.times(i,k);
+   if(!f||!Array.isArray(t))continue;
+   a.push(art('atlas.'+k,label+' · '+(t.length-1)+'帧动作',f.src,'atlas',{cols:f.cols,rows:f.rows,timing:[...t],motionKind:k,phaseLabels:duo.phaseLabels(i,k),motionDetail:k==='ult'&&i==='swordsman'?'七次闪斩保留两种专属残影与本体隐去；此八帧用于动作分镜验收。':k==='ult'&&['frostmage','bard','axeman'].includes(i)?'按真实引导/旋转事件循环，不按普通1.5秒截断。':undefined,relatedPaths:['duo-motion.js','app.js','assets/heroes/motion-anchors.js']}));
+  }
   if(i==='ember')a.push(art('vfx.ember.dragon-head','燎原火浪 · 火龙龙首透明材质','assets/vfx/ember-dragon-head.webp?v=fire-dragon1','',{relatedPaths:['ember-wave.js','assets/skill-production/ember-plume-cels.webp'],motionDetail:'龙首材质与实时生成的龙身、火焰材质分层；动画按实际推进前沿播放，宽4单位。'}));
-  if(i==='frostmage')a.push(art('atlas.ult-hold','极寒领域 · 引导双帧纸偶',stem+'-ult-hold.webp?v=icehold1','atlas',{cols:2,relatedPaths:['app.js','live-vfx-ice.js'],motionDetail:'双脚固定，持杖至实际引导结束；只抬掌与短袍微动'}));
+  if(i==='frostmage')a.push(art('atlas.ult-hold','历史 · 极寒领域双帧纸偶',stem+'-ult-hold.webp?v=icehold1','atlas',{cols:2,relatedPaths:['app.js','live-vfx-ice.js'],motionDetail:'双脚固定，持杖至实际引导结束；只抬掌与短袍微动'}));
+  if(i==='frostmage')a.push(art('atlas.ult-channel','极寒领域 · 原实战持续引导',stem+'-ult-channel.webp?v=1','atlas',{cols:4,rows:1,relatedPaths:['app.js','live-vfx-ice.js'],motionDetail:'前三格按实际引导循环，第4格收势；专属图集未就绪时继续使用。'}));
   if(i==='captain'){a.push(art('atlas.rum-throw','朗姆酒 · 投杯释放帧',stem+'-rum-throw.webp?v=rum-throw1','atlas',{cols:1,relatedPaths:['app.js','live-vfx-captain.js']}));for(const [name,label] of [['tankard','木杯弹体'],['splash','啤酒泡沫及液体溅射'],['bubbles','尾部泡沫气泡']])a.push(art('vfx.captain.'+name,'朗姆酒 · '+label,'assets/vfx/captain-rum/'+name+'.webp?v=foam1','',{relatedPaths:['live-vfx-captain.js','app.js']}));}
   if(i==='warden')for(const [name,label] of [['depart','暗影云'],['sweep','主剪切'],['reverse','交叉斩'],['impact','命中爆发'],['break','碎片'],['residue','残烟']])a.push(art('vfx.warden.'+name,'影袭处决 · '+label,'assets/vfx/warden-v2/'+name+'.webp?v=blade1','',{relatedPaths:['live-vfx-warden-v2.js','live-vfx-duo.js']}));
   const dynamic={"hunter":[["hunter-rain-land","森林箭雨撞地"]],"tinkerer":[["mech-deploy","机械部署"],["mech-muzzle","机械炮口"]]};

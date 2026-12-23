@@ -85,7 +85,7 @@
   for (const [i, frame] of frames.entries()) draw(actors[i], frame ?? idleFrame(plans[i].id));
   if (cells.some((cell,i) => shown[i] !== cell)) {
    for (const {button,i,cell} of phaseButtons) button.setAttribute('aria-pressed', String(cells[i] === cell));
-   hint.textContent = mode === 'basic' && cells.every(cell => cell < 0) ? stamp(span) + ' 秒 · 回到待机' : defaultHint;
+   hint.textContent = mode !== 'walk' && cells.every(cell => cell < 0) ? stamp(span) + ' 秒 · 回到待机' : defaultHint;
    shown = cells;
   }
   const local = Math.max(0,Math.min(span,time - origin));
@@ -131,7 +131,7 @@
    if (at < base || at > base + span) base = Math.floor(at / span) * span;
   } else {
    const marks = [...new Set(plans.flatMap(p => p.points))].sort((a,b) => a-b);
-   if (mode === 'basic') marks.push(span);
+   if (mode !== 'walk') marks.push(span);
    at = (delta > 0 ? marks.find(p => p > time + eps) : marks.findLast(p => p < time - eps))
     ?? (delta > 0 ? marks[0] : marks.at(-1));
   }
@@ -203,7 +203,7 @@
  async function select(kind, syncUrl = true) {
   const rev = ++revision;
   loaded = false; run(playing); transport.forEach(el => el.disabled = true);
-  mode = kind; time = 0; origin = 0; shown = [];
+  mode = kind; strip.dataset.kind=mode; time = 0; origin = 0; shown = [];
   notice.hidden = false; notice.textContent = '正在展开画页…';
   pickHero.value = left; pickCompare.value = right;
   modes.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.mode === mode)));
@@ -215,7 +215,7 @@
    const travel = PaperDuo.travel?.(id) ?? (id === 'blossom' ? 'hover' : 'walk');
    const labels = walk ? (PaperDuo.phaseLabels?.(id,'walk') ?? (id === 'paladin'
     ? ['踏地','压盾','贴地过步','踏地','压盾','贴地过步']
-    : walkLabels)) : (PaperDuo.phaseLabels?.(id,'basic') ?? basicLabels);
+    : walkLabels)) : (PaperDuo.phaseLabels?.(id,mode) ?? basicLabels);
    return {id, title:H[id].title, period, points:times, travel, labels};
   });
   for (const [i, figure] of figures.entries()) {
@@ -240,9 +240,9 @@
   get('total').textContent = stamp(span);
   get('summary').textContent = walk
    ? (combined ? '移动对照' : moveLabels[plans[0].travel] + ' · ' + plans[0].points.length + ' 帧')
-   : '普攻 · ' + plans[0].points.length + ' 帧';
+   : ({basic:'普攻',skill:'小技能',ult:'终结技'}[mode]||'动作') + ' · ' + plans[0].points.length + ' 帧';
   defaultHint = walk ? (combined ? '各自循环 · ' + stamp(span) + ' 秒观察窗' : stamp(span) + ' 秒循环')
-   : stamp(plans[0].points[3]) + ' 秒出手 · ' + stamp(plans[0].points[4]) + ' 秒收势';
+   : mode==='basic' ? stamp(plans[0].points[3]) + ' 秒出手 · ' + stamp(plans[0].points[4]) + ' 秒收势' : (mode==='ult'&&['frostmage','bard','axeman','swordsman'].includes(left)?'专属分镜；实战保留真实引导、旋转或闪斩时序':'按角色真实出手节奏播放 · '+stamp(span)+' 秒');
 
   const sources = new Set(walk ? [] : plans.map(p => idleFrame(p.id).src));
   renderRows(sources);
@@ -287,5 +287,5 @@
    e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1);
   }
  });
- select(urlParams.get('mode') === 'walk' ? 'walk' : 'basic',false).catch(fail);
+ select(['walk','basic','skill','ult'].includes(urlParams.get('mode'))?urlParams.get('mode'):'basic',false).catch(fail);
 })();

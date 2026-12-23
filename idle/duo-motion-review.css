@@ -130,3 +130,5 @@ figcaption .hover-mark{margin-inline-start:.6em;padding:.1em .35em;border:1px so
 
 #strip .cycle-label .cycle-note{flex:0 0 100%;color:var(--dim);font-size:11px}
 @media(max-width:660px){#strip .cycle-label .cycle-note{flex-basis:auto}}
+
+@media(max-width:660px){.modes button{padding-inline:8px}#strip[data-kind=skill]:not(.is-separate),#strip[data-kind=ult]:not(.is-separate),#strip[data-kind=skill] .cycle-frames,#strip[data-kind=ult] .cycle-frames{grid-template-columns:repeat(4,minmax(0,1fr));}}
