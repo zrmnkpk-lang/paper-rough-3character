@@ -299,7 +299,7 @@ const escapeSkillText=value=>String(value??'').replace(/[&<>]/g,c=>({'&':'&amp;'
 function skillUi(id,slot,level){
  const text=typeof PaperSkillCopy==='undefined'?P.heroBudget.describe(id,slot,level)?.mechanic:
   PaperSkillCopy.brief(P.heroBudget,id,slot,level);
- return escapeSkillText(text||L.t('infoSkillUnavailable'));
+ return escapeSkillText(text||L.t('infoSkillUnavailable')).replace(/\n/g,'<br>');
 }
 const heroSkillBadge=(id,slot)=>{
  const url=typeof PaperRoleArt==='undefined'?null:PaperRoleArt.url(id,slot);
@@ -308,9 +308,9 @@ const heroSkillBadge=(id,slot)=>{
 function info(id,skills=[0,0,0]){
  const h=heroInfo(id),leaderText=typeof PaperSkillCopy==='undefined'?h.leader:PaperSkillCopy.leader(id,H[id].leader,P.heroBudget),quote=L.keeperQuote(id,keeperQuotes[id]),memo=quote?'<p class="keeper-memo"><small>'+L.t('infoGossip')+'</small>'+quote+'</p>':'';
  const stats=balanceMode?'<p>'+L.t('infoBalanceStats',{hp:h.hp,power:h.power,reach:id==='gunslinger'&&h.reach===P.fullBoardReach?L.t('infoFullBoard'):h.reach,delay:Number((h.delay*P.attackIntervalScale).toFixed(4))})+'</p>':'';
- return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">'+heroSkillBadge(id,'leader')+L.t('infoLeader')+escapeSkillText(leaderText)+'</p><p>'+heroSkillBadge(id,'main')+L.t('infoBasic',{name:h.basic})+' '+(L.isEn()?'Base attack interval: ':'基础攻击间隔：')+Number((h.delay*P.attackIntervalScale).toFixed(3))+(L.isEn()?'s.':'秒。')+' '+(L.isEn()?'Base damage: 100% ATK; range: ':'基础伤害：100%攻击力；射程：')+(id==='gunslinger'?L.t('infoFullBoard'):h.reach)+'</p>'+h.moves.map(([title],i)=>{
+ return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">'+heroSkillBadge(id,'leader')+L.t('infoLeader')+escapeSkillText(leaderText).replace(/\n/g,'<br>')+'</p><p>'+heroSkillBadge(id,'main')+L.t('infoBasic',{name:h.basic})+' '+(L.isEn()?'Base attack interval: ':'基础攻击间隔：')+Number((h.delay*P.attackIntervalScale).toFixed(3))+(L.isEn()?'s.':'秒。')+' '+(L.isEn()?'Base damage: 100% ATK; range: ':'基础伤害：100%攻击力；射程：')+(id==='gunslinger'?L.t('infoFullBoard'):h.reach)+'</p>'+h.moves.map(([title],i)=>{
   const level=skills[i]??0;
-  return '<details><summary>'+heroSkillBadge(id,['passive','skill','ult'][i])+L.trackName(i,P.tracks[i])+' · '+title+(L.isEn()?' · ':'　')+'Lv.'+level+' / ' +HERO_SKILL_CAP+'</summary><p>'+skillUi(id,i,level)+'</p></details>';
+  return '<details><summary>'+heroSkillBadge(id,['passive','skill','ult'][i])+(L.isEn()?['Passive','Skill','Ultimate'][i]:['被动','技能','终结技'][i])+'：'+title+(L.isEn()?' · ':'　')+'Lv.'+level+' / ' +HERO_SKILL_CAP+'</summary><p>'+skillUi(id,i,level)+'</p></details>';
  }).join('')+(id==='tinkerer'?'<p><a href="mechanical-review.html" target="_blank" rel="noopener">'+L.t('infoMechLink')+'</a></p>':'');
 }
 function tavernSignMarkup(showSub=true){
@@ -909,6 +909,7 @@ function refreshPreviewControls(state){
  bar.querySelector('#live-preview-pause').disabled=state==='ready'||state==='done';
  bar.querySelector('#live-preview-pause').textContent=L.t(paused?'battleResume':'battlePause');
  bar.querySelector('#live-preview-state').textContent=L.t(state==='ready'?'previewReady':state==='done'?'previewDone':'previewPlaying');
+ bar.querySelector('#live-preview-detail').style.whiteSpace='pre-line';
  bar.querySelector('#live-preview-detail').textContent=slot==='leader'?PaperSkillCopy.leader(id,H[id].leader,P.heroBudget):slot==='main'?L.t('infoBasic',{name:heroInfo(id).basic})+' '+(L.isEn()?'100% ATK; base attack interval: ':'100%攻击力；基础攻击间隔：')+Number((H[id].delay*P.attackIntervalScale).toFixed(3))+(L.isEn()?'s; range: ':'秒；射程：')+(id==='gunslinger'?L.t('infoFullBoard'):H[id].reach):PaperSkillCopy.brief(P.heroBudget,id,{passive:0,skill:1,ult:2}[slot],previewRank);
  const f=bar.querySelector('#live-preview-stats'),z=previewStats;
  f.textContent=z?L.t('previewStats',{hit:z.hit,damage:Math.round(z.damage),heal:Math.round(z.heal),shield:Math.round(z.shield)}):'';
