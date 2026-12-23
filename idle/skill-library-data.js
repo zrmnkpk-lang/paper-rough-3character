@@ -27,10 +27,11 @@ const PaperSkillLibrary=(()=>{
  for(const id of Object.keys(hero)){
   const slug=id.slice(5), leader=P?.heroes[slug]?.leader;
   if(!leader)continue;
-  const [name,mechanic]=leader.split('｜');
-  all[id]={leader:{name,copy:'仅选为队长时生效。',mechanic:mechanic+'。',status:'live',
+  const [name,authored]=leader.split('｜');
+  const mechanic=P.heroBudget.leaderSummary(slug)||authored;
+  all[id]={leader:{name,copy:'仅选为队长时生效。',mechanic:mechanic.replace(/。$/,'')+'。',status:'live',
    motif:leaderMotif[slug]??'ward',palette:hero[id].main.palette,
-   phases:['用队长印记标识能力来源。',mechanic+'。','示意队长效果，不代表存在独立施法动作。']},...hero[id]};
+   phases:['用队长印记标识能力来源。',mechanic.replace(/。$/,'')+'。','示意队长效果，不代表存在独立施法动作。']},...hero[id]};
  }
  const uri=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
  const fixedKeys=Object.keys(slots);
@@ -63,16 +64,18 @@ const PaperSkillLibrary=(()=>{
  function mechanicFor(id,slot,q,levels){
   const [kind,slug]=id.split(':');
   if(kind==='hero'){
-   if(slot==='main')return q.mechanic+' 基础攻击间隔 '+Number((P.heroes[slug].delay*P.attackIntervalScale).toFixed(3))+' 秒。';
-   if(slot==='leader')return q.mechanic+(slug==='captain'?' 每层朗姆酒持续10秒。':'')+' 队长技无独立冷却。';
+   if(slot==='main'){const h=P.heroes[slug];return q.mechanic+' 基础攻击间隔 '+Number((h.delay*P.attackIntervalScale).toFixed(3))+' 秒；攻击距离 '+(slug==='gunslinger'?'全场':h.reach+' 单位')+'。';}
+   if(slot==='leader')return q.mechanic+' 队长技无独立冷却。';
    return levels[0]?.mechanic??q.mechanic;
   }
  const card=P?.enemies.cards[slug];
-  if(!card||slot==='main'||q.status==='concept')return q.mechanic;
+  if(!card||q.status==='concept')return q.mechanic;
+  if(slot==='main')return '普攻造成攻击力 100% 的伤害；基础攻击间隔 '+Number((card.delay*P.attackIntervalScale).toFixed(3))+' 秒；攻击距离 '+card.reach+' 单位。';
   const latest=slot==='ult'?card.ult:card.skill;
   if(!latest?.detail)return q.mechanic;
   const trigger=slot==='ult'?'怒气达到100时，下次可出招时自动施放。':latest.every?'随普攻自动触发，无独立冷却。':'首次约3.5秒后可施放，冷却'+(latest.cooldown??8)+'秒。';
-  return latest.detail+'。'+trigger;
+  const range=latest.kind==='area'?'，以当前目标为中心，半径 '+latest.seconds+' 单位':'';
+  return latest.detail.replace(/。$/,'')+range+'。'+trigger;
  }
  function forCharacter(id){
   return all[id]?fixedKeys.filter(slot=>all[id][slot]).map(slot=>{

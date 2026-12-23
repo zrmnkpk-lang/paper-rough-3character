@@ -291,6 +291,10 @@ const PaperI18n=(()=>{
    '和弦怒气音':'Chord Rage Note',
    '演奏时间':'Channel',
    '演奏拍数':'Pulses',
+   '来自嘲讽敌人减伤':'Taunted Foe Mitigation',
+   '受击护盾触发概率':'On-hit Shield Chance',
+   '嘲讽距离':'Taunt Range',
+   '作用半径':'Radius',
    '受击护盾':'On-Hit Shield',
    '嘲讽成功护盾':'Taunt Shield',
    '震击伤害':'Quake DMG',
@@ -322,7 +326,8 @@ const PaperI18n=(()=>{
    ' 点':' pts',
    ' 次':'',
    ' 人':'',
-   ' 瓶':''
+   ' 瓶':'',
+   ' 单位':' units'
   }
  };
 

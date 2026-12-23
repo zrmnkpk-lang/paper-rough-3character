@@ -5,7 +5,7 @@ const PaperSkillPreview=(()=>{
   warden:'live-vfx-duo.js',hunter:'live-vfx-duo.js',ember:'ember-wave.js',
   paladin:'live-vfx-support.js',gunslinger:'live-vfx-ranged-roles.js',axeman:'live-vfx-axeman.js',
   frostmage:'live-vfx-ice.js',cleric:'live-vfx-support.js',swordsman:'live-vfx-swordsman.js',
-  druid:'live-vfx-grove.js',bard:'live-vfx-bard.js',nightwatch:'live-vfx-guard.js',captain:'live-vfx-captain.js',
+  druid:'live-vfx-grove.js',bard:'live-vfx-bard.js',nightwatch:'live-vfx-nightwatch.js',captain:'live-vfx-captain.js',
   alchemist:'live-vfx-alchemy.js',blossom:'live-vfx-grove.js',witchdoctor:'live-vfx-witchdoctor.js',
   tinkerer:'live-vfx-mech.js',stormcaller:'live-vfx-wind.js'
  });
@@ -25,7 +25,7 @@ const PaperSkillPreview=(()=>{
   'tinkerer.ult':['assets/constructs/tower.webp']
  };
  const dynamic={tinkerer:['mech-deploy','mech-muzzle'],hunter:[null,'hunter-rain-land']};
- const enhanced={axeman:['live-vfx-axeman.js','live-vfx-v7.js'],paladin:['live-vfx-support.js','live-vfx-guard.js'],nightwatch:['live-vfx-guard.js'],ember:['ember-wave.js','live-vfx.js','live-vfx-v7.js'],frostmage:['live-vfx-ice.js'],stormcaller:['live-vfx-wind.js','live-vfx-v7.js'],hunter:['live-vfx-ranged-roles.js','live-vfx-duo.js'],gunslinger:['live-vfx-ranged-roles.js','live-vfx-v7.js'],druid:['live-vfx-grove.js','live-vfx-v7.js'],blossom:['live-vfx-grove.js','live-vfx-v7.js'],cleric:['live-vfx-support.js'],witchdoctor:['live-vfx-witchdoctor.js','live-vfx-v7.js'],bard:['live-vfx-bard.js'],captain:['live-vfx-captain.js','live-vfx-v7.js']};
+ const enhanced={axeman:['live-vfx-axeman.js','live-vfx-v7.js'],paladin:['live-vfx-support.js','live-vfx-guard.js'],nightwatch:['live-vfx-nightwatch.js'],ember:['ember-wave.js','live-vfx.js','live-vfx-v7.js'],frostmage:['live-vfx-ice.js'],stormcaller:['live-vfx-wind.js','live-vfx-v7.js'],hunter:['live-vfx-ranged-roles.js','live-vfx-duo.js'],gunslinger:['live-vfx-ranged-roles.js','live-vfx-v7.js'],druid:['live-vfx-grove.js','live-vfx-v7.js'],blossom:['live-vfx-grove.js','live-vfx-v7.js'],cleric:['live-vfx-support.js'],witchdoctor:['live-vfx-witchdoctor.js','live-vfx-v7.js'],bard:['live-vfx-bard.js'],captain:['live-vfx-captain.js','live-vfx-v7.js']};
  const assets=(id,slot)=>{const index=slot==='skill'?0:1,name=['skill','ult'].includes(slot)?dynamic[id]?.[index]:null;return [...new Set([...(files[id+'.'+slot]||[]),...(['skill','ult'].includes(slot)?enhanced[id]||[]:[]),...(name?['assets/vfx/material-v2/'+name+'.webp']:[])])]};
  const leaderFX=new Set(['warden','hunter','nightwatch','captain','stormcaller','cleric']);
  const slots=Object.freeze(['main','skill','ult','passive','leader']);

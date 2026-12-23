@@ -33,7 +33,7 @@ const PaperHeroBudget=(()=>{
   rageCap:100,emberBurnSeconds:2,emberBurnTicks:2,emberOrbRadius:3,emberOrbCount:3,emberWaveWidth:4,
   hunterArrowCount:8,hunterArrowInterval:.065,hunterPierceStun:2,hunterCapCrit:.20,hunterAllyCrit:.15,
   paladinGuardRadius:1.6,paladinGuardReduction:.30,paladinGuardInterval:8,paladinHealTick:2,paladinInvuln:2,paladinLeaderShield:.30,
-  nightwatchReduction:.20,nightwatchProcChance:.20,nightwatchTauntRange:2,nightwatchTauntSeconds:10,nightwatchQuakeRadius:2.8,nightwatchQuakeTaunt:5,nightwatchQuakeStun:2.5,nightwatchLeaderTaunt:5,
+  nightwatchReduction:.20,nightwatchProcChance:.20,nightwatchTauntRange:2,nightwatchTauntSeconds:6,nightwatchQuakeRadius:2.8,nightwatchQuakeTaunt:6,nightwatchQuakeStun:2.5,nightwatchLeaderTaunt:6,
   druidWardInterval:5,druidThornSeconds:10,druidVineTargets:3,druidVineCapTargets:5,druidCapHeal:.45,druidElfBonus:.50,
   blossomMarkSeconds:5,blossomWeakSeconds:7,blossomSleepMax:6,blossomLeaderDuration:.25,
   clericHealTick:1,clericCapHealBonus:.15,clericLeaderTimes:Object.freeze([30,45]),clericLeaderRatio:.50,tinkererLeaderShield:.25,emberLeaderRage:1,axemanLeaderMarkBonus:.30,
@@ -155,7 +155,7 @@ const PaperHeroBudget=(()=>{
   warden:['潜行｜开战全队（含自身）闪避率 +60 个百分点，每秒降低 10 个百分点，第 6 秒消失','闪避','影步','影袭处决'],
   ember:['温热｜全队自然怒气每秒额外回复 1 点','叠燃','三簇流火','燎原火浪'],
   paladin:['晨光礼赞｜全队获得的护盾 +30%','近身壁垒','坚守','群光庇护'],
-  nightwatch:['开场挑战｜开战立即嘲讽全场敌人 5 秒','守夜壁垒','挑战','镇夜震击'],
+  nightwatch:['开场挑战｜开战立即嘲讽全场敌人 '+rules.nightwatchLeaderTaunt+' 秒','守夜壁垒','挑战','镇夜震击'],
   druid:['精灵族庇护｜德鲁伊给精灵的治疗与护盾 +50%','前线护苔','荆棘庇护','荆棘缠绕'],
   blossom:['先声｜全队施加的控制和减益持续时间 +25%','裂羽','衰风','眠风'],
   cleric:['恩典清算｜第 30、45 秒以有效治疗的 50% 伤害均分给敌人','圣言余响','速愈','长祝']
@@ -200,7 +200,7 @@ const PaperHeroBudget=(()=>{
   // Preserve the user's explicit capstone: equal total damage at full coverage to Lv4.
   return [seconds,per*dotPremium(l===5?4:seconds)/effectScale('ult')];
  };
- const redesignedCooldown=id=>({nightwatch:15,druid:15,tinkerer:mech.guardCooldown,axeman:axeman.cleaveCooldown,witchdoctor:witchdoctor.rejuvenationCooldown,bard:bard.songCooldown,swordsman:swordsman.counterCooldown})[id]||8;
+ const redesignedCooldown=id=>({nightwatch:8,druid:15,tinkerer:mech.guardCooldown,axeman:axeman.cleaveCooldown,witchdoctor:witchdoctor.rejuvenationCooldown,bard:bard.songCooldown,swordsman:swordsman.counterCooldown})[id]||8;
  const total=(kind,l)=>(tiers[kind]||tiers.basic)[level(l)];
  const authoredTotal=(kind,l)=>(authoredBase[kind]??authoredBase.basic)*factors[level(l)];
  const isCapstone=l=>level(l)===skillCap;
@@ -546,7 +546,7 @@ const PaperHeroBudget=(()=>{
    case 'nightwatch':
     mechanic=[
       '来自自己所嘲讽敌人的伤害降低 '+pct(rules.nightwatchReduction)+'。此类有效受击有 '+pct(rules.nightwatchProcChance)+' 概率获得 '+pct(supportAudit.watchProcWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。',
-       '嘲讽 '+rules.nightwatchTauntRange+' 单位内最近的敌人 '+sec(rules.nightwatchTauntSeconds)+'；成功则获得 '+pct(supportAudit.watchActiveWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。冷却 15 秒。',
+       '嘲讽 '+rules.nightwatchTauntRange+' 单位内最近的敌人 '+sec(rules.nightwatchTauntSeconds)+'；成功则获得 '+pct(supportAudit.watchActiveWard(l)*EFFECT_BUDGET.shield)+' 攻击力护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。冷却 '+sec(redesignedCooldown('nightwatch'))+'。',
       '对自身半径 '+rules.nightwatchQuakeRadius+' 内敌人各造成 '+pct(supportAudit.watchQuake(l))+' 攻击力伤害并嘲讽 '+sec(rules.nightwatchQuakeTaunt)+'；命中前已经被嘲讽的目标额外眩晕 '+sec(rules.nightwatchQuakeStun)+'。'
     ][i];capstone='尚未指定额外质变';break;
    case 'druid':
@@ -658,7 +658,7 @@ const PaperHeroBudget=(()=>{
    swordsman:[[N('回血所需出手',f?swordsman.healEveryCap:swordsman.healEvery,' 次'),P('自身治疗量',swordsman.heal[l])],[P('反击概率',swordsman.counterChance[l]),N('反击持续时间',swordsman.counterDuration[l],' 秒')],[N('斩击次数',swordsman.flurryCount,' 次'),P('每击伤害',swordsman.flurryDamage[l])]],
    druid:[[P('护盾量',supportAudit.druidWard(l)*EFFECT_BUDGET.shield)],[P('治疗量',supportAudit.druidHeal(l)),P('荆棘反伤',supportAudit.druidThorn(l))],[N('缠绕人数',f?rules.druidVineCapTargets:rules.druidVineTargets,' 人'),N('缠绕时间',D[0],' 秒'),P('每人总伤害',D[1]*effectScale('ult'))]],
    bard:[[P('攻击音符',bard.attackNote[l]),P('治疗音符',bard.passiveHealNote(l)),N('怒气音符',bard.rageNote[l],' 点')],[P('攻速',bard.haste[l])],[N('演奏时间',bard.chordDuration[l],' 秒'),N('演奏拍数',Math.round(bard.chordDuration[l]/bard.chordTick),' 次'),P('和弦进攻音',C.attack),P('和弦治疗音',C.heal),N('和弦怒气音',C.rage,' 点')]],
-   nightwatch:[[P('受击护盾',supportAudit.watchProcWard(l)*EFFECT_BUDGET.shield)],[P('嘲讽成功护盾',supportAudit.watchActiveWard(l)*EFFECT_BUDGET.shield)],[P('震击伤害',supportAudit.watchQuake(l))]],
+   nightwatch:[[P('来自嘲讽敌人减伤',rules.nightwatchReduction),P('受击护盾触发概率',rules.nightwatchProcChance),P('受击护盾',supportAudit.watchProcWard(l)*EFFECT_BUDGET.shield)],[N('嘲讽距离',rules.nightwatchTauntRange,' 单位'),P('嘲讽成功护盾',supportAudit.watchActiveWard(l)*EFFECT_BUDGET.shield)],[N('作用半径',rules.nightwatchQuakeRadius,' 单位'),P('震击伤害',supportAudit.watchQuake(l))]],
    captain:[[N('每次获得回怒',captain.rageGain[l],' 点'),P('每秒治疗',captain.healPerSecond[l]),P('三层即时治疗',captain.burstHeal[l])],[N('冷却',captain.chantCooldown[l],' 秒')],[P('撞击伤害',captain.shipDamage[l]),N('眩晕时间',captain.shipStun[l],' 秒')]],
    alchemist:[[P('蚀盾',alchemy.shieldReduction[l]),P('每秒毒伤',alchemy.toxinDamage[l]),P('攻速与移速降低',alchemy.speedReduction[l]),P('普攻伤害降低',alchemy.basicReduction[l]),N('每秒扣怒',alchemy.rageDrain[l],' 点')],[N('瓶数',f?alchemy.capstoneBottles:alchemy.smallBottles,' 瓶'),N('冷却',alchemy.smallCooldown[l],' 秒')],[P('爆炸伤害',alchemy.bombDamage[l])]],
    blossom:[[P('易伤',blossomVulnerability(l))],[P('造成的伤害降低',blossomWeakness(l))],[N('沉睡时间',blossomSleep(l),' 秒')]],

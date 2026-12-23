@@ -1433,10 +1433,10 @@ function liveBattleEffect(draw,a,q,e){
   if(['heal','vitals'].includes(kind)&&action==='ult'){if(e.delta>0)target('paladin-mend',.64,{replace:'paladin-tick:'+q.key});return true}
  }
  if(id==='nightwatch'){
-  if(kind==='leader'){source('nightwatch-opening',1.10,{radius:3.8});return true}
-  if(kind==='taunt'){if(action!=='ult')target('nightwatch-mark',.72);return true}
+  if(kind==='leader'){source('nightwatch-opening',1.26,{fullTail:true});return true}
+  if(kind==='taunt'){target('nightwatch-mark',action==='ult'?.55:.80);return true}
   if(kind==='shield'){if(e.shieldDelta>0)target('nightwatch-shield',.82,{replace:'nwshield:'+q.key});return true}
-  if(kind==='hit'&&action==='ult'){target('nightwatch-quake-hit',.62,{follow:false});return true}
+  if(kind==='hit'&&action==='ult'){target('nightwatch-quake-hit',.82,{follow:false});return true}
   if(kind==='stun'&&action==='ult'){target('nightwatch-stun-latch',.48,{follow:false});return true;}
  }
  if(id==='druid'){
@@ -1822,8 +1822,8 @@ function feedback(e){
    return PaperEmberWave.attach(board,'charge',t,{...emberOpt,src:p,anchor,width:21,seconds:.50});
   }});
   if(a.ally&&a.id==='nightwatch'){
-   if(kind==='skill')ink('nightwatch-challenge',a,.82,{p:xy(e.src)});
-   if(kind==='ult')ink('nightwatch-quake',a,1.16,{p:xy(e.src),radius:2.8});
+   if(kind==='skill')ink('nightwatch-challenge',a,1.04,{p:xy(e.src),to:xy(e.dst),fullTail:true});
+   if(kind==='ult')ink('nightwatch-quake',a,1.56,{p:xy(e.src),radius:P.heroBudget.rules.nightwatchQuakeRadius,fullTail:true});
   }
   if(a.ally&&kind==='ult'&&a.id==='blossom')
    ink('blossom-sleep',a,1.16,{p:xy(e.src),anchor:()=>xy(a),active:()=>a.hp>0},at);
@@ -2075,6 +2075,12 @@ function frame(u,el,pic,sample=visual){
  const ready=motionIsReady(motionImages.get(layer.dataset.src)||motionSheet(layer.dataset.src));
  layer.classList.toggle('sheet-pending',!ready);pic.classList.toggle('static-frame',ready);
  const scale=seq&&!lessMotion.matches?PM.ultScale(seq.type,visual-seq.at):1;
+ // A grounded preparation and forceful forward bellow; preserve the atlas pose and foot anchor.
+ if(u.id==='nightwatch'){
+  const age=seq&&seq.type==='skill'&&!still?sample-seq.at:-1;
+  const lean=age<0?0:age<.53?-7*Math.sin(Math.PI*.5*Math.max(0,age)/.53):age<.72?9*Math.sin(Math.PI*(age-.53)/.38):age<1.15?9*Math.max(0,(1.15-age)/.43):0;
+  if(lean)layer.style.setProperty('--recover-lean',(lean*dir).toFixed(2)+'deg');else layer.style.removeProperty('--recover-lean');
+ }
  if(scale!==1)layer.style.setProperty('--ult-scale',scale);else layer.style.removeProperty('--ult-scale');
 
 }
