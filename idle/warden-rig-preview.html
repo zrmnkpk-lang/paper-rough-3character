@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#16191a"><title>夜巡者 · 分层动作实验 | 旅者之书</title>
+<link rel="stylesheet" href="warden-rig-preview.css?v=1">
+<script src="hero-motion-registration-data.js?v=natural678a" defer></script>
+<script src="hero-motion-registration.js?v=bodyrig1" defer></script>
+<script src="warden-rig-preview-data.js?v=1" defer></script>
+<script src="warden-rig-preview.js?v=1" defer></script>
+</head><body><main>
+<header><div><div class="eyebrow">TRAVELER'S BOOK · ANIMATION WORKSHOP</div><h1>夜巡者 <span> / 分层动作实验</span></h1><p>同一画幅、同一脚底锚点、同一出招时序。仅比较角色动作，新版不额外添加刀光。</p></div><a class="return" href="./duo-motion-review.html?hero=warden&compare=none&mode=basic">全部英雄动作 ↗</a></header>
+<div class="toolbar"><div class="tabs" id="modes" role="group" aria-label="动作类型"></div><div class="toggles"><button id="facing" aria-label="切换角色朝向">朝右 →</button><label><input type="checkbox" id="guide" checked> 锚点参考</label><label id="bonesWrap" hidden><input type="checkbox" id="bones"> 骨骼轨迹</label><label><input type="checkbox" id="idle" checked> 前后待机</label></div></div>
+<section class="comparison" aria-label="原版与骨骼版实时对照">
+ <article><div class="cardhead"><span class="tag">A · CURRENT</span><h2>当前逐帧</h2><span class="dim">独立绘制／已校准</span></div><div class="stage"><canvas id="oldCanvas" width="512" height="320"></canvas><div class="badge" id="oldBadge">待机</div></div></article>
+ <article class="new"><div class="cardhead"><span class="tag">B · LAYERED</span><h2>分层骨骼版</h2><span class="dim">同源纸偶／连续关节</span></div><div class="stage"><canvas id="newCanvas" width="512" height="320"></canvas><div class="badge" id="newBadge">待机</div></div></article>
+</section>
+<section class="player" aria-label="同步播放控制">
+<div class="player-main"><button id="prev" title="上一帧" aria-label="上一帧">|◀</button><button id="play" class="primary" aria-label="播放">▶ 播放</button><button id="next" title="下一帧" aria-label="下一帧">▶|</button><input id="seek" type="range" min="0" max="1100" step="1" aria-label="同步时间线"><span class="time"><b id="reading">待机</b> <span id="duration">/ 0.80 s</span></span><select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select></div>
+<div class="timing"><span id="state">起手前待机</span><span id="details">动作载入中</span></div>
+</section>
+<section class="frames"><div class="sectionhead"><h2>关键帧对照</h2><span>点击任意帧定格 · A 在上，B 在下</span></div><div id="frames"></div></section>
+<section class="notes"><div><h3>观察重心</h3><p>青色十字是固定脚底原点。身体可以自然前倾，但画幅不能跟随武器重新居中。</p></div><div><h3>观察身体比例</h3><p>同一人物部件沿关节运动；武器伸长、举高时不应自动缩放身体。</p></div><div><h3>观察收势</h3><p>真正待机 → 起手 → 出招 → 随势 → 收势 → 待机。不用交叉淡化隐藏跳变。</p></div></section>
+<footer>单角色制作管线实验 · 不修改线上战斗与 Beta · <a href="https://github.com/zrmnkpk-lang/paper-rough-3character/tree/main/tools/rig-pilot/warden" target="_blank" rel="noopener">制作源文件与规范 ↗</a></footer><div id="error" role="alert" hidden></div>
+</main></body></html>
