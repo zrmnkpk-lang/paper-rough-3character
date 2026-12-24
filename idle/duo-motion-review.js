@@ -11,13 +11,15 @@
  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
  const ms = seconds => Math.round(seconds * 1000);
  const stamp = t => (Math.floor(t / 10 + 1e-7) / 100).toFixed(2);
- const eps = 1e-5, videoSpan = 2400;
+ const eps = 1e-5, videoSpan = 2400, idleDwell = 150;
  const basicLabels = ['起手','蓄力','前摇','出手','随势','收势'];
  const walkLabels = ['落脚','承重','过步','落脚','承重','过步'];
  const moveLabels = {walk:'步行',hover:'悬飞'};
  let left, right, mode, plans = [], phaseButtons = [], shown = [];
  let time = 0, origin = 0, span = 800, last = 0, raf = 0, revision = 0;
  let playing = !reduced.matches, loaded = false, split = false, defaultHint = '';
+ let lead = 0, actionSpan = 800;
+ const transition = get('transition');
 
  function run(on) {
   playing = on;
@@ -88,19 +90,21 @@
   sprite.dataset.pose = pose;
  }
  function render() {
-  const frames = plans.map(({id}) => PaperDuo.frame(id,mode,time / 1000));
+  const actionTime = time - lead;
+  const frames = plans.map(({id}) => PaperDuo.frame(id,mode,actionTime / 1000));
   const cells = frames.map(frame => frame?.cell ?? -1);
   for (const [i, frame] of frames.entries()){draw(actors[i],frame??idleFrame(plans[i].id));draw(refs[i],idleFrame(plans[i].id));}
-  if (cells.some((cell,i) => shown[i] !== cell)) {
-   for (const {button,i,cell} of phaseButtons) button.setAttribute('aria-pressed', String(cells[i] === cell));
-   hint.textContent = mode !== 'walk' && cells.every(cell => cell < 0) ? stamp(span) + ' 秒 · 回到待机' : defaultHint;
-   shown = cells;
+  const phases = cells.map(cell=>cell >= 0 ? cell : actionTime < 0 ? -2 : -1);
+  if (phases.some((cell,i) => shown[i] !== cell)) {
+   for (const {button,i,cell} of phaseButtons) button.setAttribute('aria-pressed', String(phases[i] === cell));
+   hint.textContent = mode !== 'walk' && cells.every(cell => cell < 0) ? (actionTime < 0 ? '起手前 · 待机' : '收势后 · 待机') : defaultHint;
+   shown = phases;
   }
   const local = Math.max(0,Math.min(span,time - origin));
-  const reading = stamp(local);
+  const reading = stamp(mode==='walk'?local:Math.max(0,Math.min(actionSpan,local-lead)));
   if (current.textContent !== reading) current.textContent = reading;
   seek.value = Math.floor(local + eps);
-  seek.setAttribute('aria-valuetext',reading + ' 秒，' + cells.map((cell,i) =>
+  seek.setAttribute('aria-valuetext',reading + ' 秒，' + (mode!=='walk'&&actionTime<0?'起手前，':'') + cells.map((cell,i) =>
    plans[i].title + (cell < 0 ? '待机' : '第 ' + (cell+1) + ' 帧')).join('，'));
  }
 
@@ -138,8 +142,9 @@
    if (at < 0) at = Math.max(...plans.map(p => nearestInCycle(p,span,-1)));
    if (at < base || at > base + span) base = Math.floor(at / span) * span;
   } else {
-   const marks = [...new Set(plans.flatMap(p => p.points))].sort((a,b) => a-b);
-   if (mode !== 'walk') marks.push(span);
+   const positions = plans.flatMap(p => p.points.map(t=>t+lead));
+   if (mode !== 'walk') {positions.push(...plans.map(p=>p.period+lead));if(lead)positions.push(0);}
+   const marks = [...new Set(positions)].sort((a,b) => a-b);
    at = (delta > 0 ? marks.find(p => p > time + eps) : marks.findLast(p => p < time - eps))
     ?? (delta > 0 ? marks[0] : marks.at(-1));
   }
@@ -150,14 +155,16 @@
   const button = document.createElement('button');
   const caption = document.createElement('strong'), timecode = document.createElement('small');
   const plan = plans[comparePlan];
-  const label = plan.labels[cell] || String(cell+1).padStart(2,'0');
+  const idle = cell < 0;
+  const label = idle ? (cell===-2?'起手前待机':'收势后待机') : plan.labels[cell] || String(cell+1).padStart(2,'0');
+  const viewTime = idle && cell===-2 ? 0 : t+lead;
   button.type = 'button'; button.dataset.role = comparePlan; button.dataset.cell = cell;
-  caption.textContent = label; timecode.textContent = stamp(t) + 's';
+  caption.textContent = label; timecode.textContent = idle&&cell===-2?'−0.15s':stamp(t) + 's';
   const name = split || plans.length === 1 ? plan.title + '，' : '';
-  button.setAttribute('aria-label',name + '第 ' + (cell+1) + ' 帧，' + label + '，' + stamp(t) + ' 秒');
+  button.setAttribute('aria-label',name + (idle?'':'第 ' + (cell+1) + ' 帧，') + label + '，' + stamp(t) + ' 秒');
   button.append(caption);
   for (const option of split ? [plan] : plans) {
-   const frame = PaperDuo.frame(option.id,mode,t / 1000);
+   const frame = idle ? idleFrame(option.id) : PaperDuo.frame(option.id,mode,t / 1000);
    if (!frame) continue;
    const sprite = document.createElement('span');
    sources.add(frame.src);
@@ -166,17 +173,22 @@
    button.append(sprite);
   }
   button.append(timecode);
-  button.onclick = () => inspect(t);
+  button.onclick = () => inspect(viewTime);
   phaseButtons.push({button,i:comparePlan,cell});
   return button;
+ }
+ function appendPlan(parent,plan,i,sources){
+  parent.style.setProperty('--count',plan.points.length+(lead?2:0));
+  if(lead) parent.append(makeButton(0,-2,i,sources));
+  plan.points.forEach((t,cell)=>parent.append(makeButton(t,cell,i,sources)));
+  if(lead) parent.append(makeButton(plan.period,-1,i,sources));
  }
  function renderRows(sources) {
   strip.classList.toggle('is-separate',split);
   strip.replaceChildren();
   phaseButtons = [];
   if (!split) {
-   strip.style.setProperty('--count',plans[0].points.length);
-   plans[0].points.forEach((t,i) => strip.append(makeButton(t,i,0,sources)));
+   appendPlan(strip,plans[0],0,sources);
    return;
   }
   plans.forEach((plan,i) => {
@@ -195,8 +207,7 @@
     }
    }
    row.append(label,frames);
-   frames.style.setProperty('--count',plan.points.length);
-   plan.points.forEach((t,cell) => frames.append(makeButton(t,cell,i,sources)));
+   appendPlan(frames,plan,i,sources);
    strip.append(row);
   });
  }
@@ -242,15 +253,20 @@
   const combined = plans.length > 1;
   stage.classList.toggle('is-solo',!combined);
   split = walk || (combined && [...plans[0].points,plans[0].period].join() !== [...plans[1].points,plans[1].period].join());
-  span = walk && combined ? Math.max(videoSpan, ...plans.map(p => p.period)) : Math.max(...plans.map(p => p.period));
+  actionSpan = walk && combined ? Math.max(videoSpan, ...plans.map(p => p.period)) : Math.max(...plans.map(p => p.period));
+  transition.disabled = walk;
+  lead = !walk && transition.checked ? idleDwell : 0;
+  span = actionSpan + lead*2;
+  strip.dataset.transition=lead?'on':'off';
   seek.max = span;
-  seek.setAttribute('aria-label',walk && combined ? '查看当前播放时间窗' : '查看动作时间');
-  get('total').textContent = stamp(span);
+  seek.setAttribute('aria-label',walk && combined ? '查看当前播放时间窗' : lead ? '查看动作衔接时间线（含前后待机）' : '查看动作时间');
+  get('total').textContent = stamp(actionSpan);
   get('summary').textContent = walk
    ? (combined ? '移动对照' : moveLabels[plans[0].travel] + ' · ' + plans[0].points.length + ' 帧')
    : ({basic:'普攻',skill:'小技能',ult:'终结技'}[mode]||'动作') + ' · ' + plans[0].points.length + ' 帧';
   defaultHint = walk ? (combined ? '各自循环 · ' + stamp(span) + ' 秒观察窗' : stamp(span) + ' 秒循环')
-   : mode==='basic' ? stamp(plans[0].points[3]) + ' 秒出手 · ' + (plans[0].points.length===6?stamp(plans[0].points[4])+' 秒随势 · ':'') + stamp(plans[0].points.at(-1)) + ' 秒收势' : (mode==='ult'&&['frostmage','bard','axeman','swordsman'].includes(left)?'专属分镜；实战保留真实引导、旋转或闪斩时序':'按角色真实出手节奏播放 · '+stamp(span)+' 秒');
+   : mode==='basic' ? stamp(plans[0].points[3]) + ' 秒出手 · ' + (plans[0].points.length===6?stamp(plans[0].points[4])+' 秒随势 · ':'') + stamp(plans[0].points.at(-1)) + ' 秒收势' : (mode==='ult'&&['frostmage','bard','axeman','swordsman'].includes(left)?'专属分镜；实战保留真实引导、旋转或闪斩时序':'按角色真实出手节奏播放 · '+stamp(actionSpan)+' 秒');
+  if(lead)defaultHint+=' · 前后各0.15秒待机（仅预览）';
 
   const sources = new Set(walk ? [] : plans.map(p => idleFrame(p.id).src));
   renderRows(sources);
@@ -268,6 +284,7 @@
    }
   }
  }
+ transition.onchange = () => select(mode).catch(fail);
  pickHero.onchange = () => {
   if (pickHero.value === right) right = left;
   left = pickHero.value;

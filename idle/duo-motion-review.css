@@ -148,3 +148,7 @@ figcaption .hover-mark{margin-inline-start:.6em;padding:.1em .35em;border:1px so
 .use-original-body .sprite{--rig-size:1!important;--rig-x:0%!important;--rig-y:0%!important}
 .show-rig .ground{--root-guide-height:calc(var(--unit)*var(--scale)*.95)}
 .show-rig .ground .rig-reference::after{content:"";position:absolute;bottom:6.25%;left:50%;height:100%;border-left:1px dashed #baf0f8;opacity:.9;pointer-events:none}
+
+/* Preview-only idle bookends need readable cards on smaller displays. */
+@media(max-width:660px){#strip[data-transition=on]:not(.is-separate),#strip[data-transition=on] .cycle-frames{grid-template-columns:repeat(4,minmax(0,1fr));}}
+#strip button[data-cell="-2"],#strip button[data-cell="-1"]{border-style:dashed;}
