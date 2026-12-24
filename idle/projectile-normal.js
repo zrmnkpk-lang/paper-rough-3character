@@ -17,7 +17,16 @@ const PaperNormalShot=(()=>{
  const source=(u)=>(u.ally?manifest.heroes:manifest.enemies)[u.id];
  // The rect center is the transformed cell center, even with an asymmetric transform origin.
  // Apply the sprite's flip matrix and the parent paper-sway rotation to the offset from center.
+ const posePins=new WeakMap();
  function point(el,board,q){
+  if(el.classList.contains('motion-frame')){
+   let pin=posePins.get(el);
+   if(!pin){pin=document.createElement('i');pin.setAttribute('aria-hidden','true');pin.style.cssText='position:absolute;display:block;border:0;padding:0;margin:0;width:0;height:0;pointer-events:none;';el.appendChild(pin);posePins.set(el,pin);}
+   const x=(q.x*100)+'%',y=(q.y*100)+'%';
+   if(pin.style.left!==x)pin.style.left=x;if(pin.style.top!==y)pin.style.top=y;
+   const p=pin.getBoundingClientRect(),b=board.getBoundingClientRect();
+   if(b.width&&b.height)return [(p.left-b.left)*100/b.width,(p.top-b.top)*100/b.height];
+  }
   const box=el.getBoundingClientRect(),plane=board.getBoundingClientRect();
   const css=getComputedStyle(el);
   const w=Number.parseFloat(css.width),h=Number.parseFloat(css.height);

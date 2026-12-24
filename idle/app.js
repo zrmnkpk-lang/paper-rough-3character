@@ -148,8 +148,7 @@ const captainThrows=new Map(),captainTossArt='assets/heroes/captain-rum-throw.we
 const captainTossHand=Object.freeze({x:.665,y:.218});
 const rumFlight=e=>Math.min(.66,.40+.045*Math.hypot(e.dst.x-e.src.x,e.dst.y-e.src.y));
 const swordGhostArt=Object.freeze(['assets/heroes/swordsman-flash-1.webp?v=two-strikes1','assets/heroes/swordsman-flash-2.webp?v=two-strikes1']);
-// Optical alpha bounds from the original raster poses (alpha > 75).
-const swordGhostBounds=Object.freeze([{height:319/460,foot:448/460},{height:379/460,foot:448/460}]);
+// The two specialist sword afterimages have anatomy-based registration in PaperMotionRig.
 // Stable visual-only pseudo-randomness; never consumes combat RNG.
 function swordPose(cast,beat){let seed=(Math.imul((cast||1),0x9e3779b1)^Math.imul(beat||1,0x85ebca6b))>>>0;seed=Math.imul(seed^(seed>>>16),0x7feb352d)>>>0;seed=Math.imul(seed^(seed>>>15),0x846ca68b)>>>0;return (seed^(seed>>>16))&1;}
 // These casts already have a full battlefield performance; the banner stays
@@ -1208,21 +1207,31 @@ function swordReflection(board,point,dir,t,beat,counter=false,variant=0){
  node.className='sword-reflection'+(counter?' counter':'');node.dataset.swordGhost=counter?'counter':'flash';node.dataset.beat=String(beat??0);
  node.setAttribute('aria-hidden','true');node.style.left=point[0]+'%';node.style.top=point[1]+'%';node.style.setProperty('--ghost-facing',dir);
  const ghostSrc=swordGhostArt[variant],optical=swordOpticalHeight(board);
- let bounds={height:242/320,foot:299/320};
+ let bounds={height:242/320,foot:300/320},ghostRig=null,flashRig=null;
  if(!counter&&motionIsReady(motionImages.get(ghostSrc)||motionSheet(ghostSrc))){
   node.style.backgroundImage='url("'+ghostSrc+'")';
   node.style.backgroundSize='100% 100%';node.style.backgroundPosition='center bottom';
-  node.style.setProperty('--ghost-ratio','640 / 460');node.dataset.swordArt='strike-'+(variant+1);node.dataset.swordPose=String(variant+1);bounds=swordGhostBounds[variant];
+  node.style.setProperty('--ghost-ratio','640 / 460');node.dataset.swordArt='strike-'+(variant+1);node.dataset.swordPose=String(variant+1);flashRig=PaperMotionRig.swordFlash[variant];
  }else if(frame&&motionIsReady(motionImages.get(frame.src)||motionSheet(frame.src))){
   node.style.backgroundImage='url("'+frame.src+'")';
   node.style.backgroundSize=(100*frame.cols)+'% '+(100*frame.rows)+'%';
   node.style.backgroundPosition=(frame.cell%frame.cols)*100/Math.max(1,frame.cols-1)+'% '+(frame.rows===1?0:Math.floor(frame.cell/frame.cols)*100/(frame.rows-1))+'%';
-  node.style.setProperty('--ghost-ratio',PaperGrid.aspect);node.dataset.swordArt='strike-frame';
+  node.style.setProperty('--ghost-ratio',PaperGrid.aspect);node.dataset.swordArt='strike-frame';ghostRig=PaperMotionRig.registration(frame.src,frame.cell);
  }else{
   node.style.backgroundImage='url("'+art('swordsman')+'")';
   node.style.backgroundSize='contain';node.style.backgroundPosition='center bottom';node.dataset.swordArt='paper-fallback';bounds={height:634/640,foot:637/640};
  }
- if(optical>0){node.style.height=(optical/bounds.height)+'px';node.style.setProperty('--ghost-foot',(100*bounds.foot)+'%');node.dataset.visibleHeight=String(optical);node.dataset.alphaHeight=String(bounds.height);}
+ if(optical>0){
+  const unit=optical/242; // CSS pixels for one pixel of the idle 512×320 frame.
+  let h=optical/bounds.height,foot=bounds.foot,dx=0,dy=0;
+  if(flashRig){
+   h=flashRig.height*flashRig.scale*unit;foot=flashRig.footY/flashRig.height;
+   dx=(PaperMotionRig.swordIdle.pelvisX-256)-(flashRig.pelvisX-flashRig.width/2)*flashRig.scale;
+  }else if(ghostRig){h*=ghostRig[0];dx=ghostRig[1];dy=ghostRig[2];}
+  node.style.height=h+'px';node.style.setProperty('--ghost-foot',(100*foot)+'%');
+  node.style.left='calc('+point[0]+'% + '+(dx*unit*dir)+'px)';node.style.top='calc('+point[1]+'% + '+(dy*unit)+'px)';
+  node.dataset.visibleHeight=String(optical);node.dataset.bodyRig=flashRig?'anatomical-flash':(ghostRig?.join(',')||'static');
+ }
  board.appendChild(node);
  const still=lessMotion.matches,max=counter?.79:.87;
  const a=node.animate(still?[{opacity:max*.64},{opacity:max*.69,offset:.48},{opacity:0}]:[
@@ -2085,19 +2094,20 @@ function frame(u,el,pic,sample=visual){
   layer.dataset.cell=String(n);
   layer.style.backgroundPosition=(cols===1?0:(n%cols)*100/(cols-1))+'% '+(rows===1?0:Math.floor(n/cols)*100/(rows-1))+'%';
   layer.style.setProperty('--facing',dir);
+  PaperMotionRig.apply(layer,src,n);
  }
  // Keep a static paper figure until a slow request resolves, without
  // hiding the atlas box used for launch-anchor geometry.
  const ready=motionIsReady(motionImages.get(layer.dataset.src)||motionSheet(layer.dataset.src));
  layer.classList.toggle('sheet-pending',!ready);pic.classList.toggle('static-frame',ready);
- const scale=seq&&!lessMotion.matches?PM.ultScale(seq.type,visual-seq.at):1;
+ // Character scale is fixed to idle. Card enlargement and world VFX are separate.
  // A grounded preparation and forceful forward bellow; preserve the atlas pose and foot anchor.
  if(u.id==='nightwatch'){
   const age=seq&&seq.type==='skill'&&!still?sample-seq.at:-1;
   const lean=age<0?0:age<.53?-7*Math.sin(Math.PI*.5*Math.max(0,age)/.53):age<.72?9*Math.sin(Math.PI*(age-.53)/.38):age<1.15?9*Math.max(0,(1.15-age)/.43):0;
   if(lean)layer.style.setProperty('--recover-lean',(lean*dir).toFixed(2)+'deg');else layer.style.removeProperty('--recover-lean');
  }
- if(scale!==1)layer.style.setProperty('--ult-scale',scale);else layer.style.removeProperty('--ult-scale');
+
 
 }
 function enemyBeat(u,el,sample=visual){

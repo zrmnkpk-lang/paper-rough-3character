@@ -132,3 +132,19 @@ figcaption .hover-mark{margin-inline-start:.6em;padding:.1em .35em;border:1px so
 @media(max-width:660px){#strip .cycle-label .cycle-note{flex-basis:auto}}
 
 @media(max-width:660px){.modes button{padding-inline:8px}#strip[data-kind=skill]:not(.is-separate),#strip[data-kind=ult]:not(.is-separate),#strip[data-kind=skill] .cycle-frames,#strip[data-kind=ult] .cycle-frames{grid-template-columns:repeat(4,minmax(0,1fr));}}
+
+/* One fixed viewing scale for every pose; free space is reserved for equipment.
+   The ground element is the simulation foot. Image measurements never move it. */
+.ground .sprite{transform-origin:50% 93.75%;transform:translate(-50%,-93.75%) translate(var(--rig-x,0%),var(--rig-y,0%)) scale(var(--rig-size,1))}
+#stage figure{--unit:min(66cqh,37cqw)}
+#strip .sprite{transform-origin:50% 93.75%;transform:translate(var(--rig-x,0%),var(--rig-y,0%)) scale(var(--rig-size,1));width:min(83%,clamp(88px,27vh - 108px,146px))}
+.ground .rig-reference{visibility:hidden;opacity:.29;filter:grayscale(1) sepia(1) saturate(2.5) hue-rotate(120deg) drop-shadow(0 0 1px #b2f1ff)}
+.show-rig .ground .rig-reference{visibility:visible}
+.show-rig .ground::after{content:"";position:absolute;width:18px;height:12px;bottom:-6px;left:-9px;background:linear-gradient(transparent 45%,#85e6f3 46% 54%,transparent 55%),linear-gradient(90deg,transparent 45%,#85e6f3 46% 54%,transparent 55%);pointer-events:none}
+.rig-toggle{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:12px;color:#e7dbcb}
+@media(max-width:660px){.rig-toggle{font-size:11px;gap:1px}.transport{flex-wrap:wrap}.ground .rig-reference{opacity:.32}}
+
+.rig-tools{display:flex;gap:5px 12px;align-items:center;flex-wrap:wrap}
+.use-original-body .sprite{--rig-size:1!important;--rig-x:0%!important;--rig-y:0%!important}
+.show-rig .ground{--root-guide-height:calc(var(--unit)*var(--scale)*.95)}
+.show-rig .ground .rig-reference::after{content:"";position:absolute;bottom:6.25%;left:50%;height:100%;border-left:1px dashed #baf0f8;opacity:.9;pointer-events:none}

@@ -61,12 +61,20 @@
  populate(pickHero, false);
  populate(pickCompare, true);
  get('roster-count').textContent = roster.length + ' 位英雄';
+ const guide=get('rig-guide');
+ const refs=figures.map(f=>{
+  const ref=document.createElement('span');ref.className='sprite rig-reference';ref.setAttribute('aria-hidden','true');
+  f.querySelector('.ground').append(ref);return ref;
+ });
+ guide.onchange=()=>stage.classList.toggle('show-rig',guide.checked);
+ const original=get('rig-original');original.onchange=()=>document.body.classList.toggle('use-original-body',original.checked);
 
  function idleFrame(id) {
   return {src:'assets/heroes/' + id + '-motion.webp?e1',cols:PaperGrid.cols,rows:PaperGrid.rows,cell:2,pose:'idle'};
  }
  function draw(sprite, frame) {
   const {src, cols, rows, cell, pose} = frame;
+  PaperMotionRig.apply(sprite,src,cell);
   if (sprite.dataset.src === src && sprite.dataset.cell === String(cell) && sprite.dataset.pose === pose) return;
   if (sprite.dataset.src !== src) {
    sprite.style.backgroundImage = 'url("' + src + '")';
@@ -82,7 +90,7 @@
  function render() {
   const frames = plans.map(({id}) => PaperDuo.frame(id,mode,time / 1000));
   const cells = frames.map(frame => frame?.cell ?? -1);
-  for (const [i, frame] of frames.entries()) draw(actors[i], frame ?? idleFrame(plans[i].id));
+  for (const [i, frame] of frames.entries()){draw(actors[i],frame??idleFrame(plans[i].id));draw(refs[i],idleFrame(plans[i].id));}
   if (cells.some((cell,i) => shown[i] !== cell)) {
    for (const {button,i,cell} of phaseButtons) button.setAttribute('aria-pressed', String(cells[i] === cell));
    hint.textContent = mode !== 'walk' && cells.every(cell => cell < 0) ? stamp(span) + ' 秒 · 回到待机' : defaultHint;

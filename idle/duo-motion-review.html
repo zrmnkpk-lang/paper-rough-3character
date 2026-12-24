@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#15171d">
 <title>英雄动作对照 · 旅者之书：戈多雷的酒馆</title>
 <link rel="icon" href="assets/sunpillar.webp">
-<link rel="stylesheet" href="duo-motion-review.css?v=cast578a">
+<link rel="stylesheet" href="duo-motion-review.css?v=bodyrig1">
 <script src="enemy-paper.js?v=1" defer></script>
 <script src="enemy-data.js?v=event-system1" defer></script>
 <script src="hero-combat-budget.js?v=forest-rum-rage2" defer></script><script src="engine.js?v=cast578a" defer></script>
 <script src="assets/heroes/motion-anchors.js?e1" defer></script>
-<script src="duo-motion.js?v=cast578a" defer></script>
-<script src="duo-motion-review.js?v=cast578a" defer></script>
+<script src="hero-motion-registration-data.js?v=bodyrig1" defer></script><script src="hero-motion-registration.js?v=bodyrig1" defer></script><script src="duo-motion.js?v=cast578a" defer></script>
+<script src="duo-motion-review.js?v=bodyrig1" defer></script>
 </head>
 <body>
 <main>
@@ -38,7 +38,7 @@
    <figure><div class="ground"><span class="sprite" aria-hidden="true"></span></div><figcaption>圣骑士</figcaption></figure>
    <p id="notice" role="status">正在展开画页…</p>
   </div>
-  <div class="transport">
+  <div class="transport"><div class="rig-tools"><label class="rig-toggle"><input type="checkbox" id="rig-guide"> 叠加待机</label><label class="rig-toggle"><input type="checkbox" id="rig-original"> 对照原图</label></div>
    <div class="controls">
     <button id="prev" type="button" aria-label="上一帧" title="上一帧（←）" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h2v14H3zM16 3 6 10l10 7z"/></svg></button>
     <button id="play" type="button" aria-label="播放" title="播放（空格）" disabled>
