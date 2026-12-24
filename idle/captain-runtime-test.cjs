@@ -13,8 +13,8 @@ function scene({lead='captain',levels=[1,1,1],ids=['captain','cleric','ember'],p
  const cast=(kind,caster=u)=>{caster.cd=0;caster.rage=kind==='ult'?100:0;caster.skill=kind==='skill'?0:200;const events=run(.05);caster.cd=200;return events;};
  return {r,b,u,foes,friends,run,cast};
 }
-a.deepEqual(K.healPerSecond,[.20,.20,.25,.30,.35,.40]);
-a.deepEqual(K.chantCooldown,[8,8,7,6,5,4]);
+a.deepEqual(K.healPerSecond,[.15,.20,.25,.30,.35,.40]);
+a.deepEqual(K.chantCooldown,[9,8,7,6,5,4]);
 { // Real opening cast at all ranks, not tied to the leader, nor fired during deployment.
  for(const lead of ['cleric','captain'])for(const rank of [0,1,2,3,4,5]){
   const {u,friends,run}=scene({lead,levels:[1,rank,1],skipCaptainOpening:false});
@@ -58,7 +58,7 @@ a.deepEqual(K.chantCooldown,[8,8,7,6,5,4]);
  a.equal(u.rum.length,3);a.ok(u.rum.every(x=>x.until===u.rum[0].until&&x.until>10));
  run(10.6);a.equal(u.rum.length,0);
 }
-for(const [lv,cd] of [[0,8],[1,8],[2,7],[3,6],[4,5],[5,4]]){
+for(const [lv,cd] of [[0,9],[1,8],[2,7],[3,6],[4,5],[5,4]]){
  const {u,cast,friends,run}=scene({levels:[5,lv,1]});friends.forEach(q=>q.hp=0);
  cast('skill');near(u.skill,cd);const chant=run(.55).filter(e=>e.kind==='rumApply'&&e.action==='skill');
  a.deepEqual(chant.map(e=>e.v),[u.key]);

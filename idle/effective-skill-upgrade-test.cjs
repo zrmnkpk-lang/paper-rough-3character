@@ -1,18 +1,21 @@
 'use strict';
 const a=require('node:assert/strict'),P=require('./engine.js'),C=require('./skill-player-copy.js'),B=P.heroBudget;
-const cases=[['swordsman',1,0,2],['swordsman',1,2,3],['swordsman',1,4,5],['swordsman',2,0,1],['swordsman',0,0,1],['warden',0,1,null],['warden',1,1,5],['paladin',0,1,null],['frostmage',0,4,5],['frostmage',1,4,5],['tinkerer',0,4,5],['tinkerer',1,4,5],['stormcaller',0,4,5],['stormcaller',1,4,5],['ember',2,4,5]];
+const cases=[['swordsman',1,0,1],['swordsman',1,1,2],['swordsman',1,2,3],['swordsman',1,4,5],['swordsman',2,0,1],['swordsman',0,0,1],['warden',0,0,1],['warden',0,4,5],['warden',0,5,null],['warden',1,0,1],['warden',1,4,5],['paladin',0,0,1],['paladin',0,4,5],['paladin',0,5,null],['frostmage',0,4,5],['frostmage',1,4,5],['tinkerer',0,4,5],['tinkerer',1,4,5],['stormcaller',0,4,5],['stormcaller',1,4,5],['ember',2,4,5]];
 for(const [id,i,lv,to] of cases)a.equal(B.nextUpgrade(id,i,lv)?.to??null,to);
 const key=(i)=>['passive','skill','ult'][i];
 for(const id of P.ids)for(let i=0;i<3;i++)for(let from=0;from<=P.skillCap;from++){
  const q=B.nextUpgrade(id,i,from);const short=C.brief(B,id,i,from);
- a.ok(short.length<150,id+' player copy too long');if(!q)continue;
+ a.ok(short.length<150,id+' player copy too long');
+ if(from<P.skillCap)a.equal(q?.to,from+1,id+' '+i+' '+from+' must step cleanly');
+ if(!q)continue;
  a.notEqual(q.before,q.after);
+ a.notEqual(short,C.brief(B,id,i,q.to),id+' '+i+' '+from+' brief must change');
  const changes=C.changes(B,id,i,q);a.ok(changes.length>0,id+' '+i+' '+from);
  a.ok(changes.every(x=>x.length<55&&!/Lv\.|等效|预算/.test(x)),changes.join('/'));
  a.equal(B.nextUpgrade(id,key(i),from).to,q.to);
 }
-a.deepEqual(C.changes(B,'cleric',2,B.nextUpgrade('cleric',2,1)),['每秒治疗 120% → 144%']);
-a.deepEqual(C.changes(B,'swordsman',0,B.nextUpgrade('swordsman',0,0)),['自身治疗量 450% → 562.5%']);
+a.deepEqual(C.changes(B,'cleric',2,B.nextUpgrade('cleric',2,1)),['每秒治疗 120% → 144%攻击力']);
+a.deepEqual(C.changes(B,'swordsman',0,B.nextUpgrade('swordsman',0,0)),['自身治疗量 450% → 562.5%攻击力']);
 a.deepEqual(C.changes(B,'frostmage',1,B.nextUpgrade('frostmage',1,4)),['开战自动施放一次']);
 {
  const r=P.startSquad('swordsman',['swordsman','frostmage','ember']);

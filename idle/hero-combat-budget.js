@@ -25,16 +25,16 @@ const PaperHeroBudget=(()=>{
  const stealthSeconds=6,stealthRate=remaining=>Math.max(0,Math.min(stealthSeconds,Math.ceil(remaining-1e-8)))/10;
  // One critical stat for all direct hits. Preserve the passive rank curve.
  const hunterCritRates=Object.freeze(factors.map((_,l)=>Math.min(1,attackPassive(l)/2))),hunterCritChance=l=>hunterCritRates[level(l)],criticalMultiplier=2;
- const duo=Object.freeze({stealthSeconds,stealthRate,critChance:hunterCritChance,critMultiplier:criticalMultiplier,crit:hunterCritRates,basicCrit:hunterCritChance,basicCritMultiplier:criticalMultiplier,dodge:.25,hunterHaste:.20,hunterHasteSeconds:8,pierceHalfWidth:.5,wardenHaste:.25,wardenHasteSeconds:5});
+ const duo=Object.freeze({stealthSeconds,stealthRate,critChance:hunterCritChance,critMultiplier:criticalMultiplier,crit:hunterCritRates,basicCrit:hunterCritChance,basicCritMultiplier:criticalMultiplier,dodge:Object.freeze([.18,.22,.26,.30,.34,.40]),hunterHaste:.20,hunterHasteSeconds:8,pierceHalfWidth:.5,wardenHaste:Object.freeze([.20,.25,.30,.35,.40,.40]),wardenHasteSeconds:5});
  const gunslinger=Object.freeze({
   extraReach:1,benchmark:5,maxBonus:.15,heatCap:100,heat:Object.freeze({basic:15,skill:20,ult:25}),
-  attackRate:.5,cooling:Object.freeze([7,7,6,4,3,2]),shieldMultiplier:2,woundSeconds:5,
+  attackRate:.5,cooling:Object.freeze([8,7,6,4,3,2]),shieldMultiplier:2,woundSeconds:5,
   charge:Object.freeze({skill:.53,ult:.62})
  });
  const rules=Object.freeze({
   rageCap:100,emberBurnSeconds:2,emberBurnTicks:2,emberOrbRadius:3,emberOrbCount:3,emberWaveRows:3,emberWaveWidth:3*.87,emberWaveSpeed:7.5,emberWaveTail:.55,
   hunterArrowCount:8,hunterArrowInterval:.065,hunterPierceStun:2,hunterCapCrit:.20,hunterAllyCrit:.15,
-  paladinGuardRadius:1.6,paladinGuardReduction:.30,paladinGuardInterval:8,paladinHealTick:2,paladinInvuln:2,paladinLeaderShield:.30,
+  paladinGuardRadius:1.6,paladinGuardReduction:Object.freeze([.20,.24,.28,.32,.36,.42]),paladinGuardInterval:8,paladinHealTick:2,paladinInvuln:2,paladinLeaderShield:.30,
   nightwatchReduction:.20,nightwatchProcChance:.20,nightwatchTauntRange:2,nightwatchTauntSeconds:6,nightwatchQuakeRadius:2.8,nightwatchQuakeTaunt:6,nightwatchQuakeStun:2.5,nightwatchLeaderTaunt:6,
   druidWardInterval:5,druidThornSeconds:10,druidVineTargets:3,druidVineCapTargets:5,druidCapHeal:.45,druidElfBonus:.50,
   blossomMarkSeconds:5,blossomWeakSeconds:7,blossomSleepMax:6,blossomLeaderDuration:.25,
@@ -75,13 +75,13 @@ const PaperHeroBudget=(()=>{
   types:Object.freeze(['corrosive','toxin','adhesive','frailty','coolant']),
   names:Object.freeze({corrosive:'蚀盾药剂',toxin:'毒性药剂',adhesive:'粘着药剂',frailty:'腐蚀药剂',coolant:'冷却药剂'}),
   potionSeconds:10,rageRefund:20,
-  shieldReduction:Object.freeze([.5,.5,.55,.60,.65,.65]),
+  shieldReduction:Object.freeze([.45,.5,.55,.60,.65,.65]),
   // Delivered poison tick (includes duration premium); 10-second potion duration remains unchanged.
-  toxinDamage:Object.freeze([.20,.20,4/15,1/3,.40,.40]),
-  speedReduction:Object.freeze([.30,.30,.40,.50,.60,.60]),
-  basicReduction:Object.freeze([.5,.5,.55,.60,.65,.65]),
-  rageDrain:Object.freeze([2,2,2.5,3,3.5,3.5]),
-  smallCooldown:Object.freeze([10,10,9,8,7,7]),smallBottles:3,capstoneBottles:4,
+  toxinDamage:Object.freeze([.20,.25,.30,.35,.40,.40]),
+  speedReduction:Object.freeze([.30,.375,.45,.525,.60,.60]),
+  basicReduction:Object.freeze([.45,.5,.55,.60,.65,.65]),
+  rageDrain:Object.freeze([1.5,2,2.5,3,3.5,3.5]),
+  smallCooldown:Object.freeze([11,10,9,8,7,7]),smallBottles:3,capstoneBottles:4,
   radius:2,bombDamage:rankBudget((g,l)=>fixedAreaUlt*(l===5?2:g)/(1+.15*5)),bonusPerType:.15
  });
  // Fleet geometry is shared by collision and the renderer, in battlefield units.
@@ -90,18 +90,18 @@ const PaperHeroBudget=(()=>{
  const shipHull=Object.freeze([[0,0],[-.19,.40],[-.42,.50],[-.75,.42],[-.85,.26],[-.85,-.26],[-.75,-.42],[-.42,-.50],[-.19,-.40]].map(([a,b])=>Object.freeze([a*shipArtLength,b*shipWidth])));
  const shipStun=Object.freeze([1.5,1.5,1.75,2,2.25,2.5]);
  const captain=Object.freeze({
-  rumSeconds:10,rumCap:3,rageGain:Object.freeze([10,10,12.5,15,17.5,20]),
+  rumSeconds:10,rumCap:3,rageGain:Object.freeze([7.5,10,12.5,15,17.5,20]),
   // Direct live-tick tuning; 20% is the delivered amount, including the duration premium.
-  healPerSecond:Object.freeze([.20,.20,.25,.30,.35,.40]),
-  burstHeal:Object.freeze([1.8,1.8,2.25,2.7,3.15,3.6]),
-  chantCooldown:Object.freeze([8,8,7,6,5,4]),
+  healPerSecond:Object.freeze([.15,.20,.25,.30,.35,.40]),
+  burstHeal:Object.freeze([1.35,1.8,2.25,2.7,3.15,3.6]),
+  chantCooldown:Object.freeze([9,8,7,6,5,4]),
   // Narrow moving ship: two-target planning tier (75% each). Reserve stun
   // and conditional Rum distribution separately; these are not guaranteed hits.
   rear:2,shipScale,shipArtLength,shipWidth,shipHull,shipStun,
   shipRumAllowance:.325,shipDamage:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*g*.75-shipStun[l]*EFFECT_BUDGET.stun-.325*g))
  });
  const axeman=Object.freeze({
-  passiveCap:Object.freeze([.30,.30,.35,.40,.45,.45]),
+  passiveCap:Object.freeze([.25,.30,.35,.40,.45,.45]),
   cleaveVulnerable:Object.freeze([.20,.20,.22,.24,.26,.30]),
   // Authored raw 200% base; target vulnerability is applied separately before this hit.
   cleaveDamage:rankBudget(g=>2*g),
@@ -142,7 +142,7 @@ const PaperHeroBudget=(()=>{
  const swordsmanLeaderAttack=.20;
  const swordsman=Object.freeze({
   healEvery:5,healEveryCap:4,heal:Object.freeze(factors.map((growth,l)=>EFFECT_BUDGET.passivePerBasic*growth*EFFECT_BUDGET.heal*(l===5?4:5))),
-  counterDuration:Object.freeze([6,6,7,8,9,9]),counterCooldown:12,counterRadius:1.5,
+  counterDuration:Object.freeze([5,6,7,8,9,9]),counterCooldown:12,counterRadius:1.5,
   counterChance:Object.freeze([.60,.60,.60,.60,.60,.80]),flurryCount:7,flurryTick:.2,flurryDamage:Object.freeze(factors.map(g=>1.15*g))
  });
  const redesign=Object.freeze({
@@ -173,7 +173,7 @@ const PaperHeroBudget=(()=>{
  const hunterPierceDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*factors[level(l)]-(level(l)===5?rules.hunterPierceStun*EFFECT_BUDGET.stun:0);
  const hunterRainDamage=l=>EFFECT_BUDGET.ultimate/rules.hunterArrowCount*factors[level(l)]/(level(l)===5?1+rules.hunterCapCrit*(duo.critMultiplier-1):1);
  const blossomVulnerability=l=>factors[Math.min(4,level(l))]/5; // two allies, 5s at 2s per basic: 5A before the mark
- const blossomWeakness=l=>[.40,.40,.43,.46,.50,.50][level(l)];
+ const blossomWeakness=l=>[.36,.40,.43,.46,.50,.50][level(l)];
  const blossomSleep=l=>{const floor=EFFECT_BUDGET.ultimate/(5*.75*1.2/2);return floor+(6-floor)*(factors[level(l)]-1)/1.5;}; // five-hostile baseline, interpolate to the authored hard ceiling of six seconds
  // These coefficients are in the original authoring units; runtime applies effectScale once.
  const support=Object.freeze({clericBurst:2.25,clericRegenTick:.1875,nightwatchQuake:2.1484375});
@@ -532,8 +532,8 @@ const PaperHeroBudget=(()=>{
      '向空中发射 '+rules.hunterArrowCount+' 支箭，每支造成 '+pct(hunterRainDamage(l))+' 攻击力的伤害。'+(f?'每支箭额外获得 20 个百分点的暴击率。':'')][i];
     capstone=['其他攻击力最高友军获得 15% 暴击率','命中眩晕 2 秒','箭雨每箭额外 +20 个百分点暴击率'][i];break;
    case 'warden':
-    mechanic=['受到伤害时，有 25% 概率闪避。',
-     '瞬移到当前生命值最低的敌人身后，攻击速度 +25%，持续 5 秒。冷却 8 秒。'+(f?'开战施放一次。':''),
+    mechanic=['受到伤害时，有 '+pct(duo.dodge[l])+' 概率闪避。',
+     '瞬移到当前生命值最低的敌人身后，攻击速度 +'+pct(duo.wardenHaste[l])+'，持续 '+sec(duo.wardenHasteSeconds)+'。冷却 8 秒。'+(f?'开战施放一次。':''),
      '瞬移到当前生命值最低的敌人身后并重击，造成 '+pct(total('ult',Math.min(4,l)))+' 攻击力的伤害。'+(f?'首击击杀后最多追加一次 '+pct(total('ult',4)*.5)+' 攻击力伤害。':'')][i];
     capstone=['暂未指定额外质变','开战立即施放一次','首击击杀后，对合法目标追加一次'][i];break;
    case 'ember':
@@ -544,7 +544,7 @@ const PaperHeroBudget=(()=>{
     ][i];capstone='尚未指定额外质变';break;
    case 'paladin':
     mechanic=[
-      '受到自身 '+rules.paladinGuardRadius+' 单位内敌人的伤害降低 '+pct(rules.paladinGuardReduction)+'。',
+      '受到自身 '+rules.paladinGuardRadius+' 单位内敌人的伤害降低 '+pct(rules.paladinGuardReduction[l])+'。',
       '开战及之后每 '+sec(rules.paladinGuardInterval)+'给自己 '+pct(supportAudit.paladinGuard(l)*EFFECT_BUDGET.shield)+' 攻击力的护盾，持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'。'+(f?'同时给当前生命最低的另一名友军 '+pct(supportAudit.paladinExtraGuard*EFFECT_BUDGET.shield)+' 攻击力的护盾。':''),
       '为全体友军给予持续 '+sec(EFFECT_BUDGET.shieldSeconds)+'的护盾；每人固定 '+pct(supportAudit.paladinWard(l)*EFFECT_BUDGET.shield)+' 攻击力。护盾存在的每位友军每 '+sec(rules.paladinHealTick)+'各回复 '+pct(supportAudit.paladinPulse(l))+' 攻击力生命，最多四次。'+(f?'施加时全队无敌 '+sec(rules.paladinInvuln)+'。':'')
     ][i];capstone=['尚未指定额外质变','还给生命最低的另一名友军 '+pct(supportAudit.paladinExtraGuard*EFFECT_BUDGET.shield)+' 攻击力护盾','施加护盾时全队无敌 2 秒'][i];break;
@@ -653,10 +653,10 @@ const PaperHeroBudget=(()=>{
   const P=(label,value)=>({label,value,unit:'%',basis:basis(label)}),N=(label,value,unit='')=>({label,value,unit});
   const W=windUltParts(l),D=druidVines(l),C=chordNote(l);
   const table={
-   warden:[[P('闪避率',duo.dodge)],[P('攻速',duo.wardenHaste)],[P('伤害',total('ult',Math.min(4,l)))]],
+   warden:[[P('闪避率',duo.dodge[l])],[P('攻速',duo.wardenHaste[l])],[P('伤害',total('ult',Math.min(4,l)))]],
    hunter:[[P('暴击率',duo.critChance(l)),P('暴击伤害',duo.critMultiplier)],[P('伤害',hunterPierceDamage(l))],[P('每箭伤害',hunterRainDamage(l))]],
    ember:[[P('普攻灼烧总伤害',emberBurnRatio(l,'basic'))],[P('每颗火球伤害',emberOrbDamage(l))],[P('火浪伤害',emberWaveDamage(l))]],
-   paladin:[[P('近身减伤',rules.paladinGuardReduction)],[P('自身护盾',supportAudit.paladinGuard(l)*EFFECT_BUDGET.shield)],[P('每人护盾',supportAudit.paladinWard(l)*EFFECT_BUDGET.shield),P('每次治疗',supportAudit.paladinPulse(l))]],
+   paladin:[[P('近身减伤',rules.paladinGuardReduction[l])],[P('自身护盾',supportAudit.paladinGuard(l)*EFFECT_BUDGET.shield)],[P('每人护盾',supportAudit.paladinWard(l)*EFFECT_BUDGET.shield),P('每次治疗',supportAudit.paladinPulse(l))]],
    gunslinger:[[N('过热时间',gunslinger.cooling[l],' 秒')],[P('伤害',total('skill',l))],[P('伤害',total('ult',l))]],
    frostmage:[[N('每击寒意',ice.chillGain[l],' 点'),N('冻结时间',ice.freezeSeconds[l],' 秒')],[P('每人每跳',iceTick('skill',l))],[N('引导时间',f?ice.fieldCapstoneSeconds:ice.fieldSeconds,' 秒'),P('每人每跳',iceTick('ult',l))]],
    cleric:[[P('治疗量',clericBasicHeal(l))],[P('治疗量',supportAudit.clericBurst(l))],[P('每秒治疗',supportAudit.clericPulse(l))]],

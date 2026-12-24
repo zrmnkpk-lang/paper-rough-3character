@@ -154,7 +154,8 @@ function swordPose(cast,beat){let seed=(Math.imul((cast||1),0x9e3779b1)^Math.imu
 // These casts already have a full battlefield performance; the banner stays
 // in the roster so it cannot cover the volley, shields or the start of a storm.
 const inRosterUlt=new Set(['frostmage','hunter','captain','cleric','paladin']);
-let visual=0,acting=new Map,recovering=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map,ultCards=new Map;
+let visual=0,acting=new Map,recovering=new Map,hitFlashes=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map,ultCards=new Map;
+const CF=typeof PaperCombatFeel==='undefined'?null:PaperCombatFeel;
 const atlas=id=>'assets/heroes/'+id+'-motion.webp?e1';
 const hunterRainRelease='assets/heroes/hunter-rain-release.webp?v=1';
 const hunterUpBow=Object.freeze({x:333/512,y:78/320}),hunterFollowBow=Object.freeze({x:333/512,y:69/320});
@@ -299,21 +300,42 @@ const paperCard=(id,turn=false)=>turn?PaperPortrait.battle(id):'<span class="car
 const bookmark=(id,cmd,meta='',c='')=>'<button data-cmd="'+cmd+':'+id+'" data-hero="'+id+'" class="bookmark '+c+'" aria-label="'+heroName(id)+'">'+paperCard(id,cmd==='slot')+meta+'</button>';
 const HERO_SKILL_CAP=P.skillCap;
 const escapeSkillText=value=>String(value??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-function skillUi(id,slot,level){
+function skillUi(id,slot,level,ctx){
  const text=typeof PaperSkillCopy==='undefined'?P.heroBudget.describe(id,slot,level)?.mechanic:
-  PaperSkillCopy.brief(P.heroBudget,id,slot,level);
+  PaperSkillCopy.brief(P.heroBudget,id,slot,level,ctx);
  return escapeSkillText(text||L.t('infoSkillUnavailable')).replace(/\n/g,'<br>');
 }
 const heroSkillBadge=(id,slot)=>{
  const url=typeof PaperRoleArt==='undefined'?null:PaperRoleArt.url(id,slot);
  return url?'<img width="23" height="23" class="inline-skill-badge" alt="" src="'+url+'">':'';
 };
-function info(id,skills=[0,0,0]){
- const h=heroInfo(id),leaderText=typeof PaperSkillCopy==='undefined'?h.leader:PaperSkillCopy.leader(id,H[id].leader,P.heroBudget),quote=L.keeperQuote(id,keeperQuotes[id]),memo=quote?'<p class="keeper-memo"><small>'+L.t('infoGossip')+'</small>'+quote+'</p>':'';
+const fmtStatNum=(x,digits=1)=>String(+Number(x).toFixed(digits));
+function heroStatsMarkup(st){
+ if(!st)return '';
+ const hpDiff=st.maxHp-st.baseHp,atkDiff=st.atk-st.baseAtk,delayDiff=st.baseDelay-st.delay,reachDiff=st.fullBoard?0:st.reach-st.baseReach;
+ const chip=(label,val,boosted,delta='')=>'<li'+(boosted?' class="is-boosted"':'')+'><span>'+label+'</span><strong>'+val+'</strong>'+(delta?'<em>'+delta+'</em>':'')+'</li>';
+ const hpVal=st.hp<st.maxHp?st.hp+'/'+st.maxHp:String(st.maxHp);
+ const atkVal=fmtStatNum(st.atk,1);
+ const delayVal=fmtStatNum(st.delay,3)+(L.isEn()?'s':'秒');
+ const reachVal=st.fullBoard?L.t('infoFullBoard'):fmtStatNum(st.reach,2);
+ const mods=typeof PaperSkillCopy==='undefined'?[]:PaperSkillCopy.modifierTags(st,L.isEn());
+ const modHtml=mods.length?'<div class="hero-mod-tags"><small>'+L.t('infoActiveMods')+(L.isEn()?': ':'：')+'</small>'+mods.map(m=>'<span>'+escapeSkillText(m)+'</span>').join('')+'</div>':'';
+ return '<ul class="hero-live-stats">'+
+  chip(L.t('infoStatHp'),hpVal,hpDiff>0,hpDiff>0?'+'+hpDiff:'')+
+  chip(L.t('infoStatAtk'),atkVal,atkDiff>.05,atkDiff>.05?'+'+fmtStatNum(atkDiff,1):'')+
+  chip(L.t('infoStatDelay'),delayVal,delayDiff>.001,delayDiff>.001?'−'+fmtStatNum(delayDiff,2)+(L.isEn()?'s':'秒'):'')+
+  chip(L.t('infoStatReach'),reachVal,reachDiff>.01,reachDiff>.01?'+'+fmtStatNum(reachDiff,1):'')+
+  '</ul>'+modHtml;
+}
+function info(id,skills=[0,0,0],opts={}){
+ const st=P.heroStats(opts.run||null,id,{skills,unit:opts.unit,lead:opts.lead});
+ const h=heroInfo(id),leaderText=typeof PaperSkillCopy==='undefined'?h.leader:PaperSkillCopy.leader(id,H[id].leader,P.heroBudget,st),quote=L.keeperQuote(id,keeperQuotes[id]),memo=quote?'<p class="keeper-memo"><small>'+L.t('infoGossip')+'</small>'+quote+'</p>':'';
  const stats=balanceMode?'<p>'+L.t('infoBalanceStats',{hp:h.hp,power:h.power,reach:id==='gunslinger'&&h.reach===P.fullBoardReach?L.t('infoFullBoard'):h.reach,delay:Number((h.delay*P.attackIntervalScale).toFixed(4))})+'</p>':'';
- return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+stats+memo+'<p class="leader">'+heroSkillBadge(id,'leader')+L.t('infoLeader')+escapeSkillText(leaderText).replace(/\n/g,'<br>')+'</p><p>'+heroSkillBadge(id,'main')+L.t('infoBasic',{name:h.basic})+' '+(L.isEn()?'Base attack interval: ':'基础攻击间隔：')+Number((h.delay*P.attackIntervalScale).toFixed(3))+(L.isEn()?'s.':'秒。')+' '+(L.isEn()?'Base damage: 100% ATK; range: ':'基础伤害：100%攻击力；射程：')+(id==='gunslinger'?L.t('infoFullBoard'):h.reach)+'</p>'+h.moves.map(([title],i)=>{
-  const level=skills[i]??0;
-  return '<details><summary>'+heroSkillBadge(id,['passive','skill','ult'][i])+(L.isEn()?['Passive','Skill','Ultimate'][i]:['被动','技能','终结技'][i])+'：'+title+(L.isEn()?' · ':'　')+'Lv.'+level+' / ' +HERO_SKILL_CAP+'</summary><p>'+skillUi(id,i,level)+'</p></details>';
+ const rankBar=opts.previewable?'<div class="hero-rank-bar" role="group" aria-label="'+L.t('infoRankPreviewAria')+'"><small>'+L.t('infoRankPreview')+'</small>'+Array.from({length:HERO_SKILL_CAP+1},(_,lv)=>'<button type="button" data-cmd="preview-rank:'+id+':'+lv+'" aria-pressed="'+((skills[0]??0)===lv)+'">Lv.'+lv+'</button>').join('')+'</div>':'';
+ const basicText=typeof PaperSkillCopy==='undefined'?(L.t('infoBasic',{name:h.basic})+' '+(L.isEn()?'Base attack interval: ':'基础攻击间隔：')+Number((h.delay*P.attackIntervalScale).toFixed(3))+(L.isEn()?'s.':'秒。')+' '+(L.isEn()?'Base damage: 100% ATK; range: ':'基础伤害：100%攻击力；射程：')+(id==='gunslinger'?L.t('infoFullBoard'):h.reach)):(L.t('infoBasicName',{name:h.basic})+escapeSkillText(PaperSkillCopy.basic(P,id,st)));
+ return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+heroStatsMarkup(st)+stats+memo+rankBar+'<p class="leader">'+heroSkillBadge(id,'leader')+L.t('infoLeader')+escapeSkillText(leaderText).replace(/\n/g,'<br>')+'</p><p>'+heroSkillBadge(id,'main')+basicText+'</p>'+h.moves.map(([title],i)=>{
+  const level=skills[i]??0,opened=Array.isArray(opts.openSlots)&&opts.openSlots.includes(i);
+  return '<details data-skill-slot="'+i+'"'+(opened?' open':'')+'><summary>'+heroSkillBadge(id,['passive','skill','ult'][i])+(L.isEn()?['Passive','Skill','Ultimate'][i]:['被动','技能','终结技'][i])+'：'+title+(L.isEn()?' · ':'　')+'Lv.'+level+' / ' +HERO_SKILL_CAP+'</summary><p>'+skillUi(id,i,level,st)+'</p></details>';
  }).join('')+(id==='tinkerer'?'<p><a href="mechanical-review.html" target="_blank" rel="noopener">'+L.t('infoMechLink')+'</a></p>':'');
 }
 function tavernSignMarkup(showSub=true){
@@ -816,8 +838,9 @@ function rewardCard(o,index){
  const capstone=!team&&lv===HERO_SKILL_CAP,tier=P.offerRarity(o),delta=team?P.blessingDelta(j,tier):0;
  const from=team?P.boostValue(r,j):r.party.find(p=>p.id===id)?.skills?.[j]??0;
  const upgrade=team?null:P.heroBudget.nextUpgrade(id,j,from);
+ const st=team?null:P.heroStats(r,id);
  const growth=team?[blessing.label+' '+blessingPercent(from)+' → '+blessingPercent(from+delta)]:
-  typeof PaperSkillCopy==='undefined'?[]:PaperSkillCopy.changes(P.heroBudget,id,j,upgrade);
+  typeof PaperSkillCopy==='undefined'?[]:PaperSkillCopy.changes(P.heroBudget,id,j,upgrade,st);
  const growthMarkup=growth.map(line=>'<span class="reward-change">'+escapeSkillText(line)+'</span>').join('');
  const title=team?blessing.name:L.heroSkillName(id,j,H[id].moves[j][0]);
  const content='<span class="reward-tier">'+L.rewardTier(tier)+'</span>'+
@@ -914,8 +937,9 @@ function refreshPreviewControls(state){
  bar.querySelector('#live-preview-pause').disabled=state==='ready'||state==='done';
  bar.querySelector('#live-preview-pause').textContent=L.t(paused?'battleResume':'battlePause');
  bar.querySelector('#live-preview-state').textContent=L.t(state==='ready'?'previewReady':state==='done'?'previewDone':'previewPlaying');
+ const st=P.heroStats(r,id,{skills:[previewRank,previewRank,previewRank],unit:previewHero});
  bar.querySelector('#live-preview-detail').style.whiteSpace='pre-line';
- bar.querySelector('#live-preview-detail').textContent=slot==='leader'?PaperSkillCopy.leader(id,H[id].leader,P.heroBudget):slot==='main'?L.t('infoBasic',{name:heroInfo(id).basic})+' '+(L.isEn()?'100% ATK; base attack interval: ':'100%攻击力；基础攻击间隔：')+Number((H[id].delay*P.attackIntervalScale).toFixed(3))+(L.isEn()?'s; range: ':'秒；射程：')+(id==='gunslinger'?L.t('infoFullBoard'):H[id].reach):PaperSkillCopy.brief(P.heroBudget,id,{passive:0,skill:1,ult:2}[slot],previewRank);
+ bar.querySelector('#live-preview-detail').textContent=slot==='leader'?PaperSkillCopy.leader(id,H[id].leader,P.heroBudget,st):slot==='main'?L.t('infoBasicName',{name:heroInfo(id).basic})+PaperSkillCopy.basic(P,id,st):PaperSkillCopy.brief(P.heroBudget,id,{passive:0,skill:1,ult:2}[slot],previewRank,st);
  const f=bar.querySelector('#live-preview-stats'),z=previewStats;
  f.textContent=z?L.t('previewStats',{hit:z.hit,damage:Math.round(z.damage),heal:Math.round(z.heal),shield:Math.round(z.shield)}):'';
 }
@@ -976,7 +1000,7 @@ function field(fight=false){
  Stage?.preload(battleAssets);
  b=P.battle(r,{preview:!fight,skipCaptainOpening:Boolean(skillPreview)});paused=false;
  if(fight)Sound?.prime(b.units,P.enemies.cards);
- visual=0;PaperWindKnockMotion.clear();acting.clear();recovering.clear();strikes.clear();ultCards.clear();webglUlts.clear();swordGhostUntil.clear();captainThrows.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
+ visual=0;PaperWindKnockMotion.clear();acting.clear();recovering.clear();hitFlashes.clear();strikes.clear();ultCards.clear();webglUlts.clear();swordGhostUntil.clear();captainThrows.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(fight||!r.party.some(p=>p.id===selected))selected=null;
  const cells=P.cells.map(c=>{
   const side=c.neutral?'neutral':c.ally?'ally':'enemy';
@@ -986,7 +1010,7 @@ function field(fight=false){
  A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(chapterTitle(st),L.stageSubtitle(st,P.stages.filter(x=>x.ch===st.ch).length),stageProgress(st))+
  '<div class="world"><div class="plate"></div><div class="board" style="'+enemyScaleVars+'">'+(fight?'':cells)+
  b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'"'+(u.ally?'':' data-enemy-art="'+enemyArt(u)+'" data-size="'+P.enemies.bodyClass(P.enemies.cards[u.id])+'" data-tier="'+P.enemies.cards[u.id].tier+'"')+' style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?heroName(u.id):enemyTitle(u.id))+'" src="'+(u.ally?art(u.id):enemyURL(u))+'"></div>'+(u.ally&&!fight?'<button type="button" class="unit-hit" data-cmd="field-hero:'+u.id+'" data-hero="'+u.id+'" aria-label="'+L.t('battleSelectHeroAria',{hero:heroName(u.id)})+'"></button>':'')+meter('life',u.hp/u.max*100)+shieldMeter(u)+(u.ally?'':meter('enemy-rage',u.rage))+'<em class="unit-statuses"></em></div>').join('')+
- '</div>'+scenery(st.ch)+'</div><div class="tray"><div class="controls">'+(fight?btn('pause',L.t('battlePause'),'plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report',L.t('deployReport'),'plain'):'')+btn('fight',L.t('deployStart'),'gold'))+'</div><nav class="roster"><div class="roster-pedestal" aria-hidden="true"><span class="pedestal-wing wing-l">'+pedestalWingSvg('l')+'</span><span class="pedestal-body"><i class="pedestal-trim"></i></span><span class="pedestal-wing wing-r">'+pedestalWingSvg('r')+'</span></div>'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+heroName(p.id)+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+'</nav></div></section>';
+ '</div>'+scenery(st.ch)+'</div><div class="tray"><div class="controls">'+(fight?btn('pause',L.t('battlePause'),'plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+btn('deploy-bio',L.t('deployInspect'),'plain deploy-bio-btn')+(reports().length?btn('report',L.t('deployReport'),'plain'):'')+btn('fight',L.t('deployStart'),'gold'))+'</div><nav class="roster"><div class="roster-pedestal" aria-hidden="true"><span class="pedestal-wing wing-l">'+pedestalWingSvg('l')+'</span><span class="pedestal-body"><i class="pedestal-trim"></i></span><span class="pedestal-wing wing-r">'+pedestalWingSvg('r')+'</span></div>'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+heroName(p.id)+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+'</nav></div></section>';
  if(fight){last=performance.now();carry=0;tick=requestAnimationFrame(loop)}
  else highlight();
 }
@@ -999,6 +1023,8 @@ function highlight(){
  document.querySelectorAll('.cell').forEach(el=>el.classList.toggle('here',!!p&&+el.dataset.cell===p.cell));
  const hint=document.getElementById('hint');
  if(hint)hint.textContent=p?L.t('deployHintSelected',{hero:heroName(p.id)}):L.t('deployHintEmpty');
+ const bioBtn=A.querySelector('.deploy-bio-btn');
+ if(bioBtn)bioBtn.hidden=!p;
 }
 const stageViews=Object.freeze({battle:field});
 function showStage(active=false){
@@ -1145,7 +1171,7 @@ function openSettings(){
 }
 function guide(){
  const intro=L.guideIntro({naturalRage:P.rageBudget.natural,autoBalance,manualBalance,saveNote:window.travelerSaveNote});
- popup(intro+(r?'<h3>'+L.t('guidePartyBonuses')+'</h3><p>'+P.blessings.map((b,i)=>L.blessing(i,b).label+' +'+blessingPercent(P.boostValue(r,i))).join(L.isEn()?' · ':'　')+'</p>'+r.party.map(p=>'<details><summary>'+heroName(p.id)+(p.id===r.lead?L.t('guideLeaderTag'):'')+'</summary>'+info(p.id,p.skills)+'</details>').join(''):''));
+ popup(intro+(r?'<h3>'+L.t('guidePartyBonuses')+'</h3><p>'+P.blessings.map((b,i)=>L.blessing(i,b).label+' +'+blessingPercent(P.boostValue(r,i))).join(L.isEn()?' · ':'　')+'</p>'+r.party.map(p=>'<details><summary>'+heroName(p.id)+(p.id===r.lead?L.t('guideLeaderTag'):'')+'</summary>'+info(p.id,p.skills,{run:r})+'</details>').join(''):''));
 }
 // The basic strike uses its authored launcher. For skills only time clearly
 // authored flying attacks; freezes, sigils, floor eruptions and ambiguous VFX
@@ -1832,20 +1858,31 @@ function feedback(e){
   return;
  }
  if(['basic','skill','ult'].includes(kind)){
+  const layer=document.querySelector('#u'+a.key+' .motion-frame');
+  const aim=Math.sign(where[0]-xy(e.src)[0]);
+  const dir=aim||Number(layer?.dataset.facing)||-Math.sign(a.facingY)||1;
+  const old=acting.get(a.key),oldPlaying=old&&at<old.at+PM.duration(old.type)-1e-7;
+  const periodicGuard=a.ally&&a.id==='paladin'&&kind==='skill'&&a.key===q.key;
+  let started=false;
   if(a.ally||kind==='basic'){
    // Self-aimed support skills must NOT face right by comparing a position
    // against itself. Preserve the direction of attack/locomotion.
-   const layer=document.querySelector('#u'+a.key+' .motion-frame');
-   const aim=Math.sign(where[0]-xy(e.src)[0]);
-   const dir=aim||Number(layer?.dataset.facing)||-Math.sign(a.facingY)||1;
-   const old=acting.get(a.key),oldPlaying=old&&at<old.at+PM.duration(old.type)-1e-7;
-   const periodicGuard=a.ally&&a.id==='paladin'&&kind==='skill'&&a.key===q.key;
    // Paladin's periodic self-shield is an innate proc, with no movement lock.
    // It must not replace an actual sword swing or visually stride while casting.
    if(periodicGuard&&a.walk){/* the shield VFX still plays at full strength */}
    else if(!(periodicGuard&&oldPlaying)){
-    recovering.delete(a.key);acting.set(a.key,{type:kind,at,dir});
+    recovering.delete(a.key);acting.set(a.key,{type:kind,at,dir});started=true;
    }
+  }
+  if(CF&&!still&&!a.summon&&!(periodicGuard&&!started)&&!(a.ally&&kind==='ult'&&['swordsman','axeman','frostmage','bard'].includes(a.id))){
+   const prof=CF.profileFor(a,a.ally?null:P.enemies.cards[a.id]);
+   const sDur=prof.smearDur*(kind==='ult'?1.2:kind==='skill'?1.1:1);
+   ink('attack-smear',a,sDur,{
+    p:xy(e.src),anchor:()=>xy(a),active:()=>a.hp>0,dir,lingering:true,
+    potion:PM.colors[a.id]||(a.big?'#ffc488':'#f0d8b2'),
+    bonus:kind==='ult'?2:kind==='skill'?1:0,
+    worldWidth:prof.melee?1:0,worldLength:prof.arc
+   },at+PM.release(kind));
   }
   // Telegraph on the caster, never on the action's provisional aim unit.
   if(!a.ally&&kind==='ult'){
@@ -1974,10 +2011,16 @@ function feedback(e){
   const visible=shown[e.v];
   arrival=Math.max(arrival,visible.vitalsAt??0);
   visible.vitalsAt=arrival;
+  const recoilDir=Math.sign(where[0]-xy(e.src)[0])||(q.ally?-1:1);
   scheduled.push({at:arrival,draw:()=>{
    Sound?.contact(e,where[0]);
    visible.hp+=e.delta;
    if(e.shieldDelta){visible.shield=Math.max(0,visible.shield+e.shieldDelta);if(e.shieldDelta>0)visible.shieldPeak=visible.shield}
+   if(CF&&(e.delta<0||e.shieldDelta<0)){
+    const nextFlash=CF.makeHitFlash(e,arrival,recoilDir,q.max);
+    const prevFlash=hitFlashes.get(q.key);
+    if(nextFlash&&(!prevFlash||nextFlash.kind!=='dot'||arrival>=prevFlash.until||prevFlash.kind==='dot'))hitFlashes.set(q.key,nextFlash);
+   }
   }});
  }
  // Enemy contacts use the same resolved time as the visible vitals, including arrow flight.
@@ -2170,15 +2213,62 @@ function frame(u,el,pic,sample=visual){
   const lean=age<0?0:age<.53?-7*Math.sin(Math.PI*.5*Math.max(0,age)/.53):age<.72?9*Math.sin(Math.PI*(age-.53)/.38):age<1.15?9*Math.max(0,(1.15-age)/.43):0;
   if(lean)layer.style.setProperty('--recover-lean',(lean*dir).toFixed(2)+'deg');else layer.style.removeProperty('--recover-lean');
  }
-
+ const kin=CF&&seq&&!spin&&!heldIce&&!heldChord&&!heldToss&&!still?CF.attackKinetic(seq.type,sample-seq.at,PM.beats[seq.type],CF.profileFor(u),still):null;
+ const customLean=u.id==='nightwatch'&&seq?.type==='skill';
+ if(kin&&(kin.tx||kin.ty||kin.lean||kin.sx!==1||kin.sy!==1)){
+  layer.style.setProperty('--atk-x',kin.tx.toFixed(2)+'%');
+  layer.style.setProperty('--atk-y',kin.ty.toFixed(2)+'%');
+  if(!customLean)layer.style.setProperty('--atk-lean',kin.lean.toFixed(2)+'deg');else layer.style.removeProperty('--atk-lean');
+  layer.style.setProperty('--atk-sx',kin.sx.toFixed(3));
+  layer.style.setProperty('--atk-sy',kin.sy.toFixed(3));
+ }else{
+  layer.style.removeProperty('--atk-x');layer.style.removeProperty('--atk-y');layer.style.removeProperty('--atk-lean');
+  layer.style.removeProperty('--atk-sx');layer.style.removeProperty('--atk-sy');
+ }
+ let smearEl=actor.querySelector('.attack-smear');
+ if(kin&&kin.smear>.02&&ready&&!still){
+  if(!smearEl){
+   smearEl=document.createElement('span');smearEl.className='attack-smear';smearEl.setAttribute('aria-hidden','true');
+   smearEl.style.setProperty('--atlas-ratio',PaperGrid.aspect);
+   smearEl.style.setProperty('--atlas-empty',PaperGrid.empty);
+   smearEl.style.setProperty('--atlas-scale',PaperGrid.factor);
+   actor.insertBefore(smearEl,layer);
+  }
+  smearEl.style.backgroundImage=layer.style.backgroundImage;
+  smearEl.style.backgroundSize=layer.style.backgroundSize;
+  smearEl.style.backgroundPosition=layer.style.backgroundPosition;
+  smearEl.style.setProperty('--facing',dir);
+  PaperMotionRig.apply(smearEl,src,n);
+  smearEl.style.setProperty('--atk-x',kin.tx.toFixed(2)+'%');
+  smearEl.style.setProperty('--atk-y',kin.ty.toFixed(2)+'%');
+  smearEl.style.setProperty('--smear-alpha',(kin.smear*.34).toFixed(3));
+  smearEl.style.setProperty('--smear-skew',kin.smearSkew.toFixed(2)+'deg');
+ }else if(smearEl){smearEl.remove();}
 
 }
 function enemyBeat(u,el,sample=visual){
  if(u.frozen>b.time)acting.delete(u.key);
  const seq=acting.get(u.key);
- const pose=seq?.type==='basic'?PM.pose('basic',sample-seq.at):'idle';
+ const age=seq?sample-seq.at:-1;
+ const done=seq&&age>=PM.duration(seq.type)-1e-7;
+ if(done)acting.delete(u.key);
+ const activeSeq=done?null:seq;
+ const pose=activeSeq?.type==='basic'?PM.pose('basic',age):'idle';
  el.dataset.enemyBeat=pose;
- if(pose==='idle'&&seq?.type==='basic')acting.delete(u.key);
+ const actor=el.querySelector('.actor');
+ if(!actor)return;
+ const kin=CF&&activeSeq&&!lessMotion.matches?CF.attackKinetic(activeSeq.type,age,PM.beats[activeSeq.type],CF.profileFor(u,P.enemies.cards[u.id]),false):null;
+ if(kin&&(kin.tx||kin.ty||kin.lean||kin.sx!==1||kin.sy!==1)){
+  actor.style.setProperty('--atk-dir',String(activeSeq.dir||-1));
+  actor.style.setProperty('--atk-x',kin.tx.toFixed(2)+'%');
+  actor.style.setProperty('--atk-y',kin.ty.toFixed(2)+'%');
+  actor.style.setProperty('--atk-lean',kin.lean.toFixed(2)+'deg');
+  actor.style.setProperty('--atk-sx',kin.sx.toFixed(3));
+  actor.style.setProperty('--atk-sy',kin.sy.toFixed(3));
+ }else{
+  actor.style.removeProperty('--atk-dir');actor.style.removeProperty('--atk-x');actor.style.removeProperty('--atk-y');actor.style.removeProperty('--atk-lean');
+  actor.style.removeProperty('--atk-sx');actor.style.removeProperty('--atk-sy');
+ }
 }
 function sync(){
  for(const u of b.units){
@@ -2190,6 +2280,22 @@ function sync(){
   el.classList.toggle('is-wind-knocked',knocked);
   if(knocked)el.style.setProperty('--wind-knock-lean',(slide.lean||0).toFixed(2)+'deg');
   el.classList.toggle('dead',!live);el.classList.toggle('moving',u.walk&&live&&!knocked);
+  if(CF){
+   const flash=hitFlashes.get(u.key);
+   if(flash&&visual>=flash.until)hitFlashes.delete(u.key);
+   const react=live?CF.hitReaction(hitFlashes.get(u.key),visual,lessMotion.matches):null;
+   if(react?.phase)el.dataset.hitFlash=react.phase;else delete el.dataset.hitFlash;
+   if(react&&(react.rx||react.ry||react.rlean||react.rsx!==1||react.rsy!==1)){
+    el.style.setProperty('--hit-x',react.rx.toFixed(2)+'px');
+    el.style.setProperty('--hit-y',react.ry.toFixed(2)+'px');
+    el.style.setProperty('--hit-lean',react.rlean.toFixed(2)+'deg');
+    el.style.setProperty('--hit-sx',react.rsx.toFixed(3));
+    el.style.setProperty('--hit-sy',react.rsy.toFixed(3));
+   }else{
+    el.style.removeProperty('--hit-x');el.style.removeProperty('--hit-y');el.style.removeProperty('--hit-lean');
+    el.style.removeProperty('--hit-sx');el.style.removeProperty('--hit-sy');
+   }
+  }
   if(u.id==='swordsman')el.classList.toggle('is-sword-flurrying',Boolean(live&&(u.swordFlurry||(!u.walk&&!acting.has(u.key)&&(swordGhostUntil.get(u.key)||0)>visual+1e-8))));
   if(u.summon)syncMechArt(u,el,visual);else if(u.ally)frame(u,el,pic);else enemyBeat(u,el);
   const hp=100*Math.max(0,Math.min(1,visible.hp/u.max))+'%';
@@ -2359,7 +2465,7 @@ D.addEventListener('change',e=>{if(e.target.id==='report-index'){reportView(+e.t
 document.addEventListener('click',e=>{
  if(draggedAt>=0&&performance.now()-draggedAt<120)return;
  const cmd=e.target.closest('[data-cmd]')?.dataset.cmd;if(!cmd)return;
- const [action,id]=cmd.split(':');
+ const [action,id,extra]=cmd.split(':');
  switch(action){
   case 'open-book':startNewFromCover();break;
   case 'confirm-new':if(!r&&bookStage==='cover')beginNewCampaign(true);break;
@@ -2370,7 +2476,21 @@ document.addEventListener('click',e=>{
   case 'focus':focusHero(id);break;
   case 'toggle-pick':togglePick(id);break;
   case 'set-lead':setSquadLead(id);break;
-  case 'inspect':if(H[id])popup(info(id));break;
+  case 'inspect':if(H[id])popup(info(id,[0,0,0],{previewable:true,lead:squadPicks.includes(id)?squadLeader:null}));break;
+  case 'preview-rank':{
+   if(!H[id])break;
+   const lv=P.heroBudget.level(Number(extra));
+   const currentlyOpen=[...D.querySelectorAll('details[data-skill-slot][open]')].map(el=>Number(el.dataset.skillSlot));
+   const openSlots=currentlyOpen.length?currentlyOpen:[0,1,2];
+   popup(info(id,[lv,lv,lv],{previewable:true,lead:squadPicks.includes(id)?squadLeader:null,openSlots}));
+   D.querySelector('[data-cmd="preview-rank:'+id+':'+lv+'"]')?.focus({preventScroll:true});
+   break;
+  }
+  case 'deploy-bio':{
+   const member=selected?r?.party?.find(p=>p.id===selected):null;
+   if(member)popup(info(member.id,member.skills,{run:r}));
+   break;
+  }
   case 'depart':
   case 'start':departFromTavern();break;
   case 'skip-depart':finishDeparture();break;
@@ -2389,7 +2509,11 @@ document.addEventListener('click',e=>{
   case 'cell':clickDeployCell(+id);break;
   case 'field-hero':pickDeployHero(id);break;
   case 'slot':if(!A.querySelector('.battle')){pickDeployHero(id);break}
-  case 'bio':popup(info(id,r.party.find(p=>p.id===id).skills));break;
+  case 'bio':{
+   const member=r?.party?.find(p=>p.id===id);
+   if(member)popup(info(id,member.skills,{run:r,unit:b?.units?.find(q=>q.ally&&!q.summon&&q.id===id)}));
+   break;
+  }
   case 'fight':if(r?.phase==='deploy'&&!A.querySelector('.battle')){selected=null;showStage(true)}break;
   case 'pause':paused=!paused;e.target.textContent=paused?L.t('battleResume'):L.t('battlePause');A.querySelector('.battle')?.classList.toggle('is-paused',paused);if(paused){Stage?.pause();cancelAnimationFrame(tick)}else resumeClock();break;
   case 'speed':speed=speed===1?2:speed===2?3:1;e.target.textContent='×'+speed;Stage?.setSpeed(speed);break;

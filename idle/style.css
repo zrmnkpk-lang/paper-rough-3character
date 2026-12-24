@@ -40,8 +40,16 @@
  position:absolute;display:block;
  --atlas-factor:var(--atlas-scale);
  height:var(--atlas-h);aspect-ratio:var(--atlas-ratio,4 / 3);left:50%;bottom:calc(var(--atlas-h)*var(--atlas-empty,-.045833) + var(--hover-lift,0px));
- transform:translateX(-50%) rotate(var(--recover-lean,0deg)) scaleX(var(--facing,1)) translate(var(--rig-x,0%),var(--rig-y,0%)) scale(var(--rig-size,1));transform-origin:50% calc((1 + var(--atlas-empty,-.045833))*100%);background-repeat:no-repeat;
+ transform:translateX(calc(-50% + var(--atk-x,0%) * var(--facing,1))) translateY(var(--atk-y,0%)) rotate(calc(var(--recover-lean,0deg) + var(--atk-lean,0deg) * var(--facing,1))) scale(var(--atk-sx,1),var(--atk-sy,1)) scaleX(var(--facing,1)) translate(var(--rig-x,0%),var(--rig-y,0%)) scale(var(--rig-size,1));transform-origin:50% calc((1 + var(--atlas-empty,-.045833))*100%);background-repeat:no-repeat;
  filter:drop-shadow(1px 3px 1px #23160f6b)
+}
+.friend .attack-smear{
+ position:absolute;display:block;pointer-events:none;z-index:-1;
+ --atlas-factor:var(--atlas-scale);
+ height:var(--atlas-h);aspect-ratio:var(--atlas-ratio,4 / 3);left:50%;bottom:calc(var(--atlas-h)*var(--atlas-empty,-.045833) + var(--hover-lift,0px));
+ transform:translateX(calc(-50% + (var(--atk-x,0%) - 4.5%) * var(--facing,1))) translateY(var(--atk-y,0%)) skewX(calc(var(--smear-skew,0deg) * var(--facing,1))) scale(1.14,.97) scaleX(var(--facing,1)) translate(var(--rig-x,0%),var(--rig-y,0%)) scale(var(--rig-size,1));
+ transform-origin:50% calc((1 + var(--atlas-empty,-.045833))*100%);background-repeat:no-repeat;
+ opacity:var(--smear-alpha,0);filter:brightness(1.45) saturate(.70) blur(.4px);mix-blend-mode:screen;
 }
 .battle .float{animation:none}
 .shelf{width:min(97vw,940px)}
@@ -2406,3 +2414,34 @@ html[data-lang="en"] .settings-modal h2{letter-spacing:.04em}
 /* Wind knockback is positioned each combat frame. Only the paper actor
    leans; the ground shadow, HP bar and status row remain on the foot root. */
 .battle .unit.is-wind-knocked .actor{animation:none!important;rotate:var(--wind-knock-lean,0deg)!important;transform-origin:50% 100%;}
+
+/* 2D Combat Feel: hit flash (solid paper-white silhouette / shield cyan glint), directional impact recoil, and enemy kinetic lunge. */
+.battle .unit .actor{
+ translate:var(--hit-x,0px) var(--hit-y,0px);
+}
+.battle .unit[data-hit-flash] .actor{
+ transform-origin:50% 98%;
+}
+.battle .unit[data-hit-flash="hp-peak"] .actor{filter:url(#paper-hit-flash);}
+.battle .unit[data-hit-flash="hp-heavy"] .actor{filter:url(#paper-hit-heavy);}
+.battle .unit[data-hit-flash="hp-fade"] .actor{filter:brightness(1.26) saturate(.88) drop-shadow(0 0 2px #fff2cc55);}
+.battle .unit[data-hit-flash="shield-peak"] .actor{filter:url(#paper-shield-flash);}
+.battle .unit[data-hit-flash="shield-fade"] .actor{filter:brightness(1.22) drop-shadow(0 0 3px #8ce8ff66);}
+.battle .unit[data-hit-flash="dot"] .actor{filter:brightness(1.20) saturate(1.08);}
+@media(prefers-reduced-motion:no-preference){
+ .battle .unit:not(.is-wind-knocked) .actor{
+  rotate:var(--hit-lean,0deg);
+ }
+ .battle .unit.foe .actor{
+  transform-origin:50% 98%;
+  transform:translateX(calc(var(--atk-x,0%) * var(--atk-dir,-1))) translateY(var(--atk-y,0%)) rotate(calc(var(--atk-lean,0deg) * var(--atk-dir,-1))) scale(calc(var(--atk-sx,1) * var(--hit-sx,1)),calc(var(--atk-sy,1) * var(--hit-sy,1)));
+ }
+ .battle .unit.friend:not(.mech-unit) .actor{
+  transform-origin:50% 98%;
+  transform:scale(var(--hit-sx,1),var(--hit-sy,1));
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .friend .attack-smear{display:none!important;}
+ .battle .unit .actor{translate:0 0;}
+}

@@ -71,7 +71,7 @@ console.log('Swordsman: shared 5/4-hit self healing, exact range/status duration
 for(let rank=0;rank<=5;rank++){
  const {u,cast,run}=scene({rank,lead:'swordsman'});
  cast(u,'skill');near(u.skill,12);
- const guard=run(.50).find(e=>e.kind==='swordGuard');near(guard.duration,[6,6,7,8,9,9][rank]);
+ const guard=run(.50).find(e=>e.kind==='swordGuard');near(guard.duration,[5,6,7,8,9,9][rank]);
  const shot=scene({rank,lead:'swordsman'});const e=[...shot.cast(shot.u,'ult'),...shot.run(1.45)];
  const strikes=e.filter(x=>x.kind==='hit'&&x.swordStrike==='flash');
  a.equal(strikes.length,7);

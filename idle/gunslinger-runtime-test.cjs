@@ -58,7 +58,7 @@ for(const startingShield of [0,50,300]){
  close(-hit.shieldDelta,40);close(-hit.delta,8*gun.power*1.15-40);
  close(far.wounded-w.at,5);assert.ok(!near.wounded);
 }
-for(const [lv,seconds] of [[0,7],[1,7],[2,6],[3,4],[4,3],[5,2]]){
+for(const [lv,seconds] of [[0,8],[1,7],[2,6],[3,4],[4,3],[5,2]]){
  const {gun,step,b}=fixture('gunslinger',lv);
  gun.heat=90;gun.cd=0;gun.delay=.8;step(.05);
  close(gun.overheat-b.time,seconds);

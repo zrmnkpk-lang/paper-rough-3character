@@ -16,7 +16,7 @@ for(let l=0;l<=5;l++){
  eq(S.clericPulse(l)*10/(2/3)/1.8,u);
  eq(B.mech.towerPower[l]*B.mech.towerReferenceShots[l],u);
  eq(B.swordsman.flurryDamage[l]*7,7*1.15*g);
- eq(B.swordsman.counterDuration[l],[6,6,7,8,9,9][l]);eq(B.swordsman.counterChance[l],l===5?.8:.6);eq(B.swordsman.counterCooldown,12);
+ eq(B.swordsman.counterDuration[l],[5,6,7,8,9,9][l]);eq(B.swordsman.counterChance[l],l===5?.8:.6);eq(B.swordsman.counterCooldown,12);
  eq(B.swordsman.heal[l]/.9/(l===5?4:5),g);
  const a=B.axeman,v=a.cleaveVulnerable[l];
  eq(a.cleaveDamage[l]*(1+v)+v*8,3*g);

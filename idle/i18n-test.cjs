@@ -13,7 +13,7 @@ assert.equal(I18n.lang(),'zh');
 assert.equal(I18n.isEn(),false);
 assert.equal(I18n.gameTitle(),'旅者之书：戈多雷的酒馆');
 assert.equal(I18n.coverAsset(),'assets/book-cover-traveler.webp');
-assert.match(Copy.brief(P.heroBudget,'warden',2,0),/闪到生命最低的敌人身后重击/);
+assert.match(Copy.brief(P.heroBudget,'warden',2,0),/闪至生命值最低的敌人身后/);
 
 // 2. Switch to English and verify 100% coverage with zero leaked Chinese characters.
 I18n.setLang('en');
@@ -33,7 +33,7 @@ for(const id of P.ids){
  }
  const quote=I18n.keeperQuote(id,'');
  assert.ok(quote&&!hasHan(quote),`Hero ${id} keeperQuote must be English: ${quote}`);
- const leaderBrief=Copy.leader(id,raw.leader);
+ const leaderBrief=Copy.leader(id,raw.leader,P.heroBudget);
  assert.ok(leaderBrief&&!hasHan(leaderBrief),`Hero ${id} leaderBrief must be English: ${leaderBrief}`);
  const leaderName=I18n.heroLeaderName(id,'');
  assert.ok(leaderName&&!hasHan(leaderName),`Hero ${id} leaderName must be English`);

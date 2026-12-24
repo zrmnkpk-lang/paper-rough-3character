@@ -271,6 +271,43 @@ const Paper = (() => {
   const melee=meleeRoster.has(p.id);
   return Math.round(heroes[p.id].hp*(1+boostValue(r,0)+(melee?boostValue(r,5):0))*mechStat(p));
  };
+ function heroStats(r,id,opts={}){
+  const h=heroes[id];if(!h)return null;
+  const partyMember=r?.party?.find(q=>q.id===id);
+  const skills=(opts.skills||partyMember?.skills||[0,0,0]).map(l=>heroBudget.level(l));
+  const melee=meleeRoster.has(id);
+  const lead=opts.lead!==undefined?opts.lead:(r?.lead??null);
+  const boost=idx=>(r&&!opts.ignoreRunBoosts?boostValue(r,idx):0);
+  const mechMult=id==='tinkerer'?1+mech.ascension[skills[0]]:1;
+  const maxHp=Math.round(h.hp*(1+boost(0)+(melee?boost(5):0))*mechMult);
+  const baseAtk=h.power*(1+boost(1)+boost(melee?4:3))*mechMult*(lead==='swordsman'&&melee?1+heroBudget.swordsmanLeaderAttack:1);
+  const unit=opts.unit&&opts.unit.id===id&&opts.unit.ally?opts.unit:null;
+  const atk=unit?unit.power:baseAtk;
+  const hp=unit?Math.max(0,Math.round(unit.hp)):(partyMember?partyMember.hp:maxHp);
+  const attackSpeedBonus=melee?0:boost(6);
+  const baseDelay=h.delay*attackIntervalScale;
+  const delay=(h.delay/(1+attackSpeedBonus))*attackIntervalScale;
+  const distanceAura=lead==='gunslinger'&&!melee;
+  const fullBoard=id==='gunslinger'&&h.reach===fullBoardReach;
+  const reach=fullBoard?fullBoardReach:h.reach+(distanceAura?gunslinger.extraReach:0);
+  const rageGainMult=1+boost(2);
+  return {
+   id,melee,fullBoard,skills,lead,
+   baseHp:h.hp,maxHp,hp,
+   baseAtk:h.power,atk,
+   baseDelay,delay,
+   baseReach:h.reach,reach,
+   rageGainMult,elf:elfRoster.has(id),
+   cdMult:lead==='frostmage'?ice.cooldownMultiplier:1,
+   shieldMult:(lead==='tinkerer'?1+rules.tinkererLeaderShield:1)*(lead==='paladin'?1+rules.paladinLeaderShield:1),
+   druidElfBonus:id==='druid'&&lead==='druid'?1+rules.druidElfBonus:1,
+   healMult:id==='cleric'&&heroBudget.isCapstone(skills[0])?1+rules.clericCapHealBonus:1,
+   dotMult:lead==='witchdoctor'?1+witchKit.dotBonus:1,
+   buffDurMult:lead==='bard'?1+bardKit.buffBonus:1,
+   debuffDurMult:lead==='blossom'?1+rules.blossomLeaderDuration:1,
+   summonExtraLife:id==='tinkerer'&&heroBudget.isCapstone(skills[0])?mech.extraLife:0
+  };
+ }
  function pick(a,rng=Math.random,count=3){
   a=a.slice();const out=[];while(a.length&&out.length<count)out.push(a.splice(Math.floor(rng()*a.length),1)[0]);return out;
  }
@@ -619,7 +656,7 @@ const Paper = (() => {
    if(!v?.hp||v.immune>t||v.swordFlurry||!(x>0))return 0;
    const targeted=u!==v&&hostility(u,v);
    const stealth=heroBudget.duo.stealthRate((v.stealthUntil||0)-t);
-   const dodge=!undodgeable&&targeted&&v.ally?Math.min(1,stealth+(v.id==='warden'?heroBudget.duo.dodge:0)):0;
+   const dodge=!undodgeable&&targeted&&v.ally?Math.min(1,stealth+(v.id==='warden'?heroBudget.duo.dodge[level(v.skills[0])]:0)):0;
    if(dodge>0&&combatRng()<dodge){
     emit('dodge',v,u,0,0,{stealthBonus:stealth,until:v.stealthUntil??0});return 0;
    }
@@ -632,7 +669,7 @@ const Paper = (() => {
     x*=1-Math.min(.95,magnitude(v,'brace',.30));
    }
    if(targeted&&action==='basic'&&!dot&&!reflect)x*=1-alchemyEffect(u,'frailty');
-   if(nearGuard&&!fixed)x*=1-rules.paladinGuardReduction;
+   if(nearGuard&&!fixed)x*=1-rules.paladinGuardReduction[level(v.skills[0])];
    if(nightGuard&&!fixed)x*=1-rules.nightwatchReduction;
    if(!fixed){x*=1+magnitude(v,'marked',.18);if(t>45)x*=1+(t-45)*.2;}
    if((dot||sustained)&&u.ally&&r.lead==='witchdoctor')x*=1+witchKit.dotBonus;
@@ -1552,7 +1589,7 @@ const Paper = (() => {
    const strength=sg(kind==='skill'?m:z);
    if(kind==='skill')switch(u.id){
     case 'hunter':return arrowPierce(u,v,m,hit);
-    case 'warden':return queue(.53,()=>{if(hardStopped(u))return;const q=lowestEnemy(u);if(shadow(u,q,'skill'))haste(u,u,heroBudget.duo.wardenHasteSeconds,heroBudget.duo.wardenHaste,'warden.skill');});
+    case 'warden':return queue(.53,()=>{if(hardStopped(u))return;const q=lowestEnemy(u);if(shadow(u,q,'skill'))haste(u,u,heroBudget.duo.wardenHasteSeconds,heroBudget.duo.wardenHaste[level(m)],'warden.skill');});
     case 'paladin':return paladinGuard(u);
     case 'nightwatch':{const q=challenger(u);if(q&&taunt(u,q,rules.nightwatchTauntSeconds))shield(u,u,power*heroBudget.supportAudit.watchActiveWard(m)/heroBudget.effectScale('skill'),undefined,'nightwatch-act',true);return}
     case 'druid':{
@@ -1822,6 +1859,6 @@ const Paper = (() => {
   }
   return {stage:s,units,step,events,get time(){return t},get result(){return result}};
  }
- return {eventPages,eventDefinitions,completeEvent,fullBoardReach,enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,blessings,skillCap,rewardTiers,rewardOdds,offerRarity,boostValue,blessingDelta,attributeUnits,drawRewards,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,pos,cells,isAllyCell,insideArena,arena};
+ return {eventPages,eventDefinitions,completeEvent,fullBoardReach,enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,blessings,skillCap,rewardTiers,rewardOdds,offerRarity,boostValue,blessingDelta,attributeUnits,drawRewards,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,heroStats,pos,cells,isAllyCell,insideArena,arena};
 })();
 if(typeof module!=='undefined')module.exports=Paper;
