@@ -117,12 +117,17 @@ const art=(id,pose='idle')=>'assets/heroes/'+id+'-'+pose+'.webp?e1';
 const PM=PaperMotion;
 const lessMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const qualityKey='paper-dawn/stage-quality';
+const ultGlassKey='paper-dawn/ult-stage-glass';
 function initialQuality(){
  let saved;
  try{saved=localStorage.getItem(qualityKey)}catch{}
  if(saved==='high'||saved==='low')return saved;
  return navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4?'low':'high';
 }
+function initialUltGlass(){
+ try{return localStorage.getItem(ultGlassKey)!=='off'}catch{return true}
+}
+let ultStageGlass=initialUltGlass();
 const Stage=window.StageEngine||null;
 if(Stage){
  Stage.init({reducedMotion:lessMotion.matches,quality:initialQuality()});
@@ -607,7 +612,7 @@ function stageAssets(run){
 }
 function showLoadingPage(fade=false){
  if(!pendingRun)return;
- clearDepartTimers();stageCancel();Stage?.setScene('loading');Sound?.enter('loading');
+ clearDepartTimers();stageCancel();Stage?.setScene('loading');Sound?.enter('loading');syncBuildHud();
  const next=pendingRun,st=P.stages[next.stage];
  const tips=L.loadingTips(loadingLoreTips),tip=tips[loadingTipIdx%tips.length];loadingTipIdx++;
  const fireflies=[[28,58,0],[35,48,.7],[42,64,1.3],[54,54,.4],[63,62,1.8]].map(([x,y,d])=>'<i class="firefly" style="left:'+x+'%;top:'+y+'%;--delay:'+d+'s"></i>').join('');
@@ -673,7 +678,7 @@ function departFromTavern(){
  writeCampaign(next);
  if(lessMotion.matches){r=next;selected=null;render();return}
  clearTimeout(flipTimer);clearDepartTimers();stageCancel();enteringTavern=false;Stage?.setScene('departure');Sound?.enter('departure');
- pendingRun=next;
+ pendingRun=next;syncBuildHud();
  const trio=next.party.map(p=>p.id);
  const march=distance=>trio.map((id,i)=>{
   const cell=PaperDuo.frame(id,'walk',0);
@@ -862,10 +867,11 @@ function rewardPage(st){
 function cards(){
  Stage?.setScene('cards');Sound?.enter('cards');Stage?.releaseUnused();
  const st=P.stages[r.stage];
- if(r.phase==='reward')return rewardPage(st);
+ if(r.phase==='reward'){rewardPage(st);syncBuildHud();return;}
  const event=P.eventDefinitions[st.eventId],recruit=r.phase==='recruit';
  const late=P.isLate(r);
  PaperCampRecruit.show(A,{header:header(L.t(recruit?'campHeaderTitle':'eventHeaderTitle'),L.stageSubtitle(st,P.chapterSize)+' · '+L.t('campHeaderSub',{count:r.party.length}),stageProgress(st)),party:r.party,offer:recruit?r.offer:[],hero:H,late,lead:r.lead,event,recruit});
+ syncBuildHud();
 }
 // Pointed hexagons: one tile per column, three quarters of a tile per row.
 const TILE_HEIGHT=20.8,ROW_STEP=TILE_HEIGHT*.75,FIELD_CENTER=87.8;
@@ -1010,7 +1016,8 @@ function field(fight=false){
  A.innerHTML='<section class="scene ch'+st.ch+(fight?' battle':'')+'">'+header(chapterTitle(st),L.stageSubtitle(st,P.stages.filter(x=>x.ch===st.ch).length),stageProgress(st))+
  '<div class="world"><div class="plate"></div><div class="board" style="'+enemyScaleVars+'">'+(fight?'':cells)+
  b.units.map(u=>'<div id="u'+u.key+'" class="unit '+(u.ally?'friend':'foe')+(u.big?' giant':'')+(u.ally&&u.id==='blossom'?' airborne':'')+'" data-hero="'+u.id+'"'+(u.ally?'':' data-enemy-art="'+enemyArt(u)+'" data-size="'+P.enemies.bodyClass(P.enemies.cards[u.id])+'" data-tier="'+P.enemies.cards[u.id].tier+'"')+' style="'+unitLoc(u)+'"><div class="actor"><img draggable="false" alt="'+(u.ally?heroName(u.id):enemyTitle(u.id))+'" src="'+(u.ally?art(u.id):enemyURL(u))+'"></div>'+(u.ally&&!fight?'<button type="button" class="unit-hit" data-cmd="field-hero:'+u.id+'" data-hero="'+u.id+'" aria-label="'+L.t('battleSelectHeroAria',{hero:heroName(u.id)})+'"></button>':'')+meter('life',u.hp/u.max*100)+shieldMeter(u)+(u.ally?'':meter('enemy-rage',u.rage))+'<em class="unit-statuses"></em></div>').join('')+
- '</div>'+scenery(st.ch)+'</div><div class="tray"><div class="controls">'+(fight?btn('pause',L.t('battlePause'),'plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+btn('deploy-bio',L.t('deployInspect'),'plain deploy-bio-btn')+(reports().length?btn('report',L.t('deployReport'),'plain'):'')+btn('fight',L.t('deployStart'),'gold'))+'</div><nav class="roster"><div class="roster-pedestal" aria-hidden="true"><span class="pedestal-wing wing-l">'+pedestalWingSvg('l')+'</span><span class="pedestal-body"><i class="pedestal-trim"></i></span><span class="pedestal-wing wing-r">'+pedestalWingSvg('r')+'</span></div>'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+heroName(p.id)+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+'</nav></div></section>';
+ '</div>'+scenery(st.ch)+'</div><div class="tray"><div class="controls">'+(fight?btn('pause',L.t('battlePause'),'plain')+'<strong id="time">0:00</strong>'+btn('speed','×'+speed,'plain'):'<span id="hint"></span>'+(reports().length?btn('report',L.t('deployReport'),'plain'):'')+btn('fight',L.t('deployStart'),'gold'))+'</div><nav class="roster"><div class="roster-pedestal" aria-hidden="true"><span class="pedestal-wing wing-l">'+pedestalWingSvg('l')+'</span><span class="pedestal-body"><i class="pedestal-trim"></i></span><span class="pedestal-wing wing-r">'+pedestalWingSvg('r')+'</span></div>'+r.party.map((p,i)=>bookmark(p.id,'slot','<b>'+heroName(p.id)+'</b>'+meter('life',p.hp/P.maxHP(r,p)*100)+meter('rage',b.units[i].rage)+'<small>'+Math.round(b.units[i].rage)+'</small>',(i===0?'lead ':'')+'slot')).join('')+'</nav></div></section>';
+ syncBuildHud();
  if(fight){last=performance.now();carry=0;tick=requestAnimationFrame(loop)}
  else highlight();
 }
@@ -1023,8 +1030,6 @@ function highlight(){
  document.querySelectorAll('.cell').forEach(el=>el.classList.toggle('here',!!p&&+el.dataset.cell===p.cell));
  const hint=document.getElementById('hint');
  if(hint)hint.textContent=p?L.t('deployHintSelected',{hero:heroName(p.id)}):L.t('deployHintEmpty');
- const bioBtn=A.querySelector('.deploy-bio-btn');
- if(bioBtn)bioBtn.hidden=!p;
 }
 const stageViews=Object.freeze({battle:field});
 function showStage(active=false){
@@ -1033,11 +1038,254 @@ function showStage(active=false){
  if(!view)throw new Error('Unsupported stage event: '+type);
  view(active);
 }
+let buildHudEl=null,buildPopoverEl=null,buildHudSig='',activeBuildTarget=null,buildPopoverPinned=false,lastBuildPopoverTick=-Infinity;
+const rankPipsMarkup=(lv,cap=HERO_SKILL_CAP)=>'<span class="rank-pips'+(lv>=cap?' is-max':'')+'" data-lv="'+lv+'" aria-hidden="true">'+Array.from({length:cap},(_,k)=>'<i class="rank-pip'+(k<lv?' is-on':'')+'"></i>').join('')+'</span>';
+function buildHudVisible(){
+ return Boolean(r&&!skillPreview&&!pendingRun&&['deploy','reward','recruit','event'].includes(r.phase));
+}
+function ensureBuildHudNodes(){
+ if(!buildHudEl){
+  buildHudEl=document.createElement('aside');
+  buildHudEl.id='build-hud';
+  buildHudEl.className='build-hud';
+  buildHudEl.hidden=true;
+  document.body.append(buildHudEl);
+  buildHudEl.addEventListener('pointerover',e=>{
+   if(e.pointerType==='touch')return;
+   const item=e.target.closest?.('[data-build-kind]');
+   if(!item||!buildHudEl.contains(item))return;
+   showBuildPopover(item,false);
+  });
+  buildHudEl.addEventListener('pointerout',e=>{
+   if(e.pointerType==='touch'||buildPopoverPinned)return;
+   if(e.relatedTarget&&buildHudEl.contains(e.relatedTarget))return;
+   hideBuildPopover();
+  });
+  buildHudEl.addEventListener('focusin',e=>{
+   const item=e.target.closest?.('[data-build-kind]');
+   if(item&&buildHudEl.contains(item))showBuildPopover(item,false);
+  });
+  buildHudEl.addEventListener('focusout',e=>{
+   if(buildPopoverPinned)return;
+   if(e.relatedTarget&&buildHudEl.contains(e.relatedTarget))return;
+   hideBuildPopover();
+  });
+  buildHudEl.addEventListener('click',e=>{
+   const item=e.target.closest?.('[data-build-kind]');
+   if(!item||!buildHudEl.contains(item))return;
+   if(buildPopoverPinned&&activeBuildTarget===item){hideBuildPopover();return;}
+   showBuildPopover(item,true);
+  });
+  buildHudEl.addEventListener('scroll',()=>{if(activeBuildTarget&&!buildPopoverEl?.hidden)positionBuildPopover(activeBuildTarget);},{passive:true});
+ }
+ if(!buildPopoverEl){
+  buildPopoverEl=document.createElement('div');
+  buildPopoverEl.id='build-popover';
+  buildPopoverEl.className='build-popover';
+  buildPopoverEl.setAttribute('role','tooltip');
+  buildPopoverEl.hidden=true;
+  document.body.append(buildPopoverEl);
+  buildPopoverEl.addEventListener('error',e=>{
+   const el=e.target,src=el.dataset?.fallback;if(!src)return;
+   delete el.dataset.fallback;el.src=src;
+  },true);
+ }
+}
+function hideBuildPopover(){
+ if(activeBuildTarget){activeBuildTarget.classList.remove('is-hovered');activeBuildTarget=null;}
+ buildPopoverPinned=false;
+ if(buildPopoverEl){buildPopoverEl.hidden=true;buildPopoverEl.classList.remove('is-pinned');}
+}
+function buildSkillIconUrl(id,slot){
+ const painted=typeof PaperRoleArt==='undefined'?null:PaperRoleArt.url(id,['passive','skill','ult'][slot]);
+ if(painted)return painted;
+ const effect=rewardSkillEffects[id]?.[slot];
+ return effect?'assets/skill-production/'+effect+'.webp':art(id,'idle');
+}
+function positionBuildPopover(anchor){
+ if(!buildHudEl||!buildPopoverEl||!anchor||!anchor.isConnected)return;
+ const hudRect=buildHudEl.getBoundingClientRect(),anchorRect=anchor.getBoundingClientRect();
+ const vw=window.innerWidth,vh=window.innerHeight,gap=10;
+ const popRect=buildPopoverEl.getBoundingClientRect();
+ const left=Math.max(8,Math.min(vw-popRect.width-8,hudRect.right+gap));
+ const idealTop=anchorRect.top+anchorRect.height*.5-popRect.height*.35;
+ const top=Math.max(8,Math.min(vh-popRect.height-8,idealTop));
+ buildPopoverEl.style.left=Math.round(left)+'px';
+ buildPopoverEl.style.top=Math.round(top)+'px';
+}
+function renderBuildPopoverContent(item){
+ if(!r||!item||!buildPopoverEl)return false;
+ const kind=item.dataset.buildKind;
+ const inBattle=Boolean(b&&A.querySelector('.battle'));
+ if(kind==='blessing'){
+  const idx=Number(item.dataset.blessingIndex),raw=P.blessings[idx];
+  if(!raw)return false;
+  const loc=L.blessing(idx,raw),val=P.boostValue(r,idx);
+  const scope=raw.role==='melee'?L.t('buildScopeMelee'):raw.role==='ranged'?L.t('buildScopeRanged'):L.t('buildScopeAll');
+  const allies=r.party.filter(p=>!raw.role||(raw.role==='melee'?H[p.id].reach<2:H[p.id].reach>=2)).map(p=>heroName(p.id));
+  buildPopoverEl.dataset.mode='blessing';
+  buildPopoverEl.innerHTML='<div class="build-pop-head">'+
+   '<span class="build-pop-badge is-blessing"><img alt="" draggable="false" src="assets/'+raw.icon+'.webp"></span>'+
+   '<div class="build-pop-title"><div class="build-pop-kicker">'+L.t('buildHudBlessings')+'</div><h4>'+escapeSkillText(loc.name)+'</h4><span class="build-pop-sub">'+escapeSkillText(loc.label)+'</span></div></div>'+
+   '<div class="build-pop-blessing-val'+(val>0?'':' is-zero')+'"><span>'+L.t('buildBlessingCurrent')+'</span><strong>'+(val>0?'+'+blessingPercent(val):L.t('buildBlessingNone'))+'</strong></div>'+
+   '<p class="build-pop-scope">'+escapeSkillText(scope)+'</p>'+
+   (allies.length?'<div class="build-pop-allies"><small>'+L.t('buildBlessingAffected')+(L.isEn()?': ':'：')+'</small>'+allies.map(n=>'<span>'+escapeSkillText(n)+'</span>').join('')+'</div>':'');
+  return true;
+ }
+ const id=item.dataset.hero,member=r.party.find(p=>p.id===id);
+ if(!member||!H[id])return false;
+ const unit=inBattle?b.units.find(q=>q.ally&&!q.summon&&q.id===id)||null:null;
+ const st=P.heroStats(r,id,{skills:member.skills,unit});
+ const h=heroInfo(id);
+ if(kind==='hero'){
+  const isLead=r.lead===id;
+  const cache=id==='swordsman'?'?proportion2':'';
+  const portraitUrl='assets/battle-portraits/'+id+'-normal.webp'+cache;
+  const leaderText=typeof PaperSkillCopy==='undefined'?h.leader:PaperSkillCopy.leader(id,H[id].leader,P.heroBudget,st);
+  const basicText=typeof PaperSkillCopy==='undefined'?L.t('infoBasic',{name:h.basic}):escapeSkillText(PaperSkillCopy.basic(P,id,st));
+  const quote=L.keeperQuote(id,keeperQuotes[id]);
+  buildPopoverEl.dataset.mode='hero';
+  buildPopoverEl.innerHTML='<div class="build-pop-hero-layout">'+
+   '<div class="build-pop-portrait"><img alt="'+escapeSkillText(h.title)+'" draggable="false" src="'+portraitUrl+'" data-fallback="'+art(id,'idle')+'"></div>'+
+   '<div class="build-pop-profile">'+
+    '<div class="build-pop-title">'+
+     '<div class="build-pop-kicker"><span>'+escapeSkillText(h.role)+'</span>'+
+      (isLead?'<span class="build-pop-pill is-lead">'+L.t('buildLeaderActive')+'</span>':'')+
+      (inBattle?'<span class="build-pop-pill is-live">'+L.t('buildLiveCombatTag')+'</span>':'')+
+     '</div>'+
+     '<h4>'+escapeSkillText(h.title)+'</h4><span class="build-pop-sub">'+escapeSkillText(h.name)+'</span>'+
+    '</div>'+
+    heroStatsMarkup(st)+
+    '<div class="build-pop-block '+(isLead?'is-leader-on':'is-leader-off')+'">'+
+     '<div class="build-pop-block-head">'+heroSkillBadge(id,'leader')+'<span>'+L.t('infoLeader').replace(/[：:]\s*$/,'')+'</span>'+(isLead?'':'<span class="build-pop-pill is-muted">'+L.t('buildLeaderInactive')+'</span>')+'</div>'+
+     '<div>'+escapeSkillText(leaderText).replace(/\n/g,'<br>')+'</div>'+
+    '</div>'+
+    '<div class="build-pop-block">'+
+     '<div class="build-pop-block-head">'+heroSkillBadge(id,'main')+'<span>'+escapeSkillText(L.t('infoBasicName',{name:h.basic}).replace(/[：:]\s*$/,''))+'</span></div>'+
+     '<div>'+basicText+'</div>'+
+    '</div>'+
+    (quote?'<p class="build-pop-quote"><small>'+L.t('infoGossip')+'</small>'+quote+'</p>':'')+
+   '</div></div>';
+  return true;
+ }
+ if(kind==='skill'){
+  const slot=Number(item.dataset.slot);
+  if(!Number.isInteger(slot)||slot<0||slot>2)return false;
+  const lv=P.heroBudget.level(member.skills[slot]??0);
+  const slotName=L.trackName(slot,P.tracks[slot]);
+  const title=h.moves[slot][0];
+  const nextUp=P.heroBudget.nextUpgrade(id,slot,lv);
+  const nextLines=nextUp&&typeof PaperSkillCopy!=='undefined'?PaperSkillCopy.changes(P.heroBudget,id,slot,nextUp,st):[];
+  const mods=typeof PaperSkillCopy==='undefined'?[]:PaperSkillCopy.modifierTags(st,L.isEn());
+  buildPopoverEl.dataset.mode='skill';
+  buildPopoverEl.innerHTML='<div class="build-pop-head">'+
+   '<span class="build-pop-badge"><img alt="" draggable="false" src="'+buildSkillIconUrl(id,slot)+'"></span>'+
+   '<div class="build-pop-title">'+
+    '<div class="build-pop-kicker"><span>'+escapeSkillText(h.title)+' · '+escapeSkillText(slotName)+'</span>'+(inBattle?'<span class="build-pop-pill is-live">'+L.t('buildLiveCombatTag')+'</span>':'')+'</div>'+
+    '<h4>'+escapeSkillText(title)+'</h4>'+
+    '<div class="build-pop-rank-row"><span>Lv.'+lv+' / '+HERO_SKILL_CAP+'</span>'+rankPipsMarkup(lv)+'</div>'+
+   '</div></div>'+
+   '<p class="build-pop-body">'+skillUi(id,slot,lv,st)+'</p>'+
+   (mods.length?'<div class="hero-mod-tags" style="margin-top:8px"><small>'+L.t('infoActiveMods')+(L.isEn()?': ':'：')+'</small>'+mods.map(m=>'<span>'+escapeSkillText(m)+'</span>').join('')+'</div>':'')+
+   (lv>=HERO_SKILL_CAP
+    ?'<div class="build-pop-cap-pill">✦ '+L.t('buildMaxRank')+'</div>'
+    :(nextLines.length?'<div class="build-pop-next"><small>'+L.t('buildNextRank',{next:nextUp.to})+'</small><ul>'+nextLines.map(line=>'<li>'+escapeSkillText(line)+'</li>').join('')+'</ul></div>':''));
+  return true;
+ }
+ return false;
+}
+function showBuildPopover(item,pinned=false){
+ ensureBuildHudNodes();
+ if(!buildHudVisible()||!item)return;
+ if(activeBuildTarget&&activeBuildTarget!==item)activeBuildTarget.classList.remove('is-hovered');
+ activeBuildTarget=item;
+ activeBuildTarget.classList.add('is-hovered');
+ buildPopoverPinned=pinned;
+ buildPopoverEl.classList.toggle('is-pinned',pinned);
+ if(!renderBuildPopoverContent(item)){hideBuildPopover();return;}
+ buildPopoverEl.hidden=false;
+ positionBuildPopover(item);
+ lastBuildPopoverTick=performance.now();
+}
+function syncBuildHudVitals(){
+ if(!buildHudEl||buildHudEl.hidden||!r)return;
+ const inBattle=Boolean(b&&A.querySelector('.battle'));
+ for(const card of buildHudEl.querySelectorAll('.build-hero-card')){
+  const id=card.dataset.hero;
+  const member=r.party.find(p=>p.id===id);
+  if(!member)continue;
+  const unit=inBattle?b.units.find(q=>q.ally&&!q.summon&&q.id===id):null;
+  const vis=unit?shown[unit.key]:null;
+  const maxHp=unit?unit.max:P.maxHP(r,member);
+  const curHp=vis?vis.hp:member.hp;
+  const pct=100*Math.max(0,Math.min(1,curHp/Math.max(1,maxHp)));
+  const fill=card.querySelector('.build-avatar-hp i');
+  if(fill)fill.style.width=pct.toFixed(1)+'%';
+  card.classList.toggle('is-down',curHp<=.001);
+ }
+ if(inBattle&&activeBuildTarget&&activeBuildTarget.isConnected&&buildPopoverEl&&!buildPopoverEl.hidden){
+  const now=performance.now();
+  if(now-lastBuildPopoverTick>=250){
+   lastBuildPopoverTick=now;
+   renderBuildPopoverContent(activeBuildTarget);
+   positionBuildPopover(activeBuildTarget);
+  }
+ }
+}
+function syncBuildHud(){
+ ensureBuildHudNodes();
+ if(!buildHudVisible()){
+  buildHudEl.hidden=true;
+  buildHudSig='';
+  hideBuildPopover();
+  return;
+ }
+ buildHudEl.hidden=false;
+ buildHudEl.setAttribute('aria-label',L.t('buildHudAria'));
+ const roles=new Set(r.party.map(p=>H[p.id]?.reach<2?'melee':'ranged'));
+ const blessingList=P.blessings.map((bl,i)=>({bl,i,val:P.boostValue(r,i)})).filter(({bl,val})=>!bl.role||roles.has(bl.role)||val>0);
+ const sig=L.lang()+'|'+r.lead+'|'+blessingList.map(x=>x.i+':'+x.val).join(',')+'|'+r.party.map(p=>p.id+':'+p.skills.join(',')).join(';');
+ if(sig!==buildHudSig){
+  buildHudSig=sig;
+  hideBuildPopover();
+  const blessingsHtml=blessingList.map(({bl,i,val})=>{
+   const loc=L.blessing(i,bl),active=val>0;
+   const rolePip=bl.role?'<i class="build-role-pip is-'+bl.role+'" aria-hidden="true">'+L.t(bl.role==='melee'?'buildRoleMelee':'buildRoleRanged')+'</i>':'';
+   const pct=active?'+'+blessingPercent(val):'+0%';
+   return '<button type="button" class="build-blessing" data-build-kind="blessing" data-blessing-index="'+i+'" data-active="'+active+'" aria-label="'+escapeSkillText(loc.name+' '+loc.label+' '+pct)+'">'+
+    '<span class="build-blessing-icon"><img alt="" draggable="false" src="assets/'+bl.icon+'.webp">'+rolePip+'</span>'+
+    '<span class="build-blessing-meta"><small>'+escapeSkillText(L.t('buildBlessingShort'+i))+'</small><b>'+pct+'</b></span></button>';
+  }).join('');
+  const heroesHtml=r.party.map(p=>{
+   const id=p.id,isLead=r.lead===id,title=heroName(id);
+   const avatarCell='<button type="button" class="build-cell build-avatar" data-build-kind="hero" data-hero="'+id+'" aria-label="'+escapeSkillText(L.t('buildHeroAria',{hero:title}))+'">'+
+    '<span class="build-avatar-frame">'+PaperPortrait.miniature(id,'avatar')+(isLead?'<i class="build-lead-crown" aria-hidden="true">♛</i>':'')+'</span>'+
+    '<span class="build-avatar-hp" aria-hidden="true"><i style="width:100%"></i></span></button>';
+   const skillCells=[0,1,2].map(slot=>{
+    const lv=P.heroBudget.level(p.skills[slot]??0);
+    const slotName=L.trackName(slot,P.tracks[slot]);
+    return '<button type="button" class="build-cell build-skill" data-build-kind="skill" data-hero="'+id+'" data-slot="'+slot+'" data-lv="'+lv+'" aria-label="'+escapeSkillText(L.t('buildRankAria',{hero:title,slot:slotName,lv,cap:HERO_SKILL_CAP}))+'">'+
+     '<span class="build-skill-ring"><img alt="" draggable="false" src="'+buildSkillIconUrl(id,slot)+'"><i class="build-slot-tag" aria-hidden="true">'+escapeSkillText(L.t('buildSlotShort'+slot))+'</i></span>'+
+     rankPipsMarkup(lv)+'</button>';
+   }).join('');
+   return '<div class="build-hero-card'+(isLead?' is-lead':'')+'" data-hero="'+id+'">'+avatarCell+skillCells+'</div>';
+  }).join('');
+  buildHudEl.innerHTML='<div class="build-section-head"><span>'+L.t('buildHudBlessings')+'</span></div>'+
+   '<div class="build-blessings">'+blessingsHtml+'</div>'+
+   '<div class="build-divider" aria-hidden="true"></div>'+
+   '<div class="build-section-head"><span>'+L.t('buildHudSquad')+'</span></div>'+
+   '<div class="build-heroes">'+heroesHtml+'</div>';
+ }
+ syncBuildHudVitals();
+}
+window.addEventListener('resize',()=>{if(activeBuildTarget&&buildPopoverEl&&!buildPopoverEl.hidden)positionBuildPopover(activeBuildTarget);},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&buildPopoverEl&&!buildPopoverEl.hidden)hideBuildPopover();});
 function render(opts){
  cancelAnimationFrame(tick);stageCancel();b=null;paused=false;save();
  if(!r){if(bookStage==='tavern')book(opts);else if(bookStage==='prologue')prologue(opts);else cover()}else if(r.phase==='deploy')showStage();
- else if(r.phase==='end'){Stage?.setScene('finale');Sound?.enter('finale');Stage?.releaseUnused();A.innerHTML='<section class="cards finale"><small>'+L.t('finaleKicker',{total:P.stages.length})+'</small><h1>'+L.t('finaleTitle')+'</h1><p>'+L.t('finaleBody')+'</p><nav class="roster">'+r.party.map(p=>bookmark(p.id,'bio')).join('')+'</nav>'+reportStrip()+btn('reset',L.t('finaleRestart'),'gold')+'</section>';}
+ else if(r.phase==='end'){Stage?.setScene('finale');Sound?.enter('finale');Stage?.releaseUnused();A.innerHTML='<section class="cards finale"><small>'+L.t('finaleKicker',{total:P.stages.length})+'</small><h1>'+L.t('finaleTitle')+'</h1><p>'+L.t('finaleBody')+'</p><nav class="roster">'+r.party.map(p=>'<span class="bookmark" data-hero="'+p.id+'" aria-label="'+heroName(p.id)+'">'+paperCard(p.id,false)+'</span>').join('')+'</nav>'+reportStrip()+btn('reset',L.t('finaleRestart'),'gold')+'</section>';}
  else cards();
+ syncBuildHud();
 }
 const bookDivider='<div class="book-dialog-rule" aria-hidden="true"><i></i><b>☽</b><i></i></div>';
 function bookDialogButton(cmd,label,tone='gold'){
@@ -1048,6 +1296,7 @@ function bookDialogFrame(contents){
 }
 function bookDialogActions(...buttons){return '<div class="book-dialog-actions">'+buttons.join('')+'</div>'}
 function popup(markup, closeMarkup=bookDialogButton('close',L.t('dialogReturn')), variant='reading'){
+ hideBuildPopover();
  const alreadyOpen=D.open;
  if(!alreadyOpen){visited=paused;paused=true;Stage?.pause();cancelAnimationFrame(tick);cancelAnimationFrame(loadingRaf);A.querySelector('.battle')?.classList.add('is-paused')}
  D.dataset.bookDialog=variant;
@@ -1151,6 +1400,8 @@ function openSettings(){
  const sub=L.settingsRibbon(st,st?P.stages.filter(x=>x.ch===st.ch).length:0);
  const langSegment=!EN?'<div class="settings-lang"><span id="settings-lang-label">'+L.t('settingsLangLabel')+'</span><div class="settings-segments" role="group" aria-labelledby="settings-lang-label">'+
   ['zh','en'].map(code=>'<button type="button" data-cmd="set-lang:'+code+'" aria-pressed="'+(L.lang()===code)+'">'+L.t(code==='zh'?'settingsLangZh':'settingsLangEn')+'</button>').join('')+'</div></div>':'';
+ const ultGlassSegment='<div class="settings-ult-glass" title="'+L.t('settingsUltGlassHint')+'"><span id="settings-ult-glass-label">'+L.t('settingsUltGlassLabel')+'</span><div class="settings-segments" role="group" aria-labelledby="settings-ult-glass-label">'+
+  [['on',true,'settingsUltGlassOn'],['off',false,'settingsUltGlassOff']].map(([code,val,k])=>'<button type="button" data-cmd="ult-glass:'+code+'" aria-pressed="'+(ultStageGlass===val)+'">'+L.t(k)+'</button>').join('')+'</div></div>';
  const segment=Stage?'<div class="settings-quality"><span id="settings-quality-label">'+L.t('settingsQualityLabel')+'</span><div class="settings-segments" role="group" aria-labelledby="settings-quality-label">'+
   ['high','low'].map((q,i)=>'<button type="button" data-cmd="stage-quality:'+q+'" aria-pressed="'+(Stage.quality===q)+'">'+L.t(i===0?'settingsQualityHigh':'settingsQualityLow')+'</button>').join('')+'</div></div>':'';
  const restartable=canRestartStage();
@@ -1162,7 +1413,7 @@ function openSettings(){
  const shortcut=(cmd,copy,icon)=>'<button type="button" class="settings-shortcut" data-cmd="'+cmd+'">'+icon+copy+'<span aria-hidden="true">›</span></button>';
  popup('<section class="settings-modal" aria-labelledby="settings-heading">'+
   '<h2 id="settings-heading" tabindex="-1">'+L.t('settingsHeading')+'</h2><div class="settings-ribbon"><span>'+sub+'</span></div>'+
-  '<div class="settings-inset"><h3>'+L.t('settingsSection')+'</h3>'+segment+langSegment+(Sound?.settings(L.isEn())??'')+
+  '<div class="settings-inset"><h3>'+L.t('settingsSection')+'</h3>'+segment+ultGlassSegment+langSegment+(Sound?.settings(L.isEn())??'')+
   shortcut('guide',L.t('settingsGuideShortcut'),settingsIcons.book)+
   (reports().length?shortcut('report',L.t('settingsReportShortcut'),settingsIcons.report):'')+'</div>'+
   '<div class="settings-divider" aria-hidden="true"><span>☽</span><i></i><span>☾</span></div>'+
@@ -1892,7 +2143,7 @@ function feedback(e){
   if(a.ally&&kind==='ult'){
    if(a.id==='hunter')motionSheet(hunterRainRelease);
    let played=false;
-   if(!inRosterUlt.has(a.id)&&!still&&Stage?.mode==='webgl'){
+   if(ultStageGlass&&!inRosterUlt.has(a.id)&&!still&&Stage?.mode==='webgl'){
     const slotEl=document.querySelectorAll('.slot')[a.key];
     const cache=a.id==='swordsman'?'?proportion2':'';
     played=Stage.playUltimateCard({
@@ -2338,6 +2589,7 @@ function sync(){
   }
  }
  const board=A.querySelector('.board');if(board)PaperBattleInk.draw(board,visual,lessMotion.matches,Stage?.quality==='low');
+ syncBuildHudVitals();
  document.getElementById('time').textContent=Math.floor(b.time/60)+':'+String(Math.floor(b.time%60)).padStart(2,'0')+(b.time>=45?L.t('battleSuddenDeath'):'');
 }
 function loop(now){
@@ -2426,6 +2678,7 @@ function refreshLocaleUI(){
    if(lrep)lrep.textContent=L.t('lossReport');
    if(lret)lret.textContent=L.t('lossRetry');
   }
+  syncBuildHud();
   sync();
   return;
  }
@@ -2440,6 +2693,7 @@ function refreshLocaleUI(){
  }else if(r.phase==='deploy')showStage(false);
  else if(r.phase==='end')render();
  else cards();
+ syncBuildHud();
  if(D.open)Stage?.pause();
 }
 function put(cell){
@@ -2463,6 +2717,7 @@ function clickDeployCell(cell){
 }
 D.addEventListener('change',e=>{if(e.target.id==='report-index'){reportView(+e.target.value);D.querySelector('#report-index')?.focus()}});
 document.addEventListener('click',e=>{
+ if(buildPopoverPinned&&!e.target.closest?.('#build-hud,#build-popover'))hideBuildPopover();
  if(draggedAt>=0&&performance.now()-draggedAt<120)return;
  const cmd=e.target.closest('[data-cmd]')?.dataset.cmd;if(!cmd)return;
  const [action,id,extra]=cmd.split(':');
@@ -2486,11 +2741,6 @@ document.addEventListener('click',e=>{
    D.querySelector('[data-cmd="preview-rank:'+id+':'+lv+'"]')?.focus({preventScroll:true});
    break;
   }
-  case 'deploy-bio':{
-   const member=selected?r?.party?.find(p=>p.id===selected):null;
-   if(member)popup(info(member.id,member.skills,{run:r}));
-   break;
-  }
   case 'depart':
   case 'start':departFromTavern();break;
   case 'skip-depart':finishDeparture();break;
@@ -2508,12 +2758,7 @@ document.addEventListener('click',e=>{
   case 'choose':if(P.choose(r,+id)){selected=null;render()}break;
   case 'cell':clickDeployCell(+id);break;
   case 'field-hero':pickDeployHero(id);break;
-  case 'slot':if(!A.querySelector('.battle')){pickDeployHero(id);break}
-  case 'bio':{
-   const member=r?.party?.find(p=>p.id===id);
-   if(member)popup(info(id,member.skills,{run:r,unit:b?.units?.find(q=>q.ally&&!q.summon&&q.id===id)}));
-   break;
-  }
+  case 'slot':if(!A.querySelector('.battle'))pickDeployHero(id);break;
   case 'fight':if(r?.phase==='deploy'&&!A.querySelector('.battle')){selected=null;showStage(true)}break;
   case 'pause':paused=!paused;e.target.textContent=paused?L.t('battleResume'):L.t('battlePause');A.querySelector('.battle')?.classList.toggle('is-paused',paused);if(paused){Stage?.pause();cancelAnimationFrame(tick)}else resumeClock();break;
   case 'speed':speed=speed===1?2:speed===2?3:1;e.target.textContent='×'+speed;Stage?.setSpeed(speed);break;
@@ -2524,6 +2769,14 @@ document.addEventListener('click',e=>{
    if(Stage.quality!==id)Stage.setQuality(id);
    try{localStorage.setItem(qualityKey,Stage.quality)}catch{}
    for(const button of D.querySelectorAll('[data-cmd^="stage-quality:"]'))button.setAttribute('aria-pressed',String(button.dataset.cmd==='stage-quality:'+Stage.quality));
+   break;
+  }
+  case 'ult-glass':{
+   if(!['on','off'].includes(id))break;
+   ultStageGlass=id==='on';
+   try{localStorage.setItem(ultGlassKey,id)}catch{}
+   if(!ultStageGlass){Stage?.cancelTransition?.();webglUlts.clear();}
+   for(const button of D.querySelectorAll('[data-cmd^="ult-glass:"]'))button.setAttribute('aria-pressed',String(button.dataset.cmd==='ult-glass:'+id));
    break;
   }
   case 'set-lang':{
