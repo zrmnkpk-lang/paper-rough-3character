@@ -167,7 +167,8 @@ const PaperHeroBudget=(()=>{
  const redesignGrowth=l=>[.8,1,4/3,5/3,2,2][level(l)];
  // Three-target damage tier, established when authoring the spell; live hits never reweight it.
  const emberBurnRatio=(l,kind)=>dotPremium(rules.emberBurnSeconds)*(kind==='basic'?factors[level(l)]:.20*redesignGrowth(l));
- const emberOrbDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*factors[level(l)];
+ // Guaranteed targeted projectiles have a lower base than ground AoE.
+ const emberOrbDamage=l=>1.5*factors[level(l)];
  const emberWaveDamage=l=>EFFECT_BUDGET.ultimate*(2/3)*factors[level(l)];
  const hunterPierceDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*factors[level(l)]-(level(l)===5?rules.hunterPierceStun*EFFECT_BUDGET.stun:0);
  const hunterRainDamage=l=>EFFECT_BUDGET.ultimate/rules.hunterArrowCount*factors[level(l)]/(level(l)===5?1+rules.hunterCapCrit*(duo.critMultiplier-1):1);
