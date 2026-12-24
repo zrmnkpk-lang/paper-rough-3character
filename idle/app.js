@@ -164,7 +164,8 @@ const sniperReleaseMuzzle=Object.freeze({x:398/512,y:122/320});
 const sniperAimMuzzles=Object.freeze([[333,224],[359,136],[376,125]].map(([x,y])=>Object.freeze({x:x/512,y:y/320})));
 const basicAtlas=id=>PaperDuo.frame(id,'basic',0)?.src||'assets/heroes/'+id+'-basic.webp';
 const castArt=(id,kind)=>PaperDuo.frame(id,kind,0)?.src;
-function castReady(f){return f&&motionIsReady(motionImages.get(f.src)||motionSheet(f.src))?f:null;}
+function validHeroSheet(f,img){return !!(f&&motionIsReady(img)&&img.naturalWidth===512*f.cols&&img.naturalHeight===320*f.rows);}
+function castReady(f){return f&&validHeroSheet(f,motionImages.get(f.src)||motionSheet(f.src))?f:null;}
 const walkAtlas=id=>PaperDuo.frame(id,'walk',0)?.src;
 const frostHoldAtlas='assets/heroes/frostmage-ult-channel.webp?v=1';
 const frostTimes=new WeakMap();
@@ -203,7 +204,7 @@ function warmTavern(){
  if(!lessMotion.matches)for(const id of new Set([...squadPicks,focusedHero]))if(id)motionSheet(walkAtlas(id),'low');
 }
 const warmAtlas=(ids,source)=>ids.map(id=>{const img=new Image;img.decoding='async';img.src=source(id);return img});
-const bookPreloaded=warmAtlas(['desk-bg.webp?v=desk-remaster1','book-cover-traveler.webp','book-cover-traveler-en.webp','interface-ui/wax-seal-ring.webp?v=1','interface-ui/guide-parchment-note.webp?v=3','interface-ui/settings-watch.webp?v=1','interface-ui/loading-tip-note.webp?v=1','interface-ui/loading-bar-frame.webp?v=1','interface-ui/loading-bar-fill.webp?v=1','interface-ui/loading-bar-spark.webp?v=1','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-room.webp','popup-tavern-bar.webp','tavern-keeper.webp?v=2','loading-book-spread.webp?v=2','vista-woods.webp'],f=>'assets/'+f);
+const bookPreloaded=warmAtlas(['desk-bg.webp?v=desk-remaster1','book-cover-traveler.webp',...(EN?['book-cover-traveler-en.webp']:[]),'interface-ui/wax-seal-ring.webp?v=1','interface-ui/guide-parchment-note.webp?v=3','interface-ui/settings-watch.webp?v=1','interface-ui/loading-tip-note.webp?v=1','interface-ui/loading-bar-frame.webp?v=1','interface-ui/loading-bar-fill.webp?v=1','interface-ui/loading-bar-spark.webp?v=1','book-open-shell.webp','spread-forest-art.webp','popup-pine-left.webp','popup-pine-right.webp','tavern-building.webp','spread-tavern-room.webp','popup-tavern-bar.webp','tavern-keeper.webp?v=2','loading-book-spread.webp?v=2','vista-woods.webp'],f=>'assets/'+f);
 if(window.PaperTurn)PaperTurn.preload(['assets/spread-forest-art.webp','assets/tavern-building.webp','assets/spread-tavern-room.webp','assets/popup-tavern-bar.webp','assets/loading-book-spread.webp']);
 const keeperQuotes=Object.freeze({
  frostmage:'「<strong>冰法师塞蕾娜</strong>？她的霜镜魔法可帮了我大忙——大热天连冰窖都省了，弹指就能帮我冻冻酒杯！」',
@@ -552,7 +553,7 @@ function collectBattlePreloadUrls(next){
   urls.add(atlas(p.id));
   urls.add(basicAtlas(p.id));
   for(const kind of ['skill','ult']){const src=castArt(p.id,kind);if(src)urls.add(src);}
-  const walk=walkAtlas(p.id);if(walk)urls.add(walk);
+  const walk=!lessMotion.matches&&walkAtlas(p.id);if(walk)urls.add(walk);
   urls.add('assets/battle-portraits/'+p.id+'-normal.webp'+cache);
   urls.add('assets/battle-portraits/'+p.id+'-ultimate.webp'+cache);
  }
@@ -673,12 +674,13 @@ function departFromTavern(){
  sec.querySelectorAll('.depart-steps').forEach(node=>{
   const id=node.parentNode.dataset.hero,times=PaperDuo.times(id,'walk');
   const img=motionSheet(walkAtlas(id)),seconds=times.at(-1);
-  const reveal=()=>{if(node.isConnected){node.classList.remove('is-waiting');node.parentNode.querySelector('.depart-standby')?.remove()}};
+  const reveal=()=>{if(validHeroSheet(PaperDuo.frame(id,'walk',0),img)&&node.isConnected){node.classList.remove('is-waiting');node.parentNode.querySelector('.depart-standby')?.remove()}};
   if(motionIsReady(img))reveal();else img.addEventListener('load',reveal,{once:true});
-  node.animate(times.map((t,k)=>({
-   offset:t/seconds,backgroundPosition:(k===times.length-1?0:100*k/(times.length-2))+'% 0',
-   easing:'steps(1,end)'
-  })),{duration:seconds*1000,iterations:Infinity,delay:-110*Number(node.parentNode.style.getPropertyValue('--i'))});
+  node.style.transformOrigin='50% 93.75%';
+  node.animate(times.map((t,k)=>{
+   const cell=k===times.length-1?0:k,[s,dx,dy]=PaperMotionRig.registration(walkAtlas(id),cell);
+   return {offset:t/seconds,backgroundPosition:100*cell/(times.length-2)+'% 0',transform:'scaleX(-1) translate('+dx/512*100+'%,'+dy/320*100+'%) scale('+s+')',easing:'steps(1,end)'};
+  }),{duration:seconds*1000,iterations:Infinity,delay:-110*Number(node.parentNode.style.getPropertyValue('--i'))});
  });
  const dioDep=sec.querySelector('.book-diorama');
  stageTurn(sec,{mode:'depart',revealAt:.62,onReveal:()=>dioDep?.classList.remove('is-folded')});
@@ -1272,10 +1274,21 @@ const alchemyPotionSpec=Object.freeze({
 // Counters stay at the leading edge; the other statuses keep their existing priority.
 const STATUS_COUNTER_ORDER=new Map(['overheat','heat','chillUntil','rum','poison','burn','stealthUntil'].map((key,i)=>[key,i]));
 function syncUnitStatuses(u,el,t){
- const active=liveStatusSpec.filter(([k])=>k==='burn'
+ // Each marked application has its own origin and deadline; sorting and the
+ // eight-slot HUD limit must not merge the underlying combat effects.
+ const markedEntries=Array.isArray(u.timed?.marked)?u.timed.marked:null;
+ const active=liveStatusSpec.filter(([k])=>k==='marked'&&markedEntries?false:k==='burn'
   ? (Number(u.burnStacks)>0||Number(u.burn)>t)
   : k==='stealthUntil'?P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)>0:Number(u[k])>t)
   .map(([k,name,asset])=>[k,L.statusLabel(k,name),asset]);
+ if(markedEntries)for(const [index,v] of markedEntries.entries()){
+  if(!(v.until>t+1e-8&&Number.isFinite(v.strength)&&v.strength>0))continue;
+  const percent=Number((v.strength*100).toFixed(2))+'%',sourceKey=String(v.sourceKey??((v.source??'legacy')+':'+(v.action??index)));
+  const caster=b?.units?.find(q=>q.key===v.source);
+  const sourceName=caster?.ally?heroName(caster.id):caster?.id?enemyTitle(caster.id):'';
+  const title=L.statusLabel('marked','易伤')+' +'+percent+(sourceName?' · '+sourceName:'');
+  active.push(['marked',title,'vulnerable',{sourceKey,percent,strength:v.strength}]);
+ }
  if(u.swordFlurry&&!(u.immune>t))active.push(['immune',L.statusLabel('immune','无敌'),'invulnerable.svg']);
  if(u.heat>0&&!(u.overheat>t))active.push(['heat',L.statusDetails.heat(u.heat,P.heroBudget.gunslinger.heatCap),'']);
  const witchStacks=Number(u.witchPoisonUntil)>t?Math.max(0,Number(u.witchPoisonStacks)||0):0,
@@ -1292,18 +1305,24 @@ function syncUnitStatuses(u,el,t){
  if(rumCount>0)active.push(['rum',L.statusDetails.rum(rumCount,rumKit.rumCap),'rum.svg']);
  const row=el.querySelector('.unit-statuses');
  const cooling=Math.max(0,Math.ceil((u.overheat||0)-t)),burnStacks=Math.max(0,Number(u.burnStacks)||0);
- const sortRank=([key])=>key==='burn'&&!burnStacks?Infinity:(STATUS_COUNTER_ORDER.get(key)??Infinity);
+ const sortRank=([key])=>key==='marked'?STATUS_COUNTER_ORDER.size:key==='burn'&&!burnStacks?Infinity:(STATUS_COUNTER_ORDER.get(key)??Infinity);
  active.sort((a,b)=>sortRank(a)===sortRank(b)?0:sortRank(a)-sortRank(b));
  const visible=active.slice(0,8);
  const stealthPercent=Math.round(P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)*100);
- const signature=L.lang()+'|'+active.map(([k])=>k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k==='overheat'?k+':'+cooling:k==='burn'?k+':'+burnStacks:k==='chillUntil'?k+':'+u.chill:k==='rum'?k+':'+rumCount:k==='poison'?k+':'+witchStacks+':'+Number(toxinAmount>0):k.startsWith('alchemy-')?k+':'+u.alchemyEffects[k.slice(8)].amount:k).join(' ');
+ const signature=L.lang()+'|'+active.map(([k,,,m])=>m?k+':'+m.sourceKey+':'+m.strength:k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k==='overheat'?k+':'+cooling:k==='burn'?k+':'+burnStacks:k==='chillUntil'?k+':'+u.chill:k==='rum'?k+':'+rumCount:k==='poison'?k+':'+witchStacks+':'+Number(toxinAmount>0):k.startsWith('alchemy-')?k+':'+u.alchemyEffects[k.slice(8)].amount:k).join(' ');
  if(row.dataset.statuses===signature)return;
  row.dataset.statuses=signature;
  row.setAttribute('aria-label',active.map(([,name])=>name).join(L.statusDetails.joinSep()));
  row.dataset.hiddenStatuses=String(active.length-visible.length);
- row.replaceChildren(...visible.map(([key,name,asset])=>{
+ row.replaceChildren(...visible.map(([key,name,asset,m])=>{
   const hasCounter=STATUS_COUNTER_ORDER.has(key)&&(key!=='burn'||burnStacks>0);
-  const badge=document.createElement(hasCounter||!asset?'span':'img');badge.dataset.status=key==='stealthUntil'?'stealth':key==='chillUntil'?'chill':key;
+  const badge=document.createElement(m||hasCounter||!asset?'span':'img');badge.dataset.status=key==='stealthUntil'?'stealth':key==='chillUntil'?'chill':key;
+  if(key==='marked'&&m){
+   badge.dataset.sourceKey=m.sourceKey;badge.title=name;badge.setAttribute('aria-label',name);badge.setAttribute('role','img');
+   const icon=document.createElement('img'),count=document.createElement('b');
+   icon.src='assets/combat-status/polished/icons/vulnerable.webp';icon.alt='';icon.draggable=false;
+   count.textContent=m.percent;badge.style.setProperty('--mark-chars',m.percent.length);badge.append(icon,count);return badge;
+  }
   if(['heat','overheat','burn'].includes(key)&&hasCounter){
    const icon=document.createElement('img'),count=document.createElement('b');
    icon.src='assets/combat-status/polished/icons/'+(key==='burn'?'burn.webp':'overheat.svg');
@@ -2038,7 +2057,13 @@ function frame(u,el,pic,sample=visual){
    drawing=PaperDuo.frame(u.id,'walk',sample-track.start);
   }else{
    track.start=null;
-   if(seq?.type==='basic')drawing=PaperDuo.frame(u.id,'basic',sample-seq.at);
+   if(seq?.type==='basic'){
+    drawing=PaperDuo.frame(u.id,'basic',sample-seq.at);
+    const im=drawing&&(motionImages.get(drawing.src)||motionSheet(drawing.src));
+    if(im?.complete&&!validHeroSheet(drawing,im)){
+     const age=sample-seq.at;drawing={src:'assets/heroes/'+u.id+'-basic.webp',cols:3,rows:1,cell:age<.15?0:age<.30?1:2,pose:age<.15?'ready':age<.30?'windup':'strike'};
+    }
+   }
    else if(seq)drawing=castReady(PaperDuo.frame(u.id,seq.type,sample-seq.at));
   }
   track.x=x;walkTracks.set(u,track);
@@ -2098,7 +2123,8 @@ function frame(u,el,pic,sample=visual){
  }
  // Keep a static paper figure until a slow request resolves, without
  // hiding the atlas box used for launch-anchor geometry.
- const ready=motionIsReady(motionImages.get(layer.dataset.src)||motionSheet(layer.dataset.src));
+ const image=motionImages.get(layer.dataset.src)||motionSheet(layer.dataset.src);
+ const ready=drawing&&PaperDuo.has(u.id)&&['walk','basic','cast-frames'].includes(sheet)?validHeroSheet({cols,rows},image):motionIsReady(image);
  layer.classList.toggle('sheet-pending',!ready);pic.classList.toggle('static-frame',ready);
  // Character scale is fixed to idle. Card enlargement and world VFX are separate.
  // A grounded preparation and forceful forward bellow; preserve the atlas pose and foot anchor.

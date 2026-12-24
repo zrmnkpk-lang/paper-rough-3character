@@ -234,7 +234,7 @@ function showZoom(id){
   fig.style.cssText='position:absolute;left:50%;bottom:6%;margin:0;width:75%;aspect-ratio:512/320;background-repeat:no-repeat;transform-origin:50% 93.75%;transform:translateX(-50%) translate(var(--rig-x,0%),var(--rig-y,0%)) scale(var(--rig-size,1))';
   view.append(fig);
   slider.type='range';slider.min='0';slider.max=String(target.timing.length-2);slider.setAttribute('aria-label','逐帧查看动作');slider.value='0';
-  lab.href='./?balance=official&skillLab=1&skillPreview='+encodeURIComponent(q.slug+'.'+(target.motionKind==='basic'?'main':target.motionKind));lab.textContent=' 实战播放 ↗';
+  lab.href=target.motionKind==='walk'?'duo-motion-review.html?mode=walk&compare=none&hero='+encodeURIComponent(q.slug):'./?balance=official&skillLab=1&skillPreview='+encodeURIComponent(q.slug+'.'+(target.motionKind==='basic'?'main':target.motionKind));lab.textContent=target.motionKind==='walk'?' 步态播放 ↗':' 实战播放 ↗';
   const draw=()=>{const n=Number(slider.value),f=PaperDuo.frame(q.slug,target.motionKind,target.timing[n]);if(!f)return;PaperMotionRig.apply(fig,f.src,f.cell);fig.style.backgroundImage='url('+JSON.stringify(f.src)+')';fig.style.backgroundSize=(f.cols*100)+'% '+(f.rows*100)+'%';fig.style.backgroundPosition=(f.cols>1?100*(f.cell%f.cols)/(f.cols-1):0)+'% '+(f.rows>1?100*Math.floor(f.cell/f.cols)/(f.rows-1):0)+'%';out.textContent='第'+(n+1)+'/'+(target.timing.length-1)+'帧 · '+target.timing[n].toFixed(2)+'秒 · '+(target.phaseLabels?.[n]||'');};
   slider.oninput=draw;m.replaceChildren(view,slider,out,lab);draw();
  }

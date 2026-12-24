@@ -440,7 +440,7 @@ const Paper = (() => {
    const live=(u.timed[kind]||[]).filter(q=>q.until>t+1e-8);
    u.timed[kind]=live;
    u[kind]=live.reduce((n,q)=>Math.max(n,q.until),0);
-   return live.reduce((n,q)=>Math.max(n,q.strength),0);
+   return kind==='marked'?live.reduce((n,q)=>n+q.strength,0):live.reduce((n,q)=>Math.max(n,q.strength),0);
   }
   function timed(kind,u,v,until,strength){
    if(!v?.hp||until<=t||!(strength>0))return;
@@ -518,7 +518,19 @@ const Paper = (() => {
    activeTaunt(v);emit('taunt',u,v,0,0,{until:v.taunt});return true;
   }
   function gift(u,v,x){if(!v?.hp)return;rage(v,x);emit('gift',u,v,x)}
-  function mark(u,v,until,amount=.18){if(!v?.hp)return;until=t+debuffDuration(u,v,until-t);timed('marked',u,v,until,amount);emit('mark',u,v,0,0,{until})}
+  function mark(u,v,until,amount=.18){
+   if(!v?.hp||!(amount>0)||until<=t)return;
+   until=t+debuffDuration(u,v,until-t);
+   // One independently timed contribution per caster and skill slot. Repeated hits
+   // of the same effect refresh only itself; distinct effects add linearly.
+   const source=u.key,slot=String(action||'basic'),sourceKey=source+':'+slot;
+   const list=(v.timed.marked||[]).filter(q=>q.until>t+clockEps);
+   const existing=list.find(q=>q.sourceKey===sourceKey);
+   if(existing){existing.strength=amount;existing.until=Math.max(existing.until,until);}
+   else list.push({source,sourceKey,action:slot,strength:amount,until});
+   v.timed.marked=list;v.marked=list.reduce((max,q)=>Math.max(max,q.until),0);
+   emit('mark',u,v,0,0,{until,strength:amount,sourceKey});
+  }
   const hardStopped=u=>!u.hp||u.stun>t||u.sleep>t||u.frozen>t;
   function stopIce(u){
    if(!u.iceChannel)return;

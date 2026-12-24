@@ -59,7 +59,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
     return out;
    });
    assert.equal(data.ready,'ready');assert.equal(data.lift,'lift');assert.equal(data.windup,'windup');assert.equal(data.release,'strike');
-   assert.equal(data.hold,'strike');assert.equal(data.recover,'recover');assert.equal(data.idle,'idle');
+   assert.equal(data.hold,await pg.evaluate(()=>PaperDuo.isNatural('hunter','basic'))?'follow-through':'strike');assert.equal(data.recover,'recover');assert.equal(data.idle,'idle');
    assert.deepEqual(['ready','windup','release','hold','idle'].map(k=>data['foe_'+k]),['ready','windup','strike','strike','idle']);
    assert.ok(!data.early&&!data.before&&!data.stillBefore&&data.gone,JSON.stringify(data));
    assert.ok(data.anchorError<1.5&&data.enemyNotCenter>1,JSON.stringify({width,mode,data}));
@@ -71,3 +71,4 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
+

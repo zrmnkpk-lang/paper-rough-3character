@@ -4,7 +4,7 @@ require('./hero-motion-registration-data.js');
 const D=globalThis.PaperMotionRegistrationData,R=require('./hero-motion-registration.js'),base=__dirname;
 assert(Object.keys(D).length===18,'all heroes must have body calibration');
 let checked=0;
-for(const [id,m] of Object.entries(D))for(const [kind,count,file] of [['basic',5,'duo-basic'],['skill',7,'skill7'],['ult',8,'ult8']]){
+for(const [id,m] of Object.entries(D))for(const [kind,count,file] of [['basic',require('./duo-motion.js').frame(id,'basic',0).cols,'duo-basic'],['skill',7,'skill7'],['ult',8,'ult8']]){
  assert.equal(m[kind].length,count,id+'.'+kind);
  for(const [i,t] of m[kind].entries()){
   assert(t.length===3&&t.every(Number.isFinite)&&t[0]>0,id+' '+kind+' '+i);
@@ -14,7 +14,7 @@ for(const [id,m] of Object.entries(D))for(const [kind,count,file] of [['basic',5
   checked++;
  }
 }
-assert.equal(checked,360);
+const duo=require('./duo-motion.js');assert.equal(checked,360+duo.ids.filter(id=>duo.isNatural(id,'basic')).length);
 assert.deepEqual(R.registration('assets/heroes/paladin-motion.webp?e1',2),[1,0,0]);
 assert.deepEqual(R.registration('assets/heroes/captain-rum-throw.webp',0),D.captain.skill[4]);
 assert.deepEqual(R.registration('assets/heroes/hunter-rain-release.webp',0),D.hunter.ult[4]);

@@ -9,7 +9,7 @@ assert.deepEqual(D.times('paladin','walk'),[0,.19,.34,.45,.64,.79,.90]);
 assert.equal(D.travel('blossom'),'hover');
 assert.equal(new Set(D.ids.map(id=>D.times(id,'walk').join(','))).size,18,'each role has its own walk timing');
 for(const id of D.ids){
- assert.deepEqual(D.times(id,'basic'),[0,.08,.15,.30,.67,.80]);
+ assert.deepEqual(D.times(id,'basic'),D.isNatural(id,'basic')?[0,.08,.15,.30,.55,.67,.80]:[0,.08,.15,.30,.67,.80]);
  for(const kind of ['basic','walk']){
   const times=D.times(id,kind);
   for(let i=0;i<times.length-1;i++){
@@ -23,14 +23,19 @@ for(const id of D.ids){
  assert.equal(D.frame(id,'walk',D.times(id,'walk').at(-1)).cell,0);
  for(const kind of ['basic','skill','ult']){
   const r=P.run(id);P.join(r,id);
-  const b=P.battle(r),[h,e]=b.units;
-  Object.assign(h,{x:2.6,y:1.75,cd:0,skill:kind==='skill'?0:99,rage:kind==='ult'?100:0});
+  const b=P.battle(r,{skipCaptainOpening:true}),[h,e]=b.units;
+  Object.assign(h,{x:2.6,y:1.75,hp:h.max*.5,cd:0,skill:kind==='skill'?0:99,rage:kind==='ult'?100:0});
   Object.assign(e,{x:3,y:1.75,cd:99,stun:99,hp:1e5,max:1e5});
   const start=coords(h);
   b.step();
   assert.ok(b.events.some(q=>q.u===h.key&&q.kind===kind),id+' '+kind+' casts');
   assert.deepEqual(coords(h),start,'no overlap shove at cast start');
-  e.x=2.6;e.y=7.1;e.stun=99;
+  // Isolate pursuit rather than the character's normal attack radius. Full-field
+  // gunslingers correctly stand still when their target merely moves a few tiles.
+  h.reach=1;h.boardReach=false;h.cd=99;h.skill=99;h.rage=0;e.x=2.6;e.y=7.1;e.stun=99;
+  // Channel, spin and invulnerable flurry own movement/release until their
+  // individual end condition; cast578-test covers those actual event clocks.
+  if(kind==='ult'&&['frostmage','bard','axeman','swordsman'].includes(id))continue;
   while(b.time+.05<h.until-1e-7){
    b.step();assert.deepEqual(coords(h),start,id+' '+kind+' pursuit during cast');assert.equal(h.walk,false);
   }
@@ -41,7 +46,7 @@ for(const id of D.ids){
 }
 for(const id of Object.keys(require('./projectile-manifest.js').heroes)){
  const anchor=art.assets('hero:'+id).find(a=>a.id==='projectile.anchor');
- assert.deepEqual([anchor.cols,anchor.cell],[5,3]);
+ assert.deepEqual([anchor.cols,anchor.cell],[D.isNatural(id,'basic')?6:5,3]);
 }
 (async()=>{
  const browser=await require('playwright').chromium.launch({executablePath:process.env.CHROME||undefined});
@@ -71,10 +76,10 @@ for(const id of Object.keys(require('./projectile-manifest.js').heroes)){
     const traces=[];
     for(const id of PaperDuo.ids){
      r=P.run(id);P.join(r,id);field(true);cancelAnimationFrame(tick);
-     await Promise.all(warmParty([id]).map(img=>img.decode()));
+     await Promise.all(warmParty([id]).map(img=>img.decode().catch(()=>{throw Error('Undecodable test source: '+img.src)})));
      const [u,e]=b.units,el=document.getElementById('u0');
      const now=t=>{visual=t;paint();sync();return el.querySelector('.motion-frame').dataset};
-     Object.assign(u,{x:2.6,y:5.8,cd:0});Object.assign(e,{x:2.6,y:-.85,stun:99,hp:1e5,max:1e5});
+     Object.assign(u,{x:2.6,y:5.8,cd:0,skill:99,rage:0,reach:1,boardReach:false});Object.assign(e,{x:2.6,y:-.85,stun:99,hp:1e5,max:1e5});
      now(0);
      const walk=[];
      for(let i=0;i<21;i++){
@@ -84,7 +89,7 @@ for(const id of Object.keys(require('./projectile-manifest.js').heroes)){
      }
      const bob=getComputedStyle(el.querySelector('.actor')).animationName;
      const flight=getComputedStyle(el.querySelector('.motion-frame')).animationName;
-     e.x=u.x;e.y=u.y-.9;b.step();b.events.forEach(feedback);
+     e.x=u.x;e.y=u.y-.9;u.cd=0;u.skill=99;u.rage=0;b.step();b.events.forEach(feedback);
      const at=b.time;
      const attack=[0,.08,.15,.30,.669,.67].map(t=>{
       const d=now(at+t);
@@ -98,14 +103,15 @@ for(const id of Object.keys(require('./projectile-manifest.js').heroes)){
    if(mode!=='reduce')assert.deepEqual(results.tavern,[['nightwatch',940,false],['hunter',700,false],['blossom',640,false],['nightwatch',940,false],['hunter',700,false],['blossom',640,false]]);
    assert.equal(results.traces.length,18);
    for(const q of results.traces){
-    assert.deepEqual(q.walk.slice(0,6),mode==='reduce'?[]:['0','1','2','3','4','5'],q.id+' walk frames');
+    const wc=D.times(q.id,'walk').length-1;assert.deepEqual(q.walk.slice(0,wc),mode==='reduce'?[]:Array.from({length:wc},(_,i)=>String(i)),q.id+' walk frames');
     assert.equal(q.bob,'none');
     if(mode!=='reduce')assert.equal(q.flight,'none',q.id+' should not add CSS bounce to the 6 drawn frames');
-    assert.deepEqual(q.attack,[[0,'ready'],[1,'lift'],[2,'windup'],[3,'strike'],[3,'strike'],[4,'recover']].map(([cell,pose])=>['basic',String(cell),pose,false,false]),q.id+' attack frames');
+    assert.deepEqual(q.attack,[[0,'ready'],[1,'lift'],[2,'windup'],[3,'strike'],D.isNatural(q.id,'basic')?[4,'follow-through']:[3,'strike'],[D.isNatural(q.id,'basic')?5:4,'recover']].map(([cell,pose])=>['basic',String(cell),pose,false,false]),q.id+' attack frames');
     assert.equal(q.idle,'idle');
    }
    assert.deepEqual(errors,[]);await p.close();
-   console.log(width,mode,'18 heroes: separate walk/flight profiles, five poses, stationary casts, lazy prefetch and game exit verified');
+   console.log(width,mode,'18 heroes: separate walk/flight profiles, six combat poses, stationary ordinary casts, lazy prefetch and game exit verified');
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
+

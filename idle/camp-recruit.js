@@ -17,12 +17,12 @@ const PaperCampRecruit=(()=>{
  }
  function paw(node,id,t){
   const frame=PaperDuo.frame(id,'walk',t),f=node.querySelector('.camp-walk');
-  if(!frame||!walkImages.get(frame.src)?.naturalWidth)return;
+  const img=frame&&walkImages.get(frame.src);if(!img||img.naturalWidth!==512*frame.cols||img.naturalHeight!==320)return;
   if(f.dataset.cell!==String(frame.cell)){
    f.style.backgroundImage='url("'+frame.src+'")';
    f.style.backgroundSize=(frame.cols*100)+'% 100%';
    f.style.backgroundPosition=(frame.cell*100/(frame.cols-1))+'% 0';
-   f.dataset.cell=frame.cell;
+   f.dataset.cell=frame.cell;PaperMotionRig.apply(f,frame.src,frame.cell);
   }
   node.dataset.walking='yes';
  }

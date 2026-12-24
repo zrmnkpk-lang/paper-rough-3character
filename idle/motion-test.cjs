@@ -111,7 +111,7 @@ const url=require('node:url').pathToFileURL(path.join(__dirname,'index.html')).h
    }
    await p.waitForFunction(()=>poseTrace.at(-1)?.pose==='idle'&&poseTrace.length>=4,null,{timeout:3500});
    const trace=await p.evaluate(()=>poseTrace);
-   assert.deepEqual(trace.map(p=>p.pose).filter((p,i)=>i||p!=='idle'),[start,mode==='basic'?'lift':null,windup,release,recovery,'idle'].filter(Boolean));
+   assert.deepEqual(trace.map(p=>p.pose).filter((p,i)=>i||p!=='idle'),[start,mode==='basic'?'lift':null,windup,release,mode==='basic'&&await p.evaluate(()=>PaperDuo.isNatural('frostmage','basic'))?'follow-through':null,recovery,'idle'].filter(Boolean));
    if(mode==='basic'){
     const rel=pose=>trace.find(p=>p.pose===pose).t-trace.find(p=>p.pose===start).t;
     assert.ok(Math.abs(rel(windup)-.15)<.07&&Math.abs(rel(release)-.30)<.07&&Math.abs(rel(recovery)-.67)<.07,JSON.stringify(trace));

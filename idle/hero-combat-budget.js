@@ -103,11 +103,12 @@ const PaperHeroBudget=(()=>{
  const axeman=Object.freeze({
   passiveCap:Object.freeze([.30,.30,.35,.40,.45,.45]),
   cleaveVulnerable:Object.freeze([.20,.20,.22,.24,.26,.30]),
-  cleaveDamage:Object.freeze(factors.map((g,l)=>{const v=[.20,.20,.22,.24,.26,.30][l];return (EFFECT_BUDGET.activeSkill*g-8*v)/(1+v)})),
+  // Authored raw 200% base; target vulnerability is applied separately before this hit.
+  cleaveDamage:rankBudget(g=>2*g),
   cleaveMarkSeconds:8,cleaveCooldown:8,
   spinRadius:1.8,spinDuration:2,spinTick:.5,
   // Fixed 3+ target preset divided over four strikes. At Lv5, kill chaining is paid instead of raising every strike.
-  spinDamage:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*(2/3)/4*(l===5?2:g)*channelPremium(2))),spinKillBonus:.20
+  spinDamage:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*(2/3)/4*(l===5?2:g)*dotPremium(2))),spinKillBonus:.20
  });
  const witchdoctor=Object.freeze({
   dotBonus:.35,poisonTick:1,poisonDuration:6,poisonCapDuration:8,

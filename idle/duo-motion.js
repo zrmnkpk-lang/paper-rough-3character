@@ -4,6 +4,10 @@
 const PaperDuo=(()=>{
  const swings=['ready','lift','windup','strike','recover'];
  const attack=Object.freeze({times:Object.freeze([0,.08,.15,.30,.67,.80]),poses:swings,labels:['起手','蓄势','前摇','出手','收势']});
+ // Populated at release from individually decoded source sheets; a hero may still use legacy art.
+ const natural=/* NATURAL */{"basic":["alchemist","axeman","bard","blossom","captain","cleric","druid","ember","frostmage","gunslinger","hunter","nightwatch","paladin","stormcaller","swordsman","tinkerer","warden","witchdoctor"],"skill":["alchemist","axeman","bard","blossom","captain","cleric","druid","ember","frostmage","gunslinger","hunter","nightwatch","paladin","stormcaller","swordsman","tinkerer","warden","witchdoctor"],"ult":["alchemist","axeman","bard","blossom","captain","cleric","druid","ember","frostmage","gunslinger","hunter","nightwatch","paladin","stormcaller","swordsman","tinkerer","warden","witchdoctor"],"walk":{"warden":{"times":[0,0.15,0.31,0.47,0.63],"labels":["左脚触地","轻换重心","右脚触地","收步换重"],"note":"短步警戒，膝部微屈，刀不离身"},"druid":{"times":[0,0.18,0.3,0.44,0.62,0.74,0.88],"labels":["前脚接地","脚掌承重","迈步过脚","后脚接地","稳身换重","收步过脚"],"note":"保持角色站姿，脚步自然交替"},"witchdoctor":{"times":[0,0.15,0.25,0.39,0.54,0.64,0.78],"labels":["拄杖落步","缓移重心","脚尖过步","换脚着地","收杖移重","后跟离地"],"note":"轻拄蛇杖，重心随步缓移，不高抬腿"},"stormcaller":{"times":[0,0.12,0.21,0.34,0.46,0.55,0.68],"labels":["前脚接地","脚掌承重","迈步过脚","后脚接地","稳身换重","收步过脚"],"note":"保持角色站姿，脚步自然交替"},"captain":{"times":[0,0.2,0.32,0.47,0.64,0.76,0.91],"labels":["前脚接地","脚掌承重","迈步过脚","后脚接地","稳身换重","收步过脚"],"note":"保持角色站姿，脚步自然交替"},"bard":{"times":[0,0.14,0.24,0.38,0.52,0.62,0.76],"labels":["脚跟着地","轻移重心","脚尖过步","换脚着地","琴身随步","自然并步"],"note":"持琴自然走步，膝盖不过度抬高"},"hunter":{"times":[0,0.12,0.21,0.35,0.47,0.56,0.7],"labels":["前脚落地","重心前移","迈步换脚","后脚着地","轻步承重","收弓过步"],"note":"持弓巡视，直立微屈膝"},"alchemist":{"times":[0,0.14,0.26,0.35,0.5,0.61,0.74],"labels":["前脚接地","脚掌承重","迈步过脚","后脚接地","稳身换重","收步过脚"],"note":"保持角色站姿，脚步自然交替"}}}/* END NATURAL */;
+ const isNatural=(id,kind)=>kind==='walk'?Object.hasOwn(natural.walk,id):natural[kind]?.includes(id);
+ const attackSix=Object.freeze({times:Object.freeze([0,.08,.15,.30,.55,.67,.80]),poses:['ready','lift','windup','strike','follow-through','recover'],labels:['起手','蓄力','前摇','出手','随势','收势']});
  const steps=['walk-contact','walk-load','walk-pass','walk-contact-back','walk-load-back','walk-pass-back'];
  const guard=['guard-plant','guard-weight','guard-slide','guard-plant-back','guard-weight-back','guard-slide-back'];
  const wings=['hover-rise','hover-upstroke','hover-rest','hover-downstroke','hover-dip','hover-gather'];
@@ -32,11 +36,15 @@ const PaperDuo=(()=>{
  const ids=Object.freeze(Object.keys(walks));
  const sheets=new Map();
  for(const id of ids){
-  const [times,labels,note,poses=steps]=walks[id];
+  let [times,labels,note,poses=steps]=walks[id];
+  if(isNatural(id,'walk')){
+   const meta=natural.walk[id];times=meta.times;labels=meta.labels;note=meta.note;
+   poses=meta.poses||times.slice(0,-1).map((_,j)=>'walk-step-'+j);
+  }
   const walk={times:Object.freeze(times),poses,labels:labels.length===3?[...labels,...labels]:labels,note};
-  for(const [kind,plan] of [['basic',attack],['walk',walk]]){
+  for(const [kind,plan] of [['basic',isNatural(id,'basic')?attackSix:attack],['walk',walk]]){
    const old=id==='ember'||id==='paladin';
-   const version=old?(id==='paladin'&&kind==='walk'?'duo2':'duo1'):'allmotion1';
+   const version=isNatural(id,kind)?'natural678a':old?(id==='paladin'&&kind==='walk'?'duo2':'duo1'):'allmotion1';
    const src='assets/heroes/'+id+'-duo-'+kind+'.webp?v='+version;
    const frames=plan.poses.map((pose,cell)=>Object.freeze({src,cols:plan.poses.length,rows:1,cell,pose}));
    sheets.set(id+':'+kind,{...plan,labels:Object.freeze(plan.labels),frames});
@@ -51,7 +59,7 @@ const PaperDuo=(()=>{
  };
  for(const [kind,spec] of Object.entries(castPlans))for(const id of shipped[kind]){
   if(!ids.includes(id))throw Error('Unknown motion id: '+id);
-  const cols=spec.poses.length,src='assets/heroes/'+id+'-'+kind+cols+'.webp?v=cast578a';
+  const cols=spec.poses.length,src='assets/heroes/'+id+'-'+kind+cols+'.webp?v='+(isNatural(id,kind)?'natural678a':'cast578a');
   let times=[...spec.times],poses=[...spec.poses];
   if(kind==='skill'&&['captain','swordsman','witchdoctor','bard','alchemist'].includes(id))times[3]=.44;
   if(kind==='skill'&&id==='axeman')times[3]=.46;
@@ -98,7 +106,7 @@ const PaperDuo=(()=>{
  }
  const get=(id,kind)=>sheets.get(id+':'+kind);
  return Object.freeze({
-  ids,held,has:id=>Object.hasOwn(walks,id),travel:id=>id==='blossom'?'hover':'walk',
+  ids,held,isNatural,has:id=>Object.hasOwn(walks,id),travel:id=>id==='blossom'?'hover':'walk',
   times:(id,kind)=>get(id,kind)?.times,phaseLabels:(id,kind)=>get(id,kind)?.labels,
   description:id=>get(id,'walk')?.note,frame
  });

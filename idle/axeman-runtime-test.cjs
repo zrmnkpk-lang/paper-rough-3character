@@ -27,7 +27,7 @@ for(const lead of ['cleric','axeman']){
  const impact=run(.55),mark=impact.findIndex(e=>e.kind==='mark'),hit=impact.findIndex(e=>e.kind==='hit');
  a.ok(mark>=0&&hit>mark,'vulnerability applies before the actual hit');
  near(impact[mark].until-impact[mark].at,8);
- const damage=u.power*((3.75-8*.2)/1.2)*1.15*1.2*(lead==='axeman'?1.3:1);
+ const damage=u.power*(2*1.25)*1.15*1.2*(lead==='axeman'?1.3:1);
  near(q.max-q.hp,damage,'current cleave benefits from its own new vulnerability');
  near(u.hp-pre,damage*.15,'small skill life steal');a.equal(foes[1].hp,foes[1].max);
 }
@@ -52,8 +52,8 @@ for(const lead of ['cleric','axeman']){
  const start=cast('ult').find(e=>e.kind==='axeSpin'),events=run(2.15);
  const ticks=events.filter(e=>e.kind==='axeSpinTick'),hits=events.filter(e=>e.kind==='hit'&&e.v===foes[1].key);
  a.deepEqual(ticks.map(e=>e.bonus),[0,.2,.2,.2]);a.equal(hits.length,4);
- a.equal(hits[0].amount,Math.round(u.power*(4/3)*2*1.45*1.16));
- a.ok(hits.slice(1).every(e=>e.amount===Math.round(u.power*(4/3)*2*1.45*1.16*1.2)));
+ a.equal(hits[0].amount,Math.round(u.power*(4/3)*2*1.45*1.10));
+ a.ok(hits.slice(1).every(e=>e.amount===Math.round(u.power*(4/3)*2*1.45*1.10*1.2)));
  a.ok(!events.some(e=>e.kind==='hit'&&e.v===foes[2].key));
  near(u.x,x);near(u.y,y);near(events.find(e=>e.kind==='axeSpinEnd').at-start.at,2);
 }

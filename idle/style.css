@@ -2262,6 +2262,12 @@ body.stage-webgl .scene .board{z-index:6}
  color:#fff3cf;background:#21180f;border-radius:2px;padding:0 1px;
  text-shadow:0 0 2px #000;font-variant-numeric:tabular-nums;
 }
+.unit em.unit-statuses>span[data-source-key]{
+ --mark-font:clamp(7px,1.15vmin,10px);
+ --mark-w:max(var(--status-side),calc(var(--mark-chars) * var(--mark-font) * .62 + 3px));
+ width:var(--mark-w);flex-basis:var(--mark-w);text-align:center
+}
+.unit em.unit-statuses>span[data-source-key] b{font-size:var(--mark-font);background:#371628;color:#ffe3dc;right:0;white-space:nowrap}
 .unit em.unit-statuses [data-status=chill] b {color:#dcfaff;}
 .unit em.unit-statuses [data-status=overheat] b {color:#ffc994;background:#512008;}
 .live-skill-art {position:absolute;pointer-events:none;z-index:93;display:block;width:clamp(48px,16cqh,130px);aspect-ratio:1.2;transform:translate(-50%,-50%);background:var(--live-skill-image) center/contain no-repeat;}

@@ -12,7 +12,7 @@
  const ms = seconds => Math.round(seconds * 1000);
  const stamp = t => (Math.floor(t / 10 + 1e-7) / 100).toFixed(2);
  const eps = 1e-5, videoSpan = 2400;
- const basicLabels = ['起手','蓄势','前挥','出手','收势'];
+ const basicLabels = ['起手','蓄力','前摇','出手','随势','收势'];
  const walkLabels = ['落脚','承重','过步','落脚','承重','过步'];
  const moveLabels = {walk:'步行',hover:'悬飞'};
  let left, right, mode, plans = [], phaseButtons = [], shown = [];
@@ -250,7 +250,7 @@
    ? (combined ? '移动对照' : moveLabels[plans[0].travel] + ' · ' + plans[0].points.length + ' 帧')
    : ({basic:'普攻',skill:'小技能',ult:'终结技'}[mode]||'动作') + ' · ' + plans[0].points.length + ' 帧';
   defaultHint = walk ? (combined ? '各自循环 · ' + stamp(span) + ' 秒观察窗' : stamp(span) + ' 秒循环')
-   : mode==='basic' ? stamp(plans[0].points[3]) + ' 秒出手 · ' + stamp(plans[0].points[4]) + ' 秒收势' : (mode==='ult'&&['frostmage','bard','axeman','swordsman'].includes(left)?'专属分镜；实战保留真实引导、旋转或闪斩时序':'按角色真实出手节奏播放 · '+stamp(span)+' 秒');
+   : mode==='basic' ? stamp(plans[0].points[3]) + ' 秒出手 · ' + (plans[0].points.length===6?stamp(plans[0].points[4])+' 秒随势 · ':'') + stamp(plans[0].points.at(-1)) + ' 秒收势' : (mode==='ult'&&['frostmage','bard','axeman','swordsman'].includes(left)?'专属分镜；实战保留真实引导、旋转或闪斩时序':'按角色真实出手节奏播放 · '+stamp(span)+' 秒');
 
   const sources = new Set(walk ? [] : plans.map(p => idleFrame(p.id).src));
   renderRows(sources);

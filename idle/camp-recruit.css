@@ -10,7 +10,10 @@
 @keyframes camp-glow{0%,27%{opacity:.70}52%{opacity:.95}72%{opacity:.75}100%{opacity:1}}
 .camp-pine{z-index:98;position:absolute;pointer-events:none;width:15%;max-height:47%;object-fit:contain;object-position:bottom;filter:brightness(.52) saturate(.79) drop-shadow(2px 7px 3px #09101398);}
 .camp-pine-left{left:1.5%;bottom:12%;}
-.camp-pine-right{right:1.45%;bottom:15%;width:10.5%;}
+/* Right-hand scenery is on a separate scenery plane. Party members are
+   depth sorted by their feet (~57–85), including during the join animation;
+   no right-side prop may render over a member, on any screen size. */
+.camp-pine-right{z-index:4;right:1.45%;bottom:15%;width:10.5%;}
 .camp-fire{position:absolute;z-index:73;left:74.6%;top:74%;width:clamp(72px,14cqw,158px);aspect-ratio:1;transform:translate(-50%,-72%);pointer-events:none;}
 .camp-fire canvas,.camp-logs{position:absolute;left:0;width:100%;height:auto;}
 .camp-logs{bottom:0;filter:drop-shadow(0 3px 4px #3a180e);opacity:.96;}
@@ -26,7 +29,7 @@
 .camp-ally .camp-body>img{filter:sepia(.14) drop-shadow(0 0 4px #ff964f7e) drop-shadow(0 3px 2px #171010bf);}
 .camp-ally:nth-child(2n) .camp-body>img{transform:scaleX(-1);}
 .camp-shadow{position:absolute;bottom:-1%;left:4%;width:100%;height:13%;background:radial-gradient(ellipse,#13121ca9 0%,#10101868 45%,#10101800 71%);transform:rotate(-8deg) translateX(-8%);}
-.camp-walk{display:none;position:absolute;left:50%;bottom:-7%;height:111%;aspect-ratio:1.6;transform:translateX(-50%);background-repeat:no-repeat;filter:drop-shadow(0 4px 2px #0b101b7d);}
+.camp-walk{display:none;position:absolute;left:50%;bottom:-7%;height:111%;aspect-ratio:1.6;transform-origin:50% 93.75%;transform:translateX(-50%) translate(var(--rig-x,0%),var(--rig-y,0%)) scale(var(--rig-size,1));background-repeat:no-repeat;filter:drop-shadow(0 4px 2px #0b101b7d);}
 .camp-person[data-walking=yes] .camp-walk{display:block;}
 .camp-person[data-walking=yes] .camp-body>img{visibility:hidden;}
 .camp-candidate:not(:disabled):is(:hover,:focus-visible){z-index:125;}
@@ -99,18 +102,18 @@ html[data-lang="en"] .camp-ally .camp-tag strong{font-size:clamp(9px,.95cqw,13px
 /* Paper foreground props use the same foot anchor as actors; the whole paper
    base rests on the grass, not outside the page edge. */
 .camp-book:not([data-camp-theme="town"]) .camp-pine-left{width:14%;left:17%;top:82%;bottom:auto;transform:translate(-50%,-100%)}
-.camp-book:not([data-camp-theme="town"]) .camp-pine-right{width:12%;right:auto;left:84%;top:81%;bottom:auto;transform:translate(-50%,-100%)}
+.camp-book:not([data-camp-theme="town"]) .camp-pine-right{width:8.5%;right:auto;left:88.1%;top:80%;bottom:auto;transform:translate(-50%,-100%)}
 
 .camp-book[data-camp-theme="town"] .camp-leaf{background-image:linear-gradient(90deg,#20213533,#35332911 44%,#11131c61 50%,#9e8d7111 51%,#2e282f22 78%,#25213677),linear-gradient(0deg,#12141b9f 1%,#19202611 72%),var(--event-background)}
 .camp-book[data-camp-theme="town"] .camp-pine{width:19%;max-height:44%;filter:brightness(.8) saturate(.88) drop-shadow(2px 7px 3px #13101998)}
 .camp-book[data-camp-theme="town"] .camp-pine-left{left:.6%;bottom:12%}
-.camp-book[data-camp-theme="town"] .camp-pine-right{width:14%;right:.4%;bottom:13%}
+.camp-book[data-camp-theme="town"] .camp-pine-right{width:11%;right:.4%;bottom:13%}
 @media(max-width:620px) and (orientation:portrait){
  .camp-book:not([data-camp-theme="town"]) .camp-pine-left{width:16%;left:17%;top:82%}
- .camp-book:not([data-camp-theme="town"]) .camp-pine-right{width:13%;left:84%;top:81%}
+ .camp-book:not([data-camp-theme="town"]) .camp-pine-right{width:9%;left:87.7%;top:80%}
  .camp-book[data-camp-theme="forest"] .camp-leaf{background-size:100% 100%,100% 100%,100% 100%}
  .camp-book[data-camp-theme="town"] .camp-pine-left{width:22%;left:0}
- .camp-book[data-camp-theme="town"] .camp-pine-right{width:17%;right:0}
+ .camp-book[data-camp-theme="town"] .camp-pine-right{width:11%;right:0}
 }
 
 .camp-canopy{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;clip-path:polygon(15% 5%,27% 3.5%,38% 1.8%,46% 3.4%,50% 7.1%,54% 3.4%,62% 1.8%,73% 3.5%,85% 5%,91.4% 86%,81% 86.3%,72% 84.5%,61% 83.7%,54% 85.4%,50% 89.2%,46% 85.4%,39% 84.5%,28% 84.5%,19% 86.3%,8.6% 86%)}
