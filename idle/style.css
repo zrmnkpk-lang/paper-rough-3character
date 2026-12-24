@@ -202,7 +202,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 .shelf .card-face{height:calc(100% - 13px)}
 .finale .card-face{height:100%}
-.friend .motion-frame:is([data-motion="windup"],[data-motion="skill-windup"]){
+.friend .motion-frame[data-sheet="motion"]:is([data-motion="windup"],[data-motion="skill-windup"]){
  filter:drop-shadow(1px 3px 1px #23160f6b) drop-shadow(0 0 3px #ffd48c68);
  --recover-lean:-2deg;
 }
@@ -239,7 +239,7 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 .paper-fx.ground[data-intensity="2"]{filter:drop-shadow(0 0 4px var(--ink))}
 .scene .slot.ulting .card-face img{filter:drop-shadow(0 0 3px #ffedaf) drop-shadow(0 0 13px rgb(255 182 63 / var(--cast-shine)))}
 @media(prefers-reduced-motion:reduce){
- .friend .motion-frame:is([data-motion="windup"],[data-motion="skill-windup"]){--recover-lean:0deg}
+ .friend .motion-frame[data-sheet="motion"]:is([data-motion="windup"],[data-motion="skill-windup"]){--recover-lean:0deg}
  .scene .slot.ulting .card-face img{filter:drop-shadow(0 0 5px #f7ce76)}
 }
 .scene .controls #hint{white-space:nowrap;max-width:70vw}
@@ -272,13 +272,8 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 }
 
 
-/* The assassin slides into the rising finish visually; combat coordinates stay unchanged. */
-@media(prefers-reduced-motion:no-preference){
- .friend[data-hero="warden"] .motion-frame[data-sheet="basic"][data-motion="windup"]{translate:calc(1.1cqh * var(--facing,1)) 0}
- .friend[data-hero="warden"] .motion-frame[data-sheet="basic"][data-motion="strike"]{translate:calc(3.6cqh * var(--facing,1)) 0}
-}
-
-
+/* Assassin's displacement is already painted into a calibrated pose.
+ * No extra translate or viewport-relative lunge is added to the root. */
 /* Chapter 2 only: lift the plane as a unit, without changing its height or grid spacing. */
 .scene.ch1 .board{
  --city-lift:clamp(14px,4dvh,42px);

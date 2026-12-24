@@ -154,7 +154,7 @@ function swordPose(cast,beat){let seed=(Math.imul((cast||1),0x9e3779b1)^Math.imu
 // These casts already have a full battlefield performance; the banner stays
 // in the roster so it cannot cover the volley, shields or the start of a storm.
 const inRosterUlt=new Set(['frostmage','hunter','captain','cleric','paladin']);
-let visual=0,acting=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map,ultCards=new Map;
+let visual=0,acting=new Map,recovering=new Map,scheduled=[],present=[],shown=[],endAt=null,strikes=new Map,ultCards=new Map;
 const atlas=id=>'assets/heroes/'+id+'-motion.webp?e1';
 const hunterRainRelease='assets/heroes/hunter-rain-release.webp?v=1';
 const hunterUpBow=Object.freeze({x:333/512,y:78/320}),hunterFollowBow=Object.freeze({x:333/512,y:69/320});
@@ -976,7 +976,7 @@ function field(fight=false){
  Stage?.preload(battleAssets);
  b=P.battle(r,{preview:!fight,skipCaptainOpening:Boolean(skillPreview)});paused=false;
  if(fight)Sound?.prime(b.units,P.enemies.cards);
- visual=0;PaperWindKnockMotion.clear();acting.clear();strikes.clear();ultCards.clear();webglUlts.clear();swordGhostUntil.clear();captainThrows.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
+ visual=0;PaperWindKnockMotion.clear();acting.clear();recovering.clear();strikes.clear();ultCards.clear();webglUlts.clear();swordGhostUntil.clear();captainThrows.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(fight||!r.party.some(p=>p.id===selected))selected=null;
  const cells=P.cells.map(c=>{
   const side=c.neutral?'neutral':c.ally?'ally':'enemy';
@@ -1398,7 +1398,7 @@ function liveBattleEffect(draw,a,q,e){
   }
   if(kind==='ice-field-tick'){target('ice-field-tick',.50,{follow:false});return true;}
   if(kind==='ice-field-end'){
-   if(acting.get(a.key)?.type==='ult')acting.delete(a.key);
+   endCastMotion(a,e);
    return true;
   }
   if(kind==='hit'&&['skill','ult'].includes(action))return true;
@@ -1574,7 +1574,7 @@ function feedback(e){
   return;
  }
  if(kind==='swordFlurryEnd'){
-  if(acting.get(a.key)?.type==='ult')acting.delete(a.key);
+  endCastMotion(a,e);
   return;
  }
  if(kind==='bardChord'){
@@ -1584,7 +1584,7 @@ function feedback(e){
   return;
  }
  if(kind==='bardChordEnd'){
-  if(acting.get(a.key)?.type==='ult')acting.delete(a.key);
+  endCastMotion(a,e);
   ink('bard-chord-coda',a,e.interrupted?.32:.64,{p:xy(e.src),follow:false,bonus:e.interrupted?1:0},at);
   return;
  }
@@ -1644,7 +1644,7 @@ function feedback(e){
   ink('axe-spin-tick',a,.46,{p:xy(e.src),radius:e.radius,bonus:e.bonus,follow:false},at);return;
  }
  if(kind==='axeSpinEnd'){
-  if(acting.get(a.key)?.type==='ult')acting.delete(a.key);
+  endCastMotion(a,e);
   return;
  }
  if(kind==='axeLifesteal'){
@@ -1814,7 +1814,7 @@ function feedback(e){
   return;
  }
  if(kind==='firewave'){
-  const p=xy(e.src),end=xy(e.dst),worldWidth=Number(e.width)||4;
+  const p=xy(e.src),end=xy(e.dst),worldWidth=Number(e.width)||P.heroBudget.rules.emberWaveWidth;
   const span=Math.abs(xy({x:e.src.x+worldWidth,y:e.src.y})[1]-p[1]);
   scheduled.push({at:startAt,draw:t=>PaperEmberWave.attach(board,'wave',t,{...emberOpt,src:p,dst:end,width:span,seconds:Number(e.travel)>0?Number(e.travel):.62})});
   return;
@@ -1832,7 +1832,21 @@ function feedback(e){
   return;
  }
  if(['basic','skill','ult'].includes(kind)){
-  if(a.ally||kind==='basic')acting.set(a.key,{type:kind,at,dir:xy(e.src)[0]>where[0]?-1:1});
+  if(a.ally||kind==='basic'){
+   // Self-aimed support skills must NOT face right by comparing a position
+   // against itself. Preserve the direction of attack/locomotion.
+   const layer=document.querySelector('#u'+a.key+' .motion-frame');
+   const aim=Math.sign(where[0]-xy(e.src)[0]);
+   const dir=aim||Number(layer?.dataset.facing)||-Math.sign(a.facingY)||1;
+   const old=acting.get(a.key),oldPlaying=old&&at<old.at+PM.duration(old.type)-1e-7;
+   const periodicGuard=a.ally&&a.id==='paladin'&&kind==='skill'&&a.key===q.key;
+   // Paladin's periodic self-shield is an innate proc, with no movement lock.
+   // It must not replace an actual sword swing or visually stride while casting.
+   if(periodicGuard&&a.walk){/* the shield VFX still plays at full strength */}
+   else if(!(periodicGuard&&oldPlaying)){
+    recovering.delete(a.key);acting.set(a.key,{type:kind,at,dir});
+   }
+  }
   // Telegraph on the caster, never on the action's provisional aim unit.
   if(!a.ally&&kind==='ult'){
    const cue=window.PaperEnemyUltimateInk?.selector(P.enemies.cards[a.id],'wind');
@@ -2032,8 +2046,24 @@ function paint(){
  scheduled=pending;
  present=present.filter(p=>{if(visual>=p.end){p.a.cancel();p.node.remove();return false}p.a.currentTime=(visual-p.t)*1000;return true});
 }
+function visuallyStopped(u){return u.hp<=0||u.frozen>b.time||u.stun>b.time||u.sleep>b.time;}
+function endCastMotion(u,event){
+ const active=acting.get(u.key);
+ if(active?.type==='ult')acting.delete(u.key);
+ recovering.delete(u.key);
+ if(event.interrupted||visuallyStopped(u)||active&&active.type!=='ult')return;
+ const layer=document.querySelector('#u'+u.key+' .motion-frame');
+ const dir=active?.dir||Number(layer?.dataset.facing)||-Math.sign(u.facingY)||1;
+ // When the swordsman remains transparent for the final strike, the recovery
+ // starts only when he becomes visible. A new action or movement always wins.
+ const at=u.id==='swordsman'?Math.max(event.at,swordGhostUntil.get(u.key)||0):event.at;
+ const times=PaperDuo.times(u.id,'ult');if(!times)return;
+ // Do not invent another frame: keep the already-authored settle drawing
+ // for its own final exposure, without modifying any engine cast/step clock.
+ recovering.set(u.key,{at,end:at+times.at(-1)-times.at(-2),dir});
+}
 function frame(u,el,pic,sample=visual){
- if(u.frozen>b.time)acting.delete(u.key);
+ if(visuallyStopped(u)){acting.delete(u.key);recovering.delete(u.key);}
  let seq=acting.get(u.key);
  let pose=seq?PM.pose(seq.type,sample-seq.at):'idle';
  if(seq&&pose==='idle'){acting.delete(u.key);seq=null}
@@ -2073,11 +2103,15 @@ function frame(u,el,pic,sample=visual){
  if(u.id==='axeman'){
   el.classList.toggle('is-axe-spinning',Boolean(spin));
   if(spin){
-   const angle=(sample-spin.start)*Math.PI*4,side=seq?.dir||-Math.sign(u.facingY)||1;
-   if(!still){dir=Math.cos(angle)>=0?side:-side;}
-   pose=still||Math.sin(angle)>=-.60?'cast':'charge';drawing=castReady(PaperDuo.held(u.id,sample-spin.start,spin.until-sample,still));
-   actor.style.setProperty('--axe-squeeze',String(still?1:.75+.25*Math.abs(Math.cos(angle))));
-   actor.style.setProperty('--axe-lean',(still?0:3.8*Math.sin(angle)*side).toFixed(2)+'deg');
+   const angle=(sample-spin.start)*Math.PI*4,side=seq?.dir||Number(layer.dataset.facing)||-Math.sign(u.facingY)||1;
+   drawing=castReady(PaperDuo.held(u.id,sample-spin.start,spin.until-sample,still));
+   if(drawing){dir=side;pose=drawing.pose;actor.style.removeProperty('--axe-squeeze');actor.style.removeProperty('--axe-lean');}
+   else{
+    if(!still)dir=Math.cos(angle)>=0?side:-side;
+    pose=still||Math.sin(angle)>=-.60?'cast':'charge';
+    actor.style.setProperty('--axe-squeeze',String(still?1:.75+.25*Math.abs(Math.cos(angle))));
+    actor.style.setProperty('--axe-lean',(still?0:3.8*Math.sin(angle)*side).toFixed(2)+'deg');
+   }
   }else{
    actor.style.removeProperty('--axe-squeeze');actor.style.removeProperty('--axe-lean');
   }
@@ -2089,25 +2123,28 @@ function frame(u,el,pic,sample=visual){
   pose='cast';
   drawing=castReady(PaperDuo.held(u.id,sample-(frostTimes.get(heldIce)??sample),heldIce.end-sample,still))||{src:frostHoldAtlas,cols:4,rows:1,cell:frostPose(heldIce,sample,still)};
  }
- const releasingIce=u.id==='frostmage'&&u.hp>0&&!heldIce&&!seq&&!u.walk&&!still&&
-  layer.dataset.sheet==='channel'&&!(u.stun>b.time||u.frozen>b.time||u.sleep>b.time);
- if(releasingIce){
-  // A short visual release only; if movement or any new action starts it wins.
-  const t=Number(layer.dataset.iceReleaseEnd||sample+.13);
-  layer.dataset.iceReleaseEnd=String(t);
-  if(sample<t){
-   pose='settle';drawing=castReady(PaperDuo.frame(u.id,'ult',1.36))||{src:frostHoldAtlas,cols:4,rows:1,cell:3};
-  }else delete layer.dataset.iceReleaseEnd;
- }else delete layer.dataset.iceReleaseEnd;
+ // Frost's natural channel completion has no end event; observe the exit
+ // from the previous painted channel. It shares the same authored recovery.
+ if(u.id==='frostmage'&&!heldIce&&!seq&&!u.walk&&!visuallyStopped(u)&&
+    layer.dataset.sheet==='channel'&&!recovering.has(u.key)){
+  endCastMotion(u,{at:sample});
+ }
+ if(seq||heldIce||heldChord||spin||u.walk||visuallyStopped(u))recovering.delete(u.key);
+ let settling=false;const recovery=recovering.get(u.key);
+ if(recovery&&sample>=recovery.end)recovering.delete(u.key);
+ else if(recovery&&sample>=recovery.at){
+  const times=PaperDuo.times(u.id,'ult');
+  drawing=castReady(PaperDuo.frame(u.id,'ult',times.at(-2)+.001));
+  if(drawing){pose=drawing.pose;dir=recovery.dir;settling=true;}
+ }
  const toss=captainThrows.get(u.key),heldToss=u.id==='captain'&&u.hp>0&&toss&&sample>=toss.from-1e-8&&sample<toss.until&&(!seq||seq.type!=='skill'||drawing?.cols!==7||drawing.cell===4);
  if(heldToss){pose='cast';drawing={src:captainTossArt,cols:1,rows:1,cell:0};dir=toss.dir;}
- const frostSettling=releasingIce&&Boolean(drawing);
- const action=heldToss?'skill':u.iceChannel||spin||heldChord||frostSettling?'ult':seq?.type||(drawing?'walk':'');
+ const action=heldToss?'skill':u.iceChannel||spin||heldChord||settling?'ult':seq?.type||(drawing?'walk':'');
  const rainBow=u.id==='hunter'&&action==='ult'&&pose==='cast';const upcast=rainBow&&!drawing;
   const n=upcast?0:(drawing?.cell??poseSlot(u.id,pose,seq?.type)),isBasic=action==='basic';
   const cols=upcast?1:(drawing?.cols??(isBasic?3:PaperGrid.cols)),rows=upcast?1:(drawing?.rows??(isBasic?1:PaperGrid.rows));
   const src=upcast?hunterRainRelease:(drawing?.src||(isBasic?basicAtlas(u.id):atlas(u.id)));
-  const sheet=heldToss?'rum-throw':heldIce||frostSettling?'channel':rainBow?'rain-release':action==='walk'?'walk':isBasic?'basic':drawing&&['ult','skill'].includes(action)?'cast-frames':'motion';
+  const sheet=heldToss?'rum-throw':heldIce?'channel':rainBow?'rain-release':action==='walk'?'walk':isBasic?'basic':drawing&&['ult','skill'].includes(action)?'cast-frames':'motion';
   if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==action||layer.dataset.sheet!==sheet||layer.dataset.src!==src||layer.dataset.cell!==String(n)){
   if(layer.dataset.src!==src){
    layer.dataset.src=src;layer.style.backgroundImage='url("'+src+'")';motionSheet(src);
@@ -2129,7 +2166,7 @@ function frame(u,el,pic,sample=visual){
  // Character scale is fixed to idle. Card enlargement and world VFX are separate.
  // A grounded preparation and forceful forward bellow; preserve the atlas pose and foot anchor.
  if(u.id==='nightwatch'){
-  const age=seq&&seq.type==='skill'&&!still?sample-seq.at:-1;
+  const age=seq&&seq.type==='skill'&&!still&&!drawing?sample-seq.at:-1;
   const lean=age<0?0:age<.53?-7*Math.sin(Math.PI*.5*Math.max(0,age)/.53):age<.72?9*Math.sin(Math.PI*(age-.53)/.38):age<1.15?9*Math.max(0,(1.15-age)/.43):0;
   if(lean)layer.style.setProperty('--recover-lean',(lean*dir).toFixed(2)+'deg');else layer.style.removeProperty('--recover-lean');
  }
@@ -2153,7 +2190,7 @@ function sync(){
   el.classList.toggle('is-wind-knocked',knocked);
   if(knocked)el.style.setProperty('--wind-knock-lean',(slide.lean||0).toFixed(2)+'deg');
   el.classList.toggle('dead',!live);el.classList.toggle('moving',u.walk&&live&&!knocked);
-  if(u.id==='swordsman')el.classList.toggle('is-sword-flurrying',Boolean(live&&(u.swordFlurry||(swordGhostUntil.get(u.key)||0)>visual+1e-8)));
+  if(u.id==='swordsman')el.classList.toggle('is-sword-flurrying',Boolean(live&&(u.swordFlurry||(!u.walk&&!acting.has(u.key)&&(swordGhostUntil.get(u.key)||0)>visual+1e-8))));
   if(u.summon)syncMechArt(u,el,visual);else if(u.ally)frame(u,el,pic);else enemyBeat(u,el);
   const hp=100*Math.max(0,Math.min(1,visible.hp/u.max))+'%';
   el.querySelector('.life i').style.width=hp;
@@ -2213,7 +2250,7 @@ function loop(now){
   }
   visual=b.time+carry;
   const ultHold=key=>webglUlts.has(key)&&Stage?.mode==='webgl'&&!lessMotion.matches?1.12:2;
-  if(b.result)endAt=Math.max(visual+.63,...present.filter(x=>x.node.dataset.emberFx==='wave').map(x=>x.end),...scheduled.map(x=>Math.max(x.at+.38,x.inkEnd||0)),...PaperBattleInk.endings(A.querySelector('.board'),visual),...[...ultCards].map(([key,at])=>at+ultHold(key)),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)));
+  if(b.result)endAt=Math.max(visual+.63,...present.filter(x=>x.node.dataset.emberFx==='wave').map(x=>x.end),...scheduled.map(x=>Math.max(x.at+.38,x.inkEnd||0)),...PaperBattleInk.endings(A.querySelector('.board'),visual),...[...ultCards].map(([key,at])=>at+ultHold(key)),...[...acting.values()].map(seq=>seq.at+PM.duration(seq.type)),...[...recovering.values()].map(r=>r.end));
  }else visual+=dt;
  paint();sync();for(const prop of present)prop.follow?.();
  Stage?.stepBattleClock(visual,paused,speed);

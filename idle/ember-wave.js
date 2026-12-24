@@ -9,7 +9,7 @@ const PaperEmberWave=(()=>{
  function outsideWave(opts,sceneWidth,sceneHeight){
   const {src,dst,width,seconds}=opts;
   const d=dst[0]-src[0],dir=Math.sign(d)||1;
-  const right=dir>0?100:0, tail=Math.max(7,width*sceneHeight/Math.max(1,sceneWidth)*2.2);
+  const right=dir>0?100:0, tail=Math.max(7,width*sceneHeight/Math.max(1,sceneWidth)*3.0);
   const finish=dir>0?Math.max(dst[0],right+tail):Math.min(dst[0],right-tail);
   const move=Math.abs(finish-src[0]),rate=Math.abs(d)/Math.max(.05,seconds);
   return {...opts,dst:[finish,dst[1]],seconds:seconds+Math.max(0,move-Math.abs(d))/Math.max(12,rate)};
@@ -56,8 +56,6 @@ const PaperEmberWave=(()=>{
  const cels=new Map();
  const atlas=typeof Image==='undefined'?null:new Image();
  if(atlas){atlas.decoding='async';atlas.src='assets/skill-production/ember-plume-cels.webp?v=1';}
- const dragonArt=typeof Image==='undefined'?null:new Image();
- if(dragonArt){dragonArt.decoding='async';dragonArt.src='assets/vfx/ember-dragon-head.webp?v=fire-dragon1';}
 
  const palette=[[58,14,11],[113,26,15],[183,44,15],[238,76,21],[255,131,34],[255,181,62],[255,224,131],[255,245,192]];
  const smooth=(a,b,x)=>{const y=clamp((x-a)/(b-a));return y*y*(3-2*y);};
@@ -142,136 +140,231 @@ const PaperEmberWave=(()=>{
   c.restore();
  }
  const small=n=>Math.max(1,n);
- // The dragon is not a transformed whole-picture sprite. Only the finely
- // painted head is raster art. A clock-driven curved, tapering spine grows
- // behind it with independent fire filaments, curling cels and hot embers.
- function spine(c,nodes,scale,shift,paint,alpha){
-  c.save();c.globalAlpha*=alpha;c.beginPath();
-  const edge=(n,side)=>[n.x+n.nx*n.r*(side*scale+shift),n.y+n.ny*n.r*(side*scale+shift)];
-  nodes.forEach((n,i)=>{const p=edge(n,1);i?c.lineTo(...p):c.moveTo(...p);});
-  for(let j=nodes.length-1;j>=0;j--)c.lineTo(...edge(nodes[j],-1));
-  c.closePath();c.fillStyle=paint;c.fill();c.restore();
- }
- function dragonFallback(c,hw,hh,t,a){
-  // In renderers with slow asset loading, keep a recognizable roaring
-  // head silhouette rather than holding an empty moving body.
-  c.save();c.globalAlpha*=a;const g=c.createLinearGradient(-hw*.75,-hh*.45,0,hh*.32);
-  g.addColorStop(0,'#a93213');g.addColorStop(.45,'#ff9a31');g.addColorStop(.72,'#fff1a4');g.addColorStop(1,'#b23216');
-  c.beginPath();c.moveTo(0,-hh*.025);c.lineTo(-hw*.085,hh*.08);c.lineTo(-hw*.16,hh*.03);
-  c.quadraticCurveTo(-hw*.23,hh*.12,-hw*.12,hh*.26);c.lineTo(-hw*.29,hh*.29);
-  c.quadraticCurveTo(-hw*.44,hh*.14,-hw*.45,hh*.02);c.lineTo(-hw*.74,hh*.38);
-  c.lineTo(-hw*.62,-hh*.20);c.quadraticCurveTo(-hw*.57,-hh*.45,-hw*.82,-hh*.5);
-  c.lineTo(-hw*.52,-hh*.30);c.lineTo(-hw*.28,-hh*.15);c.quadraticCurveTo(-hw*.17,-hh*.12,0,-hh*.025);
-  c.closePath();c.fillStyle=g;c.fill();
-  c.beginPath();c.moveTo(-hw*.04,hh*.075);c.lineTo(-hw*.19,hh*.09);c.lineTo(-hw*.28,hh*.16);c.lineTo(-hw*.15,hh*.23);c.closePath();c.fillStyle='#50200f';c.fill();
-  for(let i=0;i<5;i++){const x=-hw*(.07+i*.028);c.fillStyle='#fff1c2';c.beginPath();c.moveTo(x,hh*.075);c.lineTo(x-hw*.013,hh*.13);c.lineTo(x-hw*.024,hh*.075);c.fill();}
-  glow(c,-hw*.30,-hh*.075,hw*.028,hh*.03,'#ffffb6',1);c.restore();
- }
- // Cached, shaded molten scale material. Every strip travels on its own
- // spline segment, with lighting across the curved surface and an
- // independent time-varying ember network. This avoids a flat orange ribbon.
- const bodyCells=new Map();
- function bodyCel(variant,frame){
-  const key=variant*8+frame;if(bodyCells.has(key))return bodyCells.get(key);
-  const cv=document.createElement('canvas'),w=104,h=64;cv.width=w;cv.height=h;
-  const c=cv.getContext('2d'),im=c.createImageData(w,h),phase=frame/8*tau,seed=variant*27.47;
+ // Dragon-shaped fire, not an illustrated animal. The geometry only steers
+ // animated combustion. Broad bat-wing lobes flare and open; each lobe has
+ // its own advecting fire cels and fingering flames, with no scales or armor.
+ const fireCells=new Map();
+ function fireMaterial(frame){
+  const key=frame%12;if(fireCells.has(key))return fireCells.get(key);
+  const cv=document.createElement('canvas'),w=176,h=112;cv.width=w;cv.height=h;
+  const ct=cv.getContext('2d'),im=ct.createImageData(w,h),phase=tau*key/12;
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-   const u=(i+.5)/w,v=(j+.5)/h*2-1,cylinder=Math.sqrt(Math.max(0,1-v*v));
-   const grain=shade(u*20+seed,v*12+31),large=shade(u*5+seed+Math.sin(phase)*.7,v*4+22);
-   const bands=(v+1)*5.1,row=Math.floor(bands),rowFrac=bands-row;
-   const along=u*6.2+(row%2)*.51+.15*Math.sin(row*.8+seed),cell=along-Math.floor(along);
-   const curved=Math.abs(rowFrac-(.18+.32*(1-(cell*2-1)**2)));
-   const seam=1-smooth(.028,.107,curved),side=1-smooth(.035,.11,Math.min(cell,1-cell));
-   const lava=smooth(.53,.84,large+.16*Math.sin(u*18+v*10+phase));
-   const normal=.63*cylinder-.27*v;
-   const hot=clamp(.25+.37*normal+.29*large+.18*grain+.22*lava+.19*seam+.045*side);
-   const p=(j*w+i)*4,blend=clamp((hot-.09)*1.1)*7,lo=Math.floor(blend),hi=Math.min(7,lo+1);
-   let alpha=smooth(0,.14,u)*(1-smooth(.86,1,u))*smooth(0,.15,1-Math.abs(v));
-   for(let q=0;q<3;q++)im.data[p+q]=mix(palette[lo][q],palette[hi][q],blend-lo);
-   im.data[p+3]=alpha*255;
+   const u=(i+.5)/w,v=(j+.5)/h;
+   // Advected turbulent ridges, rather than stripes or a tiled scale pattern.
+   const curl=shade(u*5.4+Math.cos(phase)*.52,v*5.1+Math.sin(phase)*.5);
+   const x=u*8.1+curl*1.8+Math.sin(v*9+phase)*.24;
+   const y=v*7.3+Math.sin(u*6-phase)*.54+Math.cos(phase)*.45;
+   const large=shade(x,y),fine=shade(x*2.7+12,y*2.2+37),detail=shade(x*7.4+2,y*6.1+22);
+   const ribbon=(1-Math.abs(Math.sin((large+fine*.33)*7.6+v*2.1)))*smooth(.29,.69,large);
+   const temp=clamp(.24+large*.52+fine*.25+detail*.105+ribbon*.16);
+   const ix=clamp((temp-.16)*1.28)*7,lo=Math.floor(ix),hi=Math.min(7,lo+1),k=(j*w+i)*4;
+   for(let n=0;n<3;n++)im.data[k+n]=mix(palette[lo][n],palette[hi][n],ix-lo);
+   im.data[k+3]=(smooth(.16,.66,large)*.56+.32+fine*.11)*255;
   }
-  c.putImageData(im,0,0);bodyCells.set(key,cv);return cv;
+  ct.putImageData(im,0,0);fireCells.set(key,cv);return cv;
+ }
+ function flowFlame(c,x,y,w,h,tilt,t,seed,a=1){
+  if(a<.015||w<.01||h<.01)return;
+  const clock=t*23+rnd(seed)*24,n=Math.floor(clock),phase=n%8,blend=clock-n,next=(phase+1)%8,variant=Math.floor(rnd(seed+6)*4);
+  c.save();c.translate(x,y);c.rotate(tilt);
+  const all=c.globalAlpha*a;
+  if(atlas?.naturalWidth===512){
+   c.globalAlpha=all*(1-blend);c.drawImage(atlas,phase*64,variant*92,64,92,-w*.5,-h*.94,w,h);
+   c.globalAlpha=all*blend;c.drawImage(atlas,next*64,variant*92,64,92,-w*.5,-h*.94,w,h);
+  }else{
+   // Procedural plume cache also handles slow network and reduced-motion.
+   c.globalAlpha=all*(1-blend);c.drawImage(cel(variant,phase),-w*.5,-h*.94,w,h);
+   c.globalAlpha=all*blend;c.drawImage(cel(variant,next),-w*.5,-h*.94,w,h);
+  }
+  c.restore();
+ }
+ // Material inside each curved volume. Overlapping deep-red combustion,
+ // transparent gold billows and turbulent hot filaments preserve actual fire
+ // texture even at the smaller scale on mobile.
+ let fireLayer=null,fireMask=null;
+ function volume(c,path,box,t,seed,opacity,low){
+  const [x,y,w,h]=box,pad=.09,sx=x-pad,sy=y-pad,sw=w+pad*2,sh=h+pad*2;
+  if(!fireLayer){fireLayer=document.createElement('canvas');fireMask=document.createElement('canvas');}
+  const W=low?146:224,H=low?102:154;
+  if(fireLayer.width!==W||fireLayer.height!==H){fireLayer.width=fireMask.width=W;fireLayer.height=fireMask.height=H;}
+  const l=fireLayer.getContext('2d'),m=fireMask.getContext('2d');
+  l.setTransform(1,0,0,1,0,0);l.clearRect(0,0,W,H);l.save();l.setTransform(W/sw,0,0,H/sh,-sx*W/sw,-sy*H/sh);
+  const glowPaint=l.createRadialGradient(x+w*.67,y+h*.44,0,x+w*.56,y+h*.51,w*.80);
+  glowPaint.addColorStop(0,'#ffae4e99');glowPaint.addColorStop(.35,'#d54a1b70');glowPaint.addColorStop(.72,'#ac250b28');glowPaint.addColorStop(1,'#79221308');
+  l.fillStyle=glowPaint;l.fillRect(sx,sy,sw,sh);
+  const n=t*17+seed*.23,key=Math.floor(n)%12,blend=n-Math.floor(n),next=(key+1)%12;
+  l.globalAlpha=.54*(1-blend);l.drawImage(fireMaterial(key),x-w*.08,y-h*.08,w*1.16,h*1.16);
+  l.globalAlpha=.54*blend;l.drawImage(fireMaterial(next),x-w*.08,y-h*.08,w*1.16,h*1.16);l.globalAlpha=1;
+  // Independent billows fill only part of the volume, leaving translucent
+  // apertures in the wings; the high-contrast tongues curl backwards.
+  for(let i=0;i<(low?7:12);i++){
+   const q=rnd(seed+i*31),v=rnd(seed+i*71+19),f=rnd(seed+i*13+53);
+   flowFlame(l,x+w*(.14+.97*q),y+h*(.10+v*.95),Math.min(.36,w*(.18+.24*f)),Math.min(.66,h*(.29+.76*v)),-.6-.65*f+.17*Math.sin(t*17+i),t+i*.041,seed+89*i,.50+.40*v);
+  }
+  l.restore();
+  // A feathered, actively eroding mask controls volume only; the separately
+  // spawned outline plumes are not clipped, so the silhouette is flame.
+  m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,W,H);m.save();
+  m.setTransform(W/sw,0,0,H/sh,-sx*W/sw,-sy*H/sh);m.fillStyle='white';
+  m.filter=low?'blur(3px)':'blur(6px)';m.fill(path);m.restore();
+  m.save();m.setTransform(W/sw,0,0,H/sh,-sx*W/sw,-sy*H/sh);m.globalCompositeOperation='destination-out';
+  for(let i=0;i<11;i++){
+   const a=rnd(seed+i*87+7),v=(t*(.48+.44*a)+rnd(i*23+seed))%1;
+   const xx=x+w*(.97-v*.86),yy=y+h*(.12+.79*rnd(seed+i*19)),rx=w*(.025+.05*a),ry=h*(.05+.10*a);
+   glow(m,xx,yy,rx,ry,'#ffffffd3',(.22+.58*Math.sin(v*Math.PI))*a);
+  }
+  m.restore();
+  l.save();l.globalCompositeOperation='destination-in';l.drawImage(fireMask,0,0);l.restore();
+  c.save();c.globalAlpha*=opacity;c.drawImage(fireLayer,sx,sy,sw,sh);c.restore();
+ }
+ function wing(c,t,near,low){
+  // Two separate asymmetric swept bat wings. The leading edge is strong
+  // and the trailing lobes scalloped; their tips and membranes are fire.
+  const s=near?1:-1,rootX=near?-.72:-.68,rootY=near?-.04:-.36;
+  const lift=Math.sin(t*8.8+(near?.3:1.35)),stretch=1+lift*(near?.13:.10);
+  c.save();c.translate(rootX,rootY);c.scale(near?.79:.90,s*stretch*(near?.82:1));
+  const p=new Path2D();
+  p.moveTo(.08,.04);
+  p.bezierCurveTo(-.015,.18,-.105,.41,-.35,.67);
+  p.bezierCurveTo(-.56,.65,-.79,.55,-1.06,.43);
+  p.bezierCurveTo(-.85,.45,-.64,.36,-.57,.26);
+  p.bezierCurveTo(-.74,.31,-.93,.26,-1.10,.20);
+  p.bezierCurveTo(-.92,.21,-.76,.11,-.66,.075);
+  p.bezierCurveTo(-.84,.11,-.99,.05,-1.07,-.015);
+  p.bezierCurveTo(-.90,.003,-.76,-.01,-.56,-.05);
+  p.bezierCurveTo(-.35,-.10,-.13,-.06,.08,.04);p.closePath();
+  const box=[-1.16,-.12,1.30,.84],fade=near?.88:.82;
+  volume(c,p,box,t,near?91:137,fade,low);
+  // Confluent tongues stream from each wing's lobe edges. They erode the
+  // leading silhouette into wisps, while the three trailing cuts stay legible.
+  const edge=[[.015,.08],[-.08,.24],[-.19,.40],[-.30,.55],[-.35,.66],[-.50,.62],[-.61,.58],[-.78,.51],[-1.02,.42],[-.87,.34],[-1.07,.2],[-.98,.065]];
+  for(let i=0;i<edge.length;i++){
+   const [x,y]=edge[i],q=rnd(23+i*43+(near?17:0));
+   flowFlame(c,x,y,.105+.095*q,.25+.18*q,-1.03-.39*q,t+i*.09,i*7+(near?99:71),fade*(.69+.28*q));
+  }
+  // Bright, broken folds in the hot gas; these bend, refract and break up,
+  // unlike the bones of a solid wing membrane.
+  const folds=[[-.35,.66],[-.98,.42],[-1.07,.20],[-1.01,.01]];
+  for(let j=0;j<folds.length;j++){
+   const [ex,ey]=folds[j],q=rnd(j*19+69);
+   for(let i=0;i<4;i++){
+    const f=(i+1)/5,a=Math.sin(f*Math.PI)*.65;
+    const px=mix(-.04,ex,f),py=mix(.095,ey,f)+.045*Math.sin(f*6-t*13+j);
+    flowFlame(c,px,py,.12+.06*q,.25+.105*q,-1.11+.12*j,t+.035*i+j*.13,j*41+i*7+11,fade*a);
+   }
+  }
+  c.restore();
+ }
+ function tail(c,t,low){
+  const n=low?12:23,tip=s=>[-.99-s*1.30,-.11+.17*Math.sin(s*Math.PI*1.78-t*3.7)*s+.11*Math.sin(s*Math.PI*.94)-.16*s*s],
+   pts=[];
+  for(let j=0;j<n;j++){
+   const s=j/(n-1),[x,y]=tip(s),q=rnd(j*47+9);
+   pts.push({x,y,s,q});
+  }
+  for(let j=pts.length-1;j>=0;j--){
+   const {x,y,s,q}=pts[j],r=.205*Math.pow(1-s,.66)+.025;
+   glow(c,x,y,r*.96,r*.62,'#e94b215b',(.60-.36*s));
+   flowFlame(c,x,y+r*.16,r*1.17,r*(2.43+.6*q),-1.42+.39*Math.sin(s*8-t*9),t+s*.27,j*17+9,.92-.45*s);
+   if(j%2===0)flowFlame(c,x+r*.20,y-r*.15,r*.67,r*1.58,-1.25,t+.1+s*.27,j*11+91,.81-.40*s);
+  }
+ }
+ function torso(c,t,low){
+  const p=new Path2D();
+  p.moveTo(-.35,-.26);p.bezierCurveTo(-.43,-.39,-.68,-.43,-.82,-.35);
+  p.bezierCurveTo(-1.03,-.32,-1.11,-.16,-1.12,-.11);
+  p.bezierCurveTo(-.96,.02,-.85,.04,-.71,.07);
+  p.bezierCurveTo(-.58,.12,-.40,.02,-.35,-.12);
+  p.bezierCurveTo(-.28,-.17,-.31,-.19,-.35,-.26);p.closePath();
+  volume(c,p,[-1.13,-.48,.95,.60],t,35,.97,low);
+  // Thick rolling shoulder and belly, and backwards flares where feet and
+  // tail would be. There are no drawn limbs or anatomical surface details.
+  for(let i=0;i<(low?8:13);i++){
+   const q=rnd(i*37+51),v=rnd(i*11+19),x=-.47-.57*q,y=-.13+.19*(v-.33);
+   glow(c,x,y,.15,.095,'#ff6f27a0',.39);
+   flowFlame(c,x,y,.19+.12*v,.32+.24*v,-.68-.64*q,t+i*.053,i*29+55,.60+.30*q);
+   if(i%3===0)flowFlame(c,x-.055,y+.095,.13,.23,-1.44,t+i*.19,i*41+4,.79);
+  }
+ }
+ function neck(c,t,low){
+  const p=new Path2D();p.moveTo(-.37,-.48);p.bezierCurveTo(-.20,-.39,-.23,-.24,-.35,-.16);
+  p.bezierCurveTo(-.46,-.08,-.57,-.06,-.65,-.14);p.bezierCurveTo(-.56,-.20,-.51,-.32,-.52,-.43);
+  p.quadraticCurveTo(-.49,-.53,-.37,-.48);p.closePath();
+  volume(c,p,[-.67,-.52,.48,.50],t,266,1,low);
+  for(let j=0;j<6;j++){
+   const f=j/5;
+   flowFlame(c,-.52+.14*f,-.19-.28*f,.16+.025*f,.28+.07*f,-.82-.22*f,t+j*.06,266+j*17,.86);
+  }
+ }
+ function head(c,t,low){
+  // A horned, opening muzzle is suggested by the flame boundary only.
+  // The leading tip stays at x=0 for exact impact-front alignment.
+  c.save();
+  const bob=.018*Math.sin(t*10.1),jaw=.023*Math.sin(t*15.6);
+  c.translate(0,bob-.08);c.scale(1.08,1.08);
+  const p=new Path2D();
+  p.moveTo(0,-.26);
+  p.bezierCurveTo(-.025,-.30,-.06,-.29,-.12,-.30);
+  p.bezierCurveTo(-.145,-.345,-.19,-.38,-.30,-.39);
+  p.bezierCurveTo(-.33,-.46,-.35,-.56,-.42,-.66);
+  p.bezierCurveTo(-.37,-.51,-.40,-.46,-.42,-.43);
+  p.bezierCurveTo(-.48,-.53,-.55,-.575,-.60,-.60);
+  p.bezierCurveTo(-.55,-.51,-.50,-.425,-.52,-.37);
+  p.bezierCurveTo(-.60,-.31,-.60,-.22,-.54,-.15);
+  p.bezierCurveTo(-.46,-.065,-.36,-.035,-.26,-.09);
+  p.bezierCurveTo(-.18,-.042+jaw,-.065,-.105+jaw,-.023,-.142+jaw);
+  p.bezierCurveTo(-.12,-.129+jaw,-.18,-.160+jaw,-.22,-.20);
+  p.bezierCurveTo(-.14,-.185,-.066,-.183,-.009,-.207);
+  p.quadraticCurveTo(.009,-.22,0,-.26);p.closePath();
+  volume(c,p,[-.64,-.68,.65,.65],t,3,.96,low);
+  // Two upward-pitched, split jets create rough horns and streaming mane.
+  flowFlame(c,-.40,-.34,.105,.34,-.12,t,9,.87);
+  flowFlame(c,-.47,-.34,.10,.32,-.46,t+.06,57,.86);
+  for(let i=0;i<(low?5:8);i++){
+   const q=rnd(i*35+11),v=rnd(i*71+4),x=-.235-.31*q,y=-.26-.12*v;
+   flowFlame(c,x,y,.10+.065*v,.17+.19*v,-.66-.74*q,t+i*.07,i*39+103,.60+.27*v);
+  }
+  // A bright curling muzzle and a lower ember jaw read as a roar. There
+  // are deliberately no painted teeth, eyes, scales or solid animal skin.
+  flowFlame(c,-.08,-.233,.14,.14,-1.37,t+.12,32,.96);
+  flowFlame(c,-.077,-.13+jaw,.105,.15,-1.30,t+.21,64,.90);
+  glow(c,-.115,-.26,.075,.048,'#fff4ac95',.8);
+  glow(c,-.25,-.31,.09,.072,'#ffba5a95',.46);
+  c.restore();
  }
  function dragon(c,f,y,b,t,dir,p,arrive,low,sx){
-  const grow=.58+.42*clamp(p*6),headW=b*.78*grow,headH=headW*.667,
-    bob=Math.sin(t*11)*b*.035,headY=y-b*.12+bob,
-    jointX=f-dir*headW*.64,jointY=headY+b*.035;
-  const distance=Math.abs(f-sx),length=Math.max(b*.16,Math.min(b*1.38,distance+b*.10-headW*.48));
-  const n=low?29:49,nodes=[];
-  const curvePoint=s=>{
-   const bend=Math.sin(s*2.55*Math.PI-t*8.8),swell=Math.sin(Math.PI*s*.85);
-   return {x:jointX-dir*length*s,y:jointY+b*(.29*bend*swell+.08*Math.sin(s*5*Math.PI+t*5)*swell)};
-  };
-  for(let j=0;j<n;j++){
-   const s=j/(n-1),pt=curvePoint(s),before=curvePoint(Math.max(0,s-.004)),after=curvePoint(Math.min(1,s+.004)),
-    dx=after.x-before.x,dy=after.y-before.y,d=Math.hypot(dx,dy)||1,
-    r=b*.105*grow*Math.pow(1-s,.58)*(1+.075*Math.sin(15*s-t*13)+.09*Math.sin(35*s+t*4))+.001;
-   nodes.push({...pt,nx:-dy/d,ny:dx/d,r,s});
+  const growth=.52+.48*clamp(p*6.0),length=Math.max(.35,Math.min(1,Math.abs(f-sx)/(.82*b)+.30));
+  // Feet-level space: actual front from y-b/2 to y+b/2, exactly the
+  // incoming world width. Upper-wing flame can rise above this ground band.
+  // Distinct low flame filaments extend to both limit rows, not a flat wall.
+  const n=low?5:7;
+  for(let i=0;i<n;i++){
+   const g=i/(n-1)*2-1,v=rnd(i*9+62),gy=y+g*b*.5;
+   const lip=1-Math.abs(g)*.29,phase=.58+.23*Math.sin(t*17+i*1.1);
+   c.save();
+   c.translate(f-dir*b*(.017+.060*(1-Math.abs(g))),gy);c.scale(dir,1);
+   glow(c,-b*.034,0,b*.105,b*.042,'#ff8a386f',arrive*lip*.51);
+   plume(c,-b*.050,0,b*(.11+.075*v),b*(.058+.060*v),-1.17,t+i*.077,i*29+19,arrive*phase*lip*.61,false);
+   c.restore();
   }
-  // Broad, faint pressure-fire at the true planar hit front keeps the
-  // original 4-unit swept band visually honest. It no longer forms a wall.
-  for(let i=0;i<(low?5:8);i++){
-   const s=i/((low?5:8)-1)*2-1,v=rnd(i+62),gy=y+s*b*.5,h=b*(.033+.054*v),
-    g=.55+.2*Math.sin(t*15+i*1.3);
-   glow(c,f-dir*b*.022,gy,b*.074,b*.052,'#fc8b3f70',arrive*g*.56);
-   if(i%2===0)plume(c,f-dir*b*.046,gy,b*.10,h,-dir*.68,t+.027*i,i*19+3,arrive*(.24+.25*v),dir<0);
+  c.save();c.translate(f,y);c.scale(dir*b*length,b*growth);c.globalAlpha*=arrive;
+  // Near ground shadow is deliberately not a dragon-shaped solid animal.
+  glow(c,-.68,-.13,.83,.48,'#ec4a1b37',.63);
+  tail(c,t,low);
+  wing(c,t,false,low);
+  wing(c,t,true,low);
+  torso(c,t,low);
+  neck(c,t,low);
+  head(c,t,low);
+  // Individual anisotropic fire wisps flow off the wings and tail.
+  for(let i=0;i<(low?8:16);i++){
+   const q=rnd(i*19+8),v=(t*(.57+q*.52)+rnd(i*38+18))%1;
+   const px=-.58-v*1.72,py=-.24+(rnd(i*31+41)-.50)*.76-.26*v;
+   const a=(1-v)*(.24+.55*q);
+   flowFlame(c,px,py,.075+.10*q,.18+.24*q,-1.16,t+i*.045,i*19+777,a);
   }
-  // Ash and hot feathered flares loosely follow the continuously curved body.
-  for(let j=nodes.length-1;j>=0;j-=low?3:2){
-   const a=nodes[j],v=rnd(j+33),fade=Math.pow(1-a.s,.46);
-   glow(c,a.x,a.y,a.r*2.5+b*.024,a.r*1.72+b*.018,'#fc6d264d',arrive*fade*.72);
-   if(j%3===0)glow(c,a.x-dir*b*.055,a.y-b*.08,b*.13,b*.15,'#7b40272a',arrive*fade);
-  }
-  const minY=Math.min(...nodes.map(q=>q.y-q.r)),maxY=Math.max(...nodes.map(q=>q.y+q.r));
-  const bodyPaint=c.createLinearGradient(0,minY,0,maxY);
-  bodyPaint.addColorStop(0,'#ffcd68ef');bodyPaint.addColorStop(.25,'#f47924fc');
-  bodyPaint.addColorStop(.58,'#a92b13f7');bodyPaint.addColorStop(.81,'#e34b19cf');bodyPaint.addColorStop(1,'#ffb03770');
-  spine(c,nodes,1.16,0,'#b6411970',arrive*.52);
-  spine(c,nodes,.94,0,bodyPaint,arrive*.57);
-  const core=c.createLinearGradient(0,minY,0,maxY);
-  core.addColorStop(0,'#fff0ad');core.addColorStop(.42,'#ffbf42b8');core.addColorStop(.72,'#f77c23ee');core.addColorStop(1,'#ffdd6470');
-  spine(c,nodes,.37,dir*.26,core,arrive*.19);
-  for(let j=nodes.length-2;j>=0;j--){
-   const a=nodes[j],prev=nodes[Math.max(0,j-1)],next=nodes[Math.min(n-1,j+1)],dx=next.x-prev.x,dy=next.y-prev.y,
-    step=Math.hypot(dx,dy),ww=Math.max(step*1.66,a.r*1.25),hh=Math.max(.5,2*a.r*1.06),v=rnd(j+31);
-   if(hh<1)continue;
-   c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(dy,dx)+(dir===1?Math.PI:0));
-   c.globalAlpha=arrive*(.73+.23*v);
-   const frame=Math.floor(t*20+j*.60)%8,variant=Math.floor(rnd(j+17)*4);
-   c.drawImage(bodyCel(variant,frame),-ww*.54,-hh*.5,ww,hh);c.restore();
-  }
-  // Separate fire material cels and flowing scale-like arcs, not static warping.
-  for(let j=nodes.length-1;j>=1;j-=low?3:2){
-   const a=nodes[j],v=rnd(j+17),fade=Math.pow(1-a.s,.53),lift=b*(.09+.17*v)*(.60+.40*fade),
-    w=Math.max(b*.045,a.r*(1.6+.95*v)),tilt=-dir*(.63+.29*v+.17*Math.sin(13*t+j));
-   plume(c,a.x,a.y+a.r*.35,w*1.2,Math.max(a.r*2.5,lift),tilt,t+.07*j,j*41+7,arrive*fade*.79,dir<0);
-   if(j%3!==0)plume(c,a.x-dir*w*.24,a.y+a.r*.63,w*.93,Math.max(a.r*1.7,lift*.62),tilt-dir*.16,t+.19+j*.04,j*23+51,arrive*fade*.85,dir<0);
-   if(a.s<.92&&j%3===0){
-    c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(a.ny,a.nx)-Math.PI/2);
-    c.globalAlpha=arrive*fade*.25;c.strokeStyle=j%4===0?'#fff0ad':'#f9a64a';c.lineWidth=Math.max(.6,a.r*.072);
-    c.beginPath();c.moveTo(-a.r*.30,-a.r*.62);c.quadraticCurveTo(a.r*.09,-a.r*.15,-a.r*.22,a.r*.53);c.stroke();c.restore();
-   }
-  }
-  // Long hot whiskers and sparks flow independently at the neck and tail.
-  sparks(c,jointX,jointY,-dir*length*.91,b*.40,t,b,low?20:48,147,arrive);
-  for(let i=0;i<(low?6:11);i++){
-   const s=(i*.203+t*.43)%1,a=nodes[Math.min(n-1,Math.round(s*(n-1)))],v=rnd(i+74);
-   glow(c,a.x-dir*b*.044,a.y-a.r*.6,b*.016,b*.022,'#fff6bb',arrive*.64*(1-s)*v);
-  }
-  // The rightmost muzzle remains exactly on the logical leading front.
-  c.save();c.translate(f,headY);c.scale(dir,1);c.rotate(-.036+.046*Math.sin(t*9.1));
-  const breathe=1+.025*Math.sin(t*16);
-  if(dragonArt?.complete&&dragonArt.naturalWidth){
-   c.globalAlpha=arrive;c.drawImage(dragonArt,-headW*.982,-headH*.48*breathe,headW,headH*breathe);
-  }else dragonFallback(c,headW,headH,t,arrive);
   c.restore();
-  glow(c,f-dir*headW*.24,headY-headH*.075,b*.14,b*.08,'#ffd57336',arrive*.75);
-  if(!low){
-   for(let i=0;i<5;i++){
-    const q=rnd(i+139),a=.43+.38*Math.sin(t*21+i*2);
-    plume(c,f-dir*headW*(.54+q*.33),headY+headH*(.20-q*.25),headW*.15,headH*(.48+.2*q),-dir*.79,t+.11*i,211+i*13,arrive*a,dir<0);
-   }
-  }
+  sparks(c,f-dir*b*.50,y+b*.02,-dir*b*1.38,b*.78,t,b,low?20:45,147,arrive);
  }
  function render(c,kind,t,o){
   const {src,dst=src,span,seconds=1,low=false,still=false,anchor=null,dir:direction}=o;

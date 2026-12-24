@@ -54,7 +54,7 @@ const PaperSkillCopy=(()=>{
  ember:[
  Z(`每次造成伤害时施加一层灼烧，持续${r.emberBurnSeconds}秒。普攻灼烧共造成该次伤害的${p(b.emberBurnRatio(l,'basic'))}，技能灼烧共造成${p(b.emberBurnRatio(l,'skill'))}。灼烧可无限叠加，每层独立计时。`,`Each damaging hit inflicts Burn for ${r.emberBurnSeconds}s. Basic attacks burn for ${p(b.emberBurnRatio(l,'basic'))} of the hit damage; skills burn for ${p(b.emberBurnRatio(l,'skill'))}. Each stack expires independently, with no stack limit.`),
  Z(`向当前目标及附近敌人发射至多${r.emberOrbCount}颗火球，每颗造成${p(b.emberOrbDamage(l))}攻击力的伤害。`,`Launch up to ${r.emberOrbCount} fireballs at the current target and nearby enemies, each dealing ${p(b.emberOrbDamage(l))} ATK damage.`),
- Z(`召唤火龙横贯战场，对路径上的敌人各造成${p(b.emberWaveDamage(l))}攻击力的伤害。`,`Summon a fire dragon that sweeps across the battlefield, dealing ${p(b.emberWaveDamage(l))} ATK damage to each enemy in its path.`)],
+ Z(`召唤宽${r.emberWaveRows}格的火龙横贯战场，对路径上的敌人各造成${p(b.emberWaveDamage(l))}攻击力的伤害。`,`Summon a ${r.emberWaveRows}-tile-wide fire dragon that sweeps across the battlefield, dealing ${p(b.emberWaveDamage(l))} ATK damage to each enemy in its path.`)],
  paladin:[
  Z(`受到附近敌人的伤害降低${p(r.paladinGuardReduction)}。`,`Take ${p(r.paladinGuardReduction)} less damage from nearby enemies.`),
  Z(`开场及每次技能冷却完成时，为自身施加${p(A.paladinGuard(l)*b.EFFECT_BUDGET.shield)}攻击力的护盾，持续${shield}秒。`,`At battle start and when the skill is ready, gain a shield worth ${p(A.paladinGuard(l)*b.EFFECT_BUDGET.shield)} ATK for ${shield}s.`),

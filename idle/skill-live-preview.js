@@ -10,7 +10,7 @@ const PaperSkillPreview=(()=>{
   tinkerer:'live-vfx-mech.js',stormcaller:'live-vfx-wind.js'
  });
  const files={
-  'ember.ult':['assets/vfx/ember-dragon-head.webp','assets/skill-production/ember-plume-cels.webp'],
+  'ember.ult':['ember-wave.js','assets/skill-production/ember-plume-cels.webp'],
   'warden.skill':['assets/vfx/warden-v2/depart.webp','assets/vfx/warden-v2/residue.webp'],
   'warden.ult':['depart','sweep','reverse','impact','break','residue'].map(x=>'assets/vfx/warden-v2/'+x+'.webp'),
   'swordsman.ult':['assets/heroes/swordsman-flash-1.webp','assets/heroes/swordsman-flash-2.webp'],
