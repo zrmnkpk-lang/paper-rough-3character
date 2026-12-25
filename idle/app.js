@@ -1823,6 +1823,19 @@ function feedback(e){
     cue,id:a.id,potion:opts.potion,bonus:opts.bonus,key:(e.cast||0)*641+u.key*7+(e.index??e.step??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };
+ // Successful stun application only: one head burst and stronger hit recoil.
+ // The engine emits no stun event when the target is immune. Deduplicate only
+ // an identical cast/target/tick, not a later real reapplication.
+ if(kind==='stun'&&CF){
+  const when=Math.max(startAt,strikes.get(impactKey)||0),key='stun-head:'+e.cast+':'+e.u+':'+e.v+':'+at;
+  if(!scheduled.some(task=>task.key===key))scheduled.push({at:when,key,inkEnd:when+.78,draw:t=>{
+   if(q.hp<=0)return null;
+   const dir=Math.sign(where[0]-xy(e.src)[0])||(q.ally?-1:1);
+   hitFlashes.set(q.key,CF.makeStunFlash(t,dir));
+   for(const prior of present){if(prior.node.dataset.fx==='stun-head-pulse'&&prior.node.dataset.actor===String(q.key)){prior.end=t;prior.node.remove();}}
+   return CF.stunHead(board,q,t,still);
+  }});
+ }
  if(kind==='swordRenew')return;
  if(kind==='swordGuard'){
   ink('sword-guard',a,.80,{p:xy(a),anchor:()=>xy(a),active:()=>a.hp>0},at);return;
@@ -2270,7 +2283,7 @@ function feedback(e){
    if(CF&&(e.delta<0||e.shieldDelta<0)){
     const nextFlash=CF.makeHitFlash(e,arrival,recoilDir,q.max);
     const prevFlash=hitFlashes.get(q.key);
-    if(nextFlash&&(!prevFlash||nextFlash.kind!=='dot'||arrival>=prevFlash.until||prevFlash.kind==='dot'))hitFlashes.set(q.key,nextFlash);
+    if(nextFlash&&!(prevFlash?.kind==='stun'&&arrival<prevFlash.until)&&(!prevFlash||nextFlash.kind!=='dot'||arrival>=prevFlash.until||prevFlash.kind==='dot'))hitFlashes.set(q.key,nextFlash);
    }
   }});
  }

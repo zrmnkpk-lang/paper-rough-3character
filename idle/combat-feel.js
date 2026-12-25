@@ -136,6 +136,8 @@ const PaperCombatFeel=(()=>{
   };
  }
 
+ // A control hit is a distinct visual event, even when the spell deals no HP damage.
+ function makeStunFlash(at,dir){return {at,until:at+.34,flashUntil:at+.22,peakUntil:at+.10,recoilUntil:at+.34,kind:'stun',dir:dir||1,heavy:true};}
  const NO_HIT=Object.freeze({phase:'',rx:0,ry:0,rlean:0,rsx:1,rsy:1});
 
  function hitReaction(flash,sample,still=false){
@@ -148,19 +150,19 @@ const PaperCombatFeel=(()=>{
   }
   if(sample<flash.flashUntil){
    const isPeak=sample<flash.peakUntil;
-   phase=flash.kind==='shield'?(isPeak?'shield-peak':'shield-fade'):(isPeak?(flash.heavy?'hp-heavy':'hp-peak'):'hp-fade');
+   phase=flash.kind==='stun'?(isPeak?'stun-peak':'stun-fade'):flash.kind==='shield'?(isPeak?'shield-peak':'shield-fade'):(isPeak?(flash.heavy?'hp-heavy':'hp-peak'):'hp-fade');
   }
   if(still||sample>=flash.recoilUntil)return {phase,rx:0,ry:0,rlean:0,rsx:1,rsy:1};
   const rp=clamp01(age/Math.max(.01,flash.recoilUntil-flash.at));
   // Fast snap-back away from impact, then crisp damped return.
   const kick=rp<.22?easeOut(rp/.22):Math.pow(1-(rp-.22)/.78,1.8);
-  const mag=flash.kind==='shield'?1.2:(flash.heavy?3.2:2.0);
-  const tiltMag=flash.kind==='shield'?0.9:(flash.heavy?2.4:1.4);
-  const squash=flash.kind==='shield'?0:(flash.heavy?.032:.018);
+  const mag=flash.kind==='stun'?7.4:flash.kind==='shield'?1.2:(flash.heavy?3.2:2.0);
+  const tiltMag=flash.kind==='stun'?5.2:flash.kind==='shield'?0.9:(flash.heavy?2.4:1.4);
+  const squash=flash.kind==='stun'?.055:flash.kind==='shield'?0:(flash.heavy?.032:.018);
   return {
    phase,
    rx:flash.dir*mag*kick,
-   ry:0,
+   ry:flash.kind==='stun'?-1.2*kick:0,
    rlean:flash.dir*tiltMag*kick,
    rsx:1+squash*kick,
    rsy:1-squash*kick
@@ -185,6 +187,11 @@ const PaperCombatFeel=(()=>{
     '<feColorMatrix type="matrix" values="0.38 0 0 0 0.58  0 0.36 0 0 0.54  0 0 0.34 0 0.49  0 0 0 1 0" result="white"/>'+
     '<feDropShadow dx="0" dy="0" stdDeviation="2.0" flood-color="#ffdfa6" flood-opacity="0.62"/>'+
    '</filter>'+
+   // A hard stun has a brighter, longer ivory/gold shock than even a crit.
+   '<filter id="paper-stun-flash" color-interpolation-filters="sRGB">'+
+    '<feColorMatrix type="matrix" values="0.25 0 0 0 0.72  0 0.22 0 0 0.66  0 0 0.22 0 0.48  0 0 0 1 0"/>'+
+    '<feDropShadow dx="0" dy="0" stdDeviation="2.3" flood-color="#ffe5a9" flood-opacity="0.90"/>'+
+   '</filter>'+
    // Shield-absorbed hit flash: restrained icy-cyan tint preserving armor details.
    '<filter id="paper-shield-flash" color-interpolation-filters="sRGB">'+
     '<feColorMatrix type="matrix" values="0.52 0 0 0 0.28  0 0.52 0 0 0.42  0 0 0.50 0 0.50  0 0 0 1 0" result="ice"/>'+
@@ -194,6 +201,41 @@ const PaperCombatFeel=(()=>{
   document.body.prepend(svg);
  }
 
+ // A short physical orbit of gold stars, not a second permanent status icon.
+ // The only clock is the existing manually-seeked battle presentation clock.
+ function stunHead(board,unit,at,still=false){
+  const entity=document.getElementById('u'+unit.key),body=entity?.querySelector('.actor'),pic=body?.querySelector('img');
+  if(!body||!pic)return null;
+  const node=document.createElement('span');node.className='stun-head-pulse';node.dataset.actor=String(unit.key);
+  node.dataset.fx='stun-head-pulse';node.setAttribute('aria-hidden','true');
+  const uid='stun-'+unit.key+'-'+Math.round(at*1000),star='M0,-10 L2.7,-3 L9,-5 L5,1 L8,7 L1,5 L-4,10 L-4,3 L-10,0 L-3,-3 Z';
+  node.innerHTML='<svg viewBox="-70 -32 140 64" xmlns="http://www.w3.org/2000/svg"><defs>'+
+    '<radialGradient id="'+uid+'-glow"><stop offset="0" stop-color="#fff8d5" stop-opacity=".85"/><stop offset=".45" stop-color="#ffcc69" stop-opacity=".45"/><stop offset="1" stop-color="#d89d32" stop-opacity="0"/></radialGradient>'+
+    '<linearGradient id="'+uid+'-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffce4"/><stop offset=".35" stop-color="#ffe598"/><stop offset=".7" stop-color="#bf7c2a"/><stop offset="1" stop-color="#fff6c3"/></linearGradient></defs>'+
+    '<ellipse class="stun-halo" rx="44" ry="19" fill="url(#'+uid+'-glow)"/>'+
+    '<path class="stun-arc rear" d="M-48 3 Q-23 -22 27 -14 Q45 -10 53 1" fill="none" stroke="#c98b39" stroke-width="2.6" stroke-linecap="round"/>'+
+    '<path class="stun-arc front" d="M-54 1 Q-20 27 39 12 Q52 9 59 0" fill="none" stroke="#ffe4a1" stroke-width="2.2" stroke-linecap="round"/>'+
+    [0,1,2].map((_,i)=>'<g class="stun-star" data-n="'+i+'"><circle r="13" fill="url(#'+uid+'-glow)"/><path d="'+star+'" fill="url(#'+uid+'-metal)" stroke="#fff4c2" stroke-width="1.1" stroke-linejoin="round"/><path d="M0 -8 L1 -1 L6 0 L1 1 L0 6 L-1 1 L-6 0 L-1 -1Z" fill="#fffde9" opacity=".85"/></g>').join('')+
+    Array.from({length:8},(_,i)=>'<circle class="stun-spark" data-n="'+i+'" r="'+(i%3===0?1.8:1.1)+'" fill="'+(i%2?'#e8a749':'#fff3cd')+'"/>').join('')+'</svg>';
+  board.appendChild(node);const d=.78;
+  const a=node.animate([{opacity:.15,offset:0},{opacity:1,offset:.09},{opacity:1,offset:.62},{opacity:0,offset:1}],{duration:d*1000,fill:'both'});a.pause();a.currentTime=0;
+  const stars=[...node.querySelectorAll('.stun-star')],sparks=[...node.querySelectorAll('.stun-spark')],halo=node.querySelector('.stun-halo');
+  const follow=()=>{
+   const p=pic.getBoundingClientRect(),box=board.getBoundingClientRect(),life=entity.querySelector('.life')?.getBoundingClientRect();
+   const h=Math.max(32,p.height),w=Math.max(52,Math.min(150,h*.83)),cx=p.left+p.width/2-box.left;
+   // The target's visual head, not its feet or the status icon row.
+   const headY=Math.max(p.top+Math.min(12,h*.09),life?life.bottom+17:p.top)-box.top;
+   node.style.width=w+'px';node.style.left=cx+'px';node.style.top=headY+'px';
+   const phase=clamp01(Number(a.currentTime||0)/(d*1000)),angle=still?0:phase*Math.PI*3.5;
+   halo.setAttribute('opacity',String((1-phase)*.62));
+   stars.forEach((st,i)=>{const th=angle+i*Math.PI*2/3,x=Math.cos(th)*43,y=Math.sin(th)*13-1,depth=.80+.21*(Math.sin(th)+1)/2;
+    st.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+((still?0:angle*47+i*13)%360).toFixed(1)+') scale('+depth.toFixed(2)+')');
+    st.setAttribute('opacity',String(.78+.22*(Math.sin(th)+1)/2));});
+   sparks.forEach((sp,i)=>{const th=i*Math.PI/4+.25,rad=still?24:17+phase*40;sp.setAttribute('cx',(Math.cos(th)*rad).toFixed(2));sp.setAttribute('cy',(Math.sin(th)*rad*.55).toFixed(2));sp.setAttribute('opacity',String((1-phase)**2));});
+   if(unit.hp<=0)node.style.visibility='hidden';
+  };
+  follow();return {node,a,t:at,end:at+d,follow};
+ }
  // Draw crisp 2D animation smear arcs on the live battle canvas (PaperLiveInk).
  function drawSmear(ctx,fx){
   if(fx.cue!=='attack-smear')return false;
@@ -290,6 +332,6 @@ const PaperCombatFeel=(()=>{
   else installFilters();
  }
 
- return Object.freeze({PROFILES,profileFor,attackKinetic,makeHitFlash,hitReaction,installFilters,drawSmear});
+ return Object.freeze({PROFILES,profileFor,attackKinetic,makeHitFlash,makeStunFlash,stunHead,hitReaction,installFilters,drawSmear});
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=PaperCombatFeel;
