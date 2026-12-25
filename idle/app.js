@@ -170,7 +170,7 @@ const sniperReleaseMuzzle=Object.freeze({x:398/512,y:122/320});
 const sniperAimMuzzles=Object.freeze([[333,224],[359,136],[376,125]].map(([x,y])=>Object.freeze({x:x/512,y:y/320})));
 const basicAtlas=id=>PaperDuo.frame(id,'basic',0)?.src||'assets/heroes/'+id+'-basic.webp';
 const castArt=(id,kind)=>PaperDuo.frame(id,kind,0)?.src;
-function validHeroSheet(f,img){return !!(f&&motionIsReady(img)&&img.naturalWidth===512*f.cols&&img.naturalHeight===320*f.rows);}
+function validHeroSheet(f,img){return !!(f&&motionIsReady(img)&&img.naturalWidth===(f.cellWidth||512)*f.cols&&img.naturalHeight===320*f.rows);}
 function castReady(f){return f&&validHeroSheet(f,motionImages.get(f.src)||motionSheet(f.src))?f:null;}
 const walkAtlas=id=>PaperDuo.frame(id,'walk',0)?.src;
 const frostHoldAtlas='assets/heroes/frostmage-ult-channel.webp?v=1';
@@ -2460,6 +2460,8 @@ function frame(u,el,pic,sample=visual){
   const n=upcast?0:(drawing?.cell??poseSlot(u.id,pose,seq?.type)),isBasic=action==='basic';
   const cols=upcast?1:(drawing?.cols??(isBasic?3:PaperGrid.cols)),rows=upcast?1:(drawing?.rows??(isBasic?1:PaperGrid.rows));
   const src=upcast?hunterRainRelease:(drawing?.src||(isBasic?basicAtlas(u.id):atlas(u.id)));
+  const cellWidth=drawing?.cellWidth||512;
+  layer.style.setProperty('--atlas-ratio',cellWidth+'/320');
   const sheet=heldToss?'rum-throw':heldIce?'channel':rainBow?'rain-release':action==='walk'?'walk':isBasic?'basic':drawing&&['ult','skill'].includes(action)?'cast-frames':'motion';
   if(layer.dataset.motion!==pose||layer.dataset.facing!==String(dir)||layer.dataset.action!==action||layer.dataset.sheet!==sheet||layer.dataset.src!==src||layer.dataset.cell!==String(n)){
   if(layer.dataset.src!==src){
@@ -2477,7 +2479,7 @@ function frame(u,el,pic,sample=visual){
  // Keep a static paper figure until a slow request resolves, without
  // hiding the atlas box used for launch-anchor geometry.
  const image=motionImages.get(layer.dataset.src)||motionSheet(layer.dataset.src);
- const ready=drawing&&PaperDuo.has(u.id)&&['walk','basic','cast-frames'].includes(sheet)?validHeroSheet({cols,rows},image):motionIsReady(image);
+ const ready=drawing&&PaperDuo.has(u.id)&&['walk','basic','cast-frames'].includes(sheet)?validHeroSheet({cols,rows,cellWidth},image):motionIsReady(image);
  layer.classList.toggle('sheet-pending',!ready);pic.classList.toggle('static-frame',ready);
  // Character scale is fixed to idle. Card enlargement and world VFX are separate.
  // A grounded preparation and forceful forward bellow; preserve the atlas pose and foot anchor.
@@ -2540,7 +2542,7 @@ function enemyBeat(u,el,sample=visual){
   sprite.dataset.cell=String(desired.cell);sprite.dataset.motion=desired.pose;sprite.dataset.facing=String(activeSeq.dir||-1);
   sprite.style.backgroundSize=desired.cols*100+'% 100%';sprite.style.backgroundPosition=(desired.cell*100/(desired.cols-1))+'% 0';
   const neutral=Math.max(1,desired.neutralHeight||244);
-  sprite.style.setProperty('--enemy-atlas-factor',320/neutral);sprite.style.setProperty('--enemy-facing',activeSeq.dir||-1);
+  sprite.style.setProperty('--enemy-atlas-factor',320/neutral);sprite.style.aspectRatio=(desired.cellWidth||512)+'/320';sprite.style.setProperty('--enemy-facing',activeSeq.dir||-1);
  }else{if(sprite)sprite.hidden=true;picture?.classList.remove('enemy-motion-hidden');}
  const kin=CF&&activeSeq&&!drawn&&!lessMotion.matches?CF.attackKinetic(activeSeq.type,age,PM.beats[activeSeq.type],CF.profileFor(u,P.enemies.cards[u.id]),false):null;
  if(kin&&(kin.tx||kin.ty||kin.lean||kin.sx!==1||kin.sy!==1)){

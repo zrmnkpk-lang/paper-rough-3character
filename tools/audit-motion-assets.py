@@ -32,8 +32,8 @@ const path=require('node:path'),dir=process.argv[1];
 const d=require(path.join(dir,'duo-motion.js'));const h=require(path.join(dir,'skill-hero-data.js'));
 const actual=Object.keys(h).filter(k=>k.startsWith('hero:')).map(k=>k.slice(5)).sort();
 if(JSON.stringify(actual)!==JSON.stringify([...d.ids].sort()))throw Error('motion and hero rosters differ');
-const out={};for(const id of actual){const row={motion:['assets/heroes/'+id+'-motion.webp',4,2,8]};
-for(const k of ['basic','walk','skill','ult']){const times=d.times(id,k);if(!times||times.length<2)throw Error(id+': no '+k+' plan');const frames=times.slice(0,-1).map((t,i)=>d.frame(id,k,(t+times[i+1])/2));if(!frames.every((f,i)=>f&&f.src===frames[0].src&&f.cols===frames[0].cols&&f.rows===frames[0].rows&&f.cell===i))throw Error(id+': invalid '+k+' atlas mapping');let f=frames[0];row[k]=[f.src.split('?')[0],f.cols,f.rows,frames.length];}out[id]=row;}console.log(JSON.stringify(out));
+const out={};for(const id of actual){const row={motion:['assets/heroes/'+id+'-motion.webp',4,2,8,512]};
+for(const k of ['basic','walk','skill','ult']){const times=d.times(id,k);if(!times||times.length<2)throw Error(id+': no '+k+' plan');const frames=times.slice(0,-1).map((t,i)=>d.frame(id,k,(t+times[i+1])/2));if(!frames.every((f,i)=>f&&f.src===frames[0].src&&f.cols===frames[0].cols&&f.rows===frames[0].rows&&f.cell===i))throw Error(id+': invalid '+k+' atlas mapping');let f=frames[0];row[k]=[f.src.split('?')[0],f.cols,f.rows,frames.length,f.cellWidth||512];}out[id]=row;}console.log(JSON.stringify(out));
 """
     proc=subprocess.run(['node','-e',js,str((root/'idle').resolve())],capture_output=True,text=True,check=False)
     if proc.returncode:raise ValueError('could not load game motion metadata: '+proc.stderr.strip())
@@ -45,7 +45,7 @@ def audit(root,basic=None,allow_five=()):
     for typo in sorted(set(allow_five)-set(ids)): errors.append(f'unknown --allow-five hero: {typo}')
     for hero in ids:
         e=d=0
-        for name,(src,cx,cy,cells) in lay[hero].items():
+        for name,(src,cx,cy,cells,cw) in lay[hero].items():
             if '..' in Path(src).parts or not re.fullmatch(r'assets/heroes/(?:redraw/)?[a-z0-9-]+\.webp',src): raise ValueError('unexpected runtime art URL: '+src)
             path=root/'idle'/src
             if name=='basic':counts[hero]=cells
@@ -53,7 +53,7 @@ def audit(root,basic=None,allow_five=()):
             if (name=='basic' and expect and cells!=expect) or (name=='skill' and cells!=7) or (name=='ult' and cells!=8) or cells>cx*cy: errors.append(f'{hero}:{name}: unexpected runtime cell count {cells}')
             try: w,height=webp_dimensions(path)
             except (OSError,ValueError) as ex: errors.append(f'{path.name}: {ex}');continue
-            if (w,height)!=(512*cx,320*cy) or max(w,height)>4096: errors.append(f'{path.name}: {w}x{height}, expected {512*cx}x{320*cy}, edge cap 4096')
+            if (w,height)!=(cw*cx,320*cy) or max(w,height)>4096: errors.append(f'{path.name}: {w}x{height}, expected {cw*cx}x{320*cy}, edge cap 4096')
             size=path.stat().st_size;e+=size;d+=w*height*4;by_family[name]+=size
         data[hero]=(e,d)
     party=lambda k: [sum(sorted(v[0] for v in data.values())[:k]), sum(sorted(v[0] for v in data.values())[-k:])]

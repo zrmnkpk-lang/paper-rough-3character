@@ -1,0 +1,11 @@
+'use strict';
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+(async()=>{const pack=require(process.env.CHROME_PACKAGE),br=await chromium.launch({executablePath:await pack.executablePath(),args:pack.args});try{const p=await br.newPage({viewport:{width:1440,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));const base='https://zrmnkpk-lang.github.io/paper-rough-3character/idle/';
+await p.route(base+'**',r=>{const f=path.join(__dirname,decodeURIComponent(new URL(r.request().url()).pathname.split('/idle/')[1]||'index.html'));return fs.existsSync(f)?r.fulfill({path:f}):r.abort()});
+await p.goto(base+'impact-motion-review.html',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>document.querySelectorAll('.card').length===18);
+await p.locator('#play').click();await p.locator('#scrub').fill('690');await p.waitForTimeout(400);
+assert(await p.evaluate(()=>[...document.querySelectorAll('.pair canvas')].slice(0,2).every(c=>{const d=c.getContext('2d').getImageData(0,0,640,320).data;let hits=0;for(let i=3;i<d.length;i+=4)if(d[i])hits++;return hits>1000})));
+await p.locator('[data-side=enemy]').click();await p.locator('[data-kind=skill]').click();assert(await p.locator('.card').count()>0);
+await p.setViewportSize({width:390,height:844});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
+assert.deepEqual(errors,[]);console.log('before/after art, hero/enemy filtering, scrub, mobile width validated');
+await p.screenshot({path:'/tmp/impact-review-mobile.png'});await p.close();}finally{await br.close()}})().catch(e=>{console.error(e);process.exitCode=1});
