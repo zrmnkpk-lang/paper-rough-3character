@@ -8096,5 +8096,169 @@
         ]
       }
     }
+  },
+  "archer": {
+    "bodyClass": "human",
+    "neutralHeight": 244,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.67,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "起势搭弓",
+          "提臂张弓",
+          "引满射出",
+          "松弦随势",
+          "收弓"
+        ],
+        "anchors": [
+          null,
+          null,
+          [
+            405,
+            113
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active",
+        "keyposeABC": [
+          0,
+          2,
+          4
+        ],
+        "keyPoseContract": {
+          "A": 0,
+          "B": 2,
+          "C": 4
+        }
+      },
+      "skill": {
+        "times": [
+          0,
+          0.13,
+          0.25,
+          0.53,
+          0.7,
+          0.89,
+          1.06,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "anticipate",
+          "cast",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "俯身起势",
+          "引弓起手",
+          "加力拉弦",
+          "试羽出手",
+          "弓臂随势",
+          "落臂卸力",
+          "回到警戒"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          [
+            408,
+            151
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 3,
+        "mode": "active",
+        "keyposeABC": [
+          0,
+          3,
+          6
+        ],
+        "keyPoseContract": {
+          "A": 0,
+          "B": 3,
+          "C": 6
+        }
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "沉身锁定",
+          "控弓",
+          "抬弓",
+          "向上蓄力",
+          "满弓逐影",
+          "松弦留势",
+          "缓落弓臂",
+          "回到警戒"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            426,
+            59
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active",
+        "keyposeABC": [
+          0,
+          4,
+          7
+        ],
+        "keyPoseContract": {
+          "A": 0,
+          "B": 4,
+          "C": 7
+        }
+      }
+    }
   }
 }

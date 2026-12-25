@@ -2,14 +2,10 @@
   "baseCommit": "4513f6295b6b70812ef6b74c79b3208e86561cf5",
   "rule": "A启动→B真实释放时点最大特征→C近待机，整身重绘或可信历史原画补间；角色脚底固定，允许武器超幅，不变形，不改变战斗判定。",
   "heroCount": 18,
-  "enemyCount": 50,
+  "enemyCount": 51,
   "enemyTotal": 51,
-  "runtimeFrames": 1360,
-  "blocked": [
-    "archer/basic",
-    "archer/skill",
-    "archer/ult"
-  ],
+  "runtimeFrames": 1380,
+  "blocked": [],
   "corrected": {
     "swordsman": "起手后曲肘",
     "druid": "峰值抬身杖尖水平",
@@ -8406,6 +8402,636 @@
           "I2",
           "K8"
         ]
+      }
+    }
+  },
+  "latestCompletion": "archer 三段完成，实际整身补间",
+  "archer": {
+    "provenance.json": {
+      "source": "exec-67ac70fd-96bb-45fd-9bea-ca4ef7e29fa8.png",
+      "sha256": "65612392df0c37fa71a9f4ee32bd5a98b44f7a93b00bc5b29598f020047876c9",
+      "registration": [
+        {
+          "sourceRect": [
+            68,
+            21,
+            304,
+            330
+          ],
+          "sourceBodyRoot": [
+            101.0,
+            305
+          ],
+          "uniformScale": 0.81457,
+          "translation": [
+            174,
+            52
+          ]
+        },
+        {
+          "sourceRect": [
+            405,
+            18,
+            690,
+            330
+          ],
+          "sourceBodyRoot": [
+            125.25,
+            308
+          ],
+          "uniformScale": 0.8194,
+          "translation": [
+            153,
+            48
+          ]
+        },
+        {
+          "sourceRect": [
+            768,
+            13,
+            1025,
+            330
+          ],
+          "sourceBodyRoot": [
+            123.0,
+            313
+          ],
+          "uniformScale": 0.8194,
+          "translation": [
+            155,
+            44
+          ]
+        },
+        {
+          "sourceRect": [
+            1128,
+            24,
+            1379,
+            330
+          ],
+          "sourceBodyRoot": [
+            125.0,
+            302
+          ],
+          "uniformScale": 0.80936,
+          "translation": [
+            155,
+            56
+          ]
+        },
+        {
+          "sourceRect": [
+            50,
+            384,
+            329,
+            682
+          ],
+          "sourceBodyRoot": [
+            115.5,
+            294
+          ],
+          "uniformScale": 0.79725,
+          "translation": [
+            164,
+            66
+          ]
+        },
+        {
+          "sourceRect": [
+            406,
+            381,
+            709,
+            682
+          ],
+          "sourceBodyRoot": [
+            119.25,
+            297
+          ],
+          "uniformScale": 0.79038,
+          "translation": [
+            162,
+            65
+          ]
+        },
+        {
+          "sourceRect": [
+            747,
+            376,
+            1028,
+            681
+          ],
+          "sourceBodyRoot": [
+            134.5,
+            301
+          ],
+          "uniformScale": 0.80488,
+          "translation": [
+            148,
+            58
+          ]
+        },
+        {
+          "sourceRect": [
+            1119,
+            384,
+            1380,
+            681
+          ],
+          "sourceBodyRoot": [
+            126.25,
+            293
+          ],
+          "uniformScale": 0.82759,
+          "translation": [
+            152,
+            58
+          ]
+        },
+        {
+          "sourceRect": [
+            42,
+            724,
+            294,
+            1062
+          ],
+          "sourceBodyRoot": [
+            121.0,
+            334
+          ],
+          "uniformScale": 0.73633,
+          "translation": [
+            167,
+            54
+          ]
+        },
+        {
+          "sourceRect": [
+            392,
+            705,
+            666,
+            1062
+          ],
+          "sourceBodyRoot": [
+            132.0,
+            353
+          ],
+          "uniformScale": 0.71154,
+          "translation": [
+            162,
+            49
+          ]
+        },
+        {
+          "sourceRect": [
+            747,
+            704,
+            1005,
+            1062
+          ],
+          "sourceBodyRoot": [
+            136.5,
+            354
+          ],
+          "uniformScale": 0.73077,
+          "translation": [
+            156,
+            41
+          ]
+        },
+        {
+          "sourceRect": [
+            1114,
+            742,
+            1375,
+            1062
+          ],
+          "sourceBodyRoot": [
+            129.75,
+            316
+          ],
+          "uniformScale": 0.76527,
+          "translation": [
+            157,
+            58
+          ]
+        }
+      ],
+      "clips": {
+        "basic": {
+          "file": "assets/enemies/motion/archer-basic.webp",
+          "sha256": "df9cffd3db177a11d9f3247887add251c96e322f1a5b7ce0e1b4cb326dd1453e",
+          "atlasBytes": 334748,
+          "cells": [
+            {
+              "cell": 0,
+              "source": "A",
+              "inkBounds": [
+                183,
+                54,
+                371,
+                300
+              ]
+            },
+            {
+              "cell": 1,
+              "source": 1,
+              "inkBounds": [
+                153,
+                48,
+                387,
+                304
+              ]
+            },
+            {
+              "cell": 2,
+              "source": "B",
+              "inkBounds": [
+                178,
+                50,
+                408,
+                300
+              ]
+            },
+            {
+              "cell": 3,
+              "source": 2,
+              "inkBounds": [
+                155,
+                44,
+                366,
+                304
+              ]
+            },
+            {
+              "cell": 4,
+              "source": "C",
+              "inkBounds": [
+                176,
+                58,
+                389,
+                300
+              ]
+            }
+          ],
+          "release": {
+            "cell": 2,
+            "time": 0.3,
+            "head": [
+              405,
+              113
+            ]
+          }
+        },
+        "skill": {
+          "file": "assets/enemies/motion/archer-skill.webp",
+          "sha256": "13eb276a504cdc558464e3e23c1bf5167e260cab064eb0005936496d8939e74f",
+          "atlasBytes": 475670,
+          "cells": [
+            {
+              "cell": 0,
+              "source": "A",
+              "inkBounds": [
+                174,
+                65,
+                394,
+                300
+              ]
+            },
+            {
+              "cell": 1,
+              "source": 4,
+              "inkBounds": [
+                164,
+                66,
+                386,
+                304
+              ]
+            },
+            {
+              "cell": 2,
+              "source": 5,
+              "inkBounds": [
+                162,
+                65,
+                401,
+                303
+              ]
+            },
+            {
+              "cell": 3,
+              "source": "B",
+              "inkBounds": [
+                172,
+                71,
+                411,
+                300
+              ]
+            },
+            {
+              "cell": 4,
+              "source": 6,
+              "inkBounds": [
+                148,
+                58,
+                374,
+                303
+              ]
+            },
+            {
+              "cell": 5,
+              "source": 7,
+              "inkBounds": [
+                152,
+                58,
+                368,
+                304
+              ]
+            },
+            {
+              "cell": 6,
+              "source": "C",
+              "inkBounds": [
+                183,
+                54,
+                371,
+                300
+              ]
+            }
+          ],
+          "release": {
+            "cell": 3,
+            "time": 0.53,
+            "head": [
+              408,
+              151
+            ]
+          }
+        },
+        "ult": {
+          "file": "assets/enemies/motion/archer-ult.webp",
+          "sha256": "c19bcb879a302dc7420b08fa885aa461d01803e65670dd1efca729eb68d46d01",
+          "atlasBytes": 517626,
+          "cells": [
+            {
+              "cell": 0,
+              "source": "A",
+              "inkBounds": [
+                167,
+                74,
+                389,
+                300
+              ]
+            },
+            {
+              "cell": 1,
+              "source": 0,
+              "inkBounds": [
+                174,
+                52,
+                366,
+                304
+              ]
+            },
+            {
+              "cell": 2,
+              "source": 8,
+              "inkBounds": [
+                167,
+                54,
+                353,
+                303
+              ]
+            },
+            {
+              "cell": 3,
+              "source": 9,
+              "inkBounds": [
+                162,
+                49,
+                357,
+                303
+              ]
+            },
+            {
+              "cell": 4,
+              "source": "B",
+              "inkBounds": [
+                172,
+                22,
+                428,
+                300
+              ]
+            },
+            {
+              "cell": 5,
+              "source": 10,
+              "inkBounds": [
+                156,
+                41,
+                345,
+                303
+              ]
+            },
+            {
+              "cell": 6,
+              "source": 11,
+              "inkBounds": [
+                157,
+                58,
+                357,
+                303
+              ]
+            },
+            {
+              "cell": 7,
+              "source": "C",
+              "inkBounds": [
+                183,
+                54,
+                371,
+                300
+              ]
+            }
+          ],
+          "release": {
+            "cell": 4,
+            "time": 0.62,
+            "head": [
+              426,
+              59
+            ]
+          }
+        }
+      },
+      "process": "Locked three hand-drawn archived whole-body master panels per action. Generate whole-character in-betweens using the identity contact sheet; one uniform registration per drawing on support feet and hood/pelvis height; no per-limb compositing or cutout rigs."
+    },
+    "runtime.json": {
+      "archer": {
+        "bodyClass": "human",
+        "neutralHeight": 244,
+        "actions": {
+          "basic": {
+            "times": [
+              0,
+              0.15,
+              0.3,
+              0.48,
+              0.67,
+              0.8
+            ],
+            "poses": [
+              "ready",
+              "windup",
+              "strike",
+              "follow-through",
+              "recover"
+            ],
+            "labels": [
+              "起势搭弓",
+              "提臂张弓",
+              "引满射出",
+              "松弦随势",
+              "收弓"
+            ],
+            "anchors": [
+              null,
+              null,
+              [
+                405,
+                113
+              ],
+              null,
+              null
+            ],
+            "releaseCell": 2,
+            "mode": "active",
+            "file": "assets/enemies/motion/archer-basic.webp",
+            "keyposeABC": [
+              0,
+              2,
+              4
+            ],
+            "keyPoseContract": {
+              "A": 0,
+              "B": 2,
+              "C": 4
+            }
+          },
+          "skill": {
+            "times": [
+              0,
+              0.13,
+              0.25,
+              0.53,
+              0.7,
+              0.89,
+              1.06,
+              1.2
+            ],
+            "poses": [
+              "ready",
+              "prepare",
+              "windup",
+              "anticipate",
+              "cast",
+              "recover",
+              "settle"
+            ],
+            "labels": [
+              "俯身起势",
+              "引弓起手",
+              "加力拉弦",
+              "试羽出手",
+              "弓臂随势",
+              "落臂卸力",
+              "回到警戒"
+            ],
+            "anchors": [
+              null,
+              null,
+              null,
+              [
+                408,
+                151
+              ],
+              null,
+              null,
+              null
+            ],
+            "releaseCell": 3,
+            "mode": "active",
+            "file": "assets/enemies/motion/archer-skill.webp",
+            "keyposeABC": [
+              0,
+              3,
+              6
+            ],
+            "keyPoseContract": {
+              "A": 0,
+              "B": 3,
+              "C": 6
+            }
+          },
+          "ult": {
+            "times": [
+              0,
+              0.14,
+              0.28,
+              0.45,
+              0.62,
+              0.89,
+              1.2,
+              1.5,
+              1.8
+            ],
+            "poses": [
+              "ready",
+              "charge",
+              "windup",
+              "anticipate",
+              "cast",
+              "follow-through",
+              "recover",
+              "settle"
+            ],
+            "labels": [
+              "沉身锁定",
+              "控弓",
+              "抬弓",
+              "向上蓄力",
+              "满弓逐影",
+              "松弦留势",
+              "缓落弓臂",
+              "回到警戒"
+            ],
+            "anchors": [
+              null,
+              null,
+              null,
+              null,
+              [
+                426,
+                59
+              ],
+              null,
+              null,
+              null
+            ],
+            "releaseCell": 4,
+            "mode": "active",
+            "file": "assets/enemies/motion/archer-ult.webp",
+            "keyposeABC": [
+              0,
+              4,
+              7
+            ],
+            "keyPoseContract": {
+              "A": 0,
+              "B": 4,
+              "C": 7
+            }
+          }
+        }
       }
     }
   }

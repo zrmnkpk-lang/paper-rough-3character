@@ -3555,7 +3555,7 @@
               300
             ]
           ],
-          "notes": "从此前保存的整身原画恢复，没有重新生图；等比对齐足底和身体，未按武器外框缩放。 补间生成未成功，仍保留旧实战动作。 补间生成未成功，仍保留旧实战动作。",
+          "notes": "保留已归档的 A/B/C 三张整身关键原画，补画其间动作。脚底与角色本体配准；出箭锚点对应释放帧箭尖。 已完成补间并实装。",
           "sources": [
             {
               "origin": "archived-whole-body-master",
@@ -3574,7 +3574,7 @@
             }
           ],
           "designApproval": "unreviewed",
-          "runtimeStatus": "blocked"
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -3610,7 +3610,7 @@
               300
             ]
           ],
-          "notes": "从此前保存的整身原画恢复，没有重新生图；等比对齐足底和身体，未按武器外框缩放。 补间生成未成功，仍保留旧实战动作。 补间生成未成功，仍保留旧实战动作。",
+          "notes": "保留已归档的 A/B/C 三张整身关键原画，补画其间动作。脚底与角色本体配准；出箭锚点对应释放帧箭尖。 已完成补间并实装。",
           "sources": [
             {
               "origin": "archived-whole-body-master",
@@ -3629,7 +3629,7 @@
             }
           ],
           "designApproval": "unreviewed",
-          "runtimeStatus": "blocked"
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -3665,7 +3665,7 @@
               300
             ]
           ],
-          "notes": "从此前保存的整身原画恢复，没有重新生图；等比对齐足底和身体，未按武器外框缩放。 补间生成未成功，仍保留旧实战动作。 补间生成未成功，仍保留旧实战动作。",
+          "notes": "保留已归档的 A/B/C 三张整身关键原画，补画其间动作。脚底与角色本体配准；出箭锚点对应释放帧箭尖。 已完成补间并实装。",
           "sources": [
             {
               "origin": "archived-whole-body-master",
@@ -3684,7 +3684,7 @@
             }
           ],
           "designApproval": "unreviewed",
-          "runtimeStatus": "blocked"
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -10191,8 +10191,8 @@
         "feedback": "最大幅度必须是真正的向前挥爪：手臂从肩/肘充分向前挥出，爪尖张开抓击，另一臂与破袍随势后甩，不是静态探手。"
       }
     },
-    "drawingBlocked": "巡弓 archer 的补间生成未成功；不自动重试。其余四处批注已正式重绘。",
-    "continuation": "18名英雄、50名敌人已接入新规范；巡弓保留现有实战动作，三姿态原画已恢复。",
+    "drawingBlocked": "无；巡弓补间在本轮完成。",
+    "continuation": "18名英雄、51名敌人三套动作均实装。",
     "completedRedraws": [
       "swordsman/basic/A",
       "druid/basic/B",
@@ -10202,14 +10202,10 @@
   },
   "production": {
     "heroActionSets": 54,
-    "enemyActionSets": 150,
-    "enemyRosterCount": 50,
+    "enemyActionSets": 153,
+    "enemyRosterCount": 51,
     "keyPoseSets": 207,
-    "notImplemented": [
-      "archer/basic",
-      "archer/skill",
-      "archer/ult"
-    ],
-    "sources": "Key drawings and genuine prior whole-body art; no skeletal morphing; image-generation failure not retried."
+    "notImplemented": [],
+    "sources": "Key drawings and genuine prior whole-body art; no skeletal morphing. The last archer sequence was completed on explicit follow-up request."
   }
 }
