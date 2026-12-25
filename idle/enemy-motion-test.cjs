@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const D=require('./enemy-motion.js'),E=require('./enemy-data.js'),P=require('./engine.js');
-const cases=[];for(const id of D.ids)for(const k of ['basic','skill','ult']){
+const cases=[];for(const id of D.ids.filter(id=>!process.env.ENEMY_FILTER||process.env.ENEMY_FILTER.split(',').includes(id)))for(const k of ['basic','skill','ult']){
  if(!D.has(id,k))continue;const t=D.times(id,k),mode=D.hero(id).actions[k].mode,proc=k==='skill'&&E.cards[id].skill.every;
  assert.equal(t.length,{basic:6,skill:8,ult:9}[k]);assert.equal(t.at(-1),proc?.8:k==='basic'?.8:k==='skill'?1.2:1.8);
  for(let i=0;i<t.length-1;i++){const f=D.frame(id,k,t[i]);assert.equal(f.cell,i);assert(fs.existsSync(path.join(__dirname,f.src.split('?')[0])))}

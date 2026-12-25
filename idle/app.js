@@ -2096,7 +2096,9 @@ function feedback(e){
   const aim=e.dst,dur=Math.max(.08,Number(e.travel)||.25);
   scheduled.push({at:startAt,draw:t=>{
    const qPos=chest(xy(q),q),source=PaperNormalShot.source(a);
-   const sprite=document.querySelector('#u'+a.key+' .motion-frame');
+   const actor=document.getElementById('u'+a.key),pic=actor?.querySelector('.actor > img');
+   if(actor&&pic&&acting.has(a.key))frame(a,actor,pic,t+.0001);
+   const sprite=actor?.querySelector('.motion-frame');
    const fallback=chest(xy(e.src),a);
    const origin=sprite&&source?PaperNormalShot.point(sprite,board,source):[fallback[0]+(qPos[0]>=fallback[0]?1.85:-1.85),fallback[1]];
    PaperBattleInk.add(board,{cue:'ember-orb',id:a.id,p:origin,from:origin,to:qPos,toAnchor:()=>chest(xy(q),q),dir:Math.sign(qPos[0]-origin[0]),size:1,key:e.cast*19+q.key,t,end:t+dur});

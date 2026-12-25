@@ -57,7 +57,7 @@ for(const q of C.roster){
      return {ratio:q.width/q.height,image:cs.backgroundImage,size:cs.backgroundSize,pos:cs.backgroundPosition,x:(dot.x+dot.width/2-q.x)/q.width,y:(dot.y+dot.height/2-q.y)/q.height};
     });
     const a=C.assets('hero:hunter').find(a=>a.id==='projectile.anchor');
-    assert.match(box.image,/hunter-duo-basic\.webp/);assert.equal(box.size,'500% 100%');assert.match(box.pos,/^75% 0(%|px)$/);
+    assert.ok(box.image.includes(a.image.split('?')[0]));assert.equal(box.size,(a.cols*100)+'% 100%');assert.ok(Math.abs(parseFloat(box.pos)-100*a.cell/(a.cols-1))<.1);
     assert.ok(Math.abs(box.ratio-1.6)<.012,JSON.stringify(box));assert.ok(Math.abs(box.x-a.point.x)<.004&&Math.abs(box.y-a.point.y)<.004,JSON.stringify(box));
     assert.equal(await p.locator('[data-scope="projectile.anchor"][aria-pressed=true]').count(),1);
    }
