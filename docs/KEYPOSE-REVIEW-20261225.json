@@ -1117,7 +1117,7 @@
             "掠影斜刺",
             "沉刃回身"
           ],
-          "notes": "三姿势代表起手、七击中的一记攻击虚影、收招。实战仍使用七次独立命中和消失/重现逻辑；并非把七击压成一次。",
+          "notes": "【专属演出，不重绘】七次0.2秒间隔闪斩，实体消失，按真实命中在目标旁随机播放两种同体型攻击虚影。当前普通8帧仅作历史姿态档案，不用于替换专属虚影。保留现有虚影素材、缩放、时间及判定。",
           "status": "new",
           "anchors": null,
           "sources": null,
@@ -1146,7 +1146,10 @@
             ]
           ],
           "designApproval": "accepted_provisional",
-          "runtimeStatus": "implemented"
+          "runtimeStatus": "implemented",
+          "productionExempt": true,
+          "specialMotion": "sword-ghost-seven-strikes",
+          "reviewFeedback": "2026-12-25 20:06：剑客大招播放虚影，不需要重做。"
         }
       }
     },
@@ -2117,17 +2120,30 @@
       "id": "blossom",
       "actions": {
         "basic": {
-          "file": "assets/keys/blossom-basic.webp",
+          "file": "assets/keys/blossom-basic-feedback2.webp",
           "cellWidth": 512,
           "cellHeight": 320,
           "labels": [
-            "花杖微收",
+            "曲肘后举花杖",
             "展臂送花",
             "收杖回悬"
           ],
-          "notes": "悬停中短促送出花杖，不将角色平移到杖尖。 仅旧帧重排参考，本轮新绘未完成。",
-          "status": "reference",
-          "anchors": null,
+          "notes": "A起手必须与idle明确不同：抬腕曲肘、把花杖后引至肩后上方，同时另手抬起，后续往前送出。 本次整身重绘关键帧及相邻过渡，保留其余已经认可的原画；实装同步。",
+          "status": "new",
+          "anchors": [
+            [
+              222.5,
+              78.8
+            ],
+            [
+              382.0,
+              170.0
+            ],
+            [
+              356.63,
+              113.29
+            ]
+          ],
           "sources": null,
           "root": [
             256.0,
@@ -2135,26 +2151,37 @@
           ],
           "bounds": [
             [
-              155,
-              56,
-              345,
-              300
+              129,
+              51,
+              341,
+              298
             ],
             [
               149,
-              67,
-              392,
-              279
+              66,
+              393,
+              280
             ],
             [
               146,
               63,
-              371,
+              372,
               298
             ]
           ],
-          "designApproval": "accepted_provisional",
-          "runtimeStatus": "implemented"
+          "designApproval": "revision_redrawn",
+          "runtimeStatus": "implemented",
+          "reviewFeedback": "A起手必须与idle明确不同：抬腕曲肘、把花杖后引至肩后上方，同时另手抬起，后续往前送出。",
+          "revisionSource": {
+            "type": "whole_body_redraw",
+            "changedKey": 0,
+            "changedRuntimeCells": [
+              0,
+              1
+            ],
+            "previousDesign": "671d811",
+            "generation": "exec-abb9dfe5-e71a-4d62-8e08-5a686b018d52.png"
+          }
         },
         "skill": {
           "file": "assets/keys/blossom-skill.webp",
@@ -2623,15 +2650,15 @@
       "id": "nightwatch",
       "actions": {
         "basic": {
-          "file": "assets/keys/nightwatch-basic-corrected.webp",
+          "file": "assets/keys/nightwatch-basic-feedback2.webp",
           "cellWidth": 512,
           "cellHeight": 320,
           "labels": [
             "拽链起灯",
-            "小幅抬身、向前抡灯",
+            "灯链水平前抡",
             "收腕止摆"
           ],
-          "notes": "依用户四处批注整身重新绘制指定关键帧；另两关键姿态保留已认可构图。",
+          "notes": "最大动作时灯链随挥击向前拉直、提灯在手的正前方同高度，不允许灯垂向下。 本次整身重绘关键帧及相邻过渡，保留其余已经认可的原画；实装同步。",
           "status": "new",
           "anchors": null,
           "sources": null,
@@ -2647,9 +2674,9 @@
               300
             ],
             [
-              160,
-              70,
-              410,
+              150,
+              72,
+              469,
               300
             ],
             [
@@ -2659,12 +2686,17 @@
               300
             ]
           ],
-          "reviewFeedback": "最大幅度姿态略抬高躯干及灯链方向，保留向前抡击，不需过度下蹲。",
+          "reviewFeedback": "最大动作时灯链随挥击向前拉直、提灯在手的正前方同高度，不允许灯垂向下。",
           "designApproval": "revision_redrawn",
           "revisionSource": {
             "type": "whole_body_redraw",
             "changedKey": 1,
-            "previousDesign": "4513f62"
+            "changedRuntimeCells": [
+              1,
+              2
+            ],
+            "previousDesign": "671d811",
+            "generation": "exec-abb9dfe5-e71a-4d62-8e08-5a686b018d52.png"
           },
           "runtimeStatus": "implemented"
         },
@@ -10198,7 +10230,12 @@
       "druid/basic/B",
       "nightwatch/basic/B",
       "tar-wraith/basic/B"
-    ]
+    ],
+    "2026-12-25T20:06+08:00": {
+      "nightwatch/basic": "最大动作时灯链随挥击向前拉直、提灯在手的正前方同高度，不允许灯垂向下。",
+      "blossom/basic": "A起手必须与idle明确不同：抬腕曲肘、把花杖后引至肩后上方，同时另手抬起，后续往前送出。",
+      "swordsman/ult": "专属虚影，免普通终结技重绘"
+    }
   },
   "production": {
     "heroActionSets": 54,

@@ -2120,8 +2120,8 @@
         0.8
       ],
       "labels": [
-        "花杖微收",
-        "展腕",
+        "举花杖后蓄、抬另一手",
+        "前上方送杖",
         "展臂送花",
         "松腕",
         "收杖回悬"
@@ -2135,12 +2135,12 @@
       ],
       "anchors": [
         [
-          332.84,
-          101.14
+          222.5,
+          78.8
         ],
         [
-          339.51,
-          115.43
+          359.3,
+          81.7
         ],
         [
           382.0,
@@ -2161,7 +2161,7 @@
         2,
         4
       ],
-      "file": "assets/heroes/redraw-abc/blossom-basic.webp",
+      "file": "assets/heroes/redraw-abc/blossom-basic-feedback2.webp",
       "keyposeABC": [
         0,
         2,
@@ -2920,11 +2920,11 @@
         0.8
       ],
       "labels": [
-        "刚启动",
-        "过渡至出手",
-        "最大动作",
-        "回收过渡",
-        "近待机"
+        "拽链起灯",
+        "扬灯引臂",
+        "灯链水平前抡",
+        "链灯卸力回收",
+        "收腕止摆"
       ],
       "poses": [
         "ready",
@@ -2941,7 +2941,7 @@
         null
       ],
       "releaseCell": 2,
-      "file": "assets/heroes/redraw-abc/nightwatch-basic.webp",
+      "file": "assets/heroes/redraw-abc/nightwatch-basic-feedback2.webp",
       "keyposeABC": [
         0,
         2,

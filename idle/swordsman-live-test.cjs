@@ -2,10 +2,10 @@
 const assert=require('node:assert/strict'),{chromium}=require('playwright'),path=require('node:path');
 const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.join(__dirname,'index.html')).href+'?balance=official';
 (async()=>{
- const pack=process.env.STAGED_MATERIAL_TEST?(await import('/tmp/vfx-preview-deps/node_modules/@sparticuz/chromium/build/index.js')).default:null;
+ const pack=process.env.CHROME_PACKAGE?require(process.env.CHROME_PACKAGE):process.env.STAGED_MATERIAL_TEST?(await import('/tmp/vfx-preview-deps/node_modules/@sparticuz/chromium/build/index.js')).default:null;
  const browser=await chromium.launch({executablePath:pack?await pack.executablePath():process.env.CHROME||undefined,args:pack?pack.args:['--no-sandbox','--allow-file-access-from-files']});
  try{
-  for(const width of [1440,390]){
+  for(const width of (process.env.SWORD_VIEWPORT?[Number(process.env.SWORD_VIEWPORT)]:[1440,390])){
    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:width===390?'reduce':'no-preference'}),errs=[];
    page.on('pageerror',error=>errs.push(error.message));
    if(pack)await page.route('https://zrmnkpk-lang.github.io/paper-rough-3character/idle/**',async route=>{const fs=require('fs'),rel=decodeURIComponent(new URL(route.request().url()).pathname.split('/idle/')[1]||'index.html'),file=path.join(__dirname,rel);if(fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({path:file});return route.continue()});
@@ -36,7 +36,7 @@ const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.joi
       if(u.swordFlurry)tracked.push([u.x,u.y,actor().style.left,actor().style.top,getComputedStyle(actor().querySelector('.actor')).visibility]);
       for(const n of document.querySelectorAll('.sword-reflection')){
        const which=n.dataset.swordGhost+':'+n.dataset.beat;
-       if(!ghosts.has(which))ghosts.set(which,{which,left:Number.parseFloat(n.style.left),top:Number.parseFloat(n.style.top),art:n.dataset.swordArt,height:n.getBoundingClientRect().height*Number(n.dataset.alphaHeight),reference:Number(n.dataset.visibleHeight)});
+       if(!ghosts.has(which)){const rig=PaperMotionRig.swordFlash[Number(n.dataset.swordPose)-1], normalizedHeight=rig?n.getBoundingClientRect().height*242/(rig.height*rig.scale):null;ghosts.set(which,{which,left:Number(n.style.left.match(/(-?[\d.]+)%/)?.[1]),top:Number(n.style.top.match(/(-?[\d.]+)%/)?.[1]),art:n.dataset.swordArt,height:normalizedHeight,reference:Number(n.dataset.visibleHeight),rig:n.dataset.bodyRig});}
       }
       const cv=document.querySelector('.battle-ink'),active=cv?.dataset.inkCues?.split(' ').filter(Boolean)||[];
       for(const cue of active)cues.add(cue);
@@ -78,7 +78,7 @@ const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.joi
    assert.equal(result.slash.length,7);assert.equal(result.flashHits,7);assert.equal(result.ghostList.length,7);
    for(let i=0;i<7;i++){
     const [x,y]=result.projected[i].landing,g=result.ghostList[i],effect=result.flashes[i];
-    assert.equal(g.which,'flash:'+(i+1));assert.match(g.art,/^strike-[12]$/);
+    assert.equal(g.which,'flash:'+(i+1));assert.match(g.art,/^strike-[12]$/);assert.equal(g.rig,'anatomical-flash');
     assert(g.reference>0&&Math.abs(g.height/result.normalHeight-1)<.03,'optical equality '+JSON.stringify(g)+' normal '+result.normalHeight);
     assert(Math.abs(g.left-x)<.001&&Math.abs(g.top-y)<.001);
     assert(Math.abs(effect.time-result.start.at-(i+1)*.2)<1e-6);
@@ -89,7 +89,7 @@ const url=process.env.SWORD_LIVE_URL||require('node:url').pathToFileURL(path.joi
    assert.equal(new Set(result.ghostList.map(row=>row.art)).size,2,'both attack poses are sampled');
    assert(result.noEndGhost&&result.noEndPose);assert.equal(result.width,width);assert.deepEqual(errs,[]);
    console.log(width+'px: normal optical '+result.normalHeight.toFixed(2)+'px; ghost heights '+result.ghostList.map(q=>q.height.toFixed(2)).join(', ')+'; seven strikes and actual body hidden.');
-   await page.close();
+   // Keep the page alive until the browser closes (single-process Chromium).
   }
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -9034,5 +9034,51 @@
         }
       }
     }
+  },
+  "followup20261225Evening": {
+    "corrected": {
+      "nightwatch": {
+        "labels": [
+          "拽链起灯",
+          "扬灯引臂",
+          "灯链水平前抡",
+          "链灯卸力回收",
+          "收腕止摆"
+        ],
+        "key": [
+          "拽链起灯",
+          "灯链水平前抡",
+          "收腕止摆"
+        ],
+        "feedback": "最大动作时灯链随挥击向前拉直、提灯在手的正前方同高度，不允许灯垂向下。",
+        "indices": [
+          1,
+          2
+        ]
+      },
+      "blossom": {
+        "labels": [
+          "举花杖后蓄、抬另一手",
+          "前上方送杖",
+          "展臂送花",
+          "松腕",
+          "收杖回悬"
+        ],
+        "key": [
+          "曲肘后举花杖",
+          "展臂送花",
+          "收杖回悬"
+        ],
+        "feedback": "A起手必须与idle明确不同：抬腕曲肘、把花杖后引至肩后上方，同时另手抬起，后续往前送出。",
+        "indices": [
+          0,
+          1
+        ]
+      }
+    },
+    "specialExemption": {
+      "swordsman/ult": "retain existing event-driven sword ghosts; do not redraw as ordinary eight-frame cast"
+    },
+    "fourNewWholeBodyFrames": true
   }
 }
