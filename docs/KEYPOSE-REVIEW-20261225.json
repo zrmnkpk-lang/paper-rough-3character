@@ -24,7 +24,7 @@
             "盾击最大展臂",
             "盾回侧身、拳松开"
           ],
-          "notes": "整身新绘，统一盔甲标尺和足底。未实装",
+          "notes": "整身新绘，统一盔甲标尺和足底。已实装",
           "status": "new",
           "anchors": null,
           "sources": null,
@@ -52,7 +52,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/bastion-skill.webp",
@@ -63,7 +64,7 @@
             "沉胯展腿、全力架盾",
             "抬身、盾缓回防位"
           ],
-          "notes": "整身新绘，统一盔甲标尺和足底。未实装",
+          "notes": "整身新绘，统一盔甲标尺和足底。已实装",
           "status": "new",
           "anchors": null,
           "sources": null,
@@ -91,7 +92,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/bastion-ult.webp",
@@ -131,7 +133,8 @@
             ]
           ],
           "designApproval": "accepted_provisional",
-          "qualityNote": "整身新绘，统一盔甲标尺和足底。终结技A抬盾略高，起手幅度仍需确认。"
+          "qualityNote": "整身新绘，统一盔甲标尺和足底。终结技A抬盾略高，起手幅度仍需确认。",
+          "runtimeStatus": "implemented"
         }
       },
       "neutralHeight": 224
@@ -176,7 +179,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/boss-skill.webp",
@@ -215,7 +219,8 @@
               298
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/boss-ult.webp",
@@ -254,7 +259,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       },
       "neutralHeight": 224.0
@@ -299,7 +305,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/regent-skill.webp",
@@ -338,7 +345,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/regent-ult.webp",
@@ -377,7 +385,8 @@
               298
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       },
       "neutralHeight": 224.0
@@ -423,7 +432,8 @@
             ]
           ],
           "designApproval": "accepted_provisional",
-          "qualityNote": "同一英雄三组动作共用同一绘制尺度；以腰胯和鞋底注册，保留重心转移及衣摆余势，不以杖尖或外接框作为中心。新绘稿，身体和鞋底已按待机校准；收势法杖还在身前，未完全回到idle的后侧杖位，尤其终结技结尾站姿偏宽，列为待复核。"
+          "qualityNote": "同一英雄三组动作共用同一绘制尺度；以腰胯和鞋底注册，保留重心转移及衣摆余势，不以杖尖或外接框作为中心。新绘稿，身体和鞋底已按待机校准；收势法杖还在身前，未完全回到idle的后侧杖位，尤其终结技结尾站姿偏宽，列为待复核。",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/ember-skill.webp",
@@ -463,7 +473,8 @@
             ]
           ],
           "designApproval": "accepted_provisional",
-          "qualityNote": "同一英雄三组动作共用同一绘制尺度；以腰胯和鞋底注册，保留重心转移及衣摆余势，不以杖尖或外接框作为中心。新绘稿，身体和鞋底已按待机校准；收势法杖还在身前，未完全回到idle的后侧杖位，尤其终结技结尾站姿偏宽，列为待复核。"
+          "qualityNote": "同一英雄三组动作共用同一绘制尺度；以腰胯和鞋底注册，保留重心转移及衣摆余势，不以杖尖或外接框作为中心。新绘稿，身体和鞋底已按待机校准；收势法杖还在身前，未完全回到idle的后侧杖位，尤其终结技结尾站姿偏宽，列为待复核。",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/ember-ult.webp",
@@ -503,7 +514,8 @@
             ]
           ],
           "designApproval": "accepted_provisional",
-          "qualityNote": "同一英雄三组动作共用同一绘制尺度；以腰胯和鞋底注册，保留重心转移及衣摆余势，不以杖尖或外接框作为中心。新绘稿，身体和鞋底已按待机校准；收势法杖还在身前，未完全回到idle的后侧杖位，尤其终结技结尾站姿偏宽，列为待复核。"
+          "qualityNote": "同一英雄三组动作共用同一绘制尺度；以腰胯和鞋底注册，保留重心转移及衣摆余势，不以杖尖或外接框作为中心。新绘稿，身体和鞋底已按待机校准；收势法杖还在身前，未完全回到idle的后侧杖位，尤其终结技结尾站姿偏宽，列为待复核。",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -547,7 +559,8 @@
               301
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/frostmage-skill.webp",
@@ -586,7 +599,8 @@
               301
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/frostmage-ult.webp",
@@ -625,7 +639,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -669,7 +684,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/stormcaller-skill.webp",
@@ -708,7 +724,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/stormcaller-ult.webp",
@@ -747,7 +764,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -791,7 +809,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/axeman-skill.webp",
@@ -830,7 +849,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/axeman-ult.webp",
@@ -869,7 +889,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -913,7 +934,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/paladin-skill.webp",
@@ -952,7 +974,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/paladin-ult.webp",
@@ -991,7 +1014,8 @@
               298
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -999,7 +1023,7 @@
       "id": "swordsman",
       "actions": {
         "basic": {
-          "file": "assets/keys/swordsman-basic-revised-reference.webp",
+          "file": "assets/keys/swordsman-basic-corrected.webp",
           "cellWidth": 512,
           "cellHeight": 320,
           "labels": [
@@ -1007,42 +1031,42 @@
             "踏弓直刺",
             "收肘归剑"
           ],
-          "notes": "按本轮批注，暂使用已经绘制的完整姿势作为修正参考；额度恢复后仍需完成正式整身重绘。刺击起手：手抬高向后曲肘，剑柄向躯干后侧蓄势；中间补伸臂过渡，而非低位直接前刺。",
-          "status": "review",
+          "notes": "依用户四处批注整身重新绘制指定关键帧；另两关键姿态保留已认可构图。",
+          "status": "new",
           "anchors": null,
           "sources": null,
           "root": [
-            256.0,
+            256,
             300
           ],
           "bounds": [
             [
-              202,
-              58,
+              174,
+              60,
               366,
               300
             ],
             [
               133,
-              73,
+              72,
               492,
               299
             ],
             [
               163,
-              52,
-              410,
+              51,
+              411,
               299
             ]
           ],
           "reviewFeedback": "刺击起手：手抬高向后曲肘，剑柄向躯干后侧蓄势；中间补伸臂过渡，而非低位直接前刺。",
-          "designApproval": "revision_requested",
-          "provisionalSource": {
-            "version": "3595a8d",
-            "action": "basic",
-            "cell": 4,
-            "replacesKey": 0
-          }
+          "designApproval": "revision_redrawn",
+          "revisionSource": {
+            "type": "whole_body_redraw",
+            "changedKey": 0,
+            "previousDesign": "4513f62"
+          },
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/swordsman-skill.webp",
@@ -1081,7 +1105,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/swordsman-ult.webp",
@@ -1120,7 +1145,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -1164,7 +1190,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/bard-skill.webp",
@@ -1203,7 +1230,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/bard-ult.webp",
@@ -1242,7 +1270,8 @@
               298
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -1286,7 +1315,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/warden-skill.webp",
@@ -1325,7 +1355,8 @@
               298
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/warden-ult.webp",
@@ -1364,7 +1395,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -1408,7 +1440,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/witchdoctor-skill.webp",
@@ -1447,7 +1480,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/witchdoctor-ult.webp",
@@ -1486,7 +1520,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -1543,7 +1578,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/alchemist-skill.webp",
@@ -1595,7 +1631,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/alchemist-ult.webp",
@@ -1647,7 +1684,8 @@
               301
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -1720,7 +1758,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/gunslinger-skill.webp",
@@ -1788,7 +1827,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/gunslinger-ult.webp",
@@ -1856,7 +1896,8 @@
               298
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -1929,7 +1970,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/hunter-skill.webp",
@@ -1997,7 +2039,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/hunter-ult.webp",
@@ -2065,7 +2108,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -2109,7 +2153,8 @@
               298
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/blossom-skill.webp",
@@ -2148,7 +2193,8 @@
               303
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/blossom-ult.webp",
@@ -2187,7 +2233,8 @@
               298
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -2231,7 +2278,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/cleric-skill.webp",
@@ -2270,7 +2318,8 @@
               301
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/cleric-ult.webp",
@@ -2309,7 +2358,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -2317,7 +2367,7 @@
       "id": "druid",
       "actions": {
         "basic": {
-          "file": "assets/keys/druid-basic-revised-reference.webp",
+          "file": "assets/keys/druid-basic-corrected.webp",
           "cellWidth": 512,
           "cellHeight": 320,
           "labels": [
@@ -2325,42 +2375,42 @@
             "抬身水平送杖",
             "屈腕回杖"
           ],
-          "notes": "按本轮批注，暂使用已经绘制的完整姿势作为修正参考；额度恢复后仍需完成正式整身重绘。最大幅度适当降低蹲身程度，身体保持较直，法杖指向前方而不是过低下压。",
-          "status": "review",
+          "notes": "依用户四处批注整身重新绘制指定关键帧；另两关键姿态保留已认可构图。",
+          "status": "new",
           "anchors": null,
           "sources": null,
           "root": [
-            256.0,
+            256,
             300
           ],
           "bounds": [
             [
-              166,
-              54,
-              378,
-              299
+              165,
+              53,
+              379,
+              300
             ],
             [
-              195,
-              59,
-              480,
+              166,
+              60,
+              431,
               300
             ],
             [
               167,
-              58,
-              385,
-              299
+              57,
+              386,
+              300
             ]
           ],
           "reviewFeedback": "最大幅度适当降低蹲身程度，身体保持较直，法杖指向前方而不是过低下压。",
-          "designApproval": "revision_requested",
-          "provisionalSource": {
-            "version": "2eaa251",
-            "action": "basic",
-            "cell": 2,
-            "replacesKey": 1
-          }
+          "designApproval": "revision_redrawn",
+          "revisionSource": {
+            "type": "whole_body_redraw",
+            "changedKey": 1,
+            "previousDesign": "4513f62"
+          },
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/druid-skill.webp",
@@ -2399,7 +2449,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/druid-ult.webp",
@@ -2438,7 +2489,8 @@
               299
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -2482,7 +2534,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/captain-skill.webp",
@@ -2521,7 +2574,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/captain-ult.webp",
@@ -2560,7 +2614,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -2568,7 +2623,7 @@
       "id": "nightwatch",
       "actions": {
         "basic": {
-          "file": "assets/keys/nightwatch-basic-revised-reference.webp",
+          "file": "assets/keys/nightwatch-basic-corrected.webp",
           "cellWidth": 512,
           "cellHeight": 320,
           "labels": [
@@ -2576,12 +2631,12 @@
             "小幅抬身、向前抡灯",
             "收腕止摆"
           ],
-          "notes": "按本轮批注，暂使用已经绘制的完整姿势作为修正参考；额度恢复后仍需完成正式整身重绘。最大幅度姿态略抬高躯干及灯链方向，保留向前抡击，不需过度下蹲。",
-          "status": "review",
+          "notes": "依用户四处批注整身重新绘制指定关键帧；另两关键姿态保留已认可构图。",
+          "status": "new",
           "anchors": null,
           "sources": null,
           "root": [
-            256.0,
+            256,
             300
           ],
           "bounds": [
@@ -2592,10 +2647,10 @@
               300
             ],
             [
-              220,
-              80,
-              455,
-              299
+              160,
+              70,
+              410,
+              300
             ],
             [
               139,
@@ -2605,13 +2660,13 @@
             ]
           ],
           "reviewFeedback": "最大幅度姿态略抬高躯干及灯链方向，保留向前抡击，不需过度下蹲。",
-          "designApproval": "revision_requested",
-          "provisionalSource": {
-            "version": "2eaa251",
-            "action": "basic",
-            "cell": 2,
-            "replacesKey": 1
-          }
+          "designApproval": "revision_redrawn",
+          "revisionSource": {
+            "type": "whole_body_redraw",
+            "changedKey": 1,
+            "previousDesign": "4513f62"
+          },
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/nightwatch-skill.webp",
@@ -2650,7 +2705,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/nightwatch-ult.webp",
@@ -2689,7 +2745,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -2733,7 +2790,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "file": "assets/keys/tinkerer-skill.webp",
@@ -2772,7 +2830,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "file": "assets/keys/tinkerer-ult.webp",
@@ -2811,7 +2870,8 @@
               300
             ]
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -2826,7 +2886,7 @@
             "旧稿·shield bash: follow-through",
             "旧稿·shield bash: recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/lantern-guard-basic.webp?v=wholeenemy1",
@@ -2864,7 +2924,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -2873,7 +2934,7 @@
             "旧稿·翻灯护身 · 举盾转灯",
             "旧稿·turn lantern/shield: settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/lantern-guard-skill.webp?v=impact1",
@@ -2911,7 +2972,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -2920,7 +2982,7 @@
             "旧稿·封路盾 · 力压灯盾",
             "旧稿·bar the road: recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/lantern-guard-ult.webp?v=impact1",
@@ -2958,7 +3020,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -2973,7 +3036,7 @@
             "旧稿·claw and bite: follow-through",
             "旧稿·claw and bite: recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/hound-basic.webp?v=wholeenemy1",
@@ -3011,7 +3074,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -3020,7 +3084,7 @@
             "旧稿·pursuit bite: follow-through",
             "旧稿·pursuit bite: settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/hound-skill.webp?v=impact1",
@@ -3058,7 +3122,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -3067,7 +3132,7 @@
             "旧稿·锁喉·伏身猛咬",
             "旧稿·throat bite: settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/hound-ult.webp?v=impact1",
@@ -3105,112 +3170,521 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
     "briarling": {
       "id": "briarling",
+      "neutralHeight": 244,
       "actions": {
         "basic": {
-          "status": "missing",
-          "blocked": true,
+          "status": "reference",
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "劈斧·启动",
+            "劈斧·幅度峰值",
+            "劈斧·近待机收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "file": "assets/keys/briarling-basic-restored.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              184,
+              60,
+              368,
+              300
+            ],
+            [
+              153,
+              50,
+              442,
+              300
+            ],
+            [
+              180,
+              54,
+              379,
+              300
+            ]
+          ],
+          "notes": "从此前保存的整身原画恢复，没有重新生图；等比对齐足底和身体，未按武器外框缩放。",
+          "sources": [
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "briarling/key-0.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "briarling/key-1.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "briarling/key-2.webp"
+            }
+          ],
+          "designApproval": "unreviewed",
+          "runtimeStatus": "implemented"
         },
         "skill": {
-          "status": "missing",
-          "blocked": true,
+          "status": "reference",
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "钩枝·启动",
+            "钩枝·幅度峰值",
+            "钩枝·近待机收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "file": "assets/keys/briarling-skill-restored.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              179,
+              54,
+              382,
+              300
+            ],
+            [
+              149,
+              62,
+              415,
+              300
+            ],
+            [
+              181,
+              59,
+              368,
+              300
+            ]
+          ],
+          "notes": "从此前保存的整身原画恢复，没有重新生图；等比对齐足底和身体，未按武器外框缩放。",
+          "sources": [
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "briarling/key-3.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "briarling/key-4.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "briarling/key-5.webp"
+            }
+          ],
+          "designApproval": "unreviewed",
+          "runtimeStatus": "implemented"
         },
         "ult": {
-          "status": "missing",
-          "blocked": true,
+          "status": "reference",
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "断枝横扫·启动",
+            "断枝横扫·幅度峰值",
+            "断枝横扫·近待机收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "file": "assets/keys/briarling-ult-restored.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              179,
+              54,
+              382,
+              300
+            ],
+            [
+              153,
+              47,
+              448,
+              300
+            ],
+            [
+              180,
+              54,
+              379,
+              300
+            ]
+          ],
+          "notes": "从此前保存的整身原画恢复，没有重新生图；等比对齐足底和身体，未按武器外框缩放。",
+          "sources": [
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "briarling/key-3.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "briarling/key-7.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "briarling/key-2.webp"
+            }
+          ],
+          "designApproval": "unreviewed",
+          "runtimeStatus": "implemented"
         }
       }
     },
     "rootstalker": {
       "id": "rootstalker",
+      "neutralHeight": 163,
       "actions": {
         "basic": {
-          "status": "missing",
-          "blocked": true,
+          "status": "reference",
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "爪击·启动",
+            "爪击·幅度峰值",
+            "爪击·近待机收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "file": "assets/keys/rootstalker-basic-restored.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              171,
+              134,
+              362,
+              300
+            ],
+            [
+              169,
+              139,
+              457,
+              300
+            ],
+            [
+              171,
+              132,
+              389,
+              300
+            ]
+          ],
+          "notes": "从此前保存的整身原画恢复，没有重新生图；等比对齐足底和身体，未按武器外框缩放。",
+          "sources": [
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "rootstalker/key-0.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "rootstalker/key-1.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "rootstalker/key-2.webp"
+            }
+          ],
+          "designApproval": "unreviewed",
+          "runtimeStatus": "implemented"
         },
         "skill": {
-          "status": "missing",
-          "blocked": true,
+          "status": "reference",
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "缠足·启动",
+            "缠足·幅度峰值",
+            "缠足·近待机收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "file": "assets/keys/rootstalker-skill-restored.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              175,
+              144,
+              387,
+              300
+            ],
+            [
+              170,
+              140,
+              432,
+              300
+            ],
+            [
+              173,
+              143,
+              382,
+              300
+            ]
+          ],
+          "notes": "从此前保存的整身原画恢复，没有重新生图；等比对齐足底和身体，未按武器外框缩放。",
+          "sources": [
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "rootstalker/key-3.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "rootstalker/key-4.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "rootstalker/key-5.webp"
+            }
+          ],
+          "designApproval": "unreviewed",
+          "runtimeStatus": "implemented"
         },
         "ult": {
-          "status": "missing",
-          "blocked": true,
+          "status": "reference",
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "地根合拢·启动",
+            "地根合拢·幅度峰值",
+            "地根合拢·近待机收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "file": "assets/keys/rootstalker-ult-restored.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              172,
+              145,
+              385,
+              300
+            ],
+            [
+              162,
+              106,
+              458,
+              300
+            ],
+            [
+              172,
+              139,
+              384,
+              300
+            ]
+          ],
+          "notes": "从此前保存的整身原画恢复，没有重新生图；等比对齐足底和身体，未按武器外框缩放。",
+          "sources": [
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "rootstalker/key-6.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "rootstalker/key-7.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "rootstalker/key-8.webp"
+            }
+          ],
+          "designApproval": "unreviewed",
+          "runtimeStatus": "implemented"
         }
       }
     },
     "archer": {
       "id": "archer",
+      "neutralHeight": 244,
       "actions": {
         "basic": {
-          "status": "missing",
-          "blocked": true,
+          "status": "reference",
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "射箭·启动",
+            "射箭·幅度峰值",
+            "射箭·近待机收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "file": "assets/keys/archer-basic-restored.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              183,
+              54,
+              371,
+              300
+            ],
+            [
+              178,
+              50,
+              408,
+              300
+            ],
+            [
+              176,
+              58,
+              389,
+              300
+            ]
+          ],
+          "notes": "从此前保存的整身原画恢复，没有重新生图；等比对齐足底和身体，未按武器外框缩放。 补间生成未成功，仍保留旧实战动作。 补间生成未成功，仍保留旧实战动作。",
+          "sources": [
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "archer/key-0.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "archer/key-1.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "archer/key-5.webp"
+            }
+          ],
+          "designApproval": "unreviewed",
+          "runtimeStatus": "blocked"
         },
         "skill": {
-          "status": "missing",
-          "blocked": true,
+          "status": "reference",
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "试羽·启动",
+            "试羽·幅度峰值",
+            "试羽·近待机收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "file": "assets/keys/archer-skill-restored.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              174,
+              65,
+              394,
+              300
+            ],
+            [
+              172,
+              71,
+              411,
+              300
+            ],
+            [
+              183,
+              54,
+              371,
+              300
+            ]
+          ],
+          "notes": "从此前保存的整身原画恢复，没有重新生图；等比对齐足底和身体，未按武器外框缩放。 补间生成未成功，仍保留旧实战动作。 补间生成未成功，仍保留旧实战动作。",
+          "sources": [
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "archer/key-3.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "archer/key-4.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "archer/key-0.webp"
+            }
+          ],
+          "designApproval": "unreviewed",
+          "runtimeStatus": "blocked"
         },
         "ult": {
-          "status": "missing",
-          "blocked": true,
+          "status": "reference",
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "逐影箭·启动",
+            "逐影箭·幅度峰值",
+            "逐影箭·近待机收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "file": "assets/keys/archer-ult-restored.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              167,
+              74,
+              389,
+              300
+            ],
+            [
+              172,
+              22,
+              428,
+              300
+            ],
+            [
+              183,
+              54,
+              371,
+              300
+            ]
+          ],
+          "notes": "从此前保存的整身原画恢复，没有重新生图；等比对齐足底和身体，未按武器外框缩放。 补间生成未成功，仍保留旧实战动作。 补间生成未成功，仍保留旧实战动作。",
+          "sources": [
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "archer/key-6.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "archer/key-7.webp"
+            },
+            {
+              "origin": "archived-whole-body-master",
+              "archive": "tools/enemy-motion-keyframes-20261225.zip",
+              "entry": "archer/key-0.webp"
+            }
+          ],
+          "designApproval": "unreviewed",
+          "runtimeStatus": "blocked"
         }
       }
     },
@@ -3225,7 +3699,7 @@
             "旧稿·spore dart: follow-through",
             "旧稿·spore dart: recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/spore-moth-basic.webp?v=wholeenemy1",
@@ -3263,7 +3737,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -3272,7 +3747,7 @@
             "旧稿·shake spores: follow-through",
             "旧稿·shake spores: settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/spore-moth-skill.webp?v=wholeenemy1",
@@ -3310,7 +3785,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -3319,7 +3795,7 @@
             "旧稿·spore cloud: follow-through",
             "旧稿·spore cloud: settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/spore-moth-ult.webp?v=wholeenemy1",
@@ -3357,77 +3833,320 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
     "rime-carver": {
       "id": "rime-carver",
+      "neutralHeight": 244,
       "actions": {
         "basic": {
-          "status": "missing",
-          "blocked": true,
+          "file": "assets/keys/rime-carver-basic-abc.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "启动",
+            "动作峰值",
+            "收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "status": "reference",
+          "sources": [
+            "enemy-motion-keyframes-20261225.zip:rime-carver/key-0.webp",
+            "enemy-motion-keyframes-20261225.zip:rime-carver/key-1.webp",
+            "enemy-motion-keyframes-20261225.zip:rime-carver/key-2.webp"
+          ],
+          "anchors": [
+            null,
+            [
+              412.33,
+              130.4
+            ],
+            null
+          ],
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              180,
+              89,
+              370,
+              300
+            ],
+            [
+              169,
+              95,
+              419,
+              300
+            ],
+            [
+              176,
+              92,
+              361,
+              300
+            ]
+          ],
+          "notes": "来自此前整身绘制的三张原画，已按身体和脚底对齐。 已补间并接入5/7/8帧。",
+          "runtimeStatus": "implemented"
         },
         "skill": {
-          "status": "missing",
-          "blocked": true,
+          "file": "assets/keys/rime-carver-skill-abc.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "启动",
+            "动作峰值",
+            "收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "status": "reference",
+          "sources": [
+            "enemy-motion-keyframes-20261225.zip:rime-carver/key-3.webp",
+            "enemy-motion-keyframes-20261225.zip:rime-carver/key-4.webp",
+            "enemy-motion-keyframes-20261225.zip:rime-carver/key-5.webp"
+          ],
+          "anchors": [
+            null,
+            [
+              407.16,
+              144.38
+            ],
+            null
+          ],
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              191,
+              91,
+              327,
+              300
+            ],
+            [
+              170,
+              88,
+              417,
+              301
+            ],
+            [
+              188,
+              84,
+              330,
+              300
+            ]
+          ],
+          "notes": "来自此前整身绘制的三张原画，已按身体和脚底对齐。 已补间并接入5/7/8帧。",
+          "runtimeStatus": "implemented"
         },
         "ult": {
-          "status": "missing",
-          "blocked": true,
+          "file": "assets/keys/rime-carver-ult-abc.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "启动",
+            "动作峰值",
+            "收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "status": "reference",
+          "sources": [
+            "new whole-body transition drawing for idle onset",
+            "enemy-motion-keyframes-20261225.zip:rime-carver/key-7.webp",
+            "enemy-motion-keyframes-20261225.zip:rime-carver/key-8.webp"
+          ],
+          "anchors": [
+            null,
+            [
+              375.69,
+              101.08
+            ],
+            null
+          ],
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              184,
+              91,
+              348,
+              300
+            ],
+            [
+              170,
+              70,
+              409,
+              300
+            ],
+            [
+              179,
+              78,
+              365,
+              300
+            ]
+          ],
+          "notes": "来自此前整身绘制的三张原画，已按身体和脚底对齐。 起始帧选用本次绘制与待机更接近的起势。 已补间并接入5/7/8帧。",
+          "runtimeStatus": "implemented"
         }
       }
     },
     "marsh-caller": {
       "id": "marsh-caller",
+      "neutralHeight": 244,
       "actions": {
         "basic": {
-          "status": "missing",
-          "blocked": true,
+          "file": "assets/keys/marsh-caller-basic-abc.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "启动",
+            "动作峰值",
+            "收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "status": "reference",
+          "sources": [
+            "enemy-motion-keyframes-20261225.zip:marsh-caller/key-0.webp",
+            "enemy-motion-keyframes-20261225.zip:marsh-caller/key-1.webp",
+            "enemy-motion-keyframes-20261225.zip:marsh-caller/key-2.webp"
+          ],
+          "anchors": [
+            null,
+            [
+              465.48,
+              131.44
+            ],
+            null
+          ],
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              189,
+              62,
+              382,
+              301
+            ],
+            [
+              171,
+              93,
+              466,
+              301
+            ],
+            [
+              178,
+              88,
+              394,
+              300
+            ]
+          ],
+          "notes": "来自此前整身绘制的三张原画，已按身体和脚底对齐。 已补间并接入5/7/8帧。",
+          "runtimeStatus": "implemented"
         },
         "skill": {
-          "status": "missing",
-          "blocked": true,
+          "file": "assets/keys/marsh-caller-skill-abc.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "启动",
+            "动作峰值",
+            "收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "status": "reference",
+          "sources": [
+            "new whole-body transition drawing for idle onset",
+            "enemy-motion-keyframes-20261225.zip:marsh-caller/key-4.webp",
+            "enemy-motion-keyframes-20261225.zip:marsh-caller/key-5.webp"
+          ],
+          "anchors": [
+            null,
+            [
+              471.7,
+              244.55
+            ],
+            null
+          ],
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              182,
+              111,
+              388,
+              300
+            ],
+            [
+              153,
+              103,
+              473,
+              300
+            ],
+            [
+              183,
+              83,
+              373,
+              301
+            ]
+          ],
+          "notes": "来自此前整身绘制的三张原画，已按身体和脚底对齐。 起始帧选用本次绘制与待机更接近的起势。 已补间并接入5/7/8帧。",
+          "runtimeStatus": "implemented"
         },
         "ult": {
-          "status": "missing",
-          "blocked": true,
+          "file": "assets/keys/marsh-caller-ult-abc.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "启动",
+            "动作峰值",
+            "收势"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "status": "reference",
+          "sources": [
+            "new whole-body transition drawing for idle onset",
+            "enemy-motion-keyframes-20261225.zip:marsh-caller/key-7.webp",
+            "enemy-motion-keyframes-20261225.zip:marsh-caller/key-8.webp"
+          ],
+          "anchors": [
+            null,
+            [
+              470.85,
+              252.32
+            ],
+            null
+          ],
+          "root": [
+            256,
+            300
+          ],
+          "bounds": [
+            [
+              188,
+              106,
+              381,
+              299
+            ],
+            [
+              140,
+              109,
+              472,
+              300
+            ],
+            [
+              176,
+              90,
+              375,
+              300
+            ]
+          ],
+          "notes": "来自此前整身绘制的三张原画，已按身体和脚底对齐。 起始帧选用本次绘制与待机更接近的起势。 已补间并接入5/7/8帧。",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -3442,7 +4161,7 @@
             "旧稿·strike",
             "旧稿·follow-through"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/thorn-vicar-basic.webp?v=wholeenemy1",
@@ -3480,7 +4199,8 @@
               "cell": 3
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -3489,7 +4209,7 @@
             "旧稿·follow-through",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/thorn-vicar-skill.webp?v=wholeenemy1",
@@ -3527,7 +4247,8 @@
               "cell": 5
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -3536,7 +4257,7 @@
             "旧稿·cast",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/thorn-vicar-ult.webp?v=wholeenemy1",
@@ -3574,7 +4295,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -3589,7 +4311,7 @@
             "旧稿·最大动作幅度",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/alpha-hound-basic.webp?v=impact1",
@@ -3627,7 +4349,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -3636,7 +4359,7 @@
             "旧稿·撕牙·咆哮前探",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/alpha-hound-skill.webp?v=impact1",
@@ -3674,7 +4397,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -3683,7 +4407,7 @@
             "旧稿·循血扑猎·展爪",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/alpha-hound-ult.webp?v=impact1",
@@ -3721,7 +4445,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -3736,7 +4461,7 @@
             "旧稿·最大伸展制动",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/root-pikeman-basic.webp?v=impact1",
@@ -3774,7 +4499,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -3783,7 +4509,7 @@
             "旧稿·随势推进",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/root-pikeman-skill.webp?v=impact1",
@@ -3821,7 +4547,8 @@
               "cell": 5
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -3830,7 +4557,7 @@
             "旧稿·极幅保持",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/root-pikeman-ult.webp?v=impact1",
@@ -3868,7 +4595,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -3883,7 +4611,7 @@
             "旧稿·strike",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/mire-wraith-basic.webp?v=wholeenemy1",
@@ -3921,7 +4649,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -3930,7 +4659,7 @@
             "旧稿·follow-through",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/mire-wraith-skill.webp?v=wholeenemy1",
@@ -3968,7 +4697,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -3977,7 +4707,7 @@
             "旧稿·follow-through",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/mire-wraith-ult.webp?v=wholeenemy1",
@@ -4015,7 +4745,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -4030,7 +4761,7 @@
             "旧稿·recover",
             "旧稿·follow-through"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crow-bow-basic.webp?v=wholeenemy1",
@@ -4068,7 +4799,8 @@
               "cell": 3
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -4077,7 +4809,7 @@
             "旧稿·最大幅度随势",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crow-bow-skill.webp?v=impact1",
@@ -4115,7 +4847,8 @@
               "cell": 5
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -4124,7 +4857,7 @@
             "旧稿·最大幅度随势",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crow-bow-ult.webp?v=impact1",
@@ -4162,7 +4895,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -4177,7 +4911,7 @@
             "旧稿·爆发随势",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/moonwing-basic.webp?v=impact1",
@@ -4215,7 +4949,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -4224,7 +4959,7 @@
             "旧稿·follow-through",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/moonwing-skill.webp?v=wholeenemy1",
@@ -4262,7 +4997,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -4271,7 +5007,7 @@
             "旧稿·follow-through",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/moonwing-ult.webp?v=wholeenemy1",
@@ -4309,7 +5045,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -4324,7 +5061,7 @@
             "旧稿·strike",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/sap-hermit-basic.webp?v=wholeenemy1",
@@ -4362,7 +5099,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -4371,7 +5109,7 @@
             "旧稿·cast",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/sap-hermit-skill.webp?v=wholeenemy1",
@@ -4409,7 +5147,8 @@
               "cell": 5
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -4418,7 +5157,7 @@
             "旧稿·follow-through",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/sap-hermit-ult.webp?v=wholeenemy1",
@@ -4456,7 +5195,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -4471,7 +5211,7 @@
             "旧稿·follow-through",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/wood-oracle-basic.webp?v=wholeenemy1",
@@ -4509,7 +5249,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -4518,7 +5259,7 @@
             "旧稿·强姿态余势",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/wood-oracle-skill.webp?v=impact1",
@@ -4556,7 +5297,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -4565,7 +5307,7 @@
             "旧稿·follow-through",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/wood-oracle-ult.webp?v=impact1",
@@ -4603,7 +5345,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -4618,7 +5361,7 @@
             "旧稿·大幅出招随势",
             "旧稿·铁卫击 · follow-through"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/knight-basic.webp?v=impact1",
@@ -4656,7 +5399,8 @@
               "cell": 3
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -4665,7 +5409,7 @@
             "旧稿·架盾 · 挺盾架稳",
             "旧稿·架盾 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/knight-skill.webp?v=impact1",
@@ -4703,7 +5447,8 @@
               "cell": 5
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -4712,7 +5457,7 @@
             "旧稿·铁墙 · recover",
             "旧稿·铁墙 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/knight-ult.webp?v=wholeenemy1",
@@ -4750,7 +5495,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -4765,7 +5511,7 @@
             "旧稿·低首啮 · follow-through",
             "旧稿·低首啮 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/gutter-hound-basic.webp?v=wholeenemy1",
@@ -4803,7 +5549,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -4812,7 +5559,7 @@
             "旧稿·急咬 · settle",
             "旧稿·急咬 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/gutter-hound-skill.webp?v=wholeenemy1",
@@ -4850,7 +5597,8 @@
               "cell": 5
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -4859,7 +5607,7 @@
             "旧稿·逐腥 · follow-through",
             "旧稿·逐腥 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/gutter-hound-ult.webp?v=wholeenemy1",
@@ -4897,7 +5645,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -4912,7 +5661,7 @@
             "旧稿·最大伸展制动",
             "旧稿·长枪前探 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/lancer-basic.webp?v=impact1",
@@ -4950,7 +5699,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -4959,7 +5709,7 @@
             "旧稿·推矛 · recover",
             "旧稿·推矛 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/lancer-skill.webp?v=wholeenemy1",
@@ -4997,7 +5747,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -5006,7 +5757,7 @@
             "旧稿·城砖直刺 · follow-through",
             "旧稿·城砖直刺 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/lancer-ult.webp?v=impact1",
@@ -5044,7 +5795,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -5059,7 +5811,7 @@
             "旧稿·最大动作幅度",
             "旧稿·利刃 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/rag-blade-basic.webp?v=impact1",
@@ -5097,7 +5849,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -5106,7 +5859,7 @@
             "旧稿·续刃 · recover",
             "旧稿·续刃 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/rag-blade-skill.webp?v=wholeenemy1",
@@ -5144,7 +5897,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -5153,7 +5907,7 @@
             "旧稿·巷底斜斩 · follow-through",
             "旧稿·巷底斜斩 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/rag-blade-ult.webp?v=wholeenemy1",
@@ -5191,7 +5945,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -5206,7 +5961,7 @@
             "旧稿·弩箭 · follow-through",
             "旧稿·弩箭 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/roof-crossbow-basic.webp?v=wholeenemy1",
@@ -5244,7 +5999,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -5253,7 +6009,7 @@
             "旧稿·上弦 · recover",
             "旧稿·上弦 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/roof-crossbow-skill.webp?v=wholeenemy1",
@@ -5291,7 +6047,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -5300,7 +6057,7 @@
             "旧稿·坠瓦箭 · follow-through",
             "旧稿·坠瓦箭 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/roof-crossbow-ult.webp?v=wholeenemy1",
@@ -5338,7 +6095,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -5353,7 +6111,7 @@
             "旧稿·烟孢 · strike",
             "旧稿·烟孢 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/soot-moth-basic.webp?v=wholeenemy1",
@@ -5391,7 +6149,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -5400,7 +6159,7 @@
             "旧稿·煤灰 · cast",
             "旧稿·煤灰 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/soot-moth-skill.webp?v=wholeenemy1",
@@ -5438,7 +6197,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -5447,7 +6207,7 @@
             "旧稿·黑云卷 · follow-through",
             "旧稿·黑云卷 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/soot-moth-ult.webp?v=wholeenemy1",
@@ -5485,7 +6245,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -5500,7 +6261,7 @@
             "旧稿·药促 · strike",
             "旧稿·药促 · follow-through"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/apothecary-basic.webp?v=wholeenemy1",
@@ -5538,7 +6299,8 @@
               "cell": 3
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -5547,7 +6309,7 @@
             "旧稿·回生针 · cast",
             "旧稿·回生针 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/apothecary-skill.webp?v=wholeenemy1",
@@ -5585,7 +6347,8 @@
               "cell": 5
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -5594,7 +6357,7 @@
             "旧稿·夜方 · cast",
             "旧稿·夜方 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/apothecary-ult.webp?v=wholeenemy1",
@@ -5632,7 +6395,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -5647,7 +6411,7 @@
             "旧稿·钟响 · follow-through",
             "旧稿·钟响 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/bell-minder-basic.webp?v=wholeenemy1",
@@ -5685,7 +6449,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -5694,7 +6459,7 @@
             "旧稿·敲偏 · recover",
             "旧稿·敲偏 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/bell-minder-skill.webp?v=wholeenemy1",
@@ -5732,7 +6497,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -5741,7 +6507,7 @@
             "旧稿·哑铃回声 · follow-through",
             "旧稿·哑铃回声 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/bell-minder-ult.webp?v=wholeenemy1",
@@ -5779,7 +6545,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -5794,7 +6561,7 @@
             "旧稿·提戟近击 · strike",
             "旧稿·提戟近击 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/city-halberd-basic.webp?v=wholeenemy1",
@@ -5832,7 +6599,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -5841,7 +6609,7 @@
             "旧稿·铁戈 · cast",
             "旧稿·铁戈 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/city-halberd-skill.webp?v=wholeenemy1",
@@ -5879,7 +6647,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -5888,7 +6657,7 @@
             "旧稿·破列 · follow-through",
             "旧稿·破列 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/city-halberd-ult.webp?v=wholeenemy1",
@@ -5926,7 +6695,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -5941,7 +6711,7 @@
             "旧稿·链牙啮 · strike",
             "旧稿·链牙啮 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/chain-mastiff-basic.webp?v=wholeenemy1",
@@ -5979,7 +6749,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -5988,7 +6759,7 @@
             "旧稿·响链 · settle",
             "旧稿·响链 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/chain-mastiff-skill.webp?v=wholeenemy1",
@@ -6026,7 +6797,8 @@
               "cell": 5
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -6035,7 +6807,7 @@
             "旧稿·逐印猛扑 · cast",
             "旧稿·逐印猛扑 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/chain-mastiff-ult.webp?v=wholeenemy1",
@@ -6073,7 +6845,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -6088,7 +6861,7 @@
             "旧稿·盾缘冲击 · strike",
             "旧稿·盾缘冲击 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/gate-shield-basic.webp?v=wholeenemy1",
@@ -6126,7 +6899,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -6135,7 +6909,7 @@
             "旧稿·层铆 · recover",
             "旧稿·层铆 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/gate-shield-skill.webp?v=wholeenemy1",
@@ -6173,7 +6947,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -6182,7 +6957,7 @@
             "旧稿·闭门 · 合身顶盾",
             "旧稿·闭门 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/gate-shield-ult.webp?v=impact1",
@@ -6220,7 +6995,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -6229,36 +7005,13 @@
       "neutralHeight": 244.0,
       "actions": {
         "basic": {
-          "status": "review",
+          "status": "new",
           "labels": [
             "旧稿·钩爪 · windup",
-            "向前猛烈爪击（待绘）",
+            "向前挥爪",
             "旧稿·钩爪 · recover"
           ],
-          "notes": "现有图只是旧稿参考，仍无符合要求的向前爪击图，待整身重绘。最大幅度必须是真正的向前挥爪：手臂从肩/肘充分向前挥出，爪尖张开抓击，另一臂与破袍随势后甩，不是静态探手。",
-          "frames": [
-            {
-              "src": "assets/enemies/motion/tar-wraith-basic.webp?v=wholeenemy1",
-              "sx": 512,
-              "sy": 0,
-              "w": 512,
-              "h": 320
-            },
-            {
-              "src": "assets/enemies/motion/tar-wraith-basic.webp?v=wholeenemy1",
-              "sx": 1024,
-              "sy": 0,
-              "w": 512,
-              "h": 320
-            },
-            {
-              "src": "assets/enemies/motion/tar-wraith-basic.webp?v=wholeenemy1",
-              "sx": 2048,
-              "sy": 0,
-              "w": 512,
-              "h": 320
-            }
-          ],
+          "notes": "依用户四处批注整身重新绘制指定关键帧；另两关键姿态保留已认可构图。",
           "sources": [
             {
               "origin": "existing",
@@ -6274,7 +7027,40 @@
             }
           ],
           "reviewFeedback": "最大幅度必须是真正的向前挥爪：手臂从肩/肘充分向前挥出，爪尖张开抓击，另一臂与破袍随势后甩，不是静态探手。",
-          "designApproval": "revision_requested"
+          "designApproval": "revision_redrawn",
+          "file": "assets/keys/tar-wraith-basic-corrected.webp",
+          "cellWidth": 512,
+          "cellHeight": 320,
+          "root": [
+            256,
+            300
+          ],
+          "revisionSource": {
+            "type": "whole_body_redraw",
+            "changedKey": 1,
+            "previousDesign": "4513f62"
+          },
+          "bounds": [
+            [
+              126,
+              57,
+              376,
+              301
+            ],
+            [
+              138,
+              56,
+              409,
+              300
+            ],
+            [
+              128,
+              57,
+              374,
+              301
+            ]
+          ],
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -6283,7 +7069,7 @@
             "旧稿·噬烬 · recover",
             "旧稿·噬烬 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/tar-wraith-skill.webp?v=wholeenemy1",
@@ -6321,7 +7107,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -6330,7 +7117,7 @@
             "旧稿·焦街噤声 · cast",
             "旧稿·焦街噤声 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/tar-wraith-ult.webp?v=wholeenemy1",
@@ -6368,42 +7155,164 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
     "sealed-bow": {
       "id": "sealed-bow",
+      "neutralHeight": 244,
       "actions": {
         "basic": {
-          "status": "missing",
-          "blocked": true,
+          "file": "assets/keys/sealed-bow-basic-abc.webp",
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "上弩起手",
+            "持弩发射",
+            "收弩回正"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "status": "new",
+          "root": [
+            256,
+            300
+          ],
+          "cellWidth": 512,
+          "cellHeight": 320,
+          "notes": "全身重新绘制；盾盔、持弩发射位置及回收姿态已对齐。 已补间并接入5/7/8帧。",
+          "sources": [
+            "generated whole-body masters, 2026-12-25",
+            "generated whole-body masters, 2026-12-25",
+            "generated whole-body masters, 2026-12-25"
+          ],
+          "bounds": [
+            [
+              148,
+              59,
+              378,
+              300
+            ],
+            [
+              146,
+              60,
+              389,
+              301
+            ],
+            [
+              149,
+              61,
+              387,
+              300
+            ]
+          ],
+          "anchors": [
+            null,
+            [
+              385,
+              110
+            ],
+            null
+          ],
+          "runtimeStatus": "implemented"
         },
         "skill": {
-          "status": "missing",
-          "blocked": true,
+          "file": "assets/keys/sealed-bow-skill-abc.webp",
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "上弩起手",
+            "持弩发射",
+            "收弩回正"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "status": "new",
+          "root": [
+            256,
+            300
+          ],
+          "cellWidth": 512,
+          "cellHeight": 320,
+          "notes": "全身重新绘制；盾盔、持弩发射位置及回收姿态已对齐。 已补间并接入5/7/8帧。",
+          "sources": [
+            "generated whole-body masters, 2026-12-25",
+            "generated whole-body masters, 2026-12-25",
+            "generated whole-body masters, 2026-12-25"
+          ],
+          "bounds": [
+            [
+              149,
+              62,
+              378,
+              301
+            ],
+            [
+              116,
+              75,
+              428,
+              300
+            ],
+            [
+              146,
+              61,
+              384,
+              301
+            ]
+          ],
+          "anchors": [
+            null,
+            [
+              424,
+              135
+            ],
+            null
+          ],
+          "runtimeStatus": "implemented"
         },
         "ult": {
-          "status": "missing",
-          "blocked": true,
+          "file": "assets/keys/sealed-bow-ult-abc.webp",
           "labels": [
-            "待绘制",
-            "待绘制",
-            "待绘制"
+            "上弩起手",
+            "持弩发射",
+            "收弩回正"
           ],
-          "notes": "旧版重绘尚未完成，未重新尝试生图；现役保持原样。"
+          "status": "new",
+          "root": [
+            256,
+            300
+          ],
+          "cellWidth": 512,
+          "cellHeight": 320,
+          "notes": "全身重新绘制；盾盔、持弩发射位置及回收姿态已对齐。 已补间并接入5/7/8帧。",
+          "sources": [
+            "generated whole-body masters, 2026-12-25",
+            "generated whole-body masters, 2026-12-25",
+            "generated whole-body masters, 2026-12-25"
+          ],
+          "bounds": [
+            [
+              150,
+              58,
+              372,
+              300
+            ],
+            [
+              103,
+              56,
+              394,
+              301
+            ],
+            [
+              150,
+              60,
+              380,
+              300
+            ]
+          ],
+          "anchors": [
+            null,
+            [
+              390,
+              57
+            ],
+            null
+          ],
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -6418,7 +7327,7 @@
             "旧稿·铜铃振翅 · recover",
             "旧稿·铜铃振翅 · follow-through"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/copper-wing-basic.webp?v=wholeenemy1",
@@ -6456,7 +7365,8 @@
               "cell": 3
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -6465,7 +7375,7 @@
             "旧稿·撞铃 · cast",
             "旧稿·撞铃 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/copper-wing-skill.webp?v=wholeenemy1",
@@ -6503,7 +7413,8 @@
               "cell": 5
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -6512,7 +7423,7 @@
             "旧稿·错钟连响 · cast",
             "旧稿·错钟连响 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/copper-wing-ult.webp?v=wholeenemy1",
@@ -6550,7 +7461,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -6565,7 +7477,7 @@
             "旧稿·封契弹 · follow-through",
             "旧稿·封契弹 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/seer-basic.webp?v=wholeenemy1",
@@ -6603,7 +7515,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -6612,7 +7525,7 @@
             "旧稿·最大幅度随势",
             "旧稿·噤声 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/seer-skill.webp?v=impact1",
@@ -6650,7 +7563,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -6659,7 +7573,7 @@
             "旧稿·最大幅度随势",
             "旧稿·闭口契印 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/seer-ult.webp?v=impact1",
@@ -6697,7 +7611,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -6712,7 +7627,7 @@
             "旧稿·最大动作幅度",
             "旧稿·启卷吟唱 · recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/town-chorister-basic.webp?v=impact1",
@@ -6750,7 +7665,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -6759,7 +7675,7 @@
             "旧稿·润声 · recover",
             "旧稿·润声 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/town-chorister-skill.webp?v=wholeenemy1",
@@ -6797,7 +7713,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -6806,7 +7723,7 @@
             "旧稿·关城调 · recover",
             "旧稿·关城调 · settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/town-chorister-ult.webp?v=wholeenemy1",
@@ -6844,7 +7761,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -6859,7 +7777,7 @@
             "旧稿·末段幅度峰值",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/ashen-guard-basic.webp?v=impact1",
@@ -6897,7 +7815,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -6906,7 +7825,7 @@
             "旧稿·末段幅度峰值",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/ashen-guard-skill.webp?v=impact1",
@@ -6944,7 +7863,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -6953,7 +7873,7 @@
             "旧稿·末段幅度峰值",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/ashen-guard-ult.webp?v=impact1",
@@ -6991,7 +7911,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -7006,7 +7927,7 @@
             "旧稿·最大动作幅度",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crypt-hound-basic.webp?v=impact1",
@@ -7044,7 +7965,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -7053,7 +7975,7 @@
             "旧稿·cast",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crypt-hound-skill.webp?v=wholeenemy1",
@@ -7091,7 +8013,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -7100,7 +8023,7 @@
             "旧稿·cast",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crypt-hound-ult.webp?v=wholeenemy1",
@@ -7138,7 +8061,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -7153,7 +8077,7 @@
             "旧稿·strike",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/tomb-spear-basic.webp?v=wholeenemy1",
@@ -7191,7 +8115,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -7200,7 +8125,7 @@
             "旧稿·cast",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/tomb-spear-skill.webp?v=wholeenemy1",
@@ -7238,7 +8163,8 @@
               "cell": 5
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -7247,7 +8173,7 @@
             "旧稿·cast",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/tomb-spear-ult.webp?v=impact1",
@@ -7285,7 +8211,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -7300,7 +8227,7 @@
             "旧稿·follow-through",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/wraith-basic.webp?v=wholeenemy1",
@@ -7338,7 +8265,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -7347,7 +8275,7 @@
             "旧稿·cast",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/wraith-skill.webp?v=wholeenemy1",
@@ -7385,7 +8313,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -7394,7 +8323,7 @@
             "旧稿·cast",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/wraith-ult.webp?v=wholeenemy1",
@@ -7432,7 +8361,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -7447,7 +8377,7 @@
             "旧稿·follow-through",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/sepulcher-bow-basic.webp?v=wholeenemy1",
@@ -7485,7 +8415,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -7494,7 +8425,7 @@
             "旧稿·follow-through",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/sepulcher-bow-skill.webp?v=impact1",
@@ -7532,7 +8463,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -7541,7 +8473,7 @@
             "旧稿·follow-through",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/sepulcher-bow-ult.webp?v=wholeenemy1",
@@ -7579,7 +8511,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -7594,7 +8527,7 @@
             "旧稿·爆发随势",
             "旧稿·follow-through"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/moth-basic.webp?v=impact1",
@@ -7632,7 +8565,8 @@
               "cell": 3
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -7641,7 +8575,7 @@
             "旧稿·cast",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/moth-skill.webp?v=wholeenemy1",
@@ -7679,7 +8613,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -7688,7 +8623,7 @@
             "旧稿·follow-through",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/moth-ult.webp?v=wholeenemy1",
@@ -7726,7 +8661,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -7741,7 +8677,7 @@
             "旧稿·follow-through",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/vestal-basic.webp?v=wholeenemy1",
@@ -7779,7 +8715,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -7788,7 +8725,7 @@
             "旧稿·follow-through",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/vestal-skill.webp?v=wholeenemy1",
@@ -7826,7 +8763,8 @@
               "cell": 5
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -7835,7 +8773,7 @@
             "旧稿·follow-through",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/vestal-ult.webp?v=wholeenemy1",
@@ -7873,7 +8811,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -7888,7 +8827,7 @@
             "旧稿·最大动作幅度",
             "旧稿·recover"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/lilac-scribe-basic.webp?v=impact1",
@@ -7926,7 +8865,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -7935,7 +8875,7 @@
             "旧稿·最大幅度随势",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/lilac-scribe-skill.webp?v=impact1",
@@ -7973,7 +8913,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -7982,7 +8923,7 @@
             "旧稿·recover",
             "旧稿·settle"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/lilac-scribe-ult.webp?v=wholeenemy1",
@@ -8020,7 +8961,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -8035,7 +8977,7 @@
             "旧稿·最大伸展制动",
             "旧稿·普攻 · 随势"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crown-knight-basic.webp?v=impact1",
@@ -8073,7 +9015,8 @@
               "cell": 3
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -8082,7 +9025,7 @@
             "旧稿·碑甲 · 收式",
             "旧稿·碑甲 · 回收"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crown-knight-skill.webp?v=wholeenemy1",
@@ -8120,7 +9063,8 @@
               "cell": 5
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -8129,7 +9073,7 @@
             "旧稿·断冠壁垒 · 释放",
             "旧稿·断冠壁垒 · 回稳"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crown-knight-ult.webp?v=impact1",
@@ -8167,7 +9111,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -8182,7 +9127,7 @@
             "旧稿·最大动作幅度",
             "旧稿·普攻 · 收式"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/grave-lancer-basic.webp?v=impact1",
@@ -8220,7 +9165,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -8229,7 +9175,7 @@
             "旧稿·掀棺 · 施放",
             "旧稿·掀棺 · 收式"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/grave-lancer-skill.webp?v=impact1",
@@ -8267,7 +9213,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -8276,7 +9223,7 @@
             "旧稿·城垣倾倒 · 随势",
             "旧稿·城垣倾倒 · 回稳"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/grave-lancer-ult.webp?v=wholeenemy1",
@@ -8314,7 +9261,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -8329,7 +9277,7 @@
             "旧稿·普攻 · 随势",
             "旧稿·普攻 · 收式"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/velvet-hound-basic.webp?v=wholeenemy1",
@@ -8367,7 +9315,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -8376,7 +9325,7 @@
             "旧稿·缄牙 · 施放",
             "旧稿·缄牙 · 收式"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/velvet-hound-skill.webp?v=wholeenemy1",
@@ -8414,7 +9363,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -8423,7 +9373,7 @@
             "旧稿·薄暮索命 · 释放",
             "旧稿·薄暮索命 · 回稳"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/velvet-hound-ult.webp?v=wholeenemy1",
@@ -8461,7 +9411,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -8476,7 +9427,7 @@
             "旧稿·普攻 · 出手",
             "旧稿·普攻 · 收式"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/throne-wraith-basic.webp?v=wholeenemy1",
@@ -8514,7 +9465,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -8523,7 +9475,7 @@
             "旧稿·窃温 · 施放",
             "旧稿·窃温 · 收式"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/throne-wraith-skill.webp?v=wholeenemy1",
@@ -8561,7 +9513,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -8570,7 +9523,7 @@
             "旧稿·空座回响 · 释放",
             "旧稿·空座回响 · 回稳"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/throne-wraith-ult.webp?v=wholeenemy1",
@@ -8608,7 +9561,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -8623,7 +9577,7 @@
             "旧稿·普攻 · 出手",
             "旧稿·普攻 · 随势"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/violet-bow-basic.webp?v=wholeenemy1",
@@ -8661,7 +9615,8 @@
               "cell": 3
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -8670,7 +9625,7 @@
             "旧稿·紫线刻伤 · 施放",
             "旧稿·紫线刻伤 · 收式"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/violet-bow-skill.webp?v=wholeenemy1",
@@ -8708,7 +9663,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -8717,7 +9673,7 @@
             "旧稿·穿王座 · 释放",
             "旧稿·穿王座 · 回稳"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/violet-bow-ult.webp?v=wholeenemy1",
@@ -8755,7 +9711,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -8770,7 +9727,7 @@
             "旧稿·普攻 · 出手",
             "旧稿·普攻 · 收式"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crown-moth-basic.webp?v=wholeenemy1",
@@ -8808,7 +9765,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -8817,7 +9775,7 @@
             "旧稿·裂辉 · 施放",
             "旧稿·裂辉 · 收式"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crown-moth-skill.webp?v=wholeenemy1",
@@ -8855,7 +9813,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -8864,7 +9823,7 @@
             "旧稿·倾巢星落 · 释放",
             "旧稿·倾巢星落 · 回稳"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crown-moth-ult.webp?v=wholeenemy1",
@@ -8902,7 +9861,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -8917,7 +9877,7 @@
             "旧稿·普攻 · 出手",
             "旧稿·普攻 · 随势"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crypt-abbess-basic.webp?v=wholeenemy1",
@@ -8955,7 +9915,8 @@
               "cell": 3
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -8964,7 +9925,7 @@
             "旧稿·续冥 · 回收",
             "旧稿·续冥 · 收式"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crypt-abbess-skill.webp?v=wholeenemy1",
@@ -9002,7 +9963,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -9011,7 +9973,7 @@
             "旧稿·黎明逆祷 · 释放",
             "旧稿·黎明逆祷 · 回稳"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/crypt-abbess-ult.webp?v=wholeenemy1",
@@ -9049,7 +10011,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     },
@@ -9064,7 +10027,7 @@
             "旧稿·普攻 · 随势",
             "旧稿·普攻 · 收式"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/shroud-seer-basic.webp?v=wholeenemy1",
@@ -9102,7 +10065,8 @@
               "cell": 4
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "skill": {
           "status": "reference",
@@ -9111,7 +10075,7 @@
             "旧稿·折星咒 · 回收",
             "旧稿·折星咒 · 收式"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/shroud-seer-skill.webp?v=wholeenemy1",
@@ -9149,7 +10113,8 @@
               "cell": 6
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         },
         "ult": {
           "status": "reference",
@@ -9158,7 +10123,7 @@
             "旧稿·末夜颂 · 释放",
             "旧稿·末夜颂 · 回稳"
           ],
-          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；尚未按新规范重绘，峰值及恢复姿态需再审。",
+          "notes": "现役和历史整身画面选帧，仅为三关键姿态参考；已按三关键姿态选用真实整身原画并接入动作序列。",
           "frames": [
             {
               "src": "assets/enemies/motion/shroud-seer-ult.webp?v=wholeenemy1",
@@ -9196,7 +10161,8 @@
               "cell": 7
             }
           ],
-          "designApproval": "accepted_provisional"
+          "designApproval": "accepted_provisional",
+          "runtimeStatus": "implemented"
         }
       }
     }
@@ -9225,7 +10191,25 @@
         "feedback": "最大幅度必须是真正的向前挥爪：手臂从肩/肘充分向前挥出，爪尖张开抓击，另一臂与破袍随势后甩，不是静态探手。"
       }
     },
-    "drawingBlocked": "imagegen quota 429; next reset 2026-12-25 15:11:52 Asia/Shanghai",
-    "continuation": "新原画未生成；保留所有已认可构图，三处历史选稿作为临时参考，第四处待重新绘制。正式关键帧和补间必须再完成，现役动画未修改。"
+    "drawingBlocked": "巡弓 archer 的补间生成未成功；不自动重试。其余四处批注已正式重绘。",
+    "continuation": "18名英雄、50名敌人已接入新规范；巡弓保留现有实战动作，三姿态原画已恢复。",
+    "completedRedraws": [
+      "swordsman/basic/A",
+      "druid/basic/B",
+      "nightwatch/basic/B",
+      "tar-wraith/basic/B"
+    ]
+  },
+  "production": {
+    "heroActionSets": 54,
+    "enemyActionSets": 150,
+    "enemyRosterCount": 50,
+    "keyPoseSets": 207,
+    "notImplemented": [
+      "archer/basic",
+      "archer/skill",
+      "archer/ult"
+    ],
+    "sources": "Key drawings and genuine prior whole-body art; no skeletal morphing; image-generation failure not retried."
   }
 }

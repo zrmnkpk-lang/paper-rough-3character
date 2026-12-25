@@ -23,7 +23,7 @@ const browser=await chromium.launch({executablePath:pack?await pack.executablePa
    const layer=document.querySelector('#u'+a.key+' .motion-frame');
    if(active())cells.push(Number(layer.dataset.cell));
    if(start!==null&&!active()&&end===null)end=b.time;
-   if(end!==null&&layer.dataset.src?.includes('/redraw/')&&layer.dataset.cell==='7')recovered=true;
+   if(end!==null&&(/\/redraw(?:-abc)?\//.test(layer.dataset.src||''))&&layer.dataset.cell==='7')recovered=true;
    if(end!==null&&b.time>end+.36)break;
   }
   if(start===null||end===null)throw Error('missing real channel '+id+' '+JSON.stringify(realEvents));

@@ -1,0 +1,8412 @@
+{
+  "baseCommit": "4513f6295b6b70812ef6b74c79b3208e86561cf5",
+  "rule": "A启动→B真实释放时点最大特征→C近待机，整身重绘或可信历史原画补间；角色脚底固定，允许武器超幅，不变形，不改变战斗判定。",
+  "heroCount": 18,
+  "enemyCount": 50,
+  "enemyTotal": 51,
+  "runtimeFrames": 1360,
+  "blocked": [
+    "archer/basic",
+    "archer/skill",
+    "archer/ult"
+  ],
+  "corrected": {
+    "swordsman": "起手后曲肘",
+    "druid": "峰值抬身杖尖水平",
+    "nightwatch": "峰值略抬起",
+    "tar-wraith": "峰值向前爪击"
+  },
+  "heroA": {
+    "paladin": {
+      "basic": {
+        "sequence": [
+          "K0",
+          "I1",
+          "K1",
+          "O3",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              149,
+              56,
+              335,
+              299
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              173,
+              52,
+              394,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              113,
+              66,
+              441,
+              299
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 3,
+            "visibleBounds": [
+              178,
+              62,
+              406,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              150,
+              55,
+              339,
+              299
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.5,
+          0.67,
+          0.8
+        ],
+        "releaseCell": 2,
+        "releasePoint": null,
+        "keyCells": [
+          0,
+          2,
+          4
+        ],
+        "bytes": 138558,
+        "sha256": "bbe1cc6455420e0da7850ff7d10929a4d0ef4e5a4012132469754b00e3d0e573"
+      },
+      "skill": {
+        "sequence": [
+          "K0",
+          "I1",
+          "I3",
+          "K1",
+          "I5",
+          "O4",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              156,
+              58,
+              347,
+              299
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              171,
+              60,
+              370,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 3,
+            "visibleBounds": [
+              171,
+              74,
+              426,
+              299
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              104,
+              77,
+              427,
+              299
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 5,
+            "visibleBounds": [
+              159,
+              67,
+              444,
+              303
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 4,
+            "visibleBounds": [
+              167,
+              71,
+              416,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              146,
+              57,
+              338,
+              299
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.1,
+          0.19,
+          0.53,
+          0.68,
+          0.89,
+          1.06,
+          1.2
+        ],
+        "releaseCell": 3,
+        "releasePoint": null,
+        "keyCells": [
+          0,
+          3,
+          6
+        ],
+        "bytes": 216636,
+        "sha256": "7af12406c17734211f7b85cfa7fce46f534e4eb5c7d8f159367f1ecc5d8161d9"
+      },
+      "ult": {
+        "sequence": [
+          "K0",
+          "I1",
+          "I2",
+          "I6",
+          "K1",
+          "I5",
+          "O1",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              159,
+              58,
+              349,
+              299
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              173,
+              52,
+              355,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 2,
+            "visibleBounds": [
+              174,
+              42,
+              368,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 6,
+            "visibleBounds": [
+              137,
+              3,
+              402,
+              303
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              106,
+              28,
+              408,
+              299
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 5,
+            "visibleBounds": [
+              157,
+              29,
+              371,
+              300
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 1,
+            "visibleBounds": [
+              173,
+              52,
+              355,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              126,
+              57,
+              352,
+              299
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.12,
+          0.28,
+          0.46,
+          0.62,
+          0.83,
+          1.12,
+          1.36,
+          1.5
+        ],
+        "releaseCell": 4,
+        "releasePoint": null,
+        "keyCells": [
+          0,
+          4,
+          7
+        ],
+        "bytes": 237276,
+        "sha256": "9fdb66a9a01d4159440b4ddb9b902c6c5230230bd4e44ee438e2d185acaa8421"
+      }
+    },
+    "stormcaller": {
+      "basic": {
+        "sequence": [
+          "K0",
+          "I1",
+          "K1",
+          "O4",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              175,
+              57,
+              337,
+              301
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              179,
+              65,
+              363,
+              301
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              143,
+              54,
+              408,
+              300
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 4,
+            "visibleBounds": [
+              178,
+              66,
+              380,
+              301
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              177,
+              55,
+              322,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.5,
+          0.67,
+          0.8
+        ],
+        "releaseCell": 2,
+        "releasePoint": [
+          392,
+          114
+        ],
+        "keyCells": [
+          0,
+          2,
+          4
+        ],
+        "bytes": 136860,
+        "sha256": "5eb3a8b1bf848ffec34157e22b371e17d506863606b0be3a756611f328f4ff39"
+      },
+      "skill": {
+        "sequence": [
+          "K0",
+          "I0",
+          "I3",
+          "O2",
+          "K1",
+          "O3",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              170,
+              55,
+              330,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 0,
+            "visibleBounds": [
+              171,
+              69,
+              339,
+              301
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 3,
+            "visibleBounds": [
+              174,
+              68,
+              345,
+              300
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 2,
+            "visibleBounds": [
+              150,
+              69,
+              344,
+              301
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              134,
+              54,
+              373,
+              300
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 3,
+            "visibleBounds": [
+              174,
+              68,
+              345,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              171,
+              55,
+              322,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.1,
+          0.19,
+          0.36,
+          0.53,
+          0.82,
+          1.06,
+          1.2
+        ],
+        "releaseCell": 4,
+        "releasePoint": [
+          353,
+          103
+        ],
+        "keyCells": [
+          0,
+          4,
+          6
+        ],
+        "bytes": 190308,
+        "sha256": "2ce904898636b0773c68d8b104b8ef87eb9c8762c37e8fd85230bd128a5ae902"
+      },
+      "ult": {
+        "sequence": [
+          "K0",
+          "I1",
+          "I2",
+          "I3",
+          "K1",
+          "O5",
+          "O6",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              168,
+              49,
+              311,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              160,
+              33,
+              350,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 2,
+            "visibleBounds": [
+              168,
+              50,
+              345,
+              299
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 3,
+            "visibleBounds": [
+              166,
+              44,
+              354,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              132,
+              38,
+              390,
+              301
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 5,
+            "visibleBounds": [
+              165,
+              52,
+              333,
+              301
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 6,
+            "visibleBounds": [
+              167,
+              52,
+              336,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              166,
+              49,
+              332,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.12,
+          0.28,
+          0.46,
+          0.62,
+          0.83,
+          1.12,
+          1.36,
+          1.5
+        ],
+        "releaseCell": 4,
+        "releasePoint": [
+          373,
+          51
+        ],
+        "keyCells": [
+          0,
+          4,
+          7
+        ],
+        "bytes": 235764,
+        "sha256": "52bb1ca1e7f1d89d40262c336642b1f792976410ee07455d5ec5acd6bd4610a5"
+      }
+    },
+    "witchdoctor": {
+      "basic": {
+        "sequence": [
+          "K0",
+          "I1",
+          "K1",
+          "O3",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              168,
+              61,
+              372,
+              299
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              171,
+              57,
+              390,
+              299
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              128,
+              76,
+              437,
+              299
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 3,
+            "visibleBounds": [
+              167,
+              71,
+              428,
+              299
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              191,
+              61,
+              377,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.5,
+          0.67,
+          0.8
+        ],
+        "releaseCell": 2,
+        "releasePoint": [
+          418,
+          139
+        ],
+        "keyCells": [
+          0,
+          2,
+          4
+        ],
+        "bytes": 175576,
+        "sha256": "fad471b134b3e432cac3eadea93ae6e99810d2a844e874f45f216d6431bf2544"
+      },
+      "skill": {
+        "sequence": [
+          "K0",
+          "O5",
+          "O2",
+          "K1",
+          "O4",
+          "O0",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              185,
+              54,
+              330,
+              301
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 5,
+            "visibleBounds": [
+              178,
+              56,
+              322,
+              301
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 2,
+            "visibleBounds": [
+              180,
+              55,
+              375,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              184,
+              53,
+              376,
+              300
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 4,
+            "visibleBounds": [
+              181,
+              55,
+              344,
+              301
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 0,
+            "visibleBounds": [
+              180,
+              58,
+              318,
+              299
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              196,
+              54,
+              335,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.1,
+          0.19,
+          0.44,
+          0.68,
+          0.89,
+          1.06,
+          1.2
+        ],
+        "releaseCell": 3,
+        "releasePoint": [
+          358,
+          102
+        ],
+        "keyCells": [
+          0,
+          3,
+          6
+        ],
+        "bytes": 194008,
+        "sha256": "b124ece45a99c3c289384b473bf375a5bda21ca85446dcde38eca151b4a22057"
+      },
+      "ult": {
+        "sequence": [
+          "K0",
+          "I1",
+          "I2",
+          "I3",
+          "K1",
+          "O5",
+          "O6",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              169,
+              54,
+              378,
+              299
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              172,
+              66,
+              352,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 2,
+            "visibleBounds": [
+              156,
+              59,
+              369,
+              301
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 3,
+            "visibleBounds": [
+              156,
+              73,
+              419,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              128,
+              88,
+              429,
+              299
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 5,
+            "visibleBounds": [
+              158,
+              57,
+              409,
+              300
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 6,
+            "visibleBounds": [
+              168,
+              54,
+              385,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              181,
+              52,
+              379,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.12,
+          0.28,
+          0.46,
+          0.62,
+          0.83,
+          1.12,
+          1.36,
+          1.5
+        ],
+        "releaseCell": 4,
+        "releasePoint": [
+          413,
+          259
+        ],
+        "keyCells": [
+          0,
+          4,
+          7
+        ],
+        "bytes": 249344,
+        "sha256": "e60eac0e57ea36d8c06cb6b5e3494d65dc40c6e2e07b481912949c07d17bca8f"
+      }
+    },
+    "alchemist": {
+      "basic": {
+        "sequence": [
+          "K0",
+          "I1",
+          "K1",
+          "I3",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              204,
+              58,
+              327,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              216,
+              58,
+              358,
+              299
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              161,
+              58,
+              352,
+              299
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 3,
+            "visibleBounds": [
+              208,
+              53,
+              431,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              201,
+              58,
+              321,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.5,
+          0.67,
+          0.8
+        ],
+        "releaseCell": 2,
+        "releasePoint": [
+          330.1,
+          115.8
+        ],
+        "keyCells": [
+          0,
+          2,
+          4
+        ],
+        "bytes": 128438,
+        "sha256": "7e6b9ab09e309748a21abe09062314eb4d9ff3aa8f349dc8e4cbbd0e39f3b9ec"
+      },
+      "skill": {
+        "sequence": [
+          "K0",
+          "I1",
+          "I2",
+          "K1",
+          "I5",
+          "O5",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              203,
+              55,
+              317,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              208,
+              56,
+              323,
+              299
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 2,
+            "visibleBounds": [
+              207,
+              56,
+              332,
+              299
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              162,
+              58,
+              370,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 5,
+            "visibleBounds": [
+              207,
+              52,
+              431,
+              300
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 5,
+            "visibleBounds": [
+              199,
+              55,
+              325,
+              298
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              200,
+              55,
+              329,
+              299
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.1,
+          0.19,
+          0.44,
+          0.68,
+          0.89,
+          1.06,
+          1.2
+        ],
+        "releaseCell": 3,
+        "releasePoint": [
+          350.2,
+          102.6
+        ],
+        "keyCells": [
+          0,
+          3,
+          6
+        ],
+        "bytes": 167342,
+        "sha256": "b48d1a473dbb90c0eaebff63e049f6ec7434040e42578d37eeb6fceef43528ff"
+      },
+      "ult": {
+        "sequence": [
+          "K0",
+          "I1",
+          "I2",
+          "I3",
+          "K1",
+          "I7",
+          "O6",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              178,
+              62,
+              335,
+              301
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              206,
+              58,
+              356,
+              299
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 2,
+            "visibleBounds": [
+              213,
+              52,
+              361,
+              299
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 3,
+            "visibleBounds": [
+              210,
+              52,
+              362,
+              298
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              150,
+              50,
+              388,
+              301
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 7,
+            "visibleBounds": [
+              207,
+              51,
+              422,
+              299
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 6,
+            "visibleBounds": [
+              199,
+              54,
+              317,
+              298
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              201,
+              52,
+              330,
+              301
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.12,
+          0.28,
+          0.46,
+          0.6,
+          0.83,
+          1.12,
+          1.36,
+          1.5
+        ],
+        "releaseCell": 4,
+        "releasePoint": [
+          364.1,
+          89.1
+        ],
+        "keyCells": [
+          0,
+          4,
+          7
+        ],
+        "bytes": 202154,
+        "sha256": "90f08861398f0a8b286cbead0d4ba1846647efabfe9d61fdf17d4b9a4cca208e"
+      }
+    },
+    "captain": {
+      "basic": {
+        "sequence": [
+          "K0",
+          "I1",
+          "K1",
+          "I3",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              179,
+              58,
+              330,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              206,
+              44,
+              395,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              161,
+              64,
+              447,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 3,
+            "visibleBounds": [
+              199,
+              59,
+              470,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              172,
+              56,
+              319,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.5,
+          0.67,
+          0.8
+        ],
+        "releaseCell": 2,
+        "releasePoint": null,
+        "keyCells": [
+          0,
+          2,
+          4
+        ],
+        "bytes": 139466,
+        "sha256": "8f75f07352880f9b1d86455bcaeeaa503278c2a768b4f3862775222d0dc7b31a"
+      },
+      "skill": {
+        "sequence": [
+          "K0",
+          "I1",
+          "I2",
+          "I3",
+          "K1",
+          "I6",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              179,
+              60,
+              314,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              200,
+              56,
+              354,
+              301
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 2,
+            "visibleBounds": [
+              195,
+              56,
+              361,
+              301
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 3,
+            "visibleBounds": [
+              200,
+              56,
+              361,
+              301
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              172,
+              61,
+              382,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 6,
+            "visibleBounds": [
+              202,
+              61,
+              408,
+              299
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              180,
+              60,
+              320,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.08,
+          0.17,
+          0.3,
+          0.44,
+          0.66,
+          1.06,
+          1.2
+        ],
+        "releaseCell": 4,
+        "releasePoint": [
+          365,
+          94
+        ],
+        "keyCells": [
+          0,
+          4,
+          6
+        ],
+        "bytes": 177392,
+        "sha256": "7f083dbddc68c1e73692432f3daa929633f834123cbc5d5c62403cca016e43d5"
+      },
+      "ult": {
+        "sequence": [
+          "K0",
+          "I1",
+          "I2",
+          "I3",
+          "K1",
+          "I5",
+          "O6",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              181,
+              57,
+              330,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              194,
+              53,
+              347,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 2,
+            "visibleBounds": [
+              196,
+              19,
+              351,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 3,
+            "visibleBounds": [
+              194,
+              26,
+              356,
+              299
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              182,
+              55,
+              419,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 5,
+            "visibleBounds": [
+              204,
+              55,
+              436,
+              300
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 6,
+            "visibleBounds": [
+              188,
+              54,
+              341,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              180,
+              58,
+              319,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.12,
+          0.28,
+          0.46,
+          0.6,
+          0.83,
+          1.12,
+          1.36,
+          1.5
+        ],
+        "releaseCell": 4,
+        "releasePoint": null,
+        "keyCells": [
+          0,
+          4,
+          7
+        ],
+        "bytes": 207118,
+        "sha256": "9964f1421ac39840973499ed6cc5f3ac1f120089d99ed1c52f680ae31eaafd5b"
+      }
+    },
+    "ember": {
+      "basic": {
+        "sequence": [
+          "K0",
+          "I1",
+          "K1",
+          "O3",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              187,
+              57,
+              332,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              168,
+              49,
+              378,
+              301
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              173,
+              56,
+              400,
+              300
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 3,
+            "visibleBounds": [
+              172,
+              50,
+              368,
+              301
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              187,
+              57,
+              329,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.5,
+          0.67,
+          0.8
+        ],
+        "releaseCell": 2,
+        "releasePoint": [
+          384,
+          132
+        ],
+        "keyCells": [
+          0,
+          2,
+          4
+        ],
+        "bytes": 128548,
+        "sha256": "9250261b9681a646a792cb7ee9e7377bddf62bf11087c6e439415f188a522dec"
+      },
+      "skill": {
+        "sequence": [
+          "K0",
+          "I1",
+          "I2",
+          "I3",
+          "K1",
+          "O5",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              191,
+              51,
+              321,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              192,
+              49,
+              347,
+              301
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 2,
+            "visibleBounds": [
+              196,
+              50,
+              331,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 3,
+            "visibleBounds": [
+              190,
+              49,
+              353,
+              301
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              163,
+              54,
+              385,
+              300
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 5,
+            "visibleBounds": [
+              180,
+              47,
+              332,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              188,
+              52,
+              338,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.1,
+          0.19,
+          0.36,
+          0.53,
+          0.82,
+          1.06,
+          1.2
+        ],
+        "releaseCell": 4,
+        "releasePoint": [
+          365,
+          126
+        ],
+        "keyCells": [
+          0,
+          4,
+          6
+        ],
+        "bytes": 169042,
+        "sha256": "63eb69fd57b000cac1057fdc5cf114025a935d440c469be3af46b0644a970431"
+      },
+      "ult": {
+        "sequence": [
+          "K0",
+          "I1",
+          "I2",
+          "I3",
+          "K1",
+          "O5",
+          "O6",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              176,
+              55,
+              338,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 1,
+            "visibleBounds": [
+              160,
+              35,
+              354,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 2,
+            "visibleBounds": [
+              155,
+              46,
+              351,
+              300
+            ]
+          },
+          {
+            "source": "2eaa251",
+            "cell": 3,
+            "visibleBounds": [
+              154,
+              38,
+              370,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              156,
+              56,
+              431,
+              300
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 5,
+            "visibleBounds": [
+              157,
+              49,
+              412,
+              301
+            ]
+          },
+          {
+            "source": "3595a8d",
+            "cell": 6,
+            "visibleBounds": [
+              157,
+              47,
+              350,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              161,
+              53,
+              331,
+              301
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.12,
+          0.28,
+          0.46,
+          0.62,
+          0.83,
+          1.12,
+          1.36,
+          1.5
+        ],
+        "releaseCell": 4,
+        "releasePoint": [
+          410,
+          229
+        ],
+        "keyCells": [
+          0,
+          4,
+          7
+        ],
+        "bytes": 213996,
+        "sha256": "a19cabf9066d8ea1c858ce020c68686db8aafc1c5a8e29a8087567166dafe6b4"
+      }
+    },
+    "cleric": {
+      "basic": {
+        "sequence": [
+          "K0",
+          "N1",
+          "K1",
+          "N3",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              203,
+              57,
+              333,
+              300
+            ]
+          },
+          {
+            "source": "new-whole-body-inbetween",
+            "cell": 1,
+            "visibleBounds": [
+              206,
+              59,
+              342,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              205,
+              58,
+              421,
+              299
+            ]
+          },
+          {
+            "source": "new-whole-body-inbetween",
+            "cell": 3,
+            "visibleBounds": [
+              205,
+              58,
+              362,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              200,
+              56,
+              340,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.5,
+          0.67,
+          0.8
+        ],
+        "releaseCell": 2,
+        "releasePoint": [
+          411,
+          113
+        ],
+        "keyCells": [
+          0,
+          2,
+          4
+        ],
+        "bytes": 134574,
+        "sha256": "49af4de306fa62818bd477727e06748bf39f3c3c7c4a84a51c615f111ba9a180"
+      },
+      "skill": {
+        "sequence": [
+          "K0",
+          "N0",
+          "N2",
+          "K1",
+          "N3",
+          "N4",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              203,
+              56,
+              324,
+              300
+            ]
+          },
+          {
+            "source": "new-whole-body-inbetween",
+            "cell": 0,
+            "visibleBounds": [
+              206,
+              59,
+              331,
+              300
+            ]
+          },
+          {
+            "source": "new-whole-body-inbetween",
+            "cell": 2,
+            "visibleBounds": [
+              205,
+              60,
+              374,
+              301
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              209,
+              54,
+              402,
+              299
+            ]
+          },
+          {
+            "source": "new-whole-body-inbetween",
+            "cell": 3,
+            "visibleBounds": [
+              206,
+              62,
+              376,
+              300
+            ]
+          },
+          {
+            "source": "new-whole-body-inbetween",
+            "cell": 4,
+            "visibleBounds": [
+              207,
+              59,
+              334,
+              300
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              203,
+              56,
+              324,
+              301
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.1,
+          0.19,
+          0.53,
+          0.68,
+          0.89,
+          1.06,
+          1.2
+        ],
+        "releaseCell": 3,
+        "releasePoint": [
+          391,
+          65
+        ],
+        "keyCells": [
+          0,
+          3,
+          6
+        ],
+        "bytes": 194312,
+        "sha256": "036ae9c0d0d00ffc804d741c8727541c22234a1e91dc28f63c4d596a56b2bdf9"
+      },
+      "ult": {
+        "sequence": [
+          "K0",
+          "N0",
+          "N1",
+          "N2",
+          "K1",
+          "N3",
+          "N4",
+          "K2"
+        ],
+        "sources": [
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 0,
+            "visibleBounds": [
+              199,
+              58,
+              326,
+              299
+            ]
+          },
+          {
+            "source": "new-whole-body-inbetween",
+            "cell": 0,
+            "visibleBounds": [
+              205,
+              59,
+              334,
+              301
+            ]
+          },
+          {
+            "source": "new-whole-body-inbetween",
+            "cell": 1,
+            "visibleBounds": [
+              205,
+              59,
+              339,
+              301
+            ]
+          },
+          {
+            "source": "new-whole-body-inbetween",
+            "cell": 2,
+            "visibleBounds": [
+              201,
+              53,
+              363,
+              301
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 1,
+            "visibleBounds": [
+              173,
+              37,
+              401,
+              300
+            ]
+          },
+          {
+            "source": "new-whole-body-inbetween",
+            "cell": 3,
+            "visibleBounds": [
+              203,
+              60,
+              367,
+              301
+            ]
+          },
+          {
+            "source": "new-whole-body-inbetween",
+            "cell": 4,
+            "visibleBounds": [
+              201,
+              59,
+              344,
+              301
+            ]
+          },
+          {
+            "source": "approved-ABC-4513f62",
+            "cell": 2,
+            "visibleBounds": [
+              202,
+              60,
+              328,
+              300
+            ]
+          }
+        ],
+        "times": [
+          0,
+          0.12,
+          0.28,
+          0.46,
+          0.62,
+          0.83,
+          1.12,
+          1.36,
+          1.5
+        ],
+        "releaseCell": 4,
+        "releasePoint": [
+          368,
+          60
+        ],
+        "keyCells": [
+          0,
+          4,
+          7
+        ],
+        "bytes": 232018,
+        "sha256": "18f8b683e09502b8edddd21589925095abba4c36e3df1c4bd8f649c5d3225b51"
+      }
+    }
+  },
+  "heroB": [
+    {
+      "hero": "swordsman",
+      "action": "skill",
+      "keyCells": [
+        0,
+        3,
+        6
+      ],
+      "keys": "assets/keys/swordsman-skill.webp",
+      "seconds": 1.2,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            187,
+            52,
+            373,
+            299
+          ]
+        },
+        {
+          "source": "new_inbetween:G0",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            182,
+            52,
+            355,
+            299
+          ]
+        },
+        {
+          "source": "new_inbetween:G1",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            174,
+            55,
+            417,
+            299
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            165,
+            40,
+            463,
+            299
+          ]
+        },
+        {
+          "source": "new_inbetween:G2",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            176,
+            50,
+            412,
+            299
+          ]
+        },
+        {
+          "source": "new_inbetween:G3",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            177,
+            51,
+            390,
+            300
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            170,
+            53,
+            363,
+            299
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.25,
+        0.405,
+        0.368,
+        0.324,
+        0.437,
+        0.266
+      ],
+      "byteLength": 207776,
+      "sha256": "35291d6c29dfed612880dfb1ca71cf1061ef3c655b652d4fe52c25ad0eab3b1e"
+    },
+    {
+      "hero": "swordsman",
+      "action": "ult",
+      "keyCells": [
+        0,
+        4,
+        7
+      ],
+      "keys": "assets/keys/swordsman-ult.webp",
+      "seconds": 1.5,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            177,
+            50,
+            335,
+            299
+          ]
+        },
+        {
+          "source": "new_inbetween:G4",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            176,
+            52,
+            352,
+            299
+          ]
+        },
+        {
+          "source": "new_inbetween:G5",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            174,
+            55,
+            389,
+            300
+          ]
+        },
+        {
+          "source": "new_inbetween:G6",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            162,
+            56,
+            440,
+            299
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            140,
+            49,
+            487,
+            299
+          ]
+        },
+        {
+          "source": "new_inbetween:G7",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            171,
+            54,
+            418,
+            300
+          ]
+        },
+        {
+          "source": "new_inbetween:G8",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            185,
+            56,
+            396,
+            300
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            166,
+            54,
+            391,
+            299
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.282,
+        0.334,
+        0.291,
+        0.29,
+        0.35,
+        0.395,
+        0.289
+      ],
+      "byteLength": 248256,
+      "sha256": "a4eb4aa1b147473419bb75b7f20cc8f702e043cef13848bb125c4d6949cd5f19"
+    },
+    {
+      "hero": "druid",
+      "action": "skill",
+      "keyCells": [
+        0,
+        3,
+        6
+      ],
+      "keys": "assets/keys/druid-skill.webp",
+      "seconds": 1.2,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            -1,
+            0
+          ],
+          "visibleBounds": [
+            179,
+            52,
+            339,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[1]",
+          "bodyRegistrationOffset": [
+            -4,
+            0
+          ],
+          "visibleBounds": [
+            178,
+            54,
+            331,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[2]",
+          "bodyRegistrationOffset": [
+            -8,
+            0
+          ],
+          "visibleBounds": [
+            169,
+            55,
+            361,
+            300
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            -11,
+            0
+          ],
+          "visibleBounds": [
+            120,
+            56,
+            393,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:skill[4]",
+          "bodyRegistrationOffset": [
+            -9,
+            0
+          ],
+          "visibleBounds": [
+            168,
+            56,
+            362,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[5]",
+          "bodyRegistrationOffset": [
+            -8,
+            0
+          ],
+          "visibleBounds": [
+            165,
+            56,
+            346,
+            300
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            -6,
+            0
+          ],
+          "visibleBounds": [
+            167,
+            56,
+            307,
+            300
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.101,
+        0.223,
+        0.417,
+        0.387,
+        0.301,
+        0.315
+      ],
+      "byteLength": 206376,
+      "sha256": "5ab1ab4529a9a3c6fb84c6e933fff19d54b31320aca15a8af73163f97f2affec"
+    },
+    {
+      "hero": "druid",
+      "action": "ult",
+      "keyCells": [
+        0,
+        4,
+        7
+      ],
+      "keys": "assets/keys/druid-ult.webp",
+      "seconds": 1.5,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            -18,
+            0
+          ],
+          "visibleBounds": [
+            151,
+            57,
+            368,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[1]",
+          "bodyRegistrationOffset": [
+            -22,
+            0
+          ],
+          "visibleBounds": [
+            159,
+            53,
+            353,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[3]",
+          "bodyRegistrationOffset": [
+            -25,
+            0
+          ],
+          "visibleBounds": [
+            152,
+            51,
+            370,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[4]",
+          "bodyRegistrationOffset": [
+            -28,
+            0
+          ],
+          "visibleBounds": [
+            145,
+            65,
+            362,
+            300
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            -32,
+            0
+          ],
+          "visibleBounds": [
+            80,
+            56,
+            386,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:ult[5]",
+          "bodyRegistrationOffset": [
+            -25,
+            0
+          ],
+          "visibleBounds": [
+            152,
+            48,
+            350,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[6]",
+          "bodyRegistrationOffset": [
+            -17,
+            0
+          ],
+          "visibleBounds": [
+            150,
+            54,
+            350,
+            300
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            -10,
+            0
+          ],
+          "visibleBounds": [
+            157,
+            52,
+            357,
+            300
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.31,
+        0.356,
+        0.233,
+        0.45,
+        0.393,
+        0.292,
+        0.186
+      ],
+      "byteLength": 271704,
+      "sha256": "beef6498f3073f21d8a8ef312ea782970cf6c71553da79047bdb3a809ccca6c8"
+    },
+    {
+      "hero": "nightwatch",
+      "action": "skill",
+      "keyCells": [
+        0,
+        4,
+        6
+      ],
+      "keys": "assets/keys/nightwatch-skill.webp",
+      "seconds": 1.2,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            -19,
+            0
+          ],
+          "visibleBounds": [
+            168,
+            58,
+            328,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[2]",
+          "bodyRegistrationOffset": [
+            -31,
+            0
+          ],
+          "visibleBounds": [
+            194,
+            53,
+            342,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[3]",
+          "bodyRegistrationOffset": [
+            -44,
+            0
+          ],
+          "visibleBounds": [
+            169,
+            52,
+            333,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[4]",
+          "bodyRegistrationOffset": [
+            -56,
+            0
+          ],
+          "visibleBounds": [
+            127,
+            50,
+            361,
+            300
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            -68,
+            0
+          ],
+          "visibleBounds": [
+            98,
+            54,
+            355,
+            301
+          ]
+        },
+        {
+          "source": "2eaa251:skill[6]",
+          "bodyRegistrationOffset": [
+            -48,
+            0
+          ],
+          "visibleBounds": [
+            145,
+            60,
+            349,
+            300
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            -28,
+            1
+          ],
+          "visibleBounds": [
+            175,
+            58,
+            328,
+            301
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.216,
+        0.261,
+        0.284,
+        0.281,
+        0.255,
+        0.273
+      ],
+      "byteLength": 218280,
+      "sha256": "c39d71e83c9db2af1789fa587e20b39b2a7d8222fb6cacc6a9860a054307469c"
+    },
+    {
+      "hero": "nightwatch",
+      "action": "ult",
+      "keyCells": [
+        0,
+        5,
+        7
+      ],
+      "keys": "assets/keys/nightwatch-ult.webp",
+      "seconds": 1.5,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            -54,
+            0
+          ],
+          "visibleBounds": [
+            163,
+            55,
+            330,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[1]",
+          "bodyRegistrationOffset": [
+            -52,
+            0
+          ],
+          "visibleBounds": [
+            152,
+            72,
+            342,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[3]",
+          "bodyRegistrationOffset": [
+            -51,
+            0
+          ],
+          "visibleBounds": [
+            143,
+            35,
+            354,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[4]",
+          "bodyRegistrationOffset": [
+            -49,
+            1
+          ],
+          "visibleBounds": [
+            153,
+            40,
+            353,
+            302
+          ]
+        },
+        {
+          "source": "3595a8d:ult[5]",
+          "bodyRegistrationOffset": [
+            -48,
+            1
+          ],
+          "visibleBounds": [
+            153,
+            93,
+            378,
+            301
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            -46,
+            1
+          ],
+          "visibleBounds": [
+            142,
+            92,
+            462,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:ult[6]",
+          "bodyRegistrationOffset": [
+            -46,
+            1
+          ],
+          "visibleBounds": [
+            143,
+            92,
+            383,
+            301
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            -45,
+            1
+          ],
+          "visibleBounds": [
+            176,
+            56,
+            333,
+            301
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.209,
+        0.247,
+        0.198,
+        0.385,
+        0.317,
+        0.274,
+        0.425
+      ],
+      "byteLength": 266790,
+      "sha256": "f6e4dfd8d1c50c523b993f81902580af428a5f09b32707ce5adb0e05f9d0f413"
+    },
+    {
+      "hero": "frostmage",
+      "action": "basic",
+      "keyCells": [
+        0,
+        2,
+        4
+      ],
+      "keys": "assets/keys/frostmage-basic.webp",
+      "seconds": 0.8,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            170,
+            67,
+            325,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:basic[1]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            143,
+            40,
+            354,
+            300
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            157,
+            72,
+            419,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:basic[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            146,
+            62,
+            375,
+            301
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            171,
+            73,
+            357,
+            301
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.365,
+        0.349,
+        0.329,
+        0.38
+      ],
+      "byteLength": 138120,
+      "sha256": "d80c77b73b46730000178daa0834f5226a3a3c5f8695a20c1b4024f36f93657d"
+    },
+    {
+      "hero": "frostmage",
+      "action": "skill",
+      "keyCells": [
+        0,
+        4,
+        6
+      ],
+      "keys": "assets/keys/frostmage-skill.webp",
+      "seconds": 1.2,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            154,
+            67,
+            335,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[1]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            162,
+            62,
+            345,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:skill[2]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            161,
+            73,
+            313,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:skill[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            146,
+            68,
+            341,
+            301
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            149,
+            72,
+            389,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[5]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            147,
+            68,
+            341,
+            301
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            173,
+            75,
+            327,
+            301
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.23,
+        0.182,
+        0.266,
+        0.328,
+        0.359,
+        0.357
+      ],
+      "byteLength": 188156,
+      "sha256": "27c388cb0a66aea1e71a34e6a8cb58816ad771484170a297f34094a19f5f6ffc"
+    },
+    {
+      "hero": "frostmage",
+      "action": "ult",
+      "keyCells": [
+        0,
+        4,
+        7
+      ],
+      "keys": "assets/keys/frostmage-ult.webp",
+      "seconds": 1.5,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            171,
+            72,
+            324,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:ult[1]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            154,
+            56,
+            356,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:ult[2]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            168,
+            48,
+            328,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            150,
+            38,
+            355,
+            300
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            139,
+            38,
+            357,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:ult[5]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            142,
+            35,
+            355,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:ult[6]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            139,
+            38,
+            357,
+            301
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            154,
+            71,
+            314,
+            301
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.289,
+        0.222,
+        0.241,
+        0.202,
+        0.136,
+        0.136,
+        0.326
+      ],
+      "byteLength": 222402,
+      "sha256": "3c0eaba75d7959eb175b28d5e5c5b50897fa52fb60d232599ee7a3a63b671633"
+    },
+    {
+      "hero": "axeman",
+      "action": "basic",
+      "keyCells": [
+        0,
+        2,
+        4
+      ],
+      "keys": "assets/keys/axeman-basic.webp",
+      "seconds": 0.8,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            160,
+            57,
+            415,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:basic[1]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            163,
+            29,
+            440,
+            300
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            117,
+            97,
+            498,
+            305
+          ]
+        },
+        {
+          "source": "3595a8d:basic[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            161,
+            75,
+            432,
+            300
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            169,
+            57,
+            422,
+            300
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.443,
+        0.578,
+        0.491,
+        0.408
+      ],
+      "byteLength": 190144,
+      "sha256": "131c6f3448bc7073244ed665b0da03d911a960cdba55f142d7cc5053d89e4fb4"
+    },
+    {
+      "hero": "axeman",
+      "action": "skill",
+      "keyCells": [
+        0,
+        4,
+        6
+      ],
+      "keys": "assets/keys/axeman-skill.webp",
+      "seconds": 1.2,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            169,
+            57,
+            422,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[1]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            158,
+            28,
+            422,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[2]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            132,
+            28,
+            375,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            140,
+            23,
+            421,
+            300
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            132,
+            79,
+            504,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:skill[5]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            182,
+            80,
+            486,
+            300
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            172,
+            63,
+            414,
+            301
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.351,
+        0.394,
+        0.424,
+        0.476,
+        0.501,
+        0.546
+      ],
+      "byteLength": 277044,
+      "sha256": "5ad60ab91f4a1a7d4aed7f3beb21a9891d3a8cf7c3d86c43718c066b874c3597"
+    },
+    {
+      "hero": "axeman",
+      "action": "ult",
+      "keyCells": [
+        0,
+        4,
+        7
+      ],
+      "keys": "assets/keys/axeman-ult.webp",
+      "seconds": 1.5,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            160,
+            57,
+            415,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[1]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            118,
+            53,
+            341,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[2]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            121,
+            59,
+            424,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            123,
+            49,
+            356,
+            300
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            88,
+            64,
+            391,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[5]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            108,
+            54,
+            382,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[6]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            125,
+            52,
+            389,
+            300
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            135,
+            54,
+            382,
+            300
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.473,
+        0.357,
+        0.304,
+        0.581,
+        0.281,
+        0.43,
+        0.266
+      ],
+      "byteLength": 301344,
+      "sha256": "9f762b41c8ad0512ceed43361074a71b708a373f611eddfb26dd9abb37144e0d"
+    },
+    {
+      "hero": "bard",
+      "action": "basic",
+      "keyCells": [
+        0,
+        2,
+        4
+      ],
+      "keys": "assets/keys/bard-basic.webp",
+      "seconds": 0.8,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            197,
+            56,
+            321,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:basic[2]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            197,
+            57,
+            318,
+            299
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            175,
+            66,
+            340,
+            300
+          ]
+        },
+        {
+          "source": "2eaa251:basic[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            185,
+            68,
+            331,
+            301
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            191,
+            56,
+            317,
+            299
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.119,
+        0.37,
+        0.195,
+        0.285
+      ],
+      "byteLength": 104038,
+      "sha256": "41a2e498f18323eb4f34ff680a9dbb966f7c7121df06a9e90e46f6eceba5fdbd"
+    },
+    {
+      "hero": "bard",
+      "action": "skill",
+      "keyCells": [
+        0,
+        3,
+        6
+      ],
+      "keys": "assets/keys/bard-skill.webp",
+      "seconds": 1.2,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            197,
+            58,
+            337,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            187,
+            54,
+            339,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:skill[4]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            191,
+            58,
+            349,
+            300
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            177,
+            55,
+            357,
+            301
+          ]
+        },
+        {
+          "source": "2eaa251:skill[5]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            183,
+            55,
+            357,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[6]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            197,
+            53,
+            322,
+            299
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            191,
+            57,
+            318,
+            299
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.26,
+        0.187,
+        0.261,
+        0.198,
+        0.276,
+        0.113
+      ],
+      "byteLength": 154568,
+      "sha256": "22d3615486e49b5ea40cbfd000cf6f5853e0e34c551798485490a3dad530a847"
+    },
+    {
+      "hero": "bard",
+      "action": "ult",
+      "keyCells": [
+        0,
+        4,
+        7
+      ],
+      "keys": "assets/keys/bard-ult.webp",
+      "seconds": 1.5,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            191,
+            57,
+            314,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:ult[0]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            198,
+            58,
+            326,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[2]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            194,
+            53,
+            314,
+            298
+          ]
+        },
+        {
+          "source": "3595a8d:ult[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            192,
+            57,
+            322,
+            299
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            192,
+            55,
+            334,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:ult[5]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            198,
+            53,
+            324,
+            298
+          ]
+        },
+        {
+          "source": "3595a8d:ult[7]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            193,
+            56,
+            322,
+            299
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            197,
+            56,
+            326,
+            298
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.176,
+        0.235,
+        0.188,
+        0.201,
+        0.179,
+        0.151,
+        0.075
+      ],
+      "byteLength": 167068,
+      "sha256": "d42caf85c9e2ba9e9d7358f9636c5d05af1befb29d90794c8aaf902b8b44b0bc"
+    },
+    {
+      "hero": "warden",
+      "action": "basic",
+      "keyCells": [
+        0,
+        2,
+        4
+      ],
+      "keys": "assets/keys/warden-basic.webp",
+      "seconds": 0.8,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            189,
+            72,
+            366,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:basic[1]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            176,
+            94,
+            358,
+            299
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            188,
+            43,
+            418,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:basic[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            186,
+            64,
+            389,
+            301
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            178,
+            57,
+            326,
+            299
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.336,
+        0.585,
+        0.437,
+        0.589
+      ],
+      "byteLength": 167994,
+      "sha256": "da146370eb55166555e1fac0be1f2c82279f20680859b031a2d7fe36f15933b2"
+    },
+    {
+      "hero": "warden",
+      "action": "skill",
+      "keyCells": [
+        0,
+        4,
+        6
+      ],
+      "keys": "assets/keys/warden-skill.webp",
+      "seconds": 1.2,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            170,
+            63,
+            327,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:skill[2]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            171,
+            103,
+            347,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            179,
+            116,
+            352,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[4]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            169,
+            115,
+            387,
+            300
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            164,
+            82,
+            436,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:skill[5]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            165,
+            73,
+            322,
+            300
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            179,
+            61,
+            297,
+            299
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.417,
+        0.206,
+        0.489,
+        0.406,
+        0.578,
+        0.417
+      ],
+      "byteLength": 204910,
+      "sha256": "1cbc2be96645f39cd92ac481cdd261ba942a561f8e253b68c84ec506827dd169"
+    },
+    {
+      "hero": "warden",
+      "action": "ult",
+      "keyCells": [
+        0,
+        3,
+        7
+      ],
+      "keys": "assets/keys/warden-ult.webp",
+      "seconds": 1.5,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            190,
+            70,
+            333,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[2]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            180,
+            86,
+            327,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            165,
+            73,
+            393,
+            300
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            154,
+            46,
+            387,
+            301
+          ]
+        },
+        {
+          "source": "2eaa251:ult[6]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            150,
+            44,
+            397,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[4]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            189,
+            69,
+            340,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[5]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            184,
+            60,
+            360,
+            300
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            192,
+            63,
+            341,
+            300
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.259,
+        0.515,
+        0.405,
+        0.315,
+        0.544,
+        0.401,
+        0.372
+      ],
+      "byteLength": 242992,
+      "sha256": "10f750f34a5852fd73c1d675a02c5bbcc40a9f2efd0d2f841d165d1b4d227f1c"
+    },
+    {
+      "hero": "gunslinger",
+      "action": "basic",
+      "keyCells": [
+        0,
+        2,
+        4
+      ],
+      "keys": "assets/keys/gunslinger-basic.webp",
+      "seconds": 0.8,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            189,
+            55,
+            350,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:basic[1]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            182,
+            60,
+            369,
+            300
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            170,
+            45,
+            349,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:basic[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            158,
+            69,
+            357,
+            299
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            193,
+            57,
+            358,
+            299
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.272,
+        0.377,
+        0.419,
+        0.522
+      ],
+      "byteLength": 128582,
+      "sha256": "b297534b7f8d82dc4934db0e209dddff0a11937bd80a6f199d0ad7c0e655c49e"
+    },
+    {
+      "hero": "gunslinger",
+      "action": "skill",
+      "keyCells": [
+        0,
+        3,
+        6
+      ],
+      "keys": "assets/keys/gunslinger-skill.webp",
+      "seconds": 1.2,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            204,
+            60,
+            378,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:skill[1]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            204,
+            58,
+            372,
+            298
+          ]
+        },
+        {
+          "source": "3595a8d:skill[2]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            204,
+            61,
+            406,
+            299
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            204,
+            75,
+            447,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:skill[4]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            203,
+            71,
+            434,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:skill[5]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            199,
+            55,
+            368,
+            299
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            193,
+            57,
+            358,
+            299
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.176,
+        0.233,
+        0.438,
+        0.232,
+        0.56,
+        0.46
+      ],
+      "byteLength": 170718,
+      "sha256": "69f207b8a00837382aa09992425d106b7e173ab9377f21b4494fd9790fce22a6"
+    },
+    {
+      "hero": "gunslinger",
+      "action": "ult",
+      "keyCells": [
+        0,
+        4,
+        7
+      ],
+      "keys": "assets/keys/gunslinger-ult.webp",
+      "seconds": 1.5,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            189,
+            55,
+            350,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:ult[1]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            189,
+            55,
+            370,
+            298
+          ]
+        },
+        {
+          "source": "3595a8d:ult[2]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            204,
+            68,
+            424,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:ult[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            203,
+            66,
+            419,
+            299
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            186,
+            30,
+            392,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:ult[5]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            182,
+            55,
+            406,
+            298
+          ]
+        },
+        {
+          "source": "3595a8d:ult[6]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            199,
+            54,
+            382,
+            299
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            203,
+            55,
+            387,
+            298
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.375,
+        0.649,
+        0.204,
+        0.452,
+        0.324,
+        0.466,
+        0.204
+      ],
+      "byteLength": 217414,
+      "sha256": "234e6a616779a6bdf0ce34463bd553930f7c717a28230f7efa758572f247c509"
+    },
+    {
+      "hero": "hunter",
+      "action": "basic",
+      "keyCells": [
+        0,
+        2,
+        4
+      ],
+      "keys": "assets/keys/hunter-basic.webp",
+      "seconds": 0.8,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            200,
+            56,
+            351,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:basic[1]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            191,
+            50,
+            385,
+            299
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            185,
+            70,
+            408,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:basic[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            186,
+            50,
+            387,
+            299
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            195,
+            58,
+            353,
+            300
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.492,
+        0.538,
+        0.54,
+        0.465
+      ],
+      "byteLength": 146080,
+      "sha256": "778b46b28f8e00a303bdef2575c79b8d5bffbaf3e960807ed1191f2456393837"
+    },
+    {
+      "hero": "hunter",
+      "action": "skill",
+      "keyCells": [
+        0,
+        3,
+        6
+      ],
+      "keys": "assets/keys/hunter-skill.webp",
+      "seconds": 1.2,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            200,
+            56,
+            351,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:skill[1]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            204,
+            95,
+            407,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:skill[2]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            203,
+            76,
+            419,
+            299
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            191,
+            73,
+            456,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:skill[4]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            202,
+            77,
+            443,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:skill[5]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            202,
+            96,
+            425,
+            299
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            177,
+            53,
+            352,
+            300
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.621,
+        0.299,
+        0.426,
+        0.442,
+        0.381,
+        0.696
+      ],
+      "byteLength": 206220,
+      "sha256": "16891bc4e0ee8684b9a1b11171ab5209fca4d0a366b9eaba39789801f0f76fd0"
+    },
+    {
+      "hero": "hunter",
+      "action": "ult",
+      "keyCells": [
+        0,
+        4,
+        7
+      ],
+      "keys": "assets/keys/hunter-ult.webp",
+      "seconds": 1.5,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            183,
+            38,
+            353,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:ult[1]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            173,
+            21,
+            341,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:ult[2]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            181,
+            29,
+            367,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:ult[3]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            172,
+            25,
+            370,
+            299
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            144,
+            11,
+            388,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:ult[5]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            166,
+            19,
+            386,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:ult[6]",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            174,
+            46,
+            358,
+            298
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            0,
+            0
+          ],
+          "visibleBounds": [
+            177,
+            53,
+            352,
+            300
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.288,
+        0.498,
+        0.221,
+        0.52,
+        0.533,
+        0.413,
+        0.228
+      ],
+      "byteLength": 243570,
+      "sha256": "bb1197c49a5250c718ba9c518a201137a63f9b9f55f93aa734334aff91f196b2"
+    },
+    {
+      "hero": "blossom",
+      "action": "basic",
+      "keyCells": [
+        0,
+        2,
+        4
+      ],
+      "keys": "assets/keys/blossom-basic.webp",
+      "seconds": 0.8,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            -4,
+            -2
+          ],
+          "visibleBounds": [
+            155,
+            56,
+            345,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:basic[1]",
+          "bodyRegistrationOffset": [
+            -6,
+            8
+          ],
+          "visibleBounds": [
+            147,
+            65,
+            354,
+            311
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            -9,
+            17
+          ],
+          "visibleBounds": [
+            149,
+            66,
+            393,
+            280
+          ]
+        },
+        {
+          "source": "3595a8d:basic[3]",
+          "bodyRegistrationOffset": [
+            -8,
+            10
+          ],
+          "visibleBounds": [
+            153,
+            67,
+            378,
+            312
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            -8,
+            2
+          ],
+          "visibleBounds": [
+            146,
+            63,
+            372,
+            298
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.278,
+        0.435,
+        0.437,
+        0.272
+      ],
+      "byteLength": 136540,
+      "sha256": "90ed895cfe75dd9cc2c8a0a261e2ba69baca6603a62c511608525bf009643637"
+    },
+    {
+      "hero": "blossom",
+      "action": "skill",
+      "keyCells": [
+        0,
+        3,
+        6
+      ],
+      "keys": "assets/keys/blossom-skill.webp",
+      "seconds": 1.2,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            -4,
+            -3
+          ],
+          "visibleBounds": [
+            153,
+            54,
+            361,
+            295
+          ]
+        },
+        {
+          "source": "3595a8d:skill[1]",
+          "bodyRegistrationOffset": [
+            -9,
+            -2
+          ],
+          "visibleBounds": [
+            145,
+            56,
+            351,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:skill[2]",
+          "bodyRegistrationOffset": [
+            -15,
+            0
+          ],
+          "visibleBounds": [
+            147,
+            62,
+            328,
+            301
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            -20,
+            1
+          ],
+          "visibleBounds": [
+            142,
+            48,
+            384,
+            280
+          ]
+        },
+        {
+          "source": "3595a8d:skill[4]",
+          "bodyRegistrationOffset": [
+            -16,
+            3
+          ],
+          "visibleBounds": [
+            141,
+            60,
+            362,
+            304
+          ]
+        },
+        {
+          "source": "3595a8d:skill[5]",
+          "bodyRegistrationOffset": [
+            -12,
+            5
+          ],
+          "visibleBounds": [
+            140,
+            63,
+            364,
+            305
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            -8,
+            7
+          ],
+          "visibleBounds": [
+            143,
+            61,
+            353,
+            303
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.173,
+        0.296,
+        0.375,
+        0.389,
+        0.16,
+        0.184
+      ],
+      "byteLength": 188970,
+      "sha256": "576e2040dcd3ae0287a183cd983aadac1aa7d22c2f72eeded22103eebacd2951"
+    },
+    {
+      "hero": "blossom",
+      "action": "ult",
+      "keyCells": [
+        0,
+        4,
+        7
+      ],
+      "keys": "assets/keys/blossom-ult.webp",
+      "seconds": 1.5,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            -4,
+            0
+          ],
+          "visibleBounds": [
+            158,
+            57,
+            330,
+            297
+          ]
+        },
+        {
+          "source": "3595a8d:ult[1]",
+          "bodyRegistrationOffset": [
+            -5,
+            -2
+          ],
+          "visibleBounds": [
+            145,
+            55,
+            345,
+            299
+          ]
+        },
+        {
+          "source": "3595a8d:ult[2]",
+          "bodyRegistrationOffset": [
+            -6,
+            -3
+          ],
+          "visibleBounds": [
+            150,
+            39,
+            365,
+            295
+          ]
+        },
+        {
+          "source": "3595a8d:ult[3]",
+          "bodyRegistrationOffset": [
+            -7,
+            -4
+          ],
+          "visibleBounds": [
+            146,
+            50,
+            383,
+            299
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            -8,
+            -6
+          ],
+          "visibleBounds": [
+            112,
+            51,
+            412,
+            305
+          ]
+        },
+        {
+          "source": "3595a8d:ult[5]",
+          "bodyRegistrationOffset": [
+            -7,
+            -5
+          ],
+          "visibleBounds": [
+            149,
+            50,
+            402,
+            297
+          ]
+        },
+        {
+          "source": "3595a8d:ult[6]",
+          "bodyRegistrationOffset": [
+            -7,
+            -3
+          ],
+          "visibleBounds": [
+            143,
+            56,
+            367,
+            302
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            -6,
+            -2
+          ],
+          "visibleBounds": [
+            144,
+            57,
+            355,
+            298
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.172,
+        0.208,
+        0.2,
+        0.278,
+        0.286,
+        0.266,
+        0.222
+      ],
+      "byteLength": 236820,
+      "sha256": "7735750cbf0d574aa6453246ce95df702621983aa7304cec1e708e9191320b33"
+    },
+    {
+      "hero": "tinkerer",
+      "action": "basic",
+      "keyCells": [
+        0,
+        2,
+        4
+      ],
+      "keys": "assets/keys/tinkerer-basic.webp",
+      "seconds": 0.8,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            -24,
+            0
+          ],
+          "visibleBounds": [
+            152,
+            55,
+            347,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:basic[1]",
+          "bodyRegistrationOffset": [
+            -43,
+            0
+          ],
+          "visibleBounds": [
+            135,
+            57,
+            341,
+            300
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            -62,
+            0
+          ],
+          "visibleBounds": [
+            139,
+            58,
+            387,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:basic[3]",
+          "bodyRegistrationOffset": [
+            -47,
+            0
+          ],
+          "visibleBounds": [
+            155,
+            59,
+            366,
+            300
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            -32,
+            0
+          ],
+          "visibleBounds": [
+            164,
+            56,
+            348,
+            301
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.267,
+        0.384,
+        0.187,
+        0.239
+      ],
+      "byteLength": 164294,
+      "sha256": "ab3599e10df327876f44ac0582248c0f0fa94fef6793d88c9538db1346b927ab"
+    },
+    {
+      "hero": "tinkerer",
+      "action": "skill",
+      "keyCells": [
+        0,
+        3,
+        6
+      ],
+      "keys": "assets/keys/tinkerer-skill.webp",
+      "seconds": 1.2,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            -34,
+            0
+          ],
+          "visibleBounds": [
+            166,
+            55,
+            346,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[2]",
+          "bodyRegistrationOffset": [
+            -36,
+            0
+          ],
+          "visibleBounds": [
+            164,
+            55,
+            333,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:skill[3]",
+          "bodyRegistrationOffset": [
+            -37,
+            1
+          ],
+          "visibleBounds": [
+            166,
+            61,
+            388,
+            302
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            -39,
+            1
+          ],
+          "visibleBounds": [
+            162,
+            60,
+            395,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:skill[4]",
+          "bodyRegistrationOffset": [
+            -34,
+            1
+          ],
+          "visibleBounds": [
+            165,
+            57,
+            384,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:skill[5]",
+          "bodyRegistrationOffset": [
+            -28,
+            1
+          ],
+          "visibleBounds": [
+            164,
+            54,
+            348,
+            301
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            -23,
+            1
+          ],
+          "visibleBounds": [
+            170,
+            57,
+            350,
+            301
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.181,
+        0.384,
+        0.092,
+        0.143,
+        0.25,
+        0.094
+      ],
+      "byteLength": 230450,
+      "sha256": "90768c6ed467af4d88dfc81729e3df16d6bd01d67429651902ad155f3d6022a5"
+    },
+    {
+      "hero": "tinkerer",
+      "action": "ult",
+      "keyCells": [
+        0,
+        4,
+        7
+      ],
+      "keys": "assets/keys/tinkerer-ult.webp",
+      "seconds": 1.5,
+      "frames": [
+        {
+          "source": "approved_A",
+          "bodyRegistrationOffset": [
+            -15,
+            0
+          ],
+          "visibleBounds": [
+            184,
+            56,
+            347,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:ult[1]",
+          "bodyRegistrationOffset": [
+            -18,
+            0
+          ],
+          "visibleBounds": [
+            178,
+            55,
+            355,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[3]",
+          "bodyRegistrationOffset": [
+            -20,
+            0
+          ],
+          "visibleBounds": [
+            180,
+            55,
+            350,
+            300
+          ]
+        },
+        {
+          "source": "3595a8d:ult[4]",
+          "bodyRegistrationOffset": [
+            -22,
+            1
+          ],
+          "visibleBounds": [
+            181,
+            71,
+            375,
+            302
+          ]
+        },
+        {
+          "source": "approved_B",
+          "bodyRegistrationOffset": [
+            -25,
+            1
+          ],
+          "visibleBounds": [
+            176,
+            57,
+            386,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:ult[5]",
+          "bodyRegistrationOffset": [
+            -20,
+            1
+          ],
+          "visibleBounds": [
+            183,
+            67,
+            379,
+            301
+          ]
+        },
+        {
+          "source": "3595a8d:ult[6]",
+          "bodyRegistrationOffset": [
+            -16,
+            0
+          ],
+          "visibleBounds": [
+            181,
+            55,
+            361,
+            299
+          ]
+        },
+        {
+          "source": "approved_C",
+          "bodyRegistrationOffset": [
+            -11,
+            0
+          ],
+          "visibleBounds": [
+            187,
+            56,
+            355,
+            301
+          ]
+        }
+      ],
+      "displacementBetweenSilhouettes": [
+        0.115,
+        0.095,
+        0.365,
+        0.215,
+        0.201,
+        0.319,
+        0.091
+      ],
+      "byteLength": 256608,
+      "sha256": "a5db2a06e80784e873fe5480faa1eba2cb38a043810cf6000f2e54f1517827e1"
+    }
+  ],
+  "enemyExisting": {
+    "bastion/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "draw:0",
+        "B",
+        "draw:2",
+        "C"
+      ],
+      "maxTransition": 0.669,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 2,
+      "origin": null
+    },
+    "bastion/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "draw:0",
+        "draw:1",
+        "B",
+        "draw:2",
+        "draw:3",
+        "C"
+      ],
+      "maxTransition": 0.503,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 4,
+      "origin": null
+    },
+    "bastion/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "draw:0",
+        "draw:2",
+        "draw:1",
+        "B",
+        "prev:5",
+        "prev:6",
+        "C"
+      ],
+      "maxTransition": 0.559,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 3,
+      "origin": null
+    },
+    "boss/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "B",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.45,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        454.0,
+        126.0
+      ]
+    },
+    "boss/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:2",
+        "B",
+        "cur:6",
+        "prev:5",
+        "C"
+      ],
+      "maxTransition": 0.568,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        376.0,
+        130.0
+      ]
+    },
+    "boss/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:3",
+        "cur:4",
+        "B",
+        "cur:5",
+        "prev:6",
+        "C"
+      ],
+      "maxTransition": 0.47,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        408.0,
+        34.0
+      ]
+    },
+    "regent/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "prev:3",
+        "B",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.311,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        398.0,
+        126.0
+      ]
+    },
+    "regent/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:4",
+        "B",
+        "cur:6",
+        "prev:5",
+        "C"
+      ],
+      "maxTransition": 0.35,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        402.0,
+        138.0
+      ]
+    },
+    "regent/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "B",
+        "cur:5",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.436,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        372.0,
+        94.0
+      ]
+    },
+    "alpha-hound/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "prev:3",
+        "B",
+        "cur:3",
+        "C"
+      ],
+      "maxTransition": 0.551,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "alpha-hound/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:4",
+        "B",
+        "cur:6",
+        "prev:5",
+        "C"
+      ],
+      "maxTransition": 0.433,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "alpha-hound/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:2",
+        "cur:3",
+        "B",
+        "cur:5",
+        "prev:7",
+        "C"
+      ],
+      "maxTransition": 0.626,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "crow-bow/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.271,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        354.0,
+        158.0
+      ]
+    },
+    "crow-bow/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:2",
+        "B",
+        "cur:3",
+        "prev:6",
+        "C"
+      ],
+      "maxTransition": 0.459,
+      "release": 3,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 0,
+      "origin": [
+        404.0,
+        170.0
+      ]
+    },
+    "crow-bow/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:5",
+        "cur:4",
+        "B",
+        "cur:7",
+        "prev:6",
+        "C"
+      ],
+      "maxTransition": 0.464,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        382.0,
+        124.0
+      ]
+    },
+    "mire-wraith/basic": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4"
+      ],
+      "maxTransition": 0.293,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "mire-wraith/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:2",
+        "B",
+        "cur:3",
+        "cur:5",
+        "C"
+      ],
+      "maxTransition": 0.225,
+      "release": 3,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "mire-wraith/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "B",
+        "cur:4",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.382,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "moonwing/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "prev:3",
+        "B",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.442,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        401.66,
+        209.66
+      ]
+    },
+    "moonwing/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:1",
+        "B",
+        "cur:5",
+        "cur:3",
+        "C"
+      ],
+      "maxTransition": 0.529,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        344.0,
+        218.0
+      ]
+    },
+    "moonwing/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:2",
+        "cur:3",
+        "B",
+        "cur:4",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.505,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        344.0,
+        216.0
+      ]
+    },
+    "root-pikeman/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "prev:3",
+        "C"
+      ],
+      "maxTransition": 0.477,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "root-pikeman/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:6",
+        "B",
+        "cur:5",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.653,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "root-pikeman/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:3",
+        "prev:5",
+        "cur:6",
+        "B",
+        "cur:5",
+        "prev:6",
+        "C"
+      ],
+      "maxTransition": 0.58,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "sap-hermit/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "B",
+        "cur:3",
+        "C"
+      ],
+      "maxTransition": 0.351,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        386.19,
+        186.62
+      ]
+    },
+    "sap-hermit/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:0",
+        "B",
+        "cur:4",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.37,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        380.89,
+        116.76
+      ]
+    },
+    "sap-hermit/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "B",
+        "cur:4",
+        "cur:7",
+        "C"
+      ],
+      "maxTransition": 0.409,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        376.0,
+        86.0
+      ]
+    },
+    "thorn-vicar/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "draw2:1",
+        "B",
+        "draw2:2",
+        "C"
+      ],
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 2,
+      "origin": null,
+      "source": "whole-body-drawn-inbetweens-batch-2"
+    },
+    "thorn-vicar/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:2",
+        "B",
+        "cur:3",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.274,
+      "release": 3,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "thorn-vicar/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:0",
+        "cur:5",
+        "B",
+        "cur:7",
+        "cur:3",
+        "C"
+      ],
+      "maxTransition": 0.344,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "wood-oracle/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "B",
+        "cur:1",
+        "C"
+      ],
+      "maxTransition": 0.342,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        376.0,
+        148.0
+      ]
+    },
+    "wood-oracle/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:3",
+        "B",
+        "cur:4",
+        "prev:5",
+        "C"
+      ],
+      "maxTransition": 0.537,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        342.0,
+        278.0
+      ]
+    },
+    "wood-oracle/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "B",
+        "cur:4",
+        "prev:6",
+        "C"
+      ],
+      "maxTransition": 0.404,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        332.0,
+        72.0
+      ]
+    },
+    "chain-mastiff/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:3",
+        "B",
+        "cur:0",
+        "C"
+      ],
+      "maxTransition": 0.483,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "chain-mastiff/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "draw2:0",
+        "cur:4",
+        "draw2:1",
+        "B",
+        "draw2:2",
+        "C"
+      ],
+      "release": 4,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 3,
+      "origin": null,
+      "source": "whole-body-drawn-inbetweens-batch-2"
+    },
+    "chain-mastiff/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:7",
+        "cur:0",
+        "cur:2",
+        "B",
+        "cur:3",
+        "cur:5",
+        "C"
+      ],
+      "maxTransition": 0.563,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "city-halberd/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "B",
+        "cur:3",
+        "C"
+      ],
+      "maxTransition": 0.52,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "city-halberd/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:1",
+        "cur:3",
+        "B",
+        "cur:5",
+        "C"
+      ],
+      "maxTransition": 0.439,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "city-halberd/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:3",
+        "cur:4",
+        "B",
+        "cur:6",
+        "cur:1",
+        "C"
+      ],
+      "maxTransition": 0.473,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "copper-wing/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.416,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        362.0,
+        242.0
+      ]
+    },
+    "copper-wing/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:3",
+        "cur:1",
+        "cur:0",
+        "B",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.428,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        378,
+        248
+      ]
+    },
+    "copper-wing/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:1",
+        "cur:0",
+        "B",
+        "cur:5",
+        "cur:7",
+        "C"
+      ],
+      "maxTransition": 0.476,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        387,
+        234
+      ]
+    },
+    "gate-shield/basic": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4"
+      ],
+      "maxTransition": 0.432,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "gate-shield/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:0",
+        "cur:4",
+        "B",
+        "cur:3",
+        "C"
+      ],
+      "maxTransition": 0.366,
+      "release": 4,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "gate-shield/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:4",
+        "prev:6",
+        "B",
+        "cur:5",
+        "cur:7",
+        "C"
+      ],
+      "maxTransition": 0.376,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "seer/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.263,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        338.0,
+        120.0
+      ]
+    },
+    "seer/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:1",
+        "cur:3",
+        "B",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.391,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        396.0,
+        120.0
+      ]
+    },
+    "seer/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "B",
+        "cur:4",
+        "prev:6",
+        "C"
+      ],
+      "maxTransition": 0.423,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        362.0,
+        92.0
+      ]
+    },
+    "tar-wraith/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:2",
+        "cur:4",
+        "B",
+        "cur:3",
+        "C"
+      ],
+      "maxTransition": 0.193,
+      "release": 4,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "tar-wraith/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:6",
+        "cur:3",
+        "cur:2",
+        "B",
+        "cur:0",
+        "cur:5",
+        "C"
+      ],
+      "maxTransition": 0.409,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "town-chorister/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "prev:3",
+        "C"
+      ],
+      "maxTransition": 0.318,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        443.59,
+        81.66
+      ]
+    },
+    "town-chorister/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:3",
+        "cur:1",
+        "B",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.243,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        330.0,
+        140.0
+      ]
+    },
+    "town-chorister/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:4",
+        "cur:3",
+        "cur:1",
+        "B",
+        "cur:5",
+        "cur:0",
+        "C"
+      ],
+      "maxTransition": 0.262,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        348.0,
+        130.0
+      ]
+    },
+    "apothecary/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "B",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.179,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        355,
+        116
+      ]
+    },
+    "apothecary/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:6",
+        "cur:1",
+        "cur:2",
+        "B",
+        "cur:3",
+        "C"
+      ],
+      "maxTransition": 0.236,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        333,
+        114
+      ]
+    },
+    "apothecary/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:2",
+        "cur:3",
+        "B",
+        "cur:7",
+        "cur:5",
+        "C"
+      ],
+      "maxTransition": 0.274,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        342,
+        112
+      ]
+    },
+    "bell-minder/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.3,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        356.0,
+        172.0
+      ]
+    },
+    "bell-minder/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:1",
+        "cur:3",
+        "B",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.28,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        364.0,
+        160.0
+      ]
+    },
+    "bell-minder/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:1",
+        "cur:4",
+        "B",
+        "cur:3",
+        "cur:7",
+        "C"
+      ],
+      "maxTransition": 0.431,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        350.0,
+        156.0
+      ]
+    },
+    "gutter-hound/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.584,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "gutter-hound/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "draw2:0",
+        "cur:0",
+        "draw2:1",
+        "B",
+        "draw2:2",
+        "C"
+      ],
+      "release": 4,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 3,
+      "origin": null,
+      "source": "whole-body-drawn-inbetweens-batch-2"
+    },
+    "gutter-hound/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:4",
+        "cur:6",
+        "B",
+        "cur:3",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.614,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "knight/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.401,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "knight/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:0",
+        "cur:6",
+        "B",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.581,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "knight/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:3",
+        "cur:5",
+        "B",
+        "cur:4",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.215,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "lancer/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:3",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.603,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "lancer/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:1",
+        "cur:3",
+        "B",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.335,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "lancer/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:3",
+        "cur:1",
+        "cur:0",
+        "B",
+        "cur:6",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.461,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "rag-blade/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "B",
+        "cur:3",
+        "C"
+      ],
+      "maxTransition": 0.593,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "rag-blade/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:3",
+        "cur:1",
+        "B",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.392,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "rag-blade/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "B",
+        "cur:7",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.39,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "roof-crossbow/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.219,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        346.0,
+        132.0
+      ]
+    },
+    "roof-crossbow/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:1",
+        "cur:3",
+        "B",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.209,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        380.0,
+        128.0
+      ]
+    },
+    "roof-crossbow/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:1",
+        "cur:3",
+        "B",
+        "cur:6",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.258,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        370.0,
+        92.0
+      ]
+    },
+    "soot-moth/basic": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4"
+      ],
+      "maxTransition": 0.597,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        354,
+        214
+      ]
+    },
+    "soot-moth/skill": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4",
+        "cur:5",
+        "cur:6"
+      ],
+      "maxTransition": 0.612,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        363,
+        199
+      ]
+    },
+    "soot-moth/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:2",
+        "cur:3",
+        "B",
+        "cur:7",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.535,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        384.0,
+        216.0
+      ]
+    },
+    "crown-knight/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "B",
+        "prev:4",
+        "C"
+      ],
+      "maxTransition": 0.341,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "crown-knight/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:0",
+        "cur:2",
+        "B",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.304,
+      "release": 4,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "crown-knight/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:2",
+        "B",
+        "cur:5",
+        "cur:4",
+        "prev:6",
+        "C"
+      ],
+      "maxTransition": 0.292,
+      "release": 3,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "crown-moth/basic": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4"
+      ],
+      "maxTransition": 0.428,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        354.2,
+        195.62
+      ]
+    },
+    "crown-moth/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:3",
+        "cur:2",
+        "B",
+        "cur:5",
+        "C"
+      ],
+      "maxTransition": 0.439,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        349.63,
+        201.08
+      ]
+    },
+    "crown-moth/ult": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4",
+        "cur:5",
+        "cur:6",
+        "cur:7"
+      ],
+      "maxTransition": 0.407,
+      "release": 3,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        361.77,
+        180.56
+      ]
+    },
+    "crypt-abbess/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:4",
+        "B",
+        "cur:0",
+        "C"
+      ],
+      "maxTransition": 0.372,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        413.9,
+        168.14
+      ]
+    },
+    "crypt-abbess/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:0",
+        "cur:2",
+        "B",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.317,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        372.0,
+        228.0
+      ]
+    },
+    "crypt-abbess/ult": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4",
+        "cur:5",
+        "cur:6",
+        "cur:7"
+      ],
+      "maxTransition": 0.385,
+      "release": 3,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        369.72,
+        154.34
+      ]
+    },
+    "grave-lancer/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.764,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "grave-lancer/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:5",
+        "cur:3",
+        "prev:5",
+        "B",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.479,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "grave-lancer/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:2",
+        "B",
+        "cur:5",
+        "cur:3",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.549,
+      "release": 3,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "shroud-seer/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.442,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        366.0,
+        152.0
+      ]
+    },
+    "shroud-seer/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:2",
+        "cur:4",
+        "B",
+        "cur:3",
+        "C"
+      ],
+      "maxTransition": 0.3,
+      "release": 4,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        358.0,
+        146.0
+      ]
+    },
+    "shroud-seer/ult": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4",
+        "cur:5",
+        "cur:6",
+        "cur:7"
+      ],
+      "maxTransition": 0.316,
+      "release": 3,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        351.17,
+        94.57
+      ]
+    },
+    "throne-wraith/basic": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4"
+      ],
+      "maxTransition": 0.306,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "throne-wraith/skill": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4",
+        "cur:5",
+        "cur:6"
+      ],
+      "maxTransition": 0.196,
+      "release": 4,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "throne-wraith/ult": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4",
+        "cur:5",
+        "cur:6",
+        "cur:7"
+      ],
+      "maxTransition": 0.249,
+      "release": 3,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "velvet-hound/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.375,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "velvet-hound/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:3",
+        "cur:0",
+        "cur:2",
+        "B",
+        "cur:5",
+        "C"
+      ],
+      "maxTransition": 0.465,
+      "release": 4,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "velvet-hound/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:4",
+        "B",
+        "cur:0",
+        "cur:5",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.473,
+      "release": 3,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "violet-bow/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:4",
+        "B",
+        "cur:1",
+        "C"
+      ],
+      "maxTransition": 0.514,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        343.51,
+        165.36
+      ]
+    },
+    "violet-bow/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:5",
+        "cur:2",
+        "B",
+        "cur:0",
+        "C"
+      ],
+      "maxTransition": 0.447,
+      "release": 4,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 0,
+      "origin": [
+        339.41,
+        165.36
+      ]
+    },
+    "violet-bow/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:0",
+        "B",
+        "cur:5",
+        "cur:4",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.448,
+      "release": 3,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        350.2,
+        166.1
+      ]
+    },
+    "ashen-guard/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "B",
+        "prev:3",
+        "C"
+      ],
+      "maxTransition": 0.444,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "ashen-guard/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:3",
+        "prev:4",
+        "B",
+        "cur:4",
+        "prev:5",
+        "C"
+      ],
+      "maxTransition": 0.457,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "ashen-guard/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:2",
+        "cur:3",
+        "B",
+        "cur:5",
+        "prev:5",
+        "C"
+      ],
+      "maxTransition": 0.52,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "crypt-hound/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "prev:3",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.506,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "crypt-hound/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:2",
+        "B",
+        "cur:4",
+        "cur:5",
+        "C"
+      ],
+      "maxTransition": 0.564,
+      "release": 3,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "crypt-hound/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:7",
+        "cur:2",
+        "cur:3",
+        "B",
+        "cur:5",
+        "cur:0",
+        "C"
+      ],
+      "maxTransition": 0.456,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "lilac-scribe/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "B",
+        "prev:3",
+        "C"
+      ],
+      "maxTransition": 0.386,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        430.34,
+        152.28
+      ]
+    },
+    "lilac-scribe/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:2",
+        "B",
+        "cur:4",
+        "prev:5",
+        "C"
+      ],
+      "maxTransition": 0.479,
+      "release": 3,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 0,
+      "origin": [
+        400.0,
+        140.0
+      ]
+    },
+    "lilac-scribe/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:3",
+        "cur:0",
+        "cur:1",
+        "B",
+        "cur:4",
+        "cur:5",
+        "C"
+      ],
+      "maxTransition": 0.24,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        368.0,
+        138.0
+      ]
+    },
+    "moth/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.475,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        392.83,
+        231.72
+      ]
+    },
+    "moth/skill": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4",
+        "cur:5",
+        "cur:6"
+      ],
+      "maxTransition": 0.404,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        332.2,
+        221.98
+      ]
+    },
+    "moth/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:2",
+        "cur:3",
+        "B",
+        "cur:4",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.41,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        328.0,
+        222.0
+      ]
+    },
+    "sepulcher-bow/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.309,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        358.0,
+        144.0
+      ]
+    },
+    "sepulcher-bow/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:2",
+        "B",
+        "cur:3",
+        "prev:5",
+        "C"
+      ],
+      "maxTransition": 0.294,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        328.0,
+        98.0
+      ]
+    },
+    "sepulcher-bow/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:3",
+        "cur:1",
+        "cur:0",
+        "B",
+        "cur:4",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.399,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        328.0,
+        198.0
+      ]
+    },
+    "tomb-spear/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "B",
+        "cur:3",
+        "C"
+      ],
+      "maxTransition": 0.543,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "tomb-spear/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:1",
+        "B",
+        "cur:4",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.451,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "tomb-spear/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:6",
+        "cur:7",
+        "B",
+        "cur:5",
+        "prev:6",
+        "C"
+      ],
+      "maxTransition": 0.529,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "vestal/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.36,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        370.0,
+        150.0
+      ]
+    },
+    "vestal/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:2",
+        "B",
+        "cur:3",
+        "cur:6",
+        "C"
+      ],
+      "maxTransition": 0.363,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        358.0,
+        124.0
+      ]
+    },
+    "vestal/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:0",
+        "cur:2",
+        "cur:4",
+        "B",
+        "cur:3",
+        "cur:7",
+        "C"
+      ],
+      "maxTransition": 0.263,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        348.0,
+        112.0
+      ]
+    },
+    "wraith/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.54,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "wraith/skill": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4",
+        "cur:5",
+        "cur:6"
+      ],
+      "maxTransition": 0.328,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "wraith/ult": {
+      "result": "unchanged",
+      "path": [
+        "cur:0",
+        "cur:1",
+        "cur:2",
+        "cur:3",
+        "cur:4",
+        "cur:5",
+        "cur:6",
+        "cur:7"
+      ],
+      "maxTransition": 0.525,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "hound/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.604,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "hound/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:5",
+        "cur:3",
+        "B",
+        "cur:2",
+        "prev:5",
+        "C"
+      ],
+      "maxTransition": 0.581,
+      "release": 3,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "hound/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:3",
+        "cur:2",
+        "B",
+        "cur:6",
+        "prev:6",
+        "C"
+      ],
+      "maxTransition": 0.552,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "lantern-guard/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "B",
+        "cur:2",
+        "C"
+      ],
+      "maxTransition": 0.473,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "lantern-guard/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:6",
+        "B",
+        "cur:4",
+        "prev:5",
+        "C"
+      ],
+      "maxTransition": 0.435,
+      "release": 3,
+      "releaseTime": 0.53,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "lantern-guard/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "cur:3",
+        "cur:5",
+        "B",
+        "cur:0",
+        "prev:7",
+        "C"
+      ],
+      "maxTransition": 0.341,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": null
+    },
+    "spore-moth/basic": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:2",
+        "B",
+        "cur:1",
+        "C"
+      ],
+      "maxTransition": 0.453,
+      "release": 2,
+      "releaseTime": 0.3,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        368.0,
+        190.0
+      ]
+    },
+    "spore-moth/skill": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:5",
+        "cur:3",
+        "B",
+        "cur:2",
+        "cur:0",
+        "C"
+      ],
+      "maxTransition": 0.485,
+      "release": 3,
+      "releaseTime": 0.3,
+      "mode": "attackProc",
+      "newDrawings": 0,
+      "origin": [
+        354.0,
+        190.0
+      ]
+    },
+    "spore-moth/ult": {
+      "result": "changed",
+      "path": [
+        "A",
+        "cur:1",
+        "cur:0",
+        "cur:6",
+        "B",
+        "cur:3",
+        "cur:4",
+        "C"
+      ],
+      "maxTransition": 0.557,
+      "release": 4,
+      "releaseTime": 0.62,
+      "mode": "active",
+      "newDrawings": 0,
+      "origin": [
+        258.0,
+        204.0
+      ]
+    }
+  },
+  "enemyMissingA": {
+    "briarling": {
+      "bodyClass": "human",
+      "neutralHeight": 244,
+      "actions": {
+        "basic": {
+          "times": [
+            0,
+            0.15,
+            0.3,
+            0.48,
+            0.67,
+            0.8
+          ],
+          "poses": [
+            "ready",
+            "windup",
+            "strike",
+            "follow-through",
+            "recover"
+          ],
+          "labels": [
+            "劈斧·起势",
+            "劈斧·发力",
+            "劈斧·出击峰值",
+            "劈斧·卸力",
+            "劈斧·回收"
+          ],
+          "anchors": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "releaseCell": 2,
+          "mode": "active"
+        },
+        "skill": {
+          "times": [
+            0,
+            0.13,
+            0.25,
+            0.53,
+            0.7,
+            0.89,
+            1.06,
+            1.2
+          ],
+          "poses": [
+            "ready",
+            "prepare",
+            "windup",
+            "cast",
+            "follow-through",
+            "recover",
+            "settle"
+          ],
+          "labels": [
+            "钩枝·起势",
+            "钩枝·准备",
+            "钩枝·前摇",
+            "钩枝·释放峰值",
+            "钩枝·随势",
+            "钩枝·卸力",
+            "钩枝·回收"
+          ],
+          "anchors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "releaseCell": 3,
+          "mode": "active"
+        },
+        "ult": {
+          "times": [
+            0,
+            0.14,
+            0.28,
+            0.45,
+            0.62,
+            0.89,
+            1.2,
+            1.5,
+            1.8
+          ],
+          "poses": [
+            "ready",
+            "charge",
+            "windup",
+            "anticipate",
+            "cast",
+            "follow-through",
+            "recover",
+            "settle"
+          ],
+          "labels": [
+            "断枝横扫·起势",
+            "断枝横扫·蓄力",
+            "断枝横扫·前摇",
+            "断枝横扫·出招",
+            "断枝横扫·释放峰值",
+            "断枝横扫·随势",
+            "断枝横扫·卸力",
+            "断枝横扫·回收"
+          ],
+          "anchors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "releaseCell": 4,
+          "mode": "active"
+        }
+      }
+    },
+    "rootstalker": {
+      "bodyClass": "beast",
+      "neutralHeight": 163,
+      "actions": {
+        "basic": {
+          "times": [
+            0,
+            0.15,
+            0.3,
+            0.48,
+            0.67,
+            0.8
+          ],
+          "poses": [
+            "ready",
+            "windup",
+            "strike",
+            "follow-through",
+            "recover"
+          ],
+          "labels": [
+            "爪击·起势",
+            "爪击·发力",
+            "爪击·出击峰值",
+            "爪击·卸力",
+            "爪击·回收"
+          ],
+          "anchors": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "releaseCell": 2,
+          "mode": "active"
+        },
+        "skill": {
+          "times": [
+            0,
+            0.13,
+            0.25,
+            0.53,
+            0.7,
+            0.89,
+            1.06,
+            1.2
+          ],
+          "poses": [
+            "ready",
+            "prepare",
+            "windup",
+            "cast",
+            "follow-through",
+            "recover",
+            "settle"
+          ],
+          "labels": [
+            "缠足·起势",
+            "缠足·准备",
+            "缠足·前摇",
+            "缠足·释放峰值",
+            "缠足·随势",
+            "缠足·卸力",
+            "缠足·回收"
+          ],
+          "anchors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "releaseCell": 3,
+          "mode": "active"
+        },
+        "ult": {
+          "times": [
+            0,
+            0.14,
+            0.28,
+            0.45,
+            0.62,
+            0.89,
+            1.2,
+            1.5,
+            1.8
+          ],
+          "poses": [
+            "ready",
+            "charge",
+            "windup",
+            "anticipate",
+            "cast",
+            "follow-through",
+            "recover",
+            "settle"
+          ],
+          "labels": [
+            "地根合拢·起势",
+            "地根合拢·蓄力",
+            "地根合拢·前摇",
+            "地根合拢·出招",
+            "地根合拢·释放峰值",
+            "地根合拢·随势",
+            "地根合拢·卸力",
+            "地根合拢·回收"
+          ],
+          "anchors": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "releaseCell": 4,
+          "mode": "active"
+        }
+      }
+    }
+  },
+  "enemyMissingB": {
+    "rime-carver": {
+      "K": "previous archived whole-body key",
+      "I": "44eed51c",
+      "indices": {
+        "basic": [
+          "K0",
+          "I1",
+          "K1",
+          "I3",
+          "K2"
+        ],
+        "skill": [
+          "K3",
+          "I4",
+          "I5",
+          "K4",
+          "I6",
+          "I7",
+          "K5"
+        ],
+        "ult": [
+          "I8",
+          "K6",
+          "I9",
+          "I10",
+          "K7",
+          "I11",
+          "I6",
+          "K8"
+        ]
+      }
+    },
+    "marsh-caller": {
+      "K": "previous archived whole-body key",
+      "I": "508ab0d0",
+      "indices": {
+        "basic": [
+          "K0",
+          "I0",
+          "K1",
+          "I2",
+          "K2"
+        ],
+        "skill": [
+          "I7",
+          "K3",
+          "I4",
+          "K4",
+          "I5",
+          "I6",
+          "K5"
+        ],
+        "ult": [
+          "I3",
+          "K6",
+          "I8",
+          "I9",
+          "K7",
+          "I10",
+          "I11",
+          "K8"
+        ]
+      }
+    },
+    "sealed-bow": {
+      "K": "new 3x3 full-body keys d69a2f85",
+      "I": "048f8522",
+      "indices": {
+        "basic": [
+          "K0",
+          "I0",
+          "K1",
+          "I1",
+          "K2"
+        ],
+        "skill": [
+          "K3",
+          "I3",
+          "I4",
+          "K4",
+          "I5",
+          "I6",
+          "K5"
+        ],
+        "ult": [
+          "K6",
+          "I7",
+          "I8",
+          "I9",
+          "K7",
+          "I10",
+          "I2",
+          "K8"
+        ]
+      }
+    }
+  }
+}

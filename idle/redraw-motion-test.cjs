@@ -44,7 +44,7 @@ if(process.env.BROWSER_TEST==='1')(async()=>{
     for(let i=0;i<t.length-1;i++){
      acting.set(u.key,{type:kind,at:0,dir});
      frame(u,el,pic,t[i]+.0001);const layer=el.querySelector('.motion-frame');
-     if(!layer.dataset.src.includes('/redraw/')||Number(layer.dataset.cell)!==i||layer.dataset.bodyRig!=='1,0,0'||layer.dataset.facing!==String(dir))throw Error(id+'.'+kind+' '+i+' '+JSON.stringify({...layer.dataset}));
+     if(!(/\/redraw(?:-abc)?\//.test(layer.dataset.src))||Number(layer.dataset.cell)!==i||layer.dataset.bodyRig!=='1,0,0'||layer.dataset.facing!==String(dir))throw Error(id+'.'+kind+' '+i+' '+JSON.stringify({...layer.dataset}));
      if(layer.style.getPropertyValue('--atk-x')||layer.style.getPropertyValue('--atk-sx'))throw Error('body doubly transformed '+id);
      k++;
     }
