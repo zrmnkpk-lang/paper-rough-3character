@@ -200,6 +200,10 @@ function motionSheet(src,priority='auto'){
  return img
 }
 const motionIsReady=img=>Boolean(img?.complete&&img.naturalWidth>0);
+const EM=typeof PaperEnemyMotion==='undefined'?null:PaperEnemyMotion;
+const enemyFrames=new Map();
+function enemySheet(src){if(!src)return null;let img=enemyFrames.get(src);if(!img){img=new Image;img.decoding='async';img.src=src;enemyFrames.set(src,img)}return img}
+function warmEnemies(units){enemyFrames.clear();if(!EM)return;for(const u of units)if(!u.ally)for(const k of ['basic','skill','ult'])enemySheet(EM.frame(u.id,k,0)?.src)}
 const warmParty=(ids,walk=!lessMotion.matches)=>ids.flatMap(id=>[
  motionSheet(atlas(id)),motionSheet(basicAtlas(id)),...['skill','ult'].map(kind=>castArt(id,kind)).filter(Boolean).map(src=>motionSheet(src)),...(walk?[motionSheet(walkAtlas(id))]:[]),
  ...(id==='frostmage'?[motionSheet(frostHoldAtlas)]:[]),
@@ -1004,7 +1008,7 @@ function field(fight=false){
  const battleAssets=stageAssets(r);
  Stage?.releaseUnused(battleAssets);
  Stage?.preload(battleAssets);
- b=P.battle(r,{preview:!fight,skipCaptainOpening:Boolean(skillPreview)});paused=false;
+ b=P.battle(r,{preview:!fight,skipCaptainOpening:Boolean(skillPreview)});paused=false;warmEnemies(b.units);
  if(fight)Sound?.prime(b.units,P.enemies.cards);
  visual=0;PaperWindKnockMotion.clear();acting.clear();recovering.clear();hitFlashes.clear();strikes.clear();ultCards.clear();webglUlts.clear();swordGhostUntil.clear();captainThrows.clear();scheduled=[];present=[];shown=b.units.map(u=>({...u,shieldPeak:u.shield}));endAt=null;
  if(fight||!r.party.some(p=>p.id===selected))selected=null;
@@ -2128,14 +2132,17 @@ function feedback(e){
   const old=acting.get(a.key),oldPlaying=old&&at<old.at+PM.duration(old.type)-1e-7;
   const periodicGuard=a.ally&&a.id==='paladin'&&kind==='skill'&&a.key===q.key;
   let started=false;
-  if(a.ally||kind==='basic'){
+  if(a.ally||kind==='basic'||EM?.has(a.id,kind)){
    // Self-aimed support skills must NOT face right by comparing a position
    // against itself. Preserve the direction of attack/locomotion.
    // Paladin's periodic self-shield is an innate proc, with no movement lock.
    // It must not replace an actual sword swing or visually stride while casting.
    if(periodicGuard&&a.walk){/* the shield VFX still plays at full strength */}
    else if(!(periodicGuard&&oldPlaying)){
-    recovering.delete(a.key);acting.set(a.key,{type:kind,at,dir});started=true;
+    recovering.delete(a.key);
+    const every=!a.ally&&kind==='basic'&&P.enemies.cards[a.id]?.skill.every;
+    const variant=every&&a.hits%every===0&&EM?.has(a.id,'skill')?'skill':kind;
+    acting.set(a.key,{type:kind,at,dir,enemyVariant:!a.ally?variant:undefined});started=true;
    }
   }
   if(CF&&!still&&!a.summon&&!(periodicGuard&&!started)&&!(a.ally&&kind==='ult'&&['swordsman','axeman','frostmage','bard'].includes(a.id))){
@@ -2230,7 +2237,7 @@ function feedback(e){
    const sniper=a.ally&&a.id==='gunslinger'&&e.ammo==='armor-piercing';
    if(a.ally&&(seq?.type==='basic'||sniper))frame(a,source,pic,t+.0001);
    if(!a.ally)enemyBeat(a,source,t+.0001);
-   const sprite=a.ally?(source.querySelector('.motion-frame')||pic):pic;
+   const sprite=a.ally?(source.querySelector('.motion-frame')||pic):(source.querySelector('.enemy-motion-frame:not([hidden])')||pic);
    const origin=PaperNormalShot.point(sprite,board,sniper&&sprite.dataset.motion==='cast'?sniperReleaseMuzzle:anchor);
    if(!sniper&&!still&&flight>=.08)Stage?.playProjectileTrail({fromPx:boardPtToPx(origin),toPx:boardPtToPx(chest(xy(q),q)),duration:flight,theme:trailTheme(a,action,kind),width:action==='ult'?30:22,startClock:t});
    shot=PaperNormalShot.shoot(board,origin,()=>chest(xy(q),q),anchor,t,flight,still);
@@ -2398,10 +2405,10 @@ function frame(u,el,pic,sample=visual){
     drawing=PaperDuo.frame(u.id,'basic',sample-seq.at);
     const im=drawing&&(motionImages.get(drawing.src)||motionSheet(drawing.src));
     if(im?.complete&&!validHeroSheet(drawing,im)){
-     const age=sample-seq.at;drawing={src:'assets/heroes/'+u.id+'-basic.webp',cols:3,rows:1,cell:age<.15?0:age<.30?1:2,pose:age<.15?'ready':age<.30?'windup':'strike'};
+     const age=sample-seq.at,legacy=drawing?.redraw&&PaperDuo.legacyFrame(u.id,'basic',age);drawing=legacy||{src:'assets/heroes/'+u.id+'-basic.webp',cols:3,rows:1,cell:age<.15?0:age<.30?1:2,pose:age<.15?'ready':age<.30?'windup':'strike'};
     }
    }
-   else if(seq)drawing=castReady(PaperDuo.frame(u.id,seq.type,sample-seq.at));
+   else if(seq){const desired=PaperDuo.frame(u.id,seq.type,sample-seq.at);drawing=castReady(desired);if(!drawing&&desired?.redraw&&(motionImages.get(desired.src)?.complete))drawing=castReady(PaperDuo.legacyFrame(u.id,seq.type,sample-seq.at));}
   }
   track.x=x;walkTracks.set(u,track);
   if(drawing)pose=drawing.pose;
@@ -2444,8 +2451,8 @@ function frame(u,el,pic,sample=visual){
   drawing=castReady(PaperDuo.frame(u.id,'ult',times.at(-2)+.001));
   if(drawing){pose=drawing.pose;dir=recovery.dir;settling=true;}
  }
- const toss=captainThrows.get(u.key),heldToss=u.id==='captain'&&u.hp>0&&toss&&sample>=toss.from-1e-8&&sample<toss.until&&(!seq||seq.type!=='skill'||drawing?.cols!==7||drawing.cell===4);
- if(heldToss){pose='cast';drawing={src:captainTossArt,cols:1,rows:1,cell:0};dir=toss.dir;}
+ const toss=captainThrows.get(u.key),heldToss=u.id==='captain'&&u.hp>0&&toss&&sample>=toss.from-1e-8&&sample<toss.until&&(!seq||seq.type!=='skill'||drawing?.cols!==7||drawing.cell===4||drawing?.redraw&&drawing.pose==='skill-cast');
+ if(heldToss){pose='cast';if(!drawing?.redraw)drawing={src:captainTossArt,cols:1,rows:1,cell:0};dir=toss.dir;}
  const action=heldToss?'skill':u.iceChannel||spin||heldChord||settling?'ult':seq?.type||(drawing?'walk':'');
  const rainBow=u.id==='hunter'&&action==='ult'&&pose==='cast';const upcast=rainBow&&!drawing;
   const n=upcast?0:(drawing?.cell??poseSlot(u.id,pose,seq?.type)),isBasic=action==='basic';
@@ -2477,7 +2484,7 @@ function frame(u,el,pic,sample=visual){
   const lean=age<0?0:age<.53?-7*Math.sin(Math.PI*.5*Math.max(0,age)/.53):age<.72?9*Math.sin(Math.PI*(age-.53)/.38):age<1.15?9*Math.max(0,(1.15-age)/.43):0;
   if(lean)layer.style.setProperty('--recover-lean',(lean*dir).toFixed(2)+'deg');else layer.style.removeProperty('--recover-lean');
  }
- const kin=CF&&seq&&!spin&&!heldIce&&!heldChord&&!heldToss&&!still?CF.attackKinetic(seq.type,sample-seq.at,PM.beats[seq.type],CF.profileFor(u),still):null;
+ const kin=CF&&seq&&!drawing?.redraw&&!spin&&!heldIce&&!heldChord&&!heldToss&&!still?CF.attackKinetic(seq.type,sample-seq.at,PM.beats[seq.type],CF.profileFor(u),still):null;
  const customLean=u.id==='nightwatch'&&seq?.type==='skill';
  if(kin&&(kin.tx||kin.ty||kin.lean||kin.sx!==1||kin.sy!==1)){
   layer.style.setProperty('--atk-x',kin.tx.toFixed(2)+'%');
@@ -2511,17 +2518,29 @@ function frame(u,el,pic,sample=visual){
 
 }
 function enemyBeat(u,el,sample=visual){
- if(u.frozen>b.time)acting.delete(u.key);
+ if(visuallyStopped(u))acting.delete(u.key);
  const seq=acting.get(u.key);
  const age=seq?sample-seq.at:-1;
- const done=seq&&age>=PM.duration(seq.type)-1e-7;
+ const done=seq&&age>=(EM?.duration(u.id,seq.enemyVariant||seq.type)||PM.duration(seq.type))-1e-7;
  if(done)acting.delete(u.key);
  const activeSeq=done?null:seq;
  const pose=activeSeq?.type==='basic'?PM.pose('basic',age):'idle';
  el.dataset.enemyBeat=pose;
  const actor=el.querySelector('.actor');
  if(!actor)return;
- const kin=CF&&activeSeq&&!lessMotion.matches?CF.attackKinetic(activeSeq.type,age,PM.beats[activeSeq.type],CF.profileFor(u,P.enemies.cards[u.id]),false):null;
+ const picture=actor.querySelector('img'),desired=activeSeq&&EM?.frame(u.id,activeSeq.enemyVariant||activeSeq.type,age);
+ let sprite=actor.querySelector('.enemy-motion-frame');
+ const image=desired&&enemySheet(desired.src),drawn=desired&&validHeroSheet(desired,image);
+ if(drawn){
+  if(!sprite){sprite=document.createElement('span');sprite.className='enemy-motion-frame';sprite.setAttribute('aria-hidden','true');actor.append(sprite);}
+  sprite.hidden=false;picture.classList.add('enemy-motion-hidden');
+  if(sprite.dataset.src!==desired.src){sprite.dataset.src=desired.src;sprite.style.backgroundImage='url("'+desired.src+'")';}
+  sprite.dataset.cell=String(desired.cell);sprite.dataset.motion=desired.pose;sprite.dataset.facing=String(activeSeq.dir||-1);
+  sprite.style.backgroundSize=desired.cols*100+'% 100%';sprite.style.backgroundPosition=(desired.cell*100/(desired.cols-1))+'% 0';
+  const neutral=Math.max(1,desired.neutralHeight||244);
+  sprite.style.setProperty('--enemy-atlas-factor',320/neutral);sprite.style.setProperty('--enemy-facing',activeSeq.dir||-1);
+ }else{if(sprite)sprite.hidden=true;picture?.classList.remove('enemy-motion-hidden');}
+ const kin=CF&&activeSeq&&!drawn&&!lessMotion.matches?CF.attackKinetic(activeSeq.type,age,PM.beats[activeSeq.type],CF.profileFor(u,P.enemies.cards[u.id]),false):null;
  if(kin&&(kin.tx||kin.ty||kin.lean||kin.sx!==1||kin.sy!==1)){
   actor.style.setProperty('--atk-dir',String(activeSeq.dir||-1));
   actor.style.setProperty('--atk-x',kin.tx.toFixed(2)+'%');

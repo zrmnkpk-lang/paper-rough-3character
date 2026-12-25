@@ -9,7 +9,7 @@ assert.deepEqual(D.times('paladin','walk'),[0,.19,.34,.45,.64,.79,.90]);
 assert.equal(D.travel('blossom'),'hover');
 assert.equal(new Set(D.ids.map(id=>D.times(id,'walk').join(','))).size,18,'each role has its own walk timing');
 for(const id of D.ids){
- assert.deepEqual(D.times(id,'basic'),D.isNatural(id,'basic')?[0,.08,.15,.30,.55,.67,.80]:[0,.08,.15,.30,.67,.80]);
+ if(D.isRedrawn(id,'basic')){assert.equal(D.times(id,'basic').length,6);assert.equal(D.times(id,'basic').at(-1),.8);assert.equal(D.frame(id,'basic',.30).pose,'strike');}else assert.deepEqual(D.times(id,'basic'),D.isNatural(id,'basic')?[0,.08,.15,.30,.55,.67,.80]:[0,.08,.15,.30,.67,.80]);
  for(const kind of ['basic','walk']){
   const times=D.times(id,kind);
   for(let i=0;i<times.length-1;i++){
@@ -46,7 +46,7 @@ for(const id of D.ids){
 }
 for(const id of Object.keys(require('./projectile-manifest.js').heroes)){
  const anchor=art.assets('hero:'+id).find(a=>a.id==='projectile.anchor');
- assert.deepEqual([anchor.cols,anchor.cell],[D.isNatural(id,'basic')?6:5,3]);
+ const f=D.frame(id,'basic',.30);assert.deepEqual([anchor.cols,anchor.cell],[f.cols,f.cell]);
 }
 (async()=>{
  const browser=await require('playwright').chromium.launch({executablePath:process.env.CHROME||undefined});
@@ -106,11 +106,11 @@ for(const id of Object.keys(require('./projectile-manifest.js').heroes)){
     const wc=D.times(q.id,'walk').length-1;assert.deepEqual(q.walk.slice(0,wc),mode==='reduce'?[]:Array.from({length:wc},(_,i)=>String(i)),q.id+' walk frames');
     assert.equal(q.bob,'none');
     if(mode!=='reduce')assert.equal(q.flight,'none',q.id+' should not add CSS bounce to the 6 drawn frames');
-    assert.deepEqual(q.attack,[[0,'ready'],[1,'lift'],[2,'windup'],[3,'strike'],D.isNatural(q.id,'basic')?[4,'follow-through']:[3,'strike'],[D.isNatural(q.id,'basic')?5:4,'recover']].map(([cell,pose])=>['basic',String(cell),pose,false,false]),q.id+' attack frames');
+    assert.deepEqual(q.attack,[0,.08,.15,.30,.669,.67].map(t=>{const f=D.frame(q.id,'basic',t);return ['basic',String(f.cell),f.pose,false,false]}),q.id+' attack frames');
     assert.equal(q.idle,'idle');
    }
    assert.deepEqual(errors,[]);await p.close();
-   console.log(width,mode,'18 heroes: separate walk/flight profiles, six combat poses, stationary ordinary casts, lazy prefetch and game exit verified');
+   console.log(width,mode,'18 heroes: separate walk/flight profiles, authored combat poses, stationary ordinary casts, lazy prefetch and game exit verified');
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

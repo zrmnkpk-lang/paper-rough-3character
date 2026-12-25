@@ -2451,3 +2451,14 @@ html[data-lang="en"] .settings-modal h2{letter-spacing:.04em}
 .battle .unit[data-hit-flash="stun-fade"] .actor{filter:brightness(1.40) saturate(.91) drop-shadow(0 0 5px #ffe29bbd);}
 .stun-head-pulse{position:absolute;pointer-events:none;z-index:28;transform:translate(-50%,-58%);aspect-ratio:140/64;filter:drop-shadow(0 1px 2px #6e431caa);}
 .stun-head-pulse svg{width:100%;height:100%;overflow:visible;}
+
+/* Enemy draw uses the original per-role scene size, normalized art space and
+   one contact root. Do not fit the pose's weapon bounds or add a second lunge. */
+.foe .actor>img.enemy-motion-hidden{opacity:0;}
+.foe .enemy-motion-frame{
+ position:absolute;left:50%;height:calc(100% * var(--enemy-atlas-factor,1.31));aspect-ratio:512/320;
+ bottom:calc(-6.25% * var(--enemy-atlas-factor,1.31));background-repeat:no-repeat;
+ transform:translateX(-50%) scaleX(var(--enemy-facing,-1));
+ transform-origin:50% 93.75%;filter:drop-shadow(1px 3px 1px #23160f6b);pointer-events:none;
+}
+.foe .enemy-motion-frame[hidden]{display:none}

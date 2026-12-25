@@ -46,7 +46,7 @@ def audit(root,basic=None,allow_five=()):
     for hero in ids:
         e=d=0
         for name,(src,cx,cy,cells) in lay[hero].items():
-            if '..' in Path(src).parts or not re.fullmatch(r'assets/heroes/[a-z0-9-]+\.webp',src): raise ValueError('unexpected runtime art URL: '+src)
+            if '..' in Path(src).parts or not re.fullmatch(r'assets/heroes/(?:redraw/)?[a-z0-9-]+\.webp',src): raise ValueError('unexpected runtime art URL: '+src)
             path=root/'idle'/src
             if name=='basic':counts[hero]=cells
             expect=5 if hero in allow_five else basic

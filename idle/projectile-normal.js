@@ -19,7 +19,11 @@ const PaperNormalShot=(()=>{
  // Apply the sprite's flip matrix and the parent paper-sway rotation to the offset from center.
  const posePins=new WeakMap();
  function point(el,board,q){
-  if(el.classList.contains('motion-frame')){
+  if(el.classList.contains('motion-frame')||el.classList.contains('enemy-motion-frame')){
+   // New complete-body paintings carry an authored pin per pose. Never use
+   // the old weapon tip position after swapping an atlas.
+   const pinAt=el.classList.contains('enemy-motion-frame')?(typeof PaperEnemyMotion!=='undefined'&&PaperEnemyMotion.point(el.dataset.src,Number(el.dataset.cell))):(typeof PaperDuo!=='undefined'&&PaperDuo.anchorAt(el.dataset.src,Number(el.dataset.cell)));
+   if(pinAt)q={...q,...pinAt};
    let pin=posePins.get(el);
    if(!pin){pin=document.createElement('i');pin.setAttribute('aria-hidden','true');pin.style.cssText='position:absolute;display:block;border:0;padding:0;margin:0;width:0;height:0;pointer-events:none;';el.appendChild(pin);posePins.set(el,pin);}
    const x=(q.x*100)+'%',y=(q.y*100)+'%';

@@ -4,6 +4,7 @@ const PaperArtCatalog=(()=>{
  const Engine=node?require('./engine.js'):Paper;
  const duo=node?require('./duo-motion.js'):PaperDuo;
  const Enemies=node?Engine.enemies:PaperEnemies;
+ const enemyMotion=node?require('./enemy-motion.js'):(typeof PaperEnemyMotion==='undefined'?null:PaperEnemyMotion);
  const skills=node?require('./skill-library-data.js'):PaperSkillLibrary;
  let projectiles;
  if(node){try{projectiles=require('./projectile-manifest.js')}catch(e){if(e.code!=='MODULE_NOT_FOUND'||!e.message.includes("'./projectile-manifest.js'"))throw e}}
@@ -45,13 +46,21 @@ function assets(characterId){
    art('atlas.ult-ghost-b','四星斩 · 残影攻击 B（下斩）',stem+'-flash-2.webp?v=two-strikes1','',{relatedPaths:['app.js','live-vfx.css']}));
   if(i==='hunter')a.push(art('atlas.ult-release','箭雨 · 仰弓松弦',stem+'-rain-release.webp?v=1','atlas',{cols:1,relatedPaths:['app.js','live-vfx-ranged-roles.js'],motionDetail:'只用于箭雨的八次发射；与抬弓起势、远程普攻分开'}));
   if(walk)a.push(art('atlas.walk',(duo.travel(i)==='hover'?'悬飞':'行走')+' · '+walk.cols+'帧动作',walk.src,'atlas',{relatedPaths:['assets/heroes/motion-anchors.js','duo-motion.js'],cols:walk.cols,rows:1,phaseLabels:duo.phaseLabels(i,'walk'),motionKind:'walk',timing:duo.times(i,'walk'),motionDetail:duo.description(i)}));
- }else a.push(art('standing','实机待机纸偶',Enemies.sprite(q.q)));
- const p=projectiles?.[q.kind==='hero'?'heroes':'enemies']?.[i];
+ }else{
+  a.push(art('standing','实机待机纸偶',Enemies.sprite(q.q)));
+  for(const [k,label] of [['basic','普攻'],['skill',q.q.skill.every?'被动触发动作':'小技能'],['ult','大招']]){
+   const f=enemyMotion?.frame(i,k,0),t=enemyMotion?.times(i,k);if(!f||!t)continue;
+   a.push(art('atlas.'+k,label+' · '+f.cols+'帧动作',f.src,'atlas',{enemyMotion:true,motionKind:k,cols:f.cols,rows:1,timing:t,phaseLabels:enemyMotion.phaseLabels(i,k),motionDetail:q.q.skill.every&&k==='skill'?'被动只在真实普攻触发时替换动作，不产生额外施法锁。':undefined,relatedPaths:['enemy-motion.js','app.js']}));
+  }
+ }
+ let p=projectiles?.[q.kind==='hero'?'heroes':'enemies']?.[i];
+ if(p&&q.kind==='hero'){const f=duo.frame(i,'basic',.30),pin=duo.anchorAt?.(f?.src,f?.cell);if(pin)p={...p,...pin};}
+ if(p&&q.kind==='enemy'){const f=enemyMotion?.frame(i,'basic',.30),pin=enemyMotion?.point(f?.src,f?.cell);if(pin)p={...p,...pin};}
  const bolt=projectiles?.types?.[p?.weapon];
  if(bolt?.src){
   a.push(art('projectile.basic',bolt.label||'普攻弹道',bolt.src+'?v=storybook2','',{shared:true,fallbackUrl:bolt.fallbackSrc+'?v=flight2',relatedPaths:['projectile-manifest.js',bolt.fallbackSrc]}));
-  const origin=q.kind==='hero'?a.find(a=>a.id==='atlas.basic'):a[0];
-  a.push(art('projectile.anchor','普攻发射锚点','projectile-manifest.js','anchor',{image:origin.url,sheet:q.kind==='hero',cols:origin.cols,cell:origin.cell,point:p,relatedPaths:[origin.path]}));
+  const motionAnchor=q.kind==='enemy'?enemyMotion?.frame(i,'basic',.30):null;const origin=q.kind==='hero'?a.find(a=>a.id==='atlas.basic'):motionAnchor?{url:motionAnchor.src,path:motionAnchor.src.split('?')[0],cols:motionAnchor.cols,cell:motionAnchor.cell}:a[0];
+  a.push(art('projectile.anchor','普攻发射锚点','projectile-manifest.js','anchor',{image:origin.url,sheet:q.kind==='hero'||!!motionAnchor,cols:origin.cols,cell:origin.cell,point:p,relatedPaths:[origin.path]}));
  }
  return [...a,...skills.assets(characterId)];
 }

@@ -1,0 +1,386 @@
+{
+  "hound": {
+    "bodyClass": "beast",
+    "neutralHeight": 162.67,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.66,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "claw and bite: ready",
+          "claw and bite: windup",
+          "claw and bite: strike",
+          "claw and bite: follow-through",
+          "claw and bite: recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.08,
+          0.17,
+          0.3,
+          0.42,
+          0.56,
+          0.68,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "pursuit bite: ready",
+          "pursuit bite: prepare",
+          "pursuit bite: windup",
+          "pursuit bite: cast",
+          "pursuit bite: follow-through",
+          "pursuit bite: recover",
+          "pursuit bite: settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 3,
+        "mode": "attackProc"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "throat bite: ready",
+          "throat bite: charge",
+          "throat bite: windup",
+          "throat bite: anticipate",
+          "throat bite: cast",
+          "throat bite: follow-through",
+          "throat bite: recover",
+          "throat bite: settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "lantern-guard": {
+    "bodyClass": "human",
+    "neutralHeight": 244.0,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.66,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "shield bash: ready",
+          "shield bash: windup",
+          "shield bash: strike",
+          "shield bash: follow-through",
+          "shield bash: recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.13,
+          0.25,
+          0.53,
+          0.7,
+          0.89,
+          1.06,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "turn lantern/shield: ready",
+          "turn lantern/shield: prepare",
+          "turn lantern/shield: windup",
+          "turn lantern/shield: cast",
+          "turn lantern/shield: follow-through",
+          "turn lantern/shield: recover",
+          "turn lantern/shield: settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 3,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "bar the road: ready",
+          "bar the road: charge",
+          "bar the road: windup",
+          "bar the road: anticipate",
+          "bar the road: cast",
+          "bar the road: follow-through",
+          "bar the road: recover",
+          "bar the road: settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "spore-moth": {
+    "bodyClass": "flying",
+    "neutralHeight": 195.2,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.66,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "spore dart: ready",
+          "spore dart: windup",
+          "spore dart: strike",
+          "spore dart: follow-through",
+          "spore dart: recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          [
+            391.3,
+            200.0
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.08,
+          0.17,
+          0.3,
+          0.42,
+          0.56,
+          0.68,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "shake spores: ready",
+          "shake spores: prepare",
+          "shake spores: windup",
+          "shake spores: cast",
+          "shake spores: follow-through",
+          "shake spores: recover",
+          "shake spores: settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          [
+            360.7,
+            182.45
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 3,
+        "mode": "attackProc"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "spore cloud: ready",
+          "spore cloud: charge",
+          "spore cloud: windup",
+          "spore cloud: anticipate",
+          "spore cloud: cast",
+          "spore cloud: follow-through",
+          "spore cloud: recover",
+          "spore cloud: settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            255.5,
+            210.25
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  }
+}
