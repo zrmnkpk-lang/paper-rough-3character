@@ -2483,6 +2483,1042 @@
       }
     }
   },
+  "apothecary": {
+    "bodyClass": "human",
+    "neutralHeight": 244.0,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.66,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "药促 · ready",
+          "药促 · windup",
+          "药促 · strike",
+          "药促 · follow-through",
+          "药促 · recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          [
+            355,
+            116
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.11,
+          0.23,
+          0.38,
+          0.53,
+          0.81,
+          1.05,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "anticipate",
+          "cast",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "回生针 · ready",
+          "回生针 · prepare",
+          "回生针 · windup",
+          "回生针 · anticipate",
+          "回生针 · cast",
+          "回生针 · recover",
+          "回生针 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            333,
+            114
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "夜方 · ready",
+          "夜方 · charge",
+          "夜方 · windup",
+          "夜方 · anticipate",
+          "夜方 · cast",
+          "夜方 · follow-through",
+          "夜方 · recover",
+          "夜方 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            342,
+            112
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "bell-minder": {
+    "bodyClass": "human",
+    "neutralHeight": 244.0,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.66,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "钟响 · ready",
+          "钟响 · windup",
+          "钟响 · strike",
+          "钟响 · follow-through",
+          "钟响 · recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          [
+            368,
+            163
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.11,
+          0.23,
+          0.38,
+          0.53,
+          0.81,
+          1.05,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "anticipate",
+          "cast",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "敲偏 · ready",
+          "敲偏 · prepare",
+          "敲偏 · windup",
+          "敲偏 · anticipate",
+          "敲偏 · cast",
+          "敲偏 · recover",
+          "敲偏 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            375,
+            159
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "哑铃回声 · ready",
+          "哑铃回声 · charge",
+          "哑铃回声 · windup",
+          "哑铃回声 · anticipate",
+          "哑铃回声 · cast",
+          "哑铃回声 · follow-through",
+          "哑铃回声 · recover",
+          "哑铃回声 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            384,
+            140
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "gutter-hound": {
+    "bodyClass": "beast",
+    "neutralHeight": 162.67,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.66,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "低首啮 · ready",
+          "低首啮 · windup",
+          "低首啮 · strike",
+          "低首啮 · follow-through",
+          "低首啮 · recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.075,
+          0.15,
+          0.23,
+          0.3,
+          0.51,
+          0.67,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "anticipate",
+          "cast",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "急咬 · ready",
+          "急咬 · prepare",
+          "急咬 · windup",
+          "急咬 · anticipate",
+          "急咬 · cast",
+          "急咬 · recover",
+          "急咬 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "attackProc"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "逐腥 · ready",
+          "逐腥 · charge",
+          "逐腥 · windup",
+          "逐腥 · anticipate",
+          "逐腥 · cast",
+          "逐腥 · follow-through",
+          "逐腥 · recover",
+          "逐腥 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "knight": {
+    "bodyClass": "human",
+    "neutralHeight": 244.0,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.66,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "铁卫击 · ready",
+          "铁卫击 · windup",
+          "铁卫击 · strike",
+          "铁卫击 · follow-through",
+          "铁卫击 · recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.11,
+          0.23,
+          0.38,
+          0.53,
+          0.81,
+          1.05,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "anticipate",
+          "cast",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "架盾 · ready",
+          "架盾 · prepare",
+          "架盾 · windup",
+          "架盾 · anticipate",
+          "架盾 · cast",
+          "架盾 · recover",
+          "架盾 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "铁墙 · ready",
+          "铁墙 · charge",
+          "铁墙 · windup",
+          "铁墙 · anticipate",
+          "铁墙 · cast",
+          "铁墙 · follow-through",
+          "铁墙 · recover",
+          "铁墙 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "lancer": {
+    "bodyClass": "human",
+    "neutralHeight": 244.0,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.66,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "长枪前探 · ready",
+          "长枪前探 · windup",
+          "长枪前探 · strike",
+          "长枪前探 · follow-through",
+          "长枪前探 · recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.11,
+          0.23,
+          0.38,
+          0.53,
+          0.81,
+          1.05,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "anticipate",
+          "cast",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "推矛 · ready",
+          "推矛 · prepare",
+          "推矛 · windup",
+          "推矛 · anticipate",
+          "推矛 · cast",
+          "推矛 · recover",
+          "推矛 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "城砖直刺 · ready",
+          "城砖直刺 · charge",
+          "城砖直刺 · windup",
+          "城砖直刺 · anticipate",
+          "城砖直刺 · cast",
+          "城砖直刺 · follow-through",
+          "城砖直刺 · recover",
+          "城砖直刺 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "rag-blade": {
+    "bodyClass": "human",
+    "neutralHeight": 244.0,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.66,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "利刃 · ready",
+          "利刃 · windup",
+          "利刃 · strike",
+          "利刃 · follow-through",
+          "利刃 · recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.11,
+          0.23,
+          0.38,
+          0.53,
+          0.81,
+          1.05,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "anticipate",
+          "cast",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "续刃 · ready",
+          "续刃 · prepare",
+          "续刃 · windup",
+          "续刃 · anticipate",
+          "续刃 · cast",
+          "续刃 · recover",
+          "续刃 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "巷底斜斩 · ready",
+          "巷底斜斩 · charge",
+          "巷底斜斩 · windup",
+          "巷底斜斩 · anticipate",
+          "巷底斜斩 · cast",
+          "巷底斜斩 · follow-through",
+          "巷底斜斩 · recover",
+          "巷底斜斩 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "roof-crossbow": {
+    "bodyClass": "human",
+    "neutralHeight": 244.0,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.66,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "弩箭 · ready",
+          "弩箭 · windup",
+          "弩箭 · strike",
+          "弩箭 · follow-through",
+          "弩箭 · recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          [
+            365,
+            123
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.11,
+          0.23,
+          0.38,
+          0.53,
+          0.81,
+          1.05,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "anticipate",
+          "cast",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "上弦 · ready",
+          "上弦 · prepare",
+          "上弦 · windup",
+          "上弦 · anticipate",
+          "上弦 · cast",
+          "上弦 · recover",
+          "上弦 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            395,
+            114
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "坠瓦箭 · ready",
+          "坠瓦箭 · charge",
+          "坠瓦箭 · windup",
+          "坠瓦箭 · anticipate",
+          "坠瓦箭 · cast",
+          "坠瓦箭 · follow-through",
+          "坠瓦箭 · recover",
+          "坠瓦箭 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            372,
+            60
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "soot-moth": {
+    "bodyClass": "flying",
+    "neutralHeight": 195.2,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.66,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "烟孢 · ready",
+          "烟孢 · windup",
+          "烟孢 · strike",
+          "烟孢 · follow-through",
+          "烟孢 · recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          [
+            354,
+            214
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.11,
+          0.23,
+          0.38,
+          0.53,
+          0.81,
+          1.05,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "anticipate",
+          "cast",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "煤灰 · ready",
+          "煤灰 · prepare",
+          "煤灰 · windup",
+          "煤灰 · anticipate",
+          "煤灰 · cast",
+          "煤灰 · recover",
+          "煤灰 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            363,
+            199
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "黑云卷 · ready",
+          "黑云卷 · charge",
+          "黑云卷 · windup",
+          "黑云卷 · anticipate",
+          "黑云卷 · cast",
+          "黑云卷 · follow-through",
+          "黑云卷 · recover",
+          "黑云卷 · settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            363,
+            215
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
   "crown-knight": {
     "bodyClass": "large",
     "neutralHeight": 260.0,
@@ -3515,6 +4551,1042 @@
           null
         ],
         "releaseCell": 3,
+        "mode": "active"
+      }
+    }
+  },
+  "ashen-guard": {
+    "bodyClass": "human",
+    "neutralHeight": 238.0,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.67,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "残刃短斩：ready",
+          "残刃短斩：windup",
+          "残刃短斩：strike",
+          "残刃短斩：follow-through",
+          "残刃短斩：recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.13,
+          0.25,
+          0.53,
+          0.7,
+          0.89,
+          1.06,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "余甲：ready",
+          "余甲：prepare",
+          "余甲：windup",
+          "余甲：cast",
+          "余甲：follow-through",
+          "余甲：recover",
+          "余甲：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 3,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "废庭守势：ready",
+          "废庭守势：charge",
+          "废庭守势：windup",
+          "废庭守势：anticipate",
+          "废庭守势：cast",
+          "废庭守势：follow-through",
+          "废庭守势：recover",
+          "废庭守势：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "crypt-hound": {
+    "bodyClass": "beast",
+    "neutralHeight": 170.0,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.67,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "枯牙：ready",
+          "枯牙：windup",
+          "枯牙：strike",
+          "枯牙：follow-through",
+          "枯牙：recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.08,
+          0.17,
+          0.3,
+          0.42,
+          0.56,
+          0.68,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "噬骨：ready",
+          "噬骨：prepare",
+          "噬骨：windup",
+          "噬骨：cast",
+          "噬骨：follow-through",
+          "噬骨：recover",
+          "噬骨：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 3,
+        "mode": "attackProc"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "拖魂：ready",
+          "拖魂：charge",
+          "拖魂：windup",
+          "拖魂：anticipate",
+          "拖魂：cast",
+          "拖魂：follow-through",
+          "拖魂：recover",
+          "拖魂：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "lilac-scribe": {
+    "bodyClass": "human",
+    "neutralHeight": 238.0,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.67,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "紫墨出锋：ready",
+          "紫墨出锋：windup",
+          "紫墨出锋：strike",
+          "紫墨出锋：follow-through",
+          "紫墨出锋：recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          [
+            365.56,
+            152.61
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.08,
+          0.17,
+          0.3,
+          0.42,
+          0.56,
+          0.68,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "滴墨：ready",
+          "滴墨：prepare",
+          "滴墨：windup",
+          "滴墨：cast",
+          "滴墨：follow-through",
+          "滴墨：recover",
+          "滴墨：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          [
+            377.97,
+            195.27
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 3,
+        "mode": "attackProc"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "封签：ready",
+          "封签：charge",
+          "封签：windup",
+          "封签：anticipate",
+          "封签：cast",
+          "封签：follow-through",
+          "封签：recover",
+          "封签：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            310.81,
+            247.01
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "moth": {
+    "bodyClass": "flying",
+    "neutralHeight": 195.2,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.67,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "鳞尘喷散：ready",
+          "鳞尘喷散：windup",
+          "鳞尘喷散：strike",
+          "鳞尘喷散：follow-through",
+          "鳞尘喷散：recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          [
+            331.04,
+            225.31
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.13,
+          0.25,
+          0.53,
+          0.7,
+          0.89,
+          1.06,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "星屑：ready",
+          "星屑：prepare",
+          "星屑：windup",
+          "星屑：cast",
+          "星屑：follow-through",
+          "星屑：recover",
+          "星屑：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          [
+            332.2,
+            221.98
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 3,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "翅下长夜：ready",
+          "翅下长夜：charge",
+          "翅下长夜：windup",
+          "翅下长夜：anticipate",
+          "翅下长夜：cast",
+          "翅下长夜：follow-through",
+          "翅下长夜：recover",
+          "翅下长夜：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            327.03,
+            223.12
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "sepulcher-bow": {
+    "bodyClass": "human",
+    "neutralHeight": 238.0,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.67,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "残羽矢：ready",
+          "残羽矢：windup",
+          "残羽矢：strike",
+          "残羽矢：follow-through",
+          "残羽矢：recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          [
+            356.54,
+            145.05
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.13,
+          0.25,
+          0.53,
+          0.7,
+          0.89,
+          1.06,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "抛蛾箭：ready",
+          "抛蛾箭：prepare",
+          "抛蛾箭：windup",
+          "抛蛾箭：cast",
+          "抛蛾箭：follow-through",
+          "抛蛾箭：recover",
+          "抛蛾箭：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          [
+            325.75,
+            97.22
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 3,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "无灯箭：ready",
+          "无灯箭：charge",
+          "无灯箭：windup",
+          "无灯箭：anticipate",
+          "无灯箭：cast",
+          "无灯箭：follow-through",
+          "无灯箭：recover",
+          "无灯箭：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            325.69,
+            198.18
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "tomb-spear": {
+    "bodyClass": "human",
+    "neutralHeight": 227.0,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.67,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "旧矛前刺：ready",
+          "旧矛前刺：windup",
+          "旧矛前刺：strike",
+          "旧矛前刺：follow-through",
+          "旧矛前刺：recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.13,
+          0.25,
+          0.53,
+          0.7,
+          0.89,
+          1.06,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "挑灯：ready",
+          "挑灯：prepare",
+          "挑灯：windup",
+          "挑灯：cast",
+          "挑灯：follow-through",
+          "挑灯：recover",
+          "挑灯：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 3,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "棺椁穿刺：ready",
+          "棺椁穿刺：charge",
+          "棺椁穿刺：windup",
+          "棺椁穿刺：anticipate",
+          "棺椁穿刺：cast",
+          "棺椁穿刺：follow-through",
+          "棺椁穿刺：recover",
+          "棺椁穿刺：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "vestal": {
+    "bodyClass": "human",
+    "neutralHeight": 238.0,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.67,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "紫灯投光：ready",
+          "紫灯投光：windup",
+          "紫灯投光：strike",
+          "紫灯投光：follow-through",
+          "紫灯投光：recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          [
+            371.74,
+            156.61
+          ],
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.13,
+          0.25,
+          0.53,
+          0.7,
+          0.89,
+          1.06,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "续烛：ready",
+          "续烛：prepare",
+          "续烛：windup",
+          "续烛：cast",
+          "续烛：follow-through",
+          "续烛：recover",
+          "续烛：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          [
+            351.21,
+            124.57
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 3,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "还火：ready",
+          "还火：charge",
+          "还火：windup",
+          "还火：anticipate",
+          "还火：cast",
+          "还火：follow-through",
+          "还火：recover",
+          "还火：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          [
+            352.21,
+            151.12
+          ],
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
+        "mode": "active"
+      }
+    }
+  },
+  "wraith": {
+    "bodyClass": "flying",
+    "neutralHeight": 195.2,
+    "actions": {
+      "basic": {
+        "times": [
+          0,
+          0.15,
+          0.3,
+          0.48,
+          0.67,
+          0.8
+        ],
+        "poses": [
+          "ready",
+          "windup",
+          "strike",
+          "follow-through",
+          "recover"
+        ],
+        "labels": [
+          "残衣拂斩：ready",
+          "残衣拂斩：windup",
+          "残衣拂斩：strike",
+          "残衣拂斩：follow-through",
+          "残衣拂斩：recover"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 2,
+        "mode": "active"
+      },
+      "skill": {
+        "times": [
+          0,
+          0.13,
+          0.25,
+          0.53,
+          0.7,
+          0.89,
+          1.06,
+          1.2
+        ],
+        "poses": [
+          "ready",
+          "prepare",
+          "windup",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "冷魂：ready",
+          "冷魂：prepare",
+          "冷魂：windup",
+          "冷魂：cast",
+          "冷魂：follow-through",
+          "冷魂：recover",
+          "冷魂：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 3,
+        "mode": "active"
+      },
+      "ult": {
+        "times": [
+          0,
+          0.14,
+          0.28,
+          0.45,
+          0.62,
+          0.89,
+          1.2,
+          1.5,
+          1.8
+        ],
+        "poses": [
+          "ready",
+          "charge",
+          "windup",
+          "anticipate",
+          "cast",
+          "follow-through",
+          "recover",
+          "settle"
+        ],
+        "labels": [
+          "披衣返斩：ready",
+          "披衣返斩：charge",
+          "披衣返斩：windup",
+          "披衣返斩：anticipate",
+          "披衣返斩：cast",
+          "披衣返斩：follow-through",
+          "披衣返斩：recover",
+          "披衣返斩：settle"
+        ],
+        "anchors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "releaseCell": 4,
         "mode": "active"
       }
     }
