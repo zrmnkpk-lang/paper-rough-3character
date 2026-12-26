@@ -17,6 +17,8 @@ for(const id of P.ids)for(let i=0;i<3;i++)for(let from=0;from<=P.skillCap;from++
 a.deepEqual(C.changes(B,'cleric',2,B.nextUpgrade('cleric',2,1)),['每秒治疗 120% → 144%攻击力']);
 a.deepEqual(C.changes(B,'swordsman',0,B.nextUpgrade('swordsman',0,0)),['自身治疗量 450% → 562.5%攻击力']);
 a.deepEqual(C.changes(B,'frostmage',1,B.nextUpgrade('frostmage',1,4)),['开战自动施放一次']);
+a.deepEqual([0,1,2,3,4,5].map(B.blossomWeakness),[.40,.41,.43,.46,.50,.50]);
+a.deepEqual(C.changes(B,'blossom',1,B.nextUpgrade('blossom',1,0)),['造成的伤害降低 40% → 41%']);
 {
  const r=P.startSquad('swordsman',['swordsman','frostmage','ember']);
  r.phase='reward';r.offer=P.pool(r);
