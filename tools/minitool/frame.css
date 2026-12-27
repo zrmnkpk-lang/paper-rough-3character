@@ -1,0 +1,74 @@
+html {
+  --frame-top:0px; --frame-bottom:0px; --frame-left:0px; --frame-right:0px;
+  --vh:calc((100vh - var(--frame-top) - var(--frame-bottom))/100);
+  --vw:calc((100vw - var(--frame-left) - var(--frame-right))/100);
+}
+@supports (top:env(safe-area-inset-top)) {
+  html {
+    --frame-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));
+    --frame-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));
+    --frame-left:var(--safe-area-inset-left,env(safe-area-inset-left,0px));
+    --frame-right:var(--safe-area-inset-right,env(safe-area-inset-right,0px));
+  }
+}
+@supports (height:100dvh) {
+  html {--vh:calc((100dvh - var(--frame-top) - var(--frame-bottom))/100)}
+}
+body {padding:var(--frame-top) var(--frame-right) var(--frame-bottom) var(--frame-left);background:#181413}
+#app {position:relative;min-height:calc(100 * var(--vh))}
+#help[open] {max-height:calc(94 * var(--vh));margin-top:auto;margin-bottom:auto;top:var(--frame-top);bottom:var(--frame-bottom)}
+#help, .reward-page, .book-dialog-copy {overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+.no-gap .controls button + button,.no-gap .roster .slot + .slot,.no-gap .book-dialog-actions button + button {margin-left:6px}
+.no-gap .settings-inset button + button,.no-gap .picks .pick + .pick {margin-top:6px}
+@supports not (width:1cqw) {
+  .scene {--previous-roster-h:102px;--card-w:calc(var(--portrait-h) * .60);--standee-height:calc(.31 * var(--unit-reference-height))}
+  .scene .controls {max-width:720px}
+  .cards.reward-page {--card-w:226px}
+  .scene .board,.scene.ch1 .board {--standee-height:calc(.31 * var(--unit-reference-height))}
+  .book-tavern .tavern-hero {--standee-h:calc(16 * var(--vh) * var(--depth,1) * var(--hero-size,1))}
+  @media (max-width:760px) {
+    .scene {--card-w:calc((94vw - 24px)/5)}
+    .cards.reward-page {--card-w:68vw}
+    .scene .board,.scene.ch1 .board {--standee-height:calc(.29 * var(--unit-reference-width))}
+  }
+}
+@supports not (aspect-ratio:1) {
+  .wax-seal-hit {height:27%}
+  .wax-ring {height:50%;transform:translate(-50%,-50%)}
+  .tavern-hotspot {width:30%}
+  .origami-pine {width:20%}
+  .origami-tavern-bar {height:37%}
+  .loading-bar-wrap {height:15vh}
+  .loading-tip-note {height:25vh}
+  .friend .motion-frame {width:calc(1.6 * var(--atlas-h))}
+  .depart-walk.depart-steps,.camp-walk {width:150%}
+  .board .paper-fx.authored-shot {height:calc(var(--size) / 2)}
+  .reward-window {height:calc(var(--card-w) * .78)}
+  .reward-skill {height:40px}
+  .report-avatar,.paper-mini-avatar {height:36px}
+}
+@media (orientation:portrait) and (max-width:560px) {
+  html {
+    --vh:calc((100vw - var(--frame-left) - var(--frame-right))/100);
+    --vw:calc((100vh - var(--frame-top) - var(--frame-bottom))/100);
+    overflow:hidden;
+  }
+  @supports (height:100dvh) {
+    html {--vw:calc((100dvh - var(--frame-top) - var(--frame-bottom))/100)}
+  }
+  body {padding:0;overflow:hidden}
+  #app {
+    position:fixed;left:var(--frame-left);top:var(--frame-top);
+    width:calc(100 * var(--vw));height:calc(100 * var(--vh));
+    transform-origin:0 0;transform:translateX(calc(100 * var(--vh))) rotate(90deg);
+    overflow-x:hidden;overflow-y:auto;
+  }
+  dialog#help[open][data-book-dialog] {
+    position:fixed;margin:0;right:auto;bottom:auto;
+    top:calc(var(--frame-top) + 50 * var(--vw));left:calc(var(--frame-left) + 50 * var(--vh));
+    transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;
+    max-width:calc(96 * var(--vw));max-height:calc(94 * var(--vh));
+  }
+  body .ghost {transform:translate(-50%,-50%) rotate(90deg);height:18vw}
+  #notice {left:50%;top:50%;bottom:auto;right:auto;width:65vh;transform:translate(-50%,-50%) rotate(90deg)}
+}

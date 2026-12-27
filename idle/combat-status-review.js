@@ -2,7 +2,7 @@
 (()=>{
 const A=PaperCombatStatus,$=s=>document.querySelector(s),dir='assets/combat-status/';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const q=new URLSearchParams(location.search);
+const q=new URL(window.__BOARD_URL__||location.href).searchParams;
 const skillIcons=[
  {id:'invulnerable',label:'无敌',status:true,shape:'透明护甲环抱亮点，持续期间免受伤害。'},
  {id:'wounded',label:'重伤',status:true,shape:'裂口与包扎带，表示治疗失效。'},
@@ -84,8 +84,8 @@ function select(a,poster=false){
  if(poster){stage.dataset.phase=cue.dataset.phase='poster';return}play();
 }
 function link(){
- const u=new URL(location.href);u.searchParams.delete('icon');u.searchParams.delete('effect');
- u.searchParams.set(mode,selected.id);history.replaceState(null,'',u.href);
+ const u=new URL(window.__BOARD_URL__||location.href);u.searchParams.delete('icon');u.searchParams.delete('effect');
+ u.searchParams.set(mode,selected.id);if(window.__BOARD_REPLACE__)window.__BOARD_REPLACE__(u.href);else history.replaceState(null,'',u.href);
 }
 document.querySelector('.mode-bar').addEventListener('click',e=>{
  const b=e.target.closest('[data-mode]');if(!b||mode===b.dataset.mode)return;

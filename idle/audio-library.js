@@ -16,7 +16,7 @@
  for(const [id,[name,about]] of Object.entries(worlds))data.world.push({name,slug:id,about,sounds:[{key:'world:'+id,id,world:true,title:name,label:'场景循环',owner:'场景'}]});
  for(const [id,[name,about]] of Object.entries(shared))data.shared.push({name,slug:id,about,sounds:[{key:'shared:'+id,id,title:name,label:'共享音效',gain:({page:.42,select:.33,door:.52,hit:.38,shield:.42,heal:.35,evade:.40,victory:.72,defeat:.72})[id],rate:1,owner:'通用'}]});
  for(const recs of Object.values(data))for(const card of recs)for(const item of card.sounds)byKey.set(item.key,item);
- const route=new URL(location.href).searchParams, character=route.get('character')||'';
+ const route=new URL(window.__BOARD_URL__||location.href).searchParams, character=route.get('character')||'';
  let group=character.startsWith('enemy:')?'enemy':character.startsWith('hero:')?'hero':Object.hasOwn(groups,route.get('group'))?route.get('group'):'hero';
  if(character && data[group].some(c=>c.character===character))$('query').value=character;
  let ctx,master,src,voiceGain,bed,current='',token=0,bufferCache=new Map();
@@ -46,7 +46,7 @@
    const matches=c.sounds.filter(s=>!q||recText.includes(q)||[s.title,s.label,s.id].join(' ').toLowerCase().includes(q));if(!matches.length)continue;count++;clips+=matches.length;
    const wrap=el('article','record'+(c.character?'':' single')),head=el('div','identity');if(c.art){const img=el('img','avatar');img.src=c.art;img.alt='';img.loading='lazy';head.append(img)}
    const d=el('div');d.append(el('small','',c.character?c.about:groups[group][0]),el('h3','',c.name));head.append(d);
-   if(c.character){const a=el('a','character-link','角色资产 ↗');a.href='character-art.html?character='+encodeURIComponent(c.character);head.append(a)}
+   if(c.character){const a=el('a','character-link','角色资产 ↗');a.href='workbench.html#art?character='+encodeURIComponent(c.character);head.append(a)}
    wrap.append(head);if(!c.character)wrap.append(el('p','',c.about));
    const bank=el('div',c.character?'sounds':'');for(const s of matches){const b=el('button','sound');b.type='button';b.dataset.sound=s.key;b.setAttribute('aria-label','试听 '+s.owner+' '+s.title);b.title=s.world?'点击试听，再次点击停止':s.id+' · '+PaperAudioSprites.cues[s.id].duration.toFixed(2)+' 秒 · 实战基准音高 '+s.rate.toFixed(2)+'×';b.append(el('span','','▷ '+s.label));if(c.character)b.append(el('b','',s.title));bank.append(b)}
    wrap.append(bank);results.append(wrap);
@@ -55,6 +55,6 @@
   $('count').textContent=countext(count,clips);mark();for(const t of $('tabs').children)t.setAttribute('aria-pressed',String(t.dataset.group===group))
  }
  function countext(n,k){return group==='hero'||group==='enemy'?n+' 位角色 · '+k+' 项绑定':n+' 项声音'}
- for(const [id,[title]] of Object.entries(groups)){const b=el('button','',title);b.dataset.group=id;b.type='button';b.onclick=()=>{resetSound();group=id;$('query').value='';const u=new URL(location.href);u.search='';u.searchParams.set('group',id);history.replaceState(null,'',u);render()};$('tabs').append(b)}
+ for(const [id,[title]] of Object.entries(groups)){const b=el('button','',title);b.dataset.group=id;b.type='button';b.onclick=()=>{resetSound();group=id;$('query').value='';const u=new URL(window.__BOARD_URL__||location.href);u.search='';u.searchParams.set('group',id);if(window.__BOARD_REPLACE__)window.__BOARD_REPLACE__(u.href);else history.replaceState(null,'',u);render()};$('tabs').append(b)}
  $('results').addEventListener('click',e=>{const b=e.target.closest('[data-sound]');if(b)play(byKey.get(b.dataset.sound))});$('volume').oninput=()=>{if(master)master.gain.setTargetAtTime(+$('volume').value/100,ctx.currentTime,.025)};$('stop').onclick=()=>resetSound('已停止');$('query').oninput=render;$('controls').onsubmit=e=>e.preventDefault();$('controls').onreset=e=>{e.preventDefault();$('query').value='';render();$('query').focus()};document.addEventListener('visibilitychange',()=>{if(document.hidden)resetSound()});addEventListener('pagehide',()=>resetSound());render();
 })();

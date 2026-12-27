@@ -1,0 +1,154 @@
+'use strict';
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {execFileSync} = require('node:child_process');
+const root = path.resolve(__dirname,'../..');
+const folder = fs.mkdtempSync(path.join(os.tmpdir(),'traveler-test-'));
+const desktop=process.argv.includes('--offline');
+const zip = path.join(root,desktop?'release/traveler-offline.zip':'release/traveler-minitool.zip');
+execFileSync(process.env.PYTHON || 'python',['-m','zipfile','-e',zip,folder]);
+const url = pathToFileURL(path.join(folder,'index.html')).href;
+const shot = async (page,name) => {
+  if(process.env.SHOTS) await page.screenshot({path:path.join(process.env.SHOTS,name+'.png')});
+};
+async function smoke(browser, width, height) {
+  const page = await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,offline:true});
+  page.setDefaultTimeout(9500);
+  const errors = [];
+  page.on('pageerror',e=>{console.error(e);errors.push(String(e));});
+  page.on('requestfailed',r=>errors.push(r.url()+' '+r.failure().errorText));
+  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url());});
+  let disk=null, previous=null;
+  await page.exposeFunction('readSave',()=>disk);
+  await page.exposeFunction('writeSave',data=>{previous=disk;disk=data;});
+  await page.addInitScript(offline => {
+    let k=1; Math.random=()=>{k=k*16807%2147483647;return k/2147483647;};
+    if(offline)return;
+    window.xhs={launchOptions:{miniToolEnv:{buildVersion:9560000}},miniTool:{
+      getStorage:async()=>({data:await window.readSave(),errMsg:'getStorage:ok'}),
+      setStorage:async({data})=>{await window.writeSave(data);return {errMsg:'setStorage:ok'};},
+      getWindowInfo:async()=>({windowWidth:innerWidth,windowHeight:innerHeight,
+        safeArea:{top:22,bottom:innerHeight-20,left:innerWidth>innerHeight?32:0,right:innerWidth},menuButtons:{capsule:{bottom:57}}})
+    }};
+    for (const name of ['at','flatMap','findLastIndex']) delete Array.prototype[name];
+    delete Object.hasOwn; delete Object.fromEntries; delete Element.prototype.replaceChildren;
+  },desktop);
+  const cmd = name=> page.locator('[data-cmd="'+name+'"]').first().tap();
+  const stage = ()=>desktop?page.evaluate(()=>JSON.parse(localStorage.getItem('paper-dawn/party-v1'))):JSON.parse(JSON.parse(disk)['paper-dawn/party-v1']);
+  try {
+    await page.goto(url);
+    await page.waitForSelector('.wax-seal-hit');
+    console.log(width,'cover',await page.evaluate(()=>[Object.keys(Paper.heroes).length,Paper.stages.length,Object.keys(Paper.enemies.cards).length]));
+    if(!desktop)assert.ok(await page.evaluate(()=>{const b=document.querySelector('.book-cover').getBoundingClientRect();
+      return Math.abs(b.top-57)<1 && travelerRect(document.querySelector('.book-cover')).width>travelerRect(document.querySelector('.book-cover')).height;}));
+    const list=await page.evaluate(()=>[
+      ...Object.values(Paper.enemies.cards).map(Paper.enemies.sprite),
+      ...Paper.blessings.map(b=>'assets/'+b.icon+'.webp'),
+      ...Paper.ids.flatMap(id=>[
+        ...['idle','motion','duo-walk','duo-basic','portrait'].map(k=>'assets/heroes/'+id+'-'+k+'.webp'),
+        ...['normal','ultimate'].map(k=>'assets/battle-portraits/'+id+'-'+k+'.webp'),
+        ...['main','leader','skill','passive','ult'].map(k=>PaperRoleArt.url(id,k))
+      ])
+    ]);
+    for(const file of list) assert.ok(file&&fs.existsSync(path.join(folder,file.split('?')[0])),String(file));
+    await shot(page,'cover'+width);
+    await page.locator('.wax-seal-hit').tap();
+    await page.waitForTimeout(1120);await shot(page,'story'+width);
+    await cmd('enter-tavern');
+    await page.waitForSelector('.tavern-hero');
+    const heroes=await page.locator('.tavern-hero').evaluateAll(els=>els.map(n=>n.dataset.hero));
+    assert.equal(heroes.length,6);
+    for(const id of heroes.slice(0,3)){await cmd('focus:'+id);await cmd('toggle-pick:'+id);}
+    await cmd('focus:'+heroes[1]);await cmd('set-lead:'+heroes[1]);
+    await page.waitForTimeout(380);
+    await shot(page,'tavern'+width);
+    await cmd('depart');
+    await page.waitForSelector('.scene');
+    await page.waitForTimeout(1550);
+    assert.equal((await stage()).lead,heroes[1]);
+    assert.equal(await page.locator('.cell').count(),32);
+    console.log(width,'deployed',heroes.slice(0,3));
+    await shot(page,'board'+width);
+    await cmd('settings');await shot(page,'settings'+width);await cmd('close');
+    const [leader,member]=(await stage()).party;
+    await cmd('slot:'+leader.id);await cmd('field-hero:'+member.id);
+    await cmd('slot:'+member.id);await cmd('cell:29');
+    await page.waitForTimeout(200);
+    assert.equal((await stage()).party[1].cell,29);
+    await page.reload();await cmd('continue-game');
+    await cmd('fight');await cmd('pause');await cmd('speed');await cmd('speed');await cmd('pause');
+    await page.waitForTimeout(800);await shot(page,'battle'+width);
+    await page.waitForSelector('[data-cmd="choose:0"]',{timeout:30000});
+    await shot(page,'reward'+width);
+    await cmd('report');await page.waitForSelector('dialog .report-table');await shot(page,'report'+width);await cmd('close');
+    await cmd('choose:0');await page.waitForSelector('.scene');await page.waitForTimeout(300);
+    if(!desktop)assert.ok(previous);
+    assert.equal((await stage()).stage,1);assert.equal((await stage()).reports[0].result,'win');
+    await page.reload();await cmd('continue-game');await page.waitForSelector('.scene');
+    assert.equal(await page.evaluate(()=>r.stage),1);
+    // Test late recruitment and a full hand separately from the normal opening.
+    await page.evaluate(()=>{
+      r=P.startSquad('cleric',['cleric','paladin','ember']);
+      Object.assign(r,{stage:8,wins:8,phase:'recruit',offer:['captain','hunter','druid']});
+      P.join(r,'captain');
+      Object.assign(r,{stage:22,wins:22,phase:'recruit',offer:['gunslinger','stormcaller','druid']});
+      render();
+    });
+    const candidate=page.locator('.camp-candidate').nth(1);
+    await page.waitForSelector('.camp-candidate[data-arrival="complete"]');
+    await shot(page,'camp'+width);await candidate.tap();await page.waitForSelector('.scene');
+    assert.equal(await page.locator('.slot').count(),5);
+    await shot(page,'five'+width);
+    if(!desktop){
+      await page.setViewportSize({width:height,height:width});await page.waitForTimeout(350);
+      assert.equal(await page.evaluate(()=>r.party.length),5);
+      const src=page.locator('.roster .slot').first(),dst=page.locator('.cell.ally:not(.here)').last();
+      const center=async locator=>{const b=await locator.boundingBox();return [b.x+b.width/2,b.y+b.height/2];};
+      const [x,y]=await center(src),[u,v]=await center(dst);
+      const client=await page.context().newCDPSession(page);
+      const touch=(type,x,y)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:x===undefined?[]:[{x,y}]});
+      await touch('touchStart',x,y);await touch('touchMove',(x+u)/2,(y+v)/2);
+      await touch('touchMove',u,v);await touch('touchEnd');
+      assert.equal(await page.evaluate(()=>r.party[0].cell),Number(await dst.getAttribute('data-cell')));
+    }
+    assert.deepEqual(errors,[]);
+    console.log(width,'PASS • first win, report, reward, reload and stage 2');
+  } catch(err){
+    console.error(width,errors,await page.evaluate(()=>document.body.innerText.slice(0,240)));
+    await shot(page,'failure'+width);throw err;
+  } finally {await page.close();}
+}
+async function failureModes(browser) {
+  const noJS = await browser.newPage({javaScriptEnabled:false});
+  await noJS.goto(url);assert.ok(await noJS.locator('#opening h1').isVisible());await noJS.close();
+  const page=await browser.newPage();
+  await page.route('**/game.js',route=>route.abort());
+  await page.goto(url);await page.waitForSelector('#opening button',{timeout:10000});
+  await page.unroute('**/game.js');await page.locator('#opening button').click();
+  await page.waitForSelector('.book-cover');assert.ok(await page.evaluate(()=>!!window.travelerSaveNote));
+  await page.addInitScript(()=>{
+    window.writes=0;
+    window.xhs={launchOptions:{miniToolEnv:{buildVersion:9560000}},miniTool:{
+      getStorage:async()=>({data:'{broken'}), setStorage:async()=>{window.writes++;}
+    }};
+  });
+  await page.reload();await page.waitForSelector('.book-cover');
+  assert.equal(await page.evaluate(()=>window.writes),0);
+  assert.match(await page.evaluate(()=>window.travelerSaveNote),/保护/);
+  await page.close();
+  console.log('PASS • static startup, script retry, no bridge, corrupt save protection');
+}
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
+  console.log('Chromium',browser.version());
+  try {
+    const results=await Promise.allSettled(desktop?[smoke(browser,844,390)]:
+      [failureModes(browser),smoke(browser,390,844),smoke(browser,844,390),smoke(browser,667,375)]);
+    for (const result of results) if(result.status==='rejected'){console.error(result.reason);process.exitCode=1;}
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;})
+  .finally(()=>fs.rmSync(folder,{recursive:true,force:true,maxRetries:3}));

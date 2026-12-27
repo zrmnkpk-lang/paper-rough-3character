@@ -41,7 +41,7 @@ if(balanceMode){
  const label=document.createElement('strong');
  label.textContent=changedBalance?L.t(autoBalance?'balanceAutoApplied':'balanceManualApplied',{n:changedBalance}):state==='invalid'?L.t('balanceInvalid'):L.t('balanceNone');
  banner.append(label);
- for(const [href,text] of [['balance.html',L.t('balanceLinkBoard')],['./?balance=official',L.t('balanceLinkOfficial')]]){
+ for(const [href,text] of [['workbench.html#balance',L.t('balanceLinkBoard')],['./?balance=official',L.t('balanceLinkOfficial')]]){
   const a=document.createElement('a');a.href=href;a.textContent=text;banner.append(a);
  }
  document.body.prepend(banner);
@@ -345,7 +345,7 @@ function info(id,skills=[0,0,0],opts={}){
  return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+heroStatsMarkup(st)+stats+memo+rankBar+'<p class="leader">'+heroSkillBadge(id,'leader')+L.t('infoLeader')+escapeSkillText(leaderText).replace(/\n/g,'<br>')+'</p><p>'+heroSkillBadge(id,'main')+basicText+'</p>'+h.moves.map(([title],i)=>{
   const level=skills[i]??0,opened=Array.isArray(opts.openSlots)&&opts.openSlots.includes(i);
   return '<details data-skill-slot="'+i+'"'+(opened?' open':'')+'><summary>'+heroSkillBadge(id,['passive','skill','ult'][i])+(L.isEn()?['Passive','Skill','Ultimate'][i]:['被动','技能','终结技'][i])+'：'+title+(L.isEn()?' · ':'　')+'Lv.'+level+' / ' +HERO_SKILL_CAP+'</summary><p>'+skillUi(id,i,level,st)+'</p></details>';
- }).join('')+(id==='tinkerer'?'<p><a href="mechanical-review.html" target="_blank" rel="noopener">'+L.t('infoMechLink')+'</a></p>':'');
+ }).join('')+(id==='tinkerer'?'<p><a href="workbench.html#mechanical" target="_blank" rel="noopener">'+L.t('infoMechLink')+'</a></p>':'');
 }
 function tavernSignMarkup(showSub=true){
  return '<span class="tavern-hanging-sign" aria-hidden="true">'+signBracketSvg+
@@ -1413,7 +1413,7 @@ function openSettings(){
   (restartable?'<button type="button" class="settings-action settings-reset" data-cmd="restart-stage">'+settingsIcons.restart+L.t('settingsRestartStage')+'</button>':'')+
   '<button type="button" class="settings-action settings-home" data-cmd="exit-cover">'+settingsIcons.home+L.t('settingsHome')+'</button></div>'
   :'<div class="settings-actions settings-single"><button type="button" class="settings-action settings-reset" data-cmd="reroll-cover">'+settingsIcons.restart+L.t('settingsRerollCover')+'</button></div>';
- const links=!r&&!EN?'<nav class="settings-resources" aria-label="'+L.t('settingsDevAria')+'"><a href="enemy-review.html" target="_blank" rel="noopener">'+L.t('settingsLinkEnemy')+'</a><a href="character-art.html" target="_blank" rel="noopener">'+L.t('settingsLinkArt')+'</a><a href="balance.html" target="_blank" rel="noopener">'+L.t('settingsLinkBalance')+'</a></nav>':'';
+ const links=!r&&!EN?'<nav class="settings-resources" aria-label="'+L.t('settingsDevAria')+'"><a href="workbench.html#enemies" target="_blank" rel="noopener">'+L.t('settingsLinkEnemy')+'</a><a href="workbench.html#art" target="_blank" rel="noopener">'+L.t('settingsLinkArt')+'</a><a href="workbench.html#balance" target="_blank" rel="noopener">'+L.t('settingsLinkBalance')+'</a></nav>':'';
  const shortcut=(cmd,copy,icon)=>'<button type="button" class="settings-shortcut" data-cmd="'+cmd+'">'+icon+copy+'<span aria-hidden="true">›</span></button>';
  popup('<section class="settings-modal" aria-labelledby="settings-heading">'+
   '<h2 id="settings-heading" tabindex="-1">'+L.t('settingsHeading')+'</h2><div class="settings-ribbon"><span>'+sub+'</span></div>'+

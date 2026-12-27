@@ -20,7 +20,13 @@ assert.deepEqual(R.registration('assets/heroes/captain-rum-throw.webp',0),D.capt
 assert.deepEqual(R.registration('assets/heroes/hunter-rain-release.webp',0),D.hunter.ult[4]);
 assert.deepEqual(R.registration('assets/heroes/frostmage-ult-channel.webp',0),[1,30,0]);
 assert.deepEqual(R.swordFlash.map(v=>[v.scale,v.pelvisX,v.footY]),[[.65,283,448],[.67,315,448]]);
-for(const p of ['index.html','en.html','duo-motion-review.html','character-art.html']){
+for(const p of ['index.html','en.html']){
  const h=fs.readFileSync(path.join(base,p),'utf8');assert(h.indexOf('hero-motion-registration-data.js')>=0);assert(h.indexOf('hero-motion-registration.js')>h.indexOf('hero-motion-registration-data.js'));assert(h.indexOf('hero-motion-registration.js')<h.indexOf('duo-motion.js'));
 }
-console.log(checked+' primary registrations, specialist art, fixed foot algebra, four entry points passed.');
+{
+ const wb=fs.readFileSync(path.join(base,'workbench.html'),'utf8');
+ const m=wb.match(/<script type="application\/json" id="panel-sources">(.*?)<\/script>/s);assert(m,'workbench panel-sources missing');
+ const panels=JSON.parse(m[1]);
+ for(const k of ['art','motion-hero']){const h=panels[k];assert(h.indexOf('hero-motion-registration-data.js')>=0);assert(h.indexOf('hero-motion-registration.js')>h.indexOf('hero-motion-registration-data.js'));assert(h.indexOf('hero-motion-registration.js')<h.indexOf('duo-motion.js'));}
+}
+console.log(checked+' primary registrations, specialist art, fixed foot algebra, workbench and game entry points passed.');

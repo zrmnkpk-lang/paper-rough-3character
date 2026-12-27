@@ -36,14 +36,14 @@ let db=empty();
 const say=m=>{$('#notice').textContent=m};
 function localLedger(raw=localStorage.getItem(key)){return raw===null?empty():validate(JSON.parse(raw))}
 try{db=localLedger()}catch{say('未能读取此浏览器的已有批注。')}
-let q=byId.get(new URL(location.href).searchParams.get('character'))||roster[0], scope=fromURL(), edit=null;
+const _bUrl=()=>new URL(window.__BOARD_URL__||location.href);let q=byId.get(_bUrl().searchParams.get('character'))||roster[0], scope=fromURL(), edit=null;
 const kinds=new Set(), groups=new Set(), statuses=new Set(), scopes=new Set(scope?[scope]:[]);
 const toggle=(set,id)=>set.has(id)?set.delete(id):set.add(id);
 const categories={portrait:'立绘与边框',motion:'动作帧',projectile:'弹道与锚点',effect:'技能专属特效材质',skill:'技能与分镜'};
 const category=a=>a.group==='skill'?'skill':a.key.startsWith('atlas.')?'motion':a.key.startsWith('projectile.')?'projectile':a.key.startsWith('vfx.')?'effect':'portrait';
 const keyOf=a=>a.key??a.id;
 const chip=(attr,key,label,on)=>'<button type="button" data-'+attr+'="'+esc(key)+'" aria-pressed="'+on+'">'+esc(label)+'</button>';
-function fromURL(){const asset=new URL(location.href).searchParams.get('asset');return assets(q).some(a=>a.key===asset)?asset:null}
+function fromURL(){const asset=_bUrl().searchParams.get('asset');return assets(q).some(a=>a.key===asset)?asset:null}
 const date=s=>new Date(s).toLocaleString('zh-CN',{dateStyle:'short',timeStyle:'short'});
 const now=()=>new Date().toISOString();
 // The browser and the local Agent may both write this file. Check for intervening edits.
@@ -217,7 +217,7 @@ function skillSection(q){
     '<p><strong>Lv.'+v.level+'</strong>　'+(v.unchanged?'<span class="skill-no-change">效果同上一阶，不单独作为奖励掉落。</span>':esc(v.mechanic))+'</p>').join('')+'</details>':'');
  };
  const feedback=(a,l)=>a?.id?'<button class="skill-note" data-scope="'+esc(a.id)+'" data-jump="yes" type="button">'+esc(l)+'</button>':'';
- return '<section id="skill-section" data-asset-group="skill"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><a class="skill-standards-link" href="art-standards.html#skills" target="_blank" rel="noopener">通用出图标准 ↗</a><a class="skill-standards-link" href="skill-art-index.html">全英雄技能索引 ↗</a><a class="skill-standards-link" href="index.html?balance=official&amp;skillLab=1">全英雄测试台 ↗</a><a class="skill-standards-link" href="skill-vfx-history.html#'+esc(q.slug)+'">现役／历史特效 ↗</a></div></header>'+skills.map(s=>'<article class="skill-panel" id="'+esc(s.overview.id.replaceAll('.','-'))+'" data-asset="'+esc(s.overview.id)+'"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':q.kind==='hero'?'实战图标 · 分镜可批注':'现役机制 · 特效示意')+'</span></div><div class="skill-title-row"><h3>'+esc(s.name)+'</h3><button class="skill-overview" type="button" data-scope="'+esc(s.overview.id)+'" data-jump="yes" aria-label="批注技能：'+esc(s.label+' · '+s.name)+'">批注技能<span class="skill-review-count" hidden></span></button></div><p>'+esc(s.copy)+'</p>' +mechanics(s)+feedback(s.copyAsset,'批注文案')+playback(s)+'</div></div>'+playbackHost(s)+frameNotes(s)+'</article>').join('')+'</section>';
+ return '<section id="skill-section" data-asset-group="skill"'+(largeSkills?' class="skill-expanded"':'')+' aria-labelledby="skills-title"><header class="skills-header"><div><p>角色档案 / 战斗能力</p><h2 id="skills-title">角色技能</h2></div><div class="skills-header-actions"><a class="skill-standards-link" href="workbench.html#standards?section=skills" target="_blank" rel="noopener">通用出图标准 ↗</a><a class="skill-standards-link" href="index.html?balance=official&amp;skillLab=1">全英雄测试台 ↗</a><a class="skill-standards-link" href="workbench.html#vfx?hero='+esc(q.slug)+'">现役／历史特效 ↗</a></div></header>'+skills.map(s=>'<article class="skill-panel" id="'+esc(s.overview.id.replaceAll('.','-'))+'" data-asset="'+esc(s.overview.id)+'"><div class="skill-top"><div class="skill-icon"'+(s.icon?.id?' data-asset="'+esc(s.icon.id)+'"':'')+'>'+zoomButton(s.icon)+feedback(s.icon,'批注图标')+'</div><div class="skill-copy"'+(s.copyAsset?.id?' data-asset="'+esc(s.copyAsset.id)+'"':'')+'><div class="skill-class">'+esc(s.label)+' <span class="skill-status">'+(s.status==='concept'?'美术概念 · 尚未实装':q.kind==='hero'?'实战图标 · 分镜可批注':'现役机制 · 特效示意')+'</span></div><div class="skill-title-row"><h3>'+esc(s.name)+'</h3><button class="skill-overview" type="button" data-scope="'+esc(s.overview.id)+'" data-jump="yes" aria-label="批注技能：'+esc(s.label+' · '+s.name)+'">批注技能<span class="skill-review-count" hidden></span></button></div><p>'+esc(s.copy)+'</p>' +mechanics(s)+feedback(s.copyAsset,'批注文案')+playback(s)+'</div></div>'+playbackHost(s)+frameNotes(s)+'</article>').join('')+'</section>';
 }
 function showZoom(id){
  const target=assets(q).find(a=>keyOf(a)===id);
@@ -234,7 +234,7 @@ function showZoom(id){
   fig.style.cssText='position:absolute;left:50%;bottom:6%;margin:0;width:75%;aspect-ratio:512/320;background-repeat:no-repeat;transform-origin:50% 93.75%;transform:translateX(-50%) translate(var(--rig-x,0%),var(--rig-y,0%)) scale(var(--rig-size,1))';
   view.append(fig);
   slider.type='range';slider.min='0';slider.max=String(target.timing.length-2);slider.setAttribute('aria-label','逐帧查看动作');slider.value='0';
-  lab.href=target.enemyMotion?'enemy-motion-review.html?enemy='+encodeURIComponent(q.slug)+'&mode='+encodeURIComponent(target.motionKind):target.motionKind==='walk'?'duo-motion-review.html?mode=walk&compare=none&hero='+encodeURIComponent(q.slug):'./?balance=official&skillLab=1&skillPreview='+encodeURIComponent(q.slug+'.'+(target.motionKind==='basic'?'main':target.motionKind));lab.textContent=target.motionKind==='walk'?' 步态播放 ↗':' 实战播放 ↗';
+  lab.href=target.enemyMotion?'workbench.html#motion-enemy?enemy='+encodeURIComponent(q.slug)+'&mode='+encodeURIComponent(target.motionKind):target.motionKind==='walk'?'workbench.html#motion-hero':'./?balance=official&skillLab=1&skillPreview='+encodeURIComponent(q.slug+'.'+(target.motionKind==='basic'?'main':target.motionKind));lab.textContent=target.motionKind==='walk'?' 步态播放 ↗':' 实战播放 ↗';
   const draw=()=>{const n=Number(slider.value),f=(target.enemyMotion?PaperEnemyMotion:PaperDuo).frame(q.slug,target.motionKind,target.timing[n]);if(!f)return;const cw=f.cellWidth||512;fig.style.width=(75*cw/512)+'%';fig.style.aspectRatio=cw+'/320';PaperMotionRig.apply(fig,f.src,f.cell);fig.style.backgroundImage='url('+JSON.stringify(f.src)+')';fig.style.backgroundSize=(f.cols*100)+'% '+(f.rows*100)+'%';fig.style.backgroundPosition=(f.cols>1?100*(f.cell%f.cols)/(f.cols-1):0)+'% '+(f.rows>1?100*Math.floor(f.cell/f.cols)/(f.rows-1):0)+'%';out.textContent='第'+(n+1)+'/'+(target.timing.length-1)+'帧 · '+target.timing[n].toFixed(2)+'秒 · '+(target.phaseLabels?.[n]||'');};
   slider.oninput=draw;m.replaceChildren(view,slider,out,lab);draw();
  }
@@ -258,7 +258,7 @@ function detail(){
   return '<article class="asset-tile" data-asset="'+esc(a.key)+'">'+area+visual+'</div><div class="tile-foot"><div><h3>'+esc(a.label)+'</h3><small>'+esc(a.key)+(a.shared?' · 共用':'')+(a.point?' · X '+(100*a.point.x).toFixed(1)+'% / Y '+(100*a.point.y).toFixed(1)+'%':'')+'</small></div><button type="button" data-scope="'+esc(a.key)+'" data-jump="yes" aria-label="批注 '+esc(a.label)+'">批注</button></div></article>';
  };
  const present=Object.keys(categories).filter(k=>aa.some(a=>category(a)===k));
- $('#library-detail').innerHTML='<section class="character-top"><img alt="" src="'+esc(aa[0].url)+'"><div><small>'+esc(q.meta)+' · '+esc(q.id)+'</small><h2>'+esc(q.name)+'</h2><p>'+esc(q.detail)+'</p><a href="audio-library.html?character='+encodeURIComponent(q.id)+'">试听该角色音效 ↗</a></div><button type="button" data-open-review>批注</button></section>'+
+ $('#library-detail').innerHTML='<section class="character-top"><img alt="" src="'+esc(aa[0].url)+'"><div><small>'+esc(q.meta)+' · '+esc(q.id)+'</small><h2>'+esc(q.name)+'</h2><p>'+esc(q.detail)+'</p><a href="workbench.html#audio?character='+encodeURIComponent(q.id)+'">试听该角色音效 ↗</a></div><button type="button" data-open-review>批注</button></section>'+
  '<div class="workbench"><div class="asset-workspace"><div class="asset-toolbar"><strong>资产</strong><span id="asset-count" aria-live="polite"></span><div class="chips" role="group" aria-label="资产类型（可多选）">'+chip('group','all','全部',!groups.size)+Object.keys(categories).map(k=>chip('group',k,categories[k],groups.has(k))).join('')+'</div></div>'+
  '<p id="no-assets" hidden>此角色没有符合所选类型的资产。</p>'+present.filter(k=>k!=='skill').map(k=>{const list=tiles.filter(a=>category(a)===k);return '<section class="asset-group" data-asset-group="'+k+'"><h3>'+categories[k]+' <small>'+list.length+'</small></h3><div class="asset-grid">'+list.map(tile).join('')+'</div></section>'}).join('')+skillSection(q)+'</div>'+
  '<aside class="side-panel"><details class="description-box"><summary>角色美术描述</summary><form id="description"><label for="desc" class="visually-hidden">角色美术描述</label><textarea id="desc" maxlength="4000" placeholder="角色定位、风格和保留项">'+esc(d?.text)+'</textarea><button>保存描述</button>'+(d?' <small>更新于 '+esc(date(d.updatedAt))+'</small>':'')+'</form></details><section class="review-pane" id="review" aria-label="美术批注"></section></aside></div>';
@@ -301,8 +301,8 @@ function review(keepDraft=false){
 }
 function restoreFilterFocus(attr,value){document.querySelector('#review [data-'+attr+'="'+CSS.escape(value)+'"]')?.focus({preventScroll:true})}
 
-$('#characters').onclick=e=>{const a=e.target.closest('[data-character]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();q=byId.get(a.dataset.character);scope=edit=null;scopes.clear();history.pushState(null,'',a.href);chars();detail();$('.roster-pane').classList.remove('roster-open');$('#roster-toggle').setAttribute('aria-expanded','false');$('.character-top').scrollIntoView({block:'start'});};
-addEventListener('popstate',()=>{q=byId.get(new URL(location.href).searchParams.get('character'))||roster[0];setRouteAsset();edit=null;chars();detail()});
+$('#characters').onclick=e=>{const a=e.target.closest('[data-character]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();q=byId.get(a.dataset.character);scope=edit=null;scopes.clear();if(window.__BOARD_PUSH__)window.__BOARD_PUSH__(a.getAttribute('href'));else history.pushState(null,'',a.href);chars();detail();$('.roster-pane').classList.remove('roster-open');$('#roster-toggle').setAttribute('aria-expanded','false');$('.character-top').scrollIntoView({block:'start'});};
+addEventListener('popstate',()=>{q=byId.get(_bUrl().searchParams.get('character'))||roster[0];setRouteAsset();edit=null;chars();detail()});
 $('#search').oninput=chars;$('.kind').onclick=e=>{if(e.target.dataset.kind){const f=e.target.dataset.kind;if(f==='all')kinds.clear();else toggle(kinds,f);chars()}};
 $('#roster-toggle').onclick=e=>{e.target.setAttribute('aria-expanded',String($('.roster-pane').classList.toggle('roster-open')))};
 $('#library-detail').onclick=async e=>{
@@ -385,4 +385,4 @@ document.addEventListener('error', event=>{
  img.src=fallback;
 },true);
 
-if(/^#skill-(leader|main|passive|skill|ult)-overview$/.test(location.hash))requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'}));
+const _bHash=window.__BOARD_HASH__||location.hash;if(/^#skill-(leader|main|passive|skill|ult)-overview$/.test(_bHash))requestAnimationFrame(()=>document.getElementById(_bHash.slice(1))?.scrollIntoView({block:'start'}));

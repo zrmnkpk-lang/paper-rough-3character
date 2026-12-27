@@ -1,6 +1,6 @@
 # 战斗角色 UI 与特效挂点规范 · v1
 
-[打开交互验收图](https://zrmnkpk-lang.github.io/paper-rough-3character/idle/combat-ui-spec.html)。可切换灼烧、冻结、治疗，验证状态溢出、挂点显示与箭托镜像。此文件定义制作与验收标准，不表示已接入战斗。示意图的技能文字和状态组合只用于排版演示，不定义招式效果。
+[打开交互验收图](https://zrmnkpk-lang.github.io/paper-rough-3character/idle/workbench.html#ui-spec)。可切换灼烧、冻结、治疗，验证状态溢出、挂点显示与箭托镜像。此文件定义制作与验收标准，不表示已接入战斗。示意图的技能文字和状态组合只用于排版演示，不定义招式效果。
 
 ## 复用的美术标准
 

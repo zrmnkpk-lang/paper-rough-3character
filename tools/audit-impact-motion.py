@@ -15,7 +15,7 @@ for role,folder in [('hero','assets/heroes/redraw'),('enemy','assets/enemies/mot
   acts=row if role=='hero' else row['actions']
   for kind,plan in acts.items():
    if not isinstance(plan,dict) or 'times' not in plan:continue
-   frames=len(plan['times'])-1;cw=plan.get('cellWidth',512);path=d/f'{ident}-{kind}.webp'
+   frames=len(plan['times'])-1;cw=plan.get('cellWidth',512);path=args.root/'idle'/plan['file'] if plan.get('file') else d/f'{ident}-{kind}.webp'
    if plan.get('impactTiming'):report['timing_only'].append([ident,kind,plan['impactTiming']])
    try:im=Image.open(path).convert('RGBA')
    except Exception as e:report['errors'].append([ident,kind,str(e)]);continue

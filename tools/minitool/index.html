@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#211610">
+<title>旅者之书：戈多雷的酒馆</title>
+<style>
+html,body{margin:0;background:#211610;color:#faedcf;touch-action:manipulation;-webkit-touch-callout:none}
+#opening{position:fixed;left:0;right:0;top:0;bottom:0;z-index:9999;background:radial-gradient(ellipse,#41291c,#1b120e);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:15px/1.7 "Songti SC",serif;padding:6vw}
+#opening:before{content:"✦";font-size:36px;color:#dfb168}
+#opening h1{font-size:32px;letter-spacing:.15em;margin:8px auto;color:#ffe2a0}
+#opening p{margin:8px auto;max-width:22em}
+#opening small{color:#e2c7a0}
+#opening button{margin:14px;padding:8px 21px;color:#ffdfac;border:1px solid #b9844d;border-radius:5px}
+#notice{position:fixed;z-index:9998;bottom:12%;left:8%;right:8%;text-align:center;pointer-events:none}
+#notice span{display:inline-block;font:14px/1.6 sans-serif;color:#fff5d8;background:#291a10f5;padding:8px 15px;border-radius:6px}
+</style>
+</head>
+<body>
+<div id="opening" role="status">
+<h1>旅者之书</h1><strong>戈多雷的酒馆</strong>
+<p>请横握手机，在酒馆里挑选三位英雄，布阵迎战，翻过三章四十八关。</p>
+<small id="status">正在准备书页… 若长时间未打开，请退出后重进。</small>
+<button type="button" hidden>重新打开</button>
+</div>
+<main id="app" aria-busy="true"></main><dialog id="help"></dialog><div role="status" id="notice"></div>
+<script defer src="./boot.js"></script>
+</body></html>

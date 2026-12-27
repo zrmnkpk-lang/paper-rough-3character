@@ -50,7 +50,7 @@ function openBridge({repo=path.resolve(__dirname,'..'),ledger}){
  function index(characterId,assetId=null){
   const c=getCharacter(characterId);
   if(!c)fail('资产库里没有这个角色：'+characterId);
-  const base='character-art.html?character='+encodeURIComponent(characterId);
+  const base='workbench.html#art?character='+encodeURIComponent(characterId);
   function assetPath(relative){
    const local=relative?.split('?')[0];
    if(!text(local,500)||path.isAbsolute(local)||!(/^(assets\/[A-Za-z0-9_./-]+|(projectile-manifest|portrait-ui|skill-hero-data|skill-enemy-data|skill-visual|skill-visual-overrides|skill-library-data|duo-motion|engine|hero-combat-budget|enemy-data)\.js)$/.test(local)))

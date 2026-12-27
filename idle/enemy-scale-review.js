@@ -31,7 +31,7 @@ function render(){
   return rows.length?'<section class="chapter"><h2>'+['Ⅰ','Ⅱ','Ⅲ'][i]+'　'+name+'</h2><div class="scale-grid">'+rows.map(pair).join('')+'</div></section>':'';
  }).join('')||'<p class="empty-state">这个组合没有敌人，试试放宽筛选。</p>';
 }
-const initial=new URLSearchParams(location.search);
+const initial=new URL(window.__BOARD_URL__||location.href).searchParams;
 for(const [i,c] of controls.entries()){
  const v=initial.get(['chapter','size','tier'][i]);
  if([...c.options].some(o=>o.value===v))c.value=v;

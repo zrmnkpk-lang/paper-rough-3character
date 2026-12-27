@@ -4,7 +4,7 @@ const heroNames={paladin:'圣骑士',warden:'夜巡者',hunter:'星弦猎手',em
 const aliases={blossom:'小花仙 小精灵 花仙'};
 const bossIds=['bastion','boss','regent'],host=document.getElementById('cards'),el=id=>document.getElementById(id),cache=new Map();
 const stages=['Idle · 常态参照','A · 刚启动','B · 最大特征','C · 接近待机'];let side='hero',kind='basic',dir=1,guide=true,views=[],shown=new Set(),observer=null,detail=null;
-const data=window.PaperMotionKeys||{},q=new URLSearchParams(location.search);
+const data=window.PaperMotionKeys||{},q=new URL(window.__BOARD_URL__||location.href).searchParams;
 if(['boss','enemy'].includes(q.get('side')))side=q.get('side');if(['basic','skill','ult'].includes(q.get('kind')))kind=q.get('kind');if(q.get('hero'))el('search').value=q.get('hero');
 const name=id=>heroNames[id]||PaperEnemies.cards[id]?.name||id;
 const load=src=>{if(cache.has(src))return cache.get(src);const im=new Image();const item={im,ready:false};cache.set(src,item);im.onload=()=>{item.ready=true;render()};im.onerror=()=>{item.error=true;render()};im.src=src;return item;};
