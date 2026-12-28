@@ -91,7 +91,7 @@ const PaperDuo=(()=>{
  const redrawSource=new Map();
  for(const [id,actions] of Object.entries(redraw))for(const [kind,plan] of Object.entries(actions)){
   if(!ids.includes(id)||!['basic','skill','ult'].includes(kind))throw Error('Unknown whole-body redraw: '+id+':'+kind);
-  const src=(plan.file||'assets/heroes/redraw/'+id+'-'+kind+'.webp')+'?v='+(plan.keyposeABC?'abc1':plan.impactTail?'impact1':'wholebody1');
+  const src=(plan.file||'assets/heroes/redraw/'+id+'-'+kind+'.webp')+'?v='+(plan.keyposeABC?(['frostmage','hunter','warden'].includes(id)?'abc20261228':'abc1'):plan.impactTail?'impact1':'wholebody1');
   const cols=plan.times.length-1,cellWidth=plan.cellWidth||512;
   if(cellWidth<512||cellWidth%2||cols*cellWidth>4096)throw Error('Invalid hero horizontal overscan '+id+'/'+kind);
   if(cols!==({basic:5,skill:7,ult:8}[kind])||plan.poses.length!==cols||plan.labels.length!==cols)throw Error('Invalid whole-body motion: '+id+':'+kind);
