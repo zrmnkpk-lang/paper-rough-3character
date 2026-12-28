@@ -28,25 +28,25 @@ function replace(source,pattern,value) {
 }
 function player(source) {
   // Workbench-only navigation must never lead to an absent page.
-  source = replace(source,/const links=!r\?.*?;/,"const links='';");
+  source = replace(source,/const links=!r(?:&&!EN)?\?.*?;/,"const links='';");
   source = replace(source,/\+\(id==='tinkerer'\?'<p><a .*?<\/p>':''\)/,'');
-  return source.replace(/<a href="[^"]+\.html".*?<\/a>(?: · |。)?/g,'')
+  return source.replace(/<a href="[^"]+\.html(?:#[^"]*)?".*?<\/a>(?: · |。)?/g,'')
     .replace("['balance.html',L.t('balanceLinkBoard')],",'');
 }
 function playerI18n(source) {
-  return source.replace(/<a href="[^"]+\.html".*?<\/a>(?: · |。|\.)?/g,'');
+  return source.replace(/<a href="[^"]+\.html(?:#[^"]*)?".*?<\/a>(?: · |。|\.)?/g,'');
 }
 function app(source) {
-  source = replace(player(source),/const skillPreview=[\s\S]*?(?=const key='paper-dawn)/,
-    'const balanceMode=false,autoBalance=false,manualBalance=false;\nconst storyLocal=window.travelerSave,storySession=window.travelerSession;\n');
-  source = replace(source,/function startSkillPreview\(\)[\s\S]*?(?=function field\()/,'');
+  source = replace(player(source),/(?:const|let) skillPreview=[\s\S]*?(?=const key=)/,
+    'const skillPreview=null,balanceMode=false,autoBalance=false,manualBalance=false,balanceNamespace="";\nconst storyLocal=window.travelerSave,storySession=window.travelerSession;\n');
+  source = replace(source,/function startSkillPreview\([^)]*\)[\s\S]*?(?=function field\()/,'');
   source = replace(source,/if\(skillPreview&&previewHero[\s\S]*?(?=b\.step\(\);b.events)/,'');
   source = replace(source,/if\(skillPreview&&\(visual[\s\S]*?(?=if\(endAt===null\|\|visual<endAt)/,'');
   source = replace(source,'if(skillPreview)installSkillPreview();else render();','render();');
   source = replace(source,/window.addEventListener\('storage'[\s\S]*?(?=document.addEventListener\('visibilitychange')/,'');
-  source = replace(source,/const qualityKey=[\s\S]*?(?=const stageCancel)/,'const Stage=null;\n');
-  source = replace(source,/case 'stage-quality':[\s\S]*?(?=case 'set-lang')/,'');
-  source = replace(source,/const segment=Stage\?[\s\S]*?(?=const actions=r\?)/,"const segment='';\n");
+  source = replace(source,/const qualityKey=[\s\S]*?(?=const stageCancel)/,'const Stage=null,ultGlassKey="paper-dawn/ult-stage-glass"; let ultStageGlass=window.travelerSave.getItem(ultGlassKey)!=="off";\n');
+  source = replace(source,/case 'stage-quality':[\s\S]*?(?=case 'ult-glass'|case 'set-lang')/,'');
+  source = replace(source,/const segment=Stage\?[\s\S]*?(?=const restartable=|const actions=r\?)/,"const segment='';\n");
   source = replace(source,/Stage\?\.quality==='low'/g,'true');
   source = source.replaceAll('浏览器','小工具');
   source = replace(source,/const bookPreloaded=warmAtlas\([\s\S]*?(?=const keeperQuotes)/,'');
@@ -91,10 +91,13 @@ async function build() {
   fs.mkdirSync(release,{recursive:true});
   console.log('Build directory:',work);
   offline();
-  const source = files('.js').filter(f=>!/^vendor\/|^(stage-engine|stage-shaders|balance-core|skill-live-preview)\.js$/.test(f))
+  const source = files('.js').filter(f=>!/^vendor\/|^(stage-engine|stage-shaders|balance-core|skill-live-preview|adventure-bed|game-audio|audio-v1-sprite)\.js$/.test(f))
     .map(f=>f==='app.js'?app(read(path.join(idle,f))):f==='i18n.js'?playerI18n(read(path.join(idle,f))).replaceAll('浏览器','小工具').replaceAll('browser','mini-tool'):read(path.join(idle,f))).join('\n;\n')
     .replace(/<a class="paper-full-preview" [^>]+>/,'<span class="paper-full-preview">')
-    .replace('</a>','</span>');
+    .replace('</a>','</span>')
+    .replace(/\b(?:window|win)\.localStorage\b/g,'window.travelerSave')
+    .replace(/\blocalStorage\b/g,'window.travelerSave')
+    .replace(/\bsessionStorage\b/g,'window.travelerSession');
   const css=files('.css').filter(f=>!f.includes('preview')).map(f=>read(path.join(idle,f))).join('\n');
   output(mini,'index.html',read(path.join(__dirname,'index.html')));
   output(mini,'boot.js',js(read(path.join(__dirname,'boot.js'))));

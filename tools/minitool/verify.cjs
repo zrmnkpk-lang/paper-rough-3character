@@ -90,12 +90,29 @@ async function smoke(browser, width, height) {
     assert.equal((await stage()).stage,1);assert.equal((await stage()).reports[0].result,'win');
     await page.reload();await cmd('continue-game');await page.waitForSelector('.scene');
     assert.equal(await page.evaluate(()=>r.stage),1);
+    // Real economy UI and save round-trip on both package targets.
+    await page.evaluate(()=>{
+      r=P.startSquad('cleric',['cleric','paladin','ember']);
+      Object.assign(r,{stage:2,wins:2,phase:'event',gold:500,activeEvent:{stage:2,id:'boulder_trap',type:'story',resolved:false,chosenOptionId:null,resultSummary:null,shopItems:[]}});
+      render();
+    });
+    await page.waitForSelector('.event-story-panel');await cmd('event-option:endure');await cmd('event-continue');
+    await page.waitForSelector('.economy-reward-progress');await cmd('choose:0');await cmd('choose:0');await page.waitForSelector('.scene');
+    assert.equal(await page.evaluate(()=>r.modifiers[0].remainingBattles),2);
+    await page.evaluate(()=>{Object.assign(r,{stage:14,wins:14,phase:'event',activeEvent:null,gold:500});render();});
+    await page.waitForSelector('.event-shop-panel');assert.equal(await page.locator('.shop-item').count(),7);
+    const goldBefore=await page.evaluate(()=>r.gold);
+    await page.locator('.shop-item:not([disabled])').first().tap();
+    if(await page.locator('.resource-confirm').isVisible())await page.locator('.resource-confirm').tap();
+    assert(await page.evaluate(()=>r.gold)<goldBefore);
+    assert.equal(await page.locator('.shop-stamp').count(),1);
+    await cmd('shop-leave');await page.waitForSelector('.scene');
     // Test late recruitment and a full hand separately from the normal opening.
     await page.evaluate(()=>{
       r=P.startSquad('cleric',['cleric','paladin','ember']);
-      Object.assign(r,{stage:8,wins:8,phase:'recruit',offer:['captain','hunter','druid']});
+      Object.assign(r,{stage:10,wins:10,phase:'recruit',offer:['captain','hunter','druid']});
       P.join(r,'captain');
-      Object.assign(r,{stage:22,wins:22,phase:'recruit',offer:['gunslinger','stormcaller','druid']});
+      Object.assign(r,{stage:28,wins:28,phase:'recruit',offer:['gunslinger','stormcaller','druid']});
       render();
     });
     const candidate=page.locator('.camp-candidate').nth(1);

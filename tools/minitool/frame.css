@@ -72,3 +72,36 @@ body {padding:var(--frame-top) var(--frame-right) var(--frame-bottom) var(--fram
   body .ghost {transform:translate(-50%,-50%) rotate(90deg);height:18vw}
   #notice {left:50%;top:50%;bottom:auto;right:auto;width:65vh;transform:translate(-50%,-50%) rotate(90deg)}
 }
+
+/* Economy UI uses body-mounted persistent rails. Follow the mini-tool playfield
+   orientation rather than placing unrotated rails above the rotated #app. */
+@media (orientation:portrait) and (max-width:560px) {
+  body.has-resource-hud .build-hud {
+    top:0!important;left:0!important;
+    max-height:calc(100 * var(--vh) - var(--resource-bottom,46px) - 8px);
+    transform-origin:0 0;
+    transform:translateX(calc(100 * var(--vh))) rotate(90deg) translate(6px,var(--resource-bottom,46px));
+  }
+  body.has-resource-hud #resource-hud {
+    top:0!important;left:0!important;
+    transform-origin:0 0;
+    transform:translateX(calc(100 * var(--vh))) rotate(90deg) translate(6px,var(--resource-top,8px));
+  }
+  body #build-popover[data-mode="economy"] {
+    left:50%!important;top:50%!important;
+    width:min(330px,76vh);max-height:88vw;
+    transform:translate(-50%,-50%) rotate(90deg);
+  }
+}
+@media (orientation:landscape) and (max-height:560px),
+       (orientation:portrait) and (max-width:560px) {
+  #app .economy-shop .event-shop-panel {
+    grid-template-rows:minmax(0,.94fr) minmax(0,1.06fr) 30px!important;
+    gap:3px!important;
+  }
+  .economy-shop .shop-section,.economy-shop .shop-items,.economy-shop .shop-item {min-height:0!important;}
+  .economy-shop .shop-items {grid-auto-rows:minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+  .economy-shop .shop-item {grid-template-rows:auto minmax(10px,1fr) auto auto auto!important;padding:2px!important;gap:1px!important;height:100%}
+  .economy-shop .shop-footer {position:relative!important;z-index:8;align-self:end;left:auto!important;right:auto!important;bottom:auto!important}
+  .economy-shop .shop-item-copy {-webkit-line-clamp:1}
+}

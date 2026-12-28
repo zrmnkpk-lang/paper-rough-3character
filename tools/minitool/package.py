@@ -20,7 +20,10 @@ blocked = r"""(?ix)
 """
 
 def check(path):
-    subprocess.run([sys.executable, "-X", "utf8", str(audit), str(path)],check=True)
+    if audit.is_file():
+        subprocess.run([sys.executable, "-X", "utf8", str(audit), str(path)],check=True)
+    else:
+        print("External platform audit script unavailable; bundled static and ZIP checks only.", flush=True)
 
 def inspect(folder):
     entries = {f.relative_to(folder).as_posix() for f in folder.rglob("*") if f.is_file()}

@@ -57,7 +57,7 @@ module.exports = function style(css) {
     .replace(/(margin|padding|border)-block:\s*([^;}]+)/g,'$1-top:$2;$1-bottom:$2')
     .replace(/([;{]\s*)(gap|row-gap|column-gap):\s*([^;}]+)/g,'$1grid-$2:$3;$2:$3')
     .replace(/overflow:clip/g,'overflow:hidden;overflow:clip')
-    .replace(/reward-(common|uncommon|rare)\.png/g,'reward-$1.webp');
+    .replace(/reward-(common|uncommon|rare)(-en)?\.png/g,'reward-$1$2.webp');
   return css.replace(/([^{}]+)\{([^{}]+)\}/g, (rule, selector, body) => {
     if (selector.includes('stage-webgl')) return '';
     const names = selector.split(/,(?![^()]*\))/).map(expand).join(',');
