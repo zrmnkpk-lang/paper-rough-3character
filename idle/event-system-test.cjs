@@ -2,7 +2,7 @@
 const P=require('./engine.js'),assert=require('node:assert/strict');
 const rng=()=>.2;
 const newRun=()=>P.startSquad('paladin',['paladin','ember','cleric'],['paladin','ember','cleric','bard','druid','captain']);
-const counts={battle:0,story:0,recruit:0,boss:0};
+const counts={battle:0,story:0,shop:0,recruit:0,boss:0};
 assert.equal(P.stages.length,60);
 for(let ch=0;ch<3;ch++){
  const stages=P.stages.filter(s=>s.ch===ch);
@@ -13,7 +13,7 @@ for(let ch=0;ch<3;ch++){
  assert(stages.at(-1).boss);
 }
 assert.equal(Object.keys(P.eventDefinitions).length,15);
-assert(Object.values(P.eventDefinitions).filter(e=>e.type==='story').every(e=>e.background==='assets/spread-forest-art.webp'));
+assert(Object.values(P.eventDefinitions).filter(e=>e.type==='story').every(e=>e.background===({forest:'assets/spread-forest-art.webp',town:'assets/event-scenes/recruit-town.webp',palace:'assets/vista-throne-ruins.webp'}[e.theme])));
 assert.equal(P.eventDefinitions['ch1-event-11'].theme,'forest');
 assert.equal(P.eventDefinitions['ch2-event-9'].theme,'town');
 assert.notEqual(P.eventDefinitions['ch1-event-11'].background,P.eventDefinitions['ch2-event-9'].background);
@@ -33,12 +33,16 @@ while(r.phase!=='end'){
  }else if(r.phase==='reward'){
   assert.equal(st.eventType,'battle');assert(P.choose(r,0,rng));
  }else if(r.phase==='event'){
-  assert.equal(st.eventType,'story');counts.story++;
+  assert(['story','shop'].includes(st.eventType));counts[st.eventType]++;
   assert.equal(r.offer.length,0);assert.throws(()=>P.battle(r),/not a battle/);
-  const snapshot=JSON.stringify(r.party),boost=JSON.stringify(r.attributeBoost);
   const saved=JSON.stringify(r);r=P.migrate(JSON.parse(saved));assert.equal(JSON.stringify(r),saved);
-  assert(P.completeEvent(r,rng));assert.equal(r.stage,s+1);assert.equal(r.wins,s+1);
-  assert.equal(JSON.stringify(r.party),snapshot);assert.equal(JSON.stringify(r.attributeBoost),boost);
+  const a=P.ensureEvent(r);
+  if(a.type==='story'){
+   const opt=P.eventCatalog.events[a.id].options.find(o=>o.effects.every(e=>['noop','partyHpPercent','deltaGold'].includes(e.type))&&P.eventCatalog.eligible(o,r.gold));
+   assert(opt);assert(!P.completeEvent(r,rng));assert(P.chooseEventOption(r,opt.id));assert(!P.chooseEventOption(r,opt.id));
+   assert(P.completeEvent(r,rng));
+  }else{assert.equal(a.shopItems.length,7);assert(P.leaveShop(r,rng))}
+  assert.equal(r.stage,s+1);assert.equal(r.wins,s+1);
   assert(!P.completeEvent(r));
  }else if(r.phase==='recruit'){
   assert.equal(st.eventType,'recruit');counts.recruit++;
@@ -50,8 +54,8 @@ while(r.phase!=='end'){
   assert.deepEqual(r.party.at(-1).skills,Array(3).fill(st.ch===1?1:0));assert(!P.join(r,candidate));
  }else throw Error(r.phase);
 }
-assert.deepEqual(counts,{battle:45,story:13,recruit:2,boss:3});
-assert.equal(r.wins,60);assert.equal(r.stage,59);assert.equal(r.party.length,5);assert.deepEqual(r.offer,[]);
+assert.deepEqual(counts,{battle:45,story:9,shop:4,recruit:2,boss:3});
+assert.equal(r.wins,60);assert.equal(r.stage,59);assert.equal(r.party.length,5);assert.equal(r.visitedEvents.length,9);assert.equal(new Set(r.visitedEvents).size,9);assert.deepEqual(r.offer,[]);
 // Legacy v3 saves: map every battle ordinal/reward and pending recruitment; never reset party or blessings.
 for(let i=0;i<48;i++)for(const phase of ['deploy','reward']){
  const original=newRun();original.campaign=3;original.stage=i;original.phase=phase;original.wins=i+(phase==='reward'?1:0);
@@ -72,4 +76,4 @@ for(const [oldStage,newStage,size] of [[8,10,3],[22,28,4]]){
  assert.equal(old.stage,newStage);assert.equal(old.wins,newStage);assert.deepEqual(old.offer,preserved);
  assert(P.join(old,'warden'));assert.equal(old.stage,newStage+1);assert.equal(old.party.length,size+1);
 }
-console.log('60-page campaign: 45 battle pages, 13 story placeholders, 2 recruits, 3 bosses; saves and rewards preserved.');
+console.log('60-page campaign: 45 battle pages, 9 story choices, 4 locked shops, 2 recruits, 3 bosses; saves and rewards preserved.');

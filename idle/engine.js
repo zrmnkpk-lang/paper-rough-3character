@@ -3,6 +3,8 @@ const Paper = (() => {
  const enemies=typeof module==='undefined'?PaperEnemies:require('./enemy-data.js');
  const heroBudget=typeof module==='undefined'?HeroCombatBudget:require('./hero-combat-budget.js');
  const {chapterSize}=enemies;
+ const eventCatalog=typeof module==='undefined'?PaperEventData:require('./event-data.js');
+ const relicCatalog=typeof module==='undefined'?PaperRelicData:require('./relic-data.js');
  const {gunslinger,wind,ice,mech,alchemy,captain:captainKit,axeman:axeKit,witchdoctor:witchKit,bard:bardKit,swordsman:swordKit}=heroBudget;
  const rules=heroBudget.rules;
  const heroes = {}, legacyHeroHP=new Map(), priorHeroHP=new Map(), defaultHeroHP=new Map();
@@ -101,16 +103,12 @@ const Paper = (() => {
  // Each chapter is a fixed sequence of 19 regular pages and one boss page.
  // Event IDs and background assets are independent, so future events can replace
  // the placeholder content without changing progression or the shared book frame.
- const eventPages=Object.freeze([
-  {3:'story',7:'story',11:'recruit',15:'story',18:'story'},
-  {3:'story',6:'story',9:'recruit',13:'story',17:'story'},
-  {3:'story',7:'story',11:'story',15:'story',18:'story'}
- ].map(Object.freeze));
+ const eventPages=eventCatalog.eventPages;
  const eventDefinitions=Object.freeze(Object.fromEntries(eventPages.flatMap((pages,ch)=>Object.entries(pages).map(([n,type])=>{
   const id='ch'+(ch+1)+'-event-'+n;
-  const theme=type==='recruit'?(ch===0?'forest':'town'):'default';
-  const background=theme==='town'?'assets/event-scenes/recruit-town.webp':'assets/spread-forest-art.webp';
-  const foreground=theme==='town'?['assets/scenery/city-left.webp','assets/scenery/city-right.webp']:['assets/popup-pine-left.webp','assets/popup-pine-right.webp'];
+  const theme=['forest','town','palace'][ch];
+  const background=theme==='town'?'assets/event-scenes/recruit-town.webp':theme==='palace'?'assets/vista-throne-ruins.webp':'assets/spread-forest-art.webp';
+  const foreground=theme==='town'?['assets/scenery/city-left.webp','assets/scenery/city-right.webp']:theme==='palace'?['assets/scenery/palace-left.webp','assets/scenery/palace-right.webp']:['assets/popup-pine-left.webp','assets/popup-pine-right.webp'];
   return [id,Object.freeze({id,type,theme,background,foreground:Object.freeze(foreground),requiredParty:type==='recruit'?ch+3:null})];
  }))));
  const stages=chapters.flatMap((name,ch)=>Array.from({length:chapterSize},(_,i)=>{
@@ -165,6 +163,7 @@ const Paper = (() => {
  function migrate(r){
   if(!r||!Number.isInteger(r.stage)||!Array.isArray(r.party))return r;
   repairPartyCells(r);
+  initEconomy(r);
   // Preserve already unlocked capstones from the four-upgrade schema.
   // Existing pending Lv.4 reward choices still award the new numeric Lv.4.
   for(const p of r.party)if(Array.isArray(p.skills)){
@@ -207,7 +206,7 @@ const Paper = (() => {
      if(!r.offer.length)advanceReward(r,next);
     }
    }
-   if(oldSkillRewards&&r.phase==='reward'&&r.party.length&&r.party.every(p=>heroes[p.id]&&Array.isArray(p.skills))){
+   if(oldSkillRewards&&r.phase==='reward'&&stages[r.stage]?.eventType==='battle'&&r.party.length&&r.party.every(p=>heroes[p.id]&&Array.isArray(p.skills))){
     let seed=(r.enemySeed||1)^r.stage^8551;
     const next=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
     const existing=Array.isArray(r.offer)?r.offer:[];
@@ -226,6 +225,7 @@ const Paper = (() => {
     if(!lost.length)advanceReward(r,next);
    }
    r.effectiveSkillRewardVersion=2;
+   if(r.phase==='event')ensureEvent(r);
    return r;
   };
   if(r.campaign===4)return finish();
@@ -265,11 +265,11 @@ const Paper = (() => {
  }
  const seedForRun=()=>Math.floor(Math.random()*4294967296);
  const isLate=r=>r.party.length===4&&r.phase==='recruit';
- function run(lead,excluded=[]){return {campaign:4,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,effectiveSkillRewardVersion:2,blessingVersion:1,healthVersion,captainRedesignVersion:1,mechVersion:1,stage:0,phase:'recruit',offer:[],wins:0};}
+ function run(lead,excluded=[]){return initEconomy({campaign:4,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,effectiveSkillRewardVersion:2,blessingVersion:1,healthVersion,captainRedesignVersion:1,mechVersion:1,stage:0,phase:'recruit',offer:[],wins:0});}
  const mechStat=p=>p.id==='tinkerer'?1+mech.ascension[heroBudget.level(p.skills?.[0])]:1;
  const maxHP=(r,p)=>{
   const melee=meleeRoster.has(p.id);
-  return Math.round(heroes[p.id].hp*(1+boostValue(r,0)+(melee?boostValue(r,5):0))*mechStat(p));
+  return Math.round(heroes[p.id].hp*(1+boostValue(r,0)+(melee?boostValue(r,5):0)+relicValue(r,'maxHpMult'))*mechStat(p));
  };
  function heroStats(r,id,opts={}){
   const h=heroes[id];if(!h)return null;
@@ -279,12 +279,13 @@ const Paper = (() => {
   const lead=opts.lead!==undefined?opts.lead:(r?.lead??null);
   const boost=idx=>(r&&!opts.ignoreRunBoosts?boostValue(r,idx):0);
   const mechMult=id==='tinkerer'?1+mech.ascension[skills[0]]:1;
-  const maxHp=Math.round(h.hp*(1+boost(0)+(melee?boost(5):0))*mechMult);
-  const baseAtk=h.power*(1+boost(1)+boost(melee?4:3))*mechMult*(lead==='swordsman'&&melee?1+heroBudget.swordsmanLeaderAttack:1);
+  const relic=kind=>r&&!opts.ignoreRunBoosts?relicValue(r,kind):0;
+  const maxHp=Math.round(h.hp*(1+boost(0)+(melee?boost(5):0)+relic('maxHpMult'))*mechMult);
+  const baseAtk=h.power*(1+boost(1)+boost(melee?4:3)+relic('attackMult'))*mechMult*(lead==='swordsman'&&melee?1+heroBudget.swordsmanLeaderAttack:1)*(r&&!opts.ignoreRunBoosts?Math.max(0,1+modifierValue(r,'allyAttackMult')):1);
   const unit=opts.unit&&opts.unit.id===id&&opts.unit.ally?opts.unit:null;
   const atk=unit?unit.power:baseAtk;
   const hp=unit?Math.max(0,Math.round(unit.hp)):(partyMember?partyMember.hp:maxHp);
-  const attackSpeedBonus=melee?0:boost(6);
+  const attackSpeedBonus=(melee?0:boost(6))+relic('attackSpeedMult');
   const baseDelay=h.delay*attackIntervalScale;
   const delay=(h.delay/(1+attackSpeedBonus))*attackIntervalScale;
   const distanceAura=lead==='gunslinger'&&!melee;
@@ -372,17 +373,162 @@ const Paper = (() => {
   }
   return out;
  }
+ // Separate deterministic streams for gameplay economy (never reuse combat RNG).
+ function initEconomy(r){
+  const integer=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+  r.economyVersion=1;r.gold=integer(r.gold);
+  if(!r.goldStats||typeof r.goldStats!=='object')r.goldStats={earned:0,spent:0};
+  r.goldStats.earned=integer(r.goldStats.earned);r.goldStats.spent=integer(r.goldStats.spent);
+  r.relics=Array.isArray(r.relics)?[...new Set(r.relics.filter(id=>relicCatalog.get(id)))]:[];
+  r.relicPity=Math.min(9,integer(r.relicPity));
+  r.modifiers=Array.isArray(r.modifiers)?r.modifiers.filter(m=>m&&typeof m.id==='string'&&Number.isFinite(m.value)&&m.remainingBattles>0):[];
+  r.visitedEvents=Array.isArray(r.visitedEvents)?[...new Set(r.visitedEvents)]:[];
+  r.activeEvent=r.activeEvent&&r.activeEvent.stage===r.stage?r.activeEvent:null;
+  r.pendingRewards=Array.isArray(r.pendingRewards)?r.pendingRewards:[];
+  r.eventRewardProgress=r.eventRewardProgress||null;
+  r.lastBattleLoot=r.lastBattleLoot||null;
+  return r;
+ }
+ function stageRng(r,purpose){
+  let hash=2166136261;
+  for(const ch of String(purpose))hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+  return enemies.seeded(((r.enemySeed??101)^hash)>>>0,r.stage);
+ }
+ function relicValue(r,type){return relicCatalog.value(r?.relics||[],type)||0}
+ function modifierValue(r,type){return (r?.modifiers||[]).filter(m=>m.effectType===type&&m.remainingBattles>0).reduce((v,m)=>v+m.value,0)}
+ function economyGold(r,amount){
+  amount=Math.round(amount);
+  if(!Number.isSafeInteger(amount)||r.gold+amount<0||!Number.isSafeInteger(r.gold+amount))return false;
+  r.gold+=amount;
+  if(amount>=0)r.goldStats.earned+=amount;else r.goldStats.spent-=amount;
+  return true;
+ }
+ function grantRelic(r,id,changes,allowPlaceholder=false){
+  if(!id||r.relics.includes(id)||!relicCatalog.get(id)||(!allowPlaceholder&&id.startsWith('placeholder'))){
+   economyGold(r,60);changes?.push({type:'gold',amount:60,compensation:true});return null;
+  }
+  const caps=r.party.map(p=>maxHP(r,p));
+  r.relics.push(id);
+  // Preserve wounds proportionally when a relic increases the cap.
+  r.party.forEach((p,i)=>{const cap=maxHP(r,p);if(p.hp>0&&cap!==caps[i])p.hp=Math.min(cap,Math.max(1,Math.round(p.hp*cap/caps[i])))});
+  changes?.push({type:'relic',id});
+  // Future catalog entries can declare a single immediate acquisition hook;
+  // the unique ID guard above prevents repeated grants after reload or purchase.
+  const acquired=relicCatalog.get(id);
+  if(acquired.hook==='onAcquire'){
+   if(acquired.effectType==='acquireGold'&&acquired.value>0){
+    const amount=Math.round(acquired.value);if(economyGold(r,amount))changes?.push({type:'gold',amount});
+   }else if(acquired.effectType==='acquireHealPct'&&acquired.value>0){
+    for(const p of r.party){const cap=maxHP(r,p);p.hp=Math.min(cap,p.hp+Math.round(cap*acquired.value));}
+    changes?.push({type:'hp',percent:acquired.value});
+   }
+  }
+  return id;
+ }
+ function ensureEvent(r){
+  if(r.phase!=='event')return null;
+  initEconomy(r);
+  const st=stages[r.stage];
+  if(!st||st.eventType==='battle')return null;
+  if(r.activeEvent)return r.activeEvent;
+  const base={stage:r.stage,id:st.eventId,type:st.eventType,resolved:false,chosenOptionId:null,resultSummary:null,shopItems:[]};
+  if(st.eventType==='shop'){
+   base.id=eventCatalog.shop.id;
+   base.shopItems=eventCatalog.shopItems(pool(r),stageRng(r,'shop'),r.relics,r.stage);
+  }else if(st.eventType==='story'){
+   const story=eventCatalog.drawStory(st.ch,r.visitedEvents,stageRng(r,'story'));
+   if(story)base.id=story.id;
+   else{base.type='fallback';base.resolved=true}
+  }else{base.type='fallback';base.resolved=true}
+  r.activeEvent=base;
+  return base;
+ }
+ function optionEffects(r,effects,rng,changes,result,source){
+  for(const e of effects||[]){
+   switch(e.type){
+    case 'deltaGold':{
+     const amount=e.amount??(e.min+Math.floor(rng()*(e.max-e.min+1)));
+     if(!economyGold(r,amount))throw new Error('Insufficient gold');
+     changes.push({type:'gold',amount});break;
+    }
+    case 'partyHpPercent':{
+     for(const p of r.party){
+      const hp=maxHP(r,p),delta=Math.round(hp*e.percent);
+      if(delta<0){if(p.hp>0)p.hp=Math.max(Math.min(p.hp,e.minHp??1),p.hp+delta)}
+      else if(delta>0)p.hp=Math.min(hp,p.hp+delta);
+     }
+     changes.push({type:'hp',percent:e.percent});break;
+    }
+    case 'applyModifier':{
+     const data={id:e.id,kind:e.kind,effectType:e.effectType||e.stat,value:e.value,remainingBattles:e.battles,sourceEventId:source,name:e.name,description:e.description,nameKey:e.nameKey,descKey:e.descKey,icon:e.icon};
+     const existing=r.modifiers.find(m=>m.id===e.id);
+     if(existing){existing.remainingBattles=e.stack==='max'?Math.max(existing.remainingBattles,e.battles):existing.remainingBattles+e.battles;Object.assign(data,existing)}
+     else r.modifiers.push(data);
+     changes.push({type:'modifier',...data});break;
+    }
+    case 'grantBlessings':
+     for(let i=0;i<e.count;i++)r.pendingRewards.push({rarity:e.rarity,source:'event',eventId:source,offer:null});
+     changes.push({type:'blessing',rarity:e.rarity,count:e.count});break;
+    case 'grantRelic':
+     for(let i=0;i<(e.count??1);i++)grantRelic(r,e.relicId||relicCatalog.draw(r.relics,rng),changes);
+     break;
+    case 'randomBranch':{
+     let n=rng()*e.outcomes.reduce((v,o)=>v+o.weight,0);
+     const branch=e.outcomes.find(o=>(n-=o.weight)<0)||e.outcomes.at(-1);
+     if(branch){if(branch.resultText)result.text=branch.resultText;optionEffects(r,branch.effects,rng,changes,result,source)}
+     break;
+    }
+    case 'noop':break;
+    default:throw Error('Unknown event effect '+e.type);
+   }
+  }
+ }
+ function chooseEventOption(r,optionId){
+  const a=ensureEvent(r);
+  if(!a||a.type!=='story'||a.resolved)return false;
+  const option=eventCatalog.events[a.id]?.options.find(o=>o.id===optionId);
+  if(!option||!eventCatalog.eligible(option,r.gold))return false;
+  // Resolve on a copy so invalid event data cannot partially spend gold or HP.
+  const next=JSON.parse(JSON.stringify(r));
+  const result={text:option.resultText,changes:[]};
+  try{optionEffects(next,option.effects,stageRng(r,'option:'+a.id+':'+optionId),result.changes,result,a.id)}catch(err){console.warn('Could not resolve event',err);return false;}
+  next.activeEvent.resolved=true;next.activeEvent.chosenOptionId=optionId;next.activeEvent.resultSummary=result;
+  if(!next.visitedEvents.includes(a.id))next.visitedEvents.push(a.id);
+  Object.assign(r,next);return true;
+ }
+ function shopPrice(r,item){return item&&Number.isFinite(item.basePrice)?relicCatalog.price(item.basePrice,r.relics||[]):null}
+ function buyShopItem(r,itemId){
+  const a=ensureEvent(r);
+  if(!a||a.type!=='shop'||a.resolved)return false;
+  const item=a.shopItems.find(x=>x.id===itemId);
+  if(!item||item.sold||item.empty||item.unavailable||item.disabled)return false;
+  const price=shopPrice(r,item);
+  if(!Number.isSafeInteger(price)||r.gold<price)return false;
+  if(item.type==='relic'){
+   if(!item.relicId||r.relics.includes(item.relicId)||!relicCatalog.get(item.relicId))return false;
+   if(!economyGold(r,-price))return false;
+   grantRelic(r,item.relicId,null,true);
+  }else if(item.type==='blessing'){
+   if(!validOffer(r,item.offer))return false;
+   if(!economyGold(r,-price))return false;
+   applyOffer(r,item.offer);
+  }else return false;
+  item.sold=true;item.paidPrice=price;return true;
+ }
+ function leaveShop(r,rng){
+  const a=ensureEvent(r);if(!a||a.type!=='shop')return false;
+  a.resolved=true;completePage(r,rng);return true;
+ }
  function enterPage(r,rng){
-  r.offer=[];
+  r.offer=[];r.activeEvent=null;r.pendingRewards=[];r.eventRewardProgress=null;
   const st=stages[r.stage];
   if(st.eventType==='battle'){r.phase='deploy';return}
   const event=eventDefinitions[st.eventId];
-  // Old saves may already have the companion; do not add a sixth hero.
   if(event.type==='recruit'&&r.party.length<5&&r.party.length<=event.requiredParty){
    r.offer=pick(recruitPool(r),rng);
    if(r.offer.length){r.phase='recruit';return}
   }
-  r.phase='event';
+  r.phase='event';ensureEvent(r);
  }
  function advanceReward(r,rng){
   r.offer=[];
@@ -393,31 +539,80 @@ const Paper = (() => {
   r.wins=r.stage+1;
   advanceReward(r,rng);
  }
+ function startEventReward(r,rng){
+  while(r.pendingRewards.length){
+   const entry=r.pendingRewards[0];
+   if(!entry.offer){
+    // If a declared rarity is exhausted, compensate with its exact gold value instead of misleadingly relabeling offers.
+    const matching=pool(r).filter(x=>x.rarity===entry.rarity);
+    const offer=[];let possible=matching.slice(),next=stageRng(r,'event-reward:'+r.eventRewardProgress.claimed);
+    while(offer.length<3&&possible.length){const o=pick(possible,next,1)[0];offer.push(o);possible=possible.filter(p=>p.id!==o.id||p.i!==o.i);}
+    entry.offer=offer;
+   }
+   if(entry.offer.length){r.phase='reward';r.offer=entry.offer;return true}
+   economyGold(r,eventCatalog.prices[entry.rarity]||50);r.pendingRewards.shift();r.eventRewardProgress.claimed++;
+  }
+  completePage(r,rng);return true;
+ }
  function completeEvent(r,rng){
-  if(r.phase!=='event'||stages[r.stage]?.eventType==='battle')return false;
+  const a=ensureEvent(r);
+  if(!a)return false;
+  if(a.type==='shop')return leaveShop(r,rng);
+  if(!a.resolved)return false;
+  if(r.pendingRewards.length){
+   r.eventRewardProgress={total:r.pendingRewards.length,claimed:0};
+   return startEventReward(r,rng);
+  }
   completePage(r,rng);return true;
  }
  function win(r,b,rng){
   if(r.phase!=='deploy'||stages[r.stage]?.eventType!=='battle'||b.result!=='win'||b.stage!==r.stage)return false;
-  r.wins++;
-  if(r.stage===stages.length-1){r.party.forEach((p,i)=>{p.hp=Math.ceil(b.units[i].hp)});r.phase='end';r.offer=[];return true}
-  r.party.forEach((p,i)=>{const hp=maxHP(r,p);p.hp=Math.min(hp,Math.ceil(b.units[i].hp+.2*hp))});
+  initEconomy(r);
+  if(r.lastBattleLoot?.stage===r.stage)return false;
+  const st=stages[r.stage],final=r.stage===stages.length-1;
+  const base=10+Math.floor(stageRng(r,'gold')()*4),mult=st.boss?2:1;
+  const gold=Math.round(base*(1+.02*r.stage)*(1+relicValue(r,'goldBonus'))*mult);
+  if(final)r.goldStats.earned+=gold;else economyGold(r,gold);
+  r.lastBattleLoot={stage:r.stage,gold,relicId:null,compensation:0};
+  r.wins=r.stage+1;
+  if(!final){
+   const rngRelic=stageRng(r,'relic');
+   if(st.boss||r.relicPity>=9||rngRelic()<.1){
+    const id=relicCatalog.draw(r.relics,rngRelic);
+    r.lastBattleLoot.relicId=grantRelic(r,id,null);
+    if(!r.lastBattleLoot.relicId)r.lastBattleLoot.compensation=60;
+    r.relicPity=0;
+   }else if(!st.boss)r.relicPity++;
+  }
+  r.modifiers=r.modifiers.map(m=>({...m,remainingBattles:m.remainingBattles-1})).filter(m=>m.remainingBattles>0);
+  if(final){r.party.forEach((p,i)=>{p.hp=Math.ceil(b.units[i].hp)});r.phase='end';r.offer=[];return true}
+  const bonus=relicValue(r,'winHealPct');
+  r.party.forEach((p,i)=>{const hp=maxHP(r,p),u=b.units[i],prior=u.max||hp;const surviving=u.hp*hp/prior;p.hp=Math.min(hp,Math.ceil(surviving+(.2+bonus)*hp))});
   r.phase='reward';r.offer=drawRewards(r,rng);
   if(!r.offer.length)advanceReward(r,rng);
   return true;
  }
- function choose(r,index,rng){
-  if(r.phase!=='reward'||!r.offer[index])return false;
-  const o=r.offer[index],{id,i,lv}=o,isTeam=id==='team';
-  const a=r.party.find(p=>p.id===id)?.skills;
+ function validOffer(r,o){
+  if(!o)return false;
+  const {id,i,lv}=o,isTeam=id==='team',a=r.party.find(p=>p.id===id)?.skills;
   if(!Number.isInteger(i)||i<0)return false;
-  if(isTeam?!blessings[i]:!Number.isInteger(a?.[i])||heroBudget.nextUpgrade(id,i,a[i])?.to!==lv)return false;
+  return isTeam?!!blessings[i]:Number.isInteger(a?.[i])&&heroBudget.nextUpgrade(id,i,a[i])?.to===lv;
+ }
+ function applyOffer(r,o){
+  const {id,i,lv}=o,isTeam=id==='team';
   const hp=r.party.map(p=>maxHP(r,p));
   if(isTeam)r.attributeBoost[i]+=attributeDeltaUnits(i,offerRarity(o));
-  else a[i]=lv;
+  else r.party.find(p=>p.id===id).skills[i]=lv;
   r.party.forEach((p,j)=>{if(p.hp>0)p.hp+=maxHP(r,p)-hp[j]});
-  advanceReward(r,rng);
-  return true;
+ }
+ function choose(r,index,rng){
+  if(r.phase!=='reward'||!validOffer(r,r.offer[index]))return false;
+  const o=r.offer[index];applyOffer(r,o);
+  if(r.pendingRewards?.length&&r.eventRewardProgress){
+   r.pendingRewards.shift();r.eventRewardProgress.claimed++;
+   return startEventReward(r,rng);
+  }
+  advanceReward(r,rng);return true;
  }
  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),by=f=>(a,b)=>f(a)-f(b),low=by(a=>a.hp/a.max);
  const names=Object.fromEntries(Object.values(enemies.cards).map(q=>[q.id,q.name]));
@@ -444,8 +639,8 @@ const Paper = (() => {
   }
   for(const p of r.party){
    const h=heroes[p.id],melee=meleeRoster.has(p.id);
-   const power=h.power*(1+boostValue(r,1)+boostValue(r,melee?4:3))*mechStat(p)*(r.lead==='swordsman'&&melee?1+heroBudget.swordsmanLeaderAttack:1);
-   const delay=h.delay/(1+(melee?0:boostValue(r,6)));
+   const power=h.power*(1+boostValue(r,1)+boostValue(r,melee?4:3)+relicValue(r,'attackMult'))*mechStat(p)*Math.max(0,1+modifierValue(r,'allyAttackMult'))*(r.lead==='swordsman'&&melee?1+heroBudget.swordsmanLeaderAttack:1);
+   const delay=h.delay/(1+(melee?0:boostValue(r,6))+relicValue(r,'attackSpeedMult'));
    const distanceAura=r.lead==='gunslinger'&&!melee;
    const u=spawn(p.id,true,p.cell,maxHP(r,p),power,delay,h.reach+(distanceAura?gunslinger.extraReach:0));
    if(distanceAura)u.distanceAura=true;
@@ -619,6 +814,19 @@ const Paper = (() => {
    v.hp+=d;u.stats.healing+=d;if(u.ally&&v.ally)teamHealing+=d;
    if(d>=1)emit('heal',u,v,d);else{if(d>0)emit('vitals',u,v,d);if(action==='ult'||!action)emit('blessing',u,v);}
   }
+  function relicCue(id,u,v=u){if(r.relics?.includes(id))emit('relic',u,v,0,0,{relicId:id})}
+  function relicHeal(u,v,percent){
+   if(!v.hp||v.summon||v.wounded>t+clockEps)return;
+   const amount=Math.min(v.max-v.hp,v.max*percent);
+   if(amount<=0)return;
+   v.hp+=amount;u.stats.healing+=amount;teamHealing+=amount;
+   emit(amount>=1?'heal':'vitals',u,v,amount,0,{relicId:'cracked_chalice'});
+  }
+  function rawOpeningShield(u,percent){
+   const amount=u.max*percent;
+   // Exact max HP basis, keeping existing shield amplification and corrosion.
+   if(amount>0){const previous=action;action='';shield(u,u,amount/heroBudget.EFFECT_BUDGET.shield,undefined,'relic-opening');action=previous}
+  }
   function sleep(u,v,seconds,protectedAll=false){
    if(!v?.hp||v.sleepImmune)return;
    const duration=Math.min(rules.blossomSleepMax,debuffDuration(u,v,seconds));
@@ -673,6 +881,7 @@ const Paper = (() => {
    if(nightGuard&&!fixed)x*=1-rules.nightwatchReduction;
    if(!fixed){x*=1+magnitude(v,'marked',.18);if(t>45)x*=1+(t-45)*.2;}
    if((dot||sustained)&&u.ally&&r.lead==='witchdoctor')x*=1+witchKit.dotBonus;
+   if(v.ally&&targeted)x*=Math.max(0,1+modifierValue(r,'allyDamageTakenMult'));
    if(targeted&&u.hp&&v.ally&&v.id==='swordsman'&&!dot&&!sustained&&!reflect&&swordStrike!=='counter'&&
       v.swordGuardUntil>t&&!hardStopped(v)&&v.root<=t&&gap(u,v)<=swordKit.counterRadius+clockEps&&
       swordRng()<swordKit.counterChance[level(v.skills[1])]){
@@ -686,7 +895,15 @@ const Paper = (() => {
    if(actual+absorb>0&&(!credited||!credited.has(v.key))){credited?.add(v.key);rage(v,rageBudget.received)}
    emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect,fired,ammo,critical,...(Number.isFinite(visualAt)?{visualAt}:{}),...(swordStrike?{swordStrike}:{}),...(alchemyPotion?{alchemyPotion}:{})});
    const dealt=actual+absorb;
-   if(!v.hp){stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');}
+   if(!v.hp){
+    stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');
+    const killRage=relicValue(r,'killRage');
+    if(targeted&&u.ally&&!u.summon&&!v.ally&&!v.summon&&u.hp&&killRage>0){
+     const before=u.rage;u.rage=Math.min(rageBudget.cap,u.rage+killRage);
+     if(u.rage>before)emit('gift',u,u,u.rage-before);
+     relicCue('glimmer_hourglass',u);
+    }
+   }
    if(dealt>0){
     if(v.sleep>t&&t+1e-8>=v.sleepEffect?.wakeAt){v.sleep=0;v.sleepEffect=null;emit('wake',u,v);}
     if(v.hp&&nightGuard&&!dot&&!reflect&&combatRng()<rules.nightwatchProcChance)shield(v,v,v.power*heroBudget.supportAudit.watchProcWard(v.skills[0]),undefined,'nightwatch-hit');
@@ -789,7 +1006,11 @@ const Paper = (() => {
     else{u.rage=0;effect(card.ult)}
     return;
    }
-   if(kind==='ult')u.rage=0;
+   if(kind==='ult'){
+    u.rage=0;
+    const healPct=relicValue(r,'ultHealPct');
+    if(healPct>0&&!u.summon){relicCue('cracked_chalice',u);members(true).forEach(v=>relicHeal(u,v,healPct))}
+   }
    if(kind==='skill')u.skill=heroBudget.smallCooldown(id,['alchemist','captain','witchdoctor'].includes(id)?m:p);
    if(id==='bard')bardAct(u,v,kind,hit);
    else if(heroBudget.redesign[id])redesignedAct({u,v,kind,hit,foes,team,missed});
@@ -1713,6 +1934,19 @@ const Paper = (() => {
    if(!opened){
     opened=true;
     const captain=alive(true).find(q=>q.id===r.lead);
+    const source=captain||members(true)[0];
+    if(source){
+     const rageStart=relicValue(r,'startRage'),shieldStart=relicValue(r,'startShieldPct');
+     const modRage=modifierValue(r,'allyStartRage'),modShield=modifierValue(r,'allyStartShieldPct');
+     const vulnerable=modifierValue(r,'enemyStartVulnerable');
+     if(rageStart>0)relicCue('brass_pocketwatch',source);
+     if(shieldStart>0)relicCue('ash_amulet',source);
+     for(const u of members(true)){
+      const points=rageStart+modRage;if(points>0){const old=u.rage;u.rage=Math.min(rageBudget.cap,u.rage+points);emit('gift',source,u,u.rage-old);}
+      rawOpeningShield(u,shieldStart+modShield);
+     }
+     if(vulnerable>0){const previous=action;action='event';for(const v of alive(false))mark(source,v,t+8,vulnerable);action=previous}
+    }
     if(captain?.id==='stormcaller')skillProc(captain,'leader',()=>{
      emit('wind-opening',captain,captain);
      for(const q of alive(true))haste(captain,q,wind.openingSeconds,wind.openingRate,'stormcaller.leader');
@@ -1859,6 +2093,6 @@ const Paper = (() => {
   }
   return {stage:s,units,step,events,get time(){return t},get result(){return result}};
  }
- return {eventPages,eventDefinitions,completeEvent,fullBoardReach,enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,blessings,skillCap,rewardTiers,rewardOdds,offerRarity,boostValue,blessingDelta,attributeUnits,drawRewards,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,heroStats,pos,cells,isAllyCell,insideArena,arena};
+ return {eventPages,eventDefinitions,eventCatalog,relicCatalog,ensureEvent,chooseEventOption,completeEvent,buyShopItem,leaveShop,shopPrice,relicValue,modifierValue,fullBoardReach,enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,blessings,skillCap,rewardTiers,rewardOdds,offerRarity,boostValue,blessingDelta,attributeUnits,drawRewards,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,heroStats,pos,cells,isAllyCell,insideArena,arena};
 })();
 if(typeof module!=='undefined')module.exports=Paper;

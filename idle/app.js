@@ -292,9 +292,9 @@ function stageProgress(st){
   }
   const x=list[targetN-1];
   const special=x.eventType!=='battle';
-  const cls='stage-dot dist-'+dist+(x.n<st.n?' done':x.n===st.n?' now':'')+(x.boss?' is-boss':special?' is-event':'')+(x.eventType==='recruit'?' is-recruit':'');
-  const tip=L.t('progressStageTip',{n:x.n})+(x.boss?L.t('progressBossSuffix'):special?L.t(x.eventType==='recruit'?'progressRecruitSuffix':'progressEventSuffix'):'');
-  slots.push('<span class="stage-slot"><span class="'+cls+'" data-stage-n="'+x.n+'" data-event-type="'+x.eventType+'" title="'+tip+'"'+(x.n===st.n?' aria-current="step"':'')+'>'+(x.boss?demonSvg:special?(x.eventType==='recruit'?'+':'✦'):'')+'</span></span>');
+  const cls='stage-dot dist-'+dist+(x.n<st.n?' done':x.n===st.n?' now':'')+(x.boss?' is-boss':special?' is-event':'')+(x.eventType==='recruit'?' is-recruit':x.eventType==='shop'?' is-shop':'');
+  const tip=L.t('progressStageTip',{n:x.n})+(x.boss?L.t('progressBossSuffix'):special?(x.eventType==='shop'?' · '+PaperEventUI.word('shop'):L.t(x.eventType==='recruit'?'progressRecruitSuffix':'progressEventSuffix')):'');
+  slots.push('<span class="stage-slot"><span class="'+cls+'" data-stage-n="'+x.n+'" data-event-type="'+x.eventType+'" title="'+tip+'"'+(x.n===st.n?' aria-current="step"':'')+'>'+(x.boss?demonSvg:special?(x.eventType==='recruit'?'+':x.eventType==='shop'?'◆':'✦'):'')+'</span></span>');
  }
  const cls='stage-progress'+(hasMoreLeft?' has-more-left':'')+(hasMoreRight?' has-more-right':'');
  return '<div class="'+cls+'" role="progressbar" aria-label="'+L.t('progressAria')+'" aria-valuemin="1" aria-valuemax="'+total+'" aria-valuenow="'+st.n+'">'+
@@ -858,23 +858,43 @@ function rewardCard(o,index){
   '<h2>'+title+'</h2><p class="reward-changes">'+growthMarkup+'</p></aside>';
  return '<div class="reward-choice reward-'+tier+'">'+btn('choose:'+index,content,'pick'+(capstone?' capstone':''))+'</div>';
 }
+const artForShopHero=id=>'assets/heroes/'+id+'-idle.webp?e1';
+function describeShopOffer(o){
+ if(!o)return {name:PaperEventUI.word('empty'),subtitle:'',text:'',art:''};
+ const {id,i:j,lv}=o,team=id==='team',raw=team?P.blessings[j]:null,blessing=team?L.blessing(j,raw):null,tier=P.offerRarity(o);
+ const from=team?P.boostValue(r,j):r.party.find(p=>p.id===id)?.skills?.[j]??0;
+ const delta=team?P.blessingDelta(j,tier):0,upgrade=team?null:P.heroBudget.nextUpgrade(id,j,from);
+ const st=team?null:P.heroStats(r,id);
+ const growth=team?[blessing.label+' '+blessingPercent(from)+' → '+blessingPercent(from+delta)]:
+  typeof PaperSkillCopy==='undefined'?[]:PaperSkillCopy.changes(P.heroBudget,id,j,upgrade,st);
+ const art=team?'<img class="shop-blessing-icon" draggable="false" alt="" src="assets/'+raw.icon+'.webp">':
+  '<span class="shop-hero-art"><img class="shop-hero-cutout" draggable="false" alt="" src="'+artForShopHero(id)+'"><img class="shop-skill-icon" draggable="false" alt="" src="'+buildSkillIconUrl(id,j)+'"></span>';
+ return {name:team?blessing.name:L.heroSkillName(id,j,H[id].moves[j][0]),text:growth.join(' · '),subtitle:L.rewardTier(tier),art};
+}
 function rewardPage(st){
  const progress=L.t('rewardProgress',{wins:r.wins,total:P.stages.length});
  const next=P.stages[r.stage+1],isEvent=next&&next.eventType!=='battle';
  const recruitNext=next?.eventType==='recruit'&&r.party.length<5;
  A.innerHTML='<section class="cards reward-page">'+
   header(L.t('rewardTitle'),L.t('rewardSub',{chapter:chapterTitle(st),stage:st.boss?L.t('rewardBoss'):st.n}),progress)+
+   (r.eventRewardProgress?'<p class="economy-reward-progress">'+escapeSkillText(PaperEventUI.eventRewardTitle(r))+'</p>':PaperEventUI.rewardLoot(r))+
   (isEvent?'<p class="reward-camp-next">'+L.t(recruitNext?'rewardRecruitNotice':'rewardEventNotice')+'</p>':'')+
   '<div class="picks">'+r.offer.map(rewardCard).join('')+'</div></section>';
  if(reports().length)A.querySelector('.game-header').insertAdjacentHTML('beforeend',btn('report',L.t('rewardReport'),'plain reward-report'));
 }
+let shopJustBought=false;
 function cards(){
  Stage?.setScene('cards');Sound?.enter('cards');Stage?.releaseUnused();
  const st=P.stages[r.stage];
  if(r.phase==='reward'){rewardPage(st);syncBuildHud();return;}
  const event=P.eventDefinitions[st.eventId],recruit=r.phase==='recruit';
  const late=P.isLate(r);
- PaperCampRecruit.show(A,{header:header(L.t(recruit?'campHeaderTitle':'eventHeaderTitle'),L.stageSubtitle(st,P.chapterSize)+' · '+L.t('campHeaderSub',{count:r.party.length}),stageProgress(st)),party:r.party,offer:recruit?r.offer:[],hero:H,late,lead:r.lead,event,recruit});
+ if(!recruit&&P.ensureEvent){
+  P.ensureEvent(r);save();
+  const isShop=r.activeEvent?.type==='shop';
+  PaperEventUI.show(A,{header:header(PaperEventUI.word(isShop?'shop':'story'),L.stageSubtitle(st,P.chapterSize),stageProgress(st)),party:r.party,offer:[],hero:H,late,lead:r.lead,event,recruit:false,r,describeOffer:describeShopOffer,justBought:shopJustBought});
+  shopJustBought=false;
+ }else PaperCampRecruit.show(A,{header:header(L.t(recruit?'campHeaderTitle':'eventHeaderTitle'),L.stageSubtitle(st,P.chapterSize)+' · '+L.t('campHeaderSub',{count:r.party.length}),stageProgress(st)),party:r.party,offer:recruit?r.offer:[],hero:H,late,lead:r.lead,event,recruit});
  syncBuildHud();
 }
 // Pointed hexagons: one tile per column, three quarters of a tile per row.
@@ -1089,6 +1109,12 @@ function ensureBuildHudNodes(){
   buildPopoverEl.setAttribute('role','tooltip');
   buildPopoverEl.hidden=true;
   document.body.append(buildPopoverEl);
+  buildPopoverEl.addEventListener('click',e=>{
+   const child=e.target.closest?.('.resource-all-list [data-resource-id]');
+   if(!child||!activeBuildTarget)return;
+   const html=PaperEventUI.resourceTooltip(r,child);
+   if(html){buildPopoverEl.dataset.resourceSubKind=child.dataset.buildKind;buildPopoverEl.dataset.resourceSubId=child.dataset.resourceId;buildPopoverEl.innerHTML=html;buildPopoverPinned=true;buildPopoverEl.classList.add('is-pinned');}
+  });
   buildPopoverEl.addEventListener('error',e=>{
    const el=e.target,src=el.dataset?.fallback;if(!src)return;
    delete el.dataset.fallback;el.src=src;
@@ -1098,7 +1124,7 @@ function ensureBuildHudNodes(){
 function hideBuildPopover(){
  if(activeBuildTarget){activeBuildTarget.classList.remove('is-hovered');activeBuildTarget=null;}
  buildPopoverPinned=false;
- if(buildPopoverEl){buildPopoverEl.hidden=true;buildPopoverEl.classList.remove('is-pinned');}
+ if(buildPopoverEl){buildPopoverEl.hidden=true;buildPopoverEl.classList.remove('is-pinned');delete buildPopoverEl.dataset.resourceSubKind;delete buildPopoverEl.dataset.resourceSubId;}
 }
 function buildSkillIconUrl(id,slot){
  const painted=typeof PaperRoleArt==='undefined'?null:PaperRoleArt.url(id,['passive','skill','ult'][slot]);
@@ -1109,10 +1135,11 @@ function buildSkillIconUrl(id,slot){
 function positionBuildPopover(anchor){
  if(!buildHudEl||!buildPopoverEl||!anchor||!anchor.isConnected)return;
  const hudRect=buildHudEl.getBoundingClientRect(),anchorRect=anchor.getBoundingClientRect();
+ const outside=!buildHudEl.contains(anchor);
  const vw=window.innerWidth,vh=window.innerHeight,gap=10;
  const popRect=buildPopoverEl.getBoundingClientRect();
- const left=Math.max(8,Math.min(vw-popRect.width-8,hudRect.right+gap));
- const idealTop=anchorRect.top+anchorRect.height*.5-popRect.height*.35;
+ const left=Math.max(8,Math.min(vw-popRect.width-8,outside?(anchorRect.right+gap+popRect.width<=vw?anchorRect.right+gap:anchorRect.left-popRect.width-gap):hudRect.right+gap));
+ const idealTop=outside&&!anchor.closest('.shop-item')?anchorRect.bottom+gap:anchorRect.top+anchorRect.height*.5-popRect.height*.35;
  const top=Math.max(8,Math.min(vh-popRect.height-8,idealTop));
  buildPopoverEl.style.left=Math.round(left)+'px';
  buildPopoverEl.style.top=Math.round(top)+'px';
@@ -1120,6 +1147,12 @@ function positionBuildPopover(anchor){
 function renderBuildPopoverContent(item){
  if(!r||!item||!buildPopoverEl)return false;
  const kind=item.dataset.buildKind;
+ if(['gold','relic','modifier','resources-all','shop'].includes(kind)){
+  buildPopoverEl.dataset.mode='economy';
+  const shopItem=kind==='shop'&&r.activeEvent?.shopItems?.find(x=>x.id===item.dataset.shopId);
+  buildPopoverEl.innerHTML=kind==='shop'?(shopItem?PaperEventUI.shopTooltip(r,shopItem,describeShopOffer,buildPopoverPinned):''):PaperEventUI.resourceTooltip(r,kind==='resources-all'&&buildPopoverEl.dataset.resourceSubKind?{dataset:{buildKind:buildPopoverEl.dataset.resourceSubKind,resourceId:buildPopoverEl.dataset.resourceSubId}}:item);
+  return !!buildPopoverEl.innerHTML;
+ }
  const inBattle=Boolean(b&&A.querySelector('.battle'));
  if(kind==='blessing'){
   const idx=Number(item.dataset.blessingIndex),raw=P.blessings[idx];
@@ -1201,7 +1234,7 @@ function renderBuildPopoverContent(item){
 function showBuildPopover(item,pinned=false){
  ensureBuildHudNodes();
  if(!buildHudVisible()||!item)return;
- if(activeBuildTarget&&activeBuildTarget!==item)activeBuildTarget.classList.remove('is-hovered');
+ if(activeBuildTarget&&activeBuildTarget!==item){activeBuildTarget.classList.remove('is-hovered');delete buildPopoverEl.dataset.resourceSubKind;delete buildPopoverEl.dataset.resourceSubId;}
  activeBuildTarget=item;
  activeBuildTarget.classList.add('is-hovered');
  buildPopoverPinned=pinned;
@@ -1236,15 +1269,23 @@ function syncBuildHudVitals(){
   }
  }
 }
+function showResourcePopover(item,pinned){
+ if(buildPopoverPinned&&!pinned)return;
+ if(pinned&&buildPopoverPinned&&activeBuildTarget===item){hideBuildPopover();return;}
+ showBuildPopover(item,pinned);
+}
+function hideResourcePopover(){if(!buildPopoverPinned)hideBuildPopover();}
 function syncBuildHud(){
  ensureBuildHudNodes();
  if(!buildHudVisible()){
   buildHudEl.hidden=true;
   buildHudSig='';
+  PaperEventUI.syncHud(r,false,buildHudEl,showResourcePopover,hideResourcePopover);
   hideBuildPopover();
   return;
  }
  buildHudEl.hidden=false;
+ PaperEventUI.syncHud(r,true,buildHudEl,showResourcePopover,hideResourcePopover);
  buildHudEl.setAttribute('aria-label',L.t('buildHudAria'));
  const roles=new Set(r.party.map(p=>H[p.id]?.reach<2?'melee':'ranged'));
  const blessingList=P.blessings.map((bl,i)=>({bl,i,val:P.boostValue(r,i)})).filter(({bl,val})=>!bl.role||roles.has(bl.role)||val>0);
@@ -1282,7 +1323,7 @@ function syncBuildHud(){
  }
  syncBuildHudVitals();
 }
-window.addEventListener('resize',()=>{if(activeBuildTarget&&buildPopoverEl&&!buildPopoverEl.hidden)positionBuildPopover(activeBuildTarget);},{passive:true});
+window.addEventListener('resize',()=>{if(buildHudVisible())PaperEventUI.layoutResource(r,buildHudEl);if(activeBuildTarget&&buildPopoverEl&&!buildPopoverEl.hidden)positionBuildPopover(activeBuildTarget);},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&buildPopoverEl&&!buildPopoverEl.hidden)hideBuildPopover();});
 function render(opts){
  cancelAnimationFrame(tick);stageCancel();b=null;paused=false;save();
@@ -1786,6 +1827,7 @@ function liveBattleEffect(draw,a,q,e){
 }
 function projectileChest([x,y],u){return [x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)];}
 function feedback(e){
+ if(e.kind==='relic'){PaperEventUI.pulseRelic(e.relicId);return;}
  const a=b.units[e.u],q=b.units[e.v];if(!a||!q)return;
  const board=A.querySelector('.board');if(!board)return;
  const el=ensureMech(q,board);ensureMech(a,board);if(!el)return;
@@ -2752,8 +2794,22 @@ function clickDeployCell(cell){
  put(cell);
 }
 D.addEventListener('change',e=>{if(e.target.id==='report-index'){reportView(+e.target.value);D.querySelector('#report-index')?.focus()}});
+A.addEventListener('pointerover',e=>{
+ const item=e.target.closest?.('.shop-item:not(:disabled)');
+ if(item&&e.pointerType!=='touch'&&!buildPopoverPinned)showBuildPopover(item,false);
+});
+A.addEventListener('pointerout',e=>{
+ const item=e.target.closest?.('.shop-item');
+ if(item&&!item.contains(e.relatedTarget)&&!buildPopoverPinned&&activeBuildTarget===item)hideBuildPopover();
+});
+A.addEventListener('focusin',e=>{
+ const item=e.target.closest?.('.shop-item:not(:disabled)');if(item&&!buildPopoverPinned)showBuildPopover(item,false);
+});
+A.addEventListener('focusout',e=>{
+ const item=e.target.closest?.('.shop-item');if(item&&!buildPopoverPinned&&activeBuildTarget===item)hideBuildPopover();
+});
 document.addEventListener('click',e=>{
- if(buildPopoverPinned&&!e.target.closest?.('#build-hud,#build-popover'))hideBuildPopover();
+ if(buildPopoverPinned&&!e.target.closest?.('#build-hud,#build-popover,#resource-hud,.shop-item'))hideBuildPopover();
  if(draggedAt>=0&&performance.now()-draggedAt<120)return;
  const cmd=e.target.closest('[data-cmd]')?.dataset.cmd;if(!cmd)return;
  const [action,id,extra]=cmd.split(':');
@@ -2790,7 +2846,24 @@ document.addEventListener('click',e=>{
    },finish)&&P.join(r,id))finish();
    break;
   }
-  case 'event-continue':if(r&&id===P.stages[r.stage]?.eventId&&P.completeEvent(r)){selected=null;render()}break;
+   case 'event-option':if(r?.phase==='event'&&P.chooseEventOption(r,id)){selected=null;render()}break;
+   case 'event-continue':if(r?.phase==='event'&&(!id||id===P.stages[r.stage]?.eventId)&&P.completeEvent(r)){selected=null;render()}break;
+   case 'shop-item':{
+    if(r?.phase!=='event'||r.activeEvent?.type!=='shop')break;
+    const item=r.activeEvent.shopItems?.find(x=>String(x.id)===id),button=e.target.closest('.shop-item');
+    if(!item||item.sold||item.empty||!button)break;
+    if(r.gold<P.shopPrice(r,item)){PaperEventUI.shopFailure(A,id);hideBuildPopover();break}
+    if(e.pointerType==='touch'||matchMedia('(pointer:coarse)').matches||e.detail===0){showBuildPopover(button,true);break}
+    if(P.buyShopItem(r,id)){hideBuildPopover();shopJustBought=true;render()}
+    else PaperEventUI.shopFailure(A,id);
+    break;
+   }
+   case 'shop-confirm':{
+    if(r?.phase==='event'&&P.buyShopItem(r,id)){hideBuildPopover();shopJustBought=true;render()}
+    else{hideBuildPopover();PaperEventUI.shopFailure(A,id)}
+    break;
+   }
+   case 'shop-leave':if(r?.phase==='event'&&P.leaveShop(r)){selected=null;render()}break;
   case 'choose':if(P.choose(r,+id)){selected=null;render()}break;
   case 'cell':clickDeployCell(+id);break;
   case 'field-hero':pickDeployHero(id);break;

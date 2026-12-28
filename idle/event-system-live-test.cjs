@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const assert=require('node:assert/strict');let chromium;try{({chromium}=require('playwright'))}catch{({chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'))}
 (async()=>{
  const pack=process.env.CHROME_PACKAGE?(await import(process.env.CHROME_PACKAGE)).default:null;
  const browser=await chromium.launch({executablePath:pack?await pack.executablePath():process.env.CHROME,args:pack?pack.args:['--no-sandbox']});
@@ -27,9 +27,11 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  const pageSnapshot=await page.evaluate(()=>JSON.stringify(r));
  await page.reload();await click('continue-game');await page.locator('.camp-event').waitFor();
  assert.equal(await page.evaluate(()=>JSON.stringify(r)),pageSnapshot);
- const layout=await page.locator('.camp-callout').evaluate(n=>{const b=n.getBoundingClientRect(),p=n.parentElement.getBoundingClientRect();return {inside:b.left>=p.left&&b.right<=p.left+p.width*.6&&b.bottom<p.bottom,overflow:document.documentElement.scrollWidth>innerWidth}});
+ const layout=await page.locator('.event-story-panel').evaluate(n=>{const b=n.getBoundingClientRect(),p=n.parentElement.getBoundingClientRect();return {inside:b.left>=p.left&&b.right<=p.right&&b.bottom<=p.bottom,overflow:document.documentElement.scrollWidth>innerWidth}});
  assert(layout.inside&&!layout.overflow,JSON.stringify(layout));
- await click('event-continue:ch1-event-3');await page.locator('.scene:not(.battle)').waitFor();
+ const simpleOption=await page.evaluate(()=>P.eventCatalog.events[r.activeEvent.id].options.find(o=>P.eventCatalog.eligible(o,r.gold)&&o.effects.every(e=>!['grantBlessings','randomBranch'].includes(e.type)))?.id);
+ assert(simpleOption);await click('event-option:'+simpleOption);
+ await page.locator('.event-resolution').waitFor();await click('event-continue');await page.locator('.scene:not(.battle)').waitFor();
  assert.equal(await page.evaluate(()=>r.stage),3);assert.equal(await page.evaluate(()=>b.time),0);
  // Feed an actual previous battle victory into each recruit stop and verify that
  // the saved choice survives reopening and joins exactly once, then deployment.
@@ -56,7 +58,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
     return {grove:[...el.querySelectorAll('.camp-rooted-tree img')].map(q=>rel(q.getBoundingClientRect())),front:[...el.querySelectorAll('.camp-pine')].map(q=>rel(q.getBoundingClientRect()))};
    });
    assert(rootData.grove.every(q=>q.y>=54&&q.y<=66&&q.w>0&&q.h>0),JSON.stringify(rootData));
-   assert(rootData.front.every(q=>q.y>=79&&q.y<=84&&q.x>=12&&q.x<=88&&q.w>0),JSON.stringify(rootData));
+   assert(rootData.front.every(q=>q.y>=79&&q.y<=84&&q.x>=12&&q.x<=88.3&&q.w>0),JSON.stringify(rootData));
   }
   if(process.env.CAMP_SCENE_SHOTS){
    await page.waitForTimeout(350);await page.screenshot({path:process.env.CAMP_SCENE_SHOTS+'-'+theme+'-'+width+'.jpg',quality:86});

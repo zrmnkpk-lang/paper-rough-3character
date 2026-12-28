@@ -100,6 +100,14 @@ for(const id of removed){const {x,y}=P.pos(id);assert.equal(P.insideArena(x,y),f
  assert.equal(r.party[4].cell,29);
  assert.deepEqual(r.party[4].skills,[1,1,1]);
 }
+// Exercise the actual event interactions; favor a non-random, non-debuff route for combat regression.
+function resolveSafeEvent(r,rng){
+ const ev=P.ensureEvent(r);
+ if(ev.type==='shop')return P.leaveShop(r,rng);
+ const opts=P.eventCatalog.events[ev.id].options;
+ const safe=opts.find(o=>o.effects.every(e=>e.type==='noop'))||opts.find(o=>o.effects.every(e=>e.type==='partyHpPercent'&&e.percent>0))||opts.find(o=>o.effects.every(e=>e.type==='deltaGold'&&e.amount>0));
+ assert(safe,ev.id);assert(P.chooseEventOption(r,safe.id));return P.completeEvent(r,rng);
+}
 let seed=1,success=0,fights=0,casts=0;
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 for(let j=0;j<70;j++){
@@ -110,7 +118,7 @@ for(let j=0;j<70;j++){
    assert(P.join(r,r.offer[0],rand));
    const p=r.party.at(-1);assert.equal(p.hp,P.maxHP(r,p));
    assert.deepEqual(p.skills,Array(3).fill(r.party.length===5?1:0));
-  }else if(r.phase==='event'){assert(P.completeEvent(r,rand));
+  }else if(r.phase==='event'){assert(resolveSafeEvent(r,rand));
   }else if(r.phase==='reward'){
    assert.equal(new Set(r.offer.map(x=>x.id+x.i)).size,r.offer.length);
    assert(r.offer.length>=1&&r.offer.length<=3);
@@ -127,7 +135,7 @@ for(let j=0;j<70;j++){
    while(!b.result){b.step();assert(b.units.every(u=>P.insideArena(u.x,u.y)));casts+=b.events.filter(e=>e.kind==='ult').length}
    fights++;assert(b.time<90.1);
    if(!P.win(r,b,rand))break;
-   assert(!P.win(r,b,rand));r.party.forEach((p,i)=>assert.equal(p.hp,Math.min(P.maxHP(r,p),Math.ceil(b.units[i].hp+(r.phase==='end'?0:.2)*P.maxHP(r,p)))));
+   assert(!P.win(r,b,rand));r.party.forEach((p,i)=>assert.equal(p.hp,Math.min(P.maxHP(r,p),Math.ceil(r.phase==='end'?b.units[i].hp:b.units[i].hp*P.maxHP(r,p)/b.units[i].max+(.2+P.relicValue(r,'winHealPct'))*P.maxHP(r,p)))));
   }
  }
  if(r.phase==='end'){assert.equal(r.wins,60);assert.equal(r.stage,59);success++}
@@ -144,7 +152,7 @@ assert(fights>=70&&casts>0);
  const score=q=>q.id==='team'?(q.i===1?55:q.i===0?30:15):q.i===2?92+(q.id==='ember'?10:0)+(q.lv===5?16:0):q.i===1?48+(q.lv===5?20:0):25+(q.lv===5?30:0);
  while(r.phase!=='end'){
   if(r.phase==='recruit')assert(P.join(r,[...r.offer].sort((a,b)=>priority(a)-priority(b))[0],rng));
-  else if(r.phase==='event')assert(P.completeEvent(r,rng));
+  else if(r.phase==='event')assert(resolveSafeEvent(r,rng));
   else if(r.phase==='reward')assert(P.choose(r,r.offer.map((q,i)=>[score(q),i]).sort((a,b)=>b[0]-a[0])[0][1],rng));
   else{
    const b=P.battle(r);while(!b.result)b.step();
