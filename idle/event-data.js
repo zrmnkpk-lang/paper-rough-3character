@@ -11,7 +11,7 @@ const PaperEventData=(()=>{
  const branch=outcomes=>({type:'randomBranch',outcomes});
  const noop=()=>({type:'noop'});
  const option=(id,label,previewTags,effects,resultText,minGold=0)=>({id,label,previewTags,condition:minGold?{minGold}:null,effects,resultText});
- const story=(id,title,description,icon,options)=>({id,type:'story',chapters:[0,1,2],weight:1,unique:true,title,description,scene:{icon},icon,options});
+ const story=(id,title,description,icon,options,sceneExtra=null)=>({id,type:'story',chapters:[0,1,2],weight:1,unique:true,title,description,scene:{icon,...(sceneExtra||{})},icon,options});
  const list=[
   story('boulder_trap',T('崩崖滚石','The Falling Boulder'),T('山道上方岩壁突然坍塌，巨石裹挟枯枝疾滚而下。退路已被断木阻住，你们只能迎向它，或设法沿岩壁闪过。','The cliff breaks apart above the narrow trail. A boulder rushes down among splintered branches. With the road behind blocked, you can stand your ground or slip along the rock face.'),'⛰',[
    option('endure',T('硬抗滚石','Stand against the boulder'),[tag('普通祝福 ×2','2 Common blessings'),tag('后2战承伤 +20%','+20% damage taken · next 2 battles','cost')],[mod('crushed_armor','debuff','allyDamageTakenMult',.20,2,T('震伤裂甲','Cracked Armor'),T('全队受到伤害增加20%。','All allies take 20% more damage.'),'⛨'),bless(2,'common')],T('你们勉力撑过落石，却留下了斑驳裂甲。滚石之下露出两篇珍贵的残页。','You endure the rockslide with battered armor, uncovering two precious pages.')),
@@ -31,7 +31,39 @@ const PaperEventData=(()=>{
    option('purchase',T('购买稀页','Buy the page'),[tag('金币 −40','−40 gold','cost'),tag('罕见祝福 ×1','1 Uncommon blessing')],[gold(-40),bless(1,'uncommon')],T('银蓝残页如约落进书中。','The silver-blue page slides into your book.'),40),
    option('wager',T('押注手气','Try your luck'),[tag('50% 金币 +75','50%: +75 gold','chance'),tag('50% 下1战攻击 −10%','50%: −10% attack next battle','cost')],[branch([{weight:50,effects:[gold(75)],resultText:T('天平向你倾斜，钱袋沉甸甸地落入手中。','The scale tips your way, and a heavy purse lands in your hand.')},{weight:50,effects:[mod('shaken_spirit','debuff','allyAttackMult',-.10,1,T('心神动摇','Shaken Resolve'),T('全队攻击力降低10%。','All allies lose 10% attack.'),'♠')],resultText:T('天平失衡，你们的斗志也被带走几分。','The scale falls against you, carrying away a little resolve.')}])],T('典当客在火光中拨动天平。','The broker tilts the scale in the firelight.')),
    option('leave',T('谢绝离去','Decline politely'),[tag('金币 +15','+15 gold')],[gold(15)],T('典当客笑着赠了几枚路费。','The broker smiles and offers a few coins for the road.'))
-  ]),
+  ],{
+   spread:'assets/event-scenes/twilight-broker-spread.webp',
+   diorama:{
+    mood:'twilight-amber',
+    speaker:T('暮色典当客','The Twilight Broker'),
+    optionQuotes:{
+     purchase:T('「四十枚金币，换一张泛着银光的稀页。即便碰上行商马车，你也难找这般公道价。」','“Forty coins for a silver-lit page. Even at a caravan, you won’t find a fairer bargain.”'),
+     wager:T('「敢不敢把运气放上天平？赢了便提走沉甸甸的钱袋……输了嘛，也只带走几分锐气。」','“Place your nerve on the brass scale? Win, and the heavy purse is yours… lose, and only a sliver of resolve slips away.”'),
+     leave:T('「不愿买卖也无妨。夜路风凉，这几枚铜币权当讨杯热酒暖暖身子。」','“No bargain tonight? Take a few coins for the road anyway—the twilight air bites.”')
+    },
+    props:[
+     {
+      id:'stall',
+      src:'assets/event-scenes/twilight-broker-stall.webp',
+      x:78,y:75.5,h:48,z:32,delay:.06,
+      lights:[
+       {x:35,y:38,size:28,color:'amber'},
+       {x:84,y:36,size:26,color:'amber'}
+      ]
+     }
+    ],
+    npc:{
+     id:'broker',
+     src:'assets/event-scenes/twilight-broker-npc.webp',
+     x:62.5,y:76,h:46,z:48,delay:.15,
+     auras:[
+      {id:'scroll',x:64,y:50,size:26,color:'arcane',forOption:'purchase'},
+      {id:'scale',x:22,y:38,size:26,color:'gold',forOption:'wager'}
+     ]
+    },
+    particles:'twilight'
+   }
+  }),
   story('ember_shrine',T('余烬石龛','Ember Shrine'),T('石龛中残火尚存，暖光照亮半张羊皮纸。你们可以围火休养，也可以翻开灰烬中的旧书页。','A shrine still holds its last warm embers. The glow reveals half a parchment page: rest by the flames, or search the ashes for its secrets.'),'♨',[
    option('heal',T('围火疗伤','Rest by the embers'),[tag('全队回复 35% 生命','Party heals 35% max HP')],[hp(.35)],T('火光驱散寒意，众人的伤口慢慢愈合。','The warmth chases away the cold and mends your wounds.')),
    option('search',T('翻检灰烬','Search the ashes'),[tag('普通祝福 ×1','1 Common blessing'),tag('金币 +15','+15 gold')],[bless(1,'common'),gold(15)],T('灰烬中藏着残页与一小袋金币。','A lost page and a small purse hide among the ashes.'))

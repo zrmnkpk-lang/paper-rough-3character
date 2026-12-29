@@ -1186,9 +1186,16 @@
             "挥手拨弦",
             "指归琴弦"
           ],
-          "notes": "现役/历史原画选帧参考，非新绘；待正式重绘。A/B/C原格 i1,i4,b3 (i=现役,b=历史)。",
-          "status": "reference",
-          "anchors": null,
+          "notes": "本轮整身新绘 A/B/C 三关键姿态（引手待拨、挥手拨弦随势展开、指归琴弦，对齐 E 版待机比例），中间过渡帧保留可信整身原画补间；已同步实装。",
+          "status": "new",
+          "anchors": [
+            null,
+            [
+              284,
+              165
+            ],
+            null
+          ],
           "sources": null,
           "root": [
             256.0,
@@ -1196,21 +1203,21 @@
           ],
           "bounds": [
             [
-              197,
-              56,
-              321,
+              194,
+              61,
+              315,
               299
             ],
             [
-              176,
-              67,
-              339,
+              189,
+              68,
+              336,
               299
             ],
             [
-              191,
-              56,
-              317,
+              196,
+              60,
+              312,
               299
             ]
           ],
@@ -1226,9 +1233,16 @@
             "伸手领唱",
             "落腕收音"
           ],
-          "notes": "现役/历史原画选帧参考，非新绘；待正式重绘。A/B/C原格 i2,i6,b5 (i=现役,b=历史)。",
-          "status": "reference",
-          "anchors": null,
+          "notes": "本轮整身新绘 A/B/C 三关键姿态（抬腕启唱、伸手高举领唱峰值、落腕收音，与拨弦动作清晰区分），中间过渡帧保留可信整身原画补间；已同步实装。",
+          "status": "new",
+          "anchors": [
+            null,
+            [
+              339,
+              91
+            ],
+            null
+          ],
           "sources": null,
           "root": [
             256.0,
@@ -1236,21 +1250,21 @@
           ],
           "bounds": [
             [
-              197,
-              58,
-              337,
+              196,
+              60,
+              311,
               299
             ],
             [
-              177,
-              56,
-              356,
-              301
+              180,
+              64,
+              351,
+              299
             ],
             [
-              191,
-              57,
-              318,
+              196,
+              60,
+              311,
               299
             ]
           ],
@@ -1266,9 +1280,16 @@
             "展腕拨和弦",
             "敛指止弦"
           ],
-          "notes": "现役/历史原画选帧参考，非新绘；待正式重绘。A/B/C原格 i1,i4,b6 (i=现役,b=历史)。 中帧是持续和弦演奏状态，不替代引导循环。",
-          "status": "reference",
-          "anchors": null,
+          "notes": "本轮整身新绘 A/B/C 三关键姿态（起手合奏、展腕倾情拨和弦欢唱峰值、敛指止弦，保留持续引导循环机制），中间过渡帧保留可信整身原画补间；已同步实装。",
+          "status": "new",
+          "anchors": [
+            null,
+            [
+              280,
+              166
+            ],
+            null
+          ],
           "sources": null,
           "root": [
             256.0,
@@ -1276,22 +1297,22 @@
           ],
           "bounds": [
             [
-              191,
-              57,
-              314,
+              188,
+              62,
+              329,
               299
             ],
             [
-              192,
-              55,
-              333,
-              298
+              171,
+              69,
+              336,
+              299
             ],
             [
               197,
-              56,
-              326,
-              298
+              60,
+              329,
+              299
             ]
           ],
           "designApproval": "accepted_provisional",
@@ -2867,9 +2888,22 @@
             "空手透掷",
             "余势回腕"
           ],
-          "notes": "本轮新绘未生成，以下为已有全身原画筛选、重新登记的构图候选；勿作本轮重绘成品。B 扳手离手，独立投射物不画入人物。",
-          "status": "reference",
-          "anchors": null,
+          "notes": "本轮整身新绘 A/B/C 三关键姿态（高举银钢大扳手蓄势、B 帧空手前伸透掷、余势回腕；扳手离手由独立投射层绘制），中间过渡帧保留可信整身原画补间；已同步实装。",
+          "status": "new",
+          "anchors": [
+            [
+              187,
+              89
+            ],
+            [
+              376,
+              101
+            ],
+            [
+              290,
+              240
+            ]
+          ],
           "sources": null,
           "root": [
             256.0,
@@ -2877,22 +2911,22 @@
           ],
           "bounds": [
             [
-              152,
-              55,
-              347,
-              300
+              151,
+              49,
+              340,
+              299
             ],
             [
-              140,
+              193,
+              54,
+              389,
+              299
+            ],
+            [
+              177,
               58,
-              386,
-              300
-            ],
-            [
-              164,
-              57,
-              348,
-              300
+              339,
+              299
             ]
           ],
           "designApproval": "accepted_provisional",
@@ -2907,8 +2941,8 @@
             "前探压钮",
             "收回机括"
           ],
-          "notes": "本轮新绘未生成，以下为已有全身原画筛选、重新登记的构图候选；勿作本轮重绘成品。仅处理角色手中的部署器。",
-          "status": "reference",
+          "notes": "本轮整身新绘 A/B/C 三关键姿态（摸出机括、前探压钮峰值、收回机括；仅绘手持部署器不绘召唤物），中间过渡帧保留可信整身原画补间；已同步实装。",
+          "status": "new",
           "anchors": null,
           "sources": null,
           "root": [
@@ -2917,22 +2951,22 @@
           ],
           "bounds": [
             [
-              167,
-              56,
-              346,
-              300
-            ],
-            [
-              163,
-              60,
-              395,
-              300
-            ],
-            [
-              170,
+              179,
               57,
-              350,
-              300
+              339,
+              299
+            ],
+            [
+              161,
+              52,
+              362,
+              299
+            ],
+            [
+              191,
+              48,
+              338,
+              299
             ]
           ],
           "designApproval": "accepted_provisional",
@@ -2947,8 +2981,8 @@
             "拧柄部署",
             "松腕归位"
           ],
-          "notes": "本轮新绘未生成，以下为已有全身原画筛选、重新登记的构图候选；勿作本轮重绘成品。用控制摇柄部署炮台；炮台由召唤层绘制。",
-          "status": "reference",
+          "notes": "本轮整身新绘 A/B/C 三关键姿态（扶住摇柄、拧柄部署峰值、松腕归位；炮台由召唤层独立绘制），中间过渡帧保留可信整身原画补间；已同步实装。",
+          "status": "new",
           "anchors": null,
           "sources": null,
           "root": [
@@ -2957,22 +2991,22 @@
           ],
           "bounds": [
             [
-              184,
-              56,
-              347,
-              300
+              182,
+              54,
+              341,
+              299
             ],
             [
-              177,
-              58,
-              386,
-              301
+              172,
+              52,
+              364,
+              299
             ],
             [
-              187,
-              56,
-              355,
-              300
+              182,
+              48,
+              337,
+              299
             ]
           ],
           "designApproval": "accepted_provisional",
@@ -10335,6 +10369,17 @@
         "idle/assets/keys/{gunslinger,axeman}-{basic,skill,ult}.webp",
         "idle/assets/heroes/redraw-abc/{druid,nightwatch,blossom}-{skill,ult}.webp",
         "idle/assets/heroes/redraw-abc/{gunslinger,axeman}-{basic,skill,ult}.webp"
+      ]
+    },
+    "2026-12-29b": {
+      "redrawnHeroes": [
+        "bard",
+        "tinkerer"
+      ],
+      "scope": "Final 2 heroes (bard, tinkerer: 6 action sets = 18 new full-body A/B/C key poses) newly drawn, registered to 512x320 (256,300), and shipped. ALL 18/18 HEROES (53 new + 1 swordsman ult ghost exemption = 54/54) COMPLETE!",
+      "filesUpdated": [
+        "idle/assets/keys/{bard,tinkerer}-{basic,skill,ult}.webp",
+        "idle/assets/heroes/redraw-abc/{bard,tinkerer}-{basic,skill,ult}.webp"
       ]
     }
   },

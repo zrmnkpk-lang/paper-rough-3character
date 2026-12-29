@@ -3,8 +3,16 @@
 const PaperCampRecruit=(()=>{
  const states=new WeakMap();
  const layouts={
-  wide:{pick:[[26,57],[36.5,63],[47,70]],home:[[65,66],[81,64],[85,75],[66,81],[78,82]]},
-  narrow:{pick:[[23,49],[35,59],[46,69]],home:[[63,58],[80,57],[85,70],[63,79],[79,83]]}
+  wide:{
+   pick:[[26,57],[36.5,63],[47,70]],
+   home:[[65,66],[81,64],[85,75],[66,81],[78,82]],
+   homeLeft:[[28,68],[19,63],[36,61],[16,70],[25,57]]
+  },
+  narrow:{
+   pick:[[23,49],[35,59],[46,69]],
+   home:[[63,58],[80,57],[85,70],[63,79],[79,83]],
+   homeLeft:[[37,47],[46,43],[32,51],[43,52],[38,41]]
+  }
  };
  const layout=()=>matchMedia('(max-width:620px) and (orientation:portrait)').matches?layouts.narrow:layouts.wide;
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -56,11 +64,12 @@ const PaperCampRecruit=(()=>{
    c.globalAlpha=(1-p)*.8;c.fillStyle=i%4?'#fa973a':'#ffe1a7';c.fillRect(x,y,1+(i%3)*.5,1+(i%2)*.5);
   }c.globalAlpha=1;
  }
- function show(root,{header,party,offer,hero,late,lead,event,recruit=true}){
-  const names=offer.filter(id=>hero[id]);const {pick:pickSlots,home}=layout();
+ function show(root,{header,party,offer,hero,late,lead,event,recruit=true,squadSide='right',sceneBackground=null,sceneForeground=null}){
+  const names=offer.filter(id=>hero[id]);const lay=layout(),pickSlots=lay.pick,home=squadSide==='left'?lay.homeLeft:lay.home;
   const candidates=names.map((id,i)=>figure(id,hero[id],pickSlots[i]||pickSlots[2],{candidate:true})).join('');
-  const members=party.map((p,i)=>figure(p.id,hero[p.id],home[i],{lead:p.id===lead})).join('');
-  const theme=event?.theme||'default',props=event?.foreground||['assets/popup-pine-left.webp','assets/popup-pine-right.webp'];
+  const members=party.map((p,i)=>figure(p.id,hero[p.id],home[i]||home[home.length-1],{lead:p.id===lead})).join('');
+  const theme=event?.theme||'default',props=sceneForeground||event?.foreground||['assets/popup-pine-left.webp','assets/popup-pine-right.webp'];
+  const bg=sceneBackground||event?.background;
   // All coordinates are roots on the printed meadow, not a sky-layer baseline.
   // Grass begins at 53–56% in the picture; the central cobbled path is kept clear.
   const grove=[
@@ -71,7 +80,7 @@ const PaperCampRecruit=(()=>{
   ];
   const tree=(x,y,h,i)=>'<span class="camp-rooted-tree" style="--tree-x:'+x+'%;--tree-y:'+y+'%;--tree-h:'+h+'%"><img alt="" draggable="false" src="'+esc(props[i])+'"></span>';
   const canopy=theme==='forest'?'<div class="camp-canopy" aria-hidden="true">'+grove.map(v=>tree(...v)).join('')+'</div>':'';
-  root.innerHTML='<section class="camp-recruit'+(recruit?'':' camp-event')+'" data-event-id="'+esc(event?.id||'')+'">'+header+'<div class="camp-book" data-camp-theme="'+esc(theme)+'" aria-label="'+esc(tr('campBookAria'))+'">'+
+  root.innerHTML='<section class="camp-recruit'+(recruit?'':' camp-event')+(squadSide==='left'?' squad-left':'')+'" data-event-id="'+esc(event?.id||'')+'">'+header+'<div class="camp-book" data-camp-theme="'+esc(theme)+'" aria-label="'+esc(tr('campBookAria'))+'">'+
    '<img class="camp-shell" draggable="false" alt="" src="assets/book-open-shell.webp"><div class="camp-leaf" aria-hidden="true"></div>'+canopy+
    '<span class="camp-spotlight" aria-hidden="true"></span><img class="camp-pine camp-pine-left" alt="" src="'+esc(props[0])+'"><img class="camp-pine camp-pine-right" alt="" src="'+esc(props[1])+'">'+
    '<div class="camp-fire" aria-hidden="true">'+rocks+'<canvas width="148" height="122"></canvas></div>'+
@@ -83,7 +92,7 @@ const PaperCampRecruit=(()=>{
    '<div class="camp-candidates" role="group" aria-label="'+esc(tr('campCandidatesAria'))+'" aria-describedby="camp-invitation">'+candidates+'</div>'+
    '</div></section>';
   const scene=root.querySelector('.camp-recruit'), book=scene.querySelector('.camp-book'), fireCanvas=scene.querySelector('canvas');
-  if(event?.background)book.style.setProperty('--event-background','url("'+event.background+'")');
+  if(bg)book.style.setProperty('--event-background','url("'+bg+'")');
   const walk=[...scene.querySelectorAll('.camp-candidate')].map((node,i)=>({node,id:node.dataset.campHero,i,done:false}));
   walk.forEach(o=>preload(o.id));
   const state={scene,book,hero,home,walk,start:performance.now(),joining:false,reduced:reduced()};

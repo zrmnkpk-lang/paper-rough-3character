@@ -3559,15 +3559,15 @@
       "seconds": 0.8,
       "frames": [
         {
-          "source": "approved_A",
+          "source": "new_keypose_20261229b:A",
           "bodyRegistrationOffset": [
             0,
             0
           ],
           "visibleBounds": [
-            197,
-            56,
-            321,
+            194,
+            61,
+            315,
             299
           ]
         },
@@ -3580,21 +3580,21 @@
           "visibleBounds": [
             197,
             57,
-            318,
-            299
+            317,
+            298
           ]
         },
         {
-          "source": "approved_B",
+          "source": "new_keypose_20261229b:B",
           "bodyRegistrationOffset": [
             0,
             0
           ],
           "visibleBounds": [
-            175,
-            66,
-            340,
-            300
+            189,
+            68,
+            336,
+            299
           ]
         },
         {
@@ -3606,20 +3606,20 @@
           "visibleBounds": [
             185,
             68,
-            331,
-            301
+            330,
+            300
           ]
         },
         {
-          "source": "approved_C",
+          "source": "new_keypose_20261229b:C",
           "bodyRegistrationOffset": [
             0,
             0
           ],
           "visibleBounds": [
-            191,
-            56,
-            317,
+            196,
+            60,
+            312,
             299
           ]
         }
@@ -3631,7 +3631,10 @@
         0.285
       ],
       "byteLength": 104038,
-      "sha256": "41a2e498f18323eb4f34ff680a9dbb966f7c7121df06a9e90e46f6eceba5fdbd"
+      "sha256": "9240d255492878de685ef6651e1d1b383546112d235ff7170d343f51e09f04d8",
+      "bytes": 80320,
+      "keyBytes": 48688,
+      "keySha256": "6f22d46de4b3f5a0325504ba2d7b009c7cdf6d4d15f57e67352e7516b40b5cf2"
     },
     {
       "hero": "bard",
@@ -3645,16 +3648,16 @@
       "seconds": 1.2,
       "frames": [
         {
-          "source": "approved_A",
+          "source": "new_keypose_20261229b:A",
           "bodyRegistrationOffset": [
             0,
             0
           ],
           "visibleBounds": [
-            197,
-            58,
-            337,
-            300
+            196,
+            60,
+            311,
+            299
           ]
         },
         {
@@ -3666,8 +3669,8 @@
           "visibleBounds": [
             187,
             54,
-            339,
-            299
+            338,
+            298
           ]
         },
         {
@@ -3679,21 +3682,21 @@
           "visibleBounds": [
             191,
             58,
-            349,
-            300
+            348,
+            299
           ]
         },
         {
-          "source": "approved_B",
+          "source": "new_keypose_20261229b:B",
           "bodyRegistrationOffset": [
             0,
             0
           ],
           "visibleBounds": [
-            177,
-            55,
-            357,
-            301
+            180,
+            64,
+            351,
+            299
           ]
         },
         {
@@ -3706,7 +3709,7 @@
             183,
             55,
             357,
-            300
+            299
           ]
         },
         {
@@ -3718,20 +3721,20 @@
           "visibleBounds": [
             197,
             53,
-            322,
-            299
+            321,
+            298
           ]
         },
         {
-          "source": "approved_C",
+          "source": "new_keypose_20261229b:C",
           "bodyRegistrationOffset": [
             0,
             0
           ],
           "visibleBounds": [
-            191,
-            57,
-            318,
+            196,
+            60,
+            311,
             299
           ]
         }
@@ -3745,7 +3748,10 @@
         0.113
       ],
       "byteLength": 154568,
-      "sha256": "22d3615486e49b5ea40cbfd000cf6f5853e0e34c551798485490a3dad530a847"
+      "sha256": "a168345b97cadb7b5676b0a266625c3e3f8d3fee1f4308745d5c301e0853ed37",
+      "bytes": 116762,
+      "keyBytes": 49406,
+      "keySha256": "b5be27b39ab0a89199f569bb75c4a4d53b1c3009de45a151e27ced451c1fbdad"
     },
     {
       "hero": "bard",
@@ -3759,15 +3765,15 @@
       "seconds": 1.5,
       "frames": [
         {
-          "source": "approved_A",
+          "source": "new_keypose_20261229b:A",
           "bodyRegistrationOffset": [
             0,
             0
           ],
           "visibleBounds": [
-            191,
-            57,
-            314,
+            188,
+            62,
+            329,
             299
           ]
         },
@@ -3780,8 +3786,8 @@
           "visibleBounds": [
             198,
             58,
-            326,
-            300
+            325,
+            299
           ]
         },
         {
@@ -3793,8 +3799,8 @@
           "visibleBounds": [
             194,
             53,
-            314,
-            298
+            313,
+            297
           ]
         },
         {
@@ -3806,20 +3812,20 @@
           "visibleBounds": [
             192,
             57,
-            322,
-            299
+            321,
+            298
           ]
         },
         {
-          "source": "approved_B",
+          "source": "new_keypose_20261229b:B",
           "bodyRegistrationOffset": [
             0,
             0
           ],
           "visibleBounds": [
-            192,
-            55,
-            334,
+            171,
+            69,
+            336,
             299
           ]
         },
@@ -3832,8 +3838,8 @@
           "visibleBounds": [
             198,
             53,
-            324,
-            298
+            323,
+            297
           ]
         },
         {
@@ -3843,23 +3849,23 @@
             0
           ],
           "visibleBounds": [
-            193,
+            192,
             56,
-            322,
-            299
+            321,
+            298
           ]
         },
         {
-          "source": "approved_C",
+          "source": "new_keypose_20261229b:C",
           "bodyRegistrationOffset": [
             0,
             0
           ],
           "visibleBounds": [
             197,
-            56,
-            326,
-            298
+            60,
+            329,
+            299
           ]
         }
       ],
@@ -3873,7 +3879,10 @@
         0.075
       ],
       "byteLength": 167068,
-      "sha256": "d42caf85c9e2ba9e9d7358f9636c5d05af1befb29d90794c8aaf902b8b44b0bc"
+      "sha256": "93574c3bf982e1aaca25bf67c24b0e96361532b0bd27b52ac1a03bce19c612b5",
+      "bytes": 130882,
+      "keyBytes": 50480,
+      "keySha256": "99c2af3276d914c38d31d61a04adfb3637d3cfec687e8f598f5ea6ac95608f8f"
     },
     {
       "hero": "warden",
@@ -5232,16 +5241,16 @@
       "seconds": 0.8,
       "frames": [
         {
-          "source": "approved_A",
+          "source": "new_keypose_20261229b:A",
           "bodyRegistrationOffset": [
             -24,
             0
           ],
           "visibleBounds": [
-            152,
-            55,
-            347,
-            300
+            151,
+            49,
+            340,
+            299
           ]
         },
         {
@@ -5253,21 +5262,21 @@
           "visibleBounds": [
             135,
             57,
-            341,
+            340,
             300
           ]
         },
         {
-          "source": "approved_B",
+          "source": "new_keypose_20261229b:B",
           "bodyRegistrationOffset": [
             -62,
             0
           ],
           "visibleBounds": [
-            139,
-            58,
-            387,
-            300
+            193,
+            54,
+            389,
+            299
           ]
         },
         {
@@ -5278,22 +5287,22 @@
           ],
           "visibleBounds": [
             155,
-            59,
-            366,
-            300
+            58,
+            365,
+            299
           ]
         },
         {
-          "source": "approved_C",
+          "source": "new_keypose_20261229b:C",
           "bodyRegistrationOffset": [
             -32,
             0
           ],
           "visibleBounds": [
-            164,
-            56,
-            348,
-            301
+            177,
+            58,
+            339,
+            299
           ]
         }
       ],
@@ -5304,7 +5313,10 @@
         0.239
       ],
       "byteLength": 164294,
-      "sha256": "ab3599e10df327876f44ac0582248c0f0fa94fef6793d88c9538db1346b927ab"
+      "sha256": "3a3d509d235d85e8b6639fa6e573d734aeb5d9661affa3687c628b67aff019c8",
+      "bytes": 116478,
+      "keyBytes": 65888,
+      "keySha256": "8715bf18d16e17c3f33f850cda68c0a3c0eea7679642369969d8177e08688914"
     },
     {
       "hero": "tinkerer",
@@ -5318,16 +5330,16 @@
       "seconds": 1.2,
       "frames": [
         {
-          "source": "approved_A",
+          "source": "new_keypose_20261229b:A",
           "bodyRegistrationOffset": [
             -34,
             0
           ],
           "visibleBounds": [
-            166,
-            55,
-            346,
-            300
+            179,
+            57,
+            339,
+            299
           ]
         },
         {
@@ -5338,9 +5350,9 @@
           ],
           "visibleBounds": [
             164,
-            55,
-            333,
-            300
+            54,
+            332,
+            299
           ]
         },
         {
@@ -5352,21 +5364,21 @@
           "visibleBounds": [
             166,
             61,
-            388,
-            302
+            387,
+            301
           ]
         },
         {
-          "source": "approved_B",
+          "source": "new_keypose_20261229b:B",
           "bodyRegistrationOffset": [
             -39,
             1
           ],
           "visibleBounds": [
-            162,
-            60,
-            395,
-            301
+            161,
+            52,
+            362,
+            299
           ]
         },
         {
@@ -5379,7 +5391,7 @@
             165,
             57,
             384,
-            301
+            300
           ]
         },
         {
@@ -5392,20 +5404,20 @@
             164,
             54,
             348,
-            301
+            300
           ]
         },
         {
-          "source": "approved_C",
+          "source": "new_keypose_20261229b:C",
           "bodyRegistrationOffset": [
             -23,
             1
           ],
           "visibleBounds": [
-            170,
-            57,
-            350,
-            301
+            191,
+            48,
+            338,
+            299
           ]
         }
       ],
@@ -5418,7 +5430,10 @@
         0.094
       ],
       "byteLength": 230450,
-      "sha256": "90768c6ed467af4d88dfc81729e3df16d6bd01d67429651902ad155f3d6022a5"
+      "sha256": "bcc763a2f67ebcb4fe41b532b921bc3018cd9dbd02d89fe55b43456fdab0b20d",
+      "bytes": 163576,
+      "keyBytes": 61298,
+      "keySha256": "030f40c8008731226077bbdeb3ced4c38556be95c4a4946bdd0af22f2b8ff248"
     },
     {
       "hero": "tinkerer",
@@ -5432,16 +5447,16 @@
       "seconds": 1.5,
       "frames": [
         {
-          "source": "approved_A",
+          "source": "new_keypose_20261229b:A",
           "bodyRegistrationOffset": [
             -15,
             0
           ],
           "visibleBounds": [
-            184,
-            56,
-            347,
-            301
+            182,
+            54,
+            341,
+            299
           ]
         },
         {
@@ -5452,8 +5467,8 @@
           ],
           "visibleBounds": [
             178,
-            55,
-            355,
+            54,
+            354,
             300
           ]
         },
@@ -5466,8 +5481,8 @@
           "visibleBounds": [
             180,
             55,
-            350,
-            300
+            349,
+            299
           ]
         },
         {
@@ -5479,21 +5494,21 @@
           "visibleBounds": [
             181,
             71,
-            375,
-            302
+            374,
+            301
           ]
         },
         {
-          "source": "approved_B",
+          "source": "new_keypose_20261229b:B",
           "bodyRegistrationOffset": [
             -25,
             1
           ],
           "visibleBounds": [
-            176,
-            57,
-            386,
-            301
+            172,
+            52,
+            364,
+            299
           ]
         },
         {
@@ -5505,8 +5520,8 @@
           "visibleBounds": [
             183,
             67,
-            379,
-            301
+            378,
+            300
           ]
         },
         {
@@ -5518,21 +5533,21 @@
           "visibleBounds": [
             181,
             55,
-            361,
+            360,
             299
           ]
         },
         {
-          "source": "approved_C",
+          "source": "new_keypose_20261229b:C",
           "bodyRegistrationOffset": [
             -11,
             0
           ],
           "visibleBounds": [
-            187,
-            56,
-            355,
-            301
+            182,
+            48,
+            337,
+            299
           ]
         }
       ],
@@ -5546,7 +5561,10 @@
         0.091
       ],
       "byteLength": 256608,
-      "sha256": "a5db2a06e80784e873fe5480faa1eba2cb38a043810cf6000f2e54f1517827e1"
+      "sha256": "90ea000987aecbb427a25f107076b15a4f654fee6a7e6fc38730307b550dee6c",
+      "bytes": 188728,
+      "keyBytes": 65416,
+      "keySha256": "89f70dcbf960d26b5b3480ebe95254ddc308afb1f167a26f71b123a742edec3a"
     }
   ],
   "enemyExisting": {
@@ -9169,5 +9187,16 @@
       "tinkerer"
     ],
     "note": "12 new A/B/C keypose sheets (36 poses) drawn and registered to 512x320 (256,300); 16/18 heroes now have all three action keypose sets newly drawn. Only bard and tinkerer (6 sets) remain pending quota reset."
+  },
+  "followup20261229bFinalTwoHeroes": {
+    "heroes": [
+      "bard",
+      "tinkerer"
+    ],
+    "newKeyPoseSheets": 6,
+    "newWholeBodyFrames": 18,
+    "remainingHeroes": [],
+    "allHeroesComplete": true,
+    "note": "Final 2 heroes (bard, tinkerer) completed (6 keypose sheets / 18 poses) and registered to 512x320 (256,300); 18/18 heroes (53 new + 1 swordsman ult special exemption = 54/54) are now 100% complete."
   }
 }

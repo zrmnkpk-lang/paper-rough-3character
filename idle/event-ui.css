@@ -1,26 +1,95 @@
-/* Journey events: warm painted book stage, inked paper choices, merchant shelves. */
+/* Journey events: warm painted book stage, 3D pop-up diorama, inked parchment choices, merchant shelves. */
 .economy-event .camp-book {filter:drop-shadow(0 20px 22px #070a13bd)}
 .economy-event .camp-pine-left{z-index:4}
+.camp-recruit.has-custom-spread .camp-pine,.camp-recruit.has-custom-spread .camp-canopy{display:none}
+.camp-recruit.has-custom-spread .camp-leaf{background-image:linear-gradient(90deg,#12182254,#14202a08 42%,#070c145e 50%,#8899a20c 51%,#15203410 78%,#1216285a),linear-gradient(0deg,#09101858 1%,transparent 48%),var(--event-background)}
+
+/* Left-page party staging for story encounters (party faces right toward the encounter). */
+.camp-recruit.squad-left .camp-fire{left:41%;top:69.5%;width:clamp(60px,11cqw,128px);z-index:72}
+.camp-recruit.squad-left .camp-spotlight{left:34%;top:66%;width:42%;height:34%}
+.camp-recruit.squad-left .camp-crew-label{left:15%;right:auto;top:9.5%;letter-spacing:.22em}
+.camp-recruit.squad-left .camp-ally:nth-child(2n) .camp-body>img{transform:none}
+.camp-recruit.squad-left .camp-ally .camp-body>img{filter:sepia(.1) drop-shadow(2px 0 5px #ffa65770) drop-shadow(0 4px 3px #120c0ec4)}
+
+/* Right-page 3D pop-up diorama stage. */
+.event-diorama{position:absolute;inset:0;z-index:42;pointer-events:none;perspective:1800px;transform-style:preserve-3d;overflow:visible}
+.diorama-piece{position:absolute;left:var(--dx,72%);top:var(--dy,73%);height:var(--dh,48%);z-index:var(--dz,40);transform:translate(-50%,-100%);perspective:1400px;transform-style:preserve-3d}
+.diorama-shadow{position:absolute;left:6%;right:6%;bottom:-1.5%;height:11%;border-radius:50%;background:radial-gradient(ellipse,#09070eb8 0%,#0b091252 48%,transparent 75%);transition:opacity .48s ease var(--ddelay,0s),transform .48s ease var(--ddelay,0s)}
+.diorama-fold{display:block;position:relative;height:100%;transform-origin:50% 98%;transition:transform .76s cubic-bezier(.18,1.24,.34,1) var(--ddelay,0s),opacity .36s ease var(--ddelay,0s)}
+.diorama-fold img{display:block;height:100%;width:auto;max-width:none;object-fit:contain;filter:drop-shadow(-2px 6px 6px #07060cb0)}
+.diorama-npc .diorama-fold img{filter:drop-shadow(-3px 0 6px #ffad5c4a) drop-shadow(0 6px 7px #07060cc8)}
+.diorama-actor{display:block;position:relative;height:100%;transform-origin:50% 97%;animation:diorama-breathe 4.4s ease-in-out infinite;transition:transform .28s cubic-bezier(.22,1.15,.36,1)}
+.diorama-npc.is-talking .diorama-actor{animation:diorama-talk .46s cubic-bezier(.22,1.3,.36,1),diorama-breathe 4.4s ease-in-out .46s infinite}
+.event-diorama[data-focus-option="wager"] .diorama-npc .diorama-actor{transform:rotate(-2.4deg) scale(1.025)}
+.event-diorama[data-focus-option="purchase"] .diorama-npc .diorama-actor{transform:rotate(1.8deg) scale(1.025)}
+.event-diorama[data-focus-option="leave"] .diorama-npc .diorama-actor{transform:translateY(-2px) rotate(.6deg)}
+.event-diorama.is-folded .diorama-fold{transform:rotateX(82deg) scaleY(.14);opacity:0}
+.event-diorama.is-folded .diorama-shadow{opacity:0;transform:scale(.6)}
+.event-diorama.is-folded .diorama-bubble{opacity:0;transform:translateY(10px) rotate(.4deg)}
+
+/* Dynamic lantern glows, interactive item auras & twilight particles. */
+.diorama-light{position:absolute;left:var(--lx);top:var(--ly);width:var(--ls,26%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,#fff2b8c8 0%,#ffb74d7a 30%,#e67c2224 60%,transparent 76%);animation:diorama-flicker 2.8s ease-in-out infinite alternate}
+.diorama-light:nth-of-type(2){animation-delay:-1.3s;animation-duration:3.3s}
+.diorama-aura{position:absolute;left:var(--ax);top:var(--ay);width:var(--as,24%);aspect-ratio:1;transform:translate(-50%,-50%) scale(.82);border-radius:50%;mix-blend-mode:screen;opacity:.42;transition:opacity .26s ease,transform .32s cubic-bezier(.2,1.2,.3,1);animation:diorama-aura-pulse 3.2s ease-in-out infinite alternate}
+.diorama-aura.is-arcane{background:radial-gradient(circle,#e4f6ffe0 0%,#7ec8ff99 34%,#4982d930 62%,transparent 78%)}
+.diorama-aura.is-gold{background:radial-gradient(circle,#fff6c8e0 0%,#ffc95c9e 35%,#d182242e 64%,transparent 78%)}
+.event-diorama[data-focus-option="purchase"] .diorama-aura[data-for-option="purchase"],
+.event-diorama[data-focus-option="wager"] .diorama-aura[data-for-option="wager"]{opacity:1;transform:translate(-50%,-50%) scale(1.38)}
+.diorama-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:55}
+.diorama-mote{position:absolute;left:var(--mx);top:var(--my);width:5px;height:5px;border-radius:50%;opacity:0;animation:diorama-mote var(--mdur,4.8s) ease-in-out var(--md,0s) infinite}
+.diorama-mote.is-gold{background:radial-gradient(circle,#fff6c4,#ffbb48b8 52%,transparent 78%);box-shadow:0 0 8px #ffc554b0}
+.diorama-mote.is-arcane{width:4px;height:4px;background:radial-gradient(circle,#eef9ff,#8fd2ffba 52%,transparent 78%);box-shadow:0 0 8px #7fc8ff99}
+.diorama-burst{position:absolute;left:64%;top:54%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);border-radius:50%;opacity:0;pointer-events:none;z-index:56;mix-blend-mode:screen;background:radial-gradient(circle,#fff4c2cc 0%,#f0b85466 36%,#8cc8ff28 60%,transparent 76%)}
+.event-diorama.is-resolved .diorama-burst{animation:diorama-burst .9s cubic-bezier(.16,.9,.28,1) forwards}
+
+/* Fallback upright cardstock emblem standee for events without bespoke art yet. */
+.diorama-emblem-standee{display:grid;place-items:center;aspect-ratio:3/4;padding:clamp(7px,1cqw,12px);box-sizing:border-box;border-radius:16px 16px 10px 10px;background:#f3e5c5;box-shadow:0 8px 16px #07050cb5,inset 0 0 0 1px #c7a978}
+.diorama-emblem-rim{width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1cqh,12px);padding:clamp(10px,1.4cqw,18px);border-radius:11px 11px 6px 6px;border:1.5px solid #96723e;background:radial-gradient(circle at 50% 35%,#4a382c,#201a1d 76%);color:#fce4ad;text-align:center}
+.diorama-emblem-rim .economy-icon{font-size:clamp(30px,4.4cqw,56px);filter:drop-shadow(0 3px 6px #0009)}
+.diorama-emblem-rim strong{font-size:clamp(13px,1.5cqw,20px);letter-spacing:.04em;color:#ffe6ad;text-shadow:0 2px 3px #000}
+
+/* Book-integrated parchment dialogue bubble on upper-right page. */
+.diorama-bubble{position:absolute;left:47.5%;top:4.5%;width:38%;max-width:420px;z-index:88;box-sizing:border-box;padding:clamp(7px,1.05cqh,12px) clamp(11px,1.35cqw,18px);border-radius:4px 7px 6px 5px;border:1.5px solid #8f6938;outline:1px solid #7d592b5c;outline-offset:-4px;background:linear-gradient(155deg,#f6e8c8 0%,#e6d09f 58%,#cfa96e 100%);box-shadow:inset 0 0 20px #8c63303d,4px 10px 20px #060301bd;color:#2e1708;font-family:Georgia,"Noto Serif CJK SC","Songti SC",serif;transition:opacity .48s ease .18s,transform .52s cubic-bezier(.18,1.18,.34,1) .18s}
+.diorama-bubble.has-npc::after{content:"";position:absolute;left:28%;bottom:-8px;width:14px;height:14px;background:#d6b47a;border-right:1.5px solid #8f6938;border-bottom:1.5px solid #8f6938;transform:rotate(45deg);box-shadow:3px 3px 6px #08040255}
+.diorama-wax{position:absolute;left:-10px;top:-10px;width:24px;height:24px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 32%,#db4839,#961c17 62%,#520b09);border:1.5px solid #ee957c88;box-shadow:0 3px 7px #070301b8,inset 0 0 0 3px transparent,inset 0 0 0 4px #5e110e85,inset 0 2px 3px #ffa48e55}
+.diorama-wax.is-inline{position:relative;left:auto;top:auto;flex:none;width:26px;height:26px}
+.diorama-bubble-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:3px;padding-left:8px}
+.diorama-bubble-head small{font:700 clamp(9px,.9cqw,11px)/1.2 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7e4720}
+.diorama-bubble-head h2{margin:0;font-size:clamp(15px,1.75cqw,24px);font-weight:700;color:#2b1306;text-shadow:0 1px 0 #fff4d880}
+.diorama-bubble-copy{margin:0;padding-left:8px;font-size:clamp(11px,1.16cqw,15px);line-height:1.45;color:#3d2210;text-wrap:pretty}
+
+/* Bottom book-integrated parchment bookmark choice strip (never obscures the open diorama!). */
 .event-panel{position:absolute;z-index:104;box-sizing:border-box;font-family:Georgia,"Noto Serif CJK SC","Songti SC",serif;color:#f7e3b3}
-.event-story-panel{left:10.5%;top:8%;bottom:12%;width:43%;display:flex;flex-direction:column;padding:clamp(10px,1.6cqw,24px);border:1px solid #c5a36a;border-radius:8px;background:radial-gradient(ellipse at 42% 0%,#554133 0,transparent 48%),linear-gradient(140deg,#2d241feF,#151a22f5);box-shadow:0 8px 20px #05070db3,inset 0 0 0 2px #f3c98218,inset 0 0 22px #0008;overflow:auto;scrollbar-width:thin}
-.event-story-glyph{width:clamp(37px,5cqw,65px);height:clamp(37px,5cqw,65px);display:grid;place-items:center;align-self:center;border:1px solid #cda36d;border-radius:50%;background:radial-gradient(circle,#665032,#29231c);box-shadow:0 0 18px #b17a3740,inset 0 0 0 4px #cda36d25}
-.event-story-glyph .economy-icon{font-size:clamp(24px,3cqw,38px)}
-.event-story-heading{text-align:center;margin:5px 0 0}
-.event-story-heading small{font:600 clamp(9px,.95cqw,12px)/1.2 system-ui,sans-serif;letter-spacing:.12em;color:#d6b57e}
-.event-story-heading h2{font-size:clamp(20px,2.15cqw,31px);font-weight:600;margin:4px 0 3px;color:#ffe6ae;text-shadow:0 2px 3px #000}
-.event-story-copy{font-size:clamp(12px,1.32cqw,17px);line-height:1.55;color:#ebd4af;margin:4px 0 10px}
-.event-options{display:flex;flex-direction:column;gap:7px}
-.event-choice{width:100%;display:grid;gap:6px;box-sizing:border-box;align-items:start;text-align:left;padding:8px 10px;border:1px solid #ad8957;border-radius:5px;color:#382619;background:linear-gradient(145deg,#f4e4ba,#d7b98a);box-shadow:inset 0 0 0 2px #8d6b3c29,0 3px 5px #120c08a6;font-family:inherit;line-height:1.3;cursor:pointer;min-height:40px}
-.event-choice strong{font-size:clamp(13px,1.3cqw,18px);font-weight:700;line-height:1.25}.event-choice:hover:not(:disabled),.event-choice:focus-visible{border-color:#ffe5a8;background:#fff2ca;filter:none;outline:2px solid #eccb7a}
-.event-choice:disabled{opacity:.55;filter:grayscale(.5);cursor:not-allowed}.event-choice small{font-size:11px;color:#7f221e}
-.event-tags{display:flex;gap:3px;flex-wrap:wrap}
-.event-tag{font:600 clamp(10px,1cqw,12px)/1.35 system-ui,sans-serif;padding:2px 5px;border-radius:8px;border:1px solid #987b51;background:#e5cea5}
-.event-tag.is-reward{color:#214e36;background:#d8e4c1;border-color:#70906a}.event-tag.is-cost{color:#7b291f;background:#f2d3b9;border-color:#bd826d}.event-tag.is-chance{color:#54346a;background:#e7d5e7;border-color:#a280aa}
-.event-resolution{display:grid;gap:9px;border-top:1px solid #c8a26477;padding-top:9px}
-.event-resolution h3,.event-resolution p{margin:0}.event-resolution h3{font-size:clamp(16px,1.8cqw,24px);color:#ffe3a0}.event-resolution p{font-size:clamp(12px,1.25cqw,16px);line-height:1.45}
-.event-resolution ul{list-style:none;padding:0;margin:0;display:grid;gap:5px}.event-resolution li{display:flex;align-items:center;gap:6px;font-size:clamp(12px,1.2cqw,16px);color:#cce4b6}.event-resolution li.is-cost,.event-resolution li.is-debuff{color:#f6a798}
-.economy-next{min-height:40px;padding:7px 15px;font:700 clamp(12px,1.2cqw,16px)/1.35 Georgia,"Songti SC",serif;letter-spacing:.02em;white-space:normal}
-.economy-story .camp-crew-label{top:40%}
+.event-story-panel{left:9%;right:9%;top:auto;bottom:3.2%;width:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;display:block}
+.event-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:clamp(8px,1.1cqw,16px);align-items:stretch}
+.event-choice{position:relative;width:100%;display:grid;grid-template-rows:auto auto;align-content:center;gap:5px;box-sizing:border-box;text-align:left;padding:clamp(8px,1.1cqh,13px) clamp(11px,1.3cqw,18px) clamp(8px,1.1cqh,13px) clamp(16px,1.8cqw,24px);border:1.5px solid #8f6938;border-radius:4px 7px 6px 5px;color:#2f1708;background:linear-gradient(155deg,#f7ead0 0%,#e6cf9f 58%,#cca86c 100%);box-shadow:inset 0 0 0 2px #7c582928,inset 0 0 18px #8c63302f,0 7px 16px #070301bf;font-family:inherit;line-height:1.25;cursor:pointer;min-height:clamp(54px,9cqh,76px);transform:rotate(var(--card-tilt,0deg));transition:transform .2s cubic-bezier(.2,1.25,.35,1),box-shadow .2s ease,border-color .2s ease,filter .2s ease;touch-action:manipulation}
+.event-choice::before{content:"";position:absolute;left:7px;top:50%;width:6px;height:6px;border-radius:50%;transform:translateY(-50%);background:radial-gradient(circle at 35% 35%,#ffebb0,#a67632);border:1px solid #694518;box-shadow:0 1px 2px #26140870}
+.event-choice strong{font-size:clamp(13px,1.32cqw,18px);font-weight:700;line-height:1.2;color:#2a1306}
+.event-choice:hover:not(:disabled),.event-choice:focus-visible{transform:translateY(-6px) rotate(0deg);border-color:#ffdf95;background:linear-gradient(155deg,#fff5dc 0%,#f0dcaf 62%,#dbb778 100%);box-shadow:inset 0 0 0 2px #a67b3b40,0 0 0 2px #f5cf7b80,0 12px 22px #050201d4;outline:none;z-index:3}
+.event-choice:disabled{opacity:.62;filter:saturate(.55);cursor:not-allowed;transform:none}
+.event-choice small{font:700 clamp(10px,.95cqw,12px)/1.2 system-ui,sans-serif;color:#8a231c}
+.event-tags{display:flex;gap:4px;flex-wrap:wrap}
+.event-tag{font:700 clamp(10px,.96cqw,12px)/1.3 system-ui,sans-serif;padding:2px 6px;border-radius:999px;border:1px solid #96774c;background:#ecd9b3;color:#4a3019}
+.event-tag.is-reward{color:#1c4b31;background:#d6e6be;border-color:#6d8f66}
+.event-tag.is-cost{color:#7f221b;background:#f4d1b8;border-color:#bf7e68}
+.event-tag.is-chance{color:#502d69;background:#e8d3ea;border-color:#9f7aa8}
+
+.event-resolution{display:flex;align-items:center;justify-content:space-between;gap:clamp(10px,1.6cqw,20px);max-width:min(86%,840px);margin:0 auto;padding:clamp(9px,1.2cqh,15px) clamp(14px,1.8cqw,22px);border-radius:5px 8px 7px 6px;border:1.5px solid #8f6938;outline:1px solid #7d592b55;outline-offset:-4px;background:linear-gradient(155deg,#f6e8c8 0%,#e5ce9d 58%,#cca76b 100%);box-shadow:inset 0 0 18px #8c633036,0 9px 22px #060301cc;color:#2c1608}
+.event-res-body{flex:1;min-width:0;display:grid;gap:3px}
+.event-resolution h3,.event-resolution p{margin:0}
+.event-resolution h3{font-size:clamp(13px,1.35cqw,17px);color:#7b3d17;letter-spacing:.05em}
+.event-resolution p{font-size:clamp(12px,1.22cqw,16px);line-height:1.38;color:#2d1608}
+.event-resolution ul{list-style:none;padding:0;margin:2px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.event-resolution li{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font:700 clamp(10px,1.02cqw,13px)/1.3 system-ui,sans-serif;background:#d6e5be;border:1px solid #6e8f66;color:#1b4b30}
+.event-resolution li.is-cost,.event-resolution li.is-debuff{background:#f4d1b8;border-color:#be7c67;color:#7f221b}
+.economy-next{flex:none;min-height:42px;padding:8px 18px;font:700 clamp(12px,1.2cqw,16px)/1.35 Georgia,"Songti SC",serif;letter-spacing:.03em;white-space:nowrap}
+
+@keyframes diorama-breathe{0%,100%{transform:translateY(0) scaleY(1) rotate(0deg)}50%{transform:translateY(-2px) scaleY(1.012) rotate(.45deg)}}
+@keyframes diorama-talk{0%{transform:translateY(0) scale(1)}32%{transform:translateY(-7px) rotate(-1.8deg) scale(1.03)}68%{transform:translateY(-2px) rotate(1.1deg) scale(1.01)}100%{transform:translateY(0) scale(1)}}
+@keyframes diorama-flicker{0%{opacity:.66;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}100%{opacity:.78;transform:translate(-50%,-50%) scale(.98)}}
+@keyframes diorama-aura-pulse{0%{opacity:.32;transform:translate(-50%,-50%) scale(.82)}100%{opacity:.62;transform:translate(-50%,-50%) scale(1.02)}}
+@keyframes diorama-mote{0%{opacity:0;transform:translate(0,14px) scale(.6)}25%{opacity:.85}75%{opacity:.65}100%{opacity:0;transform:translate(10px,-28px) scale(1.1)}}
+@keyframes diorama-burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}30%{opacity:.95}100%{opacity:0;transform:translate(-50%,-50%) scale(1.65)}}
 .economy-shop .camp-fire,.economy-shop .camp-members,.economy-shop .camp-crew-label,.economy-shop .camp-spotlight{display:none}
 .event-shop-panel{left:9%;right:9%;top:6%;bottom:12%;display:grid;grid-template-rows:minmax(0,.95fr) minmax(0,1.05fr) auto;gap:clamp(4px,.9cqh,12px);padding:clamp(8px,1.1cqw,18px);background:radial-gradient(ellipse at 58% 4%,#aa784635,transparent 50%),repeating-linear-gradient(0deg,#7d52301a 0 2px,transparent 2px 12px),linear-gradient(150deg,#3e3027f2,#1e1b1af7);border:1px solid #b79658;border-radius:8px;box-shadow:inset 0 0 0 2px #d5ad692b,0 8px 16px #03070bae;min-height:0}
 .shop-upper{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(5px,1.2cqw,16px);min-height:0}
@@ -81,16 +150,26 @@ body.has-resource-hud .build-popover[data-mode="economy"]{width:min(330px,calc(1
 .resource-confirm{width:100%;min-height:42px}
 @media(max-width:860px), (max-height:560px) { .resource-gold{height:30px;gap:4px}.resource-gold strong{font-size:14px}.resource-entry .economy-icon{font-size:15px} }
 @media(max-width:620px) and (orientation:portrait){
- #app .economy-story{grid-template-rows:auto minmax(590px,1fr) 18px}
+ #app .economy-story{grid-template-rows:auto minmax(620px,1fr) 18px}
  #app .economy-shop{grid-template-rows:auto minmax(760px,1fr) 18px}
- #app .economy-story .camp-book{height:590px;min-height:590px}
+ #app .economy-story .camp-book{height:620px;min-height:620px}
  #app .economy-shop .camp-book{height:760px;min-height:760px}
  .economy-event .camp-callout{display:none}
- .event-story-panel{left:calc(96px + 12px);right:8%;top:4%;bottom:auto;max-height:58%;width:auto;padding:10px}
- .event-story-heading h2{font-size:19px}.event-story-copy{font-size:12px;line-height:1.34}
- .event-story-glyph{width:32px;height:32px}.event-story-glyph .economy-icon{font-size:20px}
- .event-choice{padding:6px;gap:3px}.event-choice strong{font-size:13px}.event-tag{font-size:10px}
- .economy-story .camp-fire{top:77%}.economy-story .camp-crew-label{top:60%}.economy-story .camp-ally{margin-top:11%}
+ .camp-recruit.squad-left .camp-fire{left:49%;top:51.5%;width:15cqw}
+ .camp-recruit.squad-left .camp-crew-label{left:29%;top:22%;font-size:9px}
+ .diorama-piece{top:53%;height:31%}
+ .diorama-npc{left:67%;top:55.5%;height:31%}
+ .diorama-prop{left:82%;top:54%;height:32%}
+ .diorama-bubble{left:108px;right:10px;width:auto;top:2.5%;max-width:none;padding:7px 10px}
+ .diorama-bubble.has-npc::after{left:62%}
+ .diorama-bubble-head h2{font-size:15px}.diorama-bubble-copy{font-size:11px;line-height:1.34}
+ .event-story-panel{left:4%;right:4%;top:auto;bottom:3%;width:auto;max-height:42%;padding:0}
+ .event-options{grid-template-columns:1fr;gap:6px}
+ .event-choice{padding:7px 10px 7px 18px;gap:3px;min-height:44px;transform:none}
+ .event-choice strong{font-size:13px}.event-tag{font-size:10px}
+ .event-resolution{flex-direction:column;align-items:stretch;gap:8px;max-width:none;padding:10px 12px}
+ .diorama-wax.is-inline{display:none}
+ .economy-next{width:100%;min-height:38px}
  .event-shop-panel{left:calc(96px + 10px);right:3%;top:4%;bottom:5%;padding:6px;display:flex;flex-direction:column;gap:6px}
  .shop-upper{display:flex;flex-direction:column;gap:4px}
  .shop-merchant{flex-direction:row;gap:4px;padding:4px;flex-wrap:wrap}
@@ -104,10 +183,13 @@ body.has-resource-hud .build-popover[data-mode="economy"]{width:min(330px,calc(1
 }
 @media (max-height:560px) and (orientation:landscape){
  #app .economy-event.camp-recruit .camp-book{height:80vh;min-height:0;width:calc(100% - 108px);margin-left:94px}
- .event-story-panel{top:4%;bottom:8%;left:8%;width:46%;padding:6px}
- .event-story-glyph{display:none}.event-story-heading{margin:0}.event-story-heading h2{font-size:16px;margin:1px 0}.event-story-copy{font-size:11px;margin:3px 0 6px;line-height:1.25}
- .event-choice{gap:2px;padding:3px 5px;min-height:30px}.event-choice strong{font-size:12px}.event-tag{font-size:9px;padding:1px 3px}
- .event-options{gap:4px}
+ .diorama-bubble{top:3%;left:49%;width:42%;padding:5px 9px}
+ .diorama-bubble-head h2{font-size:13px}.diorama-bubble-copy{font-size:10px;line-height:1.25}
+ .diorama-wax{width:16px;height:16px;left:-6px;top:-6px}
+ .event-story-panel{left:6%;right:6%;top:auto;bottom:2.5%;width:auto;padding:0}
+ .event-options{gap:6px}
+ .event-choice{gap:2px;padding:4px 8px 4px 15px;min-height:36px}.event-choice strong{font-size:11px}.event-tag{font-size:8.5px;padding:1px 4px}
+ .event-resolution{padding:6px 10px;gap:8px}.event-resolution h3{font-size:12px}.event-resolution p{font-size:11px}
  .event-shop-panel{top:3%;bottom:6%;left:6%;right:6%;padding:4px 7px;gap:4px}
  .shop-section{gap:2px}.shop-section h3{font-size:11px}.shop-item{padding:2px;gap:2px}.shop-name{font-size:10px}.shop-rarity,.shop-item-copy{font-size:8px}
  .shop-item-copy{-webkit-line-clamp:1}.shop-price{padding:1px 4px;font-size:9px}
@@ -115,7 +197,7 @@ body.has-resource-hud .build-popover[data-mode="economy"]{width:min(330px,calc(1
  .shop-footer .economy-next{min-height:27px;padding:3px 8px;font-size:11px}.shop-footer>span{font-size:11px}
  .economy-loot{margin:2px auto;font-size:11px;max-width:60%}
 }
-@media(prefers-reduced-motion:reduce){.shop-denied,.resource-trigger,.resource-delta{animation:none}.resource-delta{display:none}.shop-item{transition:none}}
+@media(prefers-reduced-motion:reduce){.shop-denied,.resource-trigger,.resource-delta,.diorama-actor,.diorama-light,.diorama-aura,.diorama-mote,.diorama-burst{animation:none}.resource-delta,.diorama-particles{display:none}.shop-item,.diorama-fold,.diorama-bubble,.diorama-shadow,.event-choice{transition:none}}
 
 
 .economy-icon{display:inline-grid;place-items:center}
@@ -131,14 +213,12 @@ body.has-resource-hud .build-popover[data-mode="economy"]{width:min(330px,calc(1
 .shop-hero-cutout{position:absolute;left:42%;bottom:0;transform:translateX(-50%);height:100%;width:auto;max-width:90%;object-fit:contain;object-position:center bottom;filter:drop-shadow(1px 2px 2px #34261f73)}
 .shop-skill-icon{position:absolute;right:6%;bottom:5%;width:clamp(17px,2.8cqw,36px);aspect-ratio:1;object-fit:contain;border:1px solid #b68f4e;border-radius:50%;background:#302828;box-shadow:0 1px 3px #23180e9c}
 .shop-blessing-items .shop-item{align-self:stretch;grid-template-rows:auto minmax(30px,1fr) auto auto auto}
-.event-story-panel{bottom:auto;max-height:80%}
 @media(max-width:620px) and (orientation:portrait){
- .event-story-panel{left:max(3%,calc(108px - (100vw - 100cqw)/2));right:max(2%,calc(8px - (100vw - 100cqw)/2));max-height:58%;}
  .event-shop-panel{left:max(3%,calc(108px - (100vw - 100cqw)/2));right:max(2%,calc(8px - (100vw - 100cqw)/2));padding-bottom:51px}
  .shop-footer{position:fixed;bottom:max(6px,env(safe-area-inset-bottom));left:110px;right:8px;border:1px solid #b79658;border-radius:7px;box-shadow:0 3px 10px #0b0a08a8;z-index:108;padding:5px 7px;background:#30251ef7}
  .shop-skill-icon{width:22px}
 }
-@media (max-height:560px) and (orientation:landscape){.event-story-panel{max-height:88%}.shop-blessing-items .shop-item{grid-template-rows:auto minmax(20px,1fr) auto auto auto}}
+@media (max-height:560px) and (orientation:landscape){.shop-blessing-items .shop-item{grid-template-rows:auto minmax(20px,1fr) auto auto auto}}
 /* Constrain the shelf grid's intrinsic image size; no item can invade the leave control. */
 .shop-items{grid-template-rows:minmax(0,1fr);overflow:hidden}
 .shop-item{height:100%;box-sizing:border-box}

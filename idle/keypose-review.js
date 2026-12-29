@@ -8,7 +8,7 @@ const data=window.PaperMotionKeys||{},q=new URL(window.__BOARD_URL__||location.h
 if(['boss','enemy'].includes(q.get('side')))side=q.get('side');if(['basic','skill','ult'].includes(q.get('kind')))kind=q.get('kind');if(q.get('hero'))el('search').value=q.get('hero');
 const name=id=>heroNames[id]||PaperEnemies.cards[id]?.name||id;
 // Keep the design master and runtime atlas on the same per-action art revision.
-const assetUrl=src=>/^assets\/keys\/(?:(?:axeman|gunslinger)-(?:basic|skill|ult)|(?:druid|nightwatch|blossom)-(?:skill|ult))\.webp$/.test(src)?src+'?v=abc20261229':/^assets\/keys\/(?:frostmage|hunter|warden)-(?:basic|skill|ult)\.webp$/.test(src)?src+'?v=abc20261228':src;
+const assetUrl=src=>/^assets\/keys\/(?:bard|tinkerer)-(?:basic|skill|ult)\.webp$/.test(src)?src+'?v=abc20261229b':/^assets\/keys\/(?:(?:axeman|gunslinger)-(?:basic|skill|ult)|(?:druid|nightwatch|blossom)-(?:skill|ult))\.webp$/.test(src)?src+'?v=abc20261229':/^assets\/keys\/(?:frostmage|hunter|warden)-(?:basic|skill|ult)\.webp$/.test(src)?src+'?v=abc20261228':src;
 const load=src=>{src=assetUrl(src);if(cache.has(src))return cache.get(src);const im=new Image();const item={im,ready:false};cache.set(src,item);im.onload=()=>{item.ready=true;render()};im.onerror=()=>{item.error=true;render()};im.src=src;return item;};
 function draw(canvas,id,row,i){if(!canvas)return;const ctx=canvas.getContext('2d');ctx.clearRect(0,0,640,320);ctx.save();ctx.translate(320,300);ctx.scale(dir,1);
 if(i===0){
