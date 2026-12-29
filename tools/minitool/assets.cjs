@@ -10,7 +10,11 @@ const os = require('node:os');
 function budget(name) {
   if (name.endsWith('ember-plume-cels.webp') || /^(report\/panel|interface-ui\/dialog\/)/.test(name)) return null;
   if (name.startsWith('heroes/')) {
-    if (/-(?:duo-basic|duo-walk|motion|basic|ult-channel)\./.test(name))
+    // Legacy fallback strips are compressed more aggressively in the mobile
+    // package only; current walk and whole-body redraws keep their budget.
+    if (!name.includes('/redraw') && /-(?:duo-basic|motion|basic)\./.test(name))
+      return {scale: 0.5, quality: 65};
+    if (/(?:-duo-walk|-ult-channel)\./.test(name))
       return {scale: 0.625, quality: 69};
     return {edge: name.includes('portrait') ? 240 : 392, quality: 73};
   }
@@ -22,14 +26,20 @@ function budget(name) {
   // The CSS border-image slices are measured on the original 832 × 1248 frame.
   if (name.startsWith('interface-ui/reward-')) return {edge: 1248, quality: 80};
   if (name.includes('/')) return {edge: /^(report|interface-ui|scenery)\//.test(name) ? 640 : 295, quality: 64};
-  return {edge: /^(desk-bg|book|vista|spread|loading)/.test(name) ? 1280 : 720, quality: 70};
+  return {edge: /^(desk-bg|book|vista|spread|loading)/.test(name) ? 1120 : 680, quality: 66};
 }
 
 module.exports = async function assets(source, dest) {
   const cache = path.join(os.tmpdir(), 'traveler-webp-v1');
   fs.mkdirSync(cache, {recursive:true});
+  // Old enemy key sheets are needed by the workbench, not the player.
+  // Keep every exact runtime atlas, even when the old directory is still used.
+  const enemyMotion = require(path.join(source, '..', 'enemy-motion.js'));
+  const liveEnemySheets = new Set(enemyMotion.ids.flatMap(id =>
+    ['basic','skill','ult'].map(kind => enemyMotion.frame(id,kind,0)?.src?.split('?')[0]?.replace(/^assets\//,''))));
   const queue = fs.readdirSync(source, {recursive:true}).map(p => p.split(path.sep).join('/'))
-    .filter(p => /\.(webp|svg|png)$/.test(p) && !/^(review\/|book-cover-front\.|spread-tavern-floor\.|popup-tavern-walls\.)/.test(p));
+    .filter(p => /\.(webp|svg|png)$/.test(p) && !/^(review\/|releases\/|keys\/|book-cover-front\.|spread-tavern-floor\.|popup-tavern-walls\.)/.test(p))
+    .filter(p => !p.startsWith('enemies/motion/') || liveEnemySheets.has(p));
   const sizes = {};
   async function worker() {
     while (queue.length) {

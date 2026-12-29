@@ -53,6 +53,14 @@ for name in ("minitool","offline"):
                 archive.writestr(entry,file.read_bytes(),zipfile.ZIP_DEFLATED,compresslevel=9)
     with zipfile.ZipFile(target) as archive:
         assert archive.testzip() is None and "index.html" in archive.namelist()
+        if name == "minitool":
+            # Official H5 ZIP preflight limits (MiB), even without external CLI.
+            count = len(archive.infolist())
+            expanded = sum(item.file_size for item in archive.infolist())
+            size = target.stat().st_size
+            print(f"Mini-tool ZIP preflight: {size} compressed bytes, {expanded} expanded bytes, {count} entries.")
+            if not (0 < size <= 10*1024**2 and expanded <= 30*1024**2 and count <= 2000):
+                raise ValueError("Mini-tool ZIP exceeds platform package limits; not released.")
     if name == "minitool":
         check(target)
     data = target.read_bytes()

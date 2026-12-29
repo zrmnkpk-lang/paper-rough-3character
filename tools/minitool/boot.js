@@ -78,8 +78,15 @@
       if (response.errMsg && response.errMsg !== 'getStorage:ok') throw new Error();
       data = response.data === null || response.data === '' ? {} : JSON.parse(response.data);
       if (!data || Array.isArray(data) || typeof data !== 'object') throw new Error();
-      for (const value of Object.values(data)) {
-        if (typeof value !== 'string' || !JSON.parse(value)) throw new Error();
+      // The settings UI stores these two values as strings, not JSON.
+      // Never let a preference hide a valid campaign or bypass its validation.
+      for (const [key,value] of Object.entries(data)) {
+        if (typeof value !== 'string') throw new Error();
+        if (key === 'paper-dawn/language') {
+          if (!['zh','en'].includes(value)) throw new Error();
+        } else if (key === 'paper-dawn/ult-stage-glass') {
+          if (!['on','off'].includes(value)) throw new Error();
+        } else if (!JSON.parse(value)) throw new Error();
       }
     } catch (err) {
       return temporary('读取存档失败。已保护旧进度，本次可试玩，重进后再试。');

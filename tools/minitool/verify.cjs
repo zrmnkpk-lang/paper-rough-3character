@@ -55,6 +55,22 @@ async function smoke(browser, width, height) {
       ])
     ]);
     for(const file of list) assert.ok(file&&fs.existsSync(path.join(folder,file.split('?')[0])),String(file));
+    if(!desktop&&width===390){
+      const invalid=await page.evaluate(async()=>{
+        const all=[...PaperDuo.ids.flatMap(id=>['walk','basic','skill','ult'].map(k=>PaperDuo.frame(id,k,0))),
+          ...PaperEnemyMotion.ids.flatMap(id=>['basic','skill','ult'].map(k=>PaperEnemyMotion.frame(id,k,0)))];
+        const rejected=[];
+        for(const frame of all){
+          if(!frame){rejected.push('missing frame');continue;}
+          const image=new Image();image.src=frame.src;
+          try{await image.decode();}catch(err){rejected.push(frame.src+': decode');continue;}
+          if(!validHeroSheet(frame,image))rejected.push(frame.src+': '+image.naturalWidth+'x'+image.naturalHeight);
+        }
+        return rejected;
+      });
+      assert.deepEqual(invalid,[]);
+      console.log('PASS • all hero and enemy current motion atlases accepted at packaged resolution');
+    }
     await shot(page,'cover'+width);
     await page.locator('.wax-seal-hit').tap();
     await page.waitForTimeout(1120);await shot(page,'story'+width);
@@ -106,6 +122,38 @@ async function smoke(browser, width, height) {
     if(await page.locator('.resource-confirm').isVisible())await page.locator('.resource-confirm').tap();
     assert(await page.evaluate(()=>r.gold)<goldBefore);
     assert.equal(await page.locator('.shop-stamp').count(),1);
+    if(!desktop){
+      // Exercise both real settings controls in the same ZIP, then reopen
+      // against the exact serialized platform-storage snapshot.
+      const snapshot=await page.evaluate(()=>({stage:r.stage,gold:r.gold,relics:r.relics,
+        shelf:r.activeEvent.shopItems.map(item=>({id:item.id,sold:!!item.sold}))}));
+      assert(snapshot.relics.length>0);
+      await cmd('settings');
+      await cmd('set-lang:en');await cmd('ult-glass:off');await cmd('close');
+      const deadline=Date.now()+5000;
+      while(Date.now()<deadline){
+        const saved=JSON.parse(disk||'{}');
+        const run=JSON.parse(saved['paper-dawn/party-v1']||'null');
+        if(saved['paper-dawn/language']==='en'&&saved['paper-dawn/ult-stage-glass']==='off'&&
+          run?.stage===snapshot.stage&&run.gold===snapshot.gold&&
+          run.activeEvent?.shopItems?.filter(item=>item.sold).length===1)break;
+        await page.waitForTimeout(50);
+      }
+      assert.equal(JSON.parse(disk)['paper-dawn/language'],'en');
+      assert.equal(JSON.parse(disk)['paper-dawn/ult-stage-glass'],'off');
+      await page.reload();await page.waitForSelector('.book-cover');
+      assert.equal(await page.evaluate(()=>window.travelerSaveNote),undefined);
+      assert.equal(await page.evaluate(()=>PaperI18n.lang()),'en');
+      await cmd('continue-game');await page.waitForSelector('.event-shop-panel');
+      assert.deepEqual(await page.evaluate(()=>({stage:r.stage,gold:r.gold,relics:r.relics,
+        shelf:r.activeEvent.shopItems.map(item=>({id:item.id,sold:!!item.sold}))})),snapshot);
+      assert.equal(await page.locator('.shop-stamp').count(),1);
+      await cmd('settings');
+      assert.equal(await page.locator('[data-cmd="ult-glass:off"]').getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('[data-cmd="set-lang:en"]').getAttribute('aria-pressed'),'true');
+      await cmd('set-lang:zh');await cmd('ult-glass:on');await cmd('close');
+      console.log(width,'PASS • language, glass setting, page, gold, relic and sold shelf survive reopen');
+    }
     await cmd('shop-leave');await page.waitForSelector('.scene');
     // Test late recruitment and a full hand separately from the normal opening.
     await page.evaluate(()=>{
@@ -157,7 +205,21 @@ async function failureModes(browser) {
   assert.equal(await page.evaluate(()=>window.writes),0);
   assert.match(await page.evaluate(()=>window.travelerSaveNote),/保护/);
   await page.close();
-  console.log('PASS • static startup, script retry, no bridge, corrupt save protection');
+  const inner=await browser.newPage();
+  await inner.addInitScript(()=>{
+    window.writes=0;
+    window.xhs={launchOptions:{miniToolEnv:{buildVersion:9560000}},miniTool:{
+      getStorage:async()=>({data:JSON.stringify({
+        'paper-dawn/language':'en','paper-dawn/ult-stage-glass':'off',
+        'paper-dawn/party-v1':'{broken'
+      }),errMsg:'getStorage:ok'}),setStorage:async()=>{window.writes++;}
+    }};
+  });
+  await inner.goto(url);await inner.waitForSelector('.book-cover');
+  assert.match(await inner.evaluate(()=>window.travelerSaveNote),/保护/);
+  assert.equal(await inner.evaluate(()=>window.writes),0);
+  await inner.close();
+  console.log('PASS • static startup, script retry, no bridge, corrupt outer and inner save protection');
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
