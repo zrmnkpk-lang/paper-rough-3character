@@ -1,9 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{chromium}=require('playwright');
-const D=require('./duo-motion'),ids=['axeman','gunslinger','druid','nightwatch','blossom'],kinds=['basic','skill','ult'],version='abc20261229',needsUpdate=(id,k)=>['axeman','gunslinger'].includes(id)||k!=='basic',previous=process.env.PREVIOUS_ART||__dirname;
+const D=require('./duo-motion'),ids=['axeman','gunslinger','druid','nightwatch','blossom','bard','tinkerer'],kinds=['basic','skill','ult'],version=id=>['bard','tinkerer'].includes(id)?'abc20261229b':'abc20261229',needsUpdate=(id,k)=>['axeman','gunslinger','bard','tinkerer'].includes(id)||k!=='basic',previous=process.env.PREVIOUS_ART||__dirname;
 const oldURLs=ids.flatMap(id=>kinds.filter(k=>needsUpdate(id,k)).flatMap(k=>['assets/heroes/redraw-abc/'+id+'-'+k+'.webp?v=abc1','assets/keys/'+id+'-'+k+'.webp']));
-const newURLs=ids.flatMap(id=>kinds.filter(k=>needsUpdate(id,k)).flatMap(k=>[D.frame(id,k,0).src,'assets/keys/'+id+'-'+k+'.webp?v='+version]));
-assert(newURLs.every(u=>u.endsWith('?v='+version)));
+const newURLs=ids.flatMap(id=>kinds.filter(k=>needsUpdate(id,k)).flatMap(k=>[D.frame(id,k,0).src,'assets/keys/'+id+'-'+k+'.webp?v='+version(id)]));
+assert(newURLs.every(u=>u.endsWith('?v='+version(u.match(/\/([^/]+)-(?:basic|skill|ult)\.webp/)[1]))));
 // The earlier author-approved basic poses and previous 3-hero refresh remain intact.
 for(const id of ['druid','nightwatch','blossom'])assert(D.frame(id,'basic',0).src.endsWith('?v=abc1'));
 for(const id of ['frostmage','hunter','warden'])for(const k of kinds)assert(D.frame(id,k,0).src.endsWith('?v=abc20261228'));
@@ -29,11 +29,11 @@ const srv=http.createServer((req,res)=>{
     const f=p.frameLocator('#board-frame');
     await f.locator('.card').first().waitFor();
     assert.equal(await f.locator('.card').count(),1);
-    assert.match(await f.locator('header').first().textContent(),/动作版本 e327f31/);
+    assert.match(await f.locator('header').first().textContent(),/动作版本 b79b93d/);
     await f.locator('.pose:nth-child(3) canvas').evaluate(c=>new Promise((resolve,reject)=>{let n=0;const check=()=>{const d=c.getContext('2d').getImageData(0,0,640,320).data;let count=0;for(let i=3;i<d.length;i+=4)if(d[i]>100)count++;if(count>3500)resolve();else if(++n>60)reject(Error('blank pose'));else setTimeout(check,50)};check()}));
-    assert.equal(await f.locator('.note a').first().getAttribute('href'),'assets/keys/'+id+'-'+k+'.webp?v='+version);
+    assert.equal(await f.locator('.note a').first().getAttribute('href'),'assets/keys/'+id+'-'+k+'.webp?v='+version(id));
    }
-   await p.goto(base+'workbench.html#motion-hero',{waitUntil:'domcontentloaded'});const f=p.frameLocator('#board-frame');await f.locator('.card').first().waitFor();await f.locator('[data-kind='+k+']').click();assert.match(await f.locator('header').first().textContent(),/动作版本 e327f31/);
+   await p.goto(base+'workbench.html#motion-hero',{waitUntil:'domcontentloaded'});const f=p.frameLocator('#board-frame');await f.locator('.card').first().waitFor();await f.locator('[data-kind='+k+']').click();assert.match(await f.locator('header').first().textContent(),/动作版本 b79b93d/);
    for(const id of ids.filter(id=>needsUpdate(id,k))){const card=f.locator('[data-id='+id+']');await card.scrollIntoViewIfNeeded();assert.match(await card.locator('.twins').textContent(),/历史旧版.*当前实装/);
     const source=D.frame(id,k,0).src;
     // Scrub to a real action frame instead of racing the intersection observer
@@ -50,6 +50,6 @@ const srv=http.createServer((req,res)=>{
    }
   }
   assert(newURLs.every(u=>hits.has(u)),'new atlas or keypose was not requested');
-  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),warm?1440:390);assert.deepEqual(errors,[]);console.log(warm?'returning browser: all 24 versioned assets loaded':'clean mobile: all 24 versioned assets loaded');
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),warm?1440:390);assert.deepEqual(errors,[]);console.log(warm?'returning browser: all 36 versioned assets loaded':'clean mobile: all 36 versioned assets loaded');
  }finally{await b.close()}}}finally{srv.close()}
 })().catch(e=>{console.error(e);srv.close();process.exitCode=1});

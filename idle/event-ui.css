@@ -197,7 +197,7 @@ body.has-resource-hud .build-popover[data-mode="economy"]{width:min(330px,calc(1
  .shop-footer .economy-next{min-height:27px;padding:3px 8px;font-size:11px}.shop-footer>span{font-size:11px}
  .economy-loot{margin:2px auto;font-size:11px;max-width:60%}
 }
-@media(prefers-reduced-motion:reduce){.shop-denied,.resource-trigger,.resource-delta,.diorama-actor,.diorama-light,.diorama-aura,.diorama-mote,.diorama-burst{animation:none}.resource-delta,.diorama-particles{display:none}.shop-item,.diorama-fold,.diorama-bubble,.diorama-shadow,.event-choice{transition:none}}
+@media(prefers-reduced-motion:reduce){.shop-denied,.resource-trigger,.resource-delta,.diorama-actor,.diorama-light,.diorama-aura,.diorama-mote,.event-diorama.is-resolved .diorama-burst,.diorama-burst{animation:none}.resource-delta,.diorama-particles{display:none}.shop-item,.diorama-fold,.diorama-bubble,.diorama-shadow,.event-choice{transition:none}}
 
 
 .economy-icon{display:inline-grid;place-items:center}

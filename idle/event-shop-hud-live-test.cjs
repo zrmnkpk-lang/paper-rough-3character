@@ -27,12 +27,69 @@ async function anchors(page){
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Horizontal overflow');
  return {resource,rail,header};
 }
+async function broker(browser,base,errors){
+ for(const [lang,width,height,touch,reduced] of [
+  ['zh',1440,900,false,false],['en',1440,900,false,true],
+  ['zh',390,844,true,false],['en',390,844,true,true],
+  ['zh',844,390,true,true],['en',844,390,true,false]
+ ]){
+  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:touch,hasTouch:touch,reducedMotion:reduced?'reduce':'no-preference'});
+  page.on('pageerror',e=>errors.push(String(e)));
+  const failed=[];page.on('response',res=>{if(res.status()>=400&&res.url().includes('/assets/event-scenes/twilight-broker'))failed.push(res.url())});
+  try{
+   const visit=gold=>seed(page,base,{stage:2,eventId:'twilight_broker',gold,lang});
+   await visit(40);
+   await ensureVisible(page,'.event-diorama.has-bespoke:not(.is-folded)');
+   assert.equal(await page.locator('.event-choice').count(),3);
+   assert.equal(await page.locator('.diorama-npc').count(),1);
+   assert.equal(await page.locator('.diorama-prop').count(),1);
+   assert.equal(await page.locator('.diorama-bubble h2').textContent(),lang==='en'?'The Twilight Broker':'暮色典当客');
+   const decoded=await page.evaluate(async()=>{
+    const paths=[...document.querySelectorAll('.event-diorama img')].map(img=>img.src);
+    paths.push(getComputedStyle(document.querySelector('.camp-book')).getPropertyValue('--event-background').match(/url\(["']?([^"')]+)["']?\)/)[1]);
+    const info=[];
+    for(const src of paths){const img=new Image();img.src=src;await img.decode();info.push([src,img.naturalWidth,img.naturalHeight]);}
+    return info;
+   });
+   assert.equal(decoded.length,3);assert(decoded.every(([url,w,h])=>url.includes('twilight-broker-')&&w>0&&h>0));
+   await anchors(page);
+   const bubble=await rect(page,'.diorama-bubble'),choice=await rect(page,'.event-story-panel'),hud=await rect(page,'#resource-hud');
+   assert(!overlap(bubble,choice)&&!overlap(bubble,hud)&&!overlap(choice,hud),JSON.stringify({lang,width,bubble,choice,hud}));
+   const purchase=page.locator('[data-cmd="event-option:purchase"]');
+   assert.match(await purchase.textContent(),/40/);
+   if(!touch){
+    await purchase.hover();assert.match(await page.locator('.diorama-bubble-copy').textContent(),lang==='en'?/Forty coins/:/四十枚金币/);
+    const wager=page.locator('[data-cmd="event-option:wager"]');
+    await wager.focus();assert.match(await page.locator('.diorama-bubble-copy').textContent(),lang==='en'?/brass scale/:/天平/);
+   }
+   const activate=locator=>touch?locator.tap():locator.click();
+   await activate(purchase);await ensureVisible(page,'.event-resolution');
+   let run=await state(page);assert.equal(run.gold,0);assert.equal(run.goldStats.spent,40);
+   assert.equal(run.pendingRewards.length,1);assert.equal(run.pendingRewards[0].rarity,'uncommon');
+   const anim=await page.locator('.diorama-burst').evaluate(el=>getComputedStyle(el).animationName);
+   assert.equal(anim,reduced?'none':'diorama-burst',lang+' '+width+' reduced='+reduced);
+   if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,'broker-'+lang+'-'+width+'.png')});
+   await page.reload();await page.locator('[data-cmd="continue-game"]').click();await ensureVisible(page,'.event-resolution');
+   run=await state(page);assert.equal(run.gold,0);assert.equal(run.goldStats.spent,40);assert.equal(run.pendingRewards.length,1);
+   await activate(page.locator('[data-cmd="event-continue"]'));await ensureVisible(page,'.economy-reward-progress');
+   run=await state(page);assert.equal(run.eventRewardProgress.total,1);assert(run.offer.every(o=>o.rarity==='uncommon'));
+   await activate(page.locator('[data-cmd="choose:0"]'));await ensureVisible(page,'.scene');
+   run=await state(page);assert.equal(run.stage,3);assert.equal(run.gold,0);
+   await visit(39);assert(await page.locator('[data-cmd="event-option:purchase"]').isDisabled());assert.equal((await state(page)).gold,39);
+   await activate(page.locator('[data-cmd="event-option:leave"]'));await ensureVisible(page,'.event-resolution');
+   assert.equal((await state(page)).gold,54);assert.deepEqual(failed,[]);
+   console.log('PASS Broker',lang,width+'x'+height,touch?'touch':'mouse',reduced?'reduced':'normal');
+  }finally{await page.close();}
+ }
+}
 (async()=>{
  await new Promise(done=>server.listen(8278,'127.0.0.1',done));
  const pack=process.env.CHROME_PACKAGE?(await import(process.env.CHROME_PACKAGE)).default:null;
  const browser=await playwright.chromium.launch({headless:true,executablePath:pack?await pack.executablePath():process.env.CHROMIUM||process.env.CHROME||'/usr/bin/chromium',args:pack?pack.args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader']});
  const errors=[],base='http://127.0.0.1:8278/idle/';
  try{
+  await broker(browser,base,errors);
+  if(process.env.BROKER_ONLY){assert.deepEqual(errors,[]);return;}
   const desk=await browser.newPage({viewport:{width:1440,height:900}});desk.on('pageerror',e=>errors.push(String(e)));
   await seed(desk,base,{stage:2,eventId:'boulder_trap',gold:150,modifier:false});
   await ensureVisible(desk,'.event-story-panel');assert.equal(await desk.locator('.event-choice').count(),2);await anchors(desk);
