@@ -126,8 +126,10 @@ const PaperEventUI=(()=>{
   }
   return describeOffer(item.offer);
  }
+ // Sold cards are receipts; only available offers use today's discount.
+ const displayedShopPrice=(r,item)=>item.sold&&Number.isSafeInteger(item.paidPrice)&&item.paidPrice>=0?item.paidPrice:Paper.shopPrice(r,item);
  function shopItem(r,item,describeOffer){
-  const d=shopItemDetails(item,describeOffer),price=Paper.shopPrice(r,item),sold=item.sold,empty=item.empty,poor=Number(r.gold||0)<price,tier=item.type==='relic'?'relic':item.rarity||Paper.offerRarity(item.offer||{id:'team',rarity:'common'});
+  const d=shopItemDetails(item,describeOffer),price=displayedShopPrice(r,item),sold=item.sold,empty=item.empty,poor=Number(r.gold||0)<price,tier=item.type==='relic'?'relic':item.rarity||Paper.offerRarity(item.offer||{id:'team',rarity:'common'});
   return '<button type="button" class="shop-item shop-'+esc(tier)+(sold?' is-sold':'')+(empty?' is-empty':'')+(poor?' is-unaffordable':'')+(d.placeholder?' is-placeholder':'')+'" data-cmd="shop-item:'+esc(item.id)+'" data-build-kind="shop" data-shop-id="'+esc(item.id)+'" '+(sold||empty?'disabled ':'')+'aria-label="'+esc(d.name+' '+(sold?word('sold'):empty?word('empty'):price+' '+word('gold')))+'"><span class="shop-rarity">'+esc(d.subtitle||labelTier(tier))+'</span><span class="shop-illustration">'+d.art+'</span><strong class="shop-name">'+esc(d.name)+'</strong><span class="shop-item-copy">'+esc(d.text)+'</span><span class="shop-price">'+(price<item.basePrice?'<del>'+item.basePrice+'</del>':'')+goldIcon+esc(price??'')+'</span>'+(sold?'<span class="shop-stamp">'+esc(word('sold'))+'</span>':'')+'</button>';
  }
  function shop(r,describeOffer){
@@ -193,8 +195,8 @@ const PaperEventUI=(()=>{
   shopMessage(root,'noGold');
  }
  function shopTooltip(r,item,describeOffer,confirm){
-  const d=shopItemDetails(item,describeOffer),price=Paper.shopPrice(r,item);
-  return '<div class="build-pop-head"><span class="build-pop-badge is-blessing">'+(item.type==='relic'?icon(relic(item.relicId)?.icon,item.relicId):icon('✦'))+'</span><div class="build-pop-title"><div class="build-pop-kicker">'+esc(d.subtitle||word('shop'))+'</div><h4>'+esc(d.name)+'</h4></div></div><p class="build-pop-body">'+esc(d.text)+'</p><div class="build-pop-blessing-val"><span>'+esc(word('gold'))+'</span><strong>'+price+'</strong></div>'+(confirm?'<button type="button" class="gold resource-confirm" data-cmd="shop-confirm:'+esc(item.id)+'">'+esc(word('purchase',{n:price}))+'</button>':'');
+  const d=shopItemDetails(item,describeOffer),price=displayedShopPrice(r,item);
+  return '<div class="build-pop-head"><span class="build-pop-badge is-blessing">'+(item.type==='relic'?icon(relic(item.relicId)?.icon,item.relicId):icon('✦'))+'</span><div class="build-pop-title"><div class="build-pop-kicker">'+esc(d.subtitle||word('shop'))+'</div><h4>'+esc(d.name)+'</h4></div></div><p class="build-pop-body">'+esc(d.text)+'</p><div class="build-pop-blessing-val"><span>'+esc(word('gold'))+'</span><strong>'+price+'</strong></div>'+(confirm&&!item.sold&&!item.empty?'<button type="button" class="gold resource-confirm" data-cmd="shop-confirm:'+esc(item.id)+'">'+esc(word('purchase',{n:price}))+'</button>':'');
  }
  function rewardLoot(r){
   const loot=r.lastBattleLoot;if(!loot||r.eventRewardProgress)return '';

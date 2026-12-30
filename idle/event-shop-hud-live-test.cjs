@@ -8,15 +8,15 @@ const rect=async(page,selector)=>page.locator(selector).first().boundingBox();
 const overlap=(a,b)=>a&&b&&a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
 const ensureVisible=async(page,selector)=>{await page.locator(selector).first().waitFor({state:'visible'});};
 const state=page=>page.evaluate(()=>JSON.parse(localStorage.getItem(location.pathname.endsWith('/en.html')?'paper-dawn/party-en-v1':'paper-dawn/party-v1')));
-async function seed(page,base,{stage=14,eventId=null,gold=500,lang='zh',relics=[],modifier=false}={}){
+async function seed(page,base,{stage=14,eventId=null,gold=500,lang='zh',relics=[],modifier=false,enemySeed=20261229}={}){
  await page.goto(base+(lang==='en'?'en.html':'')+'?balance=official');
- await page.evaluate(({stage,eventId,gold,lang,relics,modifier})=>{
+ await page.evaluate(({stage,eventId,gold,lang,relics,modifier,enemySeed})=>{
   const r=Paper.startSquad('paladin',['paladin','ember','hunter']);
-  r.stage=stage;r.phase='event';r.gold=gold;r.enemySeed=20261229;r.relics=relics;r.goldStats={earned:gold,spent:0};
+  r.stage=stage;r.phase='event';r.gold=gold;r.enemySeed=enemySeed;r.relics=relics;r.goldStats={earned:gold,spent:0};
   if(eventId)r.activeEvent={stage,id:eventId,type:'story',resolved:false,chosenOptionId:null,resultSummary:null,shopItems:[]};
   if(modifier)r.modifiers=[{id:'crushed_armor',kind:'debuff',effectType:'allyDamageTakenMult',value:.2,remainingBattles:2,name:{zh:'震伤裂甲',en:'Cracked Armor'},description:{zh:'全队承伤+20%',en:'+20% damage taken'},icon:'⛨',sourceEventId:'boulder_trap'}];
   localStorage.setItem(lang==='en'?'paper-dawn/party-en-v1':'paper-dawn/party-v1',JSON.stringify(r));
- },{stage,eventId,gold,lang,relics,modifier});
+ },{stage,eventId,gold,lang,relics,modifier,enemySeed});
  await page.reload();await page.locator('[data-cmd="continue-game"]').click();
 }
 async function anchors(page){
@@ -26,6 +26,51 @@ async function anchors(page){
  assert(!overlap(resource,header),JSON.stringify({resource,header}));
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Horizontal overflow');
  return {resource,rail,header};
+}
+async function receipts(browser,base,errors){
+ for(const [lang,width,height,touch] of [['en',1440,900,false],['zh',390,844,true]]){
+  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:touch,hasTouch:touch});
+  page.on('pageerror',e=>errors.push(String(e)));
+  try{
+   await page.goto(base+(lang==='en'?'en.html':'')+'?balance=official');
+   if(lang==='en'){
+    await page.locator('[data-cmd="guide"]').click();
+    assert(await page.getByText('Every chapter has a shop; Chapter III has two.',{exact:false}).isVisible());
+    assert.equal(await page.getByText('Other events can currently be continued without a reward.',{exact:false}).count(),0);
+   }
+   await seed(page,base,{stage:14,gold:500,lang,enemySeed:1});
+   await ensureVisible(page,'.event-shop-panel');
+   const card=id=>page.locator('[data-shop-id="'+id+'"]');
+   const price=id=>card(id).locator('.shop-price').textContent();
+   const activate=async id=>{
+    if(touch){
+     await card(id).tap();await ensureVisible(page,'.resource-confirm');
+     await page.locator('.resource-confirm').tap();
+    }else await card(id).click();
+   };
+   assert.equal((await state(page)).activeEvent.shopItems.find(i=>i.id==='relic-0').relicId,'merchant_crest');
+   assert.equal(await price('blessing-0'),'◆50');assert.equal(await price('relic-0'),'◆110');
+   await activate('blessing-0');assert.equal((await state(page)).gold,450);
+   await activate('relic-0');
+   async function verify(){
+    const run=await state(page);
+    assert.equal(run.gold,340);assert.equal(run.goldStats.spent,160);
+    assert(run.relics.includes('merchant_crest'));
+    for(const [id,paid] of [['blessing-0',50],['relic-0',110]]){
+     const item=run.activeEvent.shopItems.find(i=>i.id===id);
+     assert(item.sold);assert.equal(item.paidPrice,paid);assert(await card(id).isDisabled());
+     assert.equal(await price(id),'◆'+paid);
+    }
+    assert.equal(await price('blessing-1'),'50◆43');
+    assert.equal(await page.locator('.shop-stamp').count(),2);
+   }
+   await verify();
+   await page.reload();await page.locator('[data-cmd="continue-game"]').click();await verify();
+   await activate('blessing-1');assert.equal((await state(page)).gold,297);
+   assert.equal(await price('blessing-1'),'50◆43');
+   console.log('PASS Merchant Crest receipt',lang,width+'x'+height,touch?'touch':'mouse');
+  }finally{await page.close();}
+ }
 }
 async function broker(browser,base,errors){
  for(const [lang,width,height,touch,reduced] of [
@@ -88,6 +133,8 @@ async function broker(browser,base,errors){
  const browser=await playwright.chromium.launch({headless:true,executablePath:pack?await pack.executablePath():process.env.CHROMIUM||process.env.CHROME||'/usr/bin/chromium',args:pack?pack.args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader']});
  const errors=[],base='http://127.0.0.1:8278/idle/';
  try{
+  if(!process.env.BROKER_ONLY)await receipts(browser,base,errors);
+  if(process.env.RECEIPT_ONLY){assert.deepEqual(errors,[]);return;}
   await broker(browser,base,errors);
   if(process.env.BROKER_ONLY){assert.deepEqual(errors,[]);return;}
   const desk=await browser.newPage({viewport:{width:1440,height:900}});desk.on('pageerror',e=>errors.push(String(e)));
