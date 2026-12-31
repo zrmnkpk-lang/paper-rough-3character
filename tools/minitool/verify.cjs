@@ -36,6 +36,8 @@ async function smoke(browser, width, height) {
     }};
     for (const name of ['at','flatMap','findLastIndex']) delete Array.prototype[name];
     delete Object.hasOwn; delete Object.fromEntries; delete Element.prototype.replaceChildren;
+    // Simulate these missing legacy APIs, not the entire Chrome 61 runtime.
+    delete window.globalThis; delete String.prototype.replaceAll;
   },desktop);
   const cmd = name=> page.locator('[data-cmd="'+name+'"]').first().tap();
   const stage = ()=>desktop?page.evaluate(()=>JSON.parse(localStorage.getItem('paper-dawn/party-v1'))):JSON.parse(JSON.parse(disk)['paper-dawn/party-v1']);
@@ -43,6 +45,7 @@ async function smoke(browser, width, height) {
     await page.goto(url);
     await page.waitForSelector('.wax-seal-hit');
     console.log(width,'cover',await page.evaluate(()=>[Object.keys(Paper.heroes).length,Paper.stages.length,Object.keys(Paper.enemies.cards).length]));
+    if(!desktop)assert.equal(await page.evaluate(()=>globalThis===window&&Object.keys(PaperMotionRegistrationData).length===18&&typeof String.prototype.replaceAll==='undefined'),true);
     if(!desktop)assert.ok(await page.evaluate(()=>{const b=document.querySelector('.book-cover').getBoundingClientRect();
       return Math.abs(b.top-57)<1 && travelerRect(document.querySelector('.book-cover')).width>travelerRect(document.querySelector('.book-cover')).height;}));
     const list=await page.evaluate(()=>[
@@ -106,6 +109,32 @@ async function smoke(browser, width, height) {
     assert.equal((await stage()).stage,1);assert.equal((await stage()).reports[0].result,'win');
     await page.reload();await cmd('continue-game');await page.waitForSelector('.scene');
     assert.equal(await page.evaluate(()=>r.stage),1);
+    // Newly illustrated encounter in the exact built ZIP, with legacy APIs absent.
+    await page.evaluate(()=>{
+      r=P.startSquad('paladin',['paladin','ember','cleric']);
+      Object.assign(r,{stage:2,wins:2,phase:'event',gold:40,activeEvent:{stage:2,id:'twilight_broker',type:'story',resolved:false,chosenOptionId:null,resultSummary:null,shopItems:[]}});
+      render();
+    });
+    await page.waitForSelector('.event-diorama.has-bespoke:not(.is-folded)');
+    assert.equal(await page.locator('.diorama-bubble h2').textContent(),'暮色典当客');
+    const artwork=await page.evaluate(async()=>{
+      const paths=[...document.querySelectorAll('.event-diorama img')].map(img=>img.src);
+      paths.push(getComputedStyle(document.querySelector('.camp-book')).getPropertyValue('--event-background').match(/url\(["']?([^"')]+)["']?\)/)[1]);
+      const result=[];
+      for(const src of paths){const img=new Image();img.src=src;await img.decode();result.push([src,img.naturalWidth,img.naturalHeight]);}
+      return result;
+    });
+    assert.equal(artwork.length,3);assert(artwork.every(([src,w,h])=>src.includes('twilight-broker-')&&w>0&&h>0));
+    await page.waitForFunction(()=>[...document.querySelectorAll('.diorama-fold,.diorama-bubble')].every(el=>Number(getComputedStyle(el).opacity)>.99));
+    assert.match(await page.locator('.camp-leaf').evaluate(el=>getComputedStyle(el).backgroundImage),/twilight-broker-spread/);
+    await shot(page,'broker'+width);
+    await cmd('event-option:purchase');await page.waitForSelector('.event-resolution');
+    assert.equal((await stage()).gold,0);assert.equal((await stage()).pendingRewards[0].rarity,'uncommon');
+    await page.reload();await cmd('continue-game');await page.waitForSelector('.event-resolution');
+    assert.equal((await stage()).gold,0);assert.equal((await stage()).goldStats.spent,40);
+    await cmd('event-continue');await page.waitForSelector('.economy-reward-progress');
+    await cmd('choose:0');await page.waitForSelector('.scene');assert.equal((await stage()).stage,3);
+    console.log(width,'PASS • Twilight Broker artwork, translated labels, purchase, reload and uncommon reward');
     // Real economy UI and save round-trip on both package targets.
     await page.evaluate(()=>{
       r=P.startSquad('cleric',['cleric','paladin','ember']);

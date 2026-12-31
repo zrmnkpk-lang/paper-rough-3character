@@ -115,6 +115,8 @@
     });
   }
   function compatible() {
+    // Android WebView baseline predates globalThis. The game only has a window realm.
+    if (typeof window.globalThis === "undefined") window.globalThis = window;
     if (!Object.hasOwn) Object.hasOwn = (obj,key) => Object.prototype.hasOwnProperty.call(obj,key);
     if (!Object.fromEntries) Object.fromEntries = entries => {
       const out = {};

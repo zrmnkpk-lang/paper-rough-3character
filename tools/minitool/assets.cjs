@@ -25,6 +25,9 @@ function budget(name) {
     return {edge: name.startsWith('skill-icons') ? 100 : 160, quality: 66};
   // The CSS border-image slices are measured on the original 832 × 1248 frame.
   if (name.startsWith('interface-ui/reward-')) return {edge: 1248, quality: 80};
+  // The new encounter spreads and standees are scene art, not tiny icons.
+  if (/^event-scenes\/twilight-broker-spread\./.test(name)) return {edge: 800, quality: 66};
+  if (/^event-scenes\/twilight-broker-(?:npc|stall)\./.test(name)) return {edge: 480, quality: 68};
   if (name.includes('/')) return {edge: /^(report|interface-ui|scenery)\//.test(name) ? 640 : 295, quality: 64};
   return {edge: /^(desk-bg|book|vista|spread|loading)/.test(name) ? 1120 : 680, quality: 66};
 }

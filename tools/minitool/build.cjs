@@ -36,6 +36,11 @@ function player(source) {
 function playerI18n(source) {
   return source.replace(/<a href="[^"]+\.html(?:#[^"]*)?".*?<\/a>(?: · |。|\.)?/g,'');
 }
+function mobileI18n(source) {
+  // Translate literal placeholders without requiring String.replaceAll (Chrome 85).
+  return replace(playerI18n(source),"s.replaceAll('{'+k+'}',String(v))","s.split('{'+k+'}').join(String(v))")
+    .replaceAll('浏览器','小工具').replaceAll('browser','mini-tool');
+}
 function app(source) {
   source = replace(player(source),/(?:const|let) skillPreview=[\s\S]*?(?=const key=)/,
     'const skillPreview=null,balanceMode=false,autoBalance=false,manualBalance=false,balanceNamespace="";\nconst storyLocal=window.travelerSave,storySession=window.travelerSession;\n');
@@ -97,7 +102,7 @@ async function build() {
   console.log('Build directory:',work);
   offline();
   const source = files('.js').filter(f=>!/^vendor\/|^(stage-engine|stage-shaders|balance-core|skill-live-preview|adventure-bed|game-audio|audio-v1-sprite)\.js$/.test(f))
-    .map(f=>f==='app.js'?app(read(path.join(idle,f))):f==='i18n.js'?playerI18n(read(path.join(idle,f))).replaceAll('浏览器','小工具').replaceAll('browser','mini-tool'):read(path.join(idle,f))).join('\n;\n')
+    .map(f=>f==='app.js'?app(read(path.join(idle,f))):f==='i18n.js'?mobileI18n(read(path.join(idle,f))):read(path.join(idle,f))).join('\n;\n')
     .replace(/<a class="paper-full-preview" [^>]+>/,'<span class="paper-full-preview">')
     .replace('</a>','</span>')
     .replace(/\b(?:window|win)\.localStorage\b/g,'window.travelerSave')
