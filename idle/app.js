@@ -274,11 +274,20 @@ if(readCampaign())bookStage='cover';
  }
 }
 const settingsBtn=()=>'<button type="button" class="plain settings-btn" data-cmd="settings" aria-label="'+L.t('settingsBtnAria')+'" title="'+L.t('settingsBtnTitle')+'">'+settingsCornerSvg+'<span class="settings-face">'+gearSvg+'<span class="settings-label">'+L.t('settingsBtnLabel')+'</span></span></button>';
-const header=(title,subtitle,extra='')=>'<header class="game-header"><div class="header-core"><div class="header-sub-wrap"><span class="header-vine vine-l" aria-hidden="true">'+headerVineSvg('l')+'</span><small>'+subtitle+'</small><span class="header-vine vine-r" aria-hidden="true">'+headerVineSvg('r')+'</span></div><div class="header-banner"><span class="banner-tail tail-l" aria-hidden="true"></span><span class="banner-tail tail-r" aria-hidden="true"></span><div class="header-banner-plate"><span class="swirl-l" aria-hidden="true">'+titleSwirlSvg+'</span><h2>'+title+'</h2><span class="swirl-r" aria-hidden="true">'+titleSwirlSvg+'</span></div></div>'+(extra?'<div class="header-progress-cradle"><span class="curl-l" aria-hidden="true">'+progressCurlSvg+'</span>'+extra+'<span class="curl-r" aria-hidden="true">'+progressCurlSvg+'</span></div>':'')+'</div>'+settingsBtn()+'</header>';
+const header=(title,subtitle,extra='')=>'<header class="game-header"><div class="header-core"><div class="header-sub-wrap"><span class="header-vine vine-l" aria-hidden="true">'+headerVineSvg('l')+'</span><small>'+subtitle+'</small><span class="header-vine vine-r" aria-hidden="true">'+headerVineSvg('r')+'</span></div><div class="header-banner"><span class="banner-tail tail-l" aria-hidden="true"></span><span class="banner-tail tail-r" aria-hidden="true"></span><div class="header-banner-plate"><span class="swirl-l" aria-hidden="true">'+titleSwirlSvg+'</span><h2>'+title+'</h2><span class="swirl-r" aria-hidden="true">'+titleSwirlSvg+'</span></div></div>'+(extra?'<div class="header-progress-cradle'+(extra.includes('role="progressbar"')?' has-stage-progress':'')+'"><span class="curl-l" aria-hidden="true">'+progressCurlSvg+'</span>'+extra+'<span class="curl-r" aria-hidden="true">'+progressCurlSvg+'</span></div>':'')+'</div>'+settingsBtn()+'</header>';
+const progressAttr=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function stageTip(n,eventType,ch,bossSlotId){
+ const stem=L.t('progressStageTip',{n});
+ if(bossSlotId){
+  const slot=P.enemies.bossSlot(ch,bossSlotId),card=slot&&P.enemies.cards[slot.cardId];
+  return stem+L.t('progressBossSuffix')+(card?' · '+enemyTitle(card.id):'')+(slot?.placeholder?' · '+L.t('progressBossPlaceholder',{n:slot.slot}):'');
+ }
+ return stem+(eventType!=='battle'?L.t('progressEventSuffix'):'');
+}
 function stageProgress(st){
- const list=P.stages.filter(x=>x.ch===st.ch),total=list.length,win=3;
- const hasMoreLeft=st.n>win+1,hasMoreRight=st.n+win<total;
- const firstCol=Math.max(0,win-(st.n-1)),lastCol=Math.min(win*2,win+(total-st.n));
+ const list=P.stages.filter(x=>x.ch===st.ch),total=list.length,win=3,regular=total-1;
+ const hasMoreLeft=st.n>win+1,hasMoreRight=st.n+win<regular;
+ const firstCol=Math.max(0,win-(st.n-1)),lastCol=Math.min(win*2,win+(regular-st.n));
  const trackLeft=hasMoreLeft?0:((firstCol+.5)/(win*2+1))*100;
  const trackRight=hasMoreRight?100:((lastCol+.5)/(win*2+1))*100;
  const trackW=Math.max(0,trackRight-trackLeft);
@@ -286,20 +295,23 @@ function stageProgress(st){
  const slots=[];
  for(let d=-win;d<=win;d++){
   const targetN=st.n+d,dist=Math.abs(d);
-  if(targetN<1||targetN>total){
+  if(targetN<1||targetN>regular){
    slots.push('<span class="stage-slot is-empty" aria-hidden="true"></span>');
    continue;
   }
-  const x=list[targetN-1];
-  const special=x.eventType!=='battle';
-  const cls='stage-dot dist-'+dist+(x.n<st.n?' done':x.n===st.n?' now':'')+(x.boss?' is-boss':special?' is-event':'')+(x.eventType==='recruit'?' is-recruit':x.eventType==='shop'?' is-shop':'');
-  const tip=L.t('progressStageTip',{n:x.n})+(x.boss?L.t('progressBossSuffix'):special?(x.eventType==='shop'?' · '+PaperEventUI.word('shop'):L.t(x.eventType==='recruit'?'progressRecruitSuffix':'progressEventSuffix')):'');
-  slots.push('<span class="stage-slot"><span class="'+cls+'" data-stage-n="'+x.n+'" data-event-type="'+x.eventType+'" title="'+tip+'"'+(x.n===st.n?' aria-current="step"':'')+'>'+(x.boss?demonSvg:special?(x.eventType==='recruit'?'+':x.eventType==='shop'?'◆':'✦'):'')+'</span></span>');
+  const x=list[targetN-1],special=x.eventType!=='battle';
+  const cls='stage-dot dist-'+dist+(x.n<st.n?' done':x.n===st.n?' now':'')+(special?' is-event':'');
+  const tip=progressAttr(stageTip(x.n,x.eventType,st.ch));
+  slots.push('<span class="stage-slot"><span class="'+cls+'" data-stage-n="'+x.n+'" data-event-type="'+x.eventType+'" title="'+tip+'" aria-label="'+tip+'"'+(x.n===st.n?' aria-current="step"':'')+'>'+(special?'<img class="event-question-icon" alt="" src="assets/interface-ui/event-question.svg">':'')+'</span></span>');
  }
+ const chosen=P.chapterBoss(r,st.ch),card=P.enemies.cards[chosen.cardId];
+ const bossTip=progressAttr(stageTip(total,'battle',st.ch,chosen.id));
+ const boss='<span class="stage-boss-endpoint" data-boss-ch="'+st.ch+'"><span class="stage-dot is-boss'+(st.boss?' now':'')+'" data-stage-n="'+total+'" data-event-type="battle" data-boss-slot="'+chosen.id+'" data-boss-card="'+card.id+'" title="'+bossTip+'" aria-label="'+bossTip+'"'+(st.boss?' aria-current="step"':'')+'>'+
+  PaperEnemyPortrait.miniature(card,P.enemies.sprite)+(chosen.placeholder?'<b class="boss-slot-index" aria-hidden="true">'+chosen.slot+'</b>':'')+'</span></span>';
  const cls='stage-progress'+(hasMoreLeft?' has-more-left':'')+(hasMoreRight?' has-more-right':'');
  return '<div class="'+cls+'" role="progressbar" aria-label="'+L.t('progressAria')+'" aria-valuemin="1" aria-valuemax="'+total+'" aria-valuenow="'+st.n+'">'+
-  '<span class="progress-track" aria-hidden="true" style="left:'+trackLeft.toFixed(3)+'%;width:'+trackW.toFixed(3)+'%"><i style="width:'+fillPct.toFixed(3)+'%"></i></span>'+
-  '<span class="progress-dots">'+slots.join('')+'</span></div>';
+  '<span class="progress-window"><span class="progress-track" aria-hidden="true" style="left:'+trackLeft.toFixed(3)+'%;width:'+trackW.toFixed(3)+'%"><i style="width:'+fillPct.toFixed(3)+'%"></i></span>'+
+  '<span class="progress-dots">'+slots.join('')+'</span></span>'+boss+'</div>';
 }
 A.addEventListener('error',e=>{
  const el=e.target,src=el.dataset?.fallback;if(!src)return;
@@ -1326,7 +1338,7 @@ function syncBuildHud(){
 window.addEventListener('resize',()=>{if(buildHudVisible())PaperEventUI.layoutResource(r,buildHudEl);if(activeBuildTarget&&buildPopoverEl&&!buildPopoverEl.hidden)positionBuildPopover(activeBuildTarget);},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&buildPopoverEl&&!buildPopoverEl.hidden)hideBuildPopover();});
 function render(opts){
- cancelAnimationFrame(tick);stageCancel();b=null;paused=false;save();
+ cancelAnimationFrame(tick);stageCancel();b=null;paused=false;if(r)P.chapterBoss(r);save();
  if(!r){if(bookStage==='tavern')book(opts);else if(bookStage==='prologue')prologue(opts);else cover()}else if(r.phase==='deploy')showStage();
  else if(r.phase==='end'){Stage?.setScene('finale');Sound?.enter('finale');Stage?.releaseUnused();A.innerHTML='<section class="cards finale"><small>'+L.t('finaleKicker',{total:P.stages.length})+'</small><h1>'+L.t('finaleTitle')+'</h1><p>'+L.t('finaleBody')+'</p><nav class="roster">'+r.party.map(p=>'<span class="bookmark" data-hero="'+p.id+'" aria-label="'+heroName(p.id)+'">'+paperCard(p.id,false)+'</span>').join('')+'</nav>'+reportStrip()+btn('reset',L.t('finaleRestart'),'gold')+'</section>';}
  else cards();
@@ -2725,8 +2737,8 @@ function refreshLocaleUI(){
   if(prog){
    prog.setAttribute('aria-label',L.t('progressAria'));
    prog.querySelectorAll('.stage-dot').forEach(dot=>{
-    const n=Number(dot.dataset.stageN),isBoss=dot.classList.contains('is-boss');
-    dot.title=L.t('progressStageTip',{n})+(isBoss?L.t('progressBossSuffix'):'');
+    const n=Number(dot.dataset.stageN);
+    dot.title=stageTip(n,dot.dataset.eventType,st.ch,dot.dataset.bossSlot);dot.setAttribute('aria-label',dot.title);
    });
   }
   const pbtn=A.querySelector('[data-cmd="pause"]');

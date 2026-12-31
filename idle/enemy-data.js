@@ -1,6 +1,19 @@
 /* Enemy families, cards and encounter composition shared by the game and review page. */
 const PaperEnemies = (() => {
  const chapterSize=20, bosses=['bastion','boss','regent'];
+ // Authoring slots are separate from combat cards. The six unfinished slots
+ // deliberately borrow their chapter's existing boss until design/art arrives.
+ // Keep slot IDs stable when replacing the cardId with a finished boss.
+ const bossPools=Object.freeze(bosses.map((cardId,ch)=>Object.freeze([1,2,3].map(slot=>Object.freeze({
+  id:'ch'+(ch+1)+'-boss-'+slot,ch,slot,cardId,placeholder:slot!==1
+ })))));
+ const bossSlot=(ch,id)=>bossPools[ch]?.find(q=>q.id===id)||null;
+ function chooseBoss(ch,seed){
+  const pool=bossPools[ch];
+  if(!pool)return null;
+  const rng=seeded(((seed??101)^0x426f7373)>>>0,ch);
+  return pool[Math.floor(rng()*pool.length)];
+ }
  const stageGrowth=.013, strongRatio=1.10, chapterRatio=1.20;
  const cards={}, pools=Array.from({length:3},()=>({weak:[[],[]],strong:[[],[]]}));
  // The skill keys are interpreted by the same battle engine as player actions.
@@ -143,8 +156,9 @@ const PaperEnemies = (() => {
  // Boss uses the last regular page multiplier; event pages count toward the curve.
  const multiplier=n=>1+(Math.min(chapterSize-1,n)-1)*stageGrowth;
  const rangedBounds=count=>count<2?[0,0]:[Math.ceil(count/3),Math.floor(count/2)];
- function draw(stage,size,rng=Math.random){
-  const crown=stage.boss?cards[bosses[stage.ch]]:null;
+ function draw(stage,size,rng=Math.random,selection=null){
+  const chosen=bossSlot(stage.ch,selection)||bossPools[stage.ch]?.[0];
+  const crown=stage.boss?cards[chosen.cardId]:null;
   const [lo,hi]=rangedBounds(size+Number(!!crown));
   const far=lo+Math.floor(rng()*(hi-lo+1))-Number(!!crown?.far);
   const out=Array.from({length:size},(_,i)=>{
@@ -170,6 +184,6 @@ const PaperEnemies = (() => {
  // Visual ratios shared by combat and the scale review.
  const bodyRatios=(paladin,blossom)=>({human:paladin,beast:paladin*2/3,flying:blossom,large:paladin*1.25,boss:paladin*1.5});
  const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?enemyart4';
- return {sprite,bodyClass,bodyRatios,cards,pools,bosses,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
+ return {sprite,bodyClass,bodyRatios,cards,pools,bosses,bossPools,bossSlot,chooseBoss,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
 })();
 if(typeof module!=='undefined')module.exports=PaperEnemies;

@@ -234,3 +234,57 @@ body.has-resource-hud .build-popover[data-mode="economy"]{width:min(330px,calc(1
  .economy-event .header-vine,.economy-event .banner-tail,.economy-event .swirl-l,.economy-event .swirl-r{display:none}
  .economy-event .header-progress-cradle{max-width:100%;box-sizing:border-box}
 }
+
+/* Journey progress: one always-visible chapter boss portrait beside the rolling
+   seven regular-page slots. All non-battle pages use the same mystery medallion. */
+.stage-progress{gap:7px;width:clamp(218px,25vw,300px)}
+.progress-window{position:relative;display:block;flex:1 1 0;min-width:0;height:100%}
+.stage-boss-endpoint{position:relative;display:grid;place-items:center;flex:0 0 32px;height:100%;border-left:1px solid #a17b465e;padding-left:6px}
+.stage-boss-endpoint .stage-dot.is-boss{box-sizing:border-box;display:grid;place-items:center;width:30px;height:30px;overflow:visible}
+.stage-boss-endpoint .stage-dot.is-boss.now{width:34px;height:34px}
+.stage-boss-endpoint .paper-mini{width:100%;height:100%;border-radius:50%;overflow:hidden}
+.stage-boss-endpoint .paper-mini::after{background-image:none;box-shadow:none}
+.boss-slot-index{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;display:grid;place-items:center;border-radius:50%;background:#302536;border:1px solid #d8ad72;color:#ffe1a6;font:700 9px/1 Georgia,serif;z-index:2}
+.stage-dot.is-event{background:#2e293d;border-color:#bda16e;display:grid;place-items:center;box-sizing:border-box}
+.stage-dot.is-event .event-question-icon{display:block;width:100%;height:100%;object-fit:contain}
+.stage-dot.is-event.done{opacity:.85;border-color:#e2bd76;box-shadow:0 0 5px #e8b76366}
+.stage-dot.is-event.now{outline:1px solid #fce0a8;outline-offset:2px;border-color:#fff3ce;background:#4e3c36}
+@media(max-aspect-ratio:1/1){
+ .stage-progress{width:min(58vw,216px);gap:4px}
+ .stage-boss-endpoint{flex-basis:26px;padding-left:4px}
+ .stage-boss-endpoint .stage-dot.is-boss{width:24px;height:24px}
+ .stage-boss-endpoint .stage-dot.is-boss.now{width:28px;height:28px}
+}
+@media(max-height:560px) and (min-aspect-ratio:1/1){
+ .game-header .header-progress-cradle .stage-progress{width:166px;height:22px;gap:4px}
+ .stage-boss-endpoint{flex-basis:24px;padding-left:3px}
+ .stage-boss-endpoint .stage-dot.is-boss{width:22px;height:22px}
+ .stage-boss-endpoint .stage-dot.is-boss.now{width:24px;height:24px}
+ .boss-slot-index{width:10px;height:10px;font-size:8px}
+}
+.stage-dot.is-event:not(.now){width:17px;height:17px;opacity:1}
+.stage-dot.is-event.now{width:21px;height:21px}
+@media(max-aspect-ratio:1/1){
+ .stage-dot.is-event:not(.now){width:14px;height:14px}
+ .stage-dot.is-event.now{width:18px;height:18px}
+}
+@media(max-height:560px) and (min-aspect-ratio:1/1){
+ .game-header .stage-dot.is-event:not(.now){width:13px;height:13px}
+ .game-header .stage-dot.is-event.now{width:16px;height:16px}
+}
+/* The previous compact landscape mode hid progression entirely. Keep the
+   chapter portrait and question nodes visible on short phones as well. */
+@media(orientation:landscape) and (max-width:690px){
+ .game-header .header-progress-cradle.has-stage-progress{display:inline-flex;padding:2px 3px;gap:0}
+ .game-header .header-progress-cradle.has-stage-progress .stage-progress{width:119px;height:21px;gap:2px}
+ .game-header .header-progress-cradle.has-stage-progress .stage-boss-endpoint{flex-basis:22px;padding-left:2px}
+ .game-header .header-progress-cradle.has-stage-progress .stage-dot{max-width:10px;max-height:10px}
+ .game-header .header-progress-cradle.has-stage-progress .stage-dot.now{max-width:13px;max-height:13px}
+ .game-header .header-progress-cradle.has-stage-progress .stage-dot.is-event{width:12px;height:12px;max-width:12px;max-height:12px}
+ .game-header .header-progress-cradle.has-stage-progress .stage-dot.is-boss{max-width:22px;max-height:22px}
+}
+@media(orientation:landscape) and (max-width:690px){
+ .game-header .header-core{position:relative}
+ .game-header .header-progress-cradle.has-stage-progress{position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:3}
+ .game-header .header-progress-cradle.has-stage-progress .stage-progress{width:145px}
+}

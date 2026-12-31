@@ -159,6 +159,28 @@ const Paper = (() => {
   }
   u.x=px;u.y=py;
  }
+ // Only the active chapter is drawn; completed chapters retain their saved
+ // slots and future chapters stay undecided until the transition.
+ function chapterBoss(r,ch=stages[r.stage]?.ch){
+  if(!r||!enemies.bossPools[ch])return null;
+  if(!Array.isArray(r.bossChoices))r.bossChoices=Array(chapters.length).fill(null);
+  const current=enemies.bossSlot(ch,r.bossChoices[ch]);
+  if(current)return current;
+  const chosen=enemies.chooseBoss(ch,r.enemySeed);
+  r.bossChoices[ch]=chosen.id;
+  return chosen;
+ }
+ function migrateBossChoices(r){
+  const ch=stages[r.stage]?.ch;
+  if(ch==null)return;
+  const legacy=!Array.isArray(r.bossChoices);
+  if(legacy)r.bossChoices=Array(chapters.length).fill(null);
+  // Old saves had fixed bosses. Preserve all reached chapters in those saves,
+  // including a fight or reward at the chapter end. New runs roll immediately.
+  for(let i=0;i<ch;i++)if(!enemies.bossSlot(i,r.bossChoices[i]))r.bossChoices[i]=enemies.bossPools[i][0].id;
+  if(legacy)r.bossChoices[ch]=enemies.bossPools[ch][0].id;
+  chapterBoss(r,ch);
+ }
  // Preserve completed chapters, active reward choices and already recruited allies.
  function migrate(r){
   if(!r||!Number.isInteger(r.stage)||!Array.isArray(r.party))return r;
@@ -196,6 +218,7 @@ const Paper = (() => {
   }
   r.blessingVersion=1;r.healthVersion=healthVersion;r.captainRedesignVersion=1;r.mechVersion=1;
   const finish=()=>{
+   migrateBossChoices(r);
    if(oldRewards&&r.phase==='reward'&&stages[r.stage]?.boss){
     if(r.stage===stages.length-1){r.phase='end';r.offer=[]}
     else if(r.party.length&&r.party.every(p=>heroes[p.id]&&Array.isArray(p.skills))) {
@@ -265,7 +288,7 @@ const Paper = (() => {
  }
  const seedForRun=()=>Math.floor(Math.random()*4294967296);
  const isLate=r=>r.party.length===4&&r.phase==='recruit';
- function run(lead,excluded=[]){return initEconomy({campaign:4,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,effectiveSkillRewardVersion:2,blessingVersion:1,healthVersion,captainRedesignVersion:1,mechVersion:1,stage:0,phase:'recruit',offer:[],wins:0});}
+ function run(lead,excluded=[]){const r=initEconomy({campaign:4,skillProgressionVersion:1,enemySeed:seedForRun(),lead,party:[],excluded:[...new Set((excluded||[]).filter(id=>heroes[id]&&id!==lead))],attributeBoost:blessings.map(()=>0),rewardTierVersion:1,effectiveSkillRewardVersion:2,blessingVersion:1,healthVersion,captainRedesignVersion:1,mechVersion:1,stage:0,phase:'recruit',offer:[],wins:0});chapterBoss(r,0);return r;}
  const mechStat=p=>p.id==='tinkerer'?1+mech.ascension[heroBudget.level(p.skills?.[0])]:1;
  const maxHP=(r,p)=>{
   const melee=meleeRoster.has(p.id);
@@ -522,6 +545,7 @@ const Paper = (() => {
  function enterPage(r,rng){
   r.offer=[];r.activeEvent=null;r.pendingRewards=[];r.eventRewardProgress=null;
   const st=stages[r.stage];
+  chapterBoss(r,st.ch);
   if(st.eventType==='battle'){r.phase='deploy';return}
   const event=eventDefinitions[st.eventId];
   if(event.type==='recruit'&&r.party.length<5&&r.party.length<=event.requiredParty){
@@ -625,7 +649,7 @@ const Paper = (() => {
     damage:u.stats.damage,healing:u.stats.healing,hpLost:u.stats.hpLost,shieldLost:u.stats.shieldLost}));
   // Spawned bodies are not roster entries, but their damage belongs to their creator.
   for(const q of b.units)if(q.summon&&rows[q.ownerKey])rows[q.ownerKey].damage+=q.stats.damage;
-  return {stage:b.stage,result:b.result,time:Math.round(b.time*10)/10,rows};
+  return {stage:b.stage,...(b.bossSlotId?{bossSlotId:b.bossSlotId}:{}),result:b.result,time:Math.round(b.time*10)/10,rows};
  }
  function battle(r,{preview=false,skipCaptainOpening=false}={}){
   repairPartyCells(r);
@@ -650,7 +674,8 @@ const Paper = (() => {
    // Opening bonuses are granted afresh only when combat starts, never on the formation screen.
   }
   const occupiedEnemy=new Set(), rng=enemies.seeded(r.enemySeed??101,s);
-  const roll=enemies.draw(st,r.party.length,rng);
+  const chosenBoss=chapterBoss(r,st.ch);
+  const roll=enemies.draw(st,r.party.length,rng,chosenBoss.id);
   const combatRng=enemies.seeded((r.enemySeed??101)+9363,s);
   const brewRng=enemies.seeded((r.enemySeed??101)+23197,s);
   const bottleTargetsRng=enemies.seeded((r.enemySeed??101)+27821,s);
@@ -663,7 +688,8 @@ const Paper = (() => {
    const line=lines[((card.far?far++:close++)+s)%lines.length];
    const cell=nearestFree(deployCells.find(q=>!q.ally&&q.row===line&&q.depth===(card.far?0:1)).id,false,occupiedEnemy);
    occupiedEnemy.add(cell);
-   spawn(card.id,false,cell,card.hp*scale,card.power*scale,card.delay,card.reach,card.tier==='boss');
+   const u=spawn(card.id,false,cell,card.hp*scale,card.power*scale,card.delay,card.reach,card.tier==='boss');
+   if(card.tier==='boss')u.bossSlotId=chosenBoss.id;
   }
   const alive=side=>units.filter(q=>q.ally===side&&q.hp>0);
   const members=side=>alive(side).filter(q=>!q.summon);
@@ -2091,8 +2117,8 @@ const Paper = (() => {
    }
    if(!alive(false).length)result='win';else if(!members(true).length||t>=90)result='loss';
   }
-  return {stage:s,units,step,events,get time(){return t},get result(){return result}};
+  return {stage:s,bossSlotId:st.boss?chosenBoss.id:null,units,step,events,get time(){return t},get result(){return result}};
  }
- return {eventPages,eventDefinitions,eventCatalog,relicCatalog,ensureEvent,chooseEventOption,completeEvent,buyShopItem,leaveShop,shopPrice,relicValue,modifierValue,fullBoardReach,enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,blessings,skillCap,rewardTiers,rewardOdds,offerRarity,boostValue,blessingDelta,attributeUnits,drawRewards,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,heroStats,pos,cells,isAllyCell,insideArena,arena};
+ return {eventPages,eventDefinitions,eventCatalog,relicCatalog,chapterBoss,ensureEvent,chooseEventOption,completeEvent,buyShopItem,leaveShop,shopPrice,relicValue,modifierValue,fullBoardReach,enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,blessings,skillCap,rewardTiers,rewardOdds,offerRarity,boostValue,blessingDelta,attributeUnits,drawRewards,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,heroStats,pos,cells,isAllyCell,insideArena,arena};
 })();
 if(typeof module!=='undefined')module.exports=Paper;
