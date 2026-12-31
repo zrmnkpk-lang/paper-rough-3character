@@ -99,6 +99,37 @@ A.equal(selected.size,3);
  near(debuff.direct,base.direct*.8);near(debuff.dot,base.dot*.8);
 }
 {
+ // Ember's burn derives from a successful hit; Corrosion must not apply
+ // once in that captured damage and again to every subsequent DOT packet.
+ function emberBurn(beforeStacks,afterStacks){
+  const {boss,party,adds,step,curse}=scene({roster:['paladin','ember','cleric']}),u=party.find(q=>q.id==='ember'),mob=adds[0];
+  party.filter(q=>q!==u).forEach(q=>q.hp=0);
+  for(let i=0;i<beforeStacks;i++)A.ok(curse());
+  Object.assign(u,{x:2.61,y:3.7,power:100,cd:0,skill:1000,rage:0});
+  Object.assign(mob,{x:2.61,y:3.5});
+  const first=step(.05);u.cd=1000;
+  A.ok(first.some(e=>e.kind==='basic'&&e.u===u.key));
+  let events=[...first];
+  for(let i=0;i<100&&!events.some(e=>e.kind==='burn'&&e.u===u.key)&&u.hp&&mob.hp;i++){
+   events.push(...step(.05));
+   if(events.some(e=>e.kind==='burn'&&e.u===u.key))break;
+   if(events.some(e=>e.kind==='hit'&&e.dot&&e.u===u.key))break;
+  }
+  const ignition=events.find(e=>e.kind==='burn'&&e.u===u.key&&e.v===mob.key);
+  A.ok(ignition,'Ember must ignite the target through a real basic');
+  const hit=events.find(e=>e.kind==='hit'&&!e.dot&&e.u===u.key&&e.v===mob.key);
+  A.ok(hit);
+  near(-hit.delta,100*(1-.1*beforeStacks));
+  if(afterStacks){const c=curse();A.ok(c);A.equal(c.stacks,beforeStacks+afterStacks);}
+  events.push(...step(2.1));
+  // The first one-second tick must not occur during the additional cast.
+  const ticks=events.filter(e=>e.kind==='hit'&&e.dot&&e.u===u.key&&e.v===mob.key);
+  A.equal(ticks.length,2);
+  for(const e of ticks)near(-e.delta,55*(1-.1*(beforeStacks+afterStacks)));
+ }
+ emberBurn(0,0);emberBurn(2,0);emberBurn(1,1);emberBurn(0,1);
+}
+{
  // Corrosion is not part of the normal cleanse registry. Force a
  // separately dispellable stun and use the actual rank-5 Cleric ability.
  const {boss,party,b,step,curse}=scene({roster:['swordsman','cleric','paladin']});
@@ -138,4 +169,4 @@ for(const how of ['sleep','death','windup']){
  if(how!=='windup')A.ok(control.some(e=>e.kind==='bishopMoonEnd'&&e.reason==='interrupted'));
  boss.cd=1000;const rest=step(9);A.ok(!rest.some(e=>e.kind==='bishopMoonTick'||e.kind==='bishopMoonStart'));A.equal(boss.bishopMoon,undefined);
 }
-console.log('Bishop: fixed Ch.II stats, received healing including relic -35%, unchanged shield, random global curse, permanent stack/cap/DoT/cleanse, eight 80→140% global ticks plus stack bonus, exact interruption verified.');
+console.log('Bishop: fixed Ch.II stats, received healing including relic -35%, unchanged shield, random global curse, permanent stack/cap/DoT/cleanse, single Corrosion per derived Ember burn tick, eight 80→140% global ticks plus stack bonus, exact interruption verified.');

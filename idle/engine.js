@@ -1027,7 +1027,8 @@ const Paper = (() => {
    if(!v?.hp||v.immune>t||v.swordFlurry||!(x>0))return 0;
    // Corrosion is an independent outgoing modifier, including fixed damage,
    // detached DOTs, retaliation and skills. It never changes healing/shield.
-   x*=corruptionFactor(u);if(!(x>0))return 0;
+   const corrosion=corruptionFactor(u);
+   x*=corrosion;if(!(x>0))return 0;
    const targeted=u!==v&&hostility(u,v);
    const stealth=heroBudget.duo.stealthRate((v.stealthUntil||0)-t);
    const dodge=!undodgeable&&targeted&&v.ally?Math.min(1,stealth+(v.id==='warden'?heroBudget.duo.dodge[level(v.skills[0])]:0)):0;
@@ -1080,7 +1081,10 @@ const Paper = (() => {
      if(is5(u.skills[0]))timed('rageSuppressed',u,v,until,wind.rageSuppression);
      emit('attackSlow',u,v,0,0,{until,fresh,strength:wind.attackSlow[level(u.skills[0])],projectileResolved});
     }
-    if(v.hp&&u.ally&&u.id==='ember'&&targeted&&!dot&&!reflect&&v.hp>0)burn(u,v,dealt);
+    // The hit already includes outgoing Corrosion. Remove that modifier
+    // from Ember's captured burn basis so each later tick applies its own
+    // current factor exactly once (including any new stacks).
+    if(v.hp&&u.ally&&u.id==='ember'&&targeted&&!dot&&!reflect&&v.hp>0)burn(u,v,dealt/corrosion);
     if(targeted&&!dot&&!reflect&&!u.ally&&!enemies.cards[u.id]?.far&&u.hp&&v.thorns>t&&v.thornEffect){
      const th=v.thornEffect;emit('thorns-hit',v,u);damage(th.source,u,th.amount,{reflect:true,projectileResolved:true});
     }
