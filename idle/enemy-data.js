@@ -1,5 +1,8 @@
 /* Enemy families, cards and encounter composition shared by the game and review page. */
 const PaperEnemies = (() => {
+ // Fixed authoring reference, not the party's equipment or rolled stats.
+ const bossStandards=Object.freeze({heroHP:1050,heroATK:35,chapterOneMultiplier:2,
+  chapterMultipliers:Object.freeze([1,1.25,1.5]),skillReferenceLevels:Object.freeze([1,3,5])});
  const chapterSize=20, bosses=['bastion','boss','regent'];
  // Authoring slots are separate from combat cards. The six unfinished slots
  // deliberately borrow their chapter's existing boss until design/art arrives.
@@ -135,12 +138,25 @@ const PaperEnemies = (() => {
   pools[ch][q.tier][+far].push(q);
  }));
  [
-  ['bastion','城门卫长',false,780,24,'镇门架盾/guard','封街镇砸/cleave'],
+  
   ['boss','暮月主教',true,1182,36,'月相封足/stun','暮月圣判/reckoning'],
   ['regent','辉日摄政王',true,1776,54,'王权蚀印/break','余烬加冕/seal']
- ].forEach(([id,name,far,hp,power,skill,ult],ch)=>{
+ ].forEach(([id,name,far,hp,power,skill,ult])=>{
+  const ch=bosses.indexOf(id);
   cards[id]={id,name,art:id,design:skin[id],model:skin[id],ch,tier:'boss',far,hp,power,delay:1.4,reach:far?3.5:1.24,skill:read(skill,true),ult:read(ult)};
  });
+ // Other, as-yet unspecified, chapter bosses retain their live kits and balance.
+ cards.bastion={id:'bastion',name:'城门卫队长',art:'bastion',design:skin.bastion,model:skin.bastion,ch:0,
+  tier:'boss',far:false,hp:bossStandards.heroHP*bossStandards.chapterOneMultiplier,power:bossStandards.heroATK*bossStandards.chapterOneMultiplier,
+  fixedChapterStats:true,skillReferenceLevel:bossStandards.skillReferenceLevels[0],delay:1.4,reach:1.24,
+  passive:{title:'援护',kind:'bastionGuard',radius:2,reduction:.2,transfer:.2,
+   detail:'自身受到的伤害降低20%；替自身半径2内的友军承担20%所受伤害。'},
+  skill:{title:'盾击',kind:'bastionSlam',value:2,radius:2,seconds:2,cooldown:12,every:0,
+   shieldPerHit:1,shieldSeconds:6,
+   detail:'震击半径2内的敌人：各造成200%攻击力伤害并眩晕2秒。每命中一名敌人获得100%攻击力的护盾，持续6秒，可叠加。冷却12秒。'},
+  ult:{title:'甲盾冲击',kind:'bastionCharge',value:3,radius:1.6,seconds:3,charges:3,pause:.5,speedMultiplier:3,every:0,
+   detail:'举起巨盾，以3倍移动速度向最远敌人冲锋3次。每段对沿途半径1.6内的敌人造成300%攻击力伤害并眩晕3秒；每段结束停顿0.5秒，再重新选敌。'}
+ };
  // Price prevented attacks against the documented reference hero, in this
  // caster's own base attack units. Preset at authoring; live HP, recipient
  // power, stage scaling and number of surviving targets never change the rate.
@@ -184,6 +200,6 @@ const PaperEnemies = (() => {
  // Visual ratios shared by combat and the scale review.
  const bodyRatios=(paladin,blossom)=>({human:paladin,beast:paladin*2/3,flying:blossom,large:paladin*1.25,boss:paladin*1.5});
  const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?enemyart4';
- return {sprite,bodyClass,bodyRatios,cards,pools,bosses,bossPools,bossSlot,chooseBoss,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
+ return {sprite,bodyClass,bodyRatios,cards,pools,bossStandards,bosses,bossPools,bossSlot,chooseBoss,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
 })();
 if(typeof module!=='undefined')module.exports=PaperEnemies;

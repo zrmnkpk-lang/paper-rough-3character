@@ -6,7 +6,7 @@ assert.equal(Object.keys(E.cards).length,51);
 assert.equal(new Set(Object.values(E.cards).map(c=>E.sprite(c))).size,51);
 assert.equal(P.stages.length,60);
 assert.deepEqual(E.bosses,['bastion','boss','regent']);
-assert.deepEqual(E.bosses.map(id=>[E.cards[id].ch,E.cards[id].far,E.cards[id].hp,E.cards[id].power]),[[0,false,780,24],[1,true,1182,36],[2,true,1776,54]]);
+assert.deepEqual(E.bosses.map(id=>[E.cards[id].ch,E.cards[id].far,E.cards[id].hp,E.cards[id].power]),[[0,false,2100,70],[1,true,1182,36],[2,true,1776,54]]);
 assert.equal(E.cards.knight.ch,1);assert.equal(E.cards.knight.tier,'weak');
 assert.deepEqual(E.pools[0].weak[0].map(q=>q.id),['lantern-guard','hound','briarling','rootstalker']);
 assert.equal(E.pools[1].weak[0][0].id,'knight');
@@ -54,7 +54,7 @@ for(let stage=0;stage<P.stages.length;stage++){
  const before=P.battle(r,{preview:true}).units.filter(q=>!q.ally);
  const after=P.battle(JSON.parse(JSON.stringify(r))).units.filter(q=>!q.ally);
  assert.deepEqual(before.map(q=>[q.id,q.cell]),after.map(q=>[q.id,q.cell]));
- for(const u of after){const q=E.cards[u.id],factor=E.multiplier(P.stages[stage].n);near(u.max,q.hp*factor);near(u.power,q.power*factor);assert.equal(u.rage,0)}
+ for(const u of after){const q=E.cards[u.id],factor=q.id==='bastion'?1:E.multiplier(P.stages[stage].n);near(u.max,q.hp*factor);near(u.power,q.power*factor);assert.equal(u.rage,0)}
 }
 for(const [id,q] of Object.entries(E.cards)){
  const r=run();
@@ -101,6 +101,13 @@ for(const [id,q] of Object.entries(E.cards)){
     const buffs=b.events.filter(e=>e.u===caster.key&&e.kind==='anthem');
     assert.equal(buffs.length,b.units.filter(e=>e.hp&&!e.ally&&!e.summon).length);
     for(const event of buffs){near(event.strength,16/15);near(event.until-b.time,10);}
+   }
+   // The captain is an authored encounter: the shield slam and first charge
+   // begin on the animation release frame, not at the generic enemy cast.
+   if(id==='bastion'){
+    const log=[];for(let i=0;i<15;i++){b.step();log.push(...b.events)}
+    assert.ok(log.some(e=>e.u===caster.key&&e.kind===(kind==='skill'?'bastionSlam':'bastionChargeStart')));
+    continue;
    }
    const fx=({hit:'hit',weak:'hit',mark:'mark',stun:'stun',area:'hit',heal:'heal',selfheal:'heal',shield:'shield',anthem:'anthem',all:'hit',allstun:'stun'})[move.kind];
    assert.ok(b.events.some(e=>e.u===caster.key&&e.kind===fx),id+' '+kind+' '+fx);

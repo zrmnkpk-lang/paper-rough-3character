@@ -7,6 +7,10 @@ $('stage').innerHTML=Array.from({length:E.chapterSize},(_,i)=>'<option value="'+
 function card(q,scale){
  const url=E.sprite(q);
  const move=(kind,{title,detail})=>'<p class="move"><span>'+kind+'</span><b>'+title+'</b>　'+detail+'</p>';
+ const i18n=typeof PaperI18n==='undefined'?null:PaperI18n;
+ const english=q.passive&&i18n?.enemyMoveDetailEN?.(q.passive)?'<details class="move"><summary lang="en">English skill descriptions</summary>'+
+  ['passive','skill','ult'].map((slot,i)=>move(['Passive','Skill','Ultimate'][i],{title:i18n.ENEMIES_EN[q.id][slot],detail:i18n.enemyMoveDetailEN(q[slot])})).join('')+'</details>':'';
+ if(q.fixedChapterStats)scale=1;
  return '<article class="card" data-id="'+q.id+'" data-tier="'+q.tier+'" data-chapter="'+q.ch+'">'+
  '<a class="figure" href="'+url+'" target="_blank" rel="noopener" aria-label="打开'+q.name+'透明原图">'+
  '<img src="'+url+'" alt="'+q.name+'全身剪纸" loading="lazy" decoding="async"></a>'+
@@ -15,13 +19,13 @@ function card(q,scale){
  '<div><dt>生命</dt><dd>'+round(q.hp*scale)+'</dd></div>'+
  '<div><dt>攻击</dt><dd>'+round(q.power*scale)+'</dd></div>'+
  '<div><dt>射程</dt><dd>'+round(q.reach)+'</dd></div></dl>'+
- move(q.skill.every?'小技能 · 被动':'小技能 · 主动',q.skill)+move('大招 · 100 怒气',q.ult)+'</div></article>';
+ (q.passive?move('被动',q.passive):'')+move(q.skill.every?'小技能 · 被动':'小技能 · 主动',q.skill)+move('大招 · 100 怒气',q.ult)+english+'</div></article>';
 }
 function render(){
  const stage=+$('stage').value,scale=E.multiplier(stage);
  const ch=$('chapter').value,tier=$('tier').value,range=$('range').value;
  const visible=Object.values(E.cards).filter(q=>(ch==='all'||q.ch===+ch)&&(tier==='all'||q.tier===tier)&&(range==='all'||q.far===(range==='far')));
- $('rule').textContent='生命与攻击 +' + Math.round((scale-1)*100) + '% · 普通敌人抽到强怪 ' + round(100*E.probability(stage)) + '%';
+ $('rule').textContent='普通敌人生命与攻击 +' + Math.round((scale-1)*100) + '% · 普通敌人抽到强怪 ' + round(100*E.probability(stage)) + '%';
  $('match').textContent='显示 '+visible.length+' / 51';
  $('results').innerHTML=Paper.chapters.map((name,i)=>{
   const rows=visible.filter(q=>q.ch===i);if(!rows.length)return '';

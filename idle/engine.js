@@ -688,9 +688,11 @@ const Paper = (() => {
    const line=lines[((card.far?far++:close++)+s)%lines.length];
    const cell=nearestFree(deployCells.find(q=>!q.ally&&q.row===line&&q.depth===(card.far?0:1)).id,false,occupiedEnemy);
    occupiedEnemy.add(cell);
-   const u=spawn(card.id,false,cell,card.hp*scale,card.power*scale,card.delay,card.reach,card.tier==='boss');
+   const statScale=card.fixedChapterStats?1:scale;
+   const u=spawn(card.id,false,cell,card.hp*statScale,card.power*statScale,card.delay,card.reach,card.tier==='boss');
    if(card.tier==='boss')u.bossSlotId=chosenBoss.id;
   }
+  const escortCaptain=units.find(q=>!q.ally&&q.id==='bastion')||null;
   const alive=side=>units.filter(q=>q.ally===side&&q.hp>0);
   const members=side=>alive(side).filter(q=>!q.summon);
   function emit(kind,u,v,amount=0,shieldDelta=0,extra={}){events.push({kind,u:u.key,v:v.key,amount:Math.round(amount),shieldDelta,delayed,delta:kind==='hit'?-amount:['heal','revive','vitals'].includes(kind)?amount:0,action,cast,at:t,src:{x:u.x,y:u.y},dst:{x:v.x,y:v.y},...extra})}
@@ -795,7 +797,7 @@ const Paper = (() => {
    u.iceChannel=null;u.until=t;u.pose='idle';u.cd=0;
    emit('ice-field-end',u,u);
   }
-  function stun(u,v,until){if(!v?.hp||v.stunImmune)return;until=t+debuffDuration(u,v,until-t);v.stun=Math.max(v.stun,until);stopIce(v);stopChord(v,true);emit('stun',u,v,0,0,{until})}
+  function stun(u,v,until){if(!v?.hp||v.stunImmune)return;until=t+debuffDuration(u,v,until-t);v.stun=Math.max(v.stun,until);cancelBastionActions(v);stopIce(v);stopChord(v,true);emit('stun',u,v,0,0,{until})}
   function frostChill(u,v){
    if(!v.hp)return;
    const level=heroBudget.level(u.skills[0]),first=!(v.chillUntil>t)||!v.chill;
@@ -807,7 +809,7 @@ const Paper = (() => {
    emit('ice-chill',u,v,0,0,{amount:v.chill,fresh:first,until:v.chillUntil});
    if(incoming<ice.chillThreshold||v.freezeImmune||v.stunImmune)return;
    const until=t+debuffDuration(u,v,ice.freezeSeconds[level]);
-   v.frozen=Math.max(v.frozen||0,until);stopIce(v);stopChord(v,true);
+   v.frozen=Math.max(v.frozen||0,until);cancelBastionActions(v);stopIce(v);stopChord(v,true);
    emit('ice-freeze',u,v,0,0,{until:v.frozen});
    if(is5(level)){
     emit('ice-shatter',u,v,0,0);
@@ -857,7 +859,7 @@ const Paper = (() => {
    if(!v?.hp||v.sleepImmune)return;
    const duration=Math.min(rules.blossomSleepMax,debuffDuration(u,v,seconds));
    if(t+duration>=v.sleep){v.sleep=t+duration;v.sleepEffect={wakeAt:protectedAll?Infinity:t+duration/2};}
-   stopIce(v);stopChord(v,true);emit('sleep',u,v,0,0,{until:v.sleep});
+   cancelBastionActions(v);stopIce(v);stopChord(v,true);emit('sleep',u,v,0,0,{until:v.sleep});
   }
   function consumeWards(v,absorb){
    let remaining=absorb;
@@ -885,6 +887,24 @@ const Paper = (() => {
    });
   }
   function rage(u,a){if(u&&u.hp>0&&!u.summon)u.rage=Math.min(rageBudget.cap,u.rage+a*(u.ally?1+boostValue(r,2):1))}
+  function settlePacket(u,v,x,shieldMultiplier,metadata,receiveRage){
+   const absorb=Math.min(x*shieldMultiplier,v.shield);v.shield-=absorb;consumeWards(v,absorb);
+   const actual=Math.min(Math.max(0,x-absorb/shieldMultiplier),v.hp);v.hp-=actual;
+   v.stats.hpLost+=actual;v.stats.shieldLost+=absorb;u.stats.damage+=actual+absorb;
+   if(receiveRage&&actual+absorb>0&&(!credited||!credited.has(v.key))){credited?.add(v.key);rage(v,rageBudget.received)}
+   emit('hit',u,v,actual,-absorb,metadata);
+   const targeted=u!==v&&hostility(u,v);
+   if(!v.hp){
+    cancelBastionActions(v);stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');
+    const killRage=relicValue(r,'killRage');
+    if(targeted&&u.ally&&!u.summon&&!v.ally&&!v.summon&&u.hp&&killRage>0){
+     const before=u.rage;u.rage=Math.min(rageBudget.cap,u.rage+killRage);
+     if(u.rage>before)emit('gift',u,u,u.rage-before);
+     relicCue('glimmer_hourglass',u);
+    }
+   }
+   return actual+absorb;
+  }
   function damage(u,v,x,options={}){
    const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo,skipChill=false,alchemyPotion,undodgeable=false,sustained=false,swordStrike,critical=false,visualAt}=options;
    if(!v?.hp||v.immune>t||v.swordFlurry||!(x>0))return 0;
@@ -915,20 +935,20 @@ const Paper = (() => {
     act(v,u,'basic','counter');
     return 0;
    }
-   const absorb=Math.min(x*shieldMultiplier,v.shield);v.shield-=absorb;consumeWards(v,absorb);
-   const actual=Math.min(Math.max(0,x-absorb/shieldMultiplier),v.hp);v.hp-=actual;
-   v.stats.hpLost+=actual;v.stats.shieldLost+=absorb;u.stats.damage+=actual+absorb;
-   if(actual+absorb>0&&(!credited||!credited.has(v.key))){credited?.add(v.key);rage(v,rageBudget.received)}
-   emit('hit',u,v,actual,-absorb,{projectileResolved,dot,reflect,fired,ammo,critical,...(Number.isFinite(visualAt)?{visualAt}:{}),...(swordStrike?{swordStrike}:{}),...(alchemyPotion?{alchemyPotion}:{})});
-   const dealt=actual+absorb;
-   if(!v.hp){
-    stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');
-    const killRage=relicValue(r,'killRage');
-    if(targeted&&u.ally&&!u.summon&&!v.ally&&!v.summon&&u.hp&&killRage>0){
-     const before=u.rage;u.rage=Math.min(rageBudget.cap,u.rage+killRage);
-     if(u.rage>before)emit('gift',u,u,u.rage-before);
-     relicCue('glimmer_hourglass',u);
+   const bastion=enemies.cards.bastion.passive;
+   let guard=null,redirected=0;
+   if(escortCaptain?.hp&&targeted&&!v.ally){
+    if(v===escortCaptain)x*=1-bastion.reduction;
+    else if(gap(v,escortCaptain)<=bastion.radius+clockEps){
+     guard=escortCaptain;redirected=x*bastion.transfer;x-=redirected;
     }
+   }
+   const dealt=settlePacket(u,v,x,shieldMultiplier,{projectileResolved,dot,reflect,fired,ammo,critical,...(Number.isFinite(visualAt)?{visualAt}:{}),...(swordStrike?{swordStrike}:{}),...(alchemyPotion?{alchemyPotion}:{})},true);
+   if(guard&&redirected>0){
+    emit('bastionGuard',guard,v,redirected,0,{radius:bastion.radius});
+    // A transferred packet is not another attack. Only the captain's own
+    // mitigation and shield resolve; never crit, redirect, apply DOT or rage twice.
+    if(guard.immune<=t)settlePacket(u,guard,redirected*(1-bastion.reduction),1,{projectileResolved:true,guardRedirect:true,protectedKey:v.key},false);
    }
    if(dealt>0){
     if(v.sleep>t&&t+1e-8>=v.sleepEffect?.wakeAt){v.sleep=0;v.sleepEffect=null;emit('wake',u,v);}
@@ -949,6 +969,63 @@ const Paper = (() => {
    return dealt;
   }
   const farthest=u=>alive(!u.ally).sort((a,b)=>gap(u,b)-gap(u,a)||a.key-b.key)[0];
+  function walkSpeed(u){return (u.reach<2?1.45:1)*(1-magnitude(u,'moveSlow',0))*(1-alchemyEffect(u,'adhesive'))}
+  function cancelBastionActions(u){
+   delete u.bastionSlamCast;
+   const b=u.bastionRush;if(!b)return;
+   emit('bastionChargeStop',u,u,0,0,{leg:b.leg,reason:'interrupted',action:'ult',cast:b.cast});
+   delete u.bastionRush;u.until=t;u.pose='idle';u.walk=false;
+  }
+  function beginBastionCharge(u,m,hit){
+   const b=u.bastionRush={leg:0,phase:'windup',cast};u.walk=false;
+   const valid=()=>u.bastionRush===b&&!result&&!hardStopped(u)&&members(true).length>0;
+   const abort=()=>{if(u.bastionRush===b)cancelBastionActions(u)};
+   function startLeg(){
+    if(!valid())return abort();
+    const v=farthest(u);if(!v)return abort();
+    const endpoint={x:v.x,y:v.y};constrainArena(endpoint);
+    Object.assign(b,{phase:'dash',leg:b.leg+1,sx:u.x,sy:u.y,ex:endpoint.x,ey:endpoint.y,
+     travelled:0,length:gap(u,endpoint),seen:new Set()});
+    if(b.length>clockEps){u.facingX=(b.ex-b.sx)/b.length;u.facingY=(b.ey-b.sy)/b.length;}
+    emit('bastionChargeStart',u,v,0,0,{leg:b.leg,sx:b.sx,sy:b.sy,ex:b.ex,ey:b.ey,radius:m.radius});
+    advance(0,0); // starting circle counts, even for overlapping targets
+   }
+   function advance(dt,speed){
+    if(!valid())return abort();
+    const old={x:u.x,y:u.y};
+    b.travelled=Math.min(b.length,b.travelled+speed*dt);
+    const f=b.length>clockEps?b.travelled/b.length:1;
+    u.x=b.sx+(b.ex-b.sx)*f;u.y=b.sy+(b.ey-b.sy)*f;constrainArena(u);
+    // Sweep the actual constrained feet path rather than testing only the
+    // end or its destination. Each leg carries an independent hit set.
+    const dx=u.x-old.x,dy=u.y-old.y,len2=dx*dx+dy*dy;
+    const crossings=[];
+    for(const q of alive(!u.ally)){
+     if(b.seen.has(q.key))continue;
+     const along=len2?Math.max(0,Math.min(1,((q.x-old.x)*dx+(q.y-old.y)*dy)/len2)):0;
+     if(Math.hypot(q.x-old.x-along*dx,q.y-old.y-along*dy)<=m.radius+clockEps)crossings.push({q,along});
+    }
+    crossings.sort((a,b)=>a.along-b.along||a.q.key-b.q.key);
+    for(const {q} of crossings){
+     if(!valid())return abort();
+     b.seen.add(q.key);
+     hit(q,m.value,{projectileResolved:true,onDamage:()=>{
+      emit('bastionChargeHit',u,q,0,0,{leg:b.leg,radius:m.radius});
+      stun(u,q,t+m.seconds);
+     }});
+    }
+    if(!valid())return abort();
+    if(b.length-b.travelled<=clockEps){
+     emit('bastionChargeStop',u,u,0,0,{leg:b.leg,reason:'arrival'});
+     if(b.leg>=m.charges){delete u.bastionRush;u.until=t;u.pose='idle';u.walk=false;return;}
+     b.phase='pause';u.until=Math.max(u.until,t+m.pause);queue(m.pause,startLeg);return;
+    }
+    const speedNext=walkSpeed(u)*m.speedMultiplier;
+    const next=speedNext>clockEps?Math.min(1/60,(b.length-b.travelled)/speedNext):1/60;
+    u.until=Math.max(u.until,t+next);u.pose='ult';queue(next,()=>advance(next,speedNext));
+   }
+   queue(.62,startLeg);
+  }
   function addHeat(u,kind){
    if(u.overheat>t+clockEps)return;
    u.heat=Math.min(gunslinger.heatCap,u.heat+gunslinger.heat[kind]);
@@ -1003,6 +1080,28 @@ const Paper = (() => {
    action=kind;cast=++serial;credited=new Set;emit(kind,u,v||u);
    if(!u.ally){
     const card=enemies.cards[id];
+    if(id==='bastion'&&kind==='skill'){
+     u.skill=card.skill.cooldown;
+     const token=u.bastionSlamCast={};
+     queue(.53,()=>{
+      if(u.bastionSlamCast!==token)return;
+      delete u.bastionSlamCast;
+      if(hardStopped(u)||!members(true).length)return;
+      const m=card.skill;emit('bastionSlam',u,u,0,0,{radius:m.radius});
+      for(const q of foes().filter(q=>gap(u,q)<=m.radius+clockEps)){
+       if(!u.hp)break;
+       hit(q,m.value,{projectileResolved:true,onDamage:()=>{
+        stun(u,q,t+m.seconds);
+        // Authored shield amount is the final pre-corrosion value, not the budget.
+        shield(u,u,power*m.shieldPerHit/heroBudget.EFFECT_BUDGET.shield,m.shieldSeconds,'bastion-slam');
+       }});
+      }
+     });
+     return;
+    }
+    if(id==='bastion'&&kind==='ult'){
+     u.rage=0;beginBastionCharge(u,card.ult,hit);return;
+    }
     function effect(m){
      const stop=(q,f=1)=>{if(q?.hp)stun(u,q,t+m.seconds*f)};
      const forGroup=(targets,fn)=>{const f=multiFactor(targets.length);targets.forEach(q=>fn(q,f))};
@@ -1147,7 +1246,11 @@ const Paper = (() => {
   }
   const windPosition=q=>({x:q.x,y:q.y});
   function windDisplace(v,dx,dy){
-   if(v.summon)return;v.x+=dx;v.y+=dy;constrainArena(v);
+   if(v.summon)return;
+   // A forced displacement interrupts this moving cast rather than snapping
+   // back to a previous rush spline on the next simulation tick.
+   if(v.bastionRush&&Math.hypot(dx,dy)>clockEps)cancelBastionActions(v);
+   v.x+=dx;v.y+=dy;constrainArena(v);
   }
   function windDrain(u,q,cap){
    const lost=Math.min(cap,q.rage);if(lost<=clockEps)return false;
@@ -2070,6 +2173,10 @@ const Paper = (() => {
     if(u.axeSpin&&hardStopped(u))stopAxe(u);
     const forced=activeTaunt(u);
     if(u.bardChord&&hardStopped(u))stopChord(u,true);
+    if(u.bastionRush||u.bastionSlamCast){
+     if(hardStopped(u))cancelBastionActions(u);
+     else{if(u.bastionRush)u.pose='ult';continue;}
+    }
     if(hardStopped(u)||u.iceChannel||u.bardChord||u.swordFlurry||t-(u.swordFinished??-Infinity)<clockEps)continue;
     if(u.summon){
      if(u.summon==='tower'&&u.cd<=clockEps&&!u.pending&&u.root<=t){
@@ -2089,6 +2196,14 @@ const Paper = (() => {
      }
      continue;
     }
+    if(u.id==='bastion'&&!u.ally&&u.cd<=clockEps){
+     // The rush has no acquisition range; the slam uses its authored radius,
+     // not the considerably shorter basic attack reach.
+     const kit=enemies.cards.bastion;
+     if(u.rage>=rageBudget.cap-clockEps||u.skill<=0&&alive(true).some(q=>gap(u,q)<=kit.skill.radius+clockEps)){
+      act(u,v,u.rage>=rageBudget.cap-clockEps?'ult':'skill');action='';credited=null;continue;
+     }
+    }
     const inReach=u.boardReach||d<=u.reach;
     if(u.cd<=0&&u.ally&&heroBudget.redesign[u.id]){
      let target=null,kind='';
@@ -2102,8 +2217,8 @@ const Paper = (() => {
     if(!inReach){
      // Voluntary pursuit must not pull a casting hero after a retreating target.
      // Keep the timers advancing; there is no deferred travel to catch up later.
-     if(u.ally&&u.pose!=='idle')continue;
-     const k=Math.min(d-u.reach+.01,dt*(u.reach<2?1.45:1)*(1-magnitude(u,'moveSlow',0))*(1-alchemyEffect(u,'adhesive')))/d;
+     if((u.ally||u.id==='bastion')&&u.pose!=='idle')continue;
+     const k=Math.min(d-u.reach+.01,dt*walkSpeed(u))/d;
      u.x+=(v.x-u.x)*k;u.y+=(v.y-u.y)*k;u.walk=true;
      // Units have no body collision and never shove each other unless moved by a skill.
      constrainArena(u);
@@ -2116,6 +2231,7 @@ const Paper = (() => {
     }
    }
    if(!alive(false).length)result='win';else if(!members(true).length||t>=90)result='loss';
+   if(result)for(const u of units)if(u.bastionRush||u.bastionSlamCast)cancelBastionActions(u);
   }
   return {stage:s,bossSlotId:st.boss?chosenBoss.id:null,units,step,events,get time(){return t},get result(){return result}};
  }

@@ -142,24 +142,50 @@ for(let j=0;j<70;j++){
 }
 // Random first-choice runs cover offer and battle invariants, not a strategy.
 assert(fights>=70&&casts>0);
-// A reproducible composed team must still be able to clear the full route.
+// A reproducible composed team must still clear the full route. The harder
+// Gatekeeper is an intentional balance change: use actual shop purchases and
+// legal deployment retries instead of the old no-shop, fixed-formation route.
 {
  let guidedSeed=242;
  const rng=()=>{guidedSeed=guidedSeed*16807%2147483647;return guidedSeed/2147483647;};
  const r=P.startSquad('paladin',['paladin','ember','cleric']);r.enemySeed=0;
- const order=['cleric','paladin','captain','gunslinger','frostmage','axeman','tinkerer','druid','ember','hunter','bard','witchdoctor'];
- const priority=id=>order.includes(id)?order.indexOf(id):Infinity;
- const score=q=>q.id==='team'?(q.i===1?55:q.i===0?30:15):q.i===2?92+(q.id==='ember'?10:0)+(q.lv===5?16:0):q.i===1?48+(q.lv===5?20:0):25+(q.lv===5?30:0);
+ const order=['cleric','paladin','frostmage','ember','captain','witchdoctor','swordsman','tinkerer','axeman','druid','bard','hunter','gunslinger','stormcaller','blossom'];
+ const priority=id=>order.includes(id)?order.indexOf(id):99;
+ const score=q=>q.id==='team'?(q.i===1?50:q.i===0?43:[3,4].includes(q.i)?30:15):
+  (q.i===2?80:q.i===1?50:30)+(['ember','frostmage','cleric','witchdoctor','swordsman','axeman'].includes(q.id)?13:0)+(q.lv===5?30:0);
+ const relicPriority={brass_pocketwatch:130,iron_anvil:120,cracked_chalice:115,old_wick:100,hearth_key:90,ash_amulet:85,paper_swallow:70,glimmer_hourglass:65};
+ const cells=P.cells.filter(c=>c.ally&&!c.neutral).map(c=>c.id);
+ const bossResults=[];
  while(r.phase!=='end'){
   if(r.phase==='recruit')assert(P.join(r,[...r.offer].sort((a,b)=>priority(a)-priority(b))[0],rng));
-  else if(r.phase==='event')assert(resolveSafeEvent(r,rng));
-  else if(r.phase==='reward')assert(P.choose(r,r.offer.map((q,i)=>[score(q),i]).sort((a,b)=>b[0]-a[0])[0][1],rng));
+  else if(r.phase==='event'){
+   const ev=P.ensureEvent(r);
+   if(ev.type==='shop'){
+    const offers=ev.shopItems.filter(x=>!x.empty).map(item=>[item,item.type==='relic'?(relicPriority[item.relicId]||10):score(item.offer)]).sort((a,b)=>b[1]-a[1]);
+    for(const [item] of offers)if(P.shopPrice(r,item)<=r.gold)assert(P.buyShopItem(r,item.id));
+    assert(P.leaveShop(r,rng));
+   }else assert(resolveSafeEvent(r,rng));
+  }else if(r.phase==='reward')assert(P.choose(r,r.offer.map((q,i)=>[score(q),i]).sort((a,b)=>b[0]-a[0])[0][1],rng));
   else{
-   const b=P.battle(r);while(!b.result)b.step();
+   let b,attempts=0,formation;
+   const boss=P.stages[r.stage].boss,maxAttempts=boss?3:1,selected=r.bossChoices[P.stages[r.stage].ch];
+   for(let attempt=0;attempt<maxAttempts;attempt++){
+    if(attempt){
+     const shuffled=cells.slice();for(let n=shuffled.length-1;n>0;n--){const j=Math.floor(rng()*(n+1));[shuffled[n],shuffled[j]]=[shuffled[j],shuffled[n]];}
+     for(let i=0;i<r.party.length;i++)assert(P.place(r,r.party[i].id,shuffled[i]));
+    }
+    b=P.battle(r);attempts++;
+    const enemies=b.units.filter(u=>!u.ally).map(u=>u.id);if(!formation)formation=enemies;else assert.deepEqual(enemies,formation);
+    if(boss)assert.equal(b.bossSlotId,selected);
+    while(!b.result)b.step();
+    if(b.result==='win')break;
+    const still=JSON.stringify(r);assert(!P.win(r,b,rng));assert.equal(JSON.stringify(r),still);
+   }
    assert(P.win(r,b,rng),'composed campaign should win after stage '+r.wins);
+   if(boss)bossResults.push({stage:b.stage+1,attempts,time:+b.time.toFixed(2)});
   }
  }
- assert.equal(r.wins,60);
+ assert.equal(r.wins,60);console.log('Guided campaign clears all three bosses using ordinary shops and legal formations',bossResults);
 }
 
 for(const id of P.ids){

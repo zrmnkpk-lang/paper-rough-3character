@@ -7,8 +7,10 @@ try{for(const [width,height] of [[1376,860],[390,844]]){
  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
  const issues=[];page.on('pageerror',e=>issues.push(e.message));await page.goto(process.env.ENEMY_ULT_URL||pathToFileURL(path.join(__dirname,'index.html')).href+'?balance=official');
  const ids=await page.evaluate(()=>Object.keys(P.enemies.cards));assert.equal(ids.length,51);
- const families=new Set();
- for(const [id,block] of [...ids.map(id=>[id,false]),['regent',true],['lantern-guard',true],['vestal',true]]){
+ // The Gate Captain has a multi-leg motion timeline, encounter-wide targeting, and a separate
+ // real-battle visual test (bastion-visual-live-test.cjs); it is not a single-release payload.
+ const ordinary=ids.filter(id=>id!=='bastion');assert.equal(ordinary.length,50);const families=new Set();
+ for(const [id,block] of [...ordinary.map(id=>[id,false]),['regent',true],['lantern-guard',true],['vestal',true]]){
   const result=await page.evaluate(async({id,block,save})=>{
    const spec=P.enemies.cards[id],guard=P.enemies.cards.knight;
    const roll=P.enemies.draw;P.enemies.draw=()=>[spec,guard,P.enemies.cards.lancer];
@@ -62,6 +64,6 @@ try{for(const [width,height] of [[1376,860],[390,844]]){
    const dir=process.env.ENEMY_ULT_SHOTS;fs.mkdirSync(dir,{recursive:true});await page.screenshot({path:path.join(dir,id+'-'+width+'.png')});
   }
  }
- assert.deepEqual(issues,[]);console.log(width+'px: '+ids.length+' actual enemy ultimates; '+families.size+' signatures; real recipient identity, shield/heal denial, immune non-hit and nonempty rendered cues verified.');await page.close();
+ assert.deepEqual(issues,[]);console.log(width+'px: '+ordinary.length+' single-release enemy ultimates; '+families.size+' signatures; real recipient identity, shield/heal denial, immune non-hit and nonempty rendered cues verified.');await page.close();
 }}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

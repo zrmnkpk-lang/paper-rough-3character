@@ -27,9 +27,10 @@ for(const [kind,mult] of [['skill',3],['ult',8]]){
  while(b.time<1.4)b.step();close(5000-v.hp,gun.power*mult);
 }
 {
- const {b,u,boss}=fixture('swordsman',['swordsman','paladin','ember'],19);
- Object.assign(boss,{x:2,y:3.55,cd:0,stun:0,skill:0});b.step();
- close(boss.shield,boss.power*3*1.5);A.match(P.enemies.cards.bastion.skill.detail,/450%/);
+ const {b}=fixture('swordsman',['swordsman','paladin','ember']);
+ const guard=b.units.find(q=>q.id==='lantern-guard');A.ok(guard);
+ Object.assign(guard,{cd:0,stun:0,skill:0});b.step();
+ close(guard.shield,guard.power*3*1.5);A.match(P.enemies.cards[guard.id].skill.detail,/450%/);
 }
 {
  const {b,u}=fixture('paladin',['paladin','ember','druid']);

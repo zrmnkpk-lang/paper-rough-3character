@@ -217,7 +217,7 @@ const PaperI18n=(()=>{
   'crypt-abbess':{name:'Mausoleum Abbess',skill:'Vigil Rite',ult:'Inverted Dawn Prayer'},
   'shroud-seer':{name:'Crown Oracle',skill:'Broken-Star Hex',ult:'Last-Night Anthem'},
   // Bosses
-  'bastion':{name:'Gatekeeper Captain',skill:'Gateward Brace',ult:'Street-Sealing Slam'},
+  'bastion':{name:'Gate Captain',passive:'Interpose',skill:'Shield Slam',ult:'Bulwark Charge'},
   'boss':{name:'Duskmoon Prelate',skill:'Lunar Binding',ult:'Duskmoon Judgment'},
   'regent':{name:'Radiant Regent',skill:'Regal Blight',ult:'Ember Coronation'}
  };
@@ -976,6 +976,15 @@ const PaperI18n=(()=>{
  const heroLeaderName=(id,fallback)=>isEn()&&HEROES_EN[id]?HEROES_EN[id].leaderName:fallback;
  const enemyName=(id,fallback)=>isEn()&&ENEMIES_EN[id]?ENEMIES_EN[id].name:fallback;
  const enemyMoveTitle=(id,kind,fallback)=>isEn()&&ENEMIES_EN[id]?.[kind]?ENEMIES_EN[id][kind]:fallback;
+ // English codex descriptions use the same numeric records the combat engine uses.
+ const enemyMoveDetailEN=m=>{
+  if(!m)return '';
+  const pct=n=>+(n*100).toFixed(2)+'%';
+  if(m.kind==='bastionGuard')return 'Takes '+pct(m.reduction)+' less damage. Bears '+pct(m.transfer)+' of the damage dealt to allies within '+m.radius+' units.';
+  if(m.kind==='bastionSlam')return 'Slams the ground within '+m.radius+' units for '+pct(m.value)+' basic attack damage and stuns for '+m.seconds+'s. Each enemy hit grants a stackable shield worth '+pct(m.shieldPerHit)+' ATK for '+m.shieldSeconds+'s. Cooldown: '+m.cooldown+'s.';
+  if(m.kind==='bastionCharge')return 'Enlarges his shield and charges '+m.charges+' times at '+m.speedMultiplier+'× move speed. Each charge targets the farthest enemy, deals '+pct(m.value)+' ATK to enemies within '+m.radius+' units of his path and stuns them for '+m.seconds+'s. Pauses '+m.pause+'s between charges.';
+  return '';
+ };
  const keeperQuote=(id,fallback)=>isEn()&&KEEPER_QUOTES_EN[id]?KEEPER_QUOTES_EN[id]:fallback;
  const loadingTips=zhTips=>isEn()?LOADING_TIPS_EN:zhTips;
  const statusLabel=(key,fallback)=>isEn()&&STATUS_LABELS_EN[key]?STATUS_LABELS_EN[key]:fallback;
@@ -1056,7 +1065,7 @@ const PaperI18n=(()=>{
   gameTitle,coverAsset,t,
   chapterName,trackName,rewardTier,blessing,
   hero,heroTitle,heroSkillName,heroLeaderName,
-  enemyName,enemyMoveTitle,keeperQuote,loadingTips,
+  enemyName,enemyMoveTitle,enemyMoveDetailEN,keeperQuote,loadingTips,
   statusLabel,potionSpec,statusDetails,
   formatNumber,stageSubtitle,settingsRibbon,reportStageName,cellAria,guideIntro,
   HEROES_EN,ENEMIES_EN,SKILL_COPY_EN

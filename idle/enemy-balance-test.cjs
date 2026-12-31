@@ -21,11 +21,15 @@ close(E.multiplier(2),1.013);
 close(E.multiplier(15),1.182);
 close(E.multiplier(19),1.234);
 close(E.multiplier(20),E.multiplier(19));
-assert.deepEqual(E.bosses.map(id=>[E.cards[id].hp,E.cards[id].power]),[[780,24],[1182,36],[1776,54]]);
+assert.deepEqual(E.bosses.map(id=>[E.cards[id].hp,E.cards[id].power]),[[2100,70],[1182,36],[1776,54]]);
 const activeSmall={hit:3,mark:1.5,area:3,shield:3,heal:2.7};
 const activeUlt={weak:8,mark:6.4,area:8,shield:8,heal:7.2,anthem:0,all:8};
 const passiveCadence={hit:3,shield:3,mark:2,selfheal:2};
 for(const q of Object.values(E.cards)){
+ if(q.id==='bastion'){
+  assert.deepEqual([q.passive.reduction,q.passive.transfer,q.skill.value,q.skill.cooldown,q.ult.value,q.ult.charges],[.2,.2,2,12,3,3]);
+  continue; // Explicit boss design replaces the generic enemy ability budget.
+ }
  for(const [slot,m] of [['skill',q.skill],['ult',q.ult]]){
   if(m.kind==='shield')assert.equal(m.basis,'attack');
   if(m.kind==='mark')assert.ok(m.amount>0&&m.seconds>0);

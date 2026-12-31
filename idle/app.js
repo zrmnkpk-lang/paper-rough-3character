@@ -1894,6 +1894,37 @@ function feedback(e){
    return CF.stunHead(board,q,t,still);
   }});
  }
+ // Boss-only event cues are driven by collision/redirect events, not by provisional targets.
+ if(!a.ally&&a.id==='bastion'&&kind.startsWith('bastion')){
+  const stay=()=>xy(a),dir=Math.sign(where[0]-xy(e.src)[0])||-Math.sign(a.facingY)||-1;
+  if(kind==='bastionGuard'){
+   ink('gate-guard-link',a,.35,{from:xy(e.dst),to:xy(e.src),replace:'gate-guard:'+a.key+':'+q.key},at);
+  }else if(kind==='bastionSlam'){
+   ink('gate-shield-slam',a,.85,{p:xy(e.src),follow:false,radius:e.radius,dir},at);
+  }else if(kind==='bastionChargeStart'){
+   const from=xy({x:e.sx,y:e.sy}),to=xy({x:e.ex,y:e.ey}),leg=e.leg,face=Math.sign(to[0]-from[0])||dir;
+   // A dash may outlast the normal eight animation cells. Display the shield on the live feet
+   // until the leg actually ends; do not approximate the trip with a fixed-duration tween.
+   ink('gate-charge',a,60,{from,to,dir:face,bonus:leg,anchor:stay,lingering:true,radius:e.radius,
+    replace:'gate-charge:'+a.key,active:()=>!visuallyStopped(a)&&a.bastionRush?.phase==='dash'&&a.bastionRush.leg===leg},at);
+  }else if(kind==='bastionChargeStop'){
+   const leg=e.leg,rush=a.bastionRush;
+   if(e.reason==='arrival'){
+    ink('gate-brake',a,.40,{p:xy(e.src),follow:false,dir,bonus:leg},at);
+    if(leg<P.enemies.cards.bastion.ult.charges&&rush?.leg===leg&&rush.phase==='pause'){
+     // Hold exactly the same shield and facing through the half-second rest.
+     // Braking debris may settle, but the forward pressure and wake stop immediately.
+     const from=xy({x:rush.sx,y:rush.sy}),to=xy({x:rush.ex,y:rush.ey});
+     ink('gate-charge-pause',a,P.enemies.cards.bastion.ult.pause+.08,
+      {from,to,dir:Math.sign(to[0]-from[0])||dir,bonus:leg,anchor:stay,lingering:true,
+       replace:'gate-charge:'+a.key,active:()=>!visuallyStopped(a)&&a.bastionRush===rush&&rush.phase==='pause'&&rush.leg===leg},at);
+    }else if(leg===P.enemies.cards.bastion.ult.charges&&acting.get(a.key)?.type==='ult')acting.delete(a.key);
+   }else if(acting.get(a.key)?.type==='ult')acting.delete(a.key);
+  }
+  // Confirmed damaging hits have their own material cue on the actual 'hit' event
+  // so a prevention/dodge never masquerades as a successful strike.
+  return;
+ }
  if(kind==='swordRenew')return;
  if(kind==='swordGuard'){
   ink('sword-guard',a,.80,{p:xy(a),anchor:()=>xy(a),active:()=>a.hp>0},at);return;
@@ -2105,7 +2136,8 @@ function feedback(e){
   scheduled.push({at:startAt,inkEnd:startAt+.48,draw:t=>dodgeReflection(board,a,p,dir,t)});
  }
  if(kind==='hit'&&e.shieldDelta<0&&q.ally&&!q.summon)ink('ward-absorb-v6',q,.38,{p:where,anchor:()=>xy(q),dir:-Math.sign(q.facingY)||1},at);
- const owned=(a.summon&&kind==='hit')||liveBattleEffect(ink,a,q,e);
+ const bossContact=!a.ally&&a.id==='bastion'&&['skill','ult'].includes(action)&&['hit','stun','shield'].includes(kind);
+ const owned=bossContact||(a.summon&&kind==='hit')||liveBattleEffect(ink,a,q,e);
  if(['haste','stealth','dodge','crit','execution-chain','teleport','thorns-hit','overheat'].includes(kind))return;
  if(kind==='pierce-arrow'||kind==='rain-arrow'){
   const dst=chest(where,q),seconds=Number(e.travel)||.4;
@@ -2214,7 +2246,7 @@ function feedback(e){
   // Telegraph on the caster, never on the action's provisional aim unit.
   if(!a.ally&&kind==='ult'){
    const cue=window.PaperEnemyUltimateInk?.selector(P.enemies.cards[a.id],'wind');
-   if(cue)ink(cue,a,PM.release('ult'),{p:xy(e.src),anchor:()=>xy(a),active:()=>a.hp>0},at);
+   if(cue)ink(cue,a,PM.release('ult'),{p:xy(e.src),anchor:()=>xy(a),active:()=>a.id==='bastion'?!visuallyStopped(a)&&a.bastionRush?.phase==='windup':a.hp>0},at);
   }
   if(a.ally&&kind==='ult'){
    if(a.id==='hunter')motionSheet(hunterRainRelease);
@@ -2581,12 +2613,17 @@ function enemyBeat(u,el,sample=visual){
  const age=seq?sample-seq.at:-1;
  const done=seq&&age>=(EM?.duration(u.id,seq.enemyVariant||seq.type)||PM.duration(seq.type))-1e-7;
  if(done)acting.delete(u.key);
- const activeSeq=done?null:seq;
+ const rush=u.id==='bastion'&&!visuallyStopped(u)&&u.bastionRush;
+ // Reuse the authored full-body release drawing during each charge. Turn the actor as
+ // well as the shield; the generic enemy sequence otherwise ends mid-ultimate.
+ const holdsShield=['dash','pause'].includes(rush?.phase);
+ const activeSeq=holdsShield?{type:'ult',enemyVariant:'ult',dir:-Math.sign(u.facingY)||seq?.dir||-1}:done?null:seq;
+ const sampleAge=holdsShield ? .77 : age;
  const pose=activeSeq?.type==='basic'?PM.pose('basic',age):'idle';
  el.dataset.enemyBeat=pose;
  const actor=el.querySelector('.actor');
  if(!actor)return;
- const picture=actor.querySelector('img'),desired=activeSeq&&EM?.frame(u.id,activeSeq.enemyVariant||activeSeq.type,age);
+ const picture=actor.querySelector('img'),desired=activeSeq&&EM?.frame(u.id,activeSeq.enemyVariant||activeSeq.type,sampleAge);
  let sprite=actor.querySelector('.enemy-motion-frame');
  const image=desired&&enemySheet(desired.src),drawn=desired&&validHeroSheet(desired,image);
  if(drawn){
