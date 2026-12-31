@@ -137,6 +137,35 @@ const Paper = (() => {
   return deployCells.filter(c=>c.ally===ally&&!taken.has(c.id))
    .sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y)||a.id-b.id)[0].id;
  }
+ // Tiny deterministic assignment cache: formations depend only on role order
+ // and stage rotation, not card ID/strength or transient combat state.
+ const enemyFormations=new Map();
+ function enemyFormation(cards,stage){
+  const lines=[3,2,4,1,5],offset=stage%lines.length,key=offset+':'+cards.map(q=>+q.far).join('');
+  if(enemyFormations.has(key))return enemyFormations.get(key);
+  const candidates=deployCells.filter(q=>!q.ally&&q.depth>=0);
+  const selected=[];
+  function ranked(i,threshold){
+   const depth=cards[i].far?0:1,row=lines[(offset+i)%lines.length];
+   return candidates.filter(q=>!selected.includes(q))
+    .map(q=>{const distance=selected.length?Math.min(...selected.map(p=>Math.hypot(p.x-q.x,p.y-q.y))):Infinity;
+     return {q,distance,depth:Math.abs(q.depth-depth),shared:selected.some(p=>p.row===q.row),row:Math.abs(q.row-row)};})
+    .filter(o=>o.distance>=threshold)
+    .sort((a,b)=>a.depth-b.depth||Number(a.shared)-Number(b.shared)||
+     Math.min(b.distance,1.75)-Math.min(a.distance,1.75)||a.row-b.row||a.q.id-b.q.id);
+  }
+  function assign(i,threshold){
+   if(i===cards.length)return true;
+   for(const {q} of ranked(i,threshold)){
+    selected.push(q);if(assign(i+1,threshold))return true;selected.pop();
+   }
+   return false;
+  }
+  // Backtrack only when a greedy choice would leave crowded last units.
+  // These are at most five heroes; relaxed fallback remains legal.
+  if(!assign(0,1.22))assign(0,0);
+  const ids=Object.freeze(selected.map(q=>q.id));enemyFormations.set(key,ids);return ids;
+ }
  function repairPartyCells(r){
   if(!Array.isArray(r?.party))return;
   const taken=new Set(),fix=[];
@@ -656,9 +685,9 @@ const Paper = (() => {
   const s=r.stage,st=stages[s];
   if(st?.eventType!=='battle')throw new Error('Current stage is not a battle');
   const {n}=st;
-  let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false,teamHealing=0,timerSerial=0,tauntSerial=0;const firewaves=[],gusts=[],ships=[];const settled=new Set();let opened=false;
+  let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false,teamHealing=0,timerSerial=0,tauntSerial=0;const firewaves=[],gusts=[],ships=[],demonDarts=[];const settled=new Set();let opened=false;
   function spawn(id,ally,cell,hp,power,delay,reach,big=false){
-   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,basePower:power,get power(){return this.basePower*(1+(this.bardAttack>t?magnitude(this,'bardAttack',0):0)+(this.witchPotionAttack>t?this.witchPotionEffect.attack:0));},set power(value){this.basePower=value;},delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,taunts:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0],sleep:0,root:0,regen:0,thorns:0,burn:0,burnStacks:0,wards:[],burns:[]};
+   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,basePower:power,get power(){return this.basePower*(1+(this.bardAttack>t?magnitude(this,'bardAttack',0):0)+(this.witchPotionAttack>t?this.witchPotionEffect.attack:0)+(this.demonStacks?this.demonStacks*enemies.cards['demon-assassin'].passive.stackGain:0));},set power(value){this.basePower=value;},delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,taunts:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0],sleep:0,root:0,regen:0,thorns:0,burn:0,burnStacks:0,wards:[],burns:[]};
    units.push(u);return u;
   }
   for(const p of r.party){
@@ -673,7 +702,7 @@ const Paper = (() => {
    // Do not read temporary battle resources from saved party data.
    // Opening bonuses are granted afresh only when combat starts, never on the formation screen.
   }
-  const occupiedEnemy=new Set(), rng=enemies.seeded(r.enemySeed??101,s);
+  const rng=enemies.seeded(r.enemySeed??101,s);
   const chosenBoss=chapterBoss(r,st.ch);
   const roll=enemies.draw(st,r.party.length,rng,chosenBoss.id);
   const combatRng=enemies.seeded((r.enemySeed??101)+9363,s);
@@ -682,20 +711,18 @@ const Paper = (() => {
   const swordRng=enemies.seeded((r.enemySeed??101)+52787,s);
   const chordRng=enemies.seeded((r.enemySeed??101)+44119,s);
   const scale=enemies.multiplier(n);
-  const lines=[2,4,1,5,3];
-  let close=0,far=0;
-  for(const card of roll){
-   const line=lines[((card.far?far++:close++)+s)%lines.length];
-   const cell=nearestFree(deployCells.find(q=>!q.ally&&q.row===line&&q.depth===(card.far?0:1)).id,false,occupiedEnemy);
-   occupiedEnemy.add(cell);
+  const formation=enemyFormation(roll,s);
+  for(const [index,card] of roll.entries()){
+   const cell=formation[index];
    const statScale=card.fixedChapterStats?1:scale;
    const u=spawn(card.id,false,cell,card.hp*statScale,card.power*statScale,card.delay,card.reach,card.tier==='boss');
    if(card.tier==='boss')u.bossSlotId=chosenBoss.id;
   }
-  const swampEncounter=roll.some(q=>q.id==='swamp-witch');
+  const exactRageEncounter=roll.some(q=>['swamp-witch','demon-assassin'].includes(q.id));
   const witchRng=enemies.seeded((r.enemySeed??101)+74843,s);
   const animalRng=enemies.seeded((r.enemySeed??101)+92203,s);
   const potionRng=enemies.seeded((r.enemySeed??101)+92399,s);
+  const demon=units.find(q=>q.id==='demon-assassin'&&!q.ally)||null;
   const escortCaptain=units.find(q=>!q.ally&&q.id==='bastion')||null;
   const alive=side=>units.filter(q=>q.ally===side&&q.hp>0);
   const members=side=>alive(side).filter(q=>!q.summon);
@@ -730,10 +757,11 @@ const Paper = (() => {
    }
   }
   const timedDebuffs=['weakness','marked','moveSlow','attackSlow','rageSuppressed'];
-  const clearableDebuffs=['taunt','stun','sleep','root',...timedDebuffs,'burn','wounded','frozen','chillUntil','iceCooling','witchPoisonUntil','witchVenom','polymorph'];
+  const clearableDebuffs=['taunt','stun','sleep','root',...timedDebuffs,'burn','wounded','frozen','chillUntil','iceCooling','witchPoisonUntil','witchVenom','polymorph','silenced'];
   const negativeStatuses=v=>[...clearableDebuffs.filter(k=>v[k]>t+clockEps),...alchemy.types.filter(p=>alchemyActive(v,p)).map(p=>'alchemy:'+p)];
   const hasDebuff=v=>negativeStatuses(v).length>0;
   function removeNegative(v,k){
+   if(k==='silenced'){endSilence(v,'cleansed');return;}
    if(k==='polymorph'){endPolymorph(v,'cleansed');return;}
    if(k==='witchVenom'){v.witchVenom=0;v.witchVenomEffect=null;return;}
    if(k.startsWith('alchemy:')){delete v.alchemyEffects[k.slice(8)];return;}
@@ -800,10 +828,27 @@ const Paper = (() => {
   const immobilized=u=>!u.hp||u.stun>t||u.sleep>t||u.frozen>t;
   const polymorphed=u=>u.polymorph>t+clockEps;
   const hardStopped=u=>immobilized(u)||polymorphed(u);
+  const silenced=u=>u.silenced>t+clockEps;
   const castWindup=(u,seconds,fn)=>{
-   const generation=u.castInterruption??0;
-   queue(seconds,()=>{if((u.castInterruption??0)===generation&&!polymorphed(u))fn();});
+   const generation=u.castInterruption??0,spell=action==='skill'||action==='ult',skillGeneration=u.skillInterruption??0;
+   queue(seconds,()=>{
+    if((u.castInterruption??0)===generation&&!polymorphed(u)&&(!spell||((u.skillInterruption??0)===skillGeneration&&!silenced(u))))fn();
+   });
   };
+  function endSilence(v,reason){
+   if(!v.silenceEffect)return;
+   v.silenced=0;v.silenceEffect=null;
+   emit('demonSilenceEnd',v,v,0,0,{reason});
+  }
+  function applySilence(u,v,seconds){
+   if(!v?.hp||v.immune>t)return;
+   const effect={source:u,until:t+debuffDuration(u,v,seconds)};
+   v.silenceEffect=effect;v.silenced=effect.until;v.skillInterruption=(v.skillInterruption??0)+1;
+   cancelBastionActions(v);stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);
+   if(v.poseAction==='skill'||v.poseAction==='ult'){v.until=t;v.pose='idle';}
+   emit('demonSilence',u,v,0,0,{until:effect.until});
+   queue(effect.until-t,()=>{if(v.silenceEffect===effect)endSilence(v,'expired')});
+  }
   function endPolymorph(v,reason){
    if(!v.polymorphEffect)return;
    const animal=v.animal;v.polymorph=0;v.polymorphEffect=null;delete v.animal;
@@ -860,7 +905,7 @@ const Paper = (() => {
    u.iceChannel=null;u.until=t;u.pose='idle';u.cd=0;
    emit('ice-field-end',u,u);
   }
-  function stun(u,v,until){if(!v?.hp||v.stunImmune)return;until=t+debuffDuration(u,v,until-t);v.stun=Math.max(v.stun,until);cancelBastionActions(v);stopIce(v);stopChord(v,true);emit('stun',u,v,0,0,{until})}
+  function stun(u,v,until){if(!v?.hp||v.stunImmune)return;until=t+debuffDuration(u,v,until-t);v.stun=Math.max(v.stun,until);if(v.id==='demon-assassin')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopIce(v);stopChord(v,true);emit('stun',u,v,0,0,{until})}
   function frostChill(u,v){
    if(!v.hp)return;
    const level=heroBudget.level(u.skills[0]),first=!(v.chillUntil>t)||!v.chill;
@@ -872,7 +917,7 @@ const Paper = (() => {
    emit('ice-chill',u,v,0,0,{amount:v.chill,fresh:first,until:v.chillUntil});
    if(incoming<ice.chillThreshold||v.freezeImmune||v.stunImmune)return;
    const until=t+debuffDuration(u,v,ice.freezeSeconds[level]);
-   v.frozen=Math.max(v.frozen||0,until);cancelBastionActions(v);stopIce(v);stopChord(v,true);
+   v.frozen=Math.max(v.frozen||0,until);if(v.id==='demon-assassin')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopIce(v);stopChord(v,true);
    emit('ice-freeze',u,v,0,0,{until:v.frozen});
    if(is5(level)){
     emit('ice-shatter',u,v,0,0);
@@ -922,7 +967,7 @@ const Paper = (() => {
    if(!v?.hp||v.sleepImmune)return;
    const duration=Math.min(rules.blossomSleepMax,debuffDuration(u,v,seconds));
    if(t+duration>=v.sleep){v.sleep=t+duration;v.sleepEffect={wakeAt:protectedAll?Infinity:t+duration/2};}
-   cancelBastionActions(v);stopIce(v);stopChord(v,true);emit('sleep',u,v,0,0,{until:v.sleep});
+   if(v.id==='demon-assassin')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopIce(v);stopChord(v,true);emit('sleep',u,v,0,0,{until:v.sleep});
   }
   function consumeWards(v,absorb){
    let remaining=absorb;
@@ -962,7 +1007,7 @@ const Paper = (() => {
    emit('hit',u,v,actual,-absorb,metadata);
    const targeted=u!==v&&hostility(u,v);
    if(!v.hp){
-    endPolymorph(v,'death');cancelBastionActions(v);stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');
+    endSilence(v,'death');endPolymorph(v,'death');cancelBastionActions(v);stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');
     const killRage=relicValue(r,'killRage');
     if(targeted&&u.ally&&!u.summon&&!v.ally&&!v.summon&&u.hp&&killRage>0){
      const before=u.rage;rage(u,killRage,true);
@@ -1036,6 +1081,53 @@ const Paper = (() => {
    return dealt;
   }
   const farthest=u=>alive(!u.ally).sort((a,b)=>gap(u,b)-gap(u,a)||a.key-b.key)[0];
+  function demonAmbush(u){
+   if(!u?.hp||u.ambushed)return;
+   u.ambushed=true;
+   const v=members(true).sort((a,b)=>a.hp-b.hp||a.key-b.key)[0];if(!v)return;
+   const kit=enemies.cards[u.id].passive,from={x:u.x,y:u.y};
+   const angle=Math.atan2(v.y-u.y,v.x-u.x);
+   let landing=null;
+   // Prefer the side opposite the initial approach; constrained boundary
+   // units use an angular offset rather than overlapping the victim.
+   for(const distance of [kit.backstep,.52,.32]){
+    for(const shift of [0,Math.PI/6,-Math.PI/6,Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2,2*Math.PI/3,-2*Math.PI/3,Math.PI]){
+     const p={x:v.x+Math.cos(angle+shift)*distance,y:v.y+Math.sin(angle+shift)*distance};
+     if(!insideArena(p.x,p.y)||alive(true).some(q=>gap(q,p)<.22)||alive(false).some(q=>q!==u&&gap(q,p)<.15))continue;
+     landing=p;break;
+    }
+    if(landing)break;
+   }
+   if(!landing){landing={x:v.x+Math.cos(angle+Math.PI)*.55,y:v.y+Math.sin(angle+Math.PI)*.55};constrainArena(landing);}
+   Object.assign(u,landing,{facingX:(v.x-landing.x)/(gap(v,landing)||1),facingY:(v.y-landing.y)/(gap(v,landing)||1)});
+   emit('demonAmbush',u,v,0,0,{src:from,dst:{...landing},target:{x:v.x,y:v.y}});
+   act(u,v,'basic');action='';credited=null;
+  }
+  function removeDemonDart(d,reason){
+   const i=demonDarts.indexOf(d);if(i<0)return;
+   demonDarts.splice(i,1);
+   if(reason)emit('demonDartEnd',units[d.sourceKey],units[d.targetKey],0,0,{index:d.index,reason,cast:d.cast,action:'ult'});
+  }
+  function launchDemonDart(u,q,m,hit,index){
+   if(!q.hp)return;
+   const d={sourceKey:u.key,targetKey:q.key,index,cast,x:u.x,y:u.y,startX:u.x,startY:u.y,launchedAt:t,speed:m.speed};
+   demonDarts.push(d);emit('demonDart',u,q,0,0,{index,travel:gap(u,q)/m.speed,speed:m.speed});
+   function advance(dt){
+    if(!demonDarts.includes(d))return;
+    if(result||!q.hp)return removeDemonDart(d,result?'battle-end':'target-dead');
+    const distance=gap(d,q);
+    if(distance<=d.speed*dt+clockEps){
+     d.x=q.x;d.y=q.y;
+     const rageSnapshot=Math.max(0,Math.min(rageBudget.cap,q.rage)),multiplier=m.value+rageSnapshot*m.perRage;
+     emit('demonDartHit',u,q,0,0,{index,rageSnapshot,multiplier,src:{x:d.x,y:d.y}});
+     hit(q,multiplier,{projectileResolved:true});removeDemonDart(d);return;
+    }
+    if(dt>0){d.x+=(q.x-d.x)*dt*d.speed/distance;d.y+=(q.y-d.y)*dt*d.speed/distance;}
+    const next=Math.min(1/60,gap(d,q)/d.speed);
+    queue(next,()=>advance(next));
+   }
+   advance(0);
+  }
   function walkSpeed(u){return (u.reach<2?1.45:1)*(1-magnitude(u,'moveSlow',0))*(1-alchemyEffect(u,'adhesive'))}
   function cancelBastionActions(u){
    delete u.bastionSlamCast;
@@ -1103,7 +1195,7 @@ const Paper = (() => {
    }
   }
   function act(u,v,kind,swordStrike=null){
-   if(polymorphed(u))return;
+   if(polymorphed(u)||kind!=='basic'&&silenced(u))return;
    const [p,m,z]=u.skills,id=u.id,foes=()=>alive(!u.ally),team=()=>members(u.ally),weak=()=>team().sort(low)[0];
    const power=u.power;
    const missed=false; // Rum no longer causes basic attacks to miss.
@@ -1144,10 +1236,40 @@ const Paper = (() => {
    const area=(a,k)=>{const targets=foes().filter(q=>gap(q,a)<1.6);const multi=multiFactor(targets.length);targets.forEach(q=>hit(q,k*multi))};
    const schedule=queue;
    const lock=kind==='ult'&&!u.ally?1.8:castTime[kind];
-   u.pose=kind==='ult'?'ult':'attack';u.until=t+lock;u.cd=Math.max(u.delay/(kind==='basic'?Math.max(.15,(1+magnitude(u,'haste',0)-magnitude(u,'attackSlow',0))*(1-alchemyEffect(u,'adhesive'))):1),lock);
+   u.pose=kind==='ult'?'ult':'attack';u.poseAction=kind;u.until=t+lock;u.cd=Math.max(u.delay/(kind==='basic'?Math.max(.15,(1+magnitude(u,'haste',0)-magnitude(u,'attackSlow',0))*(1-alchemyEffect(u,'adhesive'))):1),lock);
    action=kind;cast=++serial;credited=new Set;emit(kind,u,v||u);
    if(!u.ally){
     const card=enemies.cards[id];
+    if(id==='demon-assassin'){
+     const m=card[kind];
+     if(kind==='basic'){
+      castWindup(u,.30,()=>{
+       if(hardStopped(u))return;
+       const target=v?.hp&&gap(u,v)<=u.reach+clockEps?v:foes().filter(q=>gap(u,q)<=u.reach+clockEps).sort((a,b)=>gap(u,a)-gap(u,b)||a.key-b.key)[0];
+       if(!target)return;
+       // A real released basic uses its pre-stack attack; even a dodged
+       // blow counts as a swing, while an interrupted windup does not.
+       u.hits++;hit(target,1,{projectileResolved:true});rage(u,rageBudget.attack);
+       if(u.hp&&(u.demonStacks||0)<card.passive.maxStacks){
+        u.demonStacks=(u.demonStacks||0)+1;
+        emit('demonStack',u,u,0,0,{stacks:u.demonStacks,strength:u.demonStacks*card.passive.stackGain});
+       }
+      });
+     }else if(kind==='skill'){
+      u.skill=m.cooldown;
+      castWindup(u,.53,()=>{
+       if(hardStopped(u)||!v?.hp||gap(u,v)>u.reach+clockEps)return;
+       hit(v,m.value,{projectileResolved:true,onDamage:q=>applySilence(u,q,m.seconds)});
+      });
+     }else{
+      u.rage=0;
+      castWindup(u,.62,()=>{
+       if(hardStopped(u))return;
+       foes().sort((a,b)=>gap(u,a)-gap(u,b)||a.key-b.key).slice(0,m.count).forEach((q,i)=>launchDemonDart(u,q,m,hit,i));
+      });
+     }
+     return;
+    }
     if(id==='swamp-witch'){
      const m=card[kind];
      if(kind==='basic'){
@@ -2203,7 +2325,7 @@ const Paper = (() => {
    for(const u of members(true)){
     if(u.id==='paladin'&&t+1e-8>=(u.nextGuard??0)){
      u.nextGuard=(u.nextGuard??0)+rules.paladinGuardInterval*(r.lead==='frostmage'?ice.cooldownMultiplier:1);
-     if(!polymorphed(u))skillProc(u,'skill',()=>{emit('skill',u,u);paladinGuard(u);});
+     if(!polymorphed(u)&&!silenced(u))skillProc(u,'skill',()=>{emit('skill',u,u);paladinGuard(u);});
     }
     if(u.id==='druid'&&t+1e-8>=(u.nextFoliage??rules.druidWardInterval)){
      u.nextFoliage=(u.nextFoliage??rules.druidWardInterval)+rules.druidWardInterval;
@@ -2211,6 +2333,7 @@ const Paper = (() => {
      if(q)skillProc(u,'passive',()=>{shield(u,q,u.power*heroBudget.supportAudit.druidWard(u.skills[0]),undefined,'druid-foliage',true);if(is5(u.skills[0])&&!q.summon)heal(u,q,u.power*rules.druidCapHeal);});
     }
    }
+   if(demon&&!demon.ambushed)demonAmbush(demon);
    if(r.lead==='cleric'){
     const u=units.find(q=>q.ally&&q.id==='cleric');
     if(u)for(const second of rules.clericLeaderTimes)if(t+1e-8>=second&&!settled.has(second)){
@@ -2244,7 +2367,7 @@ const Paper = (() => {
     const next=Math.min(nextEvent,nextWard);
     if(next>end+clockEps)break;
     const deadline=Math.min(end,Math.max(t,next));
-    if(swampEncounter)advanceNatural(deadline-t);
+    if(exactRageEncounter)advanceNatural(deadline-t);
     t=deadline;
     const due=[],pending=[];
     for(const e of later)(e.at<=t+clockEps?due:pending).push(e);
@@ -2254,13 +2377,13 @@ const Paper = (() => {
     expireWards();
     for(const e of due)if(e.priority>=0)execute(e);
    }
-   if(swampEncounter)advanceNatural(end-t);
+   if(exactRageEncounter)advanceNatural(end-t);
    t=end;
   }
   function step(dt=.05){
    if(result)return;events.length=0;if(!opened)scripted();
    const end=t+dt;
-   if(!swampEncounter)advanceNatural(dt);
+   if(!exactRageEncounter)advanceNatural(dt);
    units.forEach(u=>{
     if(u.basicCd!==undefined){
      const heated=Math.max(0,Math.min(dt,u.overheat-t));
@@ -2301,7 +2424,7 @@ const Paper = (() => {
      }
      continue;
     }
-    if(u.id==='bastion'&&!u.ally&&!polymorphed(u)&&u.cd<=clockEps){
+    if(u.id==='bastion'&&!u.ally&&!polymorphed(u)&&!silenced(u)&&u.cd<=clockEps){
      // The rush has no acquisition range; the slam uses its authored radius,
      // not the considerably shorter basic attack reach.
      const kit=enemies.cards.bastion;
@@ -2318,41 +2441,49 @@ const Paper = (() => {
      }
      continue;
     }
-    if(!u.ally&&u.id==='swamp-witch'&&u.cd<=clockEps){
+    if(!u.ally&&u.id==='demon-assassin'&&!silenced(u)&&u.cd<=clockEps){
+     const nearest=alive(true).sort((a,b)=>gap(u,a)-gap(u,b)||a.key-b.key)[0];
+     const ultimate=u.rage>=rageBudget.cap-clockEps,small=u.skill<=0&&nearest&&gap(u,nearest)<=u.reach+clockEps;
+     if(ultimate||small){act(u,nearest,ultimate?'ult':'skill');action='';credited=null;continue;}
+    }
+    if(!u.ally&&u.id==='swamp-witch'&&!silenced(u)&&u.cd<=clockEps){
      // Support and the two closest-target spells have no acquisition range.
      if(u.rage>=rageBudget.cap-clockEps||u.skill<=0){
       act(u,v,u.rage>=rageBudget.cap-clockEps?'ult':'skill');action='';credited=null;continue;
      }
     }
-    if(u.cd<=0&&u.ally&&heroBudget.redesign[u.id]){
+    if(u.cd<=0&&u.ally&&!silenced(u)&&heroBudget.redesign[u.id]){
      let target=null,kind='';
      if(u.rage>=rageBudget.cap-1e-8&&(target=controlReady(u,'ult')))kind='ult';
      else if(u.skill<=0&&(target=controlReady(u,'skill')))kind='skill';
      if(kind){act(u,target,kind);action='';credited=null;continue;}
     }
-    if(u.id==='bard'&&u.ally&&u.cd<=0&&(u.skill<=0||u.rage>=rageBudget.cap-clockEps)){
+    if(u.id==='bard'&&u.ally&&!silenced(u)&&u.cd<=0&&(u.skill<=0||u.rage>=rageBudget.cap-clockEps)){
      act(u,u,u.rage>=rageBudget.cap-clockEps?'ult':'skill');action='';credited=null;continue;
     }
     if(!inReach){
      // Voluntary pursuit must not pull a casting hero after a retreating target.
      // Keep the timers advancing; there is no deferred travel to catch up later.
-     if((u.ally||u.id==='bastion'||u.id==='swamp-witch')&&u.pose!=='idle')continue;
+     if((u.ally||u.id==='bastion'||u.id==='swamp-witch'||u.id==='demon-assassin')&&u.pose!=='idle')continue;
      const k=Math.min(d-u.reach+.01,dt*walkSpeed(u))/d;
      u.x+=(v.x-u.x)*k;u.y+=(v.y-u.y)*k;u.walk=true;
      // Units have no body collision and never shove each other unless moved by a skill.
      constrainArena(u);
     }else if(u.cd<=0){
-     const canUlt=u.rage>=rageBudget.cap-1e-8&&!(u.ally&&independent(u.id,'ult'));
-     const canSkill=u.skill<=0&&(u.ally?!independent(u.id,'skill')&&u.id!=='paladin':!enemies.cards[u.id].skill.every);
+     const canUlt=!silenced(u)&&u.rage>=rageBudget.cap-1e-8&&!(u.ally&&independent(u.id,'ult'));
+     const canSkill=!silenced(u)&&u.skill<=0&&(u.ally?!independent(u.id,'skill')&&u.id!=='paladin':!enemies.cards[u.id].skill.every);
      if(canUlt||canSkill||(u.root<=t&&(u.basicCd??0)<=clockEps)){
       act(u,v,canUlt?'ult':canSkill?'skill':'basic');action='';credited=null;
      }
     }
    }
    if(!alive(false).length)result='win';else if(!members(true).length||t>=90)result='loss';
-   if(result)for(const u of units)if(u.bastionRush||u.bastionSlamCast)cancelBastionActions(u);
+   if(result){
+    for(const u of units)if(u.bastionRush||u.bastionSlamCast)cancelBastionActions(u);
+    for(const d of demonDarts.slice())removeDemonDart(d,'battle-end');
+   }
   }
-  return {stage:s,bossSlotId:st.boss?chosenBoss.id:null,units,step,events,get time(){return t},get result(){return result}};
+  return {stage:s,bossSlotId:st.boss?chosenBoss.id:null,units,step,events,demonDarts,get time(){return t},get result(){return result}};
  }
  return {eventPages,eventDefinitions,eventCatalog,relicCatalog,chapterBoss,ensureEvent,chooseEventOption,completeEvent,buyShopItem,leaveShop,shopPrice,relicValue,modifierValue,fullBoardReach,enemies,heroBudget,rageBudget,multiFactor,chapterSize,attackIntervalScale,castTime,drawLeads,startSquad,recruitPool,summarizeFight,migrate,isLate,heroes,ids,chapters,names,team,blessings,skillCap,rewardTiers,rewardOdds,offerRarity,boostValue,blessingDelta,attributeUnits,drawRewards,tracks,stages,run,join,place,pool,battle,win,choose,maxHP,heroStats,pos,cells,isAllyCell,insideArena,arena};
 })();

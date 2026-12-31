@@ -1594,6 +1594,7 @@ function dodgeReflection(board,u,p,dir,t){
  return {node,a:anim,t,end:t+seconds};
 }
 const liveStatusSpec=[
+ ['silenced','沉默','silence'],
  ['polymorph','变形','polymorph.svg'],['witchVenom','中毒：剧毒之触','poison'],['witchPotion','魔药 · 持续治疗','steady-heal.svg'],['witchPotionAttack','魔药 · 攻击提高','attack-up.svg'],
  ['frozen','冻结','freeze'],['chillUntil','寒意','chill.svg'],['iceCooling','极速冷却','ice-cooling.svg'],['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
  ['overheat','过热','overheat.svg'],['wounded','重伤','wounded.svg'],['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
@@ -1607,7 +1608,7 @@ const alchemyPotionSpec=Object.freeze({
  coolant:{name:P.heroBudget.alchemy.names.coolant,art:'rage-drain.svg',tip:n=>'每秒失去 '+n+' 点怒气'}
 });
 // Counters stay at the leading edge; the other statuses keep their existing priority.
-const STATUS_COUNTER_ORDER=new Map(['overheat','heat','chillUntil','rum','poison','burn','stealthUntil'].map((key,i)=>[key,i]));
+const STATUS_COUNTER_ORDER=new Map(['demonStacks','overheat','heat','chillUntil','rum','poison','burn','stealthUntil'].map((key,i)=>[key,i]));
 function syncUnitStatuses(u,el,t){
  // Each marked application has its own origin and deadline; sorting and the
  // eight-slot HUD limit must not merge the underlying combat effects.
@@ -1623,6 +1624,10 @@ function syncUnitStatuses(u,el,t){
   const sourceName=caster?.ally?heroName(caster.id):caster?.id?enemyTitle(caster.id):'';
   const title=L.statusLabel('marked','易伤')+' +'+percent+(sourceName?' · '+sourceName:'');
   active.push(['marked',title,'vulnerable',{sourceKey,percent,strength:v.strength}]);
+ }
+ if(u.id==='demon-assassin'&&u.hp>0&&u.demonStacks>0){
+  const rate=P.enemies.cards[u.id].passive.stackGain,percent=Math.round(rate*u.demonStacks*100);
+  active.push(['demonStacks',L.statusLabel('demonStacks','击弱攻击叠层')+' '+u.demonStacks+' / '+P.enemies.cards[u.id].passive.maxStacks+' · +'+percent+'%','demon-stacks.svg']);
  }
  if(u.swordFlurry&&!(u.immune>t))active.push(['immune',L.statusLabel('immune','无敌'),'invulnerable.svg']);
  if(u.heat>0&&!(u.overheat>t))active.push(['heat',L.statusDetails.heat(u.heat,P.heroBudget.gunslinger.heatCap),'']);
@@ -1644,7 +1649,7 @@ function syncUnitStatuses(u,el,t){
  active.sort((a,b)=>sortRank(a)===sortRank(b)?0:sortRank(a)-sortRank(b));
  const visible=active.slice(0,8);
  const stealthPercent=Math.round(P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)*100);
- const signature=L.lang()+'|'+active.map(([k,,,m])=>m?k+':'+m.sourceKey+':'+m.strength:k==='stealthUntil'?k+':'+stealthPercent:k==='heat'?k+':'+u.heat:k==='overheat'?k+':'+cooling:k==='burn'?k+':'+burnStacks:k==='chillUntil'?k+':'+u.chill:k==='rum'?k+':'+rumCount:k==='poison'?k+':'+witchStacks+':'+Number(toxinAmount>0):k.startsWith('alchemy-')?k+':'+u.alchemyEffects[k.slice(8)].amount:k).join(' ');
+ const signature=L.lang()+'|'+active.map(([k,,,m])=>m?k+':'+m.sourceKey+':'+m.strength:k==='stealthUntil'?k+':'+stealthPercent:k==='demonStacks'?k+':'+u.demonStacks:k==='heat'?k+':'+u.heat:k==='overheat'?k+':'+cooling:k==='burn'?k+':'+burnStacks:k==='chillUntil'?k+':'+u.chill:k==='rum'?k+':'+rumCount:k==='poison'?k+':'+witchStacks+':'+Number(toxinAmount>0):k.startsWith('alchemy-')?k+':'+u.alchemyEffects[k.slice(8)].amount:k).join(' ');
  if(row.dataset.statuses===signature)return;
  row.dataset.statuses=signature;
  row.setAttribute('aria-label',active.map(([,name])=>name).join(L.statusDetails.joinSep()));
@@ -1657,6 +1662,9 @@ function syncUnitStatuses(u,el,t){
    const icon=document.createElement('img'),count=document.createElement('b');
    icon.src='assets/combat-status/polished/icons/vulnerable.webp';icon.alt='';icon.draggable=false;
    count.textContent=m.percent;badge.style.setProperty('--mark-chars',m.percent.length);badge.append(icon,count);return badge;
+  }
+  if(key==='demonStacks'){
+   const icon=document.createElement('img'),count=document.createElement('b');icon.src='assets/combat-status/polished/icons/demon-stacks.svg';icon.alt='';icon.draggable=false;count.textContent=String(u.demonStacks);badge.title=name;badge.setAttribute('aria-label',name);badge.append(icon,count);return badge;
   }
   if(['heat','overheat','burn'].includes(key)&&hasCounter){
    const icon=document.createElement('img'),count=document.createElement('b');
@@ -1932,6 +1940,47 @@ function feedback(e){
   if(kind==='hit'&&action==='basic'&&e.projectileResolved&&!e.dot)
    ink('swamp-contact',q,.40,{p:where,follow:false},at);
  }
+ if(!a.ally&&a.id==='demon-assassin'){
+  const dir=Math.sign(where[0]-xy(e.src)[0])||-Math.sign(a.facingY)||-1;
+  if(kind==='demonAmbush'){
+   const from=xy(e.src),land=xy(e.dst),face=Math.sign(xy(e.target||q)[0]-land[0])||dir;
+   ink('demon-ambush',a,.72,{p:land,from,to:land,dir:face,fullTail:true,overscan:true},at);
+   return;
+  }
+  if(kind==='demonStack'){
+   ink('demon-stack-gain',a,.32,{p:xy(a),anchor:()=>xy(a),active:()=>a.hp>0,replace:'demon-stack:'+a.key},startAt);return;
+  }
+  if(kind==='demonSilence'){
+   ink('demon-silence-seal',q,.55,{p:where,anchor:()=>xy(q),active:()=>q.hp>0,replace:'demon-silence:'+q.key},at);return;
+  }
+  if(kind==='demonDart'){
+   // The physical homing dart is authoritative. An initial art-space offset
+   // places the carrier at the throwing wrist; then the offset converges to
+   // the target's upper-body height while its base follows the swept path.
+   const find=()=>b.demonDarts?.find(d=>d.sourceKey===a.key&&d.targetKey===q.key&&d.index===e.index&&d.cast===e.cast);
+   scheduled.push({at,draw:t=>{
+    const d=find();if(!d)return;
+    const actor=board.querySelector('#u'+a.key),aim=Math.sign(where[0]-xy(e.src)[0])||-1;
+    if(actor)enemyBeat(a,actor,t+.0001);
+    const sprite=actor?.querySelector('.enemy-motion-frame:not([hidden])')||actor?.querySelector('.actor > img');
+    const wrist=sprite?.getBoundingClientRect().width?PaperNormalShot.point(sprite,board,{x:.73,y:.417}):chest(xy(e.src),a);
+    const root0=xy({x:d.startX,y:d.startY}),dx=wrist[0]-root0[0],dy=wrist[1]-root0[1];
+    const live=()=>{const item=find()||d,base=xy(item),tar=xy(q),dst=chest(tar,q),walk=Math.hypot(item.x-d.startX,item.y-d.startY),left=Math.hypot(q.x-item.x,q.y-item.y),ratio=walk/Math.max(.001,walk+left);
+     const ramp=Math.min(1,ratio*2.4);
+     return [base[0]+dx*(1-ramp),base[1]+dy*(1-ratio)+(dst[1]-tar[1])*ratio];};
+    PaperBattleInk.add(board,{cue:'demon-dart-flight',p:wrist,from:wrist,to:chest(xy(q),q),toAnchor:()=>chest(xy(q),q),anchor:live,
+     dir:aim,id:a.id,actorKey:a.key,size:1,key:e.cast*641+a.key*7+e.index,replace:'demon-dart:'+a.key+':'+e.cast+':'+e.index,
+     active:()=>!!find(),t,end:t+60});
+   }});
+   return;
+  }
+  if(kind==='demonDartHit'){
+   ink('demon-dart-impact',q,.48,{p:where,follow:false,dir,bonus:e.rageSnapshot,fullTail:true},at);return;
+  }
+  if(kind==='demonDartEnd')return;
+  if(kind==='hit'&&!e.dot&&!e.reflect&&['basic','skill'].includes(action))
+   ink(action==='skill'?'demon-silence-strike':'demon-edge',q,action==='skill'?.62:.40,{p:where,follow:false,dir},action==='skill'?at:startAt);
+ }
  // Boss-only event cues are driven by collision/redirect events, not by provisional targets.
  if(!a.ally&&a.id==='bastion'&&kind.startsWith('bastion')){
   const stay=()=>xy(a),dir=Math.sign(where[0]-xy(e.src)[0])||-Math.sign(a.facingY)||-1;
@@ -2174,7 +2223,7 @@ function feedback(e){
   scheduled.push({at:startAt,inkEnd:startAt+.48,draw:t=>dodgeReflection(board,a,p,dir,t)});
  }
  if(kind==='hit'&&e.shieldDelta<0&&q.ally&&!q.summon)ink('ward-absorb-v6',q,.38,{p:where,anchor:()=>xy(q),dir:-Math.sign(q.facingY)||1},at);
- const bossContact=!a.ally&&(a.id==='bastion'&&['skill','ult'].includes(action)&&['hit','stun','shield'].includes(kind)||a.id==='swamp-witch'&&['hit','heal','vitals','gift'].includes(kind));
+ const bossContact=!a.ally&&(a.id==='bastion'&&['skill','ult'].includes(action)&&['hit','stun','shield'].includes(kind)||a.id==='swamp-witch'&&['hit','heal','vitals','gift'].includes(kind)||a.id==='demon-assassin'&&kind==='hit'&&!e.dot&&!e.reflect);
  const owned=bossContact||(a.summon&&kind==='hit')||liveBattleEffect(ink,a,q,e);
  if(['haste','stealth','dodge','crit','execution-chain','teleport','thorns-hit','overheat'].includes(kind))return;
  if(kind==='pierce-arrow'||kind==='rain-arrow'){
@@ -2283,6 +2332,7 @@ function feedback(e){
   }
   if(!a.ally&&a.id==='swamp-witch'&&['skill','ult'].includes(kind))
    ink('swamp-cauldron',a,PM.release(kind),{p:xy(e.src),anchor:()=>xy(a),active:()=>a.hp>0&&!visuallyStopped(a)&&!(a.polymorph>b.time),dir,potion:kind==='skill'?'venom':'potion'},at);
+  if(!a.ally&&a.id==='demon-assassin'&&kind==='ult')ink('demon-dart-ready',a,PM.release('ult'),{p:xy(e.src),anchor:()=>xy(a),active:()=>a.hp>0&&!visuallyStopped(a),dir},at);
   // Telegraph on the caster, never on the action's provisional aim unit.
   if(!a.ally&&kind==='ult'){
    const cue=window.PaperEnemyUltimateInk?.selector(P.enemies.cards[a.id],'wind');

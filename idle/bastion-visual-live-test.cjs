@@ -11,7 +11,7 @@ const {pathToFileURL}=require('node:url'),{chromium}=require('playwright');
    const errors=[];page.on('pageerror',e=>errors.push(e.message));const url=process.env.ENEMY_GAME_URL||pathToFileURL(path.join(__dirname,'index.html')).href;
    await page.goto(url+'?balance=official');await page.waitForFunction(()=>typeof field==='function');
    const result=await page.evaluate(async({capture})=>{
-    r=P.startSquad('cleric',['cleric','hunter','ember']);r.stage=19;field(true);cancelAnimationFrame(tick);
+    r=P.startSquad('cleric',['cleric','hunter','ember']);r.stage=19;r.bossChoices=['ch1-boss-1',null,null];field(true);cancelAnimationFrame(tick);
     const byHero=b.units.filter(u=>u.ally),boss=b.units.find(u=>u.id==='bastion'),guard=b.units.find(u=>!u.ally&&!u.big),board=document.querySelector('.board');
     if(!boss||!guard)throw Error('Test needs a real captain and escort');
     for(const u of b.units){Object.assign(u,{cd:999,skill:999,rage:0,power:20,hp:90000,max:100000,reach:u===boss?1.24:15});Object.assign(shown[u.key],{hp:u.hp,max:u.max});}

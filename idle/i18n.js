@@ -217,6 +217,7 @@ const PaperI18n=(()=>{
   'crypt-abbess':{name:'Mausoleum Abbess',skill:'Vigil Rite',ult:'Inverted Dawn Prayer'},
   'shroud-seer':{name:'Crown Oracle',skill:'Broken-Star Hex',ult:'Last-Night Anthem'},
   // Bosses
+  'demon-assassin':{name:'Demon Hunter',passive:'Seek the Weak',skill:'Silencing Strike',ult:'Throatseeker Darts'},
   'swamp-witch':{name:'Swamp Witch',passive:'Polymorph',skill:'Venomous Touch',ult:'Witch’s Brew'},
   'bastion':{name:'Gate Captain',passive:'Interpose',skill:'Shield Slam',ult:'Bulwark Charge'},
   'boss':{name:'Duskmoon Prelate',skill:'Lunar Binding',ult:'Duskmoon Judgment'},
@@ -414,6 +415,7 @@ const PaperI18n=(()=>{
  ];
 
  const STATUS_LABELS_EN={
+  silenced:'Silenced',demonStacks:'Seek the Weak – ATK stacks',
   polymorph:'Polymorphed',witchVenom:'Venomous Touch',witchPotion:'Witch’s Brew (healing over time)',witchPotionAttack:'Witch’s Brew (Attack Up +25%)',
   frozen:'Frozen',
   chillUntil:'Chill',
@@ -982,6 +984,9 @@ const PaperI18n=(()=>{
  const enemyMoveDetailEN=m=>{
   if(!m)return '';
   const pct=n=>+(n*100).toFixed(2)+'%';
+  if(m.kind==='demonAmbush')return 'At battle start, blinks behind the hero with the lowest current HP and immediately makes a basic attack. Each basic attack grants '+pct(m.stackGain)+' ATK, stacking up to '+m.maxStacks+' times until the battle ends.';
+  if(m.kind==='demonSilence')return 'Strikes the nearest enemy for '+pct(m.value)+' ATK and Silences them for '+m.seconds+'s. Silenced targets can move, make basic attacks and gain Rage, but cannot cast skills or ultimates. Cooldown: '+m.cooldown+'s.';
+  if(m.kind==='demonDart')return 'Throws homing darts at up to '+m.count+' nearest living enemies. On impact each deals '+pct(m.value)+' ATK, plus '+Number((m.perRage*100).toFixed(2))+' percentage points per point of the target’s current Rage ('+pct(m.value+m.perRage*100)+' ATK at 100 Rage).';
   if(m.kind==='witchPolymorph')return 'Basic hits have a '+pct(m.chance)+' chance to turn the target into a random frog, rabbit or sparrow for '+m.seconds+'s. The chance is '+pct(m.poisonChance)+' if the target is poisoned by her Venomous Touch. The animal can move, but cannot gain Rage, attack or cast.';
   if(m.kind==='witchVenom')return 'Summons snakes to bite the '+m.count+' nearest enemies, poisoning them for '+m.seconds+'s and dealing '+pct(m.value)+' ATK per second. Cooldown: '+m.cooldown+'s.';
   if(m.kind==='witchPotion')return 'Serves a potion to all allies, healing each for '+pct(m.value)+' of the Witch’s ATK every second for '+m.seconds+'s. On drinking, each randomly gets one effect: a 3s animal transformation, '+m.rageGain+' Rage immediately, or '+pct(m.attackGain)+' more ATK until the potion ends.';

@@ -2,8 +2,8 @@
 const P=require('./engine'),E=P.enemies,assert=require('node:assert/strict');
 const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<.00015,actual+' ≠ '+expected);
 const mean=(pool,key)=>pool.reduce((sum,x)=>sum+x[key],0)/pool.length;
-assert.equal(Object.keys(E.cards).length,52);
-assert.equal(new Set(Object.values(E.cards).map(c=>E.sprite(c))).size,52);
+assert.equal(Object.keys(E.cards).length,53);
+assert.equal(new Set(Object.values(E.cards).map(c=>E.sprite(c))).size,53);
 assert.equal(P.stages.length,60);
 assert.deepEqual(E.bosses,['bastion','boss','regent']);
 assert.deepEqual(E.bosses.map(id=>[E.cards[id].ch,E.cards[id].far,E.cards[id].hp,E.cards[id].power]),[[0,false,2100,70],[1,true,1182,36],[2,true,1776,54]]);
@@ -31,11 +31,11 @@ for(let i=0;i<P.stages.length;i++){
  let strong=0,total=0,seen=new Set(),hasDuplicate=false;
  for(let seed=0;seed<700;seed++)for(let size=1;size<=5;size++){
   const picks=E.draw(st,size,E.seeded(seed,i));
-  assert.equal(picks.length,size+Number(st.boss));
+  assert.equal(picks.length,size);
   assert.equal(picks.filter(x=>x.tier==='boss').length,+st.boss);
   assert.ok(picks.every(x=>x.ch===st.ch));
   const r=picks.filter(x=>x.far).length;
-  const [lo,hi]=E.rangedBounds(picks.length);assert.ok(r>=lo&&r<=hi);
+  const [lo,hi]=E.rangedBounds(picks.length,picks.find(q=>q.tier==='boss'));assert.ok(r>=lo&&r<=hi);
   for(const x of picks.filter(x=>x.tier!=='boss')){
    const pool=E.pools[st.ch][x.tier][+x.far];
    assert.ok(pool.includes(x));seen.add(x.id);total++;strong+=Number(x.tier==='strong');
@@ -68,6 +68,10 @@ for(const [id,q] of Object.entries(E.cards)){
  let basicDamage=0;
  for(const kind of ['basic','skill','ult']){
   const b=P.battle(r),caster=b.units.find(x=>!x.ally&&x.id===id);assert.ok(caster,id);
+  if(id==='demon-assassin'){
+   b.units.forEach(u=>{u.cd=100;u.skill=100;u.hp=u.max;});
+   for(let i=0;i<7;i++)b.step();caster.demonStacks=0; // opening ambush belongs to its own regression, not the forced cast below
+  }
   const victim=b.units[0];
   b.units.forEach((x,i)=>{x.cd=10;x.skill=10;x.rage=0;x.hp=x.max*.6;x.x=1.74+i*.42;x.y=x.ally?4.2:1.8});
   caster.x=victim.x;caster.y=victim.y-.8;caster.cd=0;
@@ -78,8 +82,8 @@ for(const [id,q] of Object.entries(E.cards)){
   const event=kind==='skill'&&q.skill.every?'basic':kind;
   assert.ok(b.events.some(e=>e.u===caster.key&&e.kind===event),id+' '+event);
   if(kind==='ult')assert.equal(caster.rage,0);
-  if(event==='basic')assert.ok(Math.abs(caster.rage-(3+4.5*.05))<1e-8);
-  if(kind==='basic'){if(id==='swamp-witch'){for(let i=0;i<15;i++)b.step();assert.ok(caster.stats.damage>0&&caster.stats.damage<=caster.power)}basicDamage=caster.stats.damage;}
+  if(event==='basic')assert.ok(Math.abs(caster.rage-((id==='demon-assassin'?0:3)+4.5*.05))<1e-8);
+  if(kind==='basic'){if(id==='demon-assassin'){for(let i=0;i<6;i++)b.step();assert.equal(caster.demonStacks,1)}if(id==='swamp-witch'){for(let i=0;i<15;i++)b.step();assert.ok(caster.stats.damage>0&&caster.stats.damage<=caster.power)}basicDamage=caster.stats.damage;}
   if(kind==='skill'&&q.skill.every){
    if(q.skill.kind==='hit')near(caster.stats.damage,basicDamage*(1+q.skill.every));
    if(q.skill.kind==='shield')near(caster.shield-shieldBefore,caster.power*q.skill.every*1.5);
@@ -105,9 +109,9 @@ for(const [id,q] of Object.entries(E.cards)){
    }
    // The captain is an authored encounter: the shield slam and first charge
    // begin on the animation release frame, not at the generic enemy cast.
-   if(id==='bastion'||id==='swamp-witch'){
+   if(id==='bastion'||id==='swamp-witch'||id==='demon-assassin'){
     const log=[];for(let i=0;i<15;i++){b.step();log.push(...b.events)}
-    assert.ok(log.some(e=>e.u===caster.key&&e.kind===(id==='bastion'?(kind==='skill'?'bastionSlam':'bastionChargeStart'):(kind==='skill'?'witchSnake':'witchPotion'))));
+    assert.ok(log.some(e=>e.u===caster.key&&e.kind===(id==='bastion'?(kind==='skill'?'bastionSlam':'bastionChargeStart'):id==='swamp-witch'?(kind==='skill'?'witchSnake':'witchPotion'):(kind==='skill'?'demonSilence':'demonDart'))));
     continue;
    }
    const fx=({hit:'hit',weak:'hit',mark:'mark',stun:'stun',area:'hit',heal:'heal',selfheal:'heal',shield:'shield',anthem:'anthem',all:'hit',allstun:'stun'})[move.kind];
@@ -126,4 +130,4 @@ for(const [oldStage,oldPhase,stage,phase] of [[0,'deploy',0,'deploy'],[12,'rewar
  const r={...run(),campaign:2,stage:oldStage,phase:oldPhase,reports:[{stage:oldStage}]};P.migrate(r);
  assert.equal(r.campaign,4);assert.equal(r.stage,stage);assert.equal(r.phase,phase);assert.equal(r.reports[0].stage,stage);assert.equal(P.migrate(r).stage,stage);
 }
-console.log('52 enemies and abilities; 60 pages; exact within-category means, quota, probability, reset, stable preview and finale verified');
+console.log('53 enemies and abilities; 60 pages; exact within-category means, quota, probability, reset, stable preview and finale verified');

@@ -26,6 +26,9 @@ const activeSmall={hit:3,mark:1.5,area:3,shield:3,heal:2.7};
 const activeUlt={weak:8,mark:6.4,area:8,shield:8,heal:7.2,anthem:0,all:8};
 const passiveCadence={hit:3,shield:3,mark:2,selfheal:2};
 for(const q of Object.values(E.cards)){
+ if(q.id==='demon-assassin'){
+  assert.deepEqual([q.hp,q.power,q.delay,q.reach,q.passive.stackGain,q.passive.maxStacks,q.skill.value,q.skill.seconds,q.skill.cooldown,q.ult.value,q.ult.perRage,q.ult.count,q.ult.speed],[1575,70,.9,1.2,.03,10,2.8,4,7,5,.015,2,12]);continue;
+ }
  if(q.id==='swamp-witch'){
   assert.deepEqual([q.hp,q.power,q.delay,q.reach,q.passive.chance,q.passive.poisonChance,q.skill.value,q.skill.seconds,q.skill.cooldown,q.ult.value,q.ult.seconds],[1680,84,1.35,3.5,.2,.5,.3,8,10,.5,10]);continue;
  }

@@ -6,7 +6,7 @@ assert.equal(E.bossPools.length,3);
 assert.equal(new Set(E.bossPools.flat().map(q=>q.id)).size,9);
 for(let ch=0;ch<3;ch++){
  const pool=E.bossPools[ch];
- assert.equal(pool.length,3);assert.equal(pool.filter(q=>q.placeholder).length,ch===0?1:2);
+ assert.equal(pool.length,3);assert.equal(pool.filter(q=>q.placeholder).length,ch===0?0:2);
  for(const q of pool){assert.equal(E.cards[q.cardId].ch,ch);assert.equal(E.cards[q.cardId].tier,'boss');}
  const counts=Object.fromEntries(pool.map(q=>[q.id,0]));
  for(let seed=0;seed<3000;seed++)counts[E.chooseBoss(ch,seed).id]++;
@@ -25,7 +25,7 @@ for(let ch=0;ch<3;ch++){
  const boss=fight.units.find(u=>u.bossSlotId);
  assert.equal(boss.id,chosen.cardId);assert.equal(boss.bossSlotId,chosen.id);
  assert.deepEqual(before.units.filter(u=>!u.ally).map(u=>u.id),fight.units.filter(u=>!u.ally).map(u=>u.id));
- assert.equal(fight.units.filter(u=>!u.ally).length,r.party.length+1);
+ assert.equal(fight.units.filter(u=>!u.ally).length,r.party.length);
  const won={result:'win',stage:r.stage,bossSlotId:chosen.id,units:r.party.map(p=>({hp:p.hp,max:P.maxHP(r,p)}))};
  assert(P.win(r,won,()=>.2));
  if(ch<2){

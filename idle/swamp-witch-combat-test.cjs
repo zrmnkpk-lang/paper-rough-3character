@@ -29,7 +29,7 @@ function scene(seed=1,roster=['swordsman','bard','ember']){
  const w=P.battle(r).units.find(q=>q.id==='swamp-witch');near(w.max,1680);near(w.power,84);near(w.delay,1.35*1.3);near(w.reach,3.5);
  for(const size of [1,2,3,4,5])for(let seed=0;seed<80;seed++){
   const picks=E.draw(P.stages[19],size,E.seeded(seed,19),'ch1-boss-2'),far=picks.filter(q=>q.far).length;
-  const [lo,hi]=E.rangedBounds(picks.length);A.ok(far>=lo&&far<=hi);A.equal(picks[0].id,'swamp-witch');
+  const [lo,hi]=E.rangedBounds(picks.length,picks[0]);A.ok(far>=lo&&far<=hi);A.equal(picks[0].id,'swamp-witch');
  }
  const saved=JSON.parse(JSON.stringify(r));
  A.equal(P.battle(saved).bossSlotId,'ch1-boss-2');

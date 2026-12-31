@@ -11,7 +11,7 @@ const url=f=>new URL(f,process.env.ENEMY_GAME_URL||pathToFileURL(path.join(__dir
    await pg.goto(url('workbench.html#enemies'));
    const gallery=await (await pg.locator('#board-frame').elementHandle()).contentFrame();
    await gallery.locator('.card').first().waitFor();
-   assert.equal(await gallery.locator('.card').count(),52);
+   assert.equal(await gallery.locator('.card').count(),53);
    assert.equal(await gallery.locator('.enemy-standard > div').count(),2);
    for(const [id,text] of [['root-pikeman','26.67%'],['briarling','25%'],['wood-oracle','106.67%']]){
     assert.ok((await gallery.locator('.card[data-id="'+id+'"]').innerText()).includes(text));
@@ -24,7 +24,10 @@ const url=f=>new URL(f,process.env.ENEMY_GAME_URL||pathToFileURL(path.join(__dir
    assert.ok(await gallery.evaluate(()=>[...document.querySelectorAll('.card img')].every(i=>i.naturalWidth>150&&i.naturalHeight>150&&Math.max(i.naturalWidth,i.naturalHeight)>=380)));
    assert.ok(await gallery.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    await gallery.locator('#tier').selectOption('boss');
-   assert.deepEqual(await gallery.locator('.card h3').allTextContents(),['城门卫队长','沼泽女巫','暮月主教','辉日摄政王']);
+   assert.deepEqual(await gallery.locator('.card h3').allTextContents(),['城门卫队长','沼泽女巫','猎魔刺客','暮月主教','辉日摄政王']);
+   const demon=gallery.locator('.card[data-id=demon-assassin]');
+   assert.match(await demon.innerText(),/击弱[\s\S]+禁默[\s\S]+封喉/);
+   assert.deepEqual(await demon.locator('dd').allTextContents(),['1,575','70','1.2']);
    const witch=gallery.locator('.card[data-id=swamp-witch]');
    assert.match(await witch.innerText(),/变形术[\s\S]+剧毒之触[\s\S]+魔药/);
    assert.deepEqual(await witch.locator('dd').allTextContents(),['1,680','84','3.5']);
@@ -58,7 +61,7 @@ const url=f=>new URL(f,process.env.ENEMY_GAME_URL||pathToFileURL(path.join(__dir
     assert.equal(await pg.locator('.unit.foe.giant img').getAttribute('alt'),name);
    }
    assert.match(await pg.locator('.scene header small').innerText(),/第 20 \/ 20/);
-   assert.equal(await pg.locator('.unit.foe').count(),4);
+   assert.equal(await pg.locator('.unit.foe').count(),3);
    assert.equal(await pg.locator('.unit.foe.giant img').getAttribute('alt'),'辉日摄政王');
    assert.equal(await pg.locator('#enemy-paper-cut').count(),1);
    assert.ok(await pg.locator('.unit.foe .actor img').evaluateAll(imgs=>imgs.every(i=>getComputedStyle(i).filter.includes('#enemy-paper-cut'))));

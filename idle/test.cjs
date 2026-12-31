@@ -145,7 +145,7 @@ assert(fights>=70&&casts>0);
 // A reproducible composed team must still clear the full route. The harder
 // Gatekeeper is an intentional balance change: use actual shop purchases and
 // legal deployment retries instead of the old no-shop, fixed-formation route.
-for(const firstBoss of ['ch1-boss-1','ch1-boss-2']){
+for(const firstBoss of ['ch1-boss-1','ch1-boss-2','ch1-boss-3']){
  let guidedSeed=242;
  const rng=()=>{guidedSeed=guidedSeed*16807%2147483647;return guidedSeed/2147483647;};
  const r=P.startSquad('paladin',['paladin','ember','cleric']);r.enemySeed=0;r.bossChoices=[firstBoss,null,null];
@@ -169,6 +169,19 @@ for(const firstBoss of ['ch1-boss-1','ch1-boss-2']){
   else{
    let b,attempts=0,formation;
    const boss=P.stages[r.stage].boss,maxAttempts=boss?3:1,selected=r.bossChoices[P.stages[r.stage].ch];
+   // The assassin attacks the ally with the lowest absolute current HP.
+   // Deploy that bait centrally and surround its expected rear landing with
+   // the tank and supports, so the whole party can focus the ambusher.
+   if(boss&&selected==='ch1-boss-3'){
+    const legal=P.cells.filter(c=>P.isAllyCell(c.id)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+    const target=r.party.filter(p=>p.hp>0).slice().sort((a,b)=>a.hp-b.hp)[0];
+    const bait=legal.slice().sort((a,b)=>dist(a,{x:2.61,y:3.75})-dist(b,{x:2.61,y:3.75}))[0];
+    const assassin=P.battle(r,{preview:true}).units.find(u=>u.id==='demon-assassin');
+    const d=dist(assassin,bait),landing={x:bait.x+.8*(bait.x-assassin.x)/(d||1),y:bait.y+.8*(bait.y-assassin.y)/(d||1)};
+    const others=r.party.filter(p=>p!==target).sort((a,b)=>Number(b.id==='paladin')-Number(a.id==='paladin'));
+    const surround=legal.filter(c=>c.id!==bait.id).sort((a,b)=>dist(a,landing)-dist(b,landing)||a.id-b.id);
+    assert(P.place(r,target.id,bait.id));others.forEach((q,i)=>assert(P.place(r,q.id,surround[i].id)));
+   }
    for(let attempt=0;attempt<maxAttempts;attempt++){
     if(attempt){
      const shuffled=cells.slice();for(let n=shuffled.length-1;n>0;n--){const j=Math.floor(rng()*(n+1));[shuffled[n],shuffled[j]]=[shuffled[j],shuffled[n]];}

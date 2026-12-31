@@ -48,6 +48,11 @@ function assets(characterId){
   if(walk)a.push(art('atlas.walk',(duo.travel(i)==='hover'?'悬飞':'行走')+' · '+walk.cols+'帧动作',walk.src,'atlas',{relatedPaths:['assets/heroes/motion-anchors.js','duo-motion.js'],cols:walk.cols,rows:1,phaseLabels:duo.phaseLabels(i,'walk'),motionKind:'walk',timing:duo.times(i,'walk'),motionDetail:duo.description(i)}));
  }else{
   a.push(art('standing','实机待机纸偶',Enemies.sprite(q.q)));
+  if(i==='demon-assassin'){
+   const f=enemyMotion?.frame(i,'ult',.62);
+   a.push(art('vfx.demon.dart','封喉 · 实体追踪飞镖','assets/combat-vfx/demon-dart.webp?v=demon1','',{relatedPaths:['app.js','live-vfx-demon-assassin.js']}));
+   if(f){const pin=enemyMotion?.point(f.src,f.cell);if(pin)a.push(art('projectile.ultimate-anchor','封喉 · 实际掷镖腕部锚点','enemy-motion.js','anchor',{image:f.src,sheet:true,cols:f.cols,cell:f.cell,point:pin,relatedPaths:[f.src.split('?')[0],'app.js','live-vfx-demon-assassin.js']}));}
+  }
   if(i==='swamp-witch'){
    for(const [asset,label] of [['frog','青蛙'],['rabbit','兔子'],['sparrow','麻雀'],['snake','毒蛇']])
     a.push(art('vfx.witch.'+asset,label+(asset==='snake'?' · 实体召唤':' · 变形纸偶'),'assets/combat-vfx/witch-'+asset+'.webp?v=witch1','',{relatedPaths:['app.js','live-vfx-swamp-witch.js','swamp-witch.css']}));

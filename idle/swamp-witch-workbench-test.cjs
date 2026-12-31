@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{try{let f=path.join(root,decodeURICom
     const base='http://127.0.0.1:8292/idle/workbench.html?v=swamp1';
     await page.goto(base+'#enemies');let frame=page.frameLocator('#board-frame');
     let card=frame.locator('.card[data-id=swamp-witch]');await card.waitFor();
-    assert.equal(await frame.locator('.card').count(),52);
+    assert.equal(await frame.locator('.card').count(),53);
     assert.equal(await card.locator('h3').textContent(),'沼泽女巫');
     for(const stage of ['1','20']){
      await frame.locator('#stage').selectOption(stage);

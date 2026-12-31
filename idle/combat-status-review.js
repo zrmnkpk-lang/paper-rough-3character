@@ -4,6 +4,7 @@ const A=PaperCombatStatus,$=s=>document.querySelector(s),dir='assets/combat-stat
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const q=new URL(window.__BOARD_URL__||location.href).searchParams;
 const skillIcons=[
+ {id:'demon-stacks',label:'击弱叠层',status:true,shape:'银色短刃和暗红斜光。猎魔刺客每次普攻累计攻击力，最多10层；图标右下显示实时层数。'},
  {id:'polymorph',label:'变形',status:true,shape:'青蛙轮廓与紫色魔力星光。单位呈现随机动物，仍可移动，但不能获得怒气、普攻或释放技能。'},
  {id:'invulnerable',label:'无敌',status:true,shape:'透明护甲环抱亮点，持续期间免受伤害。'},
  {id:'wounded',label:'重伤',status:true,shape:'裂口与包扎带，表示治疗失效。'},

@@ -69,7 +69,7 @@ const A=require('assert/strict'),path=require('path'),fs=require('fs'),{pathToFi
    A.ok(summary.ends.every(x=>x.restored&&x.event),JSON.stringify(summary.ends));
    A.ok(summary.shotLaunch.every(x=>x.from&&x.weapon==='soulfire'&&x.from[1]<x.foot[1]-10),JSON.stringify(summary.shotLaunch));
    A.deepEqual(summary.snakeTargets[0].targets,summary.snakeTargets[0].cues);
-   A.deepEqual(summary.potionTargets[0].targets,summary.potionTargets[0].cues);A.ok(summary.potionTargets[0].ticks>=4);
+   A.deepEqual(summary.potionTargets[0].targets,summary.potionTargets[0].cues);A.equal(summary.potionTargets[0].targets.length,3);A.ok(summary.potionTargets[0].ticks>=summary.potionTargets[0].targets.length);
    A.ok(summary.statusChecks.every(Boolean));A.ok(summary.materialStats.every(([_,w,h])=>w>250&&h>250));
    for(const cue of ['swamp-shot','swamp-contact','swamp-transmute','swamp-revert','swamp-snake','swamp-venom-tick','swamp-potion-serve','swamp-potion-mend']){A.ok(summary.seen.includes(cue),cue);A.ok(summary.phases[cue]>=2,cue+' has no varying actual pixels');}
    A.deepEqual(issues,[]);

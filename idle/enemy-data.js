@@ -4,11 +4,11 @@ const PaperEnemies = (() => {
  const bossStandards=Object.freeze({heroHP:1050,heroATK:35,chapterOneMultiplier:2,
   chapterMultipliers:Object.freeze([1,1.25,1.5]),skillReferenceLevels:Object.freeze([1,3,5])});
  const chapterSize=20, bosses=['bastion','boss','regent'];
- // Authoring slots are separate from combat cards. The five unfinished slots
+ // Authoring slots are separate from combat cards. The four unfinished slots
  // deliberately borrow their chapter's existing boss until design/art arrives.
  // Keep slot IDs stable when replacing the cardId with a finished boss.
  const bossPools=Object.freeze(bosses.map((cardId,ch)=>Object.freeze([1,2,3].map(slot=>Object.freeze({
-  id:'ch'+(ch+1)+'-boss-'+slot,ch,slot,cardId:ch===0&&slot===2?'swamp-witch':cardId,placeholder:slot!==1&&!(ch===0&&slot===2)
+  id:'ch'+(ch+1)+'-boss-'+slot,ch,slot,cardId:ch===0?['bastion','swamp-witch','demon-assassin'][slot-1]:cardId,placeholder:ch>0&&slot!==1
  })))));
  const bossSlot=(ch,id)=>bossPools[ch]?.find(q=>q.id===id)||null;
  function chooseBoss(ch,seed){
@@ -158,7 +158,7 @@ const PaperEnemies = (() => {
    detail:'举起巨盾，以3倍移动速度向最远敌人冲锋3次。每段对沿途半径1.6内的敌人造成300%攻击力伤害并眩晕3秒；每段结束停顿0.5秒，再重新选敌。'}
  };
  cards['swamp-witch']={id:'swamp-witch',name:'沼泽女巫',art:'swamp-witch',
-  design:'苔灰绿巫帽、腐朽长袍、浑浊魔药瓶和盘绕的毒蛇，面容藏于阴暗的帽檐下',model:'腐化沼泽法师',ch:0,tier:'boss',far:true,
+  design:'美丽而危险的森林女巫，鹿角藤冠、酒红花冠、蓝绿羽毛披肩、墨绿酒红金纹叶裙，持蛇形法杖与紫色魔药瓶',model:'腐化沼泽法师',ch:0,tier:'boss',far:true,
   hp:bossStandards.heroHP*bossStandards.chapterOneMultiplier*.8,power:bossStandards.heroATK*bossStandards.chapterOneMultiplier*1.2,
   fixedChapterStats:true,skillReferenceLevel:bossStandards.skillReferenceLevels[0],delay:1.35,reach:3.5,
   passive:{title:'变形术',kind:'witchPolymorph',chance:.2,poisonChance:.5,seconds:3,animals:Object.freeze(['frog','rabbit','sparrow']),
@@ -167,6 +167,17 @@ const PaperEnemies = (() => {
    detail:'召唤毒蛇撕咬距离最近的两名敌人，施加8秒中毒，每秒造成30%攻击力伤害。冷却10秒。'},
   ult:{title:'魔药',kind:'witchPotion',value:.5,seconds:10,every:0,rageGain:20,attackGain:.25,
    detail:'为全体友军提供魔药，持续10秒，每秒回复相当于女巫攻击力50%的生命。服用时随机获得一种效果：变为小动物3秒、立即获得20点怒气、攻击力提升25%直至魔药结束。'}
+ };
+ cards['demon-assassin']={id:'demon-assassin',name:'猎魔刺客',art:'demon-assassin',
+  design:'炭黑旧皮甲、破酒红披襟、裂开的暗铁面具与空洞红眼；反握短匕首、腰间银符片和飞镖匣',model:'堕落的猎魔刺客',ch:0,tier:'boss',far:false,
+  hp:bossStandards.heroHP*bossStandards.chapterOneMultiplier*.75,power:bossStandards.heroATK*bossStandards.chapterOneMultiplier,
+  fixedChapterStats:true,skillReferenceLevel:bossStandards.skillReferenceLevels[0],delay:.9,reach:1.2,
+  passive:{title:'击弱',kind:'demonAmbush',stackGain:.03,maxStacks:10,backstep:.8,
+   detail:'开场瞬移至当前生命值最低的敌人身后并进行一次普攻。每次普攻额外永久提升自身3%攻击力，本场最多叠加10层。'},
+  skill:{title:'禁默',kind:'demonSilence',value:2.8,seconds:4,cooldown:7,every:0,
+   detail:'攻击最近的敌人，造成280%攻击力伤害，使其沉默4秒，不能释放小技能和终结技。冷却7秒。'},
+  ult:{title:'封喉',kind:'demonDart',value:5,perRage:.015,count:2,speed:12,every:0,
+   detail:'向最近的两名不同敌人投掷追踪飞镖，每枚造成500%攻击力伤害；命中时目标每有1点怒气，额外增加1.5个百分点伤害倍率。'}
  };
  // Price prevented attacks against the documented reference hero, in this
  // caster's own base attack units. Preset at authoring; live HP, recipient
@@ -182,13 +193,17 @@ const PaperEnemies = (() => {
  const probability=n=>n<=5?0:Math.min(1,.5+(n-6)/(2*(chapterSize-1-6)));
  // Boss uses the last regular page multiplier; event pages count toward the curve.
  const multiplier=n=>1+(Math.min(chapterSize-1,n)-1)*stageGrowth;
- const rangedBounds=count=>count<2?[0,0]:[Math.ceil(count/3),Math.floor(count/2)];
+ // A single unit cannot satisfy both fractions. A solo normal encounter
+ // keeps a melee minion; a lone chapter boss keeps its authored role.
+ const rangedBounds=(count,crown=null)=>count<2?[count&&crown?.far?1:0,count&&crown?.far?1:0]:[Math.ceil(count/3),Math.floor(count/2)];
  function draw(stage,size,rng=Math.random,selection=null){
   const chosen=bossSlot(stage.ch,selection)||bossPools[stage.ch]?.[0];
   const crown=stage.boss?cards[chosen.cardId]:null;
-  const [lo,hi]=rangedBounds(size+Number(!!crown));
+  if(size<=0)return [];
+  const [lo,hi]=rangedBounds(size,crown);
+  const normalCount=size-Number(!!crown);
   const far=lo+Math.floor(rng()*(hi-lo+1))-Number(!!crown?.far);
-  const out=Array.from({length:size},(_,i)=>{
+  const out=Array.from({length:normalCount},(_,i)=>{
    const set=pools[stage.ch][rng()<probability(stage.n)?'strong':'weak'][+(i<far)];
    return set[Math.floor(rng()*set.length)];
   });
@@ -210,7 +225,7 @@ const PaperEnemies = (() => {
   q.art==='moth'||flying.has(q.id)?'flying':q.art==='hound'||q.id==='rootstalker'?'beast':'human';
  // Visual ratios shared by combat and the scale review.
  const bodyRatios=(paladin,blossom)=>({human:paladin,beast:paladin*2/3,flying:blossom,large:paladin*1.25,boss:paladin*1.5});
- const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?enemyart4';
+ const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?'+(q.id==='swamp-witch'?'swampbeauty1':'enemyart4');
  return {sprite,bodyClass,bodyRatios,cards,pools,bossStandards,bosses,bossPools,bossSlot,chooseBoss,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
 })();
 if(typeof module!=='undefined')module.exports=PaperEnemies;
