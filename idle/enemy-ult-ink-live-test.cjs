@@ -6,10 +6,10 @@ const browser=await chromium.launch({executablePath:process.env.CHROME||undefine
 try{for(const [width,height] of [[1376,860],[390,844]]){
  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
  const issues=[];page.on('pageerror',e=>issues.push(e.message));await page.goto(process.env.ENEMY_ULT_URL||pathToFileURL(path.join(__dirname,'index.html')).href+'?balance=official');
- const ids=await page.evaluate(()=>Object.keys(P.enemies.cards));assert.equal(ids.length,51);
+ const ids=await page.evaluate(()=>Object.keys(P.enemies.cards));assert.equal(ids.length,52);
  // The Gate Captain has a multi-leg motion timeline, encounter-wide targeting, and a separate
  // real-battle visual test (bastion-visual-live-test.cjs); it is not a single-release payload.
- const ordinary=ids.filter(id=>id!=='bastion');assert.equal(ordinary.length,50);const families=new Set();
+ const ordinary=ids.filter(id=>!['bastion','swamp-witch'].includes(id));assert.equal(ordinary.length,50);const families=new Set();
  for(const [id,block] of [...ordinary.map(id=>[id,false]),['regent',true],['lantern-guard',true],['vestal',true]]){
   const result=await page.evaluate(async({id,block,save})=>{
    const spec=P.enemies.cards[id],guard=P.enemies.cards.knight;

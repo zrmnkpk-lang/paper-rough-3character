@@ -57,6 +57,7 @@ const PaperProjectiles=(()=>{
  "stormcaller":{"x":0.708984375,"y":0.371875,"facing":1,"note":"Center of the forward golden spiral staff head.","weapon":"wind"}
  });
  const enemies=freeze({
+ "swamp-witch":{"x":0.964,"y":0.053,"weapon":"soulfire","facing":1,"note":"Jade orb at the coiled serpent staff crown; actual motion cell pins override base anchor."},
  "archer":{"x":0.785,"y":0.53,"weapon":"arrow","facing":1},
  "spore-moth":{"x":0.85,"y":0.43,"weapon":"spore","facing":1},
  "rime-carver":{"x":0.205,"y":0.08,"weapon":"vial","facing":1},

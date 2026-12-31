@@ -50,6 +50,7 @@ const PaperEnglishWorld=(()=>{
   'crown-moth':['Cinder-Crown Moth King','Splintered Light','Falling Constellation'],
   'crypt-abbess':['Royal Crypt Abbess','Tend the Dead','Prayer Against Dawn'],
   'shroud-seer':['Crown Oracle','Fold the Stars','Hymn of the Last Night'],
+  'swamp-witch':['Swamp Witch','Venomous Touch','Witch’s Brew'],
   bastion:['Gate Captain','Shield Slam','Bulwark Charge'],
   boss:['Duskmoon Bishop','Moonbind','Duskmoon Judgment'],
   regent:['Sun-Crowned Regent','Royal Brand','Coronation of Ash']

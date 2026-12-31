@@ -1,0 +1,26 @@
+/* Live animal forms share the logical unit's foot root and status meters, but
+   the original paper body and every one of its motion layers are hidden. */
+.battle .unit.is-polymorphed{
+ --animal-height:calc(var(--standee-height)*var(--animal-factor,.39));
+ --animal-meter-bottom:calc(var(--animal-height) + 5px);
+}
+.battle .unit.is-polymorphed[data-animal=frog]{--animal-factor:.32}
+.battle .unit.is-polymorphed[data-animal=rabbit]{--animal-factor:.42}
+.battle .unit.is-polymorphed[data-animal=sparrow]{--animal-factor:.30}
+/* The narrow-screen actor normally uses a shifted centered viewport box.
+   Pin this shell to the unit container itself so its 50% x is the foot root. */
+.scene.battle .unit.is-polymorphed .actor{left:0!important;right:0!important;width:100%!important;animation:none!important;transform:none!important;translate:0 0!important;rotate:0deg!important}
+.battle .unit.is-polymorphed .actor > :not(.witch-animal-form){visibility:hidden!important}
+.scene.battle .unit.is-polymorphed .actor > img.witch-animal-form{
+ position:absolute!important;bottom:0!important;top:auto!important;left:50%!important;
+ width:auto!important;height:var(--animal-height)!important;max-width:none!important;
+ translate:-50% calc(-1px * var(--animal-hop,0));transform:scaleX(var(--animal-face,1))!important;transform-origin:50% 100%;
+ visibility:visible!important;opacity:1!important;filter:drop-shadow(1px 2px 1px #211a16a0);
+ pointer-events:none;
+}
+.scene .unit.is-polymorphed .meter{bottom:var(--animal-meter-bottom)!important}
+.scene .unit.is-polymorphed .enemy-rage{bottom:calc(var(--animal-meter-bottom) - 4px)!important}
+.scene .unit.is-polymorphed .unit-statuses{bottom:calc(var(--animal-meter-bottom) + 13px)!important}
+@media(prefers-reduced-motion:reduce){
+ .battle .unit.is-polymorphed .actor > img.witch-animal-form{translate:-50% 0}
+}

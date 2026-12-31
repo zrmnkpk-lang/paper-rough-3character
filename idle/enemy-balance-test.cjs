@@ -26,6 +26,9 @@ const activeSmall={hit:3,mark:1.5,area:3,shield:3,heal:2.7};
 const activeUlt={weak:8,mark:6.4,area:8,shield:8,heal:7.2,anthem:0,all:8};
 const passiveCadence={hit:3,shield:3,mark:2,selfheal:2};
 for(const q of Object.values(E.cards)){
+ if(q.id==='swamp-witch'){
+  assert.deepEqual([q.hp,q.power,q.delay,q.reach,q.passive.chance,q.passive.poisonChance,q.skill.value,q.skill.seconds,q.skill.cooldown,q.ult.value,q.ult.seconds],[1680,84,1.35,3.5,.2,.5,.3,8,10,.5,10]);continue;
+ }
  if(q.id==='bastion'){
   assert.deepEqual([q.passive.reduction,q.passive.transfer,q.skill.value,q.skill.cooldown,q.ult.value,q.ult.charges],[.2,.2,2,12,3,3]);
   continue; // Explicit boss design replaces the generic enemy ability budget.

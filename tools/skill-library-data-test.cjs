@@ -13,8 +13,8 @@ const sets={roles:new Set(),visuals:new Set(),names:new Set()};
 const phases=['prepare','release','resolve'];
 const tags=['main','passive','skill','ult'];
 let n=0;
-assert.equal(L.characterIds.length,18+51);
-assert.equal(new Set(L.characterIds).size,18+51);
+assert.equal(L.characterIds.length,18+52);
+assert.equal(new Set(L.characterIds).size,18+52);
 for(const role of A.roster){
  const rows=L.forCharacter(role.id);
  assert.deepEqual(rows.map(r=>r.slot),role.kind==='hero'?['leader',...tags]:tags);
@@ -74,7 +74,7 @@ for(const role of A.roster){
  }
  sets.roles.add(role.id);
 }
-assert.equal(sets.roles.size,69);assert.equal(n,294);assert.equal(sets.visuals.size,n*4,'identical images reused');
+assert.equal(sets.roles.size,70);assert.equal(n,298);assert.equal(sets.visuals.size,n*4,'identical images reused');
 const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'paper-skill-review-'));
 try{
  const at='2026-12-16T08:00:00.000Z',file=path.join(scratch,'skill-review.json');

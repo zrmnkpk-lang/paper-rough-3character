@@ -15,7 +15,7 @@ const overlaps=(a,b)=>a&&b&&a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&
   try{
    await page.goto(url);await page.waitForFunction(()=>typeof P!=='undefined'&&typeof render==='function');
    // Force one placeholder so its fallback and explicit label are both exercised.
-   await page.evaluate(()=>{r=P.startSquad('paladin',['paladin','ember','cleric']);r.bossChoices=['ch1-boss-2',null,null];render()});
+   await page.evaluate(()=>{r=P.startSquad('paladin',['paladin','ember','cleric']);r.bossChoices=['ch1-boss-3',null,null];render()});
    await page.locator('.scene').waitFor();
    const boss=page.locator('.stage-progress .stage-boss-endpoint .is-boss');
    async function verifyBoss(id,card,now=false){
@@ -29,26 +29,26 @@ const overlaps=(a,b)=>a&&b&&a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&
     assert(!overlaps(b,hud)&&!overlaps(b,settings),JSON.stringify({b,hud,settings}));
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow');
    }
-   await verifyBoss('ch1-boss-2','bastion');
-   assert.match(await boss.getAttribute('title'),lang==='en'?/Candidate 2.*design pending/:/候选 2.*待设计/);
+   await verifyBoss('ch1-boss-3','bastion');
+   assert.match(await boss.getAttribute('title'),lang==='en'?/Candidate 3.*design pending/:/候选 3.*待设计/);
    const events=page.locator('.stage-dot.is-event');
    assert.equal(await events.count(),1);assert.equal(await events.locator('img').getAttribute('src'),'assets/interface-ui/event-question.svg');
    assert(await events.locator('img').evaluate(async im=>{await im.decode();return im.naturalWidth>0}));
    if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,'start-'+lang+'-'+width+'.png')});
-   await page.reload();await page.locator('[data-cmd="continue-game"]').click();await verifyBoss('ch1-boss-2','bastion');
+   await page.reload();await page.locator('[data-cmd="continue-game"]').click();await verifyBoss('ch1-boss-3','bastion');
    for(const [stage,type] of [[2,'story'],[10,'recruit'],[14,'shop']]){
     await page.evaluate(({stage,type})=>{r.stage=stage;r.wins=stage;r.activeEvent=null;r.phase=type==='recruit'?'recruit':'event';r.offer=type==='recruit'?['hunter','druid','captain']:[];render()},{stage,type});
-    await page.locator('.camp-recruit').waitFor();await verifyBoss('ch1-boss-2','bastion');
+    await page.locator('.camp-recruit').waitFor();await verifyBoss('ch1-boss-3','bastion');
     const dot=page.locator('.stage-dot.now');assert.equal(await dot.getAttribute('data-event-type'),type);
     assert.equal(await dot.locator('img').getAttribute('src'),'assets/interface-ui/event-question.svg');
    }
    await page.evaluate(()=>{r.stage=19;r.wins=19;r.phase='deploy';r.activeEvent=null;r.offer=[];render()});
-   await page.locator('.scene').waitFor();await verifyBoss('ch1-boss-2','bastion',true);
-   assert.equal(await page.evaluate(()=>b.bossSlotId),'ch1-boss-2');
+   await page.locator('.scene').waitFor();await verifyBoss('ch1-boss-3','bastion',true);
+   assert.equal(await page.evaluate(()=>b.bossSlotId),'ch1-boss-3');
    if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,'boss-'+lang+'-'+width+'.png')});
    await page.locator('[data-cmd="fight"]').click();await page.locator('.battle').waitFor();
    assert.equal(await page.evaluate(()=>b.units.find(u=>u.bossSlotId)?.id),'bastion');
-   assert.equal(await page.evaluate(()=>b.bossSlotId),'ch1-boss-2');
+   assert.equal(await page.evaluate(()=>b.bossSlotId),'ch1-boss-3');
    // Genuine engine win/choose transitions, but no need to replay 19 pages.
    await page.evaluate(()=>{b.units.filter(u=>!u.ally).forEach(u=>u.hp=0)});
    await page.locator('.reward-page [data-cmd="choose:0"]').waitFor({timeout:20000});

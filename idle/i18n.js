@@ -217,6 +217,7 @@ const PaperI18n=(()=>{
   'crypt-abbess':{name:'Mausoleum Abbess',skill:'Vigil Rite',ult:'Inverted Dawn Prayer'},
   'shroud-seer':{name:'Crown Oracle',skill:'Broken-Star Hex',ult:'Last-Night Anthem'},
   // Bosses
+  'swamp-witch':{name:'Swamp Witch',passive:'Polymorph',skill:'Venomous Touch',ult:'Witch’s Brew'},
   'bastion':{name:'Gate Captain',passive:'Interpose',skill:'Shield Slam',ult:'Bulwark Charge'},
   'boss':{name:'Duskmoon Prelate',skill:'Lunar Binding',ult:'Duskmoon Judgment'},
   'regent':{name:'Radiant Regent',skill:'Regal Blight',ult:'Ember Coronation'}
@@ -413,6 +414,7 @@ const PaperI18n=(()=>{
  ];
 
  const STATUS_LABELS_EN={
+  polymorph:'Polymorphed',witchVenom:'Venomous Touch',witchPotion:'Witch’s Brew (healing over time)',witchPotionAttack:'Witch’s Brew (Attack Up +25%)',
   frozen:'Frozen',
   chillUntil:'Chill',
   iceCooling:'Flash Freeze',
@@ -980,6 +982,9 @@ const PaperI18n=(()=>{
  const enemyMoveDetailEN=m=>{
   if(!m)return '';
   const pct=n=>+(n*100).toFixed(2)+'%';
+  if(m.kind==='witchPolymorph')return 'Basic hits have a '+pct(m.chance)+' chance to turn the target into a random frog, rabbit or sparrow for '+m.seconds+'s. The chance is '+pct(m.poisonChance)+' if the target is poisoned by her Venomous Touch. The animal can move, but cannot gain Rage, attack or cast.';
+  if(m.kind==='witchVenom')return 'Summons snakes to bite the '+m.count+' nearest enemies, poisoning them for '+m.seconds+'s and dealing '+pct(m.value)+' ATK per second. Cooldown: '+m.cooldown+'s.';
+  if(m.kind==='witchPotion')return 'Serves a potion to all allies, healing each for '+pct(m.value)+' of the Witch’s ATK every second for '+m.seconds+'s. On drinking, each randomly gets one effect: a 3s animal transformation, '+m.rageGain+' Rage immediately, or '+pct(m.attackGain)+' more ATK until the potion ends.';
   if(m.kind==='bastionGuard')return 'Takes '+pct(m.reduction)+' less damage. Bears '+pct(m.transfer)+' of the damage dealt to allies within '+m.radius+' units.';
   if(m.kind==='bastionSlam')return 'Slams the ground within '+m.radius+' units for '+pct(m.value)+' basic attack damage and stuns for '+m.seconds+'s. Each enemy hit grants a stackable shield worth '+pct(m.shieldPerHit)+' ATK for '+m.shieldSeconds+'s. Cooldown: '+m.cooldown+'s.';
   if(m.kind==='bastionCharge')return 'Enlarges his shield and charges '+m.charges+' times at '+m.speedMultiplier+'× move speed. Each charge targets the farthest enemy, deals '+pct(m.value)+' ATK to enemies within '+m.radius+' units of his path and stuns them for '+m.seconds+'s. Pauses '+m.pause+'s between charges.';

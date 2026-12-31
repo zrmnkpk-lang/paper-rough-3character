@@ -2,8 +2,8 @@
 const P=require('./engine'),E=P.enemies,assert=require('node:assert/strict');
 const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<.00015,actual+' ≠ '+expected);
 const mean=(pool,key)=>pool.reduce((sum,x)=>sum+x[key],0)/pool.length;
-assert.equal(Object.keys(E.cards).length,51);
-assert.equal(new Set(Object.values(E.cards).map(c=>E.sprite(c))).size,51);
+assert.equal(Object.keys(E.cards).length,52);
+assert.equal(new Set(Object.values(E.cards).map(c=>E.sprite(c))).size,52);
 assert.equal(P.stages.length,60);
 assert.deepEqual(E.bosses,['bastion','boss','regent']);
 assert.deepEqual(E.bosses.map(id=>[E.cards[id].ch,E.cards[id].far,E.cards[id].hp,E.cards[id].power]),[[0,false,2100,70],[1,true,1182,36],[2,true,1776,54]]);
@@ -54,15 +54,16 @@ for(let stage=0;stage<P.stages.length;stage++){
  const before=P.battle(r,{preview:true}).units.filter(q=>!q.ally);
  const after=P.battle(JSON.parse(JSON.stringify(r))).units.filter(q=>!q.ally);
  assert.deepEqual(before.map(q=>[q.id,q.cell]),after.map(q=>[q.id,q.cell]));
- for(const u of after){const q=E.cards[u.id],factor=q.id==='bastion'?1:E.multiplier(P.stages[stage].n);near(u.max,q.hp*factor);near(u.power,q.power*factor);assert.equal(u.rage,0)}
+ for(const u of after){const q=E.cards[u.id],factor=q.fixedChapterStats?1:E.multiplier(P.stages[stage].n);near(u.max,q.hp*factor);near(u.power,q.power*factor);assert.equal(u.rage,0)}
 }
 for(const [id,q] of Object.entries(E.cards)){
  const r=run();
+ if(q.tier==='boss')r.bossChoices[q.ch]=E.bossPools[q.ch].find(slot=>slot.cardId===id).id;
  // Find a real stage/seed where the exact card appears, then drive each ability through step().
  outer:for(let i=E.chapterSize*q.ch;i<E.chapterSize*(q.ch+1);i++){
   if(P.stages[i].eventType!=='battle')continue;
   r.stage=i;
-  for(let seed=1;seed<=200;seed++){r.enemySeed=seed;if(E.draw(P.stages[i],3,E.seeded(seed,i)).some(x=>x.id===id))break outer}
+  for(let seed=1;seed<=200;seed++){r.enemySeed=seed;if(E.draw(P.stages[i],3,E.seeded(seed,i),r.bossChoices[q.ch]).some(x=>x.id===id))break outer}
  }
  let basicDamage=0;
  for(const kind of ['basic','skill','ult']){
@@ -78,7 +79,7 @@ for(const [id,q] of Object.entries(E.cards)){
   assert.ok(b.events.some(e=>e.u===caster.key&&e.kind===event),id+' '+event);
   if(kind==='ult')assert.equal(caster.rage,0);
   if(event==='basic')assert.ok(Math.abs(caster.rage-(3+4.5*.05))<1e-8);
-  if(kind==='basic')basicDamage=caster.stats.damage;
+  if(kind==='basic'){if(id==='swamp-witch'){for(let i=0;i<15;i++)b.step();assert.ok(caster.stats.damage>0&&caster.stats.damage<=caster.power)}basicDamage=caster.stats.damage;}
   if(kind==='skill'&&q.skill.every){
    if(q.skill.kind==='hit')near(caster.stats.damage,basicDamage*(1+q.skill.every));
    if(q.skill.kind==='shield')near(caster.shield-shieldBefore,caster.power*q.skill.every*1.5);
@@ -104,9 +105,9 @@ for(const [id,q] of Object.entries(E.cards)){
    }
    // The captain is an authored encounter: the shield slam and first charge
    // begin on the animation release frame, not at the generic enemy cast.
-   if(id==='bastion'){
+   if(id==='bastion'||id==='swamp-witch'){
     const log=[];for(let i=0;i<15;i++){b.step();log.push(...b.events)}
-    assert.ok(log.some(e=>e.u===caster.key&&e.kind===(kind==='skill'?'bastionSlam':'bastionChargeStart')));
+    assert.ok(log.some(e=>e.u===caster.key&&e.kind===(id==='bastion'?(kind==='skill'?'bastionSlam':'bastionChargeStart'):(kind==='skill'?'witchSnake':'witchPotion'))));
     continue;
    }
    const fx=({hit:'hit',weak:'hit',mark:'mark',stun:'stun',area:'hit',heal:'heal',selfheal:'heal',shield:'shield',anthem:'anthem',all:'hit',allstun:'stun'})[move.kind];
@@ -125,4 +126,4 @@ for(const [oldStage,oldPhase,stage,phase] of [[0,'deploy',0,'deploy'],[12,'rewar
  const r={...run(),campaign:2,stage:oldStage,phase:oldPhase,reports:[{stage:oldStage}]};P.migrate(r);
  assert.equal(r.campaign,4);assert.equal(r.stage,stage);assert.equal(r.phase,phase);assert.equal(r.reports[0].stage,stage);assert.equal(P.migrate(r).stage,stage);
 }
-console.log('51 enemies and abilities; 60 pages; exact within-category means, quota, probability, reset, stable preview and finale verified');
+console.log('52 enemies and abilities; 60 pages; exact within-category means, quota, probability, reset, stable preview and finale verified');

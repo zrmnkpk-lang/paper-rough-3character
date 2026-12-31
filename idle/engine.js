@@ -658,7 +658,7 @@ const Paper = (() => {
   const {n}=st;
   let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false,teamHealing=0,timerSerial=0,tauntSerial=0;const firewaves=[],gusts=[],ships=[];const settled=new Set();let opened=false;
   function spawn(id,ally,cell,hp,power,delay,reach,big=false){
-   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,basePower:power,get power(){return this.basePower*(1+(this.bardAttack>t?magnitude(this,'bardAttack',0):0));},set power(value){this.basePower=value;},delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,taunts:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0],sleep:0,root:0,regen:0,thorns:0,burn:0,burnStacks:0,wards:[],burns:[]};
+   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,basePower:power,get power(){return this.basePower*(1+(this.bardAttack>t?magnitude(this,'bardAttack',0):0)+(this.witchPotionAttack>t?this.witchPotionEffect.attack:0));},set power(value){this.basePower=value;},delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,taunts:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0],sleep:0,root:0,regen:0,thorns:0,burn:0,burnStacks:0,wards:[],burns:[]};
    units.push(u);return u;
   }
   for(const p of r.party){
@@ -692,6 +692,10 @@ const Paper = (() => {
    const u=spawn(card.id,false,cell,card.hp*statScale,card.power*statScale,card.delay,card.reach,card.tier==='boss');
    if(card.tier==='boss')u.bossSlotId=chosenBoss.id;
   }
+  const swampEncounter=roll.some(q=>q.id==='swamp-witch');
+  const witchRng=enemies.seeded((r.enemySeed??101)+74843,s);
+  const animalRng=enemies.seeded((r.enemySeed??101)+92203,s);
+  const potionRng=enemies.seeded((r.enemySeed??101)+92399,s);
   const escortCaptain=units.find(q=>!q.ally&&q.id==='bastion')||null;
   const alive=side=>units.filter(q=>q.ally===side&&q.hp>0);
   const members=side=>alive(side).filter(q=>!q.summon);
@@ -726,10 +730,12 @@ const Paper = (() => {
    }
   }
   const timedDebuffs=['weakness','marked','moveSlow','attackSlow','rageSuppressed'];
-  const clearableDebuffs=['taunt','stun','sleep','root',...timedDebuffs,'burn','wounded','frozen','chillUntil','iceCooling','witchPoisonUntil'];
+  const clearableDebuffs=['taunt','stun','sleep','root',...timedDebuffs,'burn','wounded','frozen','chillUntil','iceCooling','witchPoisonUntil','witchVenom','polymorph'];
   const negativeStatuses=v=>[...clearableDebuffs.filter(k=>v[k]>t+clockEps),...alchemy.types.filter(p=>alchemyActive(v,p)).map(p=>'alchemy:'+p)];
   const hasDebuff=v=>negativeStatuses(v).length>0;
   function removeNegative(v,k){
+   if(k==='polymorph'){endPolymorph(v,'cleansed');return;}
+   if(k==='witchVenom'){v.witchVenom=0;v.witchVenomEffect=null;return;}
    if(k.startsWith('alchemy:')){delete v.alchemyEffects[k.slice(8)];return;}
    v[k]=0;
    if(timedDebuffs.includes(k))v.timed[k]=[];
@@ -777,7 +783,7 @@ const Paper = (() => {
    else v.taunts.push({source:u.key,until,order:++tauntSerial});
    activeTaunt(v);emit('taunt',u,v,0,0,{until:v.taunt});return true;
   }
-  function gift(u,v,x){if(!v?.hp)return;rage(v,x);emit('gift',u,v,x)}
+  function gift(u,v,x){if(!v?.hp||polymorphed(v))return;rage(v,x);emit('gift',u,v,x)}
   function mark(u,v,until,amount=.18){
    if(!v?.hp||!(amount>0)||until<=t)return;
    until=t+debuffDuration(u,v,until-t);
@@ -791,7 +797,64 @@ const Paper = (() => {
    v.timed.marked=list;v.marked=list.reduce((max,q)=>Math.max(max,q.until),0);
    emit('mark',u,v,0,0,{until,strength:amount,sourceKey});
   }
-  const hardStopped=u=>!u.hp||u.stun>t||u.sleep>t||u.frozen>t;
+  const immobilized=u=>!u.hp||u.stun>t||u.sleep>t||u.frozen>t;
+  const polymorphed=u=>u.polymorph>t+clockEps;
+  const hardStopped=u=>immobilized(u)||polymorphed(u);
+  const castWindup=(u,seconds,fn)=>{
+   const generation=u.castInterruption??0;
+   queue(seconds,()=>{if((u.castInterruption??0)===generation&&!polymorphed(u))fn();});
+  };
+  function endPolymorph(v,reason){
+   if(!v.polymorphEffect)return;
+   const animal=v.animal;v.polymorph=0;v.polymorphEffect=null;delete v.animal;
+   emit('witchPolymorphEnd',v,v,0,0,{animal,reason});
+  }
+  function polymorph(u,v){
+   if(!v?.hp||v.immune>t)return;
+   const kit=enemies.cards['swamp-witch'].passive,animal=kit.animals[Math.floor(animalRng()*kit.animals.length)];
+   const effect={source:u,until:t+kit.seconds};v.polymorphEffect=effect;v.polymorph=effect.until;v.animal=animal;
+   v.castInterruption=(v.castInterruption??0)+1;
+   cancelBastionActions(v);stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);
+   v.until=t;v.pose='idle';
+   emit('witchPolymorph',u,v,0,0,{animal,until:effect.until});
+   queue(kit.seconds,()=>{if(v.polymorphEffect===effect)endPolymorph(v,'expired')});
+  }
+  function applyWitchVenom(u,v,m){
+   if(!v?.hp||v.immune>t)return;
+   const effect={source:u,until:t+m.seconds,damage:u.power*m.value};
+   v.witchVenom=effect.until;v.witchVenomEffect=effect;
+   emit('witchSnake',u,v,0,0,{until:effect.until});
+   // Same source replaces the duration; no second overlapping tick stream.
+   for(let i=1;i<=m.seconds;i++)queue(i,()=>{
+    if(v.witchVenomEffect!==effect)return;
+    if(v.hp){
+     emit('witchPoisonTick',u,v,0,0,{until:effect.until});
+     toxicDamage(u,v,effect.damage);
+    }
+    if(i===m.seconds&&v.witchVenomEffect===effect){v.witchVenomEffect=null;v.witchVenom=0;}
+   },-1);
+  }
+  function serveWitchPotion(u,m){
+   // Snapshot one shared heal amount before any recipient's random attack buff.
+   const healTick=u.power*m.value;
+   for(const v of alive(u.ally)){
+    const boon=['polymorph','rage','attack'][Math.floor(potionRng()*3)];
+    const effect={source:u,until:t+m.seconds,attack:boon==='attack'?m.attackGain:0};
+    v.witchPotionEffect=effect;v.witchPotion=effect.until;v.witchPotionAttack=effect.attack?effect.until:0;
+    emit('witchPotion',u,v,0,0,{boon,until:effect.until});
+    for(let i=1;i<=m.seconds;i++)queue(i,()=>{
+     if(v.witchPotionEffect!==effect)return;
+     if(v.hp){emit('witchPotionTick',u,v,0,0,{until:effect.until});heal(u,v,healTick);}
+     if(i===m.seconds&&v.witchPotionEffect===effect){
+      v.witchPotionEffect=null;v.witchPotion=0;v.witchPotionAttack=0;
+     }
+    },-1);
+    if(boon==='polymorph')polymorph(u,v);
+    else if(boon==='rage'){
+     const gained=rage(v,m.rageGain,true);if(gained>clockEps)emit('gift',u,v,gained);
+    }
+   }
+  }
   function stopIce(u){
    if(!u.iceChannel)return;
    u.iceChannel=null;u.until=t;u.pose='idle';u.cd=0;
@@ -886,7 +949,11 @@ const Paper = (() => {
     if(n===rules.emberBurnTicks){v.burns=v.burns.filter(s=>s!==layer);v.burnStacks=v.burns.length;v.burn=v.burns.reduce((m,w)=>Math.max(m,w.until),0);}
    });
   }
-  function rage(u,a){if(u&&u.hp>0&&!u.summon)u.rage=Math.min(rageBudget.cap,u.rage+a*(u.ally?1+boostValue(r,2):1))}
+  function rage(u,a,raw=false){
+   if(!u?.hp||u.summon||a>0&&polymorphed(u))return 0;
+   const old=u.rage;u.rage=Math.min(rageBudget.cap,u.rage+a*(raw||!u.ally?1:1+boostValue(r,2)));
+   return u.rage-old;
+  }
   function settlePacket(u,v,x,shieldMultiplier,metadata,receiveRage){
    const absorb=Math.min(x*shieldMultiplier,v.shield);v.shield-=absorb;consumeWards(v,absorb);
    const actual=Math.min(Math.max(0,x-absorb/shieldMultiplier),v.hp);v.hp-=actual;
@@ -895,10 +962,10 @@ const Paper = (() => {
    emit('hit',u,v,actual,-absorb,metadata);
    const targeted=u!==v&&hostility(u,v);
    if(!v.hp){
-    cancelBastionActions(v);stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');
+    endPolymorph(v,'death');cancelBastionActions(v);stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');
     const killRage=relicValue(r,'killRage');
     if(targeted&&u.ally&&!u.summon&&!v.ally&&!v.summon&&u.hp&&killRage>0){
-     const before=u.rage;u.rage=Math.min(rageBudget.cap,u.rage+killRage);
+     const before=u.rage;rage(u,killRage,true);
      if(u.rage>before)emit('gift',u,u,u.rage-before);
      relicCue('glimmer_hourglass',u);
     }
@@ -1036,6 +1103,7 @@ const Paper = (() => {
    }
   }
   function act(u,v,kind,swordStrike=null){
+   if(polymorphed(u))return;
    const [p,m,z]=u.skills,id=u.id,foes=()=>alive(!u.ally),team=()=>members(u.ally),weak=()=>team().sort(low)[0];
    const power=u.power;
    const missed=false; // Rum no longer causes basic attacks to miss.
@@ -1080,6 +1148,36 @@ const Paper = (() => {
    action=kind;cast=++serial;credited=new Set;emit(kind,u,v||u);
    if(!u.ally){
     const card=enemies.cards[id];
+    if(id==='swamp-witch'){
+     const m=card[kind];
+     if(kind==='basic'){
+      u.hits++;rage(u,rageBudget.attack);
+      castWindup(u,.30,()=>{
+       if(hardStopped(u))return;
+       const target=v?.hp?v:foes().sort(by(q=>gap(u,q)))[0];if(!target)return;
+       const travel=Math.max(.08,gap(u,target)/8);
+       emit('witchShot',u,target,0,0,{travel});
+       queue(travel,()=>{
+        if(!target.hp)return;
+        hit(target,1,{projectileResolved:true,onDamage:q=>{
+         if(!q.hp)return;
+         const p=card.passive;
+         const poison=q.witchVenomEffect?.source===u&&q.witchVenom>t;
+         if(witchRng()<(poison?p.poisonChance:p.chance))polymorph(u,q);
+        }});
+       });
+      });
+     }else if(kind==='skill'){
+      u.skill=m.cooldown;
+      castWindup(u,.53,()=>{
+       if(hardStopped(u))return;
+       for(const q of foes().sort((a,b)=>gap(u,a)-gap(u,b)||a.key-b.key).slice(0,m.count))applyWitchVenom(u,q,m);
+      });
+     }else{
+      u.rage=0;castWindup(u,.62,()=>{if(!hardStopped(u))serveWitchPotion(u,m)});
+     }
+     return;
+    }
     if(id==='bastion'&&kind==='skill'){
      u.skill=card.skill.cooldown;
      const token=u.bastionSlamCast={};
@@ -1144,8 +1242,7 @@ const Paper = (() => {
    if(kind==='basic')rage(u,rageBudget.attack);
    if(kind==='ult'&&r.lead==='alchemist'&&u.hp&&!u.summon){
     // Refund, not a generic rage gift: blessings cannot increase the fixed 20 points.
-    const delta=Math.min(alchemy.rageRefund,rageBudget.cap-u.rage);
-    u.rage+=delta;
+    const delta=rage(u,alchemy.rageRefund,true);
     if(delta>0)emit('alchemyRefund',u,u,delta);
    }
   }
@@ -1214,7 +1311,7 @@ const Paper = (() => {
    return true;
   }
   function arrowPierce(u,v,m,hit){
-   queue(.53,()=>{
+   castWindup(u,.53,()=>{
     if(hardStopped(u))return;
     const origin={x:u.x,y:u.y},dx=v.x-u.x,dy=v.y-u.y,d=Math.hypot(dx,dy)||1;
     const vx=dx/d,vy=dy/d,reach=Math.hypot(arena.x1-arena.x0,arena.y1-arena.y0)+1,speed=12;
@@ -1235,7 +1332,7 @@ const Paper = (() => {
    });
   }
   function arrowRain(u,v,z,hit){
-   for(let i=0;i<rules.hunterArrowCount;i++)queue(.62+i*rules.hunterArrowInterval,()=>{
+   for(let i=0;i<rules.hunterArrowCount;i++)castWindup(u,.62+i*rules.hunterArrowInterval,()=>{
     if(hardStopped(u))return;
     const pool=alive(!u.ally);if(!pool.length)return;
     const q=i===0&&v?.hp?v:pool[Math.floor(combatRng()*pool.length)];
@@ -1259,7 +1356,7 @@ const Paper = (() => {
    return q.rage<=clockEps;
   }
   function lineGust(u,v,m,hit){
-   queue(.53,()=>{
+   castWindup(u,.53,()=>{
     if(hardStopped(u))return;
     const origin=windPosition(u),target=v?.hp?v:alive(!u.ally).sort(by(q=>gap(u,q)))[0];
     if(!target)return;
@@ -1323,7 +1420,7 @@ const Paper = (() => {
    }
   }
   function iceField(u,z,hit,foes){
-   queue(.62,()=>{
+   castWindup(u,.62,()=>{
     if(hardStopped(u))return;
     const targets=foes();if(!targets.length)return;
     const center=enemyCenter(targets),seconds=is5(z)?ice.fieldCapstoneSeconds:ice.fieldSeconds;
@@ -1343,7 +1440,7 @@ const Paper = (() => {
    });
   }
   function vortex(u,z,hit,foes){
-   queue(.62,()=>{
+   castWindup(u,.62,()=>{
     if(hardStopped(u))return;
     const targets=foes();if(!targets.length)return;
     const center=enemyCenter(targets);
@@ -1407,7 +1504,7 @@ const Paper = (() => {
    }
   }
   function construct(u,v,kind,m,z){
-   queue(kind==='skill'?.53:.62,()=>{
+   castWindup(u,kind==='skill'?.53:.62,()=>{
     if(hardStopped(u))return;
     const nearest=alive(false).sort((a,b)=>gap(u,a)-gap(u,b)||a.key-b.key)[0];
     if(!nearest)return;
@@ -1435,9 +1532,10 @@ const Paper = (() => {
    u.cd=u.delay;u.pending=true;
    skillProc(u,'basic',()=>{
     emit('mech-aim',u,v,0,0,{windup:mech.windup});
+    const generation=u.castInterruption??0;
     queue(mech.windup,()=>{
      u.pending=false;
-     if(hardStopped(u))return;
+     if((u.castInterruption??0)!==generation||hardStopped(u))return;
      const target=v.hp?v:alive(false).sort(by(q=>gap(q,u)))[0];
      if(!target)return;
      const dist=gap(u,target)||1;u.facingX=(target.x-u.x)/dist;u.facingY=(target.y-u.y)/dist;
@@ -1500,7 +1598,7 @@ const Paper = (() => {
     u.hits++;
     const potion=rollPotion(is5(u.skills[0])?u.lastBasicPotion:null),duration=.30;
     emit('alchemyMix',u,v,0,0,{potions:[potion],duration});
-    queue(duration,()=>{
+    castWindup(u,duration,()=>{
      if(hardStopped(u))return;
      const target=v.hp?v:alchemyNearest(u);
      if(!target)return;
@@ -1515,7 +1613,7 @@ const Paper = (() => {
     const count=is5(u.skills[1])?alchemy.capstoneBottles:alchemy.smallBottles,duration=.44;
     const potions=Array.from({length:count},()=>rollPotion());
     emit('alchemyMix',u,u,0,0,{potions,duration});
-    queue(duration,()=>{
+    castWindup(u,duration,()=>{
      if(hardStopped(u))return;
      const candidates=alive(!u.ally);
      if(!candidates.length)return;
@@ -1528,7 +1626,7 @@ const Paper = (() => {
     });
     return;
    }
-   queue(.62,()=>{
+   castWindup(u,.62,()=>{
     if(hardStopped(u))return;
     const target=alchemyNearest(u);if(!target)return;
     const flight=Math.max(.18,gap(u,target)/6),fallback={x:target.x,y:target.y};
@@ -1575,8 +1673,8 @@ const Paper = (() => {
    if(wasEmpty)queue(1,()=>rumPulse(v,layers),-1);
    const burst=!wasFull&&layers.length===captainKit.rumCap&&!v.summon;
    emit('rumApply',u,v,layers.length,0,{until,burst});
-   const gain=Math.min(captainKit.rageGain[rank],rageBudget.cap-v.rage);
-   if(gain>0){v.rage+=gain;emit('rumRage',u,v,gain,0,{amount:Number(gain.toFixed(2))});}
+   const gain=rage(v,captainKit.rageGain[rank],true);
+   if(gain>0){emit('rumRage',u,v,gain,0,{amount:Number(gain.toFixed(2))});}
    if(burst){
     clean(u,v); // Remove wounded before the immediate heal, and clear all other dispellable effects.
     const amount=u.power*captainKit.burstHeal[rank];
@@ -1587,7 +1685,7 @@ const Paper = (() => {
   function captainAct(u,v,kind,hit){
    if(kind==='basic'){u.hits++;hit(v,1);return;}
    if(kind==='skill'){
-    queue(.44,()=>{
+    castWindup(u,.44,()=>{
      if(hardStopped(u))return;
      const ally=members(u.ally).filter(q=>q!==u).sort((a,b)=>low(a,b)||a.key-b.key)[0];
      emit('rumChant',u,ally||u);
@@ -1595,7 +1693,7 @@ const Paper = (() => {
     });
     return;
    }
-   queue(.60,()=>{
+   castWindup(u,.60,()=>{
     if(hardStopped(u))return;
     const target=v?.hp?v:alchemyNearest(u);if(!target)return;
     const d=gap(u,target),dx=d>clockEps?(target.x-u.x)/d:0,dy=d>clockEps?(target.y-u.y)/d:-1;
@@ -1678,7 +1776,7 @@ const Paper = (() => {
   function axeAct(u,v,kind,hit){
    if(kind==='basic'){u.hits++;axeStrikes(u,[v],1,hit,kind);return;}
    if(kind==='skill'){
-    queue(.46,()=>{
+    castWindup(u,.46,()=>{
      if(hardStopped(u))return;
      const target=v?.hp&&gap(u,v)<=u.reach+clockEps?v:rangeEnemies(u,u.reach).sort(by(q=>gap(q,u)))[0];
      if(!target)return;
@@ -1728,8 +1826,7 @@ const Paper = (() => {
     const healing=power*(chord?chord.heal:bardKit.passiveHealNote(rank));
     emit('bardNote',u,q,healing,0,{tone});heal(u,q,healing/heroBudget.effectScale(action));
    }else{
-    const amount=Math.max(0,Math.min(chord?chord.rage:bardKit.rageNote[rank],rageBudget.cap-q.rage));
-    q.rage+=amount;emit('bardNote',u,q,amount,0,{tone});
+    const amount=Math.max(0,rage(q,chord?chord.rage:bardKit.rageNote[rank],true));emit('bardNote',u,q,amount,0,{tone});
     if(amount>clockEps)emit('gift',u,q,amount);
    }
   }
@@ -1758,7 +1855,7 @@ const Paper = (() => {
   function bardAct(u,v,kind,hit){
    if(kind==='ult'){startChord(u);return;}
    if(kind==='skill'){
-    queue(.44,()=>{
+    castWindup(u,.44,()=>{
      if(hardStopped(u))return;
      const other=members(true).filter(q=>q!==u).sort(bardAttackOrder)[0];
      for(const q of other?[u,other]:[u]){
@@ -1806,7 +1903,7 @@ const Paper = (() => {
     u.hits++;hit(v,1,{onDamage:q=>witchPoison(u,q,true)});return;
    }
    if(kind==='skill'){
-    queue(.44,()=>{
+    castWindup(u,.44,()=>{
      if(hardStopped(u))return;
      const q=weakest(u.ally);if(!q)return;
      const duration=buffDuration(q,witchKit.rejuvenationDuration),tick=witchKit.rejuvenationTick,
@@ -1822,7 +1919,7 @@ const Paper = (() => {
     });
     return;
    }
-   queue(.62,()=>{
+   castWindup(u,.62,()=>{
     if(hardStopped(u))return;
     const rank=level(u.skills[2]);
     for(const q of pick(foes(),combatRng,witchKit.burstTargets)){
@@ -1857,7 +1954,7 @@ const Paper = (() => {
   function swordAct(u,v,kind,hit,foes){
    if(kind==='basic'){swordBasic(u,v,hit);return;}
    if(kind==='skill'){
-    queue(.44,()=>{
+    castWindup(u,.44,()=>{
      if(hardStopped(u))return;
      const duration=buffDuration(u,swordKit.counterDuration[level(u.skills[1])]);u.swordGuardUntil=t+duration;
      emit('swordGuard',u,u,0,0,{duration,until:u.swordGuardUntil,radius:swordKit.counterRadius});
@@ -1907,7 +2004,7 @@ const Paper = (() => {
     if(kind==='basic'){
      u.hits++;u.basicCd=u.cd;addHeat(u,kind);hit(v,1,{ammo:'standard'});return;
     }
-    queue(gunslinger.charge[kind],()=>{
+    castWindup(u,gunslinger.charge[kind],()=>{
      if(hardStopped(u))return;
      const q=kind==='ult'?lowestEnemy(u):(activeTaunt(u)||farthest(u));
      if(!q?.hp)return;
@@ -1939,7 +2036,7 @@ const Paper = (() => {
    const strength=sg(kind==='skill'?m:z);
    if(kind==='skill')switch(u.id){
     case 'hunter':return arrowPierce(u,v,m,hit);
-    case 'warden':return queue(.53,()=>{if(hardStopped(u))return;const q=lowestEnemy(u);if(shadow(u,q,'skill'))haste(u,u,heroBudget.duo.wardenHasteSeconds,heroBudget.duo.wardenHaste[level(m)],'warden.skill');});
+    case 'warden':return castWindup(u,.53,()=>{if(hardStopped(u))return;const q=lowestEnemy(u);if(shadow(u,q,'skill'))haste(u,u,heroBudget.duo.wardenHasteSeconds,heroBudget.duo.wardenHaste[level(m)],'warden.skill');});
     case 'paladin':return paladinGuard(u);
     case 'nightwatch':{const q=challenger(u);if(q&&taunt(u,q,rules.nightwatchTauntSeconds))shield(u,u,power*heroBudget.supportAudit.watchActiveWard(m)/heroBudget.effectScale('skill'),undefined,'nightwatch-act',true);return}
     case 'druid':{
@@ -1958,7 +2055,7 @@ const Paper = (() => {
      if(!v?.hp)return;
      const selected=[v,...pick(foes().filter(q=>q!==v&&gap(q,v)<=rules.emberOrbRadius+1e-8),combatRng,rules.emberOrbCount-1)];
      const multiplier=heroBudget.emberOrbDamage(m)/heroBudget.effectScale('skill');
-     queue(.53,()=>{
+     castWindup(u,.53,()=>{
       if(!u.hp)return;
       for(const q of selected)if(q.hp){
        const travel=Math.max(.08,gap(u,q)/8);
@@ -1971,12 +2068,12 @@ const Paper = (() => {
    }
    switch(u.id){
     case 'hunter':return arrowRain(u,v,z,hit);
-    case 'warden':return queue(.62,()=>{
+    case 'warden':return castWindup(u,.62,()=>{
      if(hardStopped(u))return;
      const q=lowestEnemy(u);
      if(!shadow(u,q,'ult'))return;
      hit(q,heroBudget.authoredTotal('ult',Math.min(4,z)),{projectileResolved:true});
-     if(is5(z)&&q.hp===0)queue(.4,()=>{
+     if(is5(z)&&q.hp===0)castWindup(u,.4,()=>{
       const next=lowestEnemy(u);if(hardStopped(u)||!shadow(u,next,'ult'))return;
       emit('execution-chain',u,next,0,0,{previousDst:{x:q.x,y:q.y}});
       hit(next,heroBudget.authoredTotal('ult',4)*.5,{projectileResolved:true});
@@ -2009,7 +2106,7 @@ const Paper = (() => {
       buffTicks(duration,rules.clericHealTick,(fraction)=>{if(q.regenEffect===effect)heal(u,q,power*heroBudget.supportAudit.clericPulse(z)*fraction/heroBudget.effectScale('ult'));});
      });return;
     }
-    case 'ember':queue(.62,()=>{
+    case 'ember':castWindup(u,.62,()=>{
      if(!u.hp)return;
      // The arena rectangle stores tile centers, while walking uses the hex hull.
      // Include the actual far edge (-1.25), not just the last center (-.75).
@@ -2071,7 +2168,7 @@ const Paper = (() => {
      if(rageStart>0)relicCue('brass_pocketwatch',source);
      if(shieldStart>0)relicCue('ash_amulet',source);
      for(const u of members(true)){
-      const points=rageStart+modRage;if(points>0){const old=u.rage;u.rage=Math.min(rageBudget.cap,u.rage+points);emit('gift',source,u,u.rage-old);}
+      const points=rageStart+modRage;if(points>0){const old=u.rage;rage(u,points,true);emit('gift',source,u,u.rage-old);}
       rawOpeningShield(u,shieldStart+modShield);
      }
      if(vulnerable>0){const previous=action;action='event';for(const v of alive(false))mark(source,v,t+8,vulnerable);action=previous}
@@ -2106,7 +2203,7 @@ const Paper = (() => {
    for(const u of members(true)){
     if(u.id==='paladin'&&t+1e-8>=(u.nextGuard??0)){
      u.nextGuard=(u.nextGuard??0)+rules.paladinGuardInterval*(r.lead==='frostmage'?ice.cooldownMultiplier:1);
-     skillProc(u,'skill',()=>{emit('skill',u,u);paladinGuard(u);});
+     if(!polymorphed(u))skillProc(u,'skill',()=>{emit('skill',u,u);paladinGuard(u);});
     }
     if(u.id==='druid'&&t+1e-8>=(u.nextFoliage??rules.druidWardInterval)){
      u.nextFoliage=(u.nextFoliage??rules.druidWardInterval)+rules.druidWardInterval;
@@ -2126,6 +2223,14 @@ const Paper = (() => {
     }
    }
   }
+  function advanceNatural(dt){
+   units.forEach(u=>{
+    const natural=rageBudget.natural+(u.ally&&r.lead==='ember'?rules.emberLeaderRage:0);
+    const reduced=magnitude(u,'rageSuppressed',0);
+    const covered=reduced?Math.max(0,Math.min(dt,u.rageSuppressed-t)):0;
+    rage(u,natural*dt-Math.min(reduced,natural)*covered);
+   });
+  }
   function runScheduled(end){
    const execute=e=>{
     cast=e.cast;action=e.action;credited=e.credited;delayed=true;
@@ -2138,7 +2243,9 @@ const Paper = (() => {
     const nextWard=units.reduce((n,u)=>u.wards.reduce((m,w)=>Math.min(m,w.until),n),Infinity);
     const next=Math.min(nextEvent,nextWard);
     if(next>end+clockEps)break;
-    t=Math.min(end,Math.max(t,next));
+    const deadline=Math.min(end,Math.max(t,next));
+    if(swampEncounter)advanceNatural(deadline-t);
+    t=deadline;
     const due=[],pending=[];
     for(const e of later)(e.at<=t+clockEps?due:pending).push(e);
     later=pending;due.sort((a,b)=>a.at-b.at||a.priority-b.priority||a.order-b.order);
@@ -2147,16 +2254,14 @@ const Paper = (() => {
     expireWards();
     for(const e of due)if(e.priority>=0)execute(e);
    }
+   if(swampEncounter)advanceNatural(end-t);
    t=end;
   }
   function step(dt=.05){
    if(result)return;events.length=0;if(!opened)scripted();
    const end=t+dt;
+   if(!swampEncounter)advanceNatural(dt);
    units.forEach(u=>{
-    const natural=rageBudget.natural+(u.ally&&r.lead==='ember'?rules.emberLeaderRage:0);
-    const reduced=magnitude(u,'rageSuppressed',0);
-    const covered=reduced?Math.max(0,Math.min(dt,u.rageSuppressed-t)):0;
-    rage(u,natural*dt-Math.min(reduced,natural)*covered);
     if(u.basicCd!==undefined){
      const heated=Math.max(0,Math.min(dt,u.overheat-t));
      u.basicCd-=dt-heated*(1-gunslinger.attackRate);
@@ -2177,9 +2282,9 @@ const Paper = (() => {
      if(hardStopped(u))cancelBastionActions(u);
      else{if(u.bastionRush)u.pose='ult';continue;}
     }
-    if(hardStopped(u)||u.iceChannel||u.bardChord||u.swordFlurry||t-(u.swordFinished??-Infinity)<clockEps)continue;
+    if(immobilized(u)||u.iceChannel||u.bardChord||u.swordFlurry||t-(u.swordFinished??-Infinity)<clockEps)continue;
     if(u.summon){
-     if(u.summon==='tower'&&u.cd<=clockEps&&!u.pending&&u.root<=t){
+     if(!polymorphed(u)&&u.summon==='tower'&&u.cd<=clockEps&&!u.pending&&u.root<=t){
       const target=alive(false).sort((a,b)=>gap(u,a)-gap(u,b)||a.key-b.key)[0];
       if(target)turretAttack(u,target);
      }
@@ -2196,7 +2301,7 @@ const Paper = (() => {
      }
      continue;
     }
-    if(u.id==='bastion'&&!u.ally&&u.cd<=clockEps){
+    if(u.id==='bastion'&&!u.ally&&!polymorphed(u)&&u.cd<=clockEps){
      // The rush has no acquisition range; the slam uses its authored radius,
      // not the considerably shorter basic attack reach.
      const kit=enemies.cards.bastion;
@@ -2205,6 +2310,20 @@ const Paper = (() => {
      }
     }
     const inReach=u.boardReach||d<=u.reach;
+    if(polymorphed(u)){
+     // Retain ordinary locomotion, range preference, terrain and collision;
+     // a sheep/frog/sparrow shape does not acquire a different hitbox.
+     if(!inReach&&d>clockEps&&u.root<=t){
+      const k=Math.min(d-u.reach+.01,dt*walkSpeed(u))/d;u.x+=(v.x-u.x)*k;u.y+=(v.y-u.y)*k;u.walk=k>0;constrainArena(u);
+     }
+     continue;
+    }
+    if(!u.ally&&u.id==='swamp-witch'&&u.cd<=clockEps){
+     // Support and the two closest-target spells have no acquisition range.
+     if(u.rage>=rageBudget.cap-clockEps||u.skill<=0){
+      act(u,v,u.rage>=rageBudget.cap-clockEps?'ult':'skill');action='';credited=null;continue;
+     }
+    }
     if(u.cd<=0&&u.ally&&heroBudget.redesign[u.id]){
      let target=null,kind='';
      if(u.rage>=rageBudget.cap-1e-8&&(target=controlReady(u,'ult')))kind='ult';
@@ -2217,7 +2336,7 @@ const Paper = (() => {
     if(!inReach){
      // Voluntary pursuit must not pull a casting hero after a retreating target.
      // Keep the timers advancing; there is no deferred travel to catch up later.
-     if((u.ally||u.id==='bastion')&&u.pose!=='idle')continue;
+     if((u.ally||u.id==='bastion'||u.id==='swamp-witch')&&u.pose!=='idle')continue;
      const k=Math.min(d-u.reach+.01,dt*walkSpeed(u))/d;
      u.x+=(v.x-u.x)*k;u.y+=(v.y-u.y)*k;u.walk=true;
      // Units have no body collision and never shove each other unless moved by a skill.

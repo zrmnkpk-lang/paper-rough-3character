@@ -111,7 +111,7 @@ function resolveSafeEvent(r,rng){
 let seed=1,success=0,fights=0,casts=0;
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 for(let j=0;j<70;j++){
- const r=P.run(P.ids[j%P.ids.length]);r.enemySeed=j;assert(P.join(r,r.lead,rand));
+ const r=P.run(P.ids[j%P.ids.length]);r.enemySeed=j;r.bossChoices=[P.enemies.chooseBoss(0,j).id,null,null];assert(P.join(r,r.lead,rand));
  while(r.phase!=='end'){
   if(r.phase==='recruit'){
    assert.equal(new Set(r.offer).size,3);assert(r.offer.every(id=>!r.party.some(p=>p.id===id)));
@@ -145,10 +145,10 @@ assert(fights>=70&&casts>0);
 // A reproducible composed team must still clear the full route. The harder
 // Gatekeeper is an intentional balance change: use actual shop purchases and
 // legal deployment retries instead of the old no-shop, fixed-formation route.
-{
+for(const firstBoss of ['ch1-boss-1','ch1-boss-2']){
  let guidedSeed=242;
  const rng=()=>{guidedSeed=guidedSeed*16807%2147483647;return guidedSeed/2147483647;};
- const r=P.startSquad('paladin',['paladin','ember','cleric']);r.enemySeed=0;
+ const r=P.startSquad('paladin',['paladin','ember','cleric']);r.enemySeed=0;r.bossChoices=[firstBoss,null,null];
  const order=['cleric','paladin','frostmage','ember','captain','witchdoctor','swordsman','tinkerer','axeman','druid','bard','hunter','gunslinger','stormcaller','blossom'];
  const priority=id=>order.includes(id)?order.indexOf(id):99;
  const score=q=>q.id==='team'?(q.i===1?50:q.i===0?43:[3,4].includes(q.i)?30:15):
@@ -185,7 +185,7 @@ assert(fights>=70&&casts>0);
    if(boss)bossResults.push({stage:b.stage+1,attempts,time:+b.time.toFixed(2)});
   }
  }
- assert.equal(r.wins,60);console.log('Guided campaign clears all three bosses using ordinary shops and legal formations',bossResults);
+ assert.equal(r.wins,60);console.log('Guided campaign clears all three bosses using ordinary shops and legal formations',firstBoss,bossResults);
 }
 
 for(const id of P.ids){

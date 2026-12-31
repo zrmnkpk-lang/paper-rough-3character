@@ -53,9 +53,9 @@ for(const id of P.ids){
  }
 }
 
-// 2b. All 51 enemies and all 102 enemy skills/ultimates.
+// 2b. All 52 enemies and all 104 enemy skills/ultimates.
 const enemyCards=Object.values(P.enemies.cards);
-assert.equal(enemyCards.length,51);
+assert.equal(enemyCards.length,52);
 for(const card of enemyCards){
  const name=I18n.enemyName(card.id,card.name);
  const sk=I18n.enemyMoveTitle(card.id,'skill',card.skill.title);
@@ -115,4 +115,4 @@ I18n.setLang('zh');
 assert.equal(I18n.lang(),'zh');
 assert.equal(I18n.gameTitle(),'旅者之书：戈多雷的酒馆');
 
-console.log(`i18n audit passed: 18 heroes (324 skill briefs + all upgrade diffs), 51 enemies (102 moves), 7 blessings, ${uniqueUiKeys.length} UI keys verified in zh & en.`);
+console.log(`i18n audit passed: 18 heroes (324 skill briefs + all upgrade diffs), 52 enemies (104 moves), 7 blessings, ${uniqueUiKeys.length} UI keys verified in zh & en.`);

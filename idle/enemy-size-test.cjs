@@ -6,8 +6,8 @@ const location=pathToFileURL(path.join(__dirname,'index.html')).href;
 (async()=>{
   const E=P.enemies;
   const families=Object.fromEntries(Object.keys(expected).map(k=>[k,Object.values(E.cards).filter(q=>E.bodyClass(q)===k).map(q=>q.id)]));
-  assert.equal(Object.values(families).flat().length,51);
-  assert.deepEqual(families.boss,['bastion','boss','regent']);
+  assert.equal(Object.values(families).flat().length,52);
+  assert.deepEqual(families.boss.slice().sort(),['bastion','boss','regent','swamp-witch']);
   assert.deepEqual(families.large,['alpha-hound','chain-mastiff','crown-knight','velvet-hound']);
   for(const [id,kind] of Object.entries({'ashen-guard':'human','tomb-spear':'human','hound':'beast','crypt-hound':'beast','rootstalker':'beast','moth':'flying','wraith':'flying','throne-wraith':'flying'}))
     assert.equal(E.bodyClass(E.cards[id]),kind);
@@ -45,7 +45,7 @@ const location=pathToFileURL(path.join(__dirname,'index.html')).href;
         assert.ok(x.xLeft>=2&&x.xRight>=2,JSON.stringify({x,width}));
         assert.ok(Math.abs(x.pin)<1&&Math.abs(x.base)<1,JSON.stringify({x,width}));
       }
-      console.log(width,height,'all 51 meet class height and stay in the viewport; foot anchors unchanged');
+      console.log(width,height,'all 52 meet class height and stay in the viewport; foot anchors unchanged');
       await page.close();
     }
   }finally{await browser.close()}

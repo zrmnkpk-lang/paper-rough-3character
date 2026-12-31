@@ -48,6 +48,11 @@ function assets(characterId){
   if(walk)a.push(art('atlas.walk',(duo.travel(i)==='hover'?'悬飞':'行走')+' · '+walk.cols+'帧动作',walk.src,'atlas',{relatedPaths:['assets/heroes/motion-anchors.js','duo-motion.js'],cols:walk.cols,rows:1,phaseLabels:duo.phaseLabels(i,'walk'),motionKind:'walk',timing:duo.times(i,'walk'),motionDetail:duo.description(i)}));
  }else{
   a.push(art('standing','实机待机纸偶',Enemies.sprite(q.q)));
+  if(i==='swamp-witch'){
+   for(const [asset,label] of [['frog','青蛙'],['rabbit','兔子'],['sparrow','麻雀'],['snake','毒蛇']])
+    a.push(art('vfx.witch.'+asset,label+(asset==='snake'?' · 实体召唤':' · 变形纸偶'),'assets/combat-vfx/witch-'+asset+'.webp?v=witch1','',{relatedPaths:['app.js','live-vfx-swamp-witch.js','swamp-witch.css']}));
+   a.push(art('vfx.witch.potion','魔药实体投瓶','assets/projectiles/vial-storybook.webp?v=storybook2','',{relatedPaths:['app.js','live-vfx-swamp-witch.js']}));
+  }
   for(const [k,label] of [['basic','普攻'],['skill',q.q.skill.every?'被动触发动作':'小技能'],['ult','大招']]){
    const f=enemyMotion?.frame(i,k,0),t=enemyMotion?.times(i,k);if(!f||!t)continue;
    a.push(art('atlas.'+k,label+' · '+f.cols+'帧动作',f.src,'atlas',{enemyMotion:true,motionKind:k,cols:f.cols,rows:1,timing:t,phaseLabels:enemyMotion.phaseLabels(i,k),motionDetail:q.q.skill.every&&k==='skill'?'被动只在真实普攻触发时替换动作，不产生额外施法锁。':undefined,relatedPaths:['enemy-motion.js','app.js']}));

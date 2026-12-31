@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright'),{pathToFileURL}=require('node:url');
 const C=require('./character-art-catalog');
-assert.equal(C.roster.length,69);
-assert.equal(new Set(C.roster.map(c=>c.id)).size,69);
+assert.equal(C.roster.length,70);
+assert.equal(new Set(C.roster.map(c=>c.id)).size,70);
 for(const q of C.roster){
  assert.equal(C.get(q.id),q);
  const assets=C.assets(q.id);
@@ -17,7 +17,7 @@ for(const q of C.roster){
    p.on('requestfailed',x=>{if(!x.failure()?.errorText.includes('ABORTED'))errors.push(x.url())});
    const url=pathToFileURL(path.join(__dirname,'character-art.html')).href;
    await p.goto(url+'?character=hero%3Awarden&asset=atlas.basic');
-   assert.equal(await p.locator('#characters .char-link').count(),69);
+   assert.equal(await p.locator('#characters .char-link').count(),70);
    assert.equal(await p.locator('[data-scope="atlas.basic"][aria-pressed=true]').count(),1);
    await p.evaluate(()=>Promise.all([...document.querySelectorAll('#library-detail img')].map(i=>{i.loading='eager';return i.decode()})));
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
@@ -68,6 +68,6 @@ for(const q of C.roster){
    assert.deepEqual(errors,[]);
    await p.close();
   }
-  console.log('69 catalog entries verified, desktop/mobile asset rendering and local feedback lifecycle passed');
+  console.log('70 catalog entries verified, desktop/mobile asset rendering and local feedback lifecycle passed');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

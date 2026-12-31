@@ -2,7 +2,7 @@
 (()=>{
 const heroNames={paladin:'圣骑士',warden:'夜巡者',hunter:'星弦猎手',ember:'烬火祭司',gunslinger:'火枪手',axeman:'巨斧手',frostmage:'冰法师',cleric:'神官',swordsman:'剑客',druid:'德鲁伊',bard:'吟游诗人',nightwatch:'守夜人',captain:'船长',alchemist:'炼金学徒',blossom:'花仙子',witchdoctor:'巫医',tinkerer:'巧匠',stormcaller:'飓风术士'};
 const aliases={blossom:'小花仙 小精灵 花仙'};
-const bossIds=['bastion','boss','regent'],host=document.getElementById('cards'),el=id=>document.getElementById(id),cache=new Map();
+const bossIds=Object.values(PaperEnemies.cards).filter(q=>q.tier==='boss').map(q=>q.id),host=document.getElementById('cards'),el=id=>document.getElementById(id),cache=new Map();
 const stages=['Idle · 常态参照','A · 刚启动','B · 最大特征','C · 接近待机'];let side='hero',kind='basic',dir=1,guide=true,views=[],shown=new Set(),observer=null,detail=null;
 const data=window.PaperMotionKeys||{},q=new URL(window.__BOARD_URL__||location.href).searchParams;
 if(['boss','enemy'].includes(q.get('side')))side=q.get('side');if(['basic','skill','ult'].includes(q.get('kind')))kind=q.get('kind');if(q.get('hero'))el('search').value=q.get('hero');

@@ -4,11 +4,11 @@ const PaperEnemies = (() => {
  const bossStandards=Object.freeze({heroHP:1050,heroATK:35,chapterOneMultiplier:2,
   chapterMultipliers:Object.freeze([1,1.25,1.5]),skillReferenceLevels:Object.freeze([1,3,5])});
  const chapterSize=20, bosses=['bastion','boss','regent'];
- // Authoring slots are separate from combat cards. The six unfinished slots
+ // Authoring slots are separate from combat cards. The five unfinished slots
  // deliberately borrow their chapter's existing boss until design/art arrives.
  // Keep slot IDs stable when replacing the cardId with a finished boss.
  const bossPools=Object.freeze(bosses.map((cardId,ch)=>Object.freeze([1,2,3].map(slot=>Object.freeze({
-  id:'ch'+(ch+1)+'-boss-'+slot,ch,slot,cardId,placeholder:slot!==1
+  id:'ch'+(ch+1)+'-boss-'+slot,ch,slot,cardId:ch===0&&slot===2?'swamp-witch':cardId,placeholder:slot!==1&&!(ch===0&&slot===2)
  })))));
  const bossSlot=(ch,id)=>bossPools[ch]?.find(q=>q.id===id)||null;
  function chooseBoss(ch,seed){
@@ -156,6 +156,17 @@ const PaperEnemies = (() => {
    detail:'震击半径2内的敌人：各造成200%攻击力伤害并眩晕2秒。每命中一名敌人获得100%攻击力的护盾，持续6秒，可叠加。冷却12秒。'},
   ult:{title:'甲盾冲击',kind:'bastionCharge',value:3,radius:1.6,seconds:3,charges:3,pause:.5,speedMultiplier:3,every:0,
    detail:'举起巨盾，以3倍移动速度向最远敌人冲锋3次。每段对沿途半径1.6内的敌人造成300%攻击力伤害并眩晕3秒；每段结束停顿0.5秒，再重新选敌。'}
+ };
+ cards['swamp-witch']={id:'swamp-witch',name:'沼泽女巫',art:'swamp-witch',
+  design:'苔灰绿巫帽、腐朽长袍、浑浊魔药瓶和盘绕的毒蛇，面容藏于阴暗的帽檐下',model:'腐化沼泽法师',ch:0,tier:'boss',far:true,
+  hp:bossStandards.heroHP*bossStandards.chapterOneMultiplier*.8,power:bossStandards.heroATK*bossStandards.chapterOneMultiplier*1.2,
+  fixedChapterStats:true,skillReferenceLevel:bossStandards.skillReferenceLevels[0],delay:1.35,reach:3.5,
+  passive:{title:'变形术',kind:'witchPolymorph',chance:.2,poisonChance:.5,seconds:3,animals:Object.freeze(['frog','rabbit','sparrow']),
+   detail:'普攻命中时有20%概率将敌人随机变为小青蛙、小兔子或小麻雀，持续3秒；若目标正受女巫自身的剧毒之触影响，则概率提高至50%。变形期间可移动，不能获得怒气、普攻或释放技能。'},
+  skill:{title:'剧毒之触',kind:'witchVenom',value:.3,seconds:8,count:2,cooldown:10,every:0,
+   detail:'召唤毒蛇撕咬距离最近的两名敌人，施加8秒中毒，每秒造成30%攻击力伤害。冷却10秒。'},
+  ult:{title:'魔药',kind:'witchPotion',value:.5,seconds:10,every:0,rageGain:20,attackGain:.25,
+   detail:'为全体友军提供魔药，持续10秒，每秒回复相当于女巫攻击力50%的生命。服用时随机获得一种效果：变为小动物3秒、立即获得20点怒气、攻击力提升25%直至魔药结束。'}
  };
  // Price prevented attacks against the documented reference hero, in this
  // caster's own base attack units. Preset at authoring; live HP, recipient

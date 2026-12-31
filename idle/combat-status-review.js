@@ -4,6 +4,7 @@ const A=PaperCombatStatus,$=s=>document.querySelector(s),dir='assets/combat-stat
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const q=new URL(window.__BOARD_URL__||location.href).searchParams;
 const skillIcons=[
+ {id:'polymorph',label:'变形',status:true,shape:'青蛙轮廓与紫色魔力星光。单位呈现随机动物，仍可移动，但不能获得怒气、普攻或释放技能。'},
  {id:'invulnerable',label:'无敌',status:true,shape:'透明护甲环抱亮点，持续期间免受伤害。'},
  {id:'wounded',label:'重伤',status:true,shape:'裂口与包扎带，表示治疗失效。'},
  {id:'overheat',label:'过热',status:true,shape:'炽热的炉芯，表示暂时降低开火频率。'},

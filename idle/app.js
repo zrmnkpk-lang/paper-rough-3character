@@ -1594,6 +1594,7 @@ function dodgeReflection(board,u,p,dir,t){
  return {node,a:anim,t,end:t+seconds};
 }
 const liveStatusSpec=[
+ ['polymorph','变形','polymorph.svg'],['witchVenom','中毒：剧毒之触','poison'],['witchPotion','魔药 · 持续治疗','steady-heal.svg'],['witchPotionAttack','魔药 · 攻击提高','attack-up.svg'],
  ['frozen','冻结','freeze'],['chillUntil','寒意','chill.svg'],['iceCooling','极速冷却','ice-cooling.svg'],['stun','眩晕','stun'],['sleep','沉睡','sleep'],['taunt','嘲讽','taunt'],['root','缠绕','root'],
  ['overheat','过热','overheat.svg'],['wounded','重伤','wounded.svg'],['marked','易伤','vulnerable'],['weakness','虚弱','weakness'],['burn','灼烧','burn'],
  ['swordGuardUntil','反击架势','sword-guard.svg'],['haste','急速','haste'],['bardAttack','攻击提高','attack-up.svg'],['moveSlow','移动减速','slow'],['attackSlow','攻击速度降低','attack-slow.svg'],['rageSuppressed','自然回怒每秒 −3','rage-suppressed.svg'],['stealthUntil','潜行','stealth'],['immune','无敌','invulnerable.svg'],['brace','减伤','damage-reduction.svg'],['anthem','鼓舞','damage-up.svg'],['thorns','荆棘庇护','thorn-ward.svg'],['regen','持续治疗','steady-heal.svg']
@@ -1613,7 +1614,7 @@ function syncUnitStatuses(u,el,t){
  const markedEntries=Array.isArray(u.timed?.marked)?u.timed.marked:null;
  const active=liveStatusSpec.filter(([k])=>k==='marked'&&markedEntries?false:k==='burn'
   ? (Number(u.burnStacks)>0||Number(u.burn)>t)
-  : k==='stealthUntil'?P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)>0:Number(u[k])>t)
+  : k==='polymorph'?(u.hp>0&&u.polymorph>t):k==='stealthUntil'?P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)>0:Number(u[k])>t)
   .map(([k,name,asset])=>[k,L.statusLabel(k,name),asset]);
  if(markedEntries)for(const [index,v] of markedEntries.entries()){
   if(!(v.until>t+1e-8&&Number.isFinite(v.strength)&&v.strength>0))continue;
@@ -1837,7 +1838,7 @@ function liveBattleEffect(draw,a,q,e){
  }
  return false;
 }
-function projectileChest([x,y],u){return [x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)];}
+function projectileChest([x,y],u){if(u.polymorph>b?.time&&u.animal)return [x,y-4];return [x,y-13*(u.ally?(bodySize[u.id]||1):1)-(u.ally&&u.id==='blossom'?6:0)];}
 function feedback(e){
  if(e.kind==='relic'){PaperEventUI.pulseRelic(e.relicId);return;}
  const a=b.units[e.u],q=b.units[e.v];if(!a||!q)return;
@@ -1877,7 +1878,7 @@ function feedback(e){
   const dir=opts.dir||Math.sign(to[0]-from[0])||1;
   const anchor=opts.follow===false?null:opts.anchor;
   scheduled.push({at:when,inkEnd:opts.lingering?0:when+(opts.fullTail?seconds:Math.min(1.18,seconds)),draw:t=>{
-   PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,active:opts.active,replace:opts.replace,settle:opts.settle,screen:opts.screen,overscan:opts.overscan||action==='ult',moving:opts.moving,radius:opts.radius,worldLength:opts.worldLength,worldWidth:opts.worldWidth,actorKey:u.key,size:u.ally?(bodySize[u.id]||1):1,
+   PaperBattleInk.add(board,{p:snapshot,from,to,dir,anchor,toAnchor:opts.toAnchor,active:opts.active,replace:opts.replace,settle:opts.settle,screen:opts.screen,overscan:opts.overscan||action==='ult',moving:opts.moving,radius:opts.radius,worldLength:opts.worldLength,worldWidth:opts.worldWidth,actorKey:u.key,size:u.ally?(bodySize[u.id]||1):1,
     cue,id:a.id,potion:opts.potion,bonus:opts.bonus,key:(e.cast||0)*641+u.key*7+(e.index??e.step??0),finish:!opts.lingering,t,end:t+seconds});
   }});
  };
@@ -1893,6 +1894,43 @@ function feedback(e){
    for(const prior of present){if(prior.node.dataset.fx==='stun-head-pulse'&&prior.node.dataset.actor===String(q.key)){prior.end=t;prior.node.remove();}}
    return CF.stunHead(board,q,t,still);
   }});
+ }
+ // All of the following are emitted by the swamp witch combat rule at actual
+ // release, contact, tick or restoration. No visual timer grants an effect.
+ if(kind==='witchPolymorph'||kind==='witchPolymorphEnd'){
+  acting.delete(q.key);recovering.delete(q.key);
+  if(kind==='witchPolymorph'||e.reason!=='death')
+   ink(kind==='witchPolymorph'?'swamp-transmute':'swamp-revert',q,.68,{p:where,anchor:()=>xy(q),fullTail:true,replace:'swamp-transform:'+q.key},at);
+  return;
+ }
+ if(!a.ally&&a.id==='swamp-witch'){
+  if(kind==='witchShot'){
+   const seconds=Math.max(.06,e.travel||.3);
+   scheduled.push({at,inkEnd:at+seconds,draw:t=>{
+    const actor=board.querySelector('#u'+a.key),source=PaperNormalShot.source(a),fallback=chest(xy(e.src),a),aim=Math.sign(where[0]-fallback[0])||-1;
+    if(actor)enemyBeat(a,actor,t+.0001);
+    const sprite=actor?.querySelector('.enemy-motion-frame:not([hidden])')||actor?.querySelector('.actor > img');
+    const from=source&&sprite?.getBoundingClientRect().width?PaperNormalShot.point(sprite,board,source):[fallback[0]+aim*2.1,fallback[1]-4.2];
+    const to=chest(xy(q),q);
+    PaperBattleInk.add(board,{cue:'swamp-shot',p:from,from,to,toAnchor:()=>chest(xy(q),q),dir:aim,id:a.id,actorKey:a.key,size:1,key:e.cast*641+a.key*7,t,end:t+seconds,finish:true});
+   }});
+   return;
+  }
+  if(kind==='witchSnake'){
+   ink('swamp-snake',q,.90,{p:where,anchor:()=>xy(q),active:()=>q.hp>0,dir:Math.sign(where[0]-xy(e.src)[0])||-1,fullTail:true},at);
+   return;
+  }
+  if(kind==='witchPoisonTick'){
+   ink('swamp-venom-tick',q,.54,{p:where,anchor:()=>xy(q),active:()=>q.hp>0,replace:'swamp-venom:'+q.key},at);return;
+  }
+  if(kind==='witchPotion'){
+   ink('swamp-potion-serve',q,.73,{p:where,from:chest(xy(e.src),a),to:where,toAnchor:()=>xy(q),potion:e.boon,fullTail:true},at);return;
+  }
+  if(kind==='witchPotionTick'){
+   ink('swamp-potion-mend',q,.55,{p:where,anchor:()=>xy(q),active:()=>q.hp>0,replace:'swamp-mend:'+q.key},at);return;
+  }
+  if(kind==='hit'&&action==='basic'&&e.projectileResolved&&!e.dot)
+   ink('swamp-contact',q,.40,{p:where,follow:false},at);
  }
  // Boss-only event cues are driven by collision/redirect events, not by provisional targets.
  if(!a.ally&&a.id==='bastion'&&kind.startsWith('bastion')){
@@ -2136,7 +2174,7 @@ function feedback(e){
   scheduled.push({at:startAt,inkEnd:startAt+.48,draw:t=>dodgeReflection(board,a,p,dir,t)});
  }
  if(kind==='hit'&&e.shieldDelta<0&&q.ally&&!q.summon)ink('ward-absorb-v6',q,.38,{p:where,anchor:()=>xy(q),dir:-Math.sign(q.facingY)||1},at);
- const bossContact=!a.ally&&a.id==='bastion'&&['skill','ult'].includes(action)&&['hit','stun','shield'].includes(kind);
+ const bossContact=!a.ally&&(a.id==='bastion'&&['skill','ult'].includes(action)&&['hit','stun','shield'].includes(kind)||a.id==='swamp-witch'&&['hit','heal','vitals','gift'].includes(kind));
  const owned=bossContact||(a.summon&&kind==='hit')||liveBattleEffect(ink,a,q,e);
  if(['haste','stealth','dodge','crit','execution-chain','teleport','thorns-hit','overheat'].includes(kind))return;
  if(kind==='pierce-arrow'||kind==='rain-arrow'){
@@ -2243,6 +2281,8 @@ function feedback(e){
     worldWidth:prof.melee?1:0,worldLength:prof.arc
    },at+PM.release(kind));
   }
+  if(!a.ally&&a.id==='swamp-witch'&&['skill','ult'].includes(kind))
+   ink('swamp-cauldron',a,PM.release(kind),{p:xy(e.src),anchor:()=>xy(a),active:()=>a.hp>0&&!visuallyStopped(a)&&!(a.polymorph>b.time),dir,potion:kind==='skill'?'venom':'potion'},at);
   // Telegraph on the caster, never on the action's provisional aim unit.
   if(!a.ally&&kind==='ult'){
    const cue=window.PaperEnemyUltimateInk?.selector(P.enemies.cards[a.id],'wind');
@@ -2648,6 +2688,24 @@ function enemyBeat(u,el,sample=visual){
   actor.style.removeProperty('--atk-sx');actor.style.removeProperty('--atk-sy');
  }
 }
+ const witchAnimals=Object.freeze({frog:['青蛙','Frog'],rabbit:['兔子','Rabbit'],sparrow:['麻雀','Sparrow']});
+ function syncWitchAnimal(u,el){
+  const actor=el.querySelector('.actor'),form=u.hp>0&&u.polymorph>b.time&&witchAnimals[u.animal],prior=el.classList.contains('is-polymorphed');
+  let pic=actor?.querySelector('.witch-animal-form');
+  if(!form){if(prior){el.classList.remove('is-polymorphed');delete el.dataset.animal;pic?.remove();}return false;}
+  if(!actor)return false;
+  if(!pic){pic=document.createElement('img');pic.className='witch-animal-form';pic.draggable=false;actor.append(pic);}
+  el.classList.add('is-polymorphed');
+  if(el.dataset.animal!==u.animal){
+   el.dataset.animal=u.animal;pic.src='assets/combat-vfx/witch-'+u.animal+'.webp?v=witch1';pic.alt=form[L.isEn()?1:0];
+  }
+  const face=-Math.sign(u.facingY)||Number(pic.dataset.facing)||(!u.ally?-1:1);
+  pic.dataset.facing=String(face);pic.style.setProperty('--animal-face',String(face));
+  const hop=u.walk&&!lessMotion.matches?((1-Math.cos(visual*(u.animal==='frog'?18:22)))*(.75+(u.animal==='sparrow'?.25:1.2))):0;
+  pic.style.setProperty('--animal-hop',hop.toFixed(2));
+  acting.delete(u.key);recovering.delete(u.key);
+  return true;
+ }
 function sync(){
  for(const u of b.units){
   const el=ensureMech(u);if(!el)continue;const pic=el.querySelector('img');
@@ -2675,7 +2733,8 @@ function sync(){
    }
   }
   if(u.id==='swordsman')el.classList.toggle('is-sword-flurrying',Boolean(live&&(u.swordFlurry||(!u.walk&&!acting.has(u.key)&&(swordGhostUntil.get(u.key)||0)>visual+1e-8))));
-  if(u.summon)syncMechArt(u,el,visual);else if(u.ally)frame(u,el,pic);else enemyBeat(u,el);
+  const animal=syncWitchAnimal(u,el);
+  if(!animal){if(u.summon)syncMechArt(u,el,visual);else if(u.ally)frame(u,el,pic);else enemyBeat(u,el);}
   const hp=100*Math.max(0,Math.min(1,visible.hp/u.max))+'%';
   el.querySelector('.life i').style.width=hp;
   const shieldBar=el.querySelector('.shield-meter'),hasShield=visible.shield>.001;

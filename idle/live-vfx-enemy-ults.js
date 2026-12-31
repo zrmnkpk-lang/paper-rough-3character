@@ -159,6 +159,7 @@
  }
 
  function draw(c,f){
+  if(ink.swampWitch?.(c,f))return true;
   if(gateSpecial(c,f))return true;
   if(!f.cue.startsWith('foe-ult-'))return false;
   const spec=card(f.id),k=family(spec);if(!k)return false;

@@ -26,7 +26,7 @@ function render(){
  const ch=$('chapter').value,tier=$('tier').value,range=$('range').value;
  const visible=Object.values(E.cards).filter(q=>(ch==='all'||q.ch===+ch)&&(tier==='all'||q.tier===tier)&&(range==='all'||q.far===(range==='far')));
  $('rule').textContent='普通敌人生命与攻击 +' + Math.round((scale-1)*100) + '% · 普通敌人抽到强怪 ' + round(100*E.probability(stage)) + '%';
- $('match').textContent='显示 '+visible.length+' / 51';
+ $('match').textContent='显示 '+visible.length+' / '+Object.keys(E.cards).length;
  $('results').innerHTML=Paper.chapters.map((name,i)=>{
   const rows=visible.filter(q=>q.ch===i);if(!rows.length)return '';
   return '<section class="chapter"><h2>'+['Ⅰ','Ⅱ','Ⅲ'][i]+'　'+labels[i]+'<small>'+name+'</small></h2>'+

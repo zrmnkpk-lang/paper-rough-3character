@@ -51,6 +51,7 @@ const PaperEnemyPortrait=(()=>{
   'crown-moth':Object.freeze([0.86,0.444,0.57]),
   'crypt-abbess':Object.freeze([0.526,0.304,0.57]),
   'shroud-seer':Object.freeze([0.623,0.381,0.57]),
+  'swamp-witch':Object.freeze([0.618,0.205,0.43]),
   'bastion':Object.freeze([0.487,0.137,0.57]),
   'boss':Object.freeze([0.593,0.316,0.57]),
   'regent':Object.freeze([0.59,0.188,0.57])

@@ -10,7 +10,7 @@ const url=f=>pathToFileURL(path.join(__dirname,f)).href;
    await p.goto(url('enemy-review.html'));
    await p.locator('.review-tabs a', {hasText:'与圣骑士对照'}).click();
    assert.match(p.url(),/enemy-scale-review\.html/);
-   assert.equal(await p.locator('.scale-pair').count(),51);
+   assert.equal(await p.locator('.scale-pair').count(),52);
    const measures=await p.evaluate(async()=>{
     const pics=[...document.querySelectorAll('.scale-fit img')];await Promise.all(pics.map(i=>{i.loading='eager';return i.decode()}));
     return [...document.querySelectorAll('.scale-pair')].map(card=>{
@@ -41,7 +41,7 @@ const url=f=>pathToFileURL(path.join(__dirname,f)).href;
     await p.screenshot({path:process.env.COMPARE_SHOT});
    }
    assert.deepEqual(errors,[]);
-   console.log(width,'51 decoded pairs, same baseline and derived height ratios, no clipping; tab and filters passed');
+   console.log(width,'52 decoded pairs, same baseline and derived height ratios, no clipping; tab and filters passed');
    await p.close();
   }
  }finally{await browser.close()}
