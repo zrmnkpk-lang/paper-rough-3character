@@ -220,7 +220,7 @@ const PaperI18n=(()=>{
   'demon-assassin':{name:'Demon Hunter',passive:'Seek the Weak',skill:'Silencing Strike',ult:'Throatseeker Darts'},
   'swamp-witch':{name:'Swamp Witch',passive:'Polymorph',skill:'Venomous Touch',ult:'Witch’s Brew'},
   'bastion':{name:'Gate Captain',passive:'Interpose',skill:'Shield Slam',ult:'Bulwark Charge'},
-  'boss':{name:'Duskmoon Prelate',skill:'Lunar Binding',ult:'Duskmoon Judgment'},
+  'boss':{name:'Duskmoon Prelate',passive:'Desecration',skill:'Corrosion',ult:'Dark Moon'},
   'regent':{name:'Radiant Regent',skill:'Regal Blight',ult:'Ember Coronation'}
  };
 
@@ -415,6 +415,7 @@ const PaperI18n=(()=>{
  ];
 
  const STATUS_LABELS_EN={
+  bishopTainted:'Desecration: healing received',bishopCorrosionStacks:'Corrosion',
   silenced:'Silenced',demonStacks:'Seek the Weak – ATK stacks',
   polymorph:'Polymorphed',witchVenom:'Venomous Touch',witchPotion:'Witch’s Brew (healing over time)',witchPotionAttack:'Witch’s Brew (Attack Up +25%)',
   frozen:'Frozen',
@@ -984,6 +985,9 @@ const PaperI18n=(()=>{
  const enemyMoveDetailEN=m=>{
   if(!m)return '';
   const pct=n=>+(n*100).toFixed(2)+'%';
+  if(m.kind==='bishopTaint')return 'While the Prelate lives, all enemies receive '+pct(m.healingReduction)+' less healing. Shields are unaffected.';
+  if(m.kind==='bishopCorrosion')return 'Deals '+pct(m.value)+' ATK to a random enemy anywhere on the battlefield and applies one permanent stack of Corrosion. Each stack lowers all outgoing damage by '+pct(m.reduction)+'; stacks endure for the battle, cannot be cleansed, and damage cannot go below zero. Cooldown: '+m.cooldown+'s.';
+  if(m.kind==='bishopMoon')return 'Channels an eclipsed moon over the entire battlefield for '+m.seconds+'s. Every '+m.tick+'s, all enemies take damage: the base rises linearly from '+pct(m.startValue)+' to '+pct(m.endValue)+' ATK over the channel. Each Corrosion stack adds '+Number((m.perStack*100).toFixed(2))+' percentage points to that enemy’s damage each tick. The Prelate cannot move while channeling; hard control or Silence interrupts the cast.';
   if(m.kind==='demonAmbush')return 'At battle start, blinks behind the hero with the lowest current HP and immediately makes a basic attack. Each basic attack grants '+pct(m.stackGain)+' ATK, stacking up to '+m.maxStacks+' times until the battle ends.';
   if(m.kind==='demonSilence')return 'Strikes the nearest enemy for '+pct(m.value)+' ATK and Silences them for '+m.seconds+'s. Silenced targets can move, make basic attacks and gain Rage, but cannot cast skills or ultimates. Cooldown: '+m.cooldown+'s.';
   if(m.kind==='demonDart')return 'Throws homing darts at up to '+m.count+' nearest living enemies. On impact each deals '+pct(m.value)+' ATK, plus '+Number((m.perRage*100).toFixed(2))+' percentage points per point of the target’s current Rage ('+pct(m.value+m.perRage*100)+' ATK at 100 Rage).';

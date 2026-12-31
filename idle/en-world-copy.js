@@ -53,7 +53,7 @@ const PaperEnglishWorld=(()=>{
   'demon-assassin':['Demon Hunter','Silencing Strike','Throatseeker Darts'],
   'swamp-witch':['Swamp Witch','Venomous Touch','Witch’s Brew'],
   bastion:['Gate Captain','Shield Slam','Bulwark Charge'],
-  boss:['Duskmoon Bishop','Moonbind','Duskmoon Judgment'],
+  boss:['Duskmoon Bishop','Corrosion','Dark Moon'],
   regent:['Sun-Crowned Regent','Royal Brand','Coronation of Ash']
  };
  const gifts=[

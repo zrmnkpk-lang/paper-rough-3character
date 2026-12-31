@@ -21,11 +21,14 @@ close(E.multiplier(2),1.013);
 close(E.multiplier(15),1.182);
 close(E.multiplier(19),1.234);
 close(E.multiplier(20),E.multiplier(19));
-assert.deepEqual(E.bosses.map(id=>[E.cards[id].hp,E.cards[id].power]),[[2100,70],[1182,36],[1776,54]]);
+assert.deepEqual(E.bosses.map(id=>[E.cards[id].hp,E.cards[id].power]),[[2100,70],[2625,87.5],[1776,54]]);
 const activeSmall={hit:3,mark:1.5,area:3,shield:3,heal:2.7};
 const activeUlt={weak:8,mark:6.4,area:8,shield:8,heal:7.2,anthem:0,all:8};
 const passiveCadence={hit:3,shield:3,mark:2,selfheal:2};
 for(const q of Object.values(E.cards)){
+ if(q.id==='boss'){
+  assert.deepEqual([q.hp,q.power,q.delay,q.reach,q.skillReferenceLevel,q.passive.healingReduction,q.skill.value,q.skill.reduction,q.skill.cooldown,q.ult.seconds,q.ult.startValue,q.ult.endValue,q.ult.perStack,q.ult.tick],[2625,87.5,1.4,3.5,3,.35,2,.1,7,8,.8,1.4,.2,1]);continue;
+ }
  if(q.id==='demon-assassin'){
   assert.deepEqual([q.hp,q.power,q.delay,q.reach,q.passive.stackGain,q.passive.maxStacks,q.skill.value,q.skill.seconds,q.skill.cooldown,q.ult.value,q.ult.perRage,q.ult.count,q.ult.speed],[1575,70,.9,1.2,.03,10,2.8,4,7,5,.015,2,12]);continue;
  }

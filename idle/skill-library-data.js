@@ -73,7 +73,7 @@ const PaperSkillLibrary=(()=>{
   if(slot==='main')return '普攻造成攻击力 100% 的伤害；基础攻击间隔 '+Number((card.delay*P.attackIntervalScale).toFixed(3))+' 秒；攻击距离 '+card.reach+' 单位。';
   if(slot==='passive')return card.passive?.detail||q.mechanic;
   const latest=slot==='ult'?card.ult:card.skill;
-  if(['bastionSlam','bastionCharge','witchVenom','witchPotion','demonSilence','demonDart'].includes(latest?.kind))return latest.detail+(slot==='ult'?' 满100怒气释放。':'');
+  if(['bastionSlam','bastionCharge','witchVenom','witchPotion','demonSilence','demonDart','bishopCorrosion','bishopMoon'].includes(latest?.kind))return latest.detail+(slot==='ult'?' 满100怒气释放。':'');
   if(!latest?.detail)return q.mechanic;
   const trigger=slot==='ult'?'怒气达到100时，下次可出招时自动施放。':latest.every?'随普攻自动触发，无独立冷却。':'首次约3.5秒后可施放，冷却'+(latest.cooldown??8)+'秒。';
   const range=latest.kind==='area'?'，以当前目标为中心，半径 '+latest.seconds+' 单位':'';
@@ -99,7 +99,8 @@ const PaperSkillLibrary=(()=>{
     ['app.js',preview.scenes[slug],...preview.assets(slug,row.slot)]:id==='enemy:bastion'&&row.slot!=='main'?
     ['app.js','live-vfx-enemy-ults.js','assets/combat-vfx/gatekeeper-tower-shield.webp']:id==='enemy:swamp-witch'?
     ['app.js','live-vfx-swamp-witch.js','swamp-witch.css',...(['passive','ult'].includes(row.slot)?['assets/combat-vfx/witch-frog.webp','assets/combat-vfx/witch-rabbit.webp','assets/combat-vfx/witch-sparrow.webp']:row.slot==='skill'?['assets/combat-vfx/witch-snake.webp']:[])]:id==='enemy:demon-assassin'?
-    ['app.js','live-vfx-demon-assassin.js',...(row.slot==='ult'?['assets/combat-vfx/demon-dart.webp']:row.slot==='passive'?['assets/demon-assassin.webp','assets/combat-status/polished/icons/demon-stacks.svg']:[])]:[];
+    ['app.js','live-vfx-demon-assassin.js',...(row.slot==='ult'?['assets/combat-vfx/demon-dart.webp']:row.slot==='passive'?['assets/demon-assassin.webp','assets/combat-status/polished/icons/demon-stacks.svg']:[])]:id==='enemy:boss'?
+    ['app.js','live-vfx-bishop.js','bishop-moon.css',...(row.slot==='ult'?['assets/combat-vfx/bishop-eclipse-moon.webp','assets/enemies/motion-abc/boss-ult-channel.webp']:row.slot==='passive'?['assets/combat-status/polished/icons/bishop-taint.svg']:row.slot==='skill'?['assets/combat-status/polished/icons/bishop-corrosion.svg']:[])]:[];
    const asset=(assetId,part,label,phase)=>({
     id:assetId,key:assetId,label:row.label+' · '+row.name+' · '+label,kind:part,group:'skill',skillSlot:row.slot,
     sourceKey:id+'/'+assetId,

@@ -13,6 +13,7 @@
  // Distinguish the weapon/material actually described by the enemy card within one mechanics family.
  function family(card){
   if(!card?.ult)return null;
+  if(card.ult.kind==='bishopMoon')return null;
   if(card.tier==='boss')return ({bastion:'gatefall',boss:'moonfall',regent:'cinders'})[card.id];
   switch(card.ult.kind){
    case 'shield':return 'plates';
@@ -159,7 +160,7 @@
  }
 
  function draw(c,f){
-  if(ink.demonAssassin?.(c,f)||ink.swampWitch?.(c,f))return true;
+  if(ink.bishop?.(c,f)||ink.demonAssassin?.(c,f)||ink.swampWitch?.(c,f))return true;
   if(gateSpecial(c,f))return true;
   if(!f.cue.startsWith('foe-ult-'))return false;
   const spec=card(f.id),k=family(spec);if(!k)return false;

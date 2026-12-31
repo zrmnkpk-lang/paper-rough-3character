@@ -687,7 +687,7 @@ const Paper = (() => {
   const {n}=st;
   let t=0,result='',units=[],events=[],later=[],action='',cast=0,serial=0,credited=null,delayed=false,teamHealing=0,timerSerial=0,tauntSerial=0;const firewaves=[],gusts=[],ships=[],demonDarts=[];const settled=new Set();let opened=false;
   function spawn(id,ally,cell,hp,power,delay,reach,big=false){
-   const u={id,ally,cell,...pos(cell),key:units.length,stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,basePower:power,get power(){return this.basePower*(1+(this.bardAttack>t?magnitude(this,'bardAttack',0):0)+(this.witchPotionAttack>t?this.witchPotionEffect.attack:0)+(this.demonStacks?this.demonStacks*enemies.cards['demon-assassin'].passive.stackGain:0));},set power(value){this.basePower=value;},delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,taunts:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0],sleep:0,root:0,regen:0,thorns:0,burn:0,burnStacks:0,wards:[],burns:[]};
+   const u={id,ally,cell,...pos(cell),key:units.length,get bishopTainted(){return this.ally&&Boolean(this.hp>0&&bishop?.hp>0&&!result)},stats:{damage:0,healing:0,hpLost:0,shieldLost:0},max:hp,hp,basePower:power,get power(){return this.basePower*(1+(this.bardAttack>t?magnitude(this,'bardAttack',0):0)+(this.witchPotionAttack>t?this.witchPotionEffect.attack:0)+(this.demonStacks?this.demonStacks*enemies.cards['demon-assassin'].passive.stackGain:0));},set power(value){this.basePower=value;},delay:delay*attackIntervalScale,reach,big,anthem:0,brace:0,weakness:0,timed:{},taunt:0,forced:null,taunts:null,shield:0,rage:0,cd:.2,skill:3.5,stun:0,immune:0,marked:0,hits:0,pose:'idle',until:0,skills:[0,0,0],sleep:0,root:0,regen:0,thorns:0,burn:0,burnStacks:0,wards:[],burns:[]};
    units.push(u);return u;
   }
   for(const p of r.party){
@@ -722,6 +722,8 @@ const Paper = (() => {
   const witchRng=enemies.seeded((r.enemySeed??101)+74843,s);
   const animalRng=enemies.seeded((r.enemySeed??101)+92203,s);
   const potionRng=enemies.seeded((r.enemySeed??101)+92399,s);
+  const bishop=units.find(q=>q.id==='boss'&&!q.ally)||null;
+  const bishopRng=enemies.seeded((r.enemySeed??101)+95167,s);
   const demon=units.find(q=>q.id==='demon-assassin'&&!q.ally)||null;
   const escortCaptain=units.find(q=>!q.ally&&q.id==='bastion')||null;
   const alive=side=>units.filter(q=>q.ally===side&&q.hp>0);
@@ -844,7 +846,7 @@ const Paper = (() => {
    if(!v?.hp||v.immune>t)return;
    const effect={source:u,until:t+debuffDuration(u,v,seconds)};
    v.silenceEffect=effect;v.silenced=effect.until;v.skillInterruption=(v.skillInterruption??0)+1;
-   cancelBastionActions(v);stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);
+   cancelBastionActions(v);stopBishopMoon(v,'interrupted');stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);
    if(v.poseAction==='skill'||v.poseAction==='ult'){v.until=t;v.pose='idle';}
    emit('demonSilence',u,v,0,0,{until:effect.until});
    queue(effect.until-t,()=>{if(v.silenceEffect===effect)endSilence(v,'expired')});
@@ -859,7 +861,7 @@ const Paper = (() => {
    const kit=enemies.cards['swamp-witch'].passive,animal=kit.animals[Math.floor(animalRng()*kit.animals.length)];
    const effect={source:u,until:t+kit.seconds};v.polymorphEffect=effect;v.polymorph=effect.until;v.animal=animal;
    v.castInterruption=(v.castInterruption??0)+1;
-   cancelBastionActions(v);stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);
+   cancelBastionActions(v);stopBishopMoon(v,'interrupted');stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);
    v.until=t;v.pose='idle';
    emit('witchPolymorph',u,v,0,0,{animal,until:effect.until});
    queue(kit.seconds,()=>{if(v.polymorphEffect===effect)endPolymorph(v,'expired')});
@@ -905,7 +907,7 @@ const Paper = (() => {
    u.iceChannel=null;u.until=t;u.pose='idle';u.cd=0;
    emit('ice-field-end',u,u);
   }
-  function stun(u,v,until){if(!v?.hp||v.stunImmune)return;until=t+debuffDuration(u,v,until-t);v.stun=Math.max(v.stun,until);if(v.id==='demon-assassin')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopIce(v);stopChord(v,true);emit('stun',u,v,0,0,{until})}
+  function stun(u,v,until){if(!v?.hp||v.stunImmune)return;until=t+debuffDuration(u,v,until-t);v.stun=Math.max(v.stun,until);if(v.id==='demon-assassin'||v.id==='boss')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopBishopMoon(v,'interrupted');stopIce(v);stopChord(v,true);emit('stun',u,v,0,0,{until})}
   function frostChill(u,v){
    if(!v.hp)return;
    const level=heroBudget.level(u.skills[0]),first=!(v.chillUntil>t)||!v.chill;
@@ -917,7 +919,7 @@ const Paper = (() => {
    emit('ice-chill',u,v,0,0,{amount:v.chill,fresh:first,until:v.chillUntil});
    if(incoming<ice.chillThreshold||v.freezeImmune||v.stunImmune)return;
    const until=t+debuffDuration(u,v,ice.freezeSeconds[level]);
-   v.frozen=Math.max(v.frozen||0,until);if(v.id==='demon-assassin')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopIce(v);stopChord(v,true);
+   v.frozen=Math.max(v.frozen||0,until);if(v.id==='demon-assassin'||v.id==='boss')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopBishopMoon(v,'interrupted');stopIce(v);stopChord(v,true);
    emit('ice-freeze',u,v,0,0,{until:v.frozen});
    if(is5(level)){
     emit('ice-shatter',u,v,0,0);
@@ -941,19 +943,22 @@ const Paper = (() => {
    }
    v.shield+=delta;emit('shield',u,v,x,delta,{until:layer?.until,shieldSource:key});return layer;
   }
+  const bishopKit=enemies.cards.boss;
+  const healingTaken=v=>v.bishopTainted?1-bishopKit.passive.healingReduction:1;
+  const corruptionFactor=u=>Math.max(0,1-(u.bishopCorrosionStacks||0)*bishopKit.skill.reduction);
   function heal(u,v,x){
    if(!v?.hp||v.summon||v.wounded>t+clockEps||!(x>0))return;
    if(u.ally)x*=heroBudget.effectScale(action);
    if(u.id==='cleric'&&u.ally&&!v.summon&&is5(u.skills[0]))x*=1+rules.clericCapHealBonus;
    if(u.id==='druid'&&u.ally&&v.ally&&r.lead===u.id&&elfRoster.has(v.id))x*=1+rules.druidElfBonus;
-   const d=Math.min(v.max-v.hp,x);
+   const d=Math.min(v.max-v.hp,x*healingTaken(v));
    v.hp+=d;u.stats.healing+=d;if(u.ally&&v.ally)teamHealing+=d;
    if(d>=1)emit('heal',u,v,d);else{if(d>0)emit('vitals',u,v,d);if(action==='ult'||!action)emit('blessing',u,v);}
   }
   function relicCue(id,u,v=u){if(r.relics?.includes(id))emit('relic',u,v,0,0,{relicId:id})}
   function relicHeal(u,v,percent){
    if(!v.hp||v.summon||v.wounded>t+clockEps)return;
-   const amount=Math.min(v.max-v.hp,v.max*percent);
+   const amount=Math.min(v.max-v.hp,v.max*percent*healingTaken(v));
    if(amount<=0)return;
    v.hp+=amount;u.stats.healing+=amount;teamHealing+=amount;
    emit(amount>=1?'heal':'vitals',u,v,amount,0,{relicId:'cracked_chalice'});
@@ -967,7 +972,7 @@ const Paper = (() => {
    if(!v?.hp||v.sleepImmune)return;
    const duration=Math.min(rules.blossomSleepMax,debuffDuration(u,v,seconds));
    if(t+duration>=v.sleep){v.sleep=t+duration;v.sleepEffect={wakeAt:protectedAll?Infinity:t+duration/2};}
-   if(v.id==='demon-assassin')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopIce(v);stopChord(v,true);emit('sleep',u,v,0,0,{until:v.sleep});
+   if(v.id==='demon-assassin'||v.id==='boss')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopBishopMoon(v,'interrupted');stopIce(v);stopChord(v,true);emit('sleep',u,v,0,0,{until:v.sleep});
   }
   function consumeWards(v,absorb){
    let remaining=absorb;
@@ -1007,7 +1012,7 @@ const Paper = (() => {
    emit('hit',u,v,actual,-absorb,metadata);
    const targeted=u!==v&&hostility(u,v);
    if(!v.hp){
-    endSilence(v,'death');endPolymorph(v,'death');cancelBastionActions(v);stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');
+    endSilence(v,'death');endPolymorph(v,'death');cancelBastionActions(v);stopBishopMoon(v,'interrupted');stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);if(v.summon)finishMech(v,'destroyed');
     const killRage=relicValue(r,'killRage');
     if(targeted&&u.ally&&!u.summon&&!v.ally&&!v.summon&&u.hp&&killRage>0){
      const before=u.rage;rage(u,killRage,true);
@@ -1020,6 +1025,9 @@ const Paper = (() => {
   function damage(u,v,x,options={}){
    const {fixed=false,dot=false,reflect=false,projectileResolved=false,shieldMultiplier=1,fired=false,ammo,skipChill=false,alchemyPotion,undodgeable=false,sustained=false,swordStrike,critical=false,visualAt}=options;
    if(!v?.hp||v.immune>t||v.swordFlurry||!(x>0))return 0;
+   // Corrosion is an independent outgoing modifier, including fixed damage,
+   // detached DOTs, retaliation and skills. It never changes healing/shield.
+   x*=corruptionFactor(u);if(!(x>0))return 0;
    const targeted=u!==v&&hostility(u,v);
    const stealth=heroBudget.duo.stealthRate((v.stealthUntil||0)-t);
    const dodge=!undodgeable&&targeted&&v.ally?Math.min(1,stealth+(v.id==='warden'?heroBudget.duo.dodge[level(v.skills[0])]:0)):0;
@@ -1081,6 +1089,31 @@ const Paper = (() => {
    return dealt;
   }
   const farthest=u=>alive(!u.ally).sort((a,b)=>gap(u,b)-gap(u,a)||a.key-b.key)[0];
+  function stopBishopMoon(u,reason='interrupted'){
+   const moon=u.bishopMoon;if(!moon)return;
+   delete u.bishopMoon;u.until=t;u.pose='idle';u.cd=0;
+   emit('bishopMoonEnd',u,u,0,0,{reason,action:'ult',cast:moon.cast});
+  }
+  function startBishopMoon(u,m,hit){
+   if(hardStopped(u)||silenced(u)||!members(!u.ally).length)return;
+   const moon=u.bishopMoon={start:t,until:t+m.seconds,step:0,cast};
+   u.pose='ult';u.until=moon.until;u.cd=Math.max(u.cd,m.seconds);
+   emit('bishopMoonStart',u,u,0,0,{duration:m.seconds,until:moon.until});
+   const ticks=Math.round(m.seconds/m.tick);
+   for(let i=1;i<=ticks;i++)queue(i*m.tick,()=>{
+    if(u.bishopMoon!==moon)return;
+    if(hardStopped(u)||silenced(u)||!members(!u.ally).length)return stopBishopMoon(u,'interrupted');
+    const multiplier=m.startValue+(m.endValue-m.startValue)*(i-1)/Math.max(1,ticks-1);
+    moon.step=i;emit('bishopMoonTick',u,u,0,0,{step:i,multiplier});
+    for(const q of alive(!u.ally)){
+     if(u.bishopMoon!==moon||hardStopped(u)||silenced(u))break;
+     const stacks=q.bishopCorrosionStacks||0,coefficient=multiplier+stacks*m.perStack;
+     emit('bishopMoonHit',u,q,0,0,{step:i,stacks,multiplier:coefficient});
+     hit(q,coefficient,{projectileResolved:true,sustained:true});
+    }
+    if(i===ticks&&u.bishopMoon===moon)stopBishopMoon(u,'completed');
+   });
+  }
   function demonAmbush(u){
    if(!u?.hp||u.ambushed)return;
    u.ambushed=true;
@@ -1240,6 +1273,26 @@ const Paper = (() => {
    action=kind;cast=++serial;credited=new Set;emit(kind,u,v||u);
    if(!u.ally){
     const card=enemies.cards[id];
+    if(id==='boss'&&kind!=='basic'){
+     const m=card[kind];
+     if(kind==='skill'){
+      u.skill=m.cooldown;
+      castWindup(u,.53,()=>{
+       if(hardStopped(u))return;
+       const candidates=foes();if(!candidates.length)return;
+       const q=candidates[Math.floor(bishopRng()*candidates.length)];
+       hit(q,m.value,{projectileResolved:true,onDamage:target=>{
+        if(!target.hp)return;
+        const stacks=target.bishopCorrosionStacks=(target.bishopCorrosionStacks||0)+1;
+        emit('bishopCorrosion',u,target,0,0,{stacks,strength:Math.min(1,stacks*m.reduction)});
+       }});
+      });
+     }else{
+      u.rage=0;
+      castWindup(u,.62,()=>startBishopMoon(u,m,hit));
+     }
+     return;
+    }
     if(id==='demon-assassin'){
      const m=card[kind];
      if(kind==='basic'){
@@ -2405,6 +2458,10 @@ const Paper = (() => {
      if(hardStopped(u))cancelBastionActions(u);
      else{if(u.bastionRush)u.pose='ult';continue;}
     }
+    if(u.bishopMoon){
+     if(hardStopped(u)||silenced(u))stopBishopMoon(u,'interrupted');
+     else{u.pose='ult';continue;}
+    }
     if(immobilized(u)||u.iceChannel||u.bardChord||u.swordFlurry||t-(u.swordFinished??-Infinity)<clockEps)continue;
     if(u.summon){
      if(!polymorphed(u)&&u.summon==='tower'&&u.cd<=clockEps&&!u.pending&&u.root<=t){
@@ -2446,7 +2503,7 @@ const Paper = (() => {
      const ultimate=u.rage>=rageBudget.cap-clockEps,small=u.skill<=0&&nearest&&gap(u,nearest)<=u.reach+clockEps;
      if(ultimate||small){act(u,nearest,ultimate?'ult':'skill');action='';credited=null;continue;}
     }
-    if(!u.ally&&u.id==='swamp-witch'&&!silenced(u)&&u.cd<=clockEps){
+    if(!u.ally&&['swamp-witch','boss'].includes(u.id)&&!silenced(u)&&u.cd<=clockEps){
      // Support and the two closest-target spells have no acquisition range.
      if(u.rage>=rageBudget.cap-clockEps||u.skill<=0){
       act(u,v,u.rage>=rageBudget.cap-clockEps?'ult':'skill');action='';credited=null;continue;
@@ -2464,7 +2521,7 @@ const Paper = (() => {
     if(!inReach){
      // Voluntary pursuit must not pull a casting hero after a retreating target.
      // Keep the timers advancing; there is no deferred travel to catch up later.
-     if((u.ally||u.id==='bastion'||u.id==='swamp-witch'||u.id==='demon-assassin')&&u.pose!=='idle')continue;
+     if((u.ally||u.id==='bastion'||u.id==='swamp-witch'||u.id==='demon-assassin'||u.id==='boss')&&u.pose!=='idle')continue;
      const k=Math.min(d-u.reach+.01,dt*walkSpeed(u))/d;
      u.x+=(v.x-u.x)*k;u.y+=(v.y-u.y)*k;u.walk=true;
      // Units have no body collision and never shove each other unless moved by a skill.
@@ -2479,7 +2536,7 @@ const Paper = (() => {
    }
    if(!alive(false).length)result='win';else if(!members(true).length||t>=90)result='loss';
    if(result){
-    for(const u of units)if(u.bastionRush||u.bastionSlamCast)cancelBastionActions(u);
+    for(const u of units){if(u.bastionRush||u.bastionSlamCast)cancelBastionActions(u);if(u.bishopMoon)stopBishopMoon(u,'interrupted');}
     for(const d of demonDarts.slice())removeDemonDart(d,'battle-end');
    }
   }

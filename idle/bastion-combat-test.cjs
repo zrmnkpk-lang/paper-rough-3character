@@ -27,8 +27,8 @@ function scene(roster=['swordsman','gunslinger','bard']){
   for(const add of b.units.filter(q=>!q.ally&&!q.big))near(add.power,E.cards[add.id].power*1.234);
  }
  assert.equal(slots.size,1);
- for(const [stage,hp,attack] of [[39,1182,36],[59,1776,54]]){
-  const rr={...r,stage},c=P.battle(rr).units.find(q=>q.big);near(c.max,hp*1.234);near(c.power,attack*1.234);
+ for(const [stage,hp,attack,factor] of [[39,2625,87.5,1],[59,1776,54,1.234]]){
+  const rr={...r,stage},c=P.battle(rr).units.find(q=>q.big);near(c.max,hp*factor);near(c.power,attack*factor);
  }
 }
 // Real basic damage: native target mitigation then guarded split then shield, including exact range.

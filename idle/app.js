@@ -203,7 +203,7 @@ const motionIsReady=img=>Boolean(img?.complete&&img.naturalWidth>0);
 const EM=typeof PaperEnemyMotion==='undefined'?null:PaperEnemyMotion;
 const enemyFrames=new Map();
 function enemySheet(src){if(!src)return null;let img=enemyFrames.get(src);if(!img){img=new Image;img.decoding='async';img.src=src;enemyFrames.set(src,img)}return img}
-function warmEnemies(units){enemyFrames.clear();if(!EM)return;for(const u of units)if(!u.ally)for(const k of ['basic','skill','ult'])enemySheet(EM.frame(u.id,k,0)?.src)}
+function warmEnemies(units){enemyFrames.clear();if(!EM)return;for(const u of units)if(!u.ally){for(const k of ['basic','skill','ult'])enemySheet(EM.frame(u.id,k,0)?.src);if(u.id==='boss')enemySheet(EM.channelFrame?.('boss','ult',0)?.src)}}
 const warmParty=(ids,walk=!lessMotion.matches)=>ids.flatMap(id=>[
  motionSheet(atlas(id)),motionSheet(basicAtlas(id)),...['skill','ult'].map(kind=>castArt(id,kind)).filter(Boolean).map(src=>motionSheet(src)),...(walk?[motionSheet(walkAtlas(id))]:[]),
  ...(id==='frostmage'?[motionSheet(frostHoldAtlas)]:[]),
@@ -1608,7 +1608,7 @@ const alchemyPotionSpec=Object.freeze({
  coolant:{name:P.heroBudget.alchemy.names.coolant,art:'rage-drain.svg',tip:n=>'每秒失去 '+n+' 点怒气'}
 });
 // Counters stay at the leading edge; the other statuses keep their existing priority.
-const STATUS_COUNTER_ORDER=new Map(['demonStacks','overheat','heat','chillUntil','rum','poison','burn','stealthUntil'].map((key,i)=>[key,i]));
+const STATUS_COUNTER_ORDER=new Map(['demonStacks','bishopCorrosionStacks','overheat','heat','chillUntil','rum','poison','burn','stealthUntil'].map((key,i)=>[key,i]));
 function syncUnitStatuses(u,el,t){
  // Each marked application has its own origin and deadline; sorting and the
  // eight-slot HUD limit must not merge the underlying combat effects.
@@ -1624,6 +1624,14 @@ function syncUnitStatuses(u,el,t){
   const sourceName=caster?.ally?heroName(caster.id):caster?.id?enemyTitle(caster.id):'';
   const title=L.statusLabel('marked','易伤')+' +'+percent+(sourceName?' · '+sourceName:'');
   active.push(['marked',title,'vulnerable',{sourceKey,percent,strength:v.strength}]);
+ }
+ if(u.hp>0&&u.bishopTainted){
+  const pct=Math.round(P.enemies.cards.boss.passive.healingReduction*100);
+  active.push(['bishopTainted',L.statusLabel('bishopTainted','玷污 · 受到治疗降低')+' −'+pct+'%','bishop-taint.svg']);
+ }
+ if(u.hp>0&&u.bishopCorrosionStacks>0){
+  const kit=P.enemies.cards.boss,stacks=u.bishopCorrosionStacks,loss=Math.min(100,Math.round(stacks*kit.skill.reduction*100)),moon=Math.round(stacks*kit.ult.perStack*100);
+  active.push(['bishopCorrosionStacks',L.statusLabel('bishopCorrosionStacks','腐蚀')+' '+stacks+' · '+(L.isEn()?'DMG −':'伤害 −')+loss+'% · '+(L.isEn()?'Dark Moon +':'暗月伤害 +')+moon+'%','bishop-corrosion.svg']);
  }
  if(u.id==='demon-assassin'&&u.hp>0&&u.demonStacks>0){
   const rate=P.enemies.cards[u.id].passive.stackGain,percent=Math.round(rate*u.demonStacks*100);
@@ -1649,7 +1657,7 @@ function syncUnitStatuses(u,el,t){
  active.sort((a,b)=>sortRank(a)===sortRank(b)?0:sortRank(a)-sortRank(b));
  const visible=active.slice(0,8);
  const stealthPercent=Math.round(P.heroBudget.duo.stealthRate((u.stealthUntil||0)-t)*100);
- const signature=L.lang()+'|'+active.map(([k,,,m])=>m?k+':'+m.sourceKey+':'+m.strength:k==='stealthUntil'?k+':'+stealthPercent:k==='demonStacks'?k+':'+u.demonStacks:k==='heat'?k+':'+u.heat:k==='overheat'?k+':'+cooling:k==='burn'?k+':'+burnStacks:k==='chillUntil'?k+':'+u.chill:k==='rum'?k+':'+rumCount:k==='poison'?k+':'+witchStacks+':'+Number(toxinAmount>0):k.startsWith('alchemy-')?k+':'+u.alchemyEffects[k.slice(8)].amount:k).join(' ');
+ const signature=L.lang()+'|'+active.map(([k,,,m])=>m?k+':'+m.sourceKey+':'+m.strength:k==='stealthUntil'?k+':'+stealthPercent:k==='bishopCorrosionStacks'?k+':'+u.bishopCorrosionStacks:k==='demonStacks'?k+':'+u.demonStacks:k==='heat'?k+':'+u.heat:k==='overheat'?k+':'+cooling:k==='burn'?k+':'+burnStacks:k==='chillUntil'?k+':'+u.chill:k==='rum'?k+':'+rumCount:k==='poison'?k+':'+witchStacks+':'+Number(toxinAmount>0):k.startsWith('alchemy-')?k+':'+u.alchemyEffects[k.slice(8)].amount:k).join(' ');
  if(row.dataset.statuses===signature)return;
  row.dataset.statuses=signature;
  row.setAttribute('aria-label',active.map(([,name])=>name).join(L.statusDetails.joinSep()));
@@ -1662,6 +1670,9 @@ function syncUnitStatuses(u,el,t){
    const icon=document.createElement('img'),count=document.createElement('b');
    icon.src='assets/combat-status/polished/icons/vulnerable.webp';icon.alt='';icon.draggable=false;
    count.textContent=m.percent;badge.style.setProperty('--mark-chars',m.percent.length);badge.append(icon,count);return badge;
+  }
+  if(key==='bishopCorrosionStacks'){
+   const icon=document.createElement('img'),count=document.createElement('b');icon.src='assets/combat-status/polished/icons/bishop-corrosion.svg';icon.alt='';icon.draggable=false;count.textContent=String(u.bishopCorrosionStacks);badge.title=name;badge.setAttribute('aria-label',name);badge.append(icon,count);return badge;
   }
   if(key==='demonStacks'){
    const icon=document.createElement('img'),count=document.createElement('b');icon.src='assets/combat-status/polished/icons/demon-stacks.svg';icon.alt='';icon.draggable=false;count.textContent=String(u.demonStacks);badge.title=name;badge.setAttribute('aria-label',name);badge.append(icon,count);return badge;
@@ -1939,6 +1950,30 @@ function feedback(e){
   }
   if(kind==='hit'&&action==='basic'&&e.projectileResolved&&!e.dot)
    ink('swamp-contact',q,.40,{p:where,follow:false},at);
+ }
+ if(!a.ally&&a.id==='boss'){
+  const dir=Math.sign(where[0]-xy(e.src)[0])||-Math.sign(a.facingY)||-1;
+  if(kind==='bishopCorrosion'){
+   ink('bishop-corrosion',q,.76,{p:where,anchor:()=>xy(q),active:()=>q.hp>0,dir,bonus:e.stacks,fullTail:true,replace:'bishop-corrosion-release:'+q.key},at);return;
+  }
+  if(kind==='bishopMoonStart'){
+   ink('bishop-moon-rise',a,.52,{p:xy(a),anchor:()=>xy(a),active:()=>a.hp>0&&!!a.bishopMoon,dir},at);return;
+  }
+  if(kind==='bishopMoonTick'){
+   ink('bishop-moon-chant',a,.54,{p:xy(a),anchor:()=>xy(a),active:()=>a.hp>0,dir,bonus:e.multiplier,replace:'bishop-chant:'+a.key},at);return;
+  }
+  if(kind==='bishopMoonHit'){
+   ink('bishop-moon-strike',q,.62,{p:where,follow:false,dir,bonus:e.multiplier,replace:'bishop-moon-hit:'+q.key,fullTail:true},at);return;
+  }
+  if(kind==='bishopMoonEnd'){
+   const old=acting.get(a.key);
+   if(old?.type==='ult')acting.delete(a.key);
+   if(e.reason==='completed'&&!visuallyStopped(a)){
+    const times=EM?.times(a.id,'ult');
+    if(times?.length>2)acting.set(a.key,{type:'ult',enemyVariant:'ult',at:at-(EM?.channel?.(a.id,'ult')?.exit??times.at(-3)),dir:old?.dir||-Math.sign(a.facingY)||dir});
+   }
+   return;
+  }
  }
  if(!a.ally&&a.id==='demon-assassin'){
   const dir=Math.sign(where[0]-xy(e.src)[0])||-Math.sign(a.facingY)||-1;
@@ -2223,7 +2258,7 @@ function feedback(e){
   scheduled.push({at:startAt,inkEnd:startAt+.48,draw:t=>dodgeReflection(board,a,p,dir,t)});
  }
  if(kind==='hit'&&e.shieldDelta<0&&q.ally&&!q.summon)ink('ward-absorb-v6',q,.38,{p:where,anchor:()=>xy(q),dir:-Math.sign(q.facingY)||1},at);
- const bossContact=!a.ally&&(a.id==='bastion'&&['skill','ult'].includes(action)&&['hit','stun','shield'].includes(kind)||a.id==='swamp-witch'&&['hit','heal','vitals','gift'].includes(kind)||a.id==='demon-assassin'&&kind==='hit'&&!e.dot&&!e.reflect);
+ const bossContact=!a.ally&&(a.id==='bastion'&&['skill','ult'].includes(action)&&['hit','stun','shield'].includes(kind)||a.id==='swamp-witch'&&['hit','heal','vitals','gift'].includes(kind)||a.id==='demon-assassin'&&kind==='hit'&&!e.dot&&!e.reflect||a.id==='boss'&&kind==='hit'&&['skill','ult'].includes(action));
  const owned=bossContact||(a.summon&&kind==='hit')||liveBattleEffect(ink,a,q,e);
  if(['haste','stealth','dodge','crit','execution-chain','teleport','thorns-hit','overheat'].includes(kind))return;
  if(kind==='pierce-arrow'||kind==='rain-arrow'){
@@ -2707,13 +2742,14 @@ function enemyBeat(u,el,sample=visual){
  // Reuse the authored full-body release drawing during each charge. Turn the actor as
  // well as the shield; the generic enemy sequence otherwise ends mid-ultimate.
  const holdsShield=['dash','pause'].includes(rush?.phase);
- const activeSeq=holdsShield?{type:'ult',enemyVariant:'ult',dir:-Math.sign(u.facingY)||seq?.dir||-1}:done?null:seq;
- const sampleAge=holdsShield ? .77 : age;
+ const moon=u.id==='boss'&&!visuallyStopped(u)&&u.bishopMoon;
+ const activeSeq=holdsShield||moon?{type:'ult',enemyVariant:'ult',dir:-Math.sign(u.facingY)||seq?.dir||-1}:done?null:seq;
+ const sampleAge=holdsShield ? .77 : moon ? .62 : age;
  const pose=activeSeq?.type==='basic'?PM.pose('basic',age):'idle';
  el.dataset.enemyBeat=pose;
  const actor=el.querySelector('.actor');
  if(!actor)return;
- const picture=actor.querySelector('img'),desired=activeSeq&&EM?.frame(u.id,activeSeq.enemyVariant||activeSeq.type,sampleAge);
+ const picture=actor.querySelector('img'),desired=moon?(EM?.channelFrame?.('boss','ult',Math.max(0,sample-moon.start))||EM?.frame(u.id,'ult',.62)):activeSeq&&EM?.frame(u.id,activeSeq.enemyVariant||activeSeq.type,sampleAge);
  let sprite=actor.querySelector('.enemy-motion-frame');
  const image=desired&&enemySheet(desired.src),drawn=desired&&validHeroSheet(desired,image);
  if(drawn){
@@ -2824,7 +2860,9 @@ function sync(){
    }
   }
  }
- const board=A.querySelector('.board');if(board)PaperBattleInk.draw(board,visual,lessMotion.matches,Stage?.quality==='low');
+ const board=A.querySelector('.board');if(board){const caster=b.units.find(u=>u.id==='boss'&&u.hp>0&&u.bishopMoon&&!visuallyStopped(u));
+  window.PaperBishopSky?.sync(board,caster?.bishopMoon,visual,{still:lessMotion.matches,low:Stage?.quality==='low'});
+  PaperBattleInk.draw(board,visual,lessMotion.matches,Stage?.quality==='low');}
  syncBuildHudVitals();
  document.getElementById('time').textContent=Math.floor(b.time/60)+':'+String(Math.floor(b.time%60)).padStart(2,'0')+(b.time>=45?L.t('battleSuddenDeath'):'');
 }

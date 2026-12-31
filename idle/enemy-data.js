@@ -139,7 +139,7 @@ const PaperEnemies = (() => {
  }));
  [
   
-  ['boss','暮月主教',true,1182,36,'月相封足/stun','暮月圣判/reckoning'],
+
   ['regent','辉日摄政王',true,1776,54,'王权蚀印/break','余烬加冕/seal']
  ].forEach(([id,name,far,hp,power,skill,ult])=>{
   const ch=bosses.indexOf(id);
@@ -158,7 +158,7 @@ const PaperEnemies = (() => {
    detail:'举起巨盾，以3倍移动速度向最远敌人冲锋3次。每段对沿途半径1.6内的敌人造成300%攻击力伤害并眩晕3秒；每段结束停顿0.5秒，再重新选敌。'}
  };
  cards['swamp-witch']={id:'swamp-witch',name:'沼泽女巫',art:'swamp-witch',
-  design:'美丽而危险的森林女巫，鹿角藤冠、酒红花冠、蓝绿羽毛披肩、墨绿酒红金纹叶裙，持蛇形法杖与紫色魔药瓶',model:'腐化沼泽法师',ch:0,tier:'boss',far:true,
+  design:'病态而邪恶的美丽森林女巫，苍灰绿肤色、毒绿双眸、冷紫眼影和腐化血脉，鹿角藤冠、酒红花冠、蓝绿羽毛披肩、墨绿酒红金纹叶裙，持蛇形法杖与紫色魔药瓶',model:'腐化沼泽法师',ch:0,tier:'boss',far:true,
   hp:bossStandards.heroHP*bossStandards.chapterOneMultiplier*.8,power:bossStandards.heroATK*bossStandards.chapterOneMultiplier*1.2,
   fixedChapterStats:true,skillReferenceLevel:bossStandards.skillReferenceLevels[0],delay:1.35,reach:3.5,
   passive:{title:'变形术',kind:'witchPolymorph',chance:.2,poisonChance:.5,seconds:3,animals:Object.freeze(['frog','rabbit','sparrow']),
@@ -178,6 +178,19 @@ const PaperEnemies = (() => {
    detail:'攻击最近的敌人，造成280%攻击力伤害，使其沉默4秒，不能释放小技能和终结技。冷却7秒。'},
   ult:{title:'封喉',kind:'demonDart',value:5,perRage:.015,count:2,speed:12,every:0,
    detail:'向最近的两名不同敌人投掷追踪飞镖，每枚造成500%攻击力伤害；命中时目标每有1点怒气，额外增加1.5个百分点伤害倍率。'}
+ };
+ // Chapter II's authored bishop inherits the fixed chapter multiplier, not
+ // the chapter's ordinary foe growth.
+ cards.boss={id:'boss',name:'暮月主教',art:'boss',design:skin.boss,model:skin.boss,ch:1,tier:'boss',far:true,
+  hp:bossStandards.heroHP*bossStandards.chapterOneMultiplier*bossStandards.chapterMultipliers[1],
+  power:bossStandards.heroATK*bossStandards.chapterOneMultiplier*bossStandards.chapterMultipliers[1],
+  fixedChapterStats:true,skillReferenceLevel:bossStandards.skillReferenceLevels[1],delay:1.4,reach:3.5,
+  passive:{title:'玷污',kind:'bishopTaint',healingReduction:.35,
+   detail:'自身存活时，全场敌人受到的治疗量降低35%。护盾不受影响。'},
+  skill:{title:'腐蚀',kind:'bishopCorrosion',value:2,reduction:.1,cooldown:7,every:0,
+   detail:'随机攻击全场一名敌人，造成200%攻击力伤害。命中时附加一层永久腐蚀；每层使目标造成的所有伤害降低10%，线性叠加、最低降至0，持续至战斗结束且无法净化。冷却7秒。'},
+  ult:{title:'暗月',kind:'bishopMoon',seconds:8,startValue:.8,endValue:1.4,perStack:.2,tick:1,every:0,
+   detail:'持续施法8秒，对全场敌人每秒造成一次伤害，基础攻击力倍率从80%逐跳线性提升至140%；目标每层腐蚀额外增加20个百分点伤害倍率。施法期间不可移动，受到硬控或沉默时停止。'}
  };
  // Price prevented attacks against the documented reference hero, in this
  // caster's own base attack units. Preset at authoring; live HP, recipient
@@ -225,7 +238,7 @@ const PaperEnemies = (() => {
   q.art==='moth'||flying.has(q.id)?'flying':q.art==='hound'||q.id==='rootstalker'?'beast':'human';
  // Visual ratios shared by combat and the scale review.
  const bodyRatios=(paladin,blossom)=>({human:paladin,beast:paladin*2/3,flying:blossom,large:paladin*1.25,boss:paladin*1.5});
- const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?'+(q.id==='swamp-witch'?'swampbeauty1':'enemyart4');
+ const sprite=q=>'assets/'+(q.art===q.id&&q.id!=='moth'?q.id:'enemies/'+q.id)+'.webp?'+(q.id==='swamp-witch'?'swampcorrupt1':'enemyart4');
  return {sprite,bodyClass,bodyRatios,cards,pools,bossStandards,bosses,bossPools,bossSlot,chooseBoss,chapterSize,probability,multiplier,rangedBounds,draw,seeded};
 })();
 if(typeof module!=='undefined')module.exports=PaperEnemies;

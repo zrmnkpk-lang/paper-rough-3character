@@ -1,0 +1,8 @@
+/* The actual battlefield eclipse darkens the scenery, never the HUD.
+   Stage props remain above the sky treatment and units/status meters sit
+   in their own higher board stacking context. */
+.scene.battle:has(.bishop-moon-sky) .board{z-index:6}
+.world .bishop-moon-sky{
+ position:absolute;inset:0;width:100%;height:100%;z-index:2;
+ pointer-events:none;display:block;contain:strict;
+}

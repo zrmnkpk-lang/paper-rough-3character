@@ -6,7 +6,7 @@ assert.equal(Object.keys(E.cards).length,53);
 assert.equal(new Set(Object.values(E.cards).map(c=>E.sprite(c))).size,53);
 assert.equal(P.stages.length,60);
 assert.deepEqual(E.bosses,['bastion','boss','regent']);
-assert.deepEqual(E.bosses.map(id=>[E.cards[id].ch,E.cards[id].far,E.cards[id].hp,E.cards[id].power]),[[0,false,2100,70],[1,true,1182,36],[2,true,1776,54]]);
+assert.deepEqual(E.bosses.map(id=>[E.cards[id].ch,E.cards[id].far,E.cards[id].hp,E.cards[id].power]),[[0,false,2100,70],[1,true,2625,87.5],[2,true,1776,54]]);
 assert.equal(E.cards.knight.ch,1);assert.equal(E.cards.knight.tier,'weak');
 assert.deepEqual(E.pools[0].weak[0].map(q=>q.id),['lantern-guard','hound','briarling','rootstalker']);
 assert.equal(E.pools[1].weak[0][0].id,'knight');
@@ -109,9 +109,9 @@ for(const [id,q] of Object.entries(E.cards)){
    }
    // The captain is an authored encounter: the shield slam and first charge
    // begin on the animation release frame, not at the generic enemy cast.
-   if(id==='bastion'||id==='swamp-witch'||id==='demon-assassin'){
+   if(id==='bastion'||id==='swamp-witch'||id==='demon-assassin'||id==='boss'){
     const log=[];for(let i=0;i<15;i++){b.step();log.push(...b.events)}
-    assert.ok(log.some(e=>e.u===caster.key&&e.kind===(id==='bastion'?(kind==='skill'?'bastionSlam':'bastionChargeStart'):id==='swamp-witch'?(kind==='skill'?'witchSnake':'witchPotion'):(kind==='skill'?'demonSilence':'demonDart'))));
+    assert.ok(log.some(e=>e.u===caster.key&&e.kind===(id==='bastion'?(kind==='skill'?'bastionSlam':'bastionChargeStart'):id==='swamp-witch'?(kind==='skill'?'witchSnake':'witchPotion'):id==='demon-assassin'?(kind==='skill'?'demonSilence':'demonDart'):(kind==='skill'?'bishopCorrosion':'bishopMoonStart'))));
     continue;
    }
    const fx=({hit:'hit',weak:'hit',mark:'mark',stun:'stun',area:'hit',heal:'heal',selfheal:'heal',shield:'shield',anthem:'anthem',all:'hit',allstun:'stun'})[move.kind];

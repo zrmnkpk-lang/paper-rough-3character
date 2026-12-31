@@ -48,6 +48,13 @@ function assets(characterId){
   if(walk)a.push(art('atlas.walk',(duo.travel(i)==='hover'?'悬飞':'行走')+' · '+walk.cols+'帧动作',walk.src,'atlas',{relatedPaths:['assets/heroes/motion-anchors.js','duo-motion.js'],cols:walk.cols,rows:1,phaseLabels:duo.phaseLabels(i,'walk'),motionKind:'walk',timing:duo.times(i,'walk'),motionDetail:duo.description(i)}));
  }else{
   a.push(art('standing','实机待机纸偶',Enemies.sprite(q.q)));
+  if(i==='boss'){
+   a.push(art('vfx.bishop.eclipse','暗月 · 高细节动态月蚀原材质','assets/combat-vfx/bishop-eclipse-moon.webp?v=moon1','',{relatedPaths:['app.js','live-vfx-bishop.js','bishop-moon.css']}));
+   a.push(art('vfx.bishop.taint','玷污 · 常驻状态标记','assets/combat-status/polished/icons/bishop-taint.svg','',{relatedPaths:['app.js','enemy-data.js']}));
+   a.push(art('vfx.bishop.corrosion','腐蚀 · 永久计数状态标记','assets/combat-status/polished/icons/bishop-corrosion.svg','',{relatedPaths:['app.js','enemy-data.js']}));
+   const f=enemyMotion?.channelFrame?.(i,'ult',0),channel=enemyMotion?.channel?.(i,'ult');
+   if(f&&channel)a.push(art('atlas.ult-channel','暗月 · 8秒持续施法：4帧循环动作',f.src,'atlas',{enemyMotion:true,channelMotion:true,motionKind:'ult',cols:f.cols,rows:f.rows,timing:channel.times,phaseLabels:channel.labels,motionDetail:'1.2秒循环维持8秒实战引导，由bishopMoon真实生效和退出事件控制；不是8帧单次大招。',relatedPaths:['enemy-motion.js','app.js','live-vfx-bishop.js']}));
+  }
   if(i==='demon-assassin'){
    const f=enemyMotion?.frame(i,'ult',.62);
    a.push(art('vfx.demon.dart','封喉 · 实体追踪飞镖','assets/combat-vfx/demon-dart.webp?v=demon1','',{relatedPaths:['app.js','live-vfx-demon-assassin.js']}));

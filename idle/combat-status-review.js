@@ -4,6 +4,8 @@ const A=PaperCombatStatus,$=s=>document.querySelector(s),dir='assets/combat-stat
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const q=new URL(window.__BOARD_URL__||location.href).searchParams;
 const skillIcons=[
+ {id:'bishop-taint',label:'玷污',status:true,shape:'断裂的银白药滴被紫墨玷污。主教存活时敌方治疗量降低35%，不影响护盾；死亡即解除。'},
+ {id:'bishop-corrosion',label:'腐蚀',status:true,shape:'黯银短刃被紫色腐蚀裂纹侵蚀。每层降低10%造成伤害（最多降至0），永久叠加至本战结束，亦会增加受到暗月伤害的倍率。'},
  {id:'demon-stacks',label:'击弱叠层',status:true,shape:'银色短刃和暗红斜光。猎魔刺客每次普攻累计攻击力，最多10层；图标右下显示实时层数。'},
  {id:'polymorph',label:'变形',status:true,shape:'青蛙轮廓与紫色魔力星光。单位呈现随机动物，仍可移动，但不能获得怒气、普攻或释放技能。'},
  {id:'invulnerable',label:'无敌',status:true,shape:'透明护甲环抱亮点，持续期间免受伤害。'},
