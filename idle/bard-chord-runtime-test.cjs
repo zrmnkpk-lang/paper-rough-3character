@@ -13,7 +13,7 @@ function scene(lv,{lead='bard',seed=23}={}){
  const action=(kind='ult')=>{u.cd=0;u.rage=kind==='ult'?100:0;u.skill=200;return run(.05);};
  return {b,u,friends,foes,run,action};
 }
-for(const [lv,duration] of [[1,2],[2,2.5],[3,3],[4,3.5],[5,4.5]]){
+for(const [lv,duration] of [[0,2],[1,2],[2,2.5],[3,3],[4,3.5],[5,4.5]]){
  const {u,friends:[a1,a2],run,action}=scene(lv);
  const start=action().find(e=>e.kind==='bardChord');
  near(start.duration,duration);near(start.until-start.at,duration);a.equal(u.rage,0);
@@ -29,7 +29,7 @@ for(const [lv,duration] of [[1,2],[2,2.5],[3,3],[4,3.5],[5,4.5]]){
  }
  a.deepEqual(notes.slice(0,2).map(e=>e.v),[a1.key,a2.key]);
  a.ok(notes.slice(6,8).some(e=>e.v===u.key),'second attack beat reaches an unserved Bard');
- near(notes[0].strength,8*[1,1.25,1.5,1.75,2,2.5][lv]*(.75+.08*duration)*.75/(duration*2)/3);near(notes[0].duration,7.5);
+ near(notes[0].strength,.5*8*[1,1.25,1.5,1.75,2,2.5][lv]*(.75+.08*duration)*.75/(duration*2)/3);near(notes[0].duration,7.5);
  near(notes[2].amount,Math.round(50*8*[1,1.25,1.5,1.75,2,2.5][lv]*(.75+.08*duration)*.75/(duration*2)*.9)); // spell rank and pulse count, independent of passive
  a.equal(runLog.filter(e=>e.kind==='bardChordEnd').length,1);a.ok(!u.bardChord);
  a.equal(u.hits,0);a.ok(!runLog.some(e=>e.kind==='basic'&&e.u===u.key));

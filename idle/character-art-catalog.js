@@ -50,6 +50,8 @@ function assets(characterId){
   a.push(art('standing','实机待机纸偶',Enemies.sprite(q.q)));
   if(i==='boss'){
    a.push(art('vfx.bishop.eclipse','暗月 · 高细节动态月蚀原材质','assets/combat-vfx/bishop-eclipse-moon.webp?v=moon1','',{relatedPaths:['app.js','live-vfx-bishop.js','bishop-moon.css']}));
+   a.push(art('vfx.bishop.corona','暗月 · 日冕等离子流光','assets/combat-vfx/bishop-corona-plasma.webp?v=eclipse2','',{relatedPaths:['live-vfx-bishop.js','../tools/build-bishop-corona.py']}));
+   a.push(art('vfx.bishop.umbra','暗月 · 月面前景雾纱','assets/combat-vfx/bishop-umbra-veil.webp?v=eclipse2','',{relatedPaths:['live-vfx-bishop.js','../tools/build-bishop-corona.py']}));
    a.push(art('vfx.bishop.taint','玷污 · 常驻状态标记','assets/combat-status/polished/icons/bishop-taint.svg','',{relatedPaths:['app.js','enemy-data.js']}));
    a.push(art('vfx.bishop.corrosion','腐蚀 · 永久计数状态标记','assets/combat-status/polished/icons/bishop-corrosion.svg','',{relatedPaths:['app.js','enemy-data.js']}));
    const f=enemyMotion?.channelFrame?.(i,'ult',0),channel=enemyMotion?.channel?.(i,'ult');

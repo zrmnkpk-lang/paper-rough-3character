@@ -14,8 +14,15 @@ const A=require('assert/strict'),path=require('path'),fs=require('fs'),{pathToFi
     bishop.power=100;Object.assign(bishop,{x:2.61,y:1.25});party.forEach((u,i)=>Object.assign(u,{x:[1.74,2.61,3.48][i],y:[3.6,4.2,3.8][i]}));party[0].hp=50000;
     await Promise.all([...board.querySelectorAll('.unit img')].map(i=>i.decode()));
     const channel=EM.channel('boss','ult'),mat=new Image();mat.src='assets/combat-vfx/bishop-eclipse-moon.webp?v=moon1';await mat.decode();
+    const plates=await Promise.all(['bishop-corona-plasma','bishop-umbra-veil'].map(async name=>{
+     const im=new Image();im.src='assets/combat-vfx/'+name+'.webp?v=eclipse2';await im.decode();
+     const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d');ctx.drawImage(im,0,0,96,96);
+     const px=ctx.getImageData(0,0,96,96).data;let clear=0,visible=0;
+     for(let k=3;k<px.length;k+=4){if(px[k]<4)clear++;if(px[k]>55)visible++;}
+     return {name,width:im.naturalWidth,clear,visible};
+    }));
     await Promise.all([...['basic','skill','ult'].map(k=>enemySheet(EM.frame('boss',k,0).src).decode()),enemySheet(channel.frames[0].src).decode()]);
-    sync();const taintBefore=party.map(u=>({name:board.querySelector('#u'+u.key+' [data-status=bishopTainted]')?.getAttribute('alt'),flag:u.bishopTainted}));
+    sync();const taintBefore=party.map(u=>({name:board.querySelector('#u'+u.key+' [data-status=bishopTainted]')?.getAttribute('aria-label'),flag:u.bishopTainted}));
     const events=[],adds=[],seen=new Set(),frames={},skyViews=[],shots={},corrosionViews=[],skyFrames=[];
     const thumb=document.createElement('canvas');thumb.width=144;thumb.height=84;const ctx=thumb.getContext('2d',{willReadFrequently:true});
     let n=0;function pixelHash(c){ctx.clearRect(0,0,144,84);ctx.drawImage(c,0,0,144,84);let n=0,h=0,d=ctx.getImageData(0,0,144,84).data;for(let i=3;i<d.length;i+=4)if(d[i]>22){n++;h=(Math.imul(h,31)+i+d[i])|0;}return [n,h];}
@@ -47,7 +54,7 @@ const A=require('assert/strict'),path=require('path'),fs=require('fs'),{pathToFi
      corrosionBefore=party.map(u=>u.bishopCorrosionStacks||0);
      bishop.hp=0;step(1);corrosionAfter=party.map(u=>u.bishopCorrosionStacks||0);
      taintAfter=party.map(u=>!!board.querySelector('#u'+u.key+' [data-status=bishopTainted]'));
-     return {taintBefore,taintAfter,corrosionBefore,corrosionAfter,corrosionViews,skyViews,skyFrames,material:[mat.naturalWidth,mat.naturalHeight],source:channel.frames[0].src,
+     return {plates,taintBefore,taintAfter,corrosionBefore,corrosionAfter,corrosionViews,skyViews,skyFrames,material:[mat.naturalWidth,mat.naturalHeight],source:channel.frames[0].src,
       casts:events.filter(e=>e.kind==='bishopCorrosion').map(e=>[e.v,e.stacks]),corrosionAdds:adds.filter(f=>f.cue==='bishop-corrosion').map(f=>f.key),
       moonStart:channelEvents.find(e=>e.kind==='bishopMoonStart'),ticks:channelEvents.filter(e=>e.kind==='bishopMoonTick').map(e=>[e.step,e.at,e.multiplier]),hits:channelEvents.filter(e=>e.kind==='bishopMoonHit').map(e=>[e.v,e.step,e.stacks,e.multiplier]),
       hitCount:events.filter(e=>e.kind==='bishopMoonHit').length,hitAdds:adds.filter(f=>f.cue==='bishop-moon-strike').length,moonEnd:channelEvents.find(e=>e.kind==='bishopMoonEnd'),naturalEnd,afterInterrupt,interruptEvents:interruptEvents.filter(e=>['bishopMoonTick','bishopMoonEnd'].includes(e.kind)),seen:[...seen],frames:Object.fromEntries(Object.entries(frames).map(([k,v])=>[k,new Set(v).size])),shots};
@@ -57,6 +64,7 @@ const A=require('assert/strict'),path=require('path'),fs=require('fs'),{pathToFi
    A.equal(data.casts.length,4);A.deepEqual(data.corrosionAdds,data.casts.map(x=>x[0]));A.ok(data.corrosionViews.every(x=>x.left&&x.shown===String(x.stack)));
    A.ok(data.skyViews.length>120&&data.skyViews.every(x=>x.has&&x.properZ&&x.source===data.source&&x.cell===x.expected));A.deepEqual([...new Set(data.skyViews.map(x=>x.cell))].sort(),[0,1,2,3]);
    A.ok(data.skyFrames.every(x=>x[0]>80)&&new Set(data.skyFrames.map(x=>x[1])).size>8);A.ok(data.material[0]===512&&data.material[1]===512);
+   A.ok(data.plates.length===2&&data.plates.every(i=>i.width===512&&i.clear>500&&i.visible>250),'both independently transparent detailed plates decoded');
    A.deepEqual(data.ticks.map(x=>x[0]),[1,2,3,4,5,6,7,8]);for(const [step,at,value] of data.ticks){A.ok(Math.abs(at-data.moonStart.at-step)<1e-6);A.ok(Math.abs(value-(.8+(step-1)*.6/7))<1e-6);}
    for(const [,,stacks,value] of data.hits)A.ok(Number.isFinite(value)&&stacks>=0);A.equal(data.hitAdds,data.hitCount);A.equal(data.hits.length,24);
    A.equal(data.moonEnd.reason,'completed');A.ok(Math.abs(data.moonEnd.at-data.moonStart.at-8)<1e-6);A.deepEqual(data.naturalEnd,{hasState:false,hasSky:false});A.deepEqual(data.afterInterrupt,{state:false,sky:false});A.equal(data.interruptEvents.at(-1).reason,'interrupted');A.equal(data.interruptEvents.filter(e=>e.kind==='bishopMoonTick').length,2);

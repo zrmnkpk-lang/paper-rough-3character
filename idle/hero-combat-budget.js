@@ -97,7 +97,7 @@ const PaperHeroBudget=(()=>{
   chantCooldown:Object.freeze([9,8,7,6,5,4]),
   // Narrow moving ship: two-target planning tier (75% each). Reserve stun
   // and conditional Rum distribution separately; these are not guaranteed hits.
-  rear:2,shipScale,shipArtLength,shipWidth,shipHull,shipStun,
+  rear:2,shipRadius:2.5,warningRadius:2,shipOvershoot:2,shipScale,shipArtLength,shipWidth,shipHull,shipStun,
   shipRumAllowance:.325,shipDamage:Object.freeze(factors.map((g,l)=>EFFECT_BUDGET.ultimate*g*.75-shipStun[l]*EFFECT_BUDGET.stun-.325*g))
  });
  const axeman=Object.freeze({
@@ -122,12 +122,14 @@ const PaperHeroBudget=(()=>{
   rejuvenationSelfHeal:rankBudget(g=>EFFECT_BUDGET.activeSkill*(10/EFFECT_BUDGET.smallCooldown)*g*EFFECT_BUDGET.heal/6*sustainedBenefitPremium(6)),
   burstTargets:3,burstDamage:rankBudget((g,l)=>fixedAreaUlt*g-(l===5?3*.24*8:0)),burstCapStacks:3
  });
+ // Offensive notes compound with one another; halve only their bonus, not the base stat or other note rewards.
+ const bardOffenseScale=.5;
  const bard=Object.freeze({
   buffBonus:.25,basicInterval:3,tones:Object.freeze(['attack','heal','rage']),
-  attackNote:rankBudget((g,l)=>g*(l===5?.75:1)),toneAttackSeconds:6,
+  attackNote:rankBudget((g,l)=>bardOffenseScale*g*(l===5?.75:1)),toneAttackSeconds:6,
   healNote:Object.freeze([1.5,1.5,1.75,2,2.25,2.25]),passiveHealNote:l=>3*factors[level(l)]*(level(l)===5?.75:1)*EFFECT_BUDGET.heal,
   rageNote:rankBudget((g,l)=>3*g*(l===5?.75:1)/EFFECT_BUDGET.ragePoint),toneCapTargets:2,
-  haste:rankBudget(g=>EFFECT_BUDGET.activeSkill*(16/8)*.75*g/(8/2)),hasteSeconds:8,songCooldown:16,
+  haste:rankBudget(g=>bardOffenseScale*EFFECT_BUDGET.activeSkill*(16/8)*.75*g/(8/2)),hasteSeconds:8,songCooldown:16,
   chordTick:.5,chordDuration:Object.freeze([2,2,2.5,3,3.5,4.5])
  });
  // The spell owns its level, not the passive. Per-recipient fixed two-target
@@ -137,7 +139,7 @@ const PaperHeroBudget=(()=>{
   // The full channel budget receives +8% per authored second. The original
   // cleanser reserve stays fixed; the risk premium funds actual notes.
   const points=EFFECT_BUDGET.ultimate*factors[rank]*(channelPremium(bard.chordDuration[rank])-.25)*.75/n;
-  return {attack:points/(bard.toneAttackSeconds/EFFECT_BUDGET.basicSeconds),heal:points*EFFECT_BUDGET.heal,rage:points/EFFECT_BUDGET.ragePoint};
+  return {attack:bardOffenseScale*points/(bard.toneAttackSeconds/EFFECT_BUDGET.basicSeconds),heal:points*EFFECT_BUDGET.heal,rage:points/EFFECT_BUDGET.ragePoint};
  };
  const swordsmanLeaderAttack=.20;
  const swordsman=Object.freeze({
@@ -497,7 +499,7 @@ const PaperHeroBudget=(()=>{
      capstone='基础冷却缩短至 '+sec(captain.chantCooldown[5])+'。';
     }
     if(i===2){
-     mechanic='幽灵船从船长身后 '+captain.rear+' 单位处出现，沿直线冲向敌方并驶出战场，船体水面最宽 '+Number(captain.shipWidth.toFixed(2))+' 单位，按实际船体轮廓碰撞（船帆、尾浪不计）。每名被经过的友军获得 1 层朗姆酒；每名被撞到的敌人受到 '+pct(captain.shipDamage[l])+' 攻击力伤害并眩晕 '+sec(captain.shipStun[l])+'。同一单位只结算一次。';
+     mechanic='幽灵船沿选定目标所在行水平冲撞，抵达目标身后 '+captain.shipOvershoot+' 单位处激起水花并沉没。冲撞半径 '+captain.shipRadius+'，落点预警水纹半径 '+captain.warningRadius+'。每名被经过的友军获得 1 层朗姆酒；每名被撞到的敌人受到 '+pct(captain.shipDamage[l])+' 攻击力伤害并眩晕 '+sec(captain.shipStun[l])+'。同一单位只结算一次。';
      capstone='撞击造成 '+pct(captain.shipDamage[5])+' 攻击力伤害，眩晕延长至 '+sec(captain.shipStun[5])+'。';
     }
     break;
@@ -688,7 +690,7 @@ const PaperHeroBudget=(()=>{
    druid:[f?[P('护盾附加治疗',rules.druidCapHeal)]:[],f?[P('第二名友军反伤',supportAudit.druidExtraThorn)]:[],[]],
    bard:[[N('音符目标数',f?bard.toneCapTargets:1,' 人')],[N('最多目标',2,' 人')],[N('每拍音符',2,' 个'),N('每音符净化',1,' 项'),N('进攻增益时长',bard.toneAttackSeconds,' 秒')]],
    nightwatch:[[],[],[]],
-   captain:[[N('朗姆酒最大层数',captain.rumCap,' 层')],[N('最多目标',2,' 人')],[N('每人朗姆酒层数',1,' 层'),N('船体最宽',captain.shipWidth,' 单位')]],
+   captain:[[N('朗姆酒最大层数',captain.rumCap,' 层')],[N('最多目标',2,' 人')],[N('每人朗姆酒层数',1,' 层'),N('冲撞半径',captain.shipRadius,' 单位')]],
    alchemist:[[N('药剂种类',alchemy.types.length,' 种')],[],[N('作用半径',alchemy.radius,' 单位'),P('每种药剂增伤',alchemy.bonusPerType),P('最大药剂增伤',alchemy.bonusPerType*alchemy.types.length)]],
    blossom:[f?[N('普攻最多目标',3,' 人'),P('每发普攻伤害',.5),P('副目标易伤',blossomVulnerability(l)*.5)]:[],[],[]],
    witchdoctor:[[P('每层总毒伤',witchdoctor.basicPoisonTick(l)*(f?witchdoctor.poisonCapDuration:witchdoctor.poisonDuration))],[],[N('最多目标',witchdoctor.burstTargets,' 人'),...(f?[N('引爆后新增毒层',witchdoctor.burstCapStacks,' 层')]:[])]],
@@ -715,7 +717,7 @@ const PaperHeroBudget=(()=>{
    druid:[pair('每'+rules.druidWardInterval+'秒触发；护盾'+sh+'秒','Every '+rules.druidWardInterval+'s; Shield '+sh+'s'),dur('荆棘','Thorns',rules.druidThornSeconds),dur('缠绕','Bind',druidVines(l)[0])],
    bard:[pair('每'+bard.basicInterval+'次普攻；进攻音符'+bard.toneAttackSeconds+'秒','Every '+bard.basicInterval+' basics; attack note '+bard.toneAttackSeconds+'s'),dur('急速','Haste',bard.hasteSeconds),pair('引导'+bard.chordDuration[l]+'秒，每'+bard.chordTick+'秒一拍','Channel '+bard.chordDuration[l]+'s; every '+bard.chordTick+'s')],
    nightwatch:[dur('触发护盾','Triggered Shield',sh),pair('嘲讽'+rules.nightwatchTauntSeconds+'秒；护盾'+sh+'秒','Taunt '+rules.nightwatchTauntSeconds+'s; Shield '+sh+'s'),pair('嘲讽'+rules.nightwatchQuakeTaunt+'秒；条件眩晕'+rules.nightwatchQuakeStun+'秒','Taunt '+rules.nightwatchQuakeTaunt+'s; conditional Stun '+rules.nightwatchQuakeStun+'s')],
-   captain:[dur('朗姆酒共享持续','Shared Rum duration',captain.rumSeconds),pair('开战释放一次；朗姆酒'+captain.rumSeconds+'秒','Casts once at battle start; Rum '+captain.rumSeconds+'s'),pair('船体最宽'+Number(captain.shipWidth.toFixed(2))+'；航行随距离；朗姆酒'+captain.rumSeconds+'秒；眩晕'+captain.shipStun[l]+'秒','Hull width '+Number(captain.shipWidth.toFixed(2))+'; travel varies; Rum '+captain.rumSeconds+'s; Stun '+captain.shipStun[l]+'s')],
+   captain:[dur('朗姆酒共享持续','Shared Rum duration',captain.rumSeconds),pair('开战释放一次；朗姆酒'+captain.rumSeconds+'秒','Casts once at battle start; Rum '+captain.rumSeconds+'s'),pair('冲撞半径'+captain.shipRadius+'；航行随距离；朗姆酒'+captain.rumSeconds+'秒；眩晕'+captain.shipStun[l]+'秒','Collision radius '+captain.shipRadius+'; travel varies; Rum '+captain.rumSeconds+'s; Stun '+captain.shipStun[l]+'s')],
    alchemist:[dur('药剂','Brew',alchemy.potionSeconds),dur('各药剂','Each brew',alchemy.potionSeconds),f?dur('即时爆炸；药剂刷新至','Instant blast; refresh brews to',alchemy.potionSeconds):instant],
    blossom:[dur('易伤','Vulnerability',rules.blossomMarkSeconds),dur('虚弱','Weakness',rules.blossomWeakSeconds),dur('沉睡','Sleep',num(blossomSleep(l)))],
    witchdoctor:[dur('每层中毒','Poison per stack',f?witchdoctor.poisonCapDuration:witchdoctor.poisonDuration),pair('回春'+witchdoctor.rejuvenationDuration+'秒，每'+witchdoctor.rejuvenationTick+'秒1次；附毒按被动时长','Rejuvenation '+witchdoctor.rejuvenationDuration+'s; every '+witchdoctor.rejuvenationTick+'s; poison follows passive'),f?pair('即时引爆；新增毒层按被动时长','Instant burst; new stacks follow passive duration'):instant],

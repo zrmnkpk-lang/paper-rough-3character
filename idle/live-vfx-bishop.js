@@ -5,6 +5,8 @@
  'use strict';
  const ink=g.PaperLiveInk=g.PaperLiveInk||{},boards=new WeakMap(),T=Math.PI*2;
  const moon=new Image();moon.decoding='async';moon.src='assets/combat-vfx/bishop-eclipse-moon.webp?v=moon1';
+ function imageMat(name){const im=new Image();im.decoding='async';im.src='assets/combat-vfx/'+name+'.webp?v=eclipse2';return im;}
+ const plasma=imageMat('bishop-corona-plasma'),veil=imageMat('bishop-umbra-veil');
  const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t;
  const r=i=>{const x=Math.sin(i*67.341+6.51)*31293.17;return x-Math.floor(x)};
  const rgba=(tone,a)=>'rgba('+tone+','+clamp(a)+')';
@@ -27,56 +29,89 @@
   c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,begin,end);
   c.strokeStyle=rgba(color,alpha);c.lineWidth=width;c.lineCap='round';c.stroke()
  }
+ function plate(c,img,x,y,w,h,opacity,angle=0){
+  if(!img.complete||!img.naturalWidth||opacity<=0)return false;
+  c.save();c.globalAlpha=clamp(opacity);c.translate(x,y);if(angle)c.rotate(angle);
+  c.drawImage(img,-w/2,-h/2,w,h);c.restore();return true;
+ }
  function skyDraw(c,w,h,age,duration,step,still,low){
-  const t=clamp(age/duration),rise=Math.min(1,age/.4),phase=Math.max(0,age-step),pulse=step>0?Math.exp(-phase*6):0;
-  const intensity=rise*(.70+.30*t),x=w*.53,y=h*(w<h?.24:.23),R=Math.min(w*.18,h*.20);
-  // Scene wash and lunar corona are below the board, so bars stay at their normal contrast.
+  const progress=clamp(age/duration),on=clamp(age/.42),chron=still?0:age,
+   phase=clamp(age-step),pulse=step?Math.exp(-7*phase):0,
+   heart=1+.009*Math.sin(chron*2.8)+.017*pulse,
+   x=w*(w<h?.54:.70),y=h*(w<h?.25:.225),R=Math.min(w*.181,h*.173)*heart,
+   fold=clamp((progress-.10)/.78),end=clamp((progress-.69)/.31);
   c.clearRect(0,0,w,h);
-  const bg=c.createLinearGradient(0,0,0,h);
-  bg.addColorStop(0,rgba(black,intensity*(.36+.08*t)));
-  bg.addColorStop(.42,rgba(dusk,intensity*(.28+.05*pulse)));
-  bg.addColorStop(.78,rgba(dusk,intensity*.19));
-  bg.addColorStop(1,rgba(black,intensity*.10));
-  c.fillStyle=bg;c.fillRect(0,0,w,h);
-  const corona=R*(1.56+.16*t+.06*pulse);
-  haze(c,x,y,corona*1.45,corona*1.34,purple,intensity*(.24+.07*pulse));
-  haze(c,x,y,corona*1.06,corona*1.02,lavender,intensity*.18);
-  // Broken, slowly orbiting penumbra strands; not constant animation of a single image.
-  for(let i=0;i<(low?18:32);i++){
-   const a=i*2.399+(still?0:age*.12)*(i%2?1:-1),q=r(i*17+8),rr=R*(1.01+q*.25+.045*Math.sin(age*1.7+i));
-   const xx=x+Math.cos(a)*rr,yy=y+Math.sin(a)*rr*.99;
-   haze(c,xx,yy,R*(.08+.13*q),R*(.037+.085*q),i%3===0?silverStone:lavender,intensity*(.08+.09*q));
-   if(i%5===0)star(c,xx,yy,R*(.013+.020*q),silver,intensity*.67*(.4+.6*Math.sin(a+age)**2),a);
-  }
-  c.save();c.globalAlpha=intensity;c.beginPath();c.arc(x,y,R,0,T);c.clip();
+  c.save();c.globalAlpha=on;
+  const sky=c.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,rgba('13,9,27',.66+.17*fold));sky.addColorStop(.35,rgba('35,19,56',.55+.13*fold));
+  sky.addColorStop(.74,rgba('42,28,57',.21+.10*fold));sky.addColorStop(1,rgba('17,16,28',.10));
+  c.fillStyle=sky;c.fillRect(0,0,w,h);
+  // The halo is a hot turbulent solar atmosphere with cold outer plumes,
+  // not concentric UI rings. Two independent optical depths slide past one another.
+  haze(c,x,y,R*2.65,R*1.93,'117,72,155',.55);
+  haze(c,x+R*.15,y-R*.14,R*1.54,R*1.39,'208,134,126',.28+.24*fold);
+  const glow=1.02+.04*fold+.035*pulse;
+  plate(c,plasma,x,y,R*4.51*glow,R*4.1*glow,.47*on,.27-.034*chron);
+  plate(c,plasma,x,y,R*4,R*4,on,.17+.034*chron);
+  // Luminous magnetic arches: fine plasma threads close back on the surface
+  // instead of drifting like generic confetti or a looping circular reticle.
+  c.save();c.translate(x,y);c.scale(R,R);c.globalCompositeOperation='screen';
+  const loops=low?3:7;
+  for(let j=0;j<loops;j++){const a=j*2.399+.44+.025*Math.sin(chron*.61+j),s=r(j+21),width=.19+.28*s,
+   lift=.07+.11*s+.042*Math.sin(chron*1.5+j)+.065*pulse;
+   for(let i=0;i<(low?2:4);i++){
+    c.beginPath();
+    for(let n=0;n<=18;n++){const u=n/18,env=Math.sin(Math.PI*u),aa=a+u*width+.043*env*Math.sin(u*5+j+chron*.49),
+     rr=1.005+env**.72*(lift+.009*i)+.012*env*Math.sin(u*17+j+chron*1.8);
+     const xx=Math.cos(aa)*rr,yy=Math.sin(aa)*rr;if(n)c.lineTo(xx,yy);else c.moveTo(xx,yy);}
+    c.strokeStyle=rgba(j%3?'249,175,124':'220,197,255',.45-.075*i+.13*pulse);
+    c.lineWidth=.0065-.001*i;c.stroke();
+   }
+  }c.restore();
+  c.save();c.beginPath();c.arc(x,y,R,0,T);c.clip();
   if(moon.complete&&moon.naturalWidth)c.drawImage(moon,x-R,y-R,R*2,R*2);
-  else{const gr=c.createRadialGradient(x-R*.32,y-R*.40,0,x,y,R);gr.addColorStop(0,'#a2a0bb');gr.addColorStop(1,'#262535');c.fillStyle=gr;c.fillRect(x-R,y-R,R*2,R*2);}
-  // One slowly moving shadow progressively eclipses the detailed moon surface.
-  const shadowX=x+R*(1.44-1.54*t),shadowY=y+R*(.40-.29*t),shadow=c.createRadialGradient(shadowX,shadowY,R*.62,shadowX,shadowY,R*1.06);
-  shadow.addColorStop(0,rgba(black,.98));shadow.addColorStop(.75,rgba(dusk,.97));shadow.addColorStop(.92,rgba(black,.76));shadow.addColorStop(1,rgba(dusk,0));c.beginPath();c.arc(shadowX,shadowY,R*1.06,0,T);c.fillStyle=shadow;c.fill();
-  c.restore();
-  arc(c,x,y,R,R,.0,T,lavender,intensity*(.33+.13*pulse),Math.max(1,R*.015));
-  arc(c,x,y,R*1.013,R*1.013,Math.PI*.98,Math.PI*1.68,silver,intensity*(.62+.19*pulse),Math.max(1.4,R*.018));
-  arc(c,x,y,R*1.02,R*1.02,.22*Math.PI,.76*Math.PI,purple,intensity*.6,Math.max(1,R*.011));
-  // Thin corona tongues curl outwards as later pulses become more intense.
-  for(let i=0;i<(low?7:13);i++){
-   const a=i*T/(low?7:13)+(still?0:age*.12),q=r(i+36);
-   const ps=[];for(let j=0;j<=8;j++){const k=j/8,a2=a+Math.sin(k*1.7+q)*.2,rr=R*(.99+k*(.12+q*.10+t*.10*pulse));ps.push([x+rr*Math.cos(a2),y+rr*Math.sin(a2)])}
-   line(c,ps,i%3?lavender:silver,intensity*(.17+q*.18+pulse*.11),Math.max(.6,R*.009*(1+q)));
+  else{const mat=c.createLinearGradient(x-R,y-R,x+R,y+R);mat.addColorStop(0,'#c6b8da');mat.addColorStop(1,'#454156');c.fillStyle=mat;c.fillRect(x-R,y-R,R*2,R*2);}
+  // A real occulting body travels from the upper right, closing the crescent.
+  // Earthshine on the unlit face stops totality becoming a flat black stencil.
+  const sx=x+R*(1.12-1.11*fold),sy=y-R*(.24-.23*fold),
+   shadow=c.createRadialGradient(sx-R*.03,sy+R*.04,R*.03,sx,sy,R*1.015);
+  for(const [at,col] of [[0,'rgba(18,14,33,.96)'],[.76,'rgba(19,15,33,.96)'],[.94,'rgba(20,16,33,.94)'],[.983,'rgba(32,23,43,.91)'],[1,'rgba(32,22,45,0)']])shadow.addColorStop(at,col);
+  c.fillStyle=shadow;c.fillRect(x-R,y-R,R*2,R*2);c.restore();
+  // Beaded crescent and the last warm diamond of light just before totality.
+  arc(c,x,y,R*1.001,R*1.001,0,T,'240,180,153',.54+.25*fold,Math.max(.85,R*.013));
+  const beadA=2.48+.38*fold,bead=.42+.35*fold+.19*pulse+.045*Math.cos(chron*3);
+  const bx=x+Math.cos(beadA)*R,by=y+Math.sin(beadA)*R;
+  haze(c,bx,by,R*(.29+.09*pulse),R*.20,'255,188,130',bead);
+  haze(c,bx,by,R*.28,R*.027,'255,215,158',bead*.95);
+  arc(c,x,y,R*1.004,R*1.004,beadA-.27,beadA+.19,'255,231,192',.95,Math.max(1,R*.021));
+  star(c,bx,by,R*(.061+.026*pulse),'255,247,216',.98,-.22);
+  // Distinct veil sheets, moving laterally in opposing directions. They clip
+  // the lower rim, establishing foreground/background depth in the sky.
+  for(let j=0;j<(low?2:3);j++){
+   const drift=.07*Math.sin(chron*(.18+.05*j)+j*2.4);
+   plate(c,veil,w*(.22+j*.27+drift),y+R*(.80+.17*j),w*(.70-.06*j),R*(.99+.23*j),on*(.57+.12*fold),-.09+.08*j);
   }
-  // Real volumetric purple mist drifts across the field. A transparent wash
-  // never hides silhouettes or the status/health rows above them.
-  for(let i=0;i<(low?8:14);i++){
-   const q=r(i*13+8),a=r(i*29+6),v=r(i+13),px=w*((a+age*(still?0:.017+v*.006))%1),py=h*(.42+.51*q);
-   haze(c,px,py,w*(.12+.085*v),h*(.040+.045*q),i%3?dusk:purple,intensity*(.13+.04*t+.035*pulse)*(1-.20*q));
-  }
-  if(step>0){
-   const p=clamp(phase/.95),alpha=(1-p)**1.6*intensity;
-   // Each actual hit beat pushes its own atmospheric ring from sky to field.
-   arc(c,x,y,R*(1.08+p*.78),R*(1.08+p*.78),0,T,silver,alpha*.38,Math.max(.6,R*.010*(1-p)));
-   const beam=c.createLinearGradient(x,y+R,x,h);beam.addColorStop(0,rgba(lavender,alpha*.18));beam.addColorStop(.50,rgba(purple,alpha*.09));beam.addColorStop(1,rgba(dusk,0));
-   c.fillStyle=beam;c.beginPath();c.moveTo(x-R*.71,y+R*.25);c.lineTo(x+R*.75,y+R*.25);c.lineTo(w*.93,h);c.lineTo(w*.08,h);c.closePath();c.fill();
-  }
+  // Ash falls UP toward the disc. On each damage beat a fresh packet crosses
+  // the corona, then fans out as distant shafts behind the targets.
+  for(let j=0;j<(low?12:28);j++){const q=r(j+119),u=(r(j+67)+chron*(.038+.025*q))%1,
+   tip=j%2?-1:1,xx=x+tip*(R*(.23+q*.7)+(1-u)**1.35*w*(.08+.22*r(j+53))),
+   yy=y+R*.68+h*(1-u)*(.20+.47*q),sz=(.45+.65*q)*Math.min(1.7,R/70),
+   vis=Math.sin(u*Math.PI)*(.33+.32*q+.14*end);
+   line(c,[[xx,yy],[xx+tip*(.45+q)*sz,yy+sz*(1.4+q)]],j%4?silver:'244,175,134',vis,sz);}
+  if(step){
+   const amp=pulse*(.42+.58*progress),swell=phase*(2-phase);
+   arc(c,x,y,R*(1.03+swell*.56),R*(1.03+swell*.56),beadA-.82,beadA+.61,'239,204,182',amp*.44,Math.max(.8,R*.010));
+   const widths=[.18,.048,.070],dest=[.20,.64,.79];for(let j=0;j<(low?1:3);j++){
+    const dx=w*(dest[j]+.045*Math.sin(step*1.7+j)),lx=x+(.17*j-.16)*R,wy=w*widths[j];
+    const beam=c.createLinearGradient(lx,y+R*.62,dx,h*.95);beam.addColorStop(0,rgba(lavender,amp*.30));beam.addColorStop(.62,rgba(purple,amp*.14));beam.addColorStop(1,rgba(purple,0));
+    // Nested, feathered shafts avoid the hard triangular edge of a GUI spotlight.
+    c.save();c.globalAlpha=on*.16;c.fillStyle=beam;
+    for(let f=1;f>0;f-=.125){const wing=wy*f;
+     c.beginPath();c.moveTo(lx-R*.025*f,y+R*.74);c.lineTo(lx+R*.025*f,y+R*.74);
+     c.lineTo(dx+wing,h);c.lineTo(dx-wing,h);c.closePath();c.fill();}
+    c.restore();
+   }
+  }c.restore();
  }
  function sync(board,state,clock,{still=false,low=false}={}){
   if(!board)return;
@@ -86,10 +121,14 @@
    const c=canvas.getContext('2d');if(!c){canvas.remove();return;}boards.set(world,s={canvas,c});}
   const w=world.clientWidth,h=world.clientHeight;if(!w||!h)return;const ratio=Math.min(devicePixelRatio||1,low?1:1.4);
   const cw=Math.ceil(w*ratio),ch=Math.ceil(h*ratio);
-  if(s.canvas.width!==cw||s.canvas.height!==ch){s.canvas.width=cw;s.canvas.height=ch;}
+  if(s.canvas.width!==cw||s.canvas.height!==ch){s.canvas.width=cw;s.canvas.height=ch;s.drawBucket=-1;}
   s.c.setTransform(ratio,0,0,ratio,0,0);
   const age=Math.max(0,clock-state.start),duration=state.until-state.start;
   s.canvas.dataset.step=String(state.step||0);s.canvas.dataset.phase=String(Math.round(age*100)/100);
+  // Quality cap applies only to the decorative sky, never simulation, hits, or HUD.
+  const bucket=Math.floor(age*(still?8:low?20:30)),stamp=(state.step||0)+'/'+low+'/'+still;
+  if(s.drawBucket===bucket&&s.stamp===stamp)return;
+  s.drawBucket=bucket;s.stamp=stamp;
   skyDraw(s.c,w,h,age,duration,state.step||0,still,low);
  }
  function corrosion(c,f,t){
@@ -109,17 +148,27 @@
    line(c,[[xx,yy],[xx+.012*b,yy+b*.07*(1-h)]],rust,fade*.73,b*.012);}
  }
  function hit(c,f,t){
-  const b=f.body,fade=1-t,m=Math.min(1,Math.max(.2,(f.bonus||1)/1.8)),cx=0,cy=-b*.36;
-  // The localized silver-dark ray visibly resolves at each credited recipient.
-  const beam=c.createLinearGradient(0,-b*1.35,0,cy+b*.3);
-  beam.addColorStop(0,rgba(lavender,0));beam.addColorStop(.48,rgba(lavender,fade*.25*m));beam.addColorStop(.78,rgba(silver,fade*.69*m));beam.addColorStop(1,rgba(dusk,0));
-  const w=b*(.04+.034*m)*(1-t*.45);
-  c.beginPath();c.moveTo(-w*.35,-b*1.42);c.lineTo(w*.75,-b*1.35);c.lineTo(w*1.42,cy+b*.21);c.lineTo(-w*1.14,cy+b*.17);c.closePath();c.fillStyle=beam;c.fill();
-  haze(c,cx,cy,b*.26,b*.34,purple,fade*.37*m);haze(c,cx,cy,b*.12,b*.16,silver,fade*.48*m);
-  for(let i=0;i<(f.low?7:14);i++){const a=i*2.4+hRand(f.key+i),h=r(f.key+i*17),q=b*t*(.10+.42*h),x=Math.cos(a)*q,y=cy+Math.sin(a)*q*.65-b*t*.17;
-   line(c,[[x,y],[x-Math.cos(a)*b*.06*fade,y-Math.sin(a)*b*.07*fade]],i%3?silver:lavender,fade*(.75+.24*m),Math.max(.7,b*.012*m));if(i%4===0)star(c,x,y,b*.023*m,silver,fade,a);}
+  const b=f.body,seed=Number(f.key)||1,m=clamp(((f.bonus||.8)-.8)/.95),fade=1-t,
+   lean=(r(seed+2)-.5)*.34,cy=-b*.34,shock=1-(1-t)**3,sting=clamp(t/.14);
+  // A blade of moonlight strikes through its own shadow. The bright, narrow
+  // notch expands at impact then vanishes before the ground rupture settles.
+  c.save();c.translate(0,cy);c.rotate(lean);
+  const top=-b*(1.24+.30*m),foot=b*.25,edge=b*(.043+.037*m)*(.6+.4*sting),light=(1-t)**1.65;
+  const blade=c.createLinearGradient(0,top,0,foot);blade.addColorStop(0,rgba(purple,0));blade.addColorStop(.41,rgba(purple,light*.52));blade.addColorStop(.83,rgba('40,19,60',light*.98));blade.addColorStop(1,rgba(lavender,0));
+  c.fillStyle=blade;c.beginPath();c.moveTo(-edge*.35,top);c.lineTo(edge*.54,top*.72);c.lineTo(edge*1.6,top*.19);c.lineTo(0,foot);c.lineTo(-edge*1.22,top*.17);c.closePath();c.fill();
+  const core=c.createLinearGradient(0,top,0,foot);core.addColorStop(0,rgba(silver,0));core.addColorStop(.30,rgba(lavender,light*.42));core.addColorStop(.78,rgba('255,232,205',light));core.addColorStop(1,rgba(silver,0));
+  c.fillStyle=core;c.beginPath();c.moveTo(edge*.16,top);c.lineTo(edge*1.61,top*.19);c.lineTo(0,foot);c.lineTo(edge*.39,top*.10);c.closePath();c.fill();
+  c.restore();haze(c,0,cy,b*(.13+.19*shock),b*.12,'201,149,209',light*.58);
+  const n=f.low?6:12;for(let i=0;i<n;i++){
+   const a=i*T/n+.23*r(i+seed),p=r(seed+i*17),q=b*shock*(.13+.22*p+.14*m);
+   const x=Math.cos(a)*q,yy=Math.sin(a)*q*.47,
+    y=cy+yy-b*Math.sin(t*Math.PI)*(.11+.16*p)+b*t*t*.24,
+    tip=b*(.039+.041*p)*fade;
+   c.save();c.translate(x,y);c.rotate(a+1.5+t*(p-.4)*2);c.fillStyle=rgba(i%3?lavender:'255,201,151',fade*.91);
+   c.beginPath();c.moveTo(0,-tip);c.lineTo(tip*.31,0);c.lineTo(0,tip*.4);c.lineTo(-tip*.24,0);c.closePath();c.fill();c.restore();
+   if(i%3===0){const rr=b*(.10+.28*shock+.07*m);arc(c,0,-b*.037,rr,rr*.32,a,a+.45+p*.48,'211,174,221',fade*.64,b*.012);}
+  }
  }
- const hRand=i=>r(i)*.35;
  function draw(c,f){
   if(!f.cue.startsWith('bishop-'))return false;
   const t=clamp(f.age/f.duration),b=f.body,fade=1-t,[x,y]=f.p;c.save();c.translate(x,y);

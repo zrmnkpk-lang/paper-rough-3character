@@ -728,6 +728,19 @@ const Paper = (() => {
   const escortCaptain=units.find(q=>!q.ally&&q.id==='bastion')||null;
   const alive=side=>units.filter(q=>q.ally===side&&q.hp>0);
   const members=side=>alive(side).filter(q=>!q.summon);
+  // Status provenance is presentation metadata. Keep the actual caster/skill from
+  // application time: a status can outlive its caster, and copies of an enemy
+  // can apply the same skill to the same target.
+  function statusOrigin(u,slot=action){
+   if(u.summon){slot=u.summon==='guard'?'skill':'ult';u=units[u.ownerKey]}
+   if(!u)return {};
+   if(!u.ally&&enemies.cards[u.id]?.skill.every&&slot==='basic')slot='skill';
+   return {source:u.key,sourceId:u.id,artSlot:slot==='basic'?'main':slot};
+  }
+  function rememberStatus(v,key,u,until,slot=action){
+   const o=statusOrigin(u,slot),all=v.statusOrigins??={},old=all[key];
+   if(!old||old.until<=until+1e-8||old.until<=t)all[key]={...o,until};
+  }
   function emit(kind,u,v,amount=0,shieldDelta=0,extra={}){events.push({kind,u:u.key,v:v.key,amount:Math.round(amount),shieldDelta,delayed,delta:kind==='hit'?-amount:['heal','revive','vitals'].includes(kind)?amount:0,action,cast,at:t,src:{x:u.x,y:u.y},dst:{x:v.x,y:v.y},...extra})}
   function refreshed(u,kind){
    const live=(u.timed[kind]||[]).filter(q=>q.until>t+1e-8);
@@ -735,13 +748,13 @@ const Paper = (() => {
    u[kind]=live.reduce((n,q)=>Math.max(n,q.until),0);
    return kind==='marked'?live.reduce((n,q)=>n+q.strength,0):live.reduce((n,q)=>Math.max(n,q.strength),0);
   }
-  function timed(kind,u,v,until,strength){
+  function timed(kind,u,v,until,strength,slot=action){
    if(!v?.hp||until<=t||!(strength>0))return;
    const list=v.timed[kind]??(v.timed[kind]=[]);
    // Keep the strongest surviving application. Refresh equal strengths
    // without letting a weaker, longer effect extend a stronger one.
-   const same=list.find(q=>Math.abs(q.strength-strength)<1e-9);
-   if(same)same.until=Math.max(same.until,until);else list.push({until,strength});
+   const origin=statusOrigin(u,slot),same=list.find(q=>q.source===origin.source&&q.artSlot===origin.artSlot&&Math.abs(q.strength-strength)<1e-9);
+   if(same)same.until=Math.max(same.until,until);else list.push({until,strength,...origin});
    v[kind]=Math.max(v[kind]||0,until);
   }
   const magnitude=(u,kind,fallback)=>u.timed[kind]?refreshed(u,kind):(u[kind]>t?fallback:0);
@@ -763,6 +776,7 @@ const Paper = (() => {
   const negativeStatuses=v=>[...clearableDebuffs.filter(k=>v[k]>t+clockEps),...alchemy.types.filter(p=>alchemyActive(v,p)).map(p=>'alchemy:'+p)];
   const hasDebuff=v=>negativeStatuses(v).length>0;
   function removeNegative(v,k){
+   if(v.statusOrigins)delete v.statusOrigins[k];
    if(k==='silenced'){endSilence(v,'cleansed');return;}
    if(k==='polymorph'){endPolymorph(v,'cleansed');return;}
    if(k==='witchVenom'){v.witchVenom=0;v.witchVenomEffect=null;return;}
@@ -811,6 +825,7 @@ const Paper = (() => {
    const until=t+debuffDuration(u,v,seconds),existing=v.taunts.find(x=>x.source===u.key);
    if(existing){existing.until=Math.max(existing.until,until);existing.order=++tauntSerial;}
    else v.taunts.push({source:u.key,until,order:++tauntSerial});
+   const tauntEntry=v.taunts.find(q=>q.source===u.key);if(tauntEntry&&until>=tauntEntry.until-clockEps)Object.assign(tauntEntry,{artSlot:statusOrigin(u).artSlot,sourceId:statusOrigin(u).sourceId});
    activeTaunt(v);emit('taunt',u,v,0,0,{until:v.taunt});return true;
   }
   function gift(u,v,x){if(!v?.hp||polymorphed(v))return;rage(v,x);emit('gift',u,v,x)}
@@ -824,6 +839,7 @@ const Paper = (() => {
    const existing=list.find(q=>q.sourceKey===sourceKey);
    if(existing){existing.strength=amount;existing.until=Math.max(existing.until,until);}
    else list.push({source,sourceKey,action:slot,strength:amount,until});
+   Object.assign(existing??list[list.length-1],statusOrigin(u,u.id==='blossom'&&slot==='basic'?'passive':slot));
    v.timed.marked=list;v.marked=list.reduce((max,q)=>Math.max(max,q.until),0);
    emit('mark',u,v,0,0,{until,strength:amount,sourceKey});
   }
@@ -859,7 +875,7 @@ const Paper = (() => {
   function polymorph(u,v){
    if(!v?.hp||v.immune>t)return;
    const kit=enemies.cards['swamp-witch'].passive,animal=kit.animals[Math.floor(animalRng()*kit.animals.length)];
-   const effect={source:u,until:t+kit.seconds};v.polymorphEffect=effect;v.polymorph=effect.until;v.animal=animal;
+   const effect={source:u,artSlot:action==='ult'?'ult':'passive',until:t+kit.seconds};v.polymorphEffect=effect;v.polymorph=effect.until;v.animal=animal;
    v.castInterruption=(v.castInterruption??0)+1;
    cancelBastionActions(v);stopBishopMoon(v,'interrupted');stopIce(v);stopAxe(v);stopChord(v,true);stopSwordFlurry(v);
    v.until=t;v.pose='idle';
@@ -886,7 +902,7 @@ const Paper = (() => {
    const healTick=u.power*m.value;
    for(const v of alive(u.ally)){
     const boon=['polymorph','rage','attack'][Math.floor(potionRng()*3)];
-    const effect={source:u,until:t+m.seconds,attack:boon==='attack'?m.attackGain:0};
+    const effect={source:u,until:t+m.seconds,healTick,attack:boon==='attack'?m.attackGain:0};
     v.witchPotionEffect=effect;v.witchPotion=effect.until;v.witchPotionAttack=effect.attack?effect.until:0;
     emit('witchPotion',u,v,0,0,{boon,until:effect.until});
     for(let i=1;i<=m.seconds;i++)queue(i,()=>{
@@ -907,26 +923,26 @@ const Paper = (() => {
    u.iceChannel=null;u.until=t;u.pose='idle';u.cd=0;
    emit('ice-field-end',u,u);
   }
-  function stun(u,v,until){if(!v?.hp||v.stunImmune)return;until=t+debuffDuration(u,v,until-t);v.stun=Math.max(v.stun,until);if(v.id==='demon-assassin'||v.id==='boss')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopBishopMoon(v,'interrupted');stopIce(v);stopChord(v,true);emit('stun',u,v,0,0,{until})}
+  function stun(u,v,until){if(!v?.hp||v.stunImmune)return;until=t+debuffDuration(u,v,until-t);rememberStatus(v,'stun',u,until,action||((u.id==='bastion'&&u.bastionRush)?'ult':action));v.stun=Math.max(v.stun,until);if(v.id==='demon-assassin'||v.id==='boss')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopBishopMoon(v,'interrupted');stopIce(v);stopChord(v,true);emit('stun',u,v,0,0,{until})}
   function frostChill(u,v){
    if(!v.hp)return;
    const level=heroBudget.level(u.skills[0]),first=!(v.chillUntil>t)||!v.chill;
    v.chill=(v.chillUntil>t?v.chill||0:0)+ice.chillGain[level];
-   v.chillUntil=t+debuffDuration(u,v,ice.chillSeconds);
+   v.chillUntil=t+debuffDuration(u,v,ice.chillSeconds);rememberStatus(v,'chillUntil',u,v.chillUntil,'passive');
    const incoming=v.chill;
    if(v.chill>=ice.chillThreshold)v.chill-=ice.chillThreshold;
    if(!v.chill)v.chillUntil=0;
    emit('ice-chill',u,v,0,0,{amount:v.chill,fresh:first,until:v.chillUntil});
    if(incoming<ice.chillThreshold||v.freezeImmune||v.stunImmune)return;
    const until=t+debuffDuration(u,v,ice.freezeSeconds[level]);
-   v.frozen=Math.max(v.frozen||0,until);if(v.id==='demon-assassin'||v.id==='boss')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopBishopMoon(v,'interrupted');stopIce(v);stopChord(v,true);
+   rememberStatus(v,'frozen',u,until,'passive');v.frozen=Math.max(v.frozen||0,until);if(v.id==='demon-assassin'||v.id==='boss')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopBishopMoon(v,'interrupted');stopIce(v);stopChord(v,true);
    emit('ice-freeze',u,v,0,0,{until:v.frozen});
    if(is5(level)){
     emit('ice-shatter',u,v,0,0);
     damage(u,v,u.power*ice.shatterDamage,{projectileResolved:true,skipChill:true});
    }
   }
-  function immune(u,v,until){until=t+buffDuration(v,until-t);v.immune=Math.max(v.immune,until);emit('ward',u,v,0,0,{until})}
+  function immune(u,v,until){until=t+buffDuration(v,until-t);rememberStatus(v,'immune',u,until);v.immune=Math.max(v.immune,until);emit('ward',u,v,0,0,{until})}
   function shield(u,v,x,seconds=heroBudget.EFFECT_BUDGET.shieldSeconds,key,replace=false){
    if(!v?.hp||v.wounded>t+clockEps||!(x>0))return null;
    x*=heroBudget.EFFECT_BUDGET.shield*(u.ally&&key!=='nightwatch-hit'?heroBudget.effectScale(action):1);
@@ -940,6 +956,7 @@ const Paper = (() => {
     layer=replace&&v.wards.find(w=>w.key===key&&w.until>=t-1e-8);
     if(layer){delta=Math.max(0,x-layer.left);layer.left+=delta;layer.until=t+seconds;layer.generation++;}
     else{layer={key,left:x,until:t+seconds,generation:1};v.wards.push(layer);}
+    Object.assign(layer,statusOrigin(u,key==='relic-opening'?'event':key==='nightwatch-hit'?'passive':action));layer.stackable=!replace;
    }
    v.shield+=delta;emit('shield',u,v,x,delta,{until:layer?.until,shieldSource:key});return layer;
   }
@@ -971,7 +988,7 @@ const Paper = (() => {
   function sleep(u,v,seconds,protectedAll=false){
    if(!v?.hp||v.sleepImmune)return;
    const duration=Math.min(rules.blossomSleepMax,debuffDuration(u,v,seconds));
-   if(t+duration>=v.sleep){v.sleep=t+duration;v.sleepEffect={wakeAt:protectedAll?Infinity:t+duration/2};}
+   if(t+duration>=v.sleep){v.sleep=t+duration;v.sleepEffect={...statusOrigin(u),wakeAt:protectedAll?Infinity:t+duration/2};}
    if(v.id==='demon-assassin'||v.id==='boss')v.castInterruption=(v.castInterruption??0)+1;cancelBastionActions(v);stopBishopMoon(v,'interrupted');stopIce(v);stopChord(v,true);emit('sleep',u,v,0,0,{until:v.sleep});
   }
   function consumeWards(v,absorb){
@@ -990,9 +1007,9 @@ const Paper = (() => {
    }
   }
   function burn(u,v,dealt){
-   const duration=debuffDuration(u,v,rules.emberBurnSeconds),layer={until:t+duration};
+   const duration=debuffDuration(u,v,rules.emberBurnSeconds),layer={...statusOrigin(u,'passive'),start:t,until:t+duration};
    const tickScale=heroBudget.emberBurnRatio(u.skills[0],action)/rules.emberBurnTicks;
-   v.burns.push(layer);v.burnStacks=v.burns.length;v.burn=Math.max(v.burn,layer.until);
+   layer.tickAmount=dealt*tickScale;v.burns.push(layer);v.burnStacks=v.burns.length;v.burn=Math.max(v.burn,layer.until);
    emit('burn',u,v,0,0,{until:v.burn,stacks:v.burnStacks});
    for(let n=1;n<=rules.emberBurnTicks;n++)queue(duration*n/rules.emberBurnTicks,()=>{
     if(v.hp&&v.burns.includes(layer))damage(u,v,dealt*tickScale,{fixed:true,dot:true,projectileResolved:true});
@@ -1077,8 +1094,8 @@ const Paper = (() => {
     if(v.hp&&targeted&&u.ally&&u.id==='stormcaller'){
      const until=t+debuffDuration(u,v,wind.passiveSeconds);
      const fresh=!(v.attackSlow>t);
-     timed('attackSlow',u,v,until,wind.attackSlow[level(u.skills[0])]);
-     if(is5(u.skills[0]))timed('rageSuppressed',u,v,until,wind.rageSuppression);
+     timed('attackSlow',u,v,until,wind.attackSlow[level(u.skills[0])],'passive');
+     if(is5(u.skills[0]))timed('rageSuppressed',u,v,until,wind.rageSuppression,'passive');
      emit('attackSlow',u,v,0,0,{until,fresh,strength:wind.attackSlow[level(u.skills[0])],projectileResolved});
     }
     // The hit already includes outgoing Corrosion. Remove that modifier
@@ -1460,7 +1477,7 @@ const Paper = (() => {
   function vine(u,v,seconds,total){
    if(!v?.hp||v.rootImmune)return;
    const duration=debuffDuration(u,v,seconds),effect={until:t+duration};
-   v.root=effect.until;v.vine=effect;emit('root',u,v,0,0,{until:v.root});
+   Object.assign(effect,statusOrigin(u));v.root=effect.until;v.vine=effect;emit('root',u,v,0,0,{until:v.root});
    for(let n=1;n<=Math.ceil(duration);n++){
     const last=Math.min(n,duration),weight=last-(n-1);
     queue(last,()=>{if(v.vine===effect&&v.hp)damage(u,v,total*weight/duration,{fixed:true,dot:true,projectileResolved:true});});
@@ -1763,7 +1780,7 @@ const Paper = (() => {
    if(live){
     e.until=until;e.amount=amount;e.source=u;
    }
-   (v.alchemyEffects??={})[potion]=e;
+   e.artSlot=action==='basic'?'passive':action;(v.alchemyEffects??={})[potion]=e;
    if(!live&&timedTick)queue(1,()=>tickPotion(v,potion,e),-1);
    emit('alchemyApply',u,v,0,0,{potion,until});
   }
@@ -1848,7 +1865,7 @@ const Paper = (() => {
    if(!wasFull)layers.push({until,rank,source:u});
    // At the cap this simply refreshes all existing stacks.
    for(const layer of layers)layer.until=until;
-   v.rum=layers;
+   v.rum=layers;rememberStatus(v,'rum',u,until);
    if(wasEmpty)queue(1,()=>rumPulse(v,layers),-1);
    const burst=!wasFull&&layers.length===captainKit.rumCap&&!v.summon;
    emit('rumApply',u,v,layers.length,0,{until,burst});
@@ -1875,38 +1892,28 @@ const Paper = (() => {
    castWindup(u,.60,()=>{
     if(hardStopped(u))return;
     const target=v?.hp?v:alchemyNearest(u);if(!target)return;
-    const d=gap(u,target),dx=d>clockEps?(target.x-u.x)/d:0,dy=d>clockEps?(target.y-u.y)/d:-1;
-    const start={x:u.x-captainKit.rear*dx,y:u.y-captainKit.rear*dy};
-    const xExit=dx>clockEps?(arena.x1-u.x)/dx:dx<-clockEps?(arena.x0-u.x)/dx:Infinity;
-    const yExit=dy>clockEps?(arena.y1-u.y)/dy:dy<-clockEps?(arena.y0-u.y)/dy:Infinity;
-    const reach=captainKit.rear+Math.max(0,Math.min(xExit,yExit))+captainKit.shipArtLength+2.15;
-    const end={x:start.x+reach*dx,y:start.y+reach*dy},duration=Math.max(1.2,reach/5.6)/.7,rank=level(u.skills[2]);
+    // xy() projects world x to screen row, and decreasing world y to screen right.
+    // Snapshot the selected row and landing point once; never steer after release.
+    const dx=0,dy=u.ally?-1:1;
+    const start={x:target.x,y:(dy<0?Math.max(u.y,target.y):Math.min(u.y,target.y))-captainKit.rear*dy};
+    const end={x:target.x,y:target.y+captainKit.shipOvershoot*dy};
+    const reach=Math.abs(end.y-start.y),duration=Math.max(1.2,reach/5.6)/.7,rank=level(u.skills[2]);
     const route={u,start,dx,dy,reach,duration,time:t,head:0,seen:new Set(),prior:new Map(),action,cast,credited,hit,rank};
     for(const q of units)if(q.hp)route.prior.set(q.key,shipCoords(route,q));
     ships.push(route);
-    emit('captainShip',u,u,0,0,{start,end,width:captainKit.shipWidth,length:captainKit.shipArtLength,hull:captainKit.shipHull,duration,src:start,dst:end});
+    emit('captainShip',u,target,0,0,{start,end,radius:captainKit.shipRadius,warningRadius:captainKit.warningRadius,width:captainKit.shipWidth,length:captainKit.shipArtLength,hull:captainKit.shipHull,duration,src:start,dst:end});
    });
   }
   function shipCoords(route,q){
    const x=q.x-route.start.x,y=q.y-route.start.y;
    return [x*route.dx+y*route.dy,x*route.dy-y*route.dx];
   }
-  // Clip relative target motion against every edge of the same convex hull
-  // that is projected under the sprite. This also catches moving targets and
-  // front/tail contacts between simulation ticks, without a hidden wide lane.
+  // Minimum separation of two moving points between steps: includes tangencies,
+  // fast crossings, and the endcaps; subsequent contacts never double-trigger.
   function shipContact(a,b){
-   let lo=0,hi=1;
-   const polygon=captainKit.shipHull;
-   for(let i=0;i<polygon.length;i++){
-    const p=polygon[i],q=polygon[(i+1)%polygon.length],dx=q[0]-p[0],dy=q[1]-p[1];
-    const side=v=>dx*(v[1]-p[1])-dy*(v[0]-p[0]);
-    const x=side(a),y=side(b),d=y-x;
-    if(Math.abs(d)<clockEps){if(x < -clockEps)return false;continue;}
-    const t=(-clockEps-x)/d;
-    if(d>0)lo=Math.max(lo,t);else hi=Math.min(hi,t);
-    if(lo>hi+clockEps)return false;
-   }
-   return true;
+   const dx=b[0]-a[0],dy=b[1]-a[1],len=dx*dx+dy*dy;
+   const k=len?Math.max(0,Math.min(1,-(a[0]*dx+a[1]*dy)/len)):0;
+   return (a[0]+k*dx)**2+(a[1]+k*dy)**2<=captainKit.shipRadius**2+clockEps;
   }
   function advanceShips(){
    for(let i=ships.length-1;i>=0;i--){
@@ -1999,7 +2006,7 @@ const Paper = (() => {
    if(fromChord)chordClean(u,q);
    if(tone==='attack'){
     const duration=buffDuration(q,bardKit.toneAttackSeconds),strength=chord?chord.attack:bardKit.attackNote[rank];
-    timed('bardAttack',u,q,t+duration,strength);
+    timed('bardAttack',u,q,t+duration,strength,fromChord?'ult':'passive');
     emit('bardNote',u,q,0,0,{tone,strength,duration,until:q.bardAttack});
    }else if(tone==='heal'){
     const healing=power*(chord?chord.heal:bardKit.passiveHealNote(rank));
@@ -2060,7 +2067,7 @@ const Paper = (() => {
   function witchPoison(u,v,fromBasic=false,attacker=u){
    if(!v?.hp||!hostility(u,v))return;
    const rank=level(u.skills[0]),duration=debuffDuration(u,v,is5(rank)?witchKit.poisonCapDuration:witchKit.poisonDuration),
-    tick=witchKit.poisonTick,amount=u.power*(fromBasic?witchKit.basicPoisonTick(rank):witchKit.poisonDamage[rank]),layer={source:u,until:t+duration,remaining:duration/tick,amount};
+    tick=witchKit.poisonTick,amount=u.power*(fromBasic?witchKit.basicPoisonTick(rank):witchKit.poisonDamage[rank]),layer={source:u,artSlot:attacker!==u?'skill':(fromBasic?'passive':'ult'),until:t+duration,remaining:duration/tick,amount};
    (v.witchPoisons??=[]).push(layer);
    witchPoisonState(v);
    emit('witchPoison',attacker,v,0,0,{until:v.witchPoisonUntil,stacks:v.witchPoisonStacks});
@@ -2088,7 +2095,7 @@ const Paper = (() => {
      const duration=buffDuration(q,witchKit.rejuvenationDuration),tick=witchKit.rejuvenationTick,
       buff={source:u,until:t+duration},
       amount=u.power*(q===u?witchKit.rejuvenationSelfHeal:witchKit.rejuvenationHeal)[level(u.skills[1])];
-     q.witchRegen=buff;
+     buff.amount=amount;q.witchRegen=buff;
      emit('witchHeal',u,q,0,0,{until:buff.until,duration});
      buffTicks(duration,tick,(fraction,last)=>{
       if(q.witchRegen!==buff||!q.hp)return;
@@ -2193,7 +2200,7 @@ const Paper = (() => {
      if(kind==='skill')options.shieldMultiplier=gunslinger.shieldMultiplier;
      else options.onDamage=target=>{
       if(!target.hp)return;
-      target.wounded=Math.max(target.wounded||0,t+debuffDuration(u,target,gunslinger.woundSeconds));
+      const end=t+debuffDuration(u,target,gunslinger.woundSeconds);rememberStatus(target,'wounded',u,end);target.wounded=Math.max(target.wounded||0,end);
       emit('wounded',u,target,0,0,{until:target.wounded});
      };
      hit(q,heroBudget.authoredTotal(kind,kind==='skill'?m:z),options);
@@ -2281,7 +2288,7 @@ const Paper = (() => {
     case 'blossom':foes().forEach(q=>sleep(u,q,heroBudget.blossomSleep(z),true));return;
     case 'cleric':{
      team().forEach(q=>{
-      const duration=buffDuration(q,heroBudget.supportAudit.clericRegenSeconds),effect={until:t+duration};q.regenEffect=effect;q.regen=effect.until;emit('regen',u,q,0,0,{until:q.regen});
+      const duration=buffDuration(q,heroBudget.supportAudit.clericRegenSeconds),effect={...statusOrigin(u),until:t+duration,amount:power*heroBudget.supportAudit.clericPulse(z)};q.regenEffect=effect;q.regen=effect.until;emit('regen',u,q,0,0,{until:q.regen});
       buffTicks(duration,rules.clericHealTick,(fraction)=>{if(q.regenEffect===effect)heal(u,q,power*heroBudget.supportAudit.clericPulse(z)*fraction/heroBudget.effectScale('ult'));});
      });return;
     }
@@ -2359,7 +2366,7 @@ const Paper = (() => {
     });
     if(captain?.id==='hunter')skillProc(captain,'leader',()=>{alive(true).forEach(q=>haste(captain,q,heroBudget.duo.hunterHasteSeconds,heroBudget.duo.hunterHaste,'hunter.leader'));});
     if(captain?.id==='warden')skillProc(captain,'leader',()=>{
-     for(const q of alive(true)){q.stealthUntil=t+heroBudget.duo.stealthSeconds;emit('stealth',captain,q,0,0,{until:q.stealthUntil,dodgeBonus:heroBudget.duo.stealthRate(heroBudget.duo.stealthSeconds)});}
+     for(const q of alive(true)){q.stealthUntil=t+heroBudget.duo.stealthSeconds;rememberStatus(q,'stealthUntil',captain,q.stealthUntil,'leader');emit('stealth',captain,q,0,0,{until:q.stealthUntil,dodgeBonus:heroBudget.duo.stealthRate(heroBudget.duo.stealthSeconds)});}
     });
     if(captain?.id==='captain')skillProc(captain,'leader',()=>{for(const q of alive(true))serveRum(captain,q);});
     if(captain?.id==='nightwatch')skillProc(captain,'leader',()=>{emit('leader',captain,captain);alive(false).forEach(q=>taunt(captain,q,rules.nightwatchLeaderTaunt));});

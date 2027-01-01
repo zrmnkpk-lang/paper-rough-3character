@@ -41,3 +41,8 @@
 .icon-preview{min-height:215px;padding:22px 12px 17px;display:grid;justify-items:center;align-content:center;gap:15px;background:#191818;border-block:1px solid #574839}
 .icon-sizes{display:flex;align-items:end;gap:22px}
 .icon-sizes span{font-size:11px;color:#d5c5af;display:grid;justify-items:center;align-items:end;grid-template-rows:34px auto;gap:5px}
+
+.source-samples{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin:14px 0;padding:15px 18px;border:1px solid #bda37666;border-radius:10px;background:#292526;color:#f9edd1}
+.source-samples h2{font-size:1.17rem;margin:.22em 0}.source-samples p{margin:.32em 0;font-size:.8rem}.source-samples .eyebrow{color:#d9bd88}
+.sample-badges{display:flex;gap:10px 13px;flex-wrap:wrap}.sample-card{text-decoration:none!important;color:inherit;display:grid;justify-items:center;gap:4px}.sample-card small{font-size:10px}
+.sample-emblem{position:relative;display:block;width:36px;height:36px;background:#181521;border-radius:6px;box-shadow:0 0 0 1px #ac996c}.sample-emblem img{width:100%;height:100%;object-fit:contain}.sample-emblem b{position:absolute;font:800 9px/1.1 system-ui;color:#fff1d1;border-radius:2px;background:#201a20ef;padding:0 1px}.sample-value{bottom:0;left:0}.sample-seconds{bottom:0;right:0}.sample-stacks{top:0;right:0}

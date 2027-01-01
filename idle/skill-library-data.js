@@ -100,7 +100,7 @@ const PaperSkillLibrary=(()=>{
     ['app.js','live-vfx-enemy-ults.js','assets/combat-vfx/gatekeeper-tower-shield.webp']:id==='enemy:swamp-witch'?
     ['app.js','live-vfx-swamp-witch.js','swamp-witch.css',...(['passive','ult'].includes(row.slot)?['assets/combat-vfx/witch-frog.webp','assets/combat-vfx/witch-rabbit.webp','assets/combat-vfx/witch-sparrow.webp']:row.slot==='skill'?['assets/combat-vfx/witch-snake.webp']:[])]:id==='enemy:demon-assassin'?
     ['app.js','live-vfx-demon-assassin.js',...(row.slot==='ult'?['assets/combat-vfx/demon-dart.webp']:row.slot==='passive'?['assets/demon-assassin.webp','assets/combat-status/polished/icons/demon-stacks.svg']:[])]:id==='enemy:boss'?
-    ['app.js','live-vfx-bishop.js','bishop-moon.css',...(row.slot==='ult'?['assets/combat-vfx/bishop-eclipse-moon.webp','assets/enemies/motion-abc/boss-ult-channel.webp']:row.slot==='passive'?['assets/combat-status/polished/icons/bishop-taint.svg']:row.slot==='skill'?['assets/combat-status/polished/icons/bishop-corrosion.svg']:[])]:[];
+    ['app.js','live-vfx-bishop.js','bishop-moon.css',...(row.slot==='ult'?['assets/combat-vfx/bishop-eclipse-moon.webp','assets/combat-vfx/bishop-corona-plasma.webp','assets/combat-vfx/bishop-umbra-veil.webp','assets/enemies/motion-abc/boss-ult-channel.webp']:row.slot==='passive'?['assets/combat-status/polished/icons/bishop-taint.svg']:row.slot==='skill'?['assets/combat-status/polished/icons/bishop-corrosion.svg']:[])]:[];
    const asset=(assetId,part,label,phase)=>({
     id:assetId,key:assetId,label:row.label+' · '+row.name+' · '+label,kind:part,group:'skill',skillSlot:row.slot,
     sourceKey:id+'/'+assetId,

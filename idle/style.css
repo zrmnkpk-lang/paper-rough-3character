@@ -2462,3 +2462,21 @@ html[data-lang="en"] .settings-modal h2{letter-spacing:.04em}
  transform-origin:50% 93.75%;filter:drop-shadow(1px 3px 1px #23160f6b);pointer-events:none;
 }
 .foe .enemy-motion-frame[hidden]{display:none}
+
+/* Skill-emblem status rail: leave the center of the painted icon intact.
+   Both bottom labels reserve their own width even on a narrow phone. */
+.battle .unit em.unit-statuses{
+ --status-side:clamp(20px,2.65vmin,27px);--badge-font:clamp(7px,1.08vmin,10px);
+ gap:clamp(1px,.2vmin,3px);
+}
+.battle .unit em.unit-statuses>span.source-status{
+ position:relative;display:block;border:0;border-radius:4px;
+ width:max(var(--status-side),calc(var(--badge-label-chars,0) * var(--badge-font) * .65 + 5px));
+ flex:0 0 auto;height:var(--status-side);padding:0;box-sizing:border-box;
+ background:linear-gradient(135deg,#43384b,#211d24 70%);box-shadow:inset 0 0 0 1px #a79a7770,0 1px 2px #130f16aa;
+}
+.battle .unit em.unit-statuses>span.source-status img{display:block;width:100%;height:100%;object-fit:contain;border-radius:4px;filter:none}
+.battle .unit em.unit-statuses>span.source-status b{position:absolute;white-space:nowrap;font:800 var(--badge-font)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.025em;padding:0 1px;right:auto;bottom:auto;border-radius:2px;background:#201a20f2;color:#fff3db;text-shadow:0 1px 1px #070608}
+.battle .unit em.unit-statuses>span.source-status .status-value{left:0;bottom:0;color:#ffe3a7}
+.battle .unit em.unit-statuses>span.source-status .status-time{right:0;bottom:0;color:#faf4ef}
+.battle .unit em.unit-statuses>span.source-status .status-stacks{right:0;top:0;color:#fff4cc;background:#563c27}

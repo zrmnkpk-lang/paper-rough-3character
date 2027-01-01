@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><radialGradient id="bg" cx=".5" cy=".32" r=".7"><stop stop-color="#37566a"/><stop offset="1" stop-color="#141e28"/></radialGradient><linearGradient id="face" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#aadef7"/><stop offset=".45" stop-color="#4e869c"/><stop offset="1" stop-color="#274656"/></linearGradient><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1d2"/><stop offset=".38" stop-color="#b9d7df"/><stop offset="1" stop-color="#b78342"/></linearGradient></defs>
+<circle cx="32" cy="32" r="30" fill="url(#bg)" stroke="#b5c8cc" stroke-width="1.4"/><circle cx="32" cy="32" r="26.5" fill="none" stroke="#b2d7e4" stroke-opacity=".23"/>
+<path d="M32 10 51 20 49 35Q47 44 32 55 17 44 15 35L13 20Z" fill="url(#face)" stroke="url(#rim)" stroke-width="3"/>
+<path d="M32 15 46 23 44 34Q42 41 32 48Z" fill="#c3e7ef" opacity=".23"/><path d="M32 16v32" stroke="#d4f7f7" stroke-opacity=".57" stroke-width="1.4"/><path d="m16 14 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff9d4" opacity=".9"/>
+</svg>

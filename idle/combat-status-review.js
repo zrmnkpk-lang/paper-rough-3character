@@ -6,7 +6,7 @@ const q=new URL(window.__BOARD_URL__||location.href).searchParams;
 const skillIcons=[
  {id:'bishop-taint',label:'玷污',status:true,shape:'断裂的银白药滴被紫墨玷污。主教存活时敌方治疗量降低35%，不影响护盾；死亡即解除。'},
  {id:'bishop-corrosion',label:'腐蚀',status:true,shape:'黯银短刃被紫色腐蚀裂纹侵蚀。每层降低10%造成伤害（最多降至0），永久叠加至本战结束，亦会增加受到暗月伤害的倍率。'},
- {id:'demon-stacks',label:'击弱叠层',status:true,shape:'银色短刃和暗红斜光。猎魔刺客每次普攻累计攻击力，最多10层；图标右下显示实时层数。'},
+ {id:'demon-stacks',label:'击弱叠层',status:true,shape:'银色短刃和暗红斜光。猎魔刺客每次普攻累计攻击力，最多10层；图标右上显示实时层数。'},
  {id:'polymorph',label:'变形',status:true,shape:'青蛙轮廓与紫色魔力星光。单位呈现随机动物，仍可移动，但不能获得怒气、普攻或释放技能。'},
  {id:'invulnerable',label:'无敌',status:true,shape:'透明护甲环抱亮点，持续期间免受伤害。'},
  {id:'wounded',label:'重伤',status:true,shape:'裂口与包扎带，表示治疗失效。'},
@@ -18,7 +18,7 @@ const skillIcons=[
  {id:'sword-guard',label:'反击架势',status:true,shape:'交合剑锋，表示有机会格挡并立即反击。'},
 
  {id:'attack-up',label:'攻击提高',status:true,shape:'金色剑尖与上箭头。提升攻击力，和提高普攻频率的急速分别显示。'},
- {id:'chill',label:'寒意',status:true,shape:'青蓝冰晶。实战附有层数；累计 100 点触发冻结。'},
+ {id:'chill',label:'寒意',status:true,shape:'青蓝冰晶。实战左下显示当前寒意值；累计 100 点触发冻结。'},
  {id:'ice-cooling',label:'极速冷却',status:true,shape:'冰晶沙漏，表示定时寒霜伤害，不代表目标已冻结。'},
  {id:'attack-slow',label:'攻击速度降低',status:true,shape:'青银剑与下箭头。降低普攻频率，不改变移速；施加提示随具体技能播放。'},
  {id:'rage-suppressed',label:'自然回怒降低',status:true,shape:'暗金火焰与下箭头。降低自然怒气回复，不影响攻击或受击回怒。'},
@@ -58,8 +58,8 @@ function select(a,poster=false){
  stage.hidden=icons;
  $('.playbar').hidden=icons;
  $('.preview-head .eyebrow').textContent=icons?'01 / 图标预览':'01 / 角色短效预览';
- $('#browser-title').textContent=icons?'常驻状态图标':'短效素材样张';
- $('#library-note').textContent=icons?'点击只查看图标，不播放角色特效。':'历史样张，仅用于查看画法；实际播放由技能指定。';
+ $('#browser-title').textContent=icons?'通用底图 · 非技能源备用':'短效素材样张';
+ $('#library-note').textContent=icons?'以下仅为状态语义与备用底图；实战以施加状态的技能图标为准。点击只看图标，不播放角色特效。':'历史样张，仅用于查看画法；实际播放由技能指定。';
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
  document.querySelectorAll('button[data-icon],button[data-effect]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[mode]===a.id)));
  const icon=$('#icon-source');icon.hidden=!icons;
@@ -100,5 +100,27 @@ document.querySelectorAll('.pick-grid').forEach(g=>g.addEventListener('click',e=
  select(mode==='icon'?iconList.find(x=>x.id===b.dataset.icon):A.get(b.dataset.effect));link();
 }));
 $('#replay').onclick=play;$('#freeze').onchange=play;$('#contrast').onchange=e=>$('#stage').classList.toggle('light',e.target.checked);
+// These examples share the battle icon registry. Sampled seconds illustrate
+// badge grammar only; the links run the real combat simulation.
+const rail=document.createElement('section');rail.className='source-samples';
+rail.innerHTML='<div><p class="eyebrow">战斗通用 / 实装显示规范</p><h2>看图认来源，看角标读状态</h2><p>左下：效果值　右下：剩余秒数　右上：层数。常驻不倒计时，不能叠层不标层数。数字为排版示例。</p></div><div class="sample-badges"></div>';
+$('.mode-bar').before(rail);
+function renderSourceSamples(){
+ const examples=[
+  ['blossom','passive','花仙子 · 易伤','25%','5s',''],
+  ['axeman','skill','巨斧手 · 易伤','30%','8s',''],
+  ['boss','skill','暮月主教 · 腐蚀','30%','','3'],
+  ['captain','skill','船长 · 朗姆酒','','8s','2']
+ ];
+ for(const [id,slot,title,value,seconds,stacks] of examples){
+  const card=document.createElement(id==='boss'?'div':'a');card.className='sample-card';
+  if(id!=='boss'){card.href='index.html?balance=official&skillPreview='+id+'.'+slot;card.target='_blank';card.rel='noopener';card.title='在实战测试台查看 '+title;}
+  const badge=document.createElement('span');badge.className='sample-emblem';
+  const img=document.createElement('img');img.alt=title;img.src=PaperRoleArt.url(id,slot);badge.append(img);
+  for(const [type,content] of [['value',value],['seconds',seconds],['stacks',stacks]])if(content){const v=document.createElement('b');v.className='sample-'+type;v.textContent=content;badge.append(v)}
+  const caption=document.createElement('small');caption.textContent=title;card.append(badge,caption);rail.querySelector('.sample-badges').append(card);
+ }
+}
+if(typeof PaperRoleArt!=='undefined')renderSourceSamples();else{const script=document.createElement('script');script.src='skill-role-art.js?v=jan02-skillstate1';script.onload=renderSourceSamples;document.head.append(script)}
 select(selected,true);
 })();

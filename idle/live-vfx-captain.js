@@ -7,7 +7,7 @@
  shipArt.decoding='async';
  shipArt.src='assets/combat-vfx/captain-fleet-hull.webp?v=1';
  const rumArt=Object.fromEntries(['tankard','splash','bubbles'].map(k=>{const img=new Image();img.decoding='async';img.src='assets/vfx/captain-rum/'+k+'.webp?v=foam1';return [k,img]}));
- const cues=new Set(['captain-rum-cup','captain-ship-rum','captain-ship','captain-ship-hit','captain-rum','captain-rum-burst','captain-rum-miss']);
+ const cues=new Set(['captain-rum-cup','captain-ship-rum','captain-ship','captain-ship-hit','captain-ship-warning','captain-ship-sink','captain-rum','captain-rum-burst','captain-rum-miss']);
  const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t;
  const rgba=(rgb,a)=>'rgba('+rgb+','+clamp(a)+')';
  function random(i){const x=Math.sin(i*74.91+.44)*67913.271;return x-Math.floor(x);}
@@ -111,7 +111,7 @@
   const dir=Math.sign(tx-fx)||f.dir,b=f.body;
   const length=f.stern?Math.hypot(f.stern[0]-fx,f.stern[1]-fy):384*3*Math.min(180,Math.max(99,b*1.49))/178*.7;
   const k=length/384,flutter=f.still?0:Math.sin(T*p*3.2);
-  // The painted contact surface is the exact collision polygon, translated
+  // Draw the painted hull waterline inside the larger circular contact area, translated
   // with the simulation bow. Sails and trailing foam remain decorative.
   if(f.footprint){
    c.save();c.beginPath();f.footprint.forEach((q,i)=>c[i?'lineTo':'moveTo'](x+q[0]-fx,y+q[1]-fy));c.closePath();
@@ -257,13 +257,66 @@
    line(c,xx-dir*b*.13,yy+b*.065,xx,yy,foam,1+q*.8,fade*.86);
   }
  }
+ // A narrow irregular crest and its darker reflection stay projected onto the
+ // ground plane. Leave the middle transparent so the landing tile reads.
+ function waveRing(c,x,y,rx,ry,r,t,alpha,col,weight,lo=0,hi=T){
+  if(r<=0||alpha<=0)return;
+  c.beginPath();const steps=44;
+  for(let i=0;i<=steps;i++){
+   const z=lo+(hi-lo)*i/steps,rr=r*(.975+.016*Math.sin(5*z+t)+.009*Math.sin(9*z-t*1.7));
+   c[i?'lineTo':'moveTo'](x+Math.cos(z)*rx*rr,y+Math.sin(z)*ry*rr);
+  }c.lineWidth=weight;c.strokeStyle=rgba(col,alpha);c.stroke();
+ }
+ function warning(c,f,p){
+  const [x,y]=f.p,rx=f.rX,ry=f.rY,t=f.age,opacity=clamp(t*8+.35);
+  haze(c,x,y,rx,ry,deep,opacity*.25);
+  for(let i=0;i<3;i++){
+   const q=(t*(f.still?.37:.68)+i/3)%1,rr=.15+.85*q;
+   waveRing(c,x,y,rx,ry,rr,t*2,opacity*(1-q)*(.42+.15*p),teal,1.2+rx*.005);
+  }
+  // Broken pearl highlights on the exact two-unit boundary, not a UI reticle.
+  for(let i=0;i<6;i++){
+   const a=i*T/6+t*.21;waveRing(c,x,y,rx,ry,1,t,opacity*(.34+.23*p),foam,.8+rx*.004,a,a+.47+random(i)*.19);
+  }
+ }
+ function buoyantHull(c,f,p,fade){
+  // Simulation contact point is amidships, not the tip of the painted bow.
+  const half=Math.abs(f.stern[0]-f.from[0])*.47*(f.dir||1);
+  c.save();c.translate(half,0);hull(c,f,p,fade);c.restore();
+ }
+ function shipwreck(c,f,p){
+  const [x,y]=f.p,rx=f.rX,ry=f.rY,L=Math.abs(f.stern[0]-f.from[0]),t=f.age,k=f.key;
+  const drive=Math.min(1,p*2.8),crest=Math.sin(Math.PI*drive),sink=clamp((p-.08)/.88);
+  haze(c,x,y,rx*(.28+.68*p),ry*(.24+.65*p),blue,(1-p)*.41);
+  waveRing(c,x,y,rx,ry,.16+.82*(1-(1-p)**2),t*.7,1-p,foam,1.1+rx*.009);
+  // Clip the illustration at the waterline as it descends; keep the sails
+  // level throughout rather than shrinking the entire art into a point.
+  c.save();c.beginPath();c.rect(x-L*1.15,y-L*2.4,L*2.3,L*2.4+ry*.04);c.clip();
+  c.translate(0,L*.92*sink**1.45);buoyantHull(c,f,1,1-sink*.65);c.restore();
+  const N=f.low?14:26;
+  for(let i=0;i<N;i++){
+   const a=random(k+41*i)*T,seed=random(i*23+k+11),delay=seed*.14,z=clamp((p-delay)/(.73+seed*.11));if(z<=0||z>=1)continue;
+   const extent=.52+.42*seed,rad=(.1+.90*z)*extent,h=4*z*(1-z)*(.4+seed*.55)*ry;
+   const px=x+Math.cos(a)*rx*rad,py=y+Math.sin(a)*ry*rad-h;
+   const bx=x+Math.cos(a)*rx*(rad-.09),by=y+Math.sin(a)*ry*(rad-.09);
+   const apex=Math.max(1,rx*.02)*(1-z);
+   if(z<.65){
+    c.beginPath();c.moveTo(bx-apex,by);c.quadraticCurveTo((px+bx)/2,py+ry*.16,px,py);c.quadraticCurveTo((px+bx)/2+apex,py+ry*.12,bx+apex*1.55,by);c.closePath();
+    c.fillStyle=rgba(i%2?teal:blue,(1-z)*.83);c.fill();
+   }
+   fleck(c,px,py,Math.max(1.15,rx*(.009+seed*.008))*(1-.52*z),foam,(1-z)*.92);
+  }
+  haze(c,x,y-ry*.09,rx*.48,ry*(.12+crest*.26),foam,crest*.24);
+ }
  layers.captain=(c,f)=>{
   if(!cues.has(f.cue))return false;
   const p=clamp(f.age/f.duration);
   if(f.cue==='captain-ship'){
-   const fade=clamp(Math.min(p*11+.05,(1-p)*10+.02));
-   wake(c,f,p,fade);hull(c,f,p,fade);
-  }else if(f.cue==='captain-ship-hit')hit(c,f,p);
+   const fade=clamp(p*11+.05);
+   wake(c,f,p,fade);buoyantHull(c,f,p,fade);
+  }else if(f.cue==='captain-ship-warning')warning(c,f,p);
+  else if(f.cue==='captain-ship-sink')shipwreck(c,f,p);
+  else if(f.cue==='captain-ship-hit')hit(c,f,p);
   else if(f.cue==='captain-rum-cup')flyingCup(c,f,p);
   else rum(c,f,p,f.cue);
   return true;

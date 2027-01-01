@@ -65,24 +65,26 @@ for(const [lv,cd] of [[0,9],[1,8],[2,7],[3,6],[4,5],[5,4]]){
 }
 {
  const {u,friends,foes,run,cast}=scene({levels:[1,1,5]});
- Object.assign(friends[0],{x:2.60,y:5.6});
- Object.assign(friends[1],{x:3.66,y:5.7});
- foes.forEach((f,i)=>Object.assign(f,{x:[2.6,1.55,3.66][i],y:[3.2,1.8,.8][i]}));
+ // Off-row captain, one enemy exactly tangent and one .01 beyond radius.
+ Object.assign(u,{x:1.9,y:4.2});
+ Object.assign(friends[0],{x:1.6,y:5.6});
+ Object.assign(friends[1],{x:4.12,y:5.7});
+ foes.forEach((f,i)=>Object.assign(f,{x:[1.6,4.10,4.11][i],y:[3.2,1.8,.8][i]}));
  cast('ult');const events=run(8),route=events.find(e=>e.kind==='captainShip');
- near(route.width,2.1);near(route.length,5.6);near(route.start.x,u.x);near(route.start.y,6.2);a.ok(route.end.y<P.arena.y0);
- const distance=Math.hypot(route.end.x-route.start.x,route.end.y-route.start.y);
+ near(route.radius,2.5);near(route.warningRadius,2);near(route.length,5.6);
+ near(route.start.x,1.6);near(route.end.x,1.6);near(route.start.y,6.2);near(route.end.y,1.2);
+ const distance=route.start.y-route.end.y;
  near(route.duration,Math.max(1.2,distance/5.6)/.7);
- const shipSpeed=distance/route.duration;
-
+ const speed=distance/route.duration;
  const hit=events.filter(e=>e.kind==='hit'&&e.action==='ult'),round=events.filter(e=>e.kind==='rumApply'&&e.action==='ult');
- a.deepEqual(hit.map(e=>e.v),foes.slice(0,2).map(q=>q.key),'exact maximum ship hull edge included; outside excluded');
- a.ok(hit.every(e=>Math.abs(-e.delta-u.power*P.heroBudget.captain.shipDamage[5])<1e-6));a.ok(hit[0].at>route.at&&hit[1].at>hit[0].at);
+ a.deepEqual(hit.map(e=>e.v),foes.slice(0,2).map(q=>q.key),'2.5 tangent included, 2.51 excluded');
+ a.ok(hit.every(e=>Math.abs(-e.delta-u.power*K.shipDamage[5])<1e-6));
  for(const [i,e] of hit.entries()){
-  const expected=route.at+(route.start.y-foes[i].y+(i===1?2.352:0))/shipSpeed;
-  a.ok(e.at>=expected-1e-8&&e.at<=expected+.05+1e-8,'damage arrives when the slower bow reaches the target');
+  const xOffset=foes[i].x-route.start.x,alongReach=Math.sqrt(Math.max(0,route.radius**2-xOffset**2));
+  const expected=route.at+(route.start.y-foes[i].y-alongReach)/speed;
+  a.ok(e.at>=expected-1e-8&&e.at<=expected+.0500001,'first actual circle contact');
  }
-
- a.deepEqual(round.map(e=>e.v),[friends[0].key,u.key]);a.ok(round[0].at<hit[0].at);
+ a.deepEqual(round.map(e=>e.v).sort(),[friends[0].key,u.key].sort());
  events.filter(e=>e.kind==='stun').forEach(e=>near(e.until-e.at,2.5));
 }
 { // Small skill delivers ten shared-clock heals, using the shared passive amount.
@@ -93,15 +95,14 @@ for(const [lv,cd] of [[0,9],[1,8],[2,7],[3,6],[4,5],[5,4]]){
  near(u.hp-old,u.power*K.healPerSecond[1]*10);
  near(partner.hp-oldPartner,u.power*K.healPerSecond[1]*10);
 }
-{ // A target can escape the thin bow before the widest part reaches it.
+{ // Crossing through the entire radius in one tick hits once. The ship never follows its target.
  const {u,foes,run,cast}=scene({lead:'cleric'});
- foes.forEach((q,i)=>Object.assign(q,{x:[2.6,3.55,4.0][i],y:[3.2,3.0,1.0][i]}));
- cast('ult');const route=run(.65).find(e=>e.kind==='captainShip');a.ok(route);
- const speed=Math.hypot(route.end.x-route.start.x,route.end.y-route.start.y)/route.duration;
- const first=run((route.start.y-foes[1].y+.1)/speed+.05);
- a.ok(!first.some(e=>e.kind==='captainShipHit'&&e.v===foes[1].key),'side of the pointed bow does not hit');
- foes[1].x=4.2;
- a.ok(!run(9).some(e=>e.kind==='captainShipHit'&&e.v===foes[1].key),'escaping before the hull widens avoids the hit');
+ Object.assign(u,{x:2.6,y:4.2});foes.forEach((q,i)=>Object.assign(q,{x:[2.6,-.2,5.4][i],y:[3.5,6.1,6.1][i]}));
+ cast('ult');const initial=run(.65),route=initial.find(e=>e.kind==='captainShip');a.ok(route);
+ const sourceX=route.start.x;foes[0].x=4.3;foes[1].x=5.4;
+ const cross=run(.05).filter(e=>e.kind==='captainShipHit'&&e.v===foes[1].key);a.equal(cross.length,1);
+ near(route.end.x,sourceX);near(route.end.y,1.5);foes[1].x=sourceX;
+ a.ok(!run(4).some(e=>e.kind==='captainShipHit'&&e.v===foes[1].key));
 }
 for(let seed=1;seed<=16;seed++){
  const {cast,run,u,foes}=scene({seed});run(.05);

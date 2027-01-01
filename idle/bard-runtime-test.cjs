@@ -25,7 +25,7 @@ for(const [level,lead] of [[1,'bard'],[5,'bard'],[1,'cleric']]){
   if(tone==='attack') {
    a.deepEqual(notes.map(e=>e.v),level===5?[x.key,u.key]:[x.key]);
    for(const e of notes)near(e.duration,lead==='bard'?7.5:6);
-   near(x.power,150*(level===5?2.875:2.25));
+   near(x.power,150*(level===5?1.9375:1.625));
   }
   if(tone==='heal'){
    a.deepEqual(notes.map(e=>e.v),level===5?[y.key,u.key]:[y.key]);
@@ -45,7 +45,7 @@ for(const lead of ['bard','cleric']){
  const cues=run(.6).filter(e=>e.kind==='bardMarch');
  a.deepEqual(cues.map(e=>e.v),[u.key,x.key]);
  for(const e of cues)near(e.until-e.at,lead==='bard'?10:8);
- near(u.timed.haste[0].strength,1.40625);near(x.timed.haste[0].strength,1.40625);
+ near(u.timed.haste[0].strength,.703125);near(x.timed.haste[0].strength,.703125);
  a.equal(y.haste,undefined);
 }
 for(const lead of ['bard','paladin']){
@@ -60,5 +60,27 @@ for(const lead of ['bard','paladin']){
  const heals=run(12.55).filter(e=>e.kind==='heal'&&e.u===cleric.key&&e.v===u.key);
  a.equal(heals.length,13);near(heals.at(-1).at,e.until);
 
+}
+// Exact old-live increments, not total power or rounded strings. Exercise all six slots,
+// from the unenhanced level to the two-recipient passive capstone.
+const releasedAttack=[1,1.25,1.5,1.75,2,1.875],
+ releasedHaste=[1.125,1.40625,1.6875,1.96875,2.25,2.8125];
+for(let rank=0;rank<=5;rank++){
+ const {u,friends:[q],run,cast}=scene({lead:'cleric',levels:[rank,rank,rank]});
+ q.power=140;u.hits=2;
+ const note=cast(u).find(e=>e.kind==='bardNote'&&e.v===q.key);
+ near(note.strength,releasedAttack[rank]/2);near(q.power,140*(1+releasedAttack[rank]/2));
+ cast(u,'skill');run(.6);near(q.timed.haste[0].strength,releasedHaste[rank]/2);
+}
+const B=P.heroBudget,copy=require('./skill-player-copy.js'),I=require('./i18n.js');
+for(const lang of ['zh','en']){
+ I.setLang(lang);
+ for(let rank=0;rank<=5;rank++){
+  const prior=[releasedAttack[rank],releasedHaste[rank],[.455,.56875,.57,.5775,103/175,.6166666666666667][rank]];
+  for(let i=0;i<3;i++){
+   const pct=String(+(prior[i]*50).toFixed(2))+'%';
+   a.ok(copy.brief(B,'bard',i,rank).includes(pct),lang+' skill '+i+' rank '+rank+' must show '+pct);
+  }
+ }
 }
 console.log('Bard: three-note cycle, ranked unique recipients, self eligibility, real attack power, range-independent two-target haste, +25% timed statuses.');
