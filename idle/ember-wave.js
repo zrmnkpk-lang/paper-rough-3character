@@ -414,7 +414,19 @@ const PaperEmberWave=(()=>{
    glow(c,xx,yy-b*.08,b*(.15+.12*k),b*(.16+.22*v),'#a892774a',fade*.52);
   }}
   if(t>seconds){sparks(c,f,y,-dir*b*.42,b*.48,tick,b,low?8:21,81,fade*.73);return;}
-  dragon(c,f,y,b,tick,dir,p,arrive,low,sx);
+  // f,y is the projected world-space center of the damaging body, not its muzzle.
+  // Low fire licks trace its projected circular perimeter; decorative flying wings remain above it.
+  const rx=(o.alongSpan||b)/2,ry=b/2;
+  for(let j=0;j<(low?12:24);j++){
+   const ang=tau*j/(low?12:24)+.026*Math.sin(tick*3+j),cos=Math.cos(ang),sin=Math.sin(ang);
+   const px=f+rx*cos,py=y+ry*sin;
+   glow(c,px,py,Math.max(1,rx*.075),Math.max(1,ry*.08),'#f18a3969',arrive*(.40+.18*cos*dir));
+   tongue(c,px,py,b*.028,b*(.032+.026*rnd(j+17)),-dir*b*.022,0,1,arrive*.68);
+  }
+  // Preserve the original dragon art scale; its authored torso centroid is (-.73,-.15).
+  const body=b*.55,growth=.52+.48*clamp(p*6),length=Math.max(.35,Math.min(1,Math.abs(f-sx)/(.82*body)+.30));
+  const offset=dir*.73*body*length;
+  dragon(c,f+offset,y+.15*body*growth,body,tick,dir,p,arrive,low,sx+offset);
   // A short trailing layer of individually moving embers follows the dragon,
   // never a full-width rectangular overlay that obscures its silhouette.
   sparks(c,f-dir*b*.16,y,-dir*b*.68,b*.55,tick,b,low?12:29,29,arrive);
@@ -431,14 +443,14 @@ const PaperEmberWave=(()=>{
   const [w,h]=fit(node,container,opts.low);const ctx=node.getContext('2d');if(!ctx)return;
   if(opts.clear!==false)ctx.clearRect(0,0,w,h);
   const pt=p=>[p[0]*w/100,p[1]*h/100];
-  render(ctx,kind,t,{...opts,src:pt(opts.src),dst:pt(opts.dst||opts.src),span:opts.width*h/100,anchor:opts.anchor?pt(opts.anchor):null});
+  render(ctx,kind,t,{...opts,src:pt(opts.src),dst:pt(opts.dst||opts.src),span:opts.width*h/100,alongSpan:opts.alongWidth*w/100,anchor:opts.anchor?pt(opts.anchor):null});
  }
  function projectWave(board,host,opts){
   const b=board.getBoundingClientRect(),h=host.getBoundingClientRect();
   const x=p=>(b.left-h.left+p[0]*b.width/100)/Math.max(1,h.width)*100;
   const y=p=>(b.top-h.top+p[1]*b.height/100)/Math.max(1,h.height)*100;
-  const src=[x(opts.src),y(opts.src)],dst=[x(opts.dst),y(opts.dst)],width=opts.width*b.height/Math.max(1,h.height);
-  return outsideWave({...opts,src,dst,width},h.width,h.height);
+  const src=[x(opts.src),y(opts.src)],dst=[x(opts.dst),y(opts.dst)],width=opts.width*b.height/Math.max(1,h.height),alongWidth=opts.alongWidth*b.width/Math.max(1,h.width);
+  return outsideWave({...opts,src,dst,width,alongWidth},h.width,h.height);
  }
  function attach(board,kind,at,opts){
   const wave=kind==='wave', host=wave?(board.closest('.world')||board):board;
@@ -454,7 +466,7 @@ const PaperEmberWave=(()=>{
    draw(node,host,kind,settings,elapsed);
    node.dataset.emberFrame=String(frame);
    if(wave){
-    node.dataset.front=String(mix(settings.src[0],settings.dst[0],clamp(elapsed/settings.seconds)));
+    node.dataset.bodyCenter=node.dataset.front=String(mix(settings.src[0],settings.dst[0],clamp(elapsed/settings.seconds)));
     node.dataset.exitTime=String(settings.seconds);
    }
   };

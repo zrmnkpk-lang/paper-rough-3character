@@ -23,8 +23,8 @@ function run(dt,coords,caster={x:2.61,y:5}){
 }
 for(const dt of [.05,.10,.017]){
  const r=run(dt,[[1.74,-1.25],[3.48,-1.24],[2.61,1.25]]);
- for(const z of r.targets){assert.equal(z.hits.length,1);near(z.hits[0].visualAt,r.wave.at+(r.wave.src.y-z.point[1])/7.5);}
- const r2=run(dt,[[2.87,1.25],[2.871,1.25],[.87,5.5]],{x:.87,y:5});
- assert.deepEqual(r2.targets.map(z=>z.hits.length),[1,0,0]);
+ for(const z of r.targets){assert.equal(z.hits.length,1);near(z.hits[0].visualAt,r.wave.at+Math.max(0,r.wave.src.y-z.point[1]-Math.sqrt(Math.max(0,2.5**2-(z.point[0]-r.wave.src.x)**2)))/7.5);}
+ const r2=run(dt,[[3.37,1.25],[3.371,1.25],[.87,5.5]],{x:.87,y:5});
+ assert.deepEqual(r2.targets.map(z=>z.hits.length),[1,0,1]);
 }
 console.log('Sky arrow geometry, per-hit critical flag, Ember speed and exact swept arena-edge timing verified');

@@ -47,7 +47,7 @@ function renderStage(s){
  const a=$("#actors"), e=$("#effects"), area=$("#area"), stage=$("#stage");
  area.className="area";
  const key=role.id+"."+slot, passiveOnly=quiet.has(key), hostile=s.range?.[0];
- const targets=hostile==="all"?foes:hostile==="targets"?foes.slice(0,s.range[1]):hostile==="wave"?foes.filter(x=>x[1]<75):foes.slice(0,3);
+ const targets=hostile==="all"?foes:hostile==="targets"?foes.slice(0,s.range[1]):hostile==="moving-disk"?foes.filter(x=>x[1]<75):foes.slice(0,3);
  const active=(slot==="ult"||slot==="skill")&&hostile==="circle"?foes.slice(0,1):targets;
  const emberWave=key==="ember.ult",casting=(role.id==="nightwatch"&&!passiveOnly||emberWave)?" gesture":"";
  a.replaceChildren(...(emberWave?[actor(role.id,22,70,"ally"+casting),actor("enemy",66,54,"foe"),actor("enemy",76,80,"foe")]:[actor(role.id,...friends[0],"ally"+casting),actor(role.id==="paladin"?"cleric":"paladin",...friends[1],"ally"),actor("hunter",...friends[2],"ally"),...foes.map(([x,y])=>actor("enemy",x,y,"foe"))]));
@@ -62,7 +62,7 @@ function renderStage(s){
  if(!passiveOnly&&["circle","split"].includes(hostile)){
   area.classList.add("circle");setPos(area,hostile==="split"?foes[0][0]:friends[0][0],hostile==="split"?foes[0][1]:friends[0][1]);area.style.setProperty("--d",(s.range[1]*21)+"%");area.style.setProperty("--h",(s.range[1]*16)+"%");
  }
- if(hostile==="wave")area.classList.add("wave");
+ if(hostile==="moving-disk")area.classList.add("wave");
  if(!passiveOnly)switch(key){
   case "paladin.skill":three(29,46,18);break;
   case "paladin.ult":
@@ -110,7 +110,7 @@ function renderStage(s){
    phaseText=["全队获得慢疗","淡金粒子持续回升","持续层收束"];
    [14,23,16].forEach((size,i)=>group(material,friends,i+1,-6,size,"slow-heal"));break;
  }
- const range=hostile==="circle"?"自身半径 "+s.range[1]:hostile==="wave"?"水平向前 · 总宽 4":hostile==="split"?"主目标附近半径 3 · 最多三发":hostile==="all"?"敌方全场":hostile==="targets"?"全场选敌 · "+s.range[1]+" 名基础":hostile==="team"?"全体存活友军":"各目标独立表现";
+ const range=hostile==="circle"?"自身半径 "+s.range[1]:hostile==="moving-disk"?"随龙身移动 · 半径 "+s.range[1]:hostile==="split"?"主目标附近半径 3 · 最多三发":hostile==="all"?"敌方全场":hostile==="targets"?"全场选敌 · "+s.range[1]+" 名基础":hostile==="team"?"全体存活友军":"各目标独立表现";
  $("#stage-caption").textContent=passiveOnly?"纯数值效果 · 只保留技能图标":range;
  $("#frames").hidden=passiveOnly;
  $("#replay").hidden=passiveOnly;

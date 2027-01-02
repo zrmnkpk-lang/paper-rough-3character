@@ -6,7 +6,7 @@ const PaperSkillCopy=(()=>{
  const fmtVal=x=>x>=20?String(Math.round(x)):String(+Number(x).toFixed(1));
  const shieldLabels=new Set(['自身护盾','每人护盾','护盾量','受击护盾','嘲讽成功护盾','额外友军护盾']);
  const healLabels=new Set(['治疗量','每次治疗','每秒治疗','自施每秒治疗','自身治疗量','治疗音符','和弦治疗音','三层即时治疗','护盾附加治疗']);
- const dotLabels=new Set(['普攻灼烧总伤害','技能灼烧总伤害','每人每跳','每人总伤害','每秒毒伤','每层总毒伤','每次牵引伤害']);
+ const dotLabels=new Set(['每层灼烧总伤害','每人每跳','每人总伤害','每秒毒伤','每层总毒伤','每次牵引伤害']);
  const buffDurLabels=new Set(['反击持续时间']);
  const debuffDurLabels=new Set(['冻结时间','缠绕时间','眩晕时间','沉睡时间','每层持续']);
 
@@ -138,9 +138,9 @@ const PaperSkillCopy=(()=>{
     Z(`射出贯穿箭矢，对宽${t.pierceHalfWidth*2}格的直线路径内敌人各造成${atkPct(b.hunterPierceDamage(l))}的范围伤害。`,`Fire a piercing arrow that deals ${atkPct(b.hunterPierceDamage(l))} area damage to each enemy in a ${t.pierceHalfWidth*2}-tile-wide path.`),
     Z(`射出${r.hunterArrowCount}支箭矢，分别追击敌人，每支造成${atkPct(b.hunterRainDamage(l))}的伤害。`,`Rain down ${r.hunterArrowCount} arrows, each dealing ${atkPct(b.hunterRainDamage(l))} damage to its target.`)],
    ember:[
-    Z(`每次造成伤害时施加一层灼烧，持续${dSec(r.emberBurnSeconds)}。普攻灼烧共造成该次伤害的${p(b.emberBurnRatio(l,'basic')*dotMult)}，技能灼烧共造成${p(b.emberBurnRatio(l,'skill')*dotMult)}。灼烧可无限叠加，每层独立计时。`,`Each damaging hit inflicts Burn for ${dSec(r.emberBurnSeconds)}. Basic attacks burn for ${p(b.emberBurnRatio(l,'basic')*dotMult)} of the hit damage; skills burn for ${p(b.emberBurnRatio(l,'skill')*dotMult)}. Each stack expires independently, with no stack limit.`),
+    Z(`普攻、小技能或终结技命中时施加灼烧，在${dSec(r.emberBurnSeconds)}内总计造成该次有效伤害的${p(b.emberBurnRatio(l)*dotMult)}。每层独立计时，可叠加。`,`Basic attacks, skills and ultimates inflict Burn for a total of ${p(b.emberBurnRatio(l)*dotMult)} of the hit’s effective damage over ${dSec(r.emberBurnSeconds)}. Stacks expire independently.`),
     Z(`向当前目标及附近敌人发射至多${r.emberOrbCount}颗火球，每颗造成${atkPct(b.emberOrbDamage(l))}的伤害。`,`Launch up to ${r.emberOrbCount} fireballs at the current target and nearby enemies, each dealing ${atkPct(b.emberOrbDamage(l))} damage.`),
-    Z(`召唤宽${r.emberWaveRows}格的火龙横贯战场，对路径上的敌人各造成${atkPct(b.emberWaveDamage(l))}的伤害。`,`Summon a ${r.emberWaveRows}-tile-wide fire dragon that sweeps across the battlefield, dealing ${atkPct(b.emberWaveDamage(l))} damage to each enemy in its path.`)],
+    Z(`召唤火龙横贯战场，对龙身中心半径${r.emberWaveRadius}单位内的敌人各造成一次${atkPct(b.emberWaveDamage(l))}的伤害。`,`Send a fire dragon across the battlefield. Its body hits enemies within ${r.emberWaveRadius} units once each for ${atkPct(b.emberWaveDamage(l))} damage.`)],
    paladin:[
     Z(`受到附近敌人的伤害降低${p(r.paladinGuardReduction[l])}。`,`Take ${p(r.paladinGuardReduction[l])} less damage from nearby enemies.`),
     Z(`开场及每次技能冷却完成时，为自身施加${shieldPct(A.paladinGuard(l)*b.EFFECT_BUDGET.shield)}的护盾，持续${bSec(shield)}。`,`At battle start and when the skill is ready, gain a shield worth ${shieldPct(A.paladinGuard(l)*b.EFFECT_BUDGET.shield)} for ${bSec(shield)}.`),

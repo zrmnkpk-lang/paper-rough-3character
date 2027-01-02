@@ -11,7 +11,7 @@ const PaperEnglishHeroes=(()=>{
   const rows={
    warden:['','',''],
    hunter:['','',''],
-   ember:[()=> 'Burn from skill damage: '+pct(b.emberBurnRatio(l,'skill'))+' of effective damage.',()=> 'Up to '+r.emberOrbCount+' fireballs; secondary target radius '+r.emberOrbRadius+'.',()=> 'Wave width: '+r.emberWaveWidth+'.'],
+   ember:['',()=> 'Up to '+r.emberOrbCount+' fireballs; secondary target radius '+r.emberOrbRadius+'.',''],
    paladin:[()=> 'Nearby radius: '+r.paladinGuardRadius+'.','',''],
    gunslinger:['',()=> 'Shield damage: '+pct(b.gunslinger.shieldMultiplier)+' of normal damage.',''],
    frostmage:[()=> 'Freeze at '+b.ice.chillThreshold+' Chill.','',()=> 'Radius: '+b.ice.fieldRadius+'. Interrupting the cast ends the blizzard.'],

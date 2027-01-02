@@ -1006,13 +1006,13 @@ const Paper = (() => {
     if(delta){v.shield+=delta;emit('shield-expire',v,v,0,delta);}
    }
   }
-  function burn(u,v,dealt){
+  function burn(u,v,dealt,appliedFactor){
    const duration=debuffDuration(u,v,rules.emberBurnSeconds),layer={...statusOrigin(u,'passive'),start:t,until:t+duration};
-   const tickScale=heroBudget.emberBurnRatio(u.skills[0],action)/rules.emberBurnTicks;
-   layer.tickAmount=dealt*tickScale;v.burns.push(layer);v.burnStacks=v.burns.length;v.burn=Math.max(v.burn,layer.until);
+   const tickScale=heroBudget.emberBurnRatio(u.skills[0])/rules.emberBurnTicks;
+   layer.tickAmount=dealt*tickScale;const tickBasis=layer.tickAmount/appliedFactor;v.burns.push(layer);v.burnStacks=v.burns.length;v.burn=Math.max(v.burn,layer.until);
    emit('burn',u,v,0,0,{until:v.burn,stacks:v.burnStacks});
    for(let n=1;n<=rules.emberBurnTicks;n++)queue(duration*n/rules.emberBurnTicks,()=>{
-    if(v.hp&&v.burns.includes(layer))damage(u,v,dealt*tickScale,{fixed:true,dot:true,projectileResolved:true});
+    if(v.hp&&v.burns.includes(layer))damage(u,v,tickBasis,{fixed:true,dot:true,projectileResolved:true});
     if(n===rules.emberBurnTicks){v.burns=v.burns.filter(s=>s!==layer);v.burnStacks=v.burns.length;v.burn=v.burns.reduce((m,w)=>Math.max(m,w.until),0);}
    });
   }
@@ -1074,11 +1074,11 @@ const Paper = (() => {
     return 0;
    }
    const bastion=enemies.cards.bastion.passive;
-   let guard=null,redirected=0;
+   let guard=null,redirected=0,guardFactor=1;
    if(escortCaptain?.hp&&targeted&&!v.ally){
-    if(v===escortCaptain)x*=1-bastion.reduction;
+    if(v===escortCaptain){guardFactor=1-bastion.reduction;x*=guardFactor;}
     else if(gap(v,escortCaptain)<=bastion.radius+clockEps){
-     guard=escortCaptain;redirected=x*bastion.transfer;x-=redirected;
+     guard=escortCaptain;guardFactor=1-bastion.transfer;redirected=x*bastion.transfer;x-=redirected;
     }
    }
    const dealt=settlePacket(u,v,x,shieldMultiplier,{projectileResolved,dot,reflect,fired,ammo,critical,...(Number.isFinite(visualAt)?{visualAt}:{}),...(swordStrike?{swordStrike}:{}),...(alchemyPotion?{alchemyPotion}:{})},true);
@@ -1100,8 +1100,9 @@ const Paper = (() => {
     }
     // The hit already includes outgoing Corrosion. Remove that modifier
     // from Ember's captured burn basis so each later tick applies its own
-    // current factor exactly once (including any new stacks).
-    if(v.hp&&u.ally&&u.id==='ember'&&targeted&&!dot&&!reflect&&v.hp>0)burn(u,v,dealt/corrosion);
+    // current factor exactly once (including any new stacks). Guard reduction or
+    // transfer is likewise re-evaluated on each tick, never charged twice.
+    if(v.hp&&u.ally&&u.id==='ember'&&targeted&&!dot&&!reflect&&v.hp>0)burn(u,v,dealt,corrosion*guardFactor);
     if(targeted&&!dot&&!reflect&&!u.ally&&!enemies.cards[u.id]?.far&&u.hp&&v.thorns>t&&v.thornEffect){
      const th=v.thornEffect;emit('thorns-hit',v,u);damage(th.source,u,th.amount,{reflect:true,projectileResolved:true});
     }
@@ -2296,9 +2297,9 @@ const Paper = (() => {
      if(!u.hp)return;
      // The arena rectangle stores tile centers, while walking uses the hex hull.
      // Include the actual far edge (-1.25), not just the last center (-.75).
-     const start=u.y,end=Math.min(arena.y0,...cells.map(c=>c.y-.5))-.55,
+     const start=u.y,end=Math.min(arena.y0,...cells.map(c=>c.y-.5))-rules.emberWaveRadius,
       travel=Math.max(.08,(start-end)/rules.emberWaveSpeed);
-     emit('firewave',u,u,0,0,{travel,width:rules.emberWaveWidth,src:{x:u.x,y:start},dst:{x:u.x,y:end}});
+     emit('firewave',u,u,0,0,{travel,radius:rules.emberWaveRadius,width:2*rules.emberWaveRadius,src:{x:u.x,y:start},dst:{x:u.x,y:end}});
      firewaves.push({u,x:u.x,start,end,time:t,travel,front:start,frontTime:t,hit,multiplier:heroBudget.emberWaveDamage(z)/heroBudget.effectScale('ult'),seen:new Set(),prior:new Map(foes().map(q=>[q.key,{x:q.x,y:q.y}])),action,cast,credited});
     });return;
    }
@@ -2321,15 +2322,18 @@ const Paper = (() => {
      const old=w.prior.get(v.key)||v;
      w.prior.set(v.key,{x:v.x,y:v.y});
      if(w.seen.has(v.key))continue;
-     // Sweep the physical leading flame band against target movement. A unit
-     // entering the short burning tail can still be hit, once only; a scorched
-     // stain is not damage. Nothing behind the release origin is eligible.
-     const along=interval(old.y-w.front,v.y-next,0,rules.emberWaveTail),
-      across=interval(old.x-w.x,v.x-w.x,-rules.emberWaveWidth/2,rules.emberWaveWidth/2),
-      forward=interval(old.y,v.y,w.end,w.start);
-     if(!along||!across||!forward)continue;
-     const enter=Math.max(along[0],across[0],forward[0]),exit=Math.min(along[1],across[1],forward[1]);
-     if(enter>exit+clockEps)continue;
+     // First intersection of relative target/torso motion with a round disk.
+     // A stationary target, a tangent and a fast target crossing between frames
+     // all have the same inclusive radius. Wings, muzzle and trail are not colliders.
+     const ox=old.x-w.x,oy=old.y-w.front,dx=v.x-old.x,dy=v.y-old.y-(next-w.front);
+     const c=ox*ox+oy*oy-rules.emberWaveRadius**2,a=dx*dx+dy*dy,b=ox*dx+oy*dy;
+     let enter=0;
+     if(c>clockEps){
+      const disc=b*b-a*c;
+      if(a<=1e-16||b>=0||disc < -clockEps)continue;
+      enter=c/(-b+Math.sqrt(Math.max(0,disc))); // stable smaller root
+      if(enter>1+clockEps)continue;
+     }
      w.seen.add(v.key);
      // Combat stays deterministic on its simulation step; the visual event
      // retains the precise crossing time within that frame for the moving front.

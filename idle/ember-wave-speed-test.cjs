@@ -6,7 +6,9 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   for(const [width,height] of [[1440,900],[390,844]]){
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errs=[];
    page.on('pageerror',e=>errs.push(e.message));
-   await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href+'?balance=official');
+   await page.goto(pathToFileURL(path.join(__dirname,width===390?'en.html':'index.html')).href+'?balance=official');
+   const copy=await page.evaluate(()=>[0,1,2].map(slot=>JSON.stringify(PaperSkillCopy.brief(P.heroBudget,'ember',slot,0))));
+   assert.match(copy[0],width===390?/50%.*2s/:/2秒.*50%/);assert.match(copy[1],/175%/);assert.match(copy[2],/2.5/);
    const result=await page.evaluate(()=>{
     r=P.startSquad('ember',['ember','druid','blossom']);
     field(true);cancelAnimationFrame(tick);
@@ -20,10 +22,10 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
     const seek=t=>{visual=t;paint();sync();for(const f of present)f.follow?.();return +(world.querySelector('[data-ember-fx=wave]')?.dataset.front);};
     seek(wave.at);
     const actual=seek(wave.at+wave.travel);
-    return {actual,expected:projected(wave.dst),base:Math.max(.1,(wave.src.y-wave.dst.y)/4),actualTravel:wave.travel,windup:wave.at-started};
+    return {actual,expected:projected(wave.dst),expectedTravel:(wave.src.y-wave.dst.y)/P.heroBudget.rules.emberWaveSpeed,actualTravel:wave.travel,windup:wave.at-started};
    });
    assert.ok(Math.abs(result.actual-result.expected)<.5,JSON.stringify(result));
-   assert.ok(Math.abs(result.actualTravel*1.5-result.base)<1e-8);
+   assert.ok(Math.abs(result.actualTravel-result.expectedTravel)<1e-8);
    assert.ok(Math.abs(result.windup-.62)<1e-8);
    assert.deepEqual(errs,[]);
    await page.close();

@@ -32,7 +32,7 @@ const PaperHeroBudget=(()=>{
   charge:Object.freeze({skill:.53,ult:.62})
  });
  const rules=Object.freeze({
-  rageCap:100,emberBurnSeconds:2,emberBurnTicks:2,emberOrbRadius:3,emberOrbCount:3,emberWaveRows:3,emberWaveWidth:3*.87,emberWaveSpeed:7.5,emberWaveTail:.55,
+  rageCap:100,emberBurnSeconds:2,emberBurnTicks:2,emberOrbRadius:3,emberOrbCount:3,emberWaveRadius:2.5,emberWaveSpeed:7.5,
   hunterArrowCount:8,hunterArrowInterval:.065,hunterPierceStun:2,hunterCapCrit:.20,hunterAllyCrit:.15,
   paladinGuardRadius:1.6,paladinGuardReduction:Object.freeze([.20,.24,.28,.32,.36,.42]),paladinGuardInterval:8,paladinHealTick:2,paladinInvuln:2,paladinLeaderShield:.30,
   nightwatchReduction:.20,nightwatchProcChance:.20,nightwatchTauntRange:2,nightwatchTauntSeconds:6,nightwatchQuakeRadius:2.8,nightwatchQuakeTaunt:6,nightwatchQuakeStun:2.5,nightwatchLeaderTaunt:6,
@@ -168,9 +168,9 @@ const PaperHeroBudget=(()=>{
  });
  const redesignGrowth=l=>[.8,1,4/3,5/3,2,2][level(l)];
  // Three-target damage tier, established when authoring the spell; live hits never reweight it.
- const emberBurnRatio=(l,kind)=>dotPremium(rules.emberBurnSeconds)*(kind==='basic'?factors[level(l)]:.20*redesignGrowth(l));
+ const emberBurnRatio=l=>.50*factors[level(l)]; // Total per effective hit, split across the two ticks; no second duration premium.
  // Guaranteed targeted projectiles have a lower base than ground AoE.
- const emberOrbDamage=l=>1.5*factors[level(l)];
+ const emberOrbDamage=l=>1.75*factors[level(l)];
  const emberWaveDamage=l=>EFFECT_BUDGET.ultimate*(2/3)*factors[level(l)];
  const hunterPierceDamage=l=>EFFECT_BUDGET.activeSkill*(2/3)*factors[level(l)]-(level(l)===5?rules.hunterPierceStun*EFFECT_BUDGET.stun:0);
  const hunterRainDamage=l=>EFFECT_BUDGET.ultimate/rules.hunterArrowCount*factors[level(l)]/(level(l)===5?1+rules.hunterCapCrit*(duo.critMultiplier-1):1);
@@ -540,9 +540,9 @@ const PaperHeroBudget=(()=>{
     capstone=['暂未指定额外质变','开战立即施放一次','首击击杀后，对合法目标追加一次'][i];break;
    case 'ember':
     mechanic=[
-       '每次命中叠加一层持续 '+sec(rules.emberBurnSeconds)+'的灼烧，每层独立。累计额外伤害：普攻为本次有效伤害的 '+pct(emberBurnRatio(l,'basic'))+'，主动技能为 '+pct(emberBurnRatio(l,'skill'))+'。',
+       '普攻、小技能和终结技命中时各叠加一层灼烧，持续 '+sec(rules.emberBurnSeconds)+'，总计造成该次有效伤害的 '+pct(emberBurnRatio(l))+'。每层独立计时。',
       '向当前目标与其半径 3 内至多两名随机敌人各发一颗火球。每颗火球造成 '+pct(emberOrbDamage(l))+' 攻击力伤害，不随命中人数变化。冷却 8 秒。',
-       '从自身向敌方后沿水平推出上下总宽 '+rules.emberWaveRows+' 格的西方火龙轮廓火浪，以每秒 '+rules.emberWaveSpeed+' 单位推进至战场之外，扫到的敌人各受 '+pct(emberWaveDamage(l))+' 攻击力伤害。'
+       '火龙以每秒 '+rules.emberWaveSpeed+' 单位横贯战场。龙身中心半径 '+rules.emberWaveRadius+' 单位内的敌人各受到一次 '+pct(emberWaveDamage(l))+' 攻击力伤害。'
     ][i];capstone='尚未指定额外质变';break;
    case 'paladin':
     mechanic=[
@@ -651,13 +651,13 @@ const PaperHeroBudget=(()=>{
  }
  function skillNumbers(id,slot,lv){
   const l=level(lv),f=isCapstone(l),i=typeof slot==='number'?slot:({basic:0,passive:0,skill:1,small:1,ult:2})[slot];
-  const basis=label=>['机甲生命','炮台生命'].includes(label)?'casterHP':['普攻灼烧总伤害','技能灼烧总伤害'].includes(label)?'hit': ['伤害','治疗量','自身护盾','每人护盾','每次治疗','每人每跳','每秒治疗','自施每秒治疗','每秒毒伤','每箭伤害','每颗火球伤害','火浪伤害','每次旋斧伤害','自身治疗量','每击伤害','护盾量','荆棘反伤','每人总伤害','治疗音符','和弦治疗音','受击护盾','嘲讽成功护盾','震击伤害','三层即时治疗','撞击伤害','爆炸伤害','直接伤害','炮台攻击力','劲风伤害','每次牵引伤害','追加斩伤害','额外友军护盾','冻结额外伤害','反击普攻伤害','护盾附加治疗','第二名友军反伤','每发普攻伤害','每层总毒伤','机甲爆炸伤害','清空怒气额外伤害'].includes(label)?'casterATK':'';
+  const basis=label=>['机甲生命','炮台生命'].includes(label)?'casterHP':label==='每层灼烧总伤害'?'hit': ['伤害','治疗量','自身护盾','每人护盾','每次治疗','每人每跳','每秒治疗','自施每秒治疗','每秒毒伤','每箭伤害','每颗火球伤害','火浪伤害','每次旋斧伤害','自身治疗量','每击伤害','护盾量','荆棘反伤','每人总伤害','治疗音符','和弦治疗音','受击护盾','嘲讽成功护盾','震击伤害','三层即时治疗','撞击伤害','爆炸伤害','直接伤害','炮台攻击力','劲风伤害','每次牵引伤害','追加斩伤害','额外友军护盾','冻结额外伤害','反击普攻伤害','护盾附加治疗','第二名友军反伤','每发普攻伤害','每层总毒伤','机甲爆炸伤害','清空怒气额外伤害'].includes(label)?'casterATK':'';
   const P=(label,value)=>({label,value,unit:'%',basis:basis(label)}),N=(label,value,unit='')=>({label,value,unit});
   const W=windUltParts(l),D=druidVines(l),C=chordNote(l);
   const table={
    warden:[[P('闪避率',duo.dodge[l])],[P('攻速',duo.wardenHaste[l])],[P('伤害',total('ult',Math.min(4,l)))]],
    hunter:[[P('暴击率',duo.critChance(l)),P('暴击伤害',duo.critMultiplier)],[P('伤害',hunterPierceDamage(l))],[P('每箭伤害',hunterRainDamage(l))]],
-   ember:[[P('普攻灼烧总伤害',emberBurnRatio(l,'basic'))],[P('每颗火球伤害',emberOrbDamage(l))],[P('火浪伤害',emberWaveDamage(l))]],
+   ember:[[P('每层灼烧总伤害',emberBurnRatio(l))],[P('每颗火球伤害',emberOrbDamage(l))],[P('火浪伤害',emberWaveDamage(l))]],
    paladin:[[P('近身减伤',rules.paladinGuardReduction[l])],[P('自身护盾',supportAudit.paladinGuard(l)*EFFECT_BUDGET.shield)],[P('每人护盾',supportAudit.paladinWard(l)*EFFECT_BUDGET.shield),P('每次治疗',supportAudit.paladinPulse(l))]],
    gunslinger:[[N('过热时间',gunslinger.cooling[l],' 秒')],[P('伤害',total('skill',l))],[P('伤害',total('ult',l))]],
    frostmage:[[N('每击寒意',ice.chillGain[l],' 点'),N('冻结时间',ice.freezeSeconds[l],' 秒')],[P('每人每跳',iceTick('skill',l))],[N('引导时间',f?ice.fieldCapstoneSeconds:ice.fieldSeconds,' 秒'),P('每人每跳',iceTick('ult',l))]],
@@ -680,7 +680,7 @@ const PaperHeroBudget=(()=>{
   const extra={
    warden:[[],[],f?[P('追加斩伤害',total('ult',4)*.5),N('最多追加',1,' 次')]:[]],
    hunter:[f?[P('友军额外暴击率',rules.hunterAllyCrit)]:[],[N('贯穿宽度',duo.pierceHalfWidth*2,' 单位'),...(f?[N('眩晕时间',rules.hunterPierceStun,' 秒')]:[])],[N('箭矢数量',rules.hunterArrowCount,' 支'),...(f?[P('额外箭雨暴击率',rules.hunterCapCrit)]:[])]],
-   ember:[[P('技能灼烧总伤害',emberBurnRatio(l,'skill')),N('每层灼烧跳数',rules.emberBurnTicks,' 次')],[N('最多火球',rules.emberOrbCount,' 颗'),N('目标邻近半径',rules.emberOrbRadius,' 单位')],[N('火浪宽度',rules.emberWaveRows,' 格'),N('推进速度',rules.emberWaveSpeed,' 单位/秒')]],
+   ember:[[N('每层灼烧跳数',rules.emberBurnTicks,' 次')],[N('最多火球',rules.emberOrbCount,' 颗'),N('目标邻近半径',rules.emberOrbRadius,' 单位')],[N('龙身碰撞半径',rules.emberWaveRadius,' 单位'),N('推进速度',rules.emberWaveSpeed,' 单位/秒')]],
    paladin:[[N('减伤半径',rules.paladinGuardRadius,' 单位')],f?[P('额外友军护盾',supportAudit.paladinExtraGuard*EFFECT_BUDGET.shield)]:[],[N('最多治疗次数',EFFECT_BUDGET.shieldSeconds/rules.paladinHealTick,' 次')]],
    gunslinger:[[N('普攻增热',gunslinger.heat.basic,' 点'),N('小技能增热',gunslinger.heat.skill,' 点'),N('大招增热',gunslinger.heat.ult,' 点'),N('过热阈值',gunslinger.heatCap,' 点'),P('过热攻速降低',1-gunslinger.attackRate)],[N('护盾伤害倍数',gunslinger.shieldMultiplier,' 倍')],[]],
    frostmage:[[N('冻结阈值',ice.chillThreshold,' 点'),...(f?[P('冻结额外伤害',ice.shatterDamage)]:[])],[N('最多目标',2,' 人'),N('伤害间隔',1,' 秒')],[N('作用半径',ice.fieldRadius,' 单位'),N('伤害间隔',1,' 秒')]],

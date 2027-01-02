@@ -1,18 +1,36 @@
 'use strict';
-const a=require('node:assert/strict'),P=require('./engine.js'),B=P.heroBudget,C=require('./skill-player-copy.js'),W=B.rules.emberWaveWidth;
-const row0=P.cells.find(c=>c.row===2),row1=P.cells.find(c=>c.row===3);
-a.ok(Math.abs(W-3*Math.abs(row1.x-row0.x))<1e-9);a.equal(B.rules.emberWaveRows,3);
-a.match(C.brief(B,'ember','ult',0),/宽3格/);
-for(const side of [-1,1])for(const edge of [false,true]){
+const a=require('node:assert/strict'),P=require('./engine.js'),B=P.heroBudget,C=require('./skill-player-copy.js'),R=B.rules.emberWaveRadius;
+const near=(x,y)=>a.ok(Math.abs(x-y)<1e-6, x+' != '+y);
+a.equal(R,2.5);a.match(C.brief(B,'ember','ult',0),/龙身中心半径2.5单位/);
+function setup(){
  const r=P.startSquad('ember',['ember','cleric','paladin']);r.enemySeed=23;
  const b=P.battle(r),u=b.units.find(v=>v.ally&&v.id==='ember'),foes=b.units.filter(v=>!v.ally);
- for(const q of b.units)Object.assign(q,{max:1e6,hp:1e6,cd:200,skill:200,rage:0,reach:20,shield:0});
- Object.assign(u,{x:3*.87,y:5,cd:0,rage:100,skill:200});
- const targetY=edge?-1.24:1.3;
- Object.assign(foes[0],{x:u.x,y:targetY});Object.assign(foes[1],{x:u.x+side*W/2,y:targetY});Object.assign(foes[2],{x:u.x+side*(W/2+.001),y:targetY});
- const list=[];for(let j=0;j<100;j++){b.step();list.push(...b.events);u.cd=200;u.skill=200;}
- const wave=list.find(e=>e.kind==='firewave');a.ok(wave);a.equal(wave.width,W);a.ok(wave.dst.y<targetY&&wave.src.y>targetY);
- const hits=list.filter(e=>e.kind==='hit'&&e.u===u.key&&e.action==='ult'&&!e.dot);
- a.deepEqual([...new Set(hits.map(e=>e.v))].sort(),[foes[0].key,foes[1].key].sort());a.equal(hits.length,2);
+ for(const q of b.units)Object.assign(q,{max:1e6,hp:1e6,stun:200,cd:200,skill:200,rage:0,reach:20,shield:0});
+ Object.assign(u,{x:2.61,y:5,stun:0,cd:0,rage:100});return {b,u,foes,events:[]};
 }
-console.log('Western flame wave: true 3-row width, inclusive edge and outside miss on both sides, last edge tile hit once.');
+function step(s){s.b.step(.05);s.events.push(...s.b.events);s.u.cd=s.u.skill=200}
+function result(s){while(s.b.time<3.9)step(s);const wave=s.events.find(e=>e.kind==='firewave'),hits=s.events.filter(e=>e.kind==='hit'&&e.u===s.u.key&&e.action==='ult'&&!e.dot);a.ok(wave);a.equal(wave.radius,R);a.equal(wave.width,2*R);return {hits,wave}}
+for(const side of [-1,1])for(const y of [1.3,-1.24]){
+ const s=setup(),{u,foes}=s;
+ for(const [i,dx] of [0,R,R+.001].entries())Object.assign(foes[i],{x:u.x+side*dx,y});
+ const {wave,hits}=result(s);a.deepEqual(hits.map(e=>e.v).sort(),foes.slice(0,2).map(q=>q.key).sort());
+ // Centerline sees the leading edge of the disk; its tangent is touched only by the torso center.
+ for(const [i,dist] of [[0,R],[1,0]]){const h=hits.find(e=>e.v===foes[i].key);near(h.visualAt??h.at,wave.at+(wave.src.y-y-dist)/B.rules.emberWaveSpeed)}
+}
+{
+ const s=setup(),{u,foes}=s;
+ // Circular rear cap: old infinite rectangle would hit neither; square cap would also hit #2.
+ [[0,2],[2,2],[1.5,2]].forEach(([dx,dy],i)=>Object.assign(foes[i],{x:u.x+dx,y:u.y+dy}));
+ const {hits,wave}=result(s);a.deepEqual(hits.map(e=>e.v).sort(),[foes[0].key,foes[2].key].sort());hits.forEach(e=>near(e.visualAt??e.at,wave.at));
+}
+{
+ const s=setup(),{u,foes}=s;
+ for(const q of foes)Object.assign(q,{x:u.x+R+6,y:2.8});
+ while(!s.events.some(e=>e.kind==='firewave')&&s.b.time<2)step(s);
+ const wave=s.events.find(e=>e.kind==='firewave');
+ while(s.b.time<wave.at+.15)step(s);
+ // Cross both sides within one simulation step; endpoints are outside.
+ foes[0].x=u.x-R-6;step(s);foes[0].x=u.x+R+6;step(s);
+ const {hits}=result(s);a.deepEqual(hits.map(e=>e.v),[foes[0].key]);
+}
+console.log('Ember: torso-centered 2.5 swept disk, contact timestamp, inclusive tangencies, round spawn cap, crossing targets, far map edge, one hit per enemy.');

@@ -125,7 +125,7 @@ A.equal(selected.size,3);
   // The first one-second tick must not occur during the additional cast.
   const ticks=events.filter(e=>e.kind==='hit'&&e.dot&&e.u===u.key&&e.v===mob.key);
   A.equal(ticks.length,2);
-  for(const e of ticks)near(-e.delta,55*(1-.1*(beforeStacks+afterStacks)));
+  for(const e of ticks)near(-e.delta,25*(1-.1*(beforeStacks+afterStacks)));
  }
  emberBurn(0,0);emberBurn(2,0);emberBurn(1,1);emberBurn(0,1);
 }
