@@ -108,7 +108,13 @@ let departTimers=[],pendingRun=null;
 function clearDepartTimers(){departTimers.forEach(t=>clearTimeout(t));departTimers=[];cancelAnimationFrame(loadingRaf);loadingRaf=0;loadingStep=null;}
 const bodySize=PaperSize;
 const enemyScaleVars=Object.entries(P.enemies.bodyRatios(bodySize.paladin,bodySize.blossom)).map(([k,v])=>'--enemy-'+k+':'+v).join(';');
-const skillNames=(u,k)=>u.ally?L.heroSkillName(u.id,k==='ult'?2:1,H[u.id].moves[k==='ult'?2:1][0]):L.enemyMoveTitle(u.id,k,P.enemies.cards[u.id][k].title);
+function skillNames(u,k){
+ if(!u.ally){const m=P.enemies.cards[u.id]?.[k];return m?L.enemyMoveTitle(u.id,k,m.title):'';}
+ const h=H[u.id];if(!h)return '';
+ if(k==='leader')return L.heroLeaderName(u.id,h.leader.split('｜')[0]);
+ const i=k==='ult'?2:k==='passive'?0:1;
+ return L.heroSkillName(u.id,i,h.moves[i][0]);
+}
 
 const enemyArt=u=>P.enemies.cards[u.id].art;
 const enemyURL=u=>P.enemies.sprite(P.enemies.cards[u.id]);
@@ -1954,6 +1960,15 @@ function feedback(e){
   return act==='ult'?'holy':'steel';
  };
  let startAt=(Number.isFinite(e.visualAt)?e.visualAt:at)+(action?off:0);
+ // Cast announcements are independent of VFX dispatch. A tick or target impact
+ // is not a new cast; periodic enemy basics carry the actual triggered slot.
+ const castSlot=kind==='skill'||kind==='ult'||kind==='leader'?kind:
+  kind==='basic'&&e.triggeredSlot?e.triggeredSlot:
+  a.ally&&action==='basic'&&((kind==='bardNote'&&a.id==='bard')||(kind==='swordRenew'&&a.id==='swordsman'))?'passive':null;
+ if(castSlot&&!a.summon){
+  const title=skillNames(a,castSlot),rank=castSlot==='ult'?3:castSlot==='passive'||e.triggeredSlot?1:2;
+  if(title)scheduled.push({at:startAt,draw:t=>castName(board,a,castSlot,t,title,e.cast,rank)});
+ }
  if(Sound&&['basic','skill','ult','leader'].includes(kind)){
   const soundKind=kind==='leader'?'skill':kind;
   scheduled.push({at:kind==='basic'?startAt:at+.11,draw:()=>{Sound.cast(a,soundKind,P.enemies.cards[a.id],xy(e.src)[0],e.cast);}});
@@ -2412,7 +2427,6 @@ function feedback(e){
 
  if(a.ally&&a.id==='nightwatch'&&kind==='leader'){
   acting.set(a.key,{type:'skill',at,dir:1});
-  scheduled.push({at:startAt+.12,draw:t=>castName(board,a,'skill',t,L.heroLeaderName(a.id,H[a.id].leader.split('｜')[0]))});
   return;
  }
  if(['basic','skill','ult'].includes(kind)){
@@ -2472,7 +2486,6 @@ function feedback(e){
    ultCards.set(a.key,at);
    if(played)webglUlts.add(a.key);else webglUlts.delete(a.key);
   }
-  if(kind==='skill'||kind==='ult')scheduled.push({at:startAt,draw:t=>castName(board,a,kind,t)});
   if(kind==='ult'&&a.ally&&a.id==='ember')scheduled.push({at:at+.12,draw:t=>{
    const p=xy(a),actor=document.getElementById('u'+a.key);
    const sprite=actor?.querySelector('.motion-frame'),weapon=PaperNormalShot.source(a);
@@ -2606,26 +2619,29 @@ function feedback(e){
   }});
  if(['heal','hit','revive'].includes(kind))scheduled.push({at:arrival,draw:t=>label(board,followsLive?{...e,dst:q}:e,q,t)});
 }
-function castName(board,u,kind,at,caption){
+function castName(board,u,kind,at,caption,cast,rank){
  const n=document.createElement('span'),actor=document.getElementById('u'+u.key);
  if(!actor)return null;
- // Only the latest cast owns the name slot for this actor.
+ // Per-caster priority: an incidental proc cannot displace an ultimate.
  for(const previous of present){
   if(previous.node.matches('.cast-name[data-actor="'+u.key+'"]')){
+   if(previous.end>at&&(previous.node.dataset.cast===String(cast)&&previous.node.dataset.slot===kind||Number(previous.node.dataset.priority)>rank))return null;
    previous.end=at;
    previous.node.remove();
   }
  }
  n.className='cast-name '+kind;
- n.dataset.actor=String(u.key);n.textContent=caption||skillNames(u,kind);board.appendChild(n);
- const dur=kind==='ult'?1.05:.82;
+ n.dataset.actor=String(u.key);n.dataset.slot=kind;n.dataset.cast=String(cast);n.dataset.priority=String(rank);n.textContent=caption;board.appendChild(n);
+ const dur=kind==='ult'?1.45:rank===1?.9:1.14;
  const follow=()=>{
   // Read after units have been positioned and the paper scale for this frame is final.
   const bounds=board.getBoundingClientRect(),body=actor.querySelector('.life').getBoundingClientRect();
   const top=Math.min(body.top,...Array.from(actor.querySelectorAll('.shield-meter:not([hidden]), em.unit-statuses:not(:empty)'),el=>el.getBoundingClientRect().top));
-  const growing=PM.ultScale(kind,visual-at+PM.release(kind))-1;
-  n.style.left=(body.left-bounds.left+body.width*.5)+'px';
-  n.style.top=(top-bounds.top-7-(lessMotion.matches?0:growing*board.clientHeight*.26))+'px';
+  const sx=board.clientWidth/(bounds.width||1),sy=board.clientHeight/(bounds.height||1);
+  const world=board.closest('.world')?.getBoundingClientRect()||bounds;
+  const half=n.offsetWidth/(2*sx),y=Math.max(world.top+n.offsetHeight/sy+2,top-5/sy);
+  const x=Math.max(world.left+half+2,Math.min(world.right-half-2,body.left+body.width*.5));
+  n.style.left=((x-bounds.left)*sx)+'px';n.style.top=((y-bounds.top)*sy)+'px';
  };
  follow();
  const a=n.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:1,transform:'translate(-50%,-100%)',offset:.74},{opacity:0,transform:'translate(-50%,-100%)'}],{duration:dur*1000,fill:'both'});

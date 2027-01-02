@@ -103,7 +103,8 @@
  color:#fff1c8;font:700 clamp(17px,2.35vmin,24px)/1.2 "Noto Serif CJK SC","Songti SC",SimSun,serif;
  text-shadow:0 1px 2px #24180e,1px 0 #24180e,-1px 0 #24180e,0 -1px #24180e;
 }
-.cast-name.ult{color:#ffe6a7}
+.cast-name{padding:1px .34em;border-radius:4px;background:linear-gradient(90deg,transparent,#211921d9 13%,#211921d9 87%,transparent);isolation:isolate}
+.cast-name.ult{color:#ffe6a7}.cast-name.passive{color:#d9eadf}
 .paper-fx[data-fx=projectile]{filter:drop-shadow(0 0 3px var(--ink)) drop-shadow(0 2px 2px #1d1713cc);z-index:96}
 .paper-fx[data-fx=blade]{filter:drop-shadow(0 1px 3px #332416bb);z-index:94}
 

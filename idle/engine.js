@@ -741,7 +741,7 @@ const Paper = (() => {
    const o=statusOrigin(u,slot),all=v.statusOrigins??={},old=all[key];
    if(!old||old.until<=until+1e-8||old.until<=t)all[key]={...o,until};
   }
-  function emit(kind,u,v,amount=0,shieldDelta=0,extra={}){events.push({kind,u:u.key,v:v.key,amount:Math.round(amount),shieldDelta,delayed,delta:kind==='hit'?-amount:['heal','revive','vitals'].includes(kind)?amount:0,action,cast,at:t,src:{x:u.x,y:u.y},dst:{x:v.x,y:v.y},...extra})}
+  function emit(kind,u,v,amount=0,shieldDelta=0,extra={}){const event={kind,u:u.key,v:v.key,amount:Math.round(amount),shieldDelta,delayed,delta:kind==='hit'?-amount:['heal','revive','vitals'].includes(kind)?amount:0,action,cast,at:t,src:{x:u.x,y:u.y},dst:{x:v.x,y:v.y},...extra};events.push(event);return event;}
   function refreshed(u,kind){
    const live=(u.timed[kind]||[]).filter(q=>q.until>t+1e-8);
    u.timed[kind]=live;
@@ -1292,7 +1292,7 @@ const Paper = (() => {
    const schedule=queue;
    const lock=kind==='ult'&&!u.ally?1.8:castTime[kind];
    u.pose=kind==='ult'?'ult':'attack';u.poseAction=kind;u.until=t+lock;u.cd=Math.max(u.delay/(kind==='basic'?Math.max(.15,(1+magnitude(u,'haste',0)-magnitude(u,'attackSlow',0))*(1-alchemyEffect(u,'adhesive'))):1),lock);
-   action=kind;cast=++serial;credited=new Set;emit(kind,u,v||u);
+   action=kind;cast=++serial;credited=new Set;const castEvent=emit(kind,u,v||u);
    if(!u.ally){
     const card=enemies.cards[id];
     if(id==='boss'&&kind!=='basic'){
@@ -1418,6 +1418,7 @@ const Paper = (() => {
     if(kind==='basic'){
      u.hits++;
      const passive=card.skill.every&&u.hits%card.skill.every===0;
+     if(passive)castEvent.triggeredSlot='skill';
      // Bonus damage is part of the same hit, so it doesn't double the target's rage gain.
      if(passive&&card.skill.kind==='hit')hit(v,1+card.skill.value);
      else{hit(v,1);if(passive)effect(card.skill)}
