@@ -95,7 +95,7 @@ const headerVineSvg=s=>'<svg class="header-vine-svg" viewBox="0 0 260 64" fill="
 const titleSwirlSvg='<svg class="title-swirl" viewBox="0 0 64 20" fill="none" aria-hidden="true"><path d="M62 10 H24 C16 10, 12 4, 6 6 C2 7.5, 2.5 13, 7 13.5 C11 14, 13 10.5, 10 8.8" stroke="#e4bf76" stroke-width="1.45" stroke-linecap="round"/><path d="M42 10 C36 10, 32 16, 25 15.5 C21 15.2, 20 12.2, 23 11.4" stroke="#c89c52" stroke-width="1.15" stroke-linecap="round"/><circle cx="51" cy="10" r="1.8" fill="#f3d68e"/></svg>';
 const progressCurlSvg='<svg class="progress-curl" viewBox="0 0 38 18" fill="none" aria-hidden="true"><path d="M36 9 H14 C9 9, 6 4, 3 5.8 C1 7, 1.5 11.5, 5 12 C8 12.5, 9.5 9.6, 7.2 8.4" stroke="#d3a85d" stroke-width="1.4" stroke-linecap="round"/><circle cx="23" cy="9" r="1.6" fill="#edd08b"/></svg>';
 const settingsCornerSvg='<svg class="settings-corner-svg" viewBox="0 0 212 128" fill="none" aria-hidden="true"><defs><linearGradient id="brassGear" x1="140" y1="16" x2="210" y2="120" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f5dc9b"/><stop offset=".5" stop-color="#c99a4d"/><stop offset="1" stop-color="#7c5522"/></linearGradient><linearGradient id="cornerBg" x1="0" y1="0" x2="212" y2="112" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#282321" stop-opacity=".92"/><stop offset=".6" stop-color="#191c28" stop-opacity=".95"/><stop offset="1" stop-color="#2c2219" stop-opacity=".94"/></linearGradient></defs><path d="M16 0 H212 V114 L198 100 V80 C198 68, 190 60, 178 60 H42 C24 60, 14 48, 14 30 V14 L2 0 Z" fill="url(#cornerBg)" stroke="#c79b52" stroke-width="1.6"/><path d="M22 4 H207 V94 C202 88, 195 72, 182 55 H44 C28 55, 19 46, 19 29 V12 Z" fill="none" stroke="#856330" stroke-width="1" opacity=".8"/><g transform="translate(178 72)" fill="url(#brassGear)" stroke="#23160c" stroke-width="1.2"><path d="M-4-23 h8 l1.8 5.4 a18 18 0 0 1 4.4 1.8 l4.8-2.8 5.6 5.6-2.8 4.8 a18 18 0 0 1 1.8 4.4 l5.4 1.8 v8 l-5.4 1.8 a18 18 0 0 1-1.8 4.4 l2.8 4.8-5.6 5.6-4.8-2.8 a18 18 0 0 1-4.4 1.8 l-1.8 5.4 h-8 l-1.8-5.4 a18 18 0 0 1-4.4-1.8 l-4.8 2.8-5.6-5.6 2.8-4.8 a18 18 0 0 1-1.8-4.4 l-5.4-1.8 v-8 l5.4-1.8 a18 18 0 0 1 1.8-4.4 l-2.8-4.8 5.6-5.6 4.8 2.8 a18 18 0 0 1 4.4-1.8 Z"/><circle r="11.5" fill="#1b1922" stroke="#dcb368" stroke-width="1.5"/><path d="M-11 0 H11 M0-11 V11 M-8-8 L8 8 M8-8 L-8 8" stroke="#c89a4d" stroke-width="2"/><circle r="4.2" fill="#f3d68f" stroke="#22150b" stroke-width="1.1"/></g><g transform="translate(198 106)" fill="url(#brassGear)" stroke="#23160c" stroke-width="1.1"><path d="M-3-14 h6 l1.2 3.4 a11 11 0 0 1 2.8 1.2 l3-1.8 3.6 3.6-1.8 3 a11 11 0 0 1 1.2 2.8 l3.4 1.2 v6 l-3.4 1.2 a11 11 0 0 1-1.2 2.8 l1.8 3-3.6 3.6-3-1.8 a11 11 0 0 1-2.8 1.2 l-1.2 3.4 h-6 l-1.2-3.4 a11 11 0 0 1-2.8-1.2 l-3 1.8-3.6-3.6 1.8-3 a11 11 0 0 1-1.2-2.8 l-3.4-1.2 v-6 l3.4-1.2 a11 11 0 0 1 1.2-2.8 l-1.8-3 3.6-3.6 3 1.8 a11 11 0 0 1 2.8-1.2 Z"/><circle r="6" fill="#1b1922" stroke="#d5ab60" stroke-width="1.2"/><circle r="2.5" fill="#f3d68f"/></g><g transform="translate(196 36)" fill="url(#brassGear)" stroke="#23160c" stroke-width="1"><path d="M-2.5-11 h5 l1 2.6 a8.5 8.5 0 0 1 2.2.9 l2.4-1.4 2.8 2.8-1.4 2.4 a8.5 8.5 0 0 1 .9 2.2 l2.6 1 v5 l-2.6 1 a8.5 8.5 0 0 1-.9 2.2 l1.4 2.4-2.8 2.8-2.4-1.4 a8.5 8.5 0 0 1-2.2.9 l-1 2.6 h-5 l-1-2.6 a8.5 8.5 0 0 1-2.2-.9 l-2.4 1.4-2.8-2.8 1.4-2.4 a8.5 8.5 0 0 1-.9-2.2 l-2.6-1 v-5 l2.6-1 a8.5 8.5 0 0 1 .9-2.2 l-1.4-2.4 2.8-2.8 2.4 1.4 a8.5 8.5 0 0 1 2.2-.9 Z"/><circle r="4.2" fill="#1b1922" stroke="#d7ae62" stroke-width="1"/></g><circle cx="28" cy="14" r="2.2" fill="#e6be72"/><circle cx="32" cy="48" r="2" fill="#c79b52"/></svg>';
-const pedestalWingSvg=s=>'<svg class="pedestal-wing-svg" viewBox="0 0 48 86" preserveAspectRatio="none" fill="none" aria-hidden="true"><defs><linearGradient id="pedWood-'+s+'" x1="0" y1="0" x2="48" y2="86" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5c3f26"/><stop offset=".45" stop-color="#332114"/><stop offset="1" stop-color="#1b110b"/></linearGradient><linearGradient id="pedBrass-'+s+'" x1="0" y1="0" x2="44" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f7de9c"/><stop offset=".5" stop-color="#c89a4d"/><stop offset="1" stop-color="#7c5422"/></linearGradient></defs><path d="M48 6 H30 C21 6, 17 13, 16 24 L11 64 C9 75, 4 81, 0 85 H48 Z" fill="url(#pedWood-'+s+')" stroke="#b88d48" stroke-width="1.6"/><path d="M48 11 H31 C24 11, 21 17, 20 26 L15 65 C14 73, 10 78, 6 82 H48" fill="none" stroke="#6f4e28" stroke-width="1.1"/><path d="M46 10 C32 10, 24 17, 22 30 C20 42, 16 56, 8 72 C14 70, 21 64, 24 55 C26 48, 23 43, 19 45 C16 47, 17 51, 20 51" stroke="url(#pedBrass-'+s+')" stroke-width="2.1" stroke-linecap="round"/><path d="M44 21 C34 21, 29 27, 28 36" stroke="#e4bc72" stroke-width="1.4" stroke-linecap="round"/><circle cx="34" cy="14" r="2.2" fill="#f3d68f" stroke="#22140b" stroke-width=".9"/><circle cx="15" cy="76" r="2.4" fill="#dcb368" stroke="#22140b" stroke-width=".9"/></svg>';
+const pedestalWingSvg=s=>'<svg class="pedestal-wing-svg" viewBox="0 0 48 86" preserveAspectRatio="none" fill="none" aria-hidden="true"><defs><linearGradient id="pedWood-'+s+'" x1="0" y1="0" x2="48" y2="86" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#644429"/><stop offset=".42" stop-color="#362214"/><stop offset="1" stop-color="#150d08"/></linearGradient><linearGradient id="pedBrass-'+s+'" x1="0" y1="0" x2="44" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff0bc"/><stop offset=".45" stop-color="#d7ab5b"/><stop offset="1" stop-color="#7c5422"/></linearGradient></defs><path d="M48 4 H29 C20 4, 16 11, 15 23 L10 64 C8 75, 4 81, 0 85 H48 Z" fill="url(#pedWood-'+s+')" stroke="#d8ae60" stroke-width="1.8"/><path d="M48 10 H31 C24 10, 20 16, 19 26 L14 65 C13 73, 9 78, 5 82 H48" fill="none" stroke="#855e2e" stroke-width="1.15"/><path d="M46 9 C32 9, 23 16, 21 30 C19 42, 15 57, 7 73 C14 71, 21 64, 24 55 C26 48, 23 42, 18 44 C15 46, 16 51, 20 51" stroke="url(#pedBrass-'+s+')" stroke-width="2.2" stroke-linecap="round"/><path d="M45 19 C35 19, 29 25, 28 35 C27 42, 32 45, 36 42" stroke="#f0cd80" stroke-width="1.45" stroke-linecap="round"/><path d="M45 76 H17" stroke="#c89a4d" stroke-width="1.2" opacity=".72"/><circle cx="34" cy="13" r="2.4" fill="#fff0b8" stroke="#22140b" stroke-width=".95"/><circle cx="39" cy="28" r="1.7" fill="#e5be70" stroke="#22140b" stroke-width=".8"/><circle cx="15" cy="76" r="2.5" fill="#f0cb7e" stroke="#22140b" stroke-width=".95"/></svg>';
 const loadingLoreTips=Object.freeze([
  {title:'执灯同行，方破永夜',body:'翻开每一页残章皆可择取赐福，留意角色站位与大招翻转时机，以暖火驱散长夜。'},
  {title:'唯主将可鸣全队之令',body:'酒馆中推举的领队会点亮全队主将技；布阵时轻点两位队友即可直接互换站位。'},
@@ -1097,10 +1097,106 @@ function showStage(active=false){
  if(!view)throw new Error('Unsupported stage event: '+type);
  view(active);
 }
-let buildHudEl=null,buildPopoverEl=null,buildHudSig='',activeBuildTarget=null,buildPopoverPinned=false,lastBuildPopoverTick=-Infinity;
+let buildHudEl=null,enemyHudEl=null,buildPopoverEl=null,buildHudSig='',enemyHudSig='',enemyHudCollapsed=null,activeBuildTarget=null,buildPopoverPinned=false,lastBuildPopoverTick=-Infinity;
 const rankPipsMarkup=(lv,cap=HERO_SKILL_CAP)=>'<span class="rank-pips'+(lv>=cap?' is-max':'')+'" data-lv="'+lv+'" aria-hidden="true">'+Array.from({length:cap},(_,k)=>'<i class="rank-pip'+(k<lv?' is-on':'')+'"></i>').join('')+'</span>';
 function buildHudVisible(){
  return Boolean(r&&!skillPreview&&!pendingRun&&['deploy','reward','recruit','event'].includes(r.phase));
+}
+function enemyHudVisible(){
+ return Boolean(r&&b&&!skillPreview&&!pendingRun&&r.phase==='deploy'&&A.querySelector('.scene'));
+}
+function enemySkillEntries(card){
+ if(!card)return [];
+ const out=[];
+ if(card.passive){
+  out.push({key:'passive',tag:L.isEn()?'Passive':'被动',kind:'passive',title:L.enemyMoveTitle(card.id,'passive',card.passive.title),detail:L.isEn()?L.enemyMoveDetailEN(card.passive):card.passive.detail});
+ }
+ if(card.skill){
+  const isPass=Number(card.skill.every)>0;
+  const cdNote=!isPass&&card.skill.cooldown?(L.isEn()?' · CD '+card.skill.cooldown+'s':' · 冷却'+card.skill.cooldown+'秒'):'';
+  out.push({key:'skill',tag:isPass?(L.isEn()?'Passive':'被动'):(L.isEn()?'Skill':'技能'),kind:isPass?'passive':'skill',title:L.enemyMoveTitle(card.id,'skill',card.skill.title)+cdNote,detail:L.isEn()?L.enemyMoveDetailEN(card.skill):card.skill.detail});
+ }
+ if(card.ult){
+  out.push({key:'ult',tag:L.isEn()?'Ult':'大招',kind:'ult',title:L.enemyMoveTitle(card.id,'ult',card.ult.title),detail:L.isEn()?L.enemyMoveDetailEN(card.ult):card.ult.detail});
+ }
+ return out;
+}
+function enemyGroups(){
+ if(!b?.units)return [];
+ const map=new Map();
+ for(const u of b.units){
+  if(u.ally||u.summon)continue;
+  const card=P.enemies.cards[u.id];if(!card)continue;
+  if(!map.has(u.id))map.set(u.id,{id:u.id,card,units:[]});
+  map.get(u.id).units.push(u);
+ }
+ const tierRank=c=>c.tier==='boss'?0:c.tier==='strong'?1:2;
+ return [...map.values()].sort((a,c)=>tierRank(a.card)-tierRank(c.card)||c.units[0].max-a.units[0].max);
+}
+function syncEnemyHudVitals(){
+ if(!enemyHudEl||enemyHudEl.hidden||!b)return;
+ for(const cardEl of enemyHudEl.querySelectorAll('.enemy-hud-card')){
+  const id=cardEl.dataset.enemyId;
+  const list=b.units.filter(u=>!u.ally&&!u.summon&&u.id===id);
+  if(!list.length)continue;
+  let cur=0,max=0,alive=0;
+  for(const u of list){
+   const vis=shown[u.key]||u;
+   const hp=Math.max(0,Number(vis.hp)||0);
+   cur+=hp;max+=Math.max(1,Number(u.max)||1);
+   if(hp>.001)alive++;
+  }
+  const fill=cardEl.querySelector('.enemy-hud-hp i');
+  if(fill)fill.style.width=(100*Math.max(0,Math.min(1,cur/Math.max(1,max)))).toFixed(1)+'%';
+  const countEl=cardEl.querySelector('.enemy-hud-badge.is-count');
+  if(countEl&&list.length>1)countEl.textContent=alive+'/'+list.length;
+  cardEl.classList.toggle('is-down',alive===0);
+ }
+}
+function syncEnemyHud(){
+ ensureBuildHudNodes();
+ if(!enemyHudVisible()){
+  enemyHudEl.hidden=true;
+  enemyHudSig='';
+  return;
+ }
+ enemyHudEl.hidden=false;
+ const compact=window.innerWidth<=980||window.innerHeight<=560;
+ const collapsed=enemyHudCollapsed===null?compact:enemyHudCollapsed;
+ enemyHudEl.classList.toggle('is-collapsed',collapsed);
+ enemyHudEl.setAttribute('aria-label',L.isEn()?'Enemy intel':'敌方情报');
+ const groups=enemyGroups();
+ const sig=L.lang()+'|'+(collapsed?1:0)+'|'+r.stage+'|'+groups.map(g=>g.id+':'+g.units.length+':'+Math.round(g.units[0].max)+':'+Math.round(g.units[0].power)).join(';');
+ if(sig!==enemyHudSig){
+  enemyHudSig=sig;
+  const heading=L.isEn()?'Enemy Intel':'敌方情报';
+  const toggleAria=collapsed?(L.isEn()?'Expand enemy intel':'展开敌方情报'):(L.isEn()?'Collapse enemy intel':'收起敌方情报');
+  const cardsHtml=groups.map(g=>{
+   const {id,card,units}=g,u0=units[0],isBoss=card.tier==='boss';
+   const roleTag=card.far?(L.isEn()?'Ranged':'远程'):(L.isEn()?'Melee':'近战');
+   const intro=L.isEn()?(isBoss?'Chapter Boss · '+roleTag:roleTag+' Foe'):(card.design||card.model||'');
+   const skillsHtml=enemySkillEntries(card).map(s=>
+    '<div class="enemy-hud-skill"><div class="enemy-hud-skill-head"><span class="enemy-skill-tag is-'+s.kind+'">'+escapeSkillText(s.tag)+'</span><span class="enemy-hud-skill-name">'+escapeSkillText(s.title)+'</span></div><p class="enemy-hud-skill-desc">'+escapeSkillText(s.detail)+'</p></div>'
+   ).join('');
+   return '<button type="button" class="enemy-hud-card'+(isBoss?' is-boss':'')+'" data-build-kind="enemy" data-enemy-id="'+id+'" aria-label="'+escapeSkillText(enemyTitle(id))+'">'+
+    '<div class="enemy-hud-card-head">'+
+     '<span class="enemy-hud-avatar">'+PaperEnemyPortrait.miniature(card,P.enemies.sprite)+'</span>'+
+     '<div class="enemy-hud-meta">'+
+      '<div class="enemy-hud-name-row"><span class="enemy-hud-name">'+escapeSkillText(enemyTitle(id))+'</span>'+
+       (isBoss?'<span class="enemy-hud-badge is-boss">'+(L.isEn()?'Boss':'首领')+'</span>':'<span class="enemy-hud-badge">'+roleTag+'</span>')+
+       (units.length>1?'<span class="enemy-hud-badge is-count">'+units.length+'/'+units.length+'</span>':'')+
+      '</div>'+
+      '<div class="enemy-hud-stats"><span>'+(L.isEn()?'HP ':'血 ')+Math.round(u0.max)+'</span><span>'+(L.isEn()?'ATK ':'攻 ')+Math.round(u0.power)+'</span></div>'+
+      '<span class="enemy-hud-hp" aria-hidden="true"><i style="width:100%"></i></span>'+
+     '</div>'+
+    '</div>'+
+    (intro?'<p class="enemy-hud-intro">'+escapeSkillText(intro)+'</p>':'')+
+    '<div class="enemy-hud-skills">'+skillsHtml+'</div>'+
+   '</button>';
+  }).join('');
+  enemyHudEl.innerHTML='<div class="enemy-hud-bar"><span class="enemy-hud-title"><i>◆</i>'+heading+'</span><button type="button" class="enemy-hud-toggle" data-enemy-toggle aria-label="'+toggleAria+'" aria-expanded="'+(!collapsed)+'">'+(collapsed?'‹':'›')+'</button></div><div class="enemy-hud-list">'+cardsHtml+'</div>';
+ }
+ syncEnemyHudVitals();
 }
 function ensureBuildHudNodes(){
  if(!buildHudEl){
@@ -1137,6 +1233,48 @@ function ensureBuildHudNodes(){
   });
   buildHudEl.addEventListener('scroll',()=>{if(activeBuildTarget&&!buildPopoverEl?.hidden)positionBuildPopover(activeBuildTarget);},{passive:true});
  }
+ if(!enemyHudEl){
+  enemyHudEl=document.createElement('aside');
+  enemyHudEl.id='enemy-hud';
+  enemyHudEl.className='enemy-hud';
+  enemyHudEl.hidden=true;
+  document.body.append(enemyHudEl);
+  enemyHudEl.addEventListener('pointerover',e=>{
+   if(e.pointerType==='touch')return;
+   const item=e.target.closest?.('[data-build-kind="enemy"]');
+   if(!item||!enemyHudEl.contains(item))return;
+   showBuildPopover(item,false);
+  });
+  enemyHudEl.addEventListener('pointerout',e=>{
+   if(e.pointerType==='touch'||buildPopoverPinned)return;
+   if(e.relatedTarget&&enemyHudEl.contains(e.relatedTarget))return;
+   hideBuildPopover();
+  });
+  enemyHudEl.addEventListener('focusin',e=>{
+   const item=e.target.closest?.('[data-build-kind="enemy"]');
+   if(item&&enemyHudEl.contains(item))showBuildPopover(item,false);
+  });
+  enemyHudEl.addEventListener('focusout',e=>{
+   if(buildPopoverPinned)return;
+   if(e.relatedTarget&&enemyHudEl.contains(e.relatedTarget))return;
+   hideBuildPopover();
+  });
+  enemyHudEl.addEventListener('click',e=>{
+   if(e.target.closest?.('[data-enemy-toggle]')){
+    const compact=window.innerWidth<=980||window.innerHeight<=560;
+    const cur=enemyHudCollapsed===null?compact:enemyHudCollapsed;
+    enemyHudCollapsed=!cur;
+    hideBuildPopover();
+    syncEnemyHud();
+    return;
+   }
+   const item=e.target.closest?.('[data-build-kind="enemy"]');
+   if(!item||!enemyHudEl.contains(item))return;
+   if(buildPopoverPinned&&activeBuildTarget===item){hideBuildPopover();return;}
+   showBuildPopover(item,true);
+  });
+  enemyHudEl.addEventListener('scroll',()=>{if(activeBuildTarget&&!buildPopoverEl?.hidden)positionBuildPopover(activeBuildTarget);},{passive:true});
+ }
  if(!buildPopoverEl){
   buildPopoverEl=document.createElement('div');
   buildPopoverEl.id='build-popover';
@@ -1170,11 +1308,18 @@ function buildSkillIconUrl(id,slot){
 function positionBuildPopover(anchor){
  if(!buildHudEl||!buildPopoverEl||!anchor||!anchor.isConnected)return;
  const hudRect=buildHudEl.getBoundingClientRect(),anchorRect=anchor.getBoundingClientRect();
+ const inEnemy=Boolean(enemyHudEl&&enemyHudEl.contains(anchor));
  const outside=!buildHudEl.contains(anchor);
  const vw=window.innerWidth,vh=window.innerHeight,gap=10;
  const popRect=buildPopoverEl.getBoundingClientRect();
- const left=Math.max(8,Math.min(vw-popRect.width-8,outside?(anchorRect.right+gap+popRect.width<=vw?anchorRect.right+gap:anchorRect.left-popRect.width-gap):hudRect.right+gap));
- const idealTop=outside&&!anchor.closest('.shop-item')?anchorRect.bottom+gap:anchorRect.top+anchorRect.height*.5-popRect.height*.35;
+ let left;
+ if(inEnemy){
+  const enemyRect=enemyHudEl.getBoundingClientRect();
+  left=Math.max(8,enemyRect.left-popRect.width-gap);
+ }else{
+  left=Math.max(8,Math.min(vw-popRect.width-8,outside?(anchorRect.right+gap+popRect.width<=vw?anchorRect.right+gap:anchorRect.left-popRect.width-gap):hudRect.right+gap));
+ }
+ const idealTop=outside&&!inEnemy&&!anchor.closest('.shop-item')?anchorRect.bottom+gap:anchorRect.top+anchorRect.height*.5-popRect.height*.35;
  const top=Math.max(8,Math.min(vh-popRect.height-8,idealTop));
  buildPopoverEl.style.left=Math.round(left)+'px';
  buildPopoverEl.style.top=Math.round(top)+'px';
@@ -1187,6 +1332,36 @@ function renderBuildPopoverContent(item){
   const shopItem=kind==='shop'&&r.activeEvent?.shopItems?.find(x=>x.id===item.dataset.shopId);
   buildPopoverEl.innerHTML=kind==='shop'?(shopItem?PaperEventUI.shopTooltip(r,shopItem,describeShopOffer,buildPopoverPinned):''):PaperEventUI.resourceTooltip(r,kind==='resources-all'&&buildPopoverEl.dataset.resourceSubKind?{dataset:{buildKind:buildPopoverEl.dataset.resourceSubKind,resourceId:buildPopoverEl.dataset.resourceSubId}}:item);
   return !!buildPopoverEl.innerHTML;
+ }
+ if(kind==='enemy'){
+  const eid=item.dataset.enemyId,card=P.enemies.cards[eid];
+  if(!card||!b?.units)return false;
+  const list=b.units.filter(u=>!u.ally&&!u.summon&&u.id===eid);
+  const u0=list[0];if(!u0)return false;
+  const isBoss=card.tier==='boss';
+  const roleTag=card.far?(L.isEn()?'Ranged':'远程'):(L.isEn()?'Melee':'近战');
+  const tierTag=isBoss?(L.isEn()?'Chapter Boss':'章节首领'):card.tier==='strong'?(L.isEn()?'Elite Foe':'强敌'):(L.isEn()?'Regular Foe':'普通敌人');
+  const alive=list.filter(u=>((shown[u.key]||u).hp||0)>.001).length;
+  const delaySec=Number((card.delay*P.attackIntervalScale).toFixed(2));
+  const lore=L.isEn()?(card.tier==='boss'?'Authored chapter boss with dedicated combat mechanics.':roleTag+' combatant encountered in this chapter.'):(card.design||card.model||'');
+  const skillsHtml=enemySkillEntries(card).map(s=>
+   '<div class="enemy-pop-skill"><div class="enemy-pop-skill-head"><span class="enemy-skill-tag is-'+s.kind+'">'+escapeSkillText(s.tag)+'</span><strong>'+escapeSkillText(s.title)+'</strong></div><p>'+escapeSkillText(s.detail)+'</p></div>'
+  ).join('');
+  buildPopoverEl.dataset.mode='enemy';
+  buildPopoverEl.innerHTML='<div class="enemy-pop-layout">'+
+   '<div class="enemy-pop-art"><img alt="'+escapeSkillText(enemyTitle(eid))+'" draggable="false" src="'+P.enemies.sprite(card)+'"></div>'+
+   '<div class="enemy-pop-info">'+
+    '<div class="build-pop-title"><div class="build-pop-kicker"><span>'+tierTag+' · '+roleTag+'</span>'+(list.length>1?'<span class="build-pop-pill is-muted">'+alive+' / '+list.length+'</span>':'')+'</div><h4>'+escapeSkillText(enemyTitle(eid))+'</h4></div>'+
+    '<ul class="hero-live-stats">'+
+     '<li><span>'+L.t('infoStatHp')+'</span><strong>'+Math.round(u0.max)+'</strong></li>'+
+     '<li><span>'+L.t('infoStatAtk')+'</span><strong>'+Math.round(u0.power)+'</strong></li>'+
+     '<li><span>'+L.t('infoStatDelay')+'</span><strong>'+delaySec+(L.isEn()?'s':'秒')+'</strong></li>'+
+     '<li><span>'+L.t('infoStatReach')+'</span><strong>'+card.reach+'</strong></li>'+
+    '</ul>'+
+    (lore?'<p class="enemy-pop-lore">'+escapeSkillText(lore)+'</p>':'')+
+   '</div></div>'+
+   '<div class="enemy-pop-skills">'+skillsHtml+'</div>';
+  return true;
  }
  const inBattle=Boolean(b&&A.querySelector('.battle'));
  if(kind==='blessing'){
@@ -1303,6 +1478,7 @@ function syncBuildHudVitals(){
    positionBuildPopover(activeBuildTarget);
   }
  }
+ syncEnemyHudVitals();
 }
 function showResourcePopover(item,pinned){
  if(buildPopoverPinned&&!pinned)return;
@@ -1315,6 +1491,7 @@ function syncBuildHud(){
  if(!buildHudVisible()){
   buildHudEl.hidden=true;
   buildHudSig='';
+  if(enemyHudEl){enemyHudEl.hidden=true;enemyHudSig='';}
   PaperEventUI.syncHud(r,false,buildHudEl,showResourcePopover,hideResourcePopover);
   hideBuildPopover();
   return;
@@ -1357,8 +1534,9 @@ function syncBuildHud(){
    '<div class="build-heroes">'+heroesHtml+'</div>';
  }
  syncBuildHudVitals();
+ syncEnemyHud();
 }
-window.addEventListener('resize',()=>{if(buildHudVisible())PaperEventUI.layoutResource(r,buildHudEl);if(activeBuildTarget&&buildPopoverEl&&!buildPopoverEl.hidden)positionBuildPopover(activeBuildTarget);},{passive:true});
+window.addEventListener('resize',()=>{if(buildHudVisible())PaperEventUI.layoutResource(r,buildHudEl);if(enemyHudVisible())syncEnemyHud();if(activeBuildTarget&&buildPopoverEl&&!buildPopoverEl.hidden)positionBuildPopover(activeBuildTarget);},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&buildPopoverEl&&!buildPopoverEl.hidden)hideBuildPopover();});
 function render(opts){
  cancelAnimationFrame(tick);stageCancel();b=null;paused=false;if(r)P.chapterBoss(r);save();
@@ -3142,7 +3320,7 @@ A.addEventListener('focusout',e=>{
  const item=e.target.closest?.('.shop-item');if(item&&!buildPopoverPinned&&activeBuildTarget===item)hideBuildPopover();
 });
 document.addEventListener('click',e=>{
- if(buildPopoverPinned&&!e.target.closest?.('#build-hud,#build-popover,#resource-hud,.shop-item'))hideBuildPopover();
+ if(buildPopoverPinned&&!e.target.closest?.('#build-hud,#enemy-hud,#build-popover,#resource-hud,.shop-item'))hideBuildPopover();
  if(draggedAt>=0&&performance.now()-draggedAt<120)return;
  const cmd=e.target.closest('[data-cmd]')?.dataset.cmd;if(!cmd)return;
  const [action,id,extra]=cmd.split(':');

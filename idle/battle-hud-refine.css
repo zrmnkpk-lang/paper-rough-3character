@@ -1,0 +1,767 @@
+/* Refined storybook battle header, gilded relic card dock, and right-side enemy intel sidebar. */
+
+/* ==========================================================================
+   1. TOP HEADER DECORATION — Royal Storybook Brass & Midnight-Enamel Crest
+   ========================================================================== */
+.game-header .header-core {
+ filter: drop-shadow(0 8px 18px rgba(4, 6, 12, .68));
+}
+
+.game-header .header-sub-wrap {
+ position: relative;
+ z-index: 3;
+}
+
+.game-header .header-sub-wrap::before {
+ content: "✦";
+ position: absolute;
+ left: 50%;
+ top: -8px;
+ transform: translateX(-50%);
+ z-index: 4;
+ font-size: 11px;
+ line-height: 1;
+ color: #ffebb0;
+ text-shadow: 0 0 8px rgba(255, 210, 108, .88), 0 1px 2px #090604;
+ pointer-events: none;
+}
+
+.game-header .header-sub-wrap small {
+ position: relative;
+ padding: 5px 24px 5px;
+ border-radius: 8px 8px 0 0;
+ border: 1.5px solid #e0b868;
+ border-bottom: 1px solid rgba(224, 184, 104, .58);
+ background:
+  radial-gradient(ellipse at 50% 0%, rgba(168, 126, 62, .42), transparent 68%),
+  linear-gradient(180deg, #2b324af6 0%, #161b2bfc 100%);
+ box-shadow:
+  inset 0 1px 0 rgba(255, 245, 208, .55),
+  inset 0 -3px 8px rgba(5, 6, 12, .56),
+  0 4px 12px rgba(4, 6, 12, .64);
+ color: #fbe6b4;
+ letter-spacing: .16em;
+ text-shadow: 0 1px 3px #07060a;
+}
+
+.game-header .header-sub-wrap small::before,
+.game-header .header-sub-wrap small::after {
+ content: "◆";
+ position: absolute;
+ top: 50%;
+ transform: translateY(-52%);
+ font-size: 7.5px;
+ color: #f3cf80;
+ text-shadow: 0 0 6px rgba(255, 208, 104, .55);
+ pointer-events: none;
+}
+.game-header .header-sub-wrap small::before { left: 8px; }
+.game-header .header-sub-wrap small::after { right: 8px; }
+
+.game-header .header-vine {
+ filter: drop-shadow(0 2px 5px rgba(4, 5, 10, .86)) drop-shadow(0 0 10px rgba(246, 202, 104, .3));
+ opacity: .98;
+}
+
+.game-header .header-banner {
+ position: relative;
+ z-index: 2;
+}
+
+.game-header .banner-tail {
+ background:
+  linear-gradient(180deg, rgba(248, 214, 134, .14) 0%, transparent 28%, rgba(6, 7, 14, .45) 100%),
+  linear-gradient(180deg, #2f3752 0%, #181e30 58%, #0e121f 100%);
+ border-top: 1.5px solid #d9ae5e;
+ border-bottom: 1.5px solid #a67c36;
+ box-shadow: inset 0 1px 0 rgba(255, 240, 192, .36), 0 5px 12px rgba(3, 4, 10, .72);
+}
+
+.game-header .header-banner-plate {
+ position: relative;
+ border: 2px solid #e7c072;
+ border-radius: 7px;
+ background:
+  radial-gradient(ellipse at 50% 18%, rgba(96, 104, 148, .48), transparent 60%),
+  radial-gradient(ellipse at 50% 100%, rgba(224, 168, 74, .22), transparent 66%),
+  linear-gradient(180deg, #272f49fa 0%, #151b2cfc 56%, #0f1322fd 100%);
+ box-shadow:
+  inset 0 1.5px 0 rgba(255, 248, 216, .62),
+  inset 0 0 0 4px rgba(13, 17, 29, .92),
+  inset 0 0 0 5px rgba(228, 184, 104, .45),
+  0 10px 24px rgba(3, 5, 11, .82),
+  0 0 18px rgba(235, 188, 94, .16);
+}
+
+.game-header .header-banner-plate::before,
+.game-header .header-banner-plate::after {
+ font-size: 10px;
+ color: #ffe094;
+ text-shadow: 0 0 9px rgba(255, 210, 106, .78);
+}
+
+.game-header .header-core h2 {
+ color: #fff6d8;
+ text-shadow: 0 2px 7px #05040a, 0 0 22px rgba(250, 204, 104, .48);
+}
+
+.game-header .header-progress-cradle {
+ position: relative;
+ z-index: 1;
+ margin-top: -2px;
+ border: 1.5px solid rgba(226, 184, 106, .8);
+ border-top: 1px solid rgba(226, 184, 106, .48);
+ border-radius: 0 0 15px 15px;
+ background:
+  radial-gradient(ellipse at 50% 0%, rgba(92, 74, 48, .44), transparent 70%),
+  linear-gradient(180deg, rgba(18, 22, 36, .96), rgba(11, 13, 23, .98));
+ box-shadow:
+  inset 0 4px 10px rgba(4, 5, 10, .68),
+  inset 0 -1px 0 rgba(255, 238, 186, .26),
+  0 7px 16px rgba(3, 4, 10, .68);
+}
+
+.stage-track {
+ background: linear-gradient(90deg, rgba(182, 144, 78, .28), rgba(214, 174, 98, .52), rgba(182, 144, 78, .28));
+ box-shadow: inset 0 1px 1px rgba(0, 0, 0, .6);
+}
+.stage-track-fill {
+ background: linear-gradient(90deg, #b88435, #f2cc78, #ffeeb5);
+ box-shadow: 0 0 8px rgba(246, 202, 102, .62);
+}
+.stage-dot {
+ background: radial-gradient(circle at 35% 30%, #3a4056, #171a26 76%);
+ border-color: #b79150;
+ box-shadow: 0 1px 4px rgba(0, 0, 0, .7), inset 0 1px 1px rgba(255, 240, 194, .22);
+}
+.stage-dot.done {
+ background: radial-gradient(circle at 35% 30%, #fff4c6, #d9a74b 62%, #8e5f1c 100%);
+ border-color: #ffeab0;
+ box-shadow: 0 0 7px rgba(245, 199, 98, .58);
+}
+.stage-dot.now {
+ background: radial-gradient(circle at 35% 30%, #ffffff, #ffe399 45%, #d69430 100%);
+ border-color: #fff6d2;
+ box-shadow: 0 0 0 3px rgba(255, 224, 140, .28), 0 0 14px rgba(255, 202, 86, .92);
+}
+
+/* ==========================================================================
+   2. BATTLE HERO CARD DOCK — Beveled Antique-Walnut & Burnished-Brass Shrine
+   ========================================================================== */
+.roster-pedestal {
+ height: 55%;
+ filter: drop-shadow(0 -8px 20px rgba(4, 2, 1, .84));
+}
+
+.pedestal-body {
+ background:
+  repeating-linear-gradient(90deg, rgba(255, 228, 168, .04) 0, rgba(255, 228, 168, .04) 2px, transparent 2px, transparent 24px),
+  radial-gradient(ellipse at 50% 0%, rgba(198, 142, 68, .44), transparent 62%),
+  linear-gradient(180deg, #634227 0%, #3d2617 16%, #24160f 56%, #130b07 100%);
+ border-top: 2.5px solid #ecc475;
+ box-shadow:
+  inset 0 2px 0 rgba(255, 246, 208, .62),
+  inset 0 7px 14px rgba(7, 3, 1, .82),
+  inset 0 -6px 14px rgba(4, 2, 1, .9),
+  0 -3px 14px rgba(238, 196, 114, .22);
+}
+
+.pedestal-body::before {
+ content: "✦";
+ position: absolute;
+ left: 50%;
+ top: -8px;
+ width: 42px;
+ height: 14px;
+ transform: translateX(-50%);
+ display: grid;
+ place-items: center;
+ font-size: 9px;
+ line-height: 1;
+ color: #3a200b;
+ border-radius: 999px;
+ background: radial-gradient(ellipse at 50% 35%, #fff6cc, #d9a952 62%, #754c19 100%);
+ border: 1.2px solid #442810;
+ box-shadow: 0 3px 8px rgba(0, 0, 0, .78), 0 0 12px rgba(248, 208, 116, .48);
+ pointer-events: none;
+}
+
+.pedestal-trim {
+ inset: 8px 6px 5px;
+ border-top: 1px solid rgba(235, 194, 116, .64);
+ border-bottom: 1.5px solid rgba(176, 132, 64, .64);
+ background:
+  linear-gradient(90deg, rgba(10, 6, 3, .65), transparent 10%, transparent 90%, rgba(10, 6, 3, .65)),
+  linear-gradient(180deg, rgba(255, 228, 160, .09), transparent 42%, rgba(0, 0, 0, .32));
+}
+
+/* Individual hero portrait card sockets seated cleanly into the dock */
+.scene .slot {
+ position: relative;
+ transition: transform .2s cubic-bezier(.22, 1.25, .36, 1), filter .2s ease;
+}
+
+.scene .slot .meter:first-of-type {
+ margin-top: 1px;
+}
+
+.scene .slot:hover:not(.ulting):not(:disabled) {
+ transform: translateY(-4px);
+}
+
+.scene .slot.chosen:not(.ulting) {
+ transform: translateY(-7px);
+}
+
+.scene .slot .card-front {
+ border: 1.5px solid #e4bc70;
+ box-shadow:
+  inset 0 0 0 1px rgba(255, 244, 204, .65),
+  inset 0 -20px 26px rgba(10, 7, 12, .54),
+  0 7px 16px rgba(4, 3, 6, .84),
+  0 0 0 2px rgba(22, 14, 9, .88);
+ background: radial-gradient(circle at 50% 35%, #4e3d32, #1f191c 82%);
+}
+
+.scene .slot.chosen .card-front {
+ border-color: #fff2b8;
+ box-shadow:
+  inset 0 0 0 1.5px #fff6cf,
+  0 0 0 2px rgba(248, 208, 114, .58),
+  0 0 20px rgba(248, 202, 96, .68),
+  0 8px 18px rgba(4, 3, 6, .86);
+}
+
+.scene .slot.is-ult-ready:not(.ulting) .card-front {
+ border-color: #fff4be;
+ box-shadow:
+  inset 0 0 0 1.5px #fff4c2,
+  0 0 0 2px rgba(248, 200, 90, .52),
+  0 0 20px rgba(255, 202, 80, .82),
+  0 7px 16px rgba(4, 3, 6, .84);
+}
+
+/* Royal crimson-enamel & burnished-gold circular leader medallion */
+.scene .lead:after {
+ border-radius: 50%;
+ background: radial-gradient(circle at 34% 30%, #ea5c48 0%, #a4221c 56%, #560c0a 100%);
+ border: 1.5px solid #fae094;
+ color: #fff6d0;
+ text-shadow: 0 1px 2px #360706;
+ box-shadow:
+  0 3px 9px rgba(4, 2, 2, .86),
+  inset 0 0 0 2px rgba(72, 12, 10, .65),
+  inset 0 1px 2px rgba(255, 210, 184, .54);
+}
+
+/* Engraved obsidian-and-brass nameplate anchored onto the portrait arch base */
+.scene .slot b {
+ inset: auto 4px 19px;
+ padding: 3px 12px;
+ border-radius: 3px 3px 6px 6px;
+ border: 1px solid #e0b86a;
+ background: linear-gradient(180deg, rgba(48, 34, 36, .96) 0%, rgba(19, 15, 22, .99) 100%);
+ box-shadow:
+  0 3px 9px rgba(3, 2, 5, .82),
+  inset 0 1px 0 rgba(255, 240, 190, .4);
+ color: #fff2c8;
+ text-shadow: 0 1px 2px #0b0604;
+ letter-spacing: .06em;
+}
+.scene .slot b::before,
+.scene .slot b::after {
+ content: "◆";
+ position: absolute;
+ top: 50%;
+ transform: translateY(-52%);
+ font-size: 6px;
+ color: #e2b969;
+ opacity: .78;
+}
+.scene .slot b::before { left: 4px; }
+.scene .slot b::after { right: 4px; }
+
+/* Faceted amber-gold rage crystal badge during battle */
+.battle .slot small {
+ inset: auto 5px 20px auto;
+ padding: 2px 6px;
+ border-radius: 5px;
+ border: 1px solid #e4ba67;
+ background: linear-gradient(160deg, rgba(64, 42, 22, .96), rgba(24, 16, 12, .98));
+ box-shadow:
+  0 2px 7px rgba(4, 2, 2, .82),
+  inset 0 1px 0 rgba(255, 240, 186, .42);
+ color: #ffe69a;
+ font-variant-numeric: tabular-nums;
+ text-shadow: 0 1px 2px #1a0c04;
+}
+
+.battle .slot.is-ult-ready small {
+ border-color: #fff3b8;
+ background: linear-gradient(160deg, #b87b22, #693f0e);
+ color: #fff9db;
+ box-shadow: 0 0 10px rgba(255, 206, 86, .78), inset 0 1px 0 rgba(255, 250, 220, .65);
+}
+
+/* Jewel-beveled HP & Rage gauges */
+.scene .slot .meter {
+ width: 93%;
+ height: 7.5px;
+ border-radius: 999px;
+ border: 1px solid rgba(212, 172, 98, .62);
+ background: linear-gradient(180deg, #100d14, #201a24);
+ box-shadow: inset 0 1px 3px rgba(0, 0, 0, .86), 0 1px 0 rgba(255, 234, 178, .18);
+ overflow: hidden;
+}
+
+.scene .slot .meter.life i {
+ background: linear-gradient(180deg, #a7f4be 0%, #4ab371 52%, #246f41 100%);
+ box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 6px rgba(96, 226, 144, .35);
+}
+
+.scene .slot .meter.rage i {
+ background: linear-gradient(180deg, #fff3b0 0%, #f0b23a 55%, #a86414 100%);
+ box-shadow: inset 0 1px 0 rgba(255, 255, 255, .52), 0 0 7px rgba(246, 192, 74, .45);
+}
+
+/* Deploy/battle action buttons polish */
+.scene .controls .gold {
+ box-shadow: 0 4px 12px rgba(4, 3, 2, .68), inset 0 1px 0 rgba(255, 245, 204, .65);
+}
+
+/* ==========================================================================
+   3. RIGHT ENEMY INTEL SIDEBAR (#enemy-hud) — Mirror of #build-hud
+   ========================================================================== */
+.enemy-hud {
+ --enemy-w: 204px;
+ --enemy-top: clamp(92px, 12.6dvh, 118px);
+ position: fixed;
+ right: max(6px, env(safe-area-inset-right));
+ top: var(--enemy-top);
+ z-index: 25;
+ width: var(--enemy-w);
+ max-height: calc(100dvh - var(--enemy-top) - 96px);
+ display: flex;
+ flex-direction: column;
+ gap: 5px;
+ padding: 6px 6px 7px;
+ box-sizing: border-box;
+ border-radius: 9px;
+ border: 1px solid rgba(206, 162, 98, .58);
+ background:
+  radial-gradient(ellipse at 50% 0%, rgba(74, 36, 38, .52), transparent 56%),
+  linear-gradient(170deg, rgba(24, 24, 37, .93), rgba(13, 14, 23, .96));
+ box-shadow:
+  0 8px 24px rgba(0, 0, 0, .68),
+  inset 0 0 0 1px rgba(247, 219, 154, .14),
+  inset 0 1px 10px rgba(0, 0, 0, .46);
+ color: #f4e4c2;
+ font-family: Georgia, "Noto Serif CJK SC", "Songti SC", SimSun, serif;
+ overflow: hidden;
+ user-select: none;
+ transition: width .2s ease, padding .2s ease;
+}
+.enemy-hud[hidden] { display: none !important; }
+
+.enemy-hud-bar {
+ flex: none;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 5px;
+ padding: 0 2px 3px;
+ border-bottom: 1px solid rgba(212, 170, 102, .34);
+}
+.enemy-hud-title {
+ display: flex;
+ align-items: center;
+ gap: 5px;
+ font-size: 10.5px;
+ font-weight: 700;
+ letter-spacing: .1em;
+ color: #f4d292;
+ text-shadow: 0 1px 2px #090604;
+ white-space: nowrap;
+}
+html[data-lang="en"] .enemy-hud-title { font-size: 9.5px; letter-spacing: .04em; }
+.enemy-hud-title i {
+ font-style: normal;
+ color: #e87a62;
+ font-size: 10px;
+}
+
+.enemy-hud-toggle {
+ flex: none;
+ width: 22px;
+ height: 20px;
+ padding: 0;
+ display: grid;
+ place-items: center;
+ border-radius: 5px;
+ border: 1px solid rgba(206, 165, 98, .48);
+ background: rgba(20, 18, 28, .78);
+ color: #f4d99f;
+ font: 700 12px/1 system-ui, sans-serif;
+ cursor: pointer;
+ transition: border-color .14s, background .14s, color .14s;
+}
+.enemy-hud-toggle:hover,
+.enemy-hud-toggle:focus-visible {
+ border-color: #ffe29b;
+ background: rgba(74, 52, 28, .75);
+ color: #fff6da;
+ outline: none;
+}
+
+.enemy-hud-list {
+ flex: 1 1 auto;
+ min-height: 0;
+ display: flex;
+ flex-direction: column;
+ gap: 5px;
+ overflow-y: auto;
+ overflow-x: hidden;
+ overscroll-behavior: contain;
+ padding-right: 2px;
+ scrollbar-width: thin;
+ scrollbar-color: rgba(196, 154, 90, .55) transparent;
+}
+.enemy-hud-list::-webkit-scrollbar { width: 4px; }
+.enemy-hud-list::-webkit-scrollbar-thumb {
+ background: rgba(196, 154, 90, .55);
+ border-radius: 999px;
+}
+
+.enemy-hud-card {
+ width: 100%;
+ box-sizing: border-box;
+ display: flex;
+ flex-direction: column;
+ gap: 4px;
+ padding: 5px 6px;
+ text-align: left;
+ border-radius: 7px;
+ border: 1px solid rgba(186, 144, 94, .34);
+ background: linear-gradient(160deg, rgba(34, 32, 46, .84), rgba(18, 18, 28, .92));
+ box-shadow: inset 0 1px 0 rgba(255, 228, 174, .08);
+ color: inherit;
+ font-family: inherit;
+ cursor: pointer;
+ transition: border-color .15s, background .15s, box-shadow .15s, opacity .2s, filter .2s;
+}
+.enemy-hud-card.is-boss {
+ border-color: rgba(235, 166, 86, .76);
+ background:
+  radial-gradient(ellipse at 20% 0%, rgba(128, 42, 34, .44), transparent 68%),
+  linear-gradient(160deg, rgba(46, 30, 34, .92), rgba(20, 17, 27, .96));
+ box-shadow: inset 0 0 10px rgba(238, 154, 72, .14), 0 2px 6px rgba(0, 0, 0, .44);
+}
+.enemy-hud-card:is(:hover, :focus-visible, .is-hovered) {
+ border-color: #ffe29b;
+ background: linear-gradient(160deg, rgba(58, 45, 38, .92), rgba(24, 21, 31, .96));
+ box-shadow: 0 0 0 1px rgba(255, 224, 150, .35), 0 0 12px rgba(238, 178, 86, .28);
+ outline: none;
+}
+.enemy-hud-card.is-down {
+ filter: grayscale(.78);
+ opacity: .54;
+}
+
+.enemy-hud-card-head {
+ display: grid;
+ grid-template-columns: 32px minmax(0, 1fr);
+ gap: 6px;
+ align-items: center;
+}
+.enemy-hud-avatar {
+ position: relative;
+ width: 32px;
+ height: 32px;
+ border-radius: 7px;
+ overflow: hidden;
+ border: 1.5px solid rgba(196, 152, 92, .68);
+ background: #1a1620;
+ box-shadow: 0 2px 5px rgba(0, 0, 0, .58);
+ flex: none;
+}
+.enemy-hud-card.is-boss .enemy-hud-avatar {
+ border-color: #f3c46b;
+ box-shadow: 0 0 7px rgba(242, 162, 68, .48);
+}
+.enemy-hud-avatar .paper-mini {
+ width: 100%;
+ height: 100%;
+}
+.enemy-hud-meta {
+ min-width: 0;
+ display: flex;
+ flex-direction: column;
+ gap: 2px;
+}
+.enemy-hud-name-row {
+ display: flex;
+ align-items: center;
+ gap: 4px;
+ min-width: 0;
+}
+.enemy-hud-name {
+ font-size: 12px;
+ font-weight: 700;
+ line-height: 1.15;
+ color: #fff1cc;
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+}
+.enemy-hud-card.is-boss .enemy-hud-name { color: #ffdfa0; }
+.enemy-hud-badge {
+ flex: none;
+ padding: 0 4px;
+ border-radius: 4px;
+ font: 700 8.5px/1.35 system-ui, "Noto Sans SC", sans-serif;
+ background: rgba(128, 86, 46, .35);
+ border: 1px solid rgba(214, 172, 102, .45);
+ color: #f7deb0;
+}
+.enemy-hud-badge.is-boss {
+ background: linear-gradient(180deg, #9d2f24, #631914);
+ border-color: #f4c672;
+ color: #fff2c8;
+}
+.enemy-hud-badge.is-count {
+ margin-left: auto;
+ background: rgba(16, 17, 26, .85);
+ border-color: rgba(206, 164, 98, .5);
+ color: #ffe3a0;
+ font-variant-numeric: tabular-nums;
+}
+
+.enemy-hud-stats {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ font: 600 9.5px/1.15 system-ui, "Noto Sans SC", sans-serif;
+ color: #cbb690;
+ font-variant-numeric: tabular-nums;
+}
+.enemy-hud-hp {
+ width: 100%;
+ height: 3.5px;
+ border-radius: 999px;
+ background: rgba(16, 11, 12, .9);
+ border: 1px solid rgba(204, 152, 98, .34);
+ overflow: hidden;
+ display: block;
+}
+.enemy-hud-hp i {
+ display: block;
+ height: 100%;
+ background: linear-gradient(90deg, #b83b2e, #ea7659);
+ transition: width .18s linear;
+}
+.enemy-hud-card.is-boss .enemy-hud-hp i {
+ background: linear-gradient(90deg, #c93728, #f29d4b);
+}
+
+.enemy-hud-intro {
+ margin: 0;
+ font-size: 10px;
+ line-height: 1.32;
+ color: #ccb895;
+ display: -webkit-box;
+ -webkit-box-orient: vertical;
+ -webkit-line-clamp: 2;
+ overflow: hidden;
+}
+
+.enemy-hud-skills {
+ display: flex;
+ flex-direction: column;
+ gap: 3px;
+ padding-top: 3px;
+ border-top: 1px solid rgba(202, 160, 96, .2);
+}
+.enemy-hud-skill {
+ display: block;
+ font-size: 10px;
+ line-height: 1.32;
+ color: #eadbc0;
+}
+.enemy-hud-skill-head {
+ display: flex;
+ align-items: center;
+ gap: 4px;
+ margin-bottom: 1px;
+}
+.enemy-skill-tag {
+ flex: none;
+ padding: 0 4px;
+ border-radius: 3px;
+ font: 700 8.5px/1.3 system-ui, "Noto Sans SC", sans-serif;
+ border: 1px solid rgba(206, 165, 98, .48);
+ background: rgba(66, 48, 24, .58);
+ color: #ffebc0;
+}
+.enemy-skill-tag.is-passive {
+ background: rgba(34, 68, 48, .66);
+ border-color: rgba(124, 198, 148, .55);
+ color: #c9f6d7;
+}
+.enemy-skill-tag.is-skill {
+ background: rgba(34, 58, 86, .68);
+ border-color: rgba(118, 178, 232, .56);
+ color: #cde7ff;
+}
+.enemy-skill-tag.is-ult {
+ background: rgba(88, 30, 38, .72);
+ border-color: rgba(232, 126, 108, .62);
+ color: #ffd4cb;
+}
+.enemy-hud-skill-name {
+ font-weight: 700;
+ color: #fff0c8;
+ font-size: 10.5px;
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+}
+.enemy-hud-skill-desc {
+ margin: 0;
+ font-family: system-ui, "Noto Sans SC", sans-serif;
+ font-size: 9.5px;
+ line-height: 1.32;
+ color: #d8c8aa;
+ display: -webkit-box;
+ -webkit-box-orient: vertical;
+ -webkit-line-clamp: 2;
+ overflow: hidden;
+}
+
+/* Collapsed right-edge bookmark tab */
+.enemy-hud.is-collapsed {
+ width: auto;
+ max-height: none;
+ padding: 5px 7px;
+ border-radius: 8px 0 0 8px;
+ right: 0;
+ border-right: 0;
+}
+.enemy-hud.is-collapsed .enemy-hud-bar {
+ border-bottom: 0;
+ padding: 0;
+ gap: 5px;
+}
+.enemy-hud.is-collapsed .enemy-hud-list { display: none; }
+
+/* Enemy detail popover (reuses #build-popover opened cleanly to the left of #enemy-hud) */
+.build-popover[data-mode="enemy"] {
+ width: min(470px, calc(100vw - 228px));
+}
+.enemy-pop-layout {
+ display: grid;
+ grid-template-columns: 112px minmax(0, 1fr);
+ gap: 12px;
+ align-items: start;
+}
+.enemy-pop-art {
+ position: relative;
+ width: 112px;
+ min-height: 132px;
+ padding: 8px 6px;
+ box-sizing: border-box;
+ display: flex;
+ align-items: flex-end;
+ justify-content: center;
+ border-radius: 9px;
+ border: 1.5px solid rgba(212, 168, 98, .55);
+ background: radial-gradient(ellipse at 50% 65%, rgba(146, 72, 54, .34), rgba(18, 17, 26, .96) 76%);
+ box-shadow: inset 0 0 18px rgba(4, 3, 8, .82);
+}
+.enemy-pop-art img {
+ max-width: 100%;
+ max-height: 128px;
+ width: auto;
+ height: auto;
+ object-fit: contain;
+ filter: drop-shadow(0 5px 6px rgba(4, 3, 8, .86));
+}
+.enemy-pop-info {
+ min-width: 0;
+ display: flex;
+ flex-direction: column;
+ gap: 6px;
+}
+.enemy-pop-lore {
+ margin: 0;
+ padding: 5px 8px;
+ border-left: 2px solid #c99a52;
+ background: rgba(24, 18, 15, .52);
+ border-radius: 0 6px 6px 0;
+ font-size: 11.5px;
+ line-height: 1.44;
+ color: #dfd0b2;
+}
+.enemy-pop-skills {
+ display: grid;
+ gap: 6px;
+ margin-top: 8px;
+ padding-top: 8px;
+ border-top: 1px solid rgba(206, 165, 98, .3);
+}
+.enemy-pop-skill {
+ padding: 6px 9px;
+ border-radius: 6px;
+ background: rgba(15, 17, 26, .64);
+ border: 1px solid rgba(196, 156, 94, .28);
+}
+.enemy-pop-skill-head {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ margin-bottom: 3px;
+}
+.enemy-pop-skill-head strong {
+ font-size: 13px;
+ color: #fff1cc;
+}
+.enemy-pop-skill p {
+ margin: 0;
+ font-size: 12px;
+ line-height: 1.48;
+ color: #ecdec0;
+}
+
+/* Responsive compaction so mobile/landscape viewports never crowd the board */
+@media (max-width: 1220px) {
+ .enemy-hud { --enemy-w: 176px; }
+}
+@media (max-width: 980px), (max-height: 560px) {
+ .enemy-hud {
+  --enemy-w: 210px;
+  --enemy-top: 98px;
+  max-height: calc(100dvh - 168px);
+  z-index: 34;
+ }
+ .scene .slot b::before,
+ .scene .slot b::after { display: none; }
+ .scene .slot b { padding: 2px 4px; }
+ .build-popover[data-mode="enemy"] {
+  width: min(360px, calc(100vw - 20px));
+ }
+ .enemy-pop-layout {
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 8px;
+ }
+ .enemy-pop-art { width: 84px; min-height: 98px; }
+ .enemy-pop-art img { max-height: 94px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+ .enemy-hud {
+  --enemy-top: 48px;
+  max-height: calc(100dvh - 112px);
+ }
+ .game-header .header-sub-wrap::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .scene .slot, .enemy-hud, .enemy-hud-card, .enemy-hud-hp i { transition: none; }
+}
