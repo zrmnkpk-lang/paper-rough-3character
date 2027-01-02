@@ -132,7 +132,7 @@
   .camp-recruit .camp-level-note {font-size:10px}
   .camp-recruit .camp-tag strong {font-size:12px}
   .camp-recruit .camp-crew-label {top:12%;right:26%;transform:translateX(50%)}
-  .camp-recruit .camp-ally {--camp-tall:18vh}
+  .camp-recruit .camp-ally {--camp-tall:22vh}
   .camp-recruit .camp-ally .camp-tag strong {font-size:10px}
   .camp-recruit .camp-ally:nth-child(-n+2) .camp-tag {top:auto;bottom:100%}
   .camp-recruit .camp-candidate .camp-tag small {max-width:11vw;white-space:normal;line-height:1.2;font-size:10px}

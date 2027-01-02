@@ -4,14 +4,14 @@ const PaperCampRecruit=(()=>{
  const states=new WeakMap();
  const layouts={
   wide:{
-   pick:[[26,57],[36.5,63],[47,70]],
-   home:[[65,66],[81,64],[85,75],[66,81],[78,82]],
-   homeLeft:[[34.5,74.5,1.05],[19.5,74.5,1.02],[25.5,58.8,.90],[41.8,62.2,.89],[11.8,61.5,.86]]
+   pick:[[26,58],[36.5,64],[47,71]],
+   home:[[58.5,68],[86,67.5],[79.5,83.5],[66.5,83.5],[73,61]],
+   homeLeft:[[35.5,75.5,1.02],[19,75,1.01],[24.5,57.5,.92],[42.5,61.5,.92],[11.5,61.5,.90]]
   },
   narrow:{
    pick:[[23,49],[35,59],[46,69]],
-   home:[[63,58],[80,57],[85,70],[63,79],[79,83]],
-   homeLeft:[[42.5,53.5,1],[31.5,53.5,.96],[37.5,43.5,.86],[46.5,45.5,.84],[28.5,44,.82]]
+   home:[[60,60],[84,59],[81,74],[65,80],[73,54]],
+   homeLeft:[[42.5,53.5,1],[31.5,53.5,.96],[37.5,43.5,.88],[46.5,45.5,.88],[28.5,44,.86]]
   }
  };
  const layout=()=>matchMedia('(max-width:620px) and (orientation:portrait)').matches?layouts.narrow:layouts.wide;
@@ -35,7 +35,7 @@ const PaperCampRecruit=(()=>{
   node.dataset.walking='yes';
  }
  const geom=(x,y,s=1)=>'--camp-x:'+x+'%;--camp-y:'+y+'%;--camp-scale:'+s+';--camp-depth:'+Math.round(y);
- const factor=id=>id==='blossom'?.74:({paladin:1.07,nightwatch:1.06,axeman:1.08,alchemist:.90,tinkerer:.92})[id]||1;
+ const factor=id=>id==='axeman'?1.02:(typeof PaperSize!=='undefined'&&PaperSize[id])||1;
  const tr=(k,p)=>typeof PaperI18n!=='undefined'?PaperI18n.t(k,p):k;
  const locHero=(id,h)=>typeof PaperI18n!=='undefined'?PaperI18n.hero(id,h):h;
  function figure(id,rawH,slot,{candidate=false,lead=false,index=0}={}){
