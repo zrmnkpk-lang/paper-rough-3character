@@ -1,19 +1,24 @@
-/* True nine-slice bookplate (supplied art). Controls/labels stay live HTML. */
+/* True nine-slice bookplate (supplied art). Fixed viewport-safe dialog heights with internal scrolling so frames never overflow the screen. */
 dialog#help[data-book-dialog] {
  --dialog-width:610px;
  box-sizing:border-box;width:min(var(--dialog-width),calc(100vw - 20px));max-width:none;
- max-height:calc(100dvh - 12px);padding:31px 5px 9px;
+ max-height:calc(100dvh - 16px);padding:28px 5px 8px;
  background:none;border:0;outline:0;box-shadow:none;border-radius:0;
- color:#f2e1bf;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a68355 transparent;
+ color:#f2e1bf;overflow:visible;overscroll-behavior:contain;
 }
 dialog#help[data-book-dialog="settings"]{--dialog-width:450px;}
-dialog#help[data-book-dialog="report"]{--dialog-width:710px;}
+dialog#help[data-book-dialog="reading"]{--dialog-width:650px;height:min(84dvh,720px);}
+dialog#help[data-book-dialog="reading"]:has(.hero-dossier){--dialog-width:740px;height:min(84dvh,720px);}
+dialog#help[data-book-dialog="report"]{--dialog-width:920px;height:min(88dvh,760px);}
 dialog#help[data-book-dialog]::backdrop{background:#080a0fd0;opacity:.87;}
 .book-dialog-frame {
- position:relative;isolation:isolate;display:block;box-sizing:border-box;min-height:0;height:auto;
- padding:50px 42px 37px;color:#f2e1bf;
+ position:relative;isolation:isolate;display:flex;flex-direction:column;box-sizing:border-box;
+ min-height:0;max-height:calc(100dvh - 52px);
+ padding:46px 38px 30px;color:#f2e1bf;
  --book-font:Georgia,"Noto Serif CJK SC","Songti SC",SimSun,serif;
 }
+dialog#help[data-book-dialog="reading"] .book-dialog-frame,
+dialog#help[data-book-dialog="report"] .book-dialog-frame {height:100%;}
 .book-dialog-frame::before {
  content:"";pointer-events:none;position:absolute;z-index:-1;inset:0;
  border:58px solid transparent;
@@ -21,10 +26,17 @@ dialog#help[data-book-dialog]::backdrop{background:#080a0fd0;opacity:.87;}
  filter:drop-shadow(0 5px 9px #000c);
 }
 .book-dialog-wax {
- position:absolute;pointer-events:none;z-index:2;top:-24px;left:50%;width:77px;height:75px;transform:translateX(-50%);
+ position:absolute;pointer-events:none;z-index:3;top:-24px;left:50%;width:77px;height:75px;transform:translateX(-50%);
  background:url("assets/interface-ui/dialog/wax-seal.webp") center/contain no-repeat;filter:drop-shadow(0 3px 3px #120802cc);
 }
-.book-dialog-copy {min-width:0;}
+.book-dialog-copy {
+ flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+ padding-right:8px;scrollbar-width:thin;scrollbar-color:#b89055 rgba(16,12,10,.35);
+}
+.book-dialog-copy::-webkit-scrollbar{width:7px;}
+.book-dialog-copy::-webkit-scrollbar-track{background:rgba(16,12,10,.28);border-radius:999px;}
+.book-dialog-copy::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#cfa766,#8a6635);border-radius:999px;border:1px solid rgba(255,235,190,.28);}
+[data-book-dialog=confirm] .book-dialog-copy,[data-book-dialog=notice] .book-dialog-copy{padding-right:0;}
 .book-dialog-frame h2 {
  font-family:var(--book-font);color:#f1dfb6;text-shadow:0 2px 2px #1b130e;
 }
@@ -41,7 +53,8 @@ dialog#help[data-book-dialog]::backdrop{background:#080a0fd0;opacity:.87;}
 .book-dialog-rule i {height:1px;flex:1;background:linear-gradient(90deg,transparent,#caad78);}
 .book-dialog-rule i:last-child{transform:rotate(180deg);}
 .book-dialog-rule b{font:normal 19px/1 Georgia,serif;text-shadow:0 1px 1px #0d0804;}
-.book-dialog-actions {display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0 2px;}
+.book-dialog-actions {flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(206,165,98,.24);}
+[data-book-dialog=confirm] .book-dialog-actions,[data-book-dialog=notice] .book-dialog-actions,.book-dialog-loss .book-dialog-actions{border-top:0;padding-top:0;margin-top:14px;}
 .book-dialog-btn,.book-dialog-frame :is(.settings-action,.report-close){
  --plate:url("assets/interface-ui/dialog/button-gold.webp");
  position:relative;box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;gap:5px;isolation:isolate;
@@ -68,7 +81,8 @@ dialog#help[data-book-dialog]::backdrop{background:#080a0fd0;opacity:.87;}
 #help[data-book-dialog] .settings-modal .settings-action{background:none;border:0;box-shadow:none;min-width:0;}
 #help[data-book-dialog] .settings-back{margin:13px auto 0;}
 #help[data-book-dialog=report] .report-head{padding-top:0;}
-#help[data-book-dialog=report] .book-dialog-frame{padding-inline:33px;}
+#help[data-book-dialog=report] .book-dialog-frame{padding:36px 28px 26px;}
+#help[data-book-dialog=report] .book-dialog-copy{display:flex;flex-direction:column;overflow:hidden;padding-right:0;}
 .book-dialog-loss.loss{
  display:grid;place-content:center;padding:12px;overflow:auto;background:#0b0d13bc;
 }
@@ -92,30 +106,112 @@ dialog#help[data-book-dialog]::backdrop{background:#080a0fd0;opacity:.87;}
  padding:1px 7px;border-radius:999px;background:rgba(128,95,43,.32);border:1px solid rgba(226,184,108,.45);color:#ffe4a0;
 }
 .hero-rank-bar{
- display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 10px;
+ display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 10px;
+ padding:7px 11px;border-radius:8px;background:rgba(15,12,14,.52);border:1px solid rgba(206,165,98,.28);
 }
-.hero-rank-bar > small{font-size:12px;color:#d2bb92;margin-right:3px;}
+.hero-rank-bar > small{font-size:12px;color:#d6bf95;margin-right:4px;font-weight:600;}
 .hero-rank-bar button{
- padding:3px 9px;border-radius:6px;border:1px solid rgba(206,165,98,.42);
- background:rgba(24,18,13,.66);color:#e8d4ae;font:600 12px/1.25 var(--book-font);cursor:pointer;
+ margin:0;padding:4px 10px;border-radius:6px;border:1px solid rgba(206,165,98,.42);
+ background:rgba(24,18,13,.72);color:#e8d4ae;font:600 12px/1.25 var(--book-font);cursor:pointer;transition:border-color .15s,background .15s,color .15s;
 }
 .hero-rank-bar button:hover{border-color:#efd08d;color:#fff3d2;}
 .hero-rank-bar button[aria-pressed="true"]{
  background:linear-gradient(180deg,#e7c073,#b88537);border-color:#ffe7a8;color:#27180c;
- box-shadow:0 1px 4px rgba(0,0,0,.4);
+ box-shadow:0 1px 4px rgba(0,0,0,.45);
+}
+
+/* Illustrated Hero Dossier: full-body cardstock standee portrait + open non-collapsible skill cards. */
+.hero-dossier{display:block;text-align:left;}
+.hero-dossier-head{display:grid;grid-template-columns:168px minmax(0,1fr);gap:16px;align-items:stretch;}
+.hero-dossier-stage{
+ position:relative;display:flex;align-items:flex-end;justify-content:center;
+ min-height:208px;padding:24px 10px 12px;box-sizing:border-box;overflow:hidden;
+ border-radius:10px;border:1.5px solid rgba(210,170,104,.55);
+ background:radial-gradient(ellipse at 50% 62%,rgba(196,138,68,.34) 0%,rgba(44,36,42,.86) 54%,rgba(16,15,24,.96) 100%);
+ box-shadow:inset 0 0 24px rgba(6,4,8,.84),0 6px 14px rgba(5,4,8,.62);
+}
+.hero-dossier-stage::before{
+ content:"";position:absolute;inset:5px;border-radius:7px;pointer-events:none;
+ border:1px solid rgba(235,198,130,.24);
+}
+.hero-dossier-role-pill{
+ position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;
+ white-space:nowrap;padding:2px 9px;border-radius:999px;
+ background:rgba(19,15,20,.82);border:1px solid rgba(215,176,108,.48);
+ font:600 10.5px/1.25 system-ui,"Noto Sans SC",sans-serif;color:#f4dba2;letter-spacing:.04em;
+}
+.hero-dossier-figure{
+ position:relative;z-index:1;display:block;height:168px;width:auto;max-width:100%;
+ object-fit:contain;object-position:center bottom;
+ filter:drop-shadow(0 0 8px rgba(255,212,138,.28)) drop-shadow(0 6px 7px rgba(5,3,8,.88));
+}
+.hero-dossier-floor{
+ position:absolute;left:16%;right:16%;bottom:8px;height:14px;border-radius:50%;
+ background:radial-gradient(ellipse,rgba(5,3,8,.82) 0%,rgba(12,8,10,.35) 55%,transparent 78%);
+}
+.hero-dossier-meta{display:flex;flex-direction:column;justify-content:center;min-width:0;text-align:left;}
+.hero-dossier-role{display:none;font-size:12px;color:#d2bb92;}
+.hero-dossier-meta h1{margin:0;text-align:left;font:700 clamp(24px,3.1vmin,32px)/1.12 var(--book-font);color:#ffecc0;text-shadow:0 2px 4px #120b07;}
+.hero-dossier-meta h3{margin:3px 0 4px;text-align:left;font:500 14px/1.25 var(--book-font);color:#d8c196;}
+.hero-dossier-meta .keeper-memo{
+ margin:6px 0 0;padding:8px 11px;border-radius:7px;
+ border:1px solid rgba(196,154,88,.34);border-left:3px solid #d5a654;
+ background:rgba(36,24,15,.62);font-size:13px;line-height:1.48;color:#edd9b2;
+}
+.hero-dossier-meta .keeper-memo small{display:block;margin-bottom:2px;font-size:11px;color:#d2a866;font-weight:700;letter-spacing:.04em;}
+.hero-balance-stats{margin:4px 0 0;font-size:12px;color:#c9b48d;}
+.hero-skills-list{display:grid;gap:9px;margin-top:10px;}
+.hero-skill-card{
+ padding:10px 13px;border-radius:8px;
+ background:linear-gradient(160deg,rgba(22,26,37,.78),rgba(16,18,27,.66));
+ border:1px solid rgba(206,165,98,.3);border-left:3.5px solid #c99d56;
+ box-shadow:inset 0 1px 0 rgba(255,235,190,.08),0 2px 6px rgba(4,5,10,.36);
+}
+.hero-skill-card.is-leader{border-left-color:#ecc066;background:linear-gradient(160deg,rgba(48,36,22,.64),rgba(23,20,24,.72));}
+.hero-skill-card.is-basic{border-left-color:#98a8b8;}
+.hero-skill-card.is-passive{border-left-color:#78c295;}
+.hero-skill-card.is-skill{border-left-color:#71b0e6;}
+.hero-skill-card.is-ult{border-left-color:#e07b5e;background:linear-gradient(160deg,rgba(46,24,24,.62),rgba(22,19,28,.72));}
+.hero-skill-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px;}
+.hero-skill-kind{
+ padding:1px 7px;border-radius:999px;font:700 11px/1.35 system-ui,"Noto Sans SC",sans-serif;
+ background:rgba(206,165,98,.2);border:1px solid rgba(206,165,98,.42);color:#fce3ad;
+}
+.hero-skill-card.is-passive .hero-skill-kind{background:rgba(82,158,112,.22);border-color:rgba(120,194,149,.48);color:#c3f2d5;}
+.hero-skill-card.is-skill .hero-skill-kind{background:rgba(76,136,198,.22);border-color:rgba(113,176,230,.5);color:#cae5ff;}
+.hero-skill-card.is-ult .hero-skill-kind{background:rgba(196,88,62,.24);border-color:rgba(224,123,94,.52);color:#ffd0c2;}
+.hero-skill-title{font:700 14.5px/1.25 var(--book-font);color:#fff0ca;}
+.hero-skill-lv{
+ margin-left:auto;padding:1px 8px;border-radius:999px;
+ background:rgba(18,14,12,.68);border:1px solid rgba(206,165,98,.38);
+ font:700 11.5px/1.3 system-ui,sans-serif;color:#f3d28e;font-variant-numeric:tabular-nums;
+}
+.hero-skill-desc{margin:0;font-size:13.5px;line-height:1.52;color:#ebd9b7;}
+.hero-mech-link{margin:10px 0 0;font-size:13px;}
+@media(max-width:600px){
+ .hero-dossier-head{grid-template-columns:1fr;gap:10px;}
+ .hero-dossier-stage{min-height:160px;padding:24px 8px 10px;}
+ .hero-dossier-figure{height:132px;}
+ .hero-dossier-meta h1{font-size:22px;}
+ .hero-skill-card{padding:8px 10px;}
+ .hero-skill-desc{font-size:12.5px;}
 }
 @media(max-width:520px){
- .book-dialog-frame,[data-book-dialog=settings] .book-dialog-frame{padding:43px 28px 27px;}
+ dialog#help[data-book-dialog="reading"],dialog#help[data-book-dialog="reading"]:has(.hero-dossier){height:min(88dvh,740px);}
+ dialog#help[data-book-dialog="report"]{height:min(90dvh,780px);}
+ .book-dialog-frame,[data-book-dialog=settings] .book-dialog-frame{padding:40px 24px 24px;}
  .book-dialog-frame::before{border-width:44px;}
  .book-dialog-wax{top:-21px;width:67px;height:67px;}
  .book-dialog-actions{gap:7px;}
  .book-dialog-btn{min-width:94px;padding-inline:9px;}
- #help[data-book-dialog=report] .book-dialog-frame{padding-inline:23px;}
+ #help[data-book-dialog=report] .book-dialog-frame{padding:30px 16px 20px;}
 }
 @media(max-height:560px){
- dialog#help[data-book-dialog]{padding-top:23px;}
- .book-dialog-frame,[data-book-dialog=settings] .book-dialog-frame{padding-top:43px;padding-bottom:23px;}
- .book-dialog-wax{top:-18px;width:63px;height:64px;}
+ dialog#help[data-book-dialog]{padding-top:20px;}
+ dialog#help[data-book-dialog="reading"],dialog#help[data-book-dialog="reading"]:has(.hero-dossier){height:min(90dvh,500px);}
+ dialog#help[data-book-dialog="report"]{height:min(92dvh,520px);}
+ .book-dialog-frame,[data-book-dialog=settings] .book-dialog-frame{padding-top:36px;padding-bottom:20px;max-height:calc(100dvh - 32px);}
+ .book-dialog-wax{top:-18px;width:58px;height:59px;}
 }
 @media(max-height:430px){
  [data-book-dialog=settings] .book-dialog-frame{padding-top:36px;padding-bottom:23px;}

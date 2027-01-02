@@ -10,8 +10,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    await page.locator('.book-cover').waitFor();
    for(const [id,expected] of [['cleric',/治疗.*90%/s],['swordsman',/450%/],['bard',/270%/],['ember',/110%/],['hunter',/50%.*200%/s],['witchdoctor',/21\.67%/]]){
     await page.evaluate(id=>popup(info(id,[0,0,0])),id);
-    const d=page.locator('dialog');await d.locator('details summary').first().click();
-    assert.match(await d.locator('details').first().innerText(),expected);
+    const d=page.locator('dialog');
+    assert.match(await d.locator('.hero-skill-card[data-skill-slot]').first().innerText(),expected);
     await d.locator('[data-cmd="close"]').click();
    }
    const active=await page.evaluate(()=>Object.values(P.enemies.cards).filter(c=>c.skill.every).length);

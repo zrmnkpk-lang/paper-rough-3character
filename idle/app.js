@@ -353,13 +353,28 @@ function heroStatsMarkup(st){
 function info(id,skills=[0,0,0],opts={}){
  const st=P.heroStats(opts.run||null,id,{skills,unit:opts.unit,lead:opts.lead});
  const h=heroInfo(id),leaderText=typeof PaperSkillCopy==='undefined'?h.leader:PaperSkillCopy.leader(id,H[id].leader,P.heroBudget,st),quote=L.keeperQuote(id,keeperQuotes[id]),memo=quote?'<p class="keeper-memo"><small>'+L.t('infoGossip')+'</small>'+quote+'</p>':'';
- const stats=balanceMode?'<p>'+L.t('infoBalanceStats',{hp:h.hp,power:h.power,reach:id==='gunslinger'&&h.reach===P.fullBoardReach?L.t('infoFullBoard'):h.reach,delay:Number((h.delay*P.attackIntervalScale).toFixed(4))})+'</p>':'';
+ const stats=balanceMode?'<p class="hero-balance-stats">'+L.t('infoBalanceStats',{hp:h.hp,power:h.power,reach:id==='gunslinger'&&h.reach===P.fullBoardReach?L.t('infoFullBoard'):h.reach,delay:Number((h.delay*P.attackIntervalScale).toFixed(4))})+'</p>':'';
  const rankBar=opts.previewable?'<div class="hero-rank-bar" role="group" aria-label="'+L.t('infoRankPreviewAria')+'"><small>'+L.t('infoRankPreview')+'</small>'+Array.from({length:HERO_SKILL_CAP+1},(_,lv)=>'<button type="button" data-cmd="preview-rank:'+id+':'+lv+'" aria-pressed="'+((skills[0]??0)===lv)+'">Lv.'+lv+'</button>').join('')+'</div>':'';
- const basicText=typeof PaperSkillCopy==='undefined'?(L.t('infoBasic',{name:h.basic})+' '+(L.isEn()?'Base attack interval: ':'基础攻击间隔：')+Number((h.delay*P.attackIntervalScale).toFixed(3))+(L.isEn()?'s.':'秒。')+' '+(L.isEn()?'Base damage: 100% ATK; range: ':'基础伤害：100%攻击力；射程：')+(id==='gunslinger'?L.t('infoFullBoard'):h.reach)):(L.t('infoBasicName',{name:h.basic})+escapeSkillText(PaperSkillCopy.basic(P,id,st)));
- return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+heroStatsMarkup(st)+stats+memo+rankBar+'<p class="leader">'+heroSkillBadge(id,'leader')+L.t('infoLeader')+escapeSkillText(leaderText).replace(/\n/g,'<br>')+'</p><p>'+heroSkillBadge(id,'main')+basicText+'</p>'+h.moves.map(([title],i)=>{
-  const level=skills[i]??0,opened=Array.isArray(opts.openSlots)&&opts.openSlots.includes(i);
-  return '<details data-skill-slot="'+i+'"'+(opened?' open':'')+'><summary>'+heroSkillBadge(id,['passive','skill','ult'][i])+(L.isEn()?['Passive','Skill','Ultimate'][i]:['被动','技能','终结技'][i])+'：'+title+(L.isEn()?' · ':'　')+'Lv.'+level+' / ' +HERO_SKILL_CAP+'</summary><p>'+skillUi(id,i,level,st)+'</p></details>';
- }).join('')+(id==='tinkerer'&&!guest?'<p><a href="workbench.html#mechanical" target="_blank" rel="noopener">'+L.t('infoMechLink')+'</a></p>':'');
+ const basicDesc=typeof PaperSkillCopy==='undefined'?(L.t('infoBasic',{name:h.basic})+' '+(L.isEn()?'Base attack interval: ':'基础攻击间隔：')+Number((h.delay*P.attackIntervalScale).toFixed(3))+(L.isEn()?'s.':'秒。')+' '+(L.isEn()?'Base damage: 100% ATK; range: ':'基础伤害：100%攻击力；射程：')+(id==='gunslinger'?L.t('infoFullBoard'):h.reach)):escapeSkillText(PaperSkillCopy.basic(P,id,st));
+ const leaderLabel=L.isEn()?'Leader':'队长技',basicLabel=L.isEn()?'Basic':'普攻';
+ const slotKinds=['passive','skill','ult'],slotNames=L.isEn()?['Passive','Skill','Ultimate']:['被动','技能','终结技'];
+ const skillCards=h.moves.map(([title],i)=>{
+  const level=skills[i]??0,kind=slotKinds[i];
+  return '<article class="hero-skill-card is-'+kind+'" data-skill-slot="'+i+'"><div class="hero-skill-head">'+heroSkillBadge(id,kind)+'<span class="hero-skill-kind">'+slotNames[i]+'</span><strong class="hero-skill-title">'+title+'</strong><span class="hero-skill-lv">Lv.'+level+' / '+HERO_SKILL_CAP+'</span></div><p class="hero-skill-desc">'+skillUi(id,i,level,st)+'</p></article>';
+ }).join('');
+ return '<div class="hero-dossier" data-hero-id="'+id+'">'+
+  '<div class="hero-dossier-head">'+
+   '<div class="hero-dossier-stage"><span class="hero-dossier-role-pill">'+h.role+'</span><img class="hero-dossier-figure" src="'+art(id,'idle')+'" alt="'+h.title+'" draggable="false"><span class="hero-dossier-floor" aria-hidden="true"></span></div>'+
+   '<div class="hero-dossier-meta"><small class="hero-dossier-role">'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+heroStatsMarkup(st)+stats+memo+'</div>'+
+  '</div>'+
+  rankBar+
+  '<div class="hero-skills-list">'+
+   '<article class="hero-skill-card is-leader"><div class="hero-skill-head">'+heroSkillBadge(id,'leader')+'<span class="hero-skill-kind">'+leaderLabel+'</span><strong class="hero-skill-title">'+L.t('infoLeader').replace(/[：:]\s*$/,'')+'</strong></div><p class="hero-skill-desc">'+escapeSkillText(leaderText).replace(/\n/g,'<br>')+'</p></article>'+
+   '<article class="hero-skill-card is-basic"><div class="hero-skill-head">'+heroSkillBadge(id,'main')+'<span class="hero-skill-kind">'+basicLabel+'</span><strong class="hero-skill-title">'+h.basic+'</strong></div><p class="hero-skill-desc">'+basicDesc+'</p></article>'+
+   skillCards+
+  '</div>'+
+  (id==='tinkerer'&&!guest?'<p class="hero-mech-link"><a href="workbench.html#mechanical" target="_blank" rel="noopener">'+L.t('infoMechLink')+'</a></p>':'')+
+ '</div>';
 }
 function tavernSignMarkup(showSub=true){
  return '<span class="tavern-hanging-sign" aria-hidden="true">'+signBracketSvg+
@@ -3088,9 +3103,10 @@ document.addEventListener('click',e=>{
   case 'preview-rank':{
    if(!H[id])break;
    const lv=P.heroBudget.level(Number(extra));
-   const currentlyOpen=[...D.querySelectorAll('details[data-skill-slot][open]')].map(el=>Number(el.dataset.skillSlot));
-   const openSlots=currentlyOpen.length?currentlyOpen:[0,1,2];
-   popup(info(id,[lv,lv,lv],{previewable:true,lead:squadPicks.includes(id)?squadLeader:null,openSlots}));
+   const prevScroll=D.querySelector('.book-dialog-copy')?.scrollTop||0;
+   popup(info(id,[lv,lv,lv],{previewable:true,lead:squadPicks.includes(id)?squadLeader:null}));
+   const copyEl=D.querySelector('.book-dialog-copy');
+   if(copyEl)copyEl.scrollTop=prevScroll;
    D.querySelector('[data-cmd="preview-rank:'+id+':'+lv+'"]')?.focus({preventScroll:true});
    break;
   }

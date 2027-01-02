@@ -45,12 +45,14 @@ const {pathToFileURL}=require('node:url');
    assert.equal(await page.evaluate(()=>r.party[0].skills[1]),5);
    assert.equal(await page.evaluate(()=>P.pool(r).some(q=>q.id==='paladin'&&q.i===1)),false,'No Lv.6 hero upgrade after capstone');
    await page.evaluate(()=>popup(info('paladin',r.party[0].skills)));
-   const notes=page.locator('dialog details');
-   assert.deepEqual(await notes.locator('summary').allTextContents(),['被动 · 近身壁垒　Lv.3 / 5','小技能 · 坚守　Lv.5 / 5','大招 · 群光庇护　Lv.0 / 5']);
-   await notes.nth(1).locator('summary').click();
+   const notes=page.locator('dialog .hero-skill-card[data-skill-slot]');
+   assert.equal(await notes.count(),3);
+   assert.match(await notes.nth(0).locator('.hero-skill-head').innerText(),/被动[\s\S]*近身壁垒[\s\S]*Lv\.3 \/ 5/);
+   assert.match(await notes.nth(1).locator('.hero-skill-head').innerText(),/技能[\s\S]*坚守[\s\S]*Lv\.5 \/ 5/);
+   assert.match(await notes.nth(2).locator('.hero-skill-head').innerText(),/终结技[\s\S]*群光庇护[\s\S]*Lv\.0 \/ 5/);
    assert.match(await notes.nth(1).locator('p').innerText(),/护盾.*8 秒.*另一名友军/);
    assert.equal(await notes.nth(1).locator('p').innerText(),await page.evaluate(()=>P.heroBudget.describe('paladin',1,5).mechanic));
-   assert.match(await page.locator('dialog').innerText(),/100% 攻击力伤害/);
+   assert.match(await page.locator('dialog').innerText(),/100% ?攻击力/);
    assert.doesNotMatch(await notes.nth(1).locator('p').innerText(),/Ⅲ|每级 \+25%/);
    await page.locator('[data-cmd="close"]').click();
    await page.evaluate(()=>{
