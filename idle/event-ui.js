@@ -54,17 +54,78 @@ const PaperEventUI=(()=>{
    default:return '';
   }
  }
+ const dioramaSvgs={
+  courier:`<svg class="diorama-cutout-svg" viewBox="0 0 280 340" role="presentation"><defs>
+   <linearGradient id="cCoat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4e6357"/><stop offset="1" stop-color="#29352f"/></linearGradient>
+   <linearGradient id="cWing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7ecd0"/><stop offset="1" stop-color="#cdb78a"/></linearGradient>
+   <linearGradient id="cLeather" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5a34"/><stop offset="1" stop-color="#4b2e19"/></linearGradient>
+   <filter id="cRim" x="-12%" y="-12%" width="124%" height="124%"><feMorphology in="SourceAlpha" operator="dilate" radius="8" result="d"/><feFlood flood-color="#f2e4c4" result="f"/><feComposite in="f" in2="d" operator="in" result="r"/><feMerge><feMergeNode in="r"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs><g filter="url(#cRim)" stroke="#2b1c12" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+   <ellipse cx="145" cy="306" rx="102" ry="18" fill="#7c7564"/>
+   <g class="courier-wing-back"><path d="M156 142 L248 76 L236 128 L256 148 L194 184 Z" fill="url(#cWing)"/><path d="M168 150 L236 104 M174 164 L224 146" stroke="#8a724d" stroke-width="1.6"/></g>
+   <g class="courier-wing-torn"><path d="M148 134 L224 44 L208 98 L226 112 L198 128 L214 144 L164 168 Z" fill="url(#cWing)"/><path d="M160 132 L212 72 M168 144 L204 114" stroke="#8a724d" stroke-width="1.6"/><path d="M206 94 L194 106 L210 118" fill="none" stroke="#8a3d2a" stroke-width="2"/></g>
+   <path d="M188 232 L246 244 L236 296 L176 286 Z" fill="url(#cLeather)"/><path d="M190 248 L244 258" stroke="#d5a659" stroke-width="2.4"/>
+   <path d="M210 294 L256 288 L252 308 L206 310 Z" fill="#efe0ba"/><circle cx="232" cy="299" r="4" fill="#a82c24"/>
+   <path d="M98 228 L168 228 L184 294 L144 302 L126 266 L108 302 L78 294 Z" fill="#46382f"/>
+   <path d="M84 282 L114 288 L112 306 L74 302 Z M142 286 L180 286 L186 306 L142 304 Z" fill="#5c3921"/>
+   <path d="M92 128 Q134 112 174 134 L182 238 Q132 250 86 232 Z" fill="url(#cCoat)"/>
+   <path d="M104 132 L166 230" stroke="#7d4f2b" stroke-width="9"/><path d="M104 132 L166 230" stroke="#d6ad63" stroke-width="2" stroke-dasharray="6 10"/>
+   <path d="M92 146 L52 184 L74 202 L106 176" fill="url(#cCoat)"/>
+   <g class="courier-letter"><path d="M28 164 L82 152 L92 192 L38 204 Z" fill="#f3e6c6"/><path d="M28 164 L60 182 L82 152" fill="none" stroke="#8c6d42" stroke-width="1.8"/><circle cx="60" cy="182" r="6" fill="#b42d24"/></g>
+   <circle cx="132" cy="96" r="28" fill="#e8c39e"/><path d="M118 96 Q122 92 126 96 M136 96 Q140 92 144 96" fill="none" stroke="#2d1c12" stroke-width="2.2"/><path d="M124 108 Q132 114 140 107" fill="none" stroke="#6c3c28" stroke-width="2"/>
+   <path d="M98 86 Q126 52 166 78 L158 92 Q128 80 100 94 Z" fill="#3a4c45"/><path d="M92 92 Q124 80 146 88 L138 98 Q114 92 90 98 Z" fill="#27332e"/><circle cx="130" cy="74" r="5" fill="#e2b862"/>
+  </g></svg>`,
+  bell:`<svg class="diorama-cutout-svg" viewBox="0 0 280 340" role="presentation"><defs>
+   <linearGradient id="bStone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b8f8c"/><stop offset="1" stop-color="#4e5456"/></linearGradient>
+   <linearGradient id="bBronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6b36a"/><stop offset=".55" stop-color="#7f8b6c"/><stop offset="1" stop-color="#4d523e"/></linearGradient>
+   <filter id="bRim" x="-12%" y="-12%" width="124%" height="124%"><feMorphology in="SourceAlpha" operator="dilate" radius="8" result="d"/><feFlood flood-color="#f2e4c4" result="f"/><feComposite in="f" in2="d" operator="in" result="r"/><feMerge><feMergeNode in="r"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs><g filter="url(#bRim)" stroke="#261f1a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M34 304 L52 262 L228 262 L246 304 Z" fill="url(#bStone)"/>
+   <path d="M64 262 L76 238 L204 238 L216 262 Z" fill="#6b716f"/>
+   <path d="M56 262 L56 104 Q56 32 140 24 Q224 32 224 104 L224 262 L192 262 L192 110 Q192 64 140 60 Q88 64 88 110 L88 262 Z" fill="url(#bStone)"/>
+   <path d="M74 96 L206 96 L206 112 L74 112 Z" fill="#5e4028"/>
+   <g class="bell-body"><path d="M132 104 L148 104 L148 124 L132 124 Z" fill="#463222"/><path d="M140 120 Q180 124 186 176 L200 206 Q140 218 80 206 L94 176 Q100 124 140 120 Z" fill="url(#bBronze)"/><ellipse cx="140" cy="206" rx="58" ry="10" fill="#3a3d30"/><circle cx="140" cy="214" r="9" fill="#d8b263"/><path d="M154 134 L146 154 L156 168 L144 190" fill="none" stroke="#241c14" stroke-width="2.6"/><path d="M106 174 Q140 184 174 174" fill="none" stroke="#efd28b" stroke-width="2" opacity=".7"/></g>
+   <g class="bell-runes" stroke="#9be4ff" stroke-width="2.2" fill="none"><path d="M96 274 L96 292 M90 280 L102 286 M124 274 L134 283 L124 292 M152 274 L152 292 L162 284 M182 274 L192 292 M192 274 L182 292"/></g>
+  </g></svg>`,
+  armory:`<svg class="diorama-cutout-svg" viewBox="0 0 300 330" role="presentation"><defs>
+   <linearGradient id="aWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#875d39"/><stop offset="1" stop-color="#452b18"/></linearGradient>
+   <linearGradient id="aSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#aeb8be"/><stop offset="1" stop-color="#566068"/></linearGradient>
+   <linearGradient id="aShield" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c4d3e"/><stop offset="1" stop-color="#482423"/></linearGradient>
+   <filter id="aRim" x="-12%" y="-12%" width="124%" height="124%"><feMorphology in="SourceAlpha" operator="dilate" radius="8" result="d"/><feFlood flood-color="#f2e4c4" result="f"/><feComposite in="f" in2="d" operator="in" result="r"/><feMerge><feMergeNode in="r"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs><g filter="url(#aRim)" stroke="#241912" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+   <ellipse cx="150" cy="296" rx="116" ry="18" fill="#777162"/>
+   <path d="M56 64 L74 64 L74 288 L56 288 Z M226 64 L244 64 L244 288 L226 288 Z" fill="url(#aWood)"/>
+   <path d="M40 84 L260 84 L260 104 L40 104 Z M48 228 L252 228 L252 246 L48 246 Z" fill="url(#aWood)"/>
+   <path d="M98 28 L104 286 M202 36 L196 286" stroke="#664428" stroke-width="6"/>
+   <path d="M96 30 L122 46 L112 78 L92 66 Z M204 38 L178 52 L188 84 L210 72 Z" fill="url(#aSteel)"/>
+   <g class="armory-shield"><path d="M74 114 L144 114 L138 190 Q109 220 80 190 Z" fill="url(#aShield)" stroke="#d9b265" stroke-width="3.2"/><path d="M109 124 L109 202 M86 156 L132 156" stroke="#e8c87a" stroke-width="3"/></g>
+   <g class="armory-curse"><path d="M164 118 L234 118 L228 192 Q199 222 170 192 Z" fill="#3a3248" stroke="#b986e6" stroke-width="3"/><path d="M184 146 L214 146 L199 182 Z" fill="#9f6ce0" opacity=".8"/><circle cx="199" cy="158" r="7" fill="#f0d5ff"/></g>
+   <path d="M126 250 Q150 226 174 250 L170 282 L130 282 Z" fill="url(#aSteel)"/><path d="M138 262 L162 262" stroke="#1e2226" stroke-width="3.5"/>
+   <path d="M214 256 L262 264 L256 292 L208 286 Z" fill="#6b4629"/><circle cx="232" cy="260" r="6" fill="#dfb35c"/><circle cx="246" cy="262" r="5" fill="#dfb35c"/>
+  </g></svg>`
+ };
  function renderParticles(kind){
   if(!kind)return '';
+  const palettes={
+   twilight:['gold','arcane'],dust:['dust','dust'],
+   'gold-mist':['gold','gold'],curse:['violet','arcane'],
+   embers:['ember','gold'],moon:['moon','arcane'],
+   feathers:['feather','gold'],default:['gold','arcane']
+  };
+  const [a,b]=palettes[kind]||palettes.default;
   const specs=[
-   [54,28,0,4.6,'gold'],[61,19,.8,5.2,'arcane'],[68,36,1.6,4.2,'gold'],
-   [74,24,2.1,5.6,'gold'],[82,31,.4,4.9,'arcane'],[58,48,1.2,4.4,'gold'],
-   [70,52,2.6,5.1,'arcane'],[85,46,1.9,4.7,'gold'],[65,14,3.1,5.8,'arcane'],
-   [79,18,.9,4.5,'gold']
+   [53,28,0,4.6,a],[61,19,.8,5.2,b],[68,36,1.6,4.2,a],
+   [74,24,2.1,5.6,a],[82,31,.4,4.9,b],[58,48,1.2,4.4,a],
+   [70,52,2.6,5.1,b],[85,46,1.9,4.7,a],[65,14,3.1,5.8,b],
+   [79,18,.9,4.5,a]
   ];
   return '<div class="diorama-particles is-'+esc(kind)+'" aria-hidden="true">'+specs.map(([x,y,d,dur,tone])=>
    '<i class="diorama-mote is-'+tone+'" style="--mx:'+x+'%;--my:'+y+'%;--md:'+d+'s;--mdur:'+dur+'s"></i>'
   ).join('')+'</div>';
+ }
+ function pieceVisual(item,alt=''){
+  if(item.svgArt&&dioramaSvgs[item.svgArt])return dioramaSvgs[item.svgArt];
+  return '<img draggable="false" alt="'+esc(alt)+'" src="'+esc(item.src)+'">';
  }
  function renderDiorama(r,definition){
   const a=r.activeEvent,d=definition?.scene?.diorama,done=!!a.resolved;
@@ -72,11 +133,14 @@ const PaperEventUI=(()=>{
   const bubbleText=done?loc(a.resultSummary?.text)||desc:desc;
   const speaker=d?.speaker?loc(d.speaker):title;
   const propsHtml=(d?.props||[]).map(p=>
-   '<div class="diorama-piece diorama-prop" data-prop="'+esc(p.id)+'" style="--dx:'+p.x+'%;--dy:'+p.y+'%;--dh:'+p.h+'%;--dz:'+(p.z||30)+';--ddelay:'+(p.delay||0)+'s">'+
+   '<div class="diorama-piece diorama-prop'+(p.motion?' has-motion-'+esc(p.motion):'')+'" data-prop="'+esc(p.id)+'" style="--dx:'+p.x+'%;--dy:'+p.y+'%;--dh:'+p.h+'%;--dz:'+(p.z||30)+';--ddelay:'+(p.delay||0)+'s">'+
     '<span class="diorama-shadow" aria-hidden="true"></span>'+
     '<span class="diorama-fold">'+
-     '<img draggable="false" alt="" src="'+esc(p.src)+'">'+
-     (p.lights||[]).map(l=>'<span class="diorama-light is-'+esc(l.color||'amber')+'" style="--lx:'+l.x+'%;--ly:'+l.y+'%;--ls:'+l.size+'%" aria-hidden="true"></span>').join('')+
+     '<span class="diorama-prop-body">'+
+      pieceVisual(p,'')+
+      (p.lights||[]).map(l=>'<span class="diorama-light is-'+esc(l.color||'amber')+'" style="--lx:'+l.x+'%;--ly:'+l.y+'%;--ls:'+l.size+'%" aria-hidden="true"></span>').join('')+
+      (p.auras||[]).map(u=>'<span class="diorama-aura is-'+esc(u.color||'gold')+'" data-for-option="'+esc(u.forOption||'')+'" style="--ax:'+u.x+'%;--ay:'+u.y+'%;--as:'+u.size+'%" aria-hidden="true"></span>').join('')+
+     '</span>'+
     '</span>'+
    '</div>'
   ).join('');
@@ -86,11 +150,12 @@ const PaperEventUI=(()=>{
     '<span class="diorama-shadow" aria-hidden="true"></span>'+
     '<span class="diorama-fold">'+
      '<span class="diorama-actor">'+
-      '<img draggable="false" alt="'+esc(speaker)+'" src="'+esc(npc.src)+'">'+
+      pieceVisual(npc,speaker)+
       (npc.auras||[]).map(u=>'<span class="diorama-aura is-'+esc(u.color||'gold')+'" data-for-option="'+esc(u.forOption||'')+'" style="--ax:'+u.x+'%;--ay:'+u.y+'%;--as:'+u.size+'%" aria-hidden="true"></span>').join('')+
      '</span>'+
     '</span>'+
    '</div>':
+   !(d?.props?.length)?
    '<div class="diorama-piece diorama-fallback-card" style="--dx:72%;--dy:72%;--dh:44%;--dz:42;--ddelay:.1s">'+
     '<span class="diorama-shadow" aria-hidden="true"></span>'+
     '<span class="diorama-fold">'+
@@ -98,7 +163,7 @@ const PaperEventUI=(()=>{
       '<span class="diorama-emblem-rim">'+icon(definition?.icon||'✧')+'<strong>'+esc(title)+'</strong></span>'+
      '</span>'+
     '</span>'+
-   '</div>';
+   '</div>':'';
   const bubble='<aside class="diorama-bubble'+(npc?' has-npc':'')+'" aria-live="polite">'+
    '<span class="diorama-wax" aria-hidden="true"></span>'+
    '<div class="diorama-bubble-head"><small>'+esc(word('story'))+'</small><h2>'+esc(title)+'</h2></div>'+
@@ -132,11 +197,22 @@ const PaperEventUI=(()=>{
   const d=shopItemDetails(item,describeOffer),price=displayedShopPrice(r,item),sold=item.sold,empty=item.empty,poor=Number(r.gold||0)<price,tier=item.type==='relic'?'relic':item.rarity||Paper.offerRarity(item.offer||{id:'team',rarity:'common'});
   return '<button type="button" class="shop-item shop-'+esc(tier)+(sold?' is-sold':'')+(empty?' is-empty':'')+(poor?' is-unaffordable':'')+(d.placeholder?' is-placeholder':'')+'" data-cmd="shop-item:'+esc(item.id)+'" data-build-kind="shop" data-shop-id="'+esc(item.id)+'" '+(sold||empty?'disabled ':'')+'aria-label="'+esc(d.name+' '+(sold?word('sold'):empty?word('empty'):price+' '+word('gold')))+'"><span class="shop-rarity">'+esc(d.subtitle||labelTier(tier))+'</span><span class="shop-illustration">'+d.art+'</span><strong class="shop-name">'+esc(d.name)+'</strong><span class="shop-item-copy">'+esc(d.text)+'</span><span class="shop-price">'+(price<item.basePrice?'<del>'+item.basePrice+'</del>':'')+goldIcon+esc(price??'')+'</span>'+(sold?'<span class="shop-stamp">'+esc(word('sold'))+'</span>':'')+'</button>';
  }
+ function renderShopStage(){
+  return '<div class="event-diorama shop-diorama is-folded has-bespoke" data-mood="caravan-warm" aria-hidden="true">'+
+   renderParticles('embers')+
+   '<div class="diorama-piece shop-wagon-prop" style="--dx:24%;--dy:54%;--dh:46%;--dz:24;--ddelay:.04s"><span class="diorama-shadow"></span><span class="diorama-fold"><img draggable="false" alt="" src="assets/event-scenes/shop-caravan-wagon.webp"><span class="diorama-light is-amber" style="--lx:15%;--ly:39%;--ls:28%"></span><span class="diorama-light is-amber" style="--lx:41%;--ly:38%;--ls:28%"></span><span class="diorama-light is-amber" style="--lx:90%;--ly:38%;--ls:24%"></span></span></div>'+
+   '<div class="diorama-piece shop-counter-prop" style="--dx:76%;--dy:54%;--dh:26%;--dz:30;--ddelay:.08s"><span class="diorama-fold"><img draggable="false" alt="" src="assets/popup-tavern-bar.webp"><span class="diorama-light is-amber" style="--lx:16%;--ly:22%;--ls:26%"></span><span class="diorama-light is-amber" style="--lx:85%;--ly:22%;--ls:26%"></span></span></div>'+
+  '</div>';
+ }
  function shop(r,describeOffer){
   const all=r.activeEvent.shopItems||[],relics=all.filter(i=>i.type==='relic'),blessings=all.filter(i=>i.type==='blessing');
-  return '<div class="event-panel event-shop-panel" aria-label="'+esc(word('shop'))+'"><div class="shop-upper"><div class="shop-section shop-relic-section"><h3><span>✦</span>'+esc(word('relics'))+'</h3><div class="shop-items shop-relic-items">'+relics.map(i=>shopItem(r,i,describeOffer)).join('')+'</div></div><aside class="shop-merchant"><span class="shop-merchant-medallion"><img alt="" draggable="false" src="assets/tavern-keeper.webp"></span><h3>'+esc(word('merchant'))+'</h3><p id="shop-message" role="status">'+esc(word('greeting'))+'</p></aside></div><section class="shop-section shop-bless-section"><h3><span>✦</span>'+esc(word('blessings'))+'</h3><div class="shop-items shop-blessing-items">'+blessings.map(i=>shopItem(r,i,describeOffer)).join('')+'</div></section><footer class="shop-footer"><span>'+goldIcon+'<strong>'+esc(r.gold||0)+'</strong> '+esc(word('gold'))+'</span><button type="button" class="gold economy-next" data-cmd="shop-leave">'+esc(word('leave'))+'</button></footer></div>';
+  return '<div class="event-panel event-shop-panel" aria-label="'+esc(word('shop'))+'"><div class="shop-upper"><div class="shop-section shop-relic-section"><h3><span>✦</span>'+esc(word('relics'))+'</h3><div class="shop-items shop-relic-items">'+relics.map(i=>shopItem(r,i,describeOffer)).join('')+'</div></div><aside class="shop-merchant"><div class="shop-merchant-standee"><img alt="" draggable="false" src="assets/tavern-keeper.webp?v=2"></div><div class="shop-merchant-note"><span class="diorama-wax" aria-hidden="true"></span><h3>'+esc(word('merchant'))+'</h3><p id="shop-message" role="status">'+esc(word('greeting'))+'</p></div></aside></div><section class="shop-section shop-bless-section"><h3><span>✦</span>'+esc(word('blessings'))+'</h3><div class="shop-items shop-blessing-items">'+blessings.map(i=>shopItem(r,i,describeOffer)).join('')+'</div></section><footer class="shop-footer"><span>'+goldIcon+'<strong>'+esc(r.gold||0)+'</strong> '+esc(word('gold'))+'</span><button type="button" class="gold economy-next" data-cmd="shop-leave">'+esc(word('leave'))+'</button></footer></div>';
  }
- const shopMessage=(root,key)=>{const p=root.querySelector('#shop-message');if(p)p.textContent=word(key)};
+ const shopMessage=(root,key)=>{
+  const p=root.querySelector('#shop-message');if(p)p.textContent=word(key);
+  const npc=root.querySelector('.shop-merchant-standee');
+  if(npc&&!matchMedia('(prefers-reduced-motion: reduce)').matches){npc.classList.remove('is-talking');void npc.offsetWidth;npc.classList.add('is-talking');}
+ };
  function bindStoryDiorama(book,definition,resolved){
   const diorama=book.querySelector('.event-diorama');
   if(!diorama)return;
@@ -144,14 +220,14 @@ const PaperEventUI=(()=>{
   const reveal=()=>{if(diorama.isConnected)diorama.classList.remove('is-folded');};
   if(reduced)reveal();
   else requestAnimationFrame(()=>requestAnimationFrame(reveal));
-  if(resolved)return;
+  if(resolved||diorama.classList.contains('shop-diorama'))return;
   const bubbleCopy=diorama.querySelector('.diorama-bubble-copy');
-  const npc=diorama.querySelector('.diorama-npc');
+  const actor=diorama.querySelector('.diorama-npc')||diorama.querySelector('.diorama-prop:last-of-type');
   const quotes=definition?.scene?.diorama?.optionQuotes||{};
   const baseText=loc(definition?.description);
   const pulseTalk=()=>{
-   if(reduced||!npc)return;
-   npc.classList.remove('is-talking');void npc.offsetWidth;npc.classList.add('is-talking');
+   if(reduced||!actor)return;
+   actor.classList.remove('is-talking');void actor.offsetWidth;actor.classList.add('is-talking');
   };
   const setFocus=optId=>{
    if(!optId){
@@ -182,9 +258,9 @@ const PaperEventUI=(()=>{
   const old=book.querySelector('.camp-callout');
   old?.remove();
   if(isShop){book.querySelector('.camp-members')?.setAttribute('aria-hidden','true');}
-  if(!isShop)book.insertAdjacentHTML('beforeend',renderDiorama(r,def));
+  book.insertAdjacentHTML('beforeend',isShop?renderShopStage():renderDiorama(r,def));
   book.insertAdjacentHTML('beforeend',isShop?shop(r,describeOffer):renderStory(r,def));
-  if(!isShop)bindStoryDiorama(book,def,!!r.activeEvent?.resolved);
+  bindStoryDiorama(book,def,!!r.activeEvent?.resolved);
   if(isShop&&ctx.justBought)shopMessage(root,'bought');
  }
  function shopFailure(root,itemId){
