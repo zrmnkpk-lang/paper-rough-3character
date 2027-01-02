@@ -1,23 +1,65 @@
-/* Journey events: warm painted book stage, 3D pop-up diorama, inked parchment choices, merchant shelves. */
-.economy-event .camp-book {filter:drop-shadow(0 20px 22px #070a13bd)}
+/* Journey events: physical 3D pop-up storybook stage, upright counter-tilted standees, stereoscopic parallax, enlarged hero squad, ornate parchment choices. */
+.economy-event{perspective:1750px;perspective-origin:50% 42%}
+.economy-event .camp-book{--px:0;--py:0;--book-tilt:8.5deg;filter:drop-shadow(0 28px 30px #05070ed8);transform-style:preserve-3d;transform-origin:50% 58%;transform:rotateX(calc(var(--book-tilt) + var(--py,0) * -2.8deg)) rotateY(calc(var(--px,0) * 3.6deg));transition:transform .28s ease-out}
+.economy-event .camp-book.book-impact-shake{animation:book-impact .42s cubic-bezier(.36,.07,.19,.97) both}
 .economy-event .camp-pine-left{z-index:4}
 .camp-recruit.has-custom-spread .camp-pine,.camp-recruit.has-custom-spread .camp-canopy{display:none}
-.camp-recruit.has-custom-spread .camp-leaf{background-image:linear-gradient(90deg,#12182254,#14202a08 42%,#070c145e 50%,#8899a20c 51%,#15203410 78%,#1216285a),linear-gradient(0deg,#09101858 1%,transparent 48%),var(--event-background)}
+.camp-recruit.has-custom-spread .camp-leaf{background-image:linear-gradient(90deg,#12182254,#14202a08 42%,#04070e78 50%,#8899a20e 51%,#15203410 78%,#1216285a),linear-gradient(0deg,#09101858 1%,transparent 48%),var(--event-background)}
+.book-page-arch{position:absolute;left:8.8%;right:8.8%;top:4.5%;bottom:13.2%;z-index:17;pointer-events:none;border-radius:3px;background:
+ linear-gradient(90deg,#08050445 0%,transparent 7%,#fff5dc16 25%,transparent 42%,#0503076e 49.4%,#020104a8 50%,#05030768 50.6%,transparent 58%,#fff5dc18 75%,transparent 93%,#08050445 100%),
+ linear-gradient(180deg,#08050428 0%,transparent 12%,transparent 88%,#08050438 100%);
+ box-shadow:inset 0 -3px 0 #d5c19740,inset 0 -6px 10px #06040844}
+.book-spine-shadow{position:absolute;left:50%;top:4%;bottom:13%;width:8.5%;transform:translateX(-50%);z-index:18;pointer-events:none;background:linear-gradient(90deg,transparent 0%,#08060c44 26%,#0402069e 49.5%,#d9c49622 50.4%,#0402068c 51.5%,#08060c3a 74%,transparent 100%);mix-blend-mode:multiply}
+.book-mood-wash{position:absolute;left:8.8%;right:8.8%;top:4.5%;bottom:13.2%;z-index:19;pointer-events:none;opacity:0;transition:opacity .32s ease,background .32s ease;mix-blend-mode:screen}
+.camp-book[data-hover-stance="risk"] .book-mood-wash{opacity:1;background:radial-gradient(ellipse at 54% 58%,#ff5d3b2b 0%,#9e1d1614 48%,transparent 76%)}
+.camp-book[data-hover-stance="deal"] .book-mood-wash{opacity:1;background:radial-gradient(ellipse at 54% 56%,#ffcf6b2e 0%,#d18f2b14 48%,transparent 76%)}
+.camp-book[data-hover-stance="safe"] .book-mood-wash{opacity:1;background:radial-gradient(ellipse at 44% 58%,#7ce6b424 0%,#4898c812 48%,transparent 76%)}
 
-/* Left-page party staging for story encounters (party faces right toward the encounter). */
-.camp-recruit.squad-left .camp-fire{left:41%;top:69.5%;width:clamp(60px,11cqw,128px);z-index:72}
-.camp-recruit.squad-left .camp-spotlight{left:34%;top:66%;width:42%;height:34%}
-.camp-recruit.squad-left .camp-crew-label{left:15%;right:auto;top:9.5%;letter-spacing:.22em}
+/* Left-page hero party staging: enlarged heroic scale, non-overlapping 5-hero fan, physical paper mounting tabs & upright 3D pop-up geometry. */
+.camp-recruit.squad-left .camp-book{--camp-tall:clamp(158px,36.5cqh,276px)}
+.camp-recruit.squad-left .camp-fire{left:45.5%;top:74%;width:clamp(62px,10.8cqw,126px);z-index:72;transform:translate(calc(-50% + var(--px,0) * -9px),calc(-72% + var(--py,0) * -3px)) translateZ(18px);transition:filter .2s ease}
+.camp-recruit.squad-left .camp-fire.is-interactive{pointer-events:auto;cursor:pointer}
+.camp-recruit.squad-left .camp-fire.is-interactive:hover{filter:brightness(1.16) drop-shadow(0 0 12px #ff9d3ba8)}
+.camp-recruit.squad-left .camp-spotlight{left:36%;top:68%;width:44%;height:36%}
+.camp-recruit.squad-left .camp-crew-label{left:13.5%;right:auto;top:8.5%;letter-spacing:.22em;padding:3px 10px;border-radius:999px;background:linear-gradient(90deg,#191314c8,#271c1588,transparent);border-left:2px solid #e0b76d}
+.camp-recruit.squad-left .camp-members{transform-style:preserve-3d}
+.camp-recruit.squad-left .camp-ally{cursor:pointer;pointer-events:auto;transform-style:preserve-3d;transform-origin:50% 100%;transform:translate(calc(-50% + var(--px,0) * var(--pdepth,1) * -9.5px),calc(-100% + var(--py,0) * var(--pdepth,1) * -3.5px)) translateZ(calc(var(--pdepth,1) * 18px)) scale(var(--camp-approach,1));transition:filter .2s ease}
+.camp-recruit.squad-left .camp-tab{position:absolute;left:18%;right:18%;bottom:-1.5%;height:8px;z-index:0;border-radius:2px 2px 4px 4px;background:linear-gradient(180deg,#2a1b10cc 0%,#efe0bc 28%,#cbb282 100%);border:1px solid #5c3f2499;box-shadow:0 3px 5px #07040ab8,0 1px 0 #fff5d866 inset;transform:rotateX(72deg) translateY(2px);transform-origin:50% 0%;transition:opacity .42s ease calc(.06s + var(--hero-idx,0) * .05s),transform .42s ease}
+.camp-recruit.squad-left .camp-ally .camp-shadow{width:118%;height:14%;bottom:-3%;left:-4%;transform:skewX(-24deg);background:radial-gradient(ellipse,#06040bd8 0%,#0b071072 48%,transparent 76%);filter:blur(2px)}
+.camp-recruit.squad-left .camp-ally .camp-body{transform-origin:50% 98%;transform:rotateX(calc(var(--book-tilt,8.5deg) * -1));transition:transform .74s cubic-bezier(.18,1.24,.34,1) calc(.08s + var(--hero-idx,0) * .055s),opacity .36s ease calc(.08s + var(--hero-idx,0) * .055s);animation:hero-camp-idle 4.2s ease-in-out calc(var(--hero-idx,0) * -.7s) infinite}
+.camp-recruit.squad-left .camp-book.book-is-folded .camp-ally .camp-body{transform:rotateX(84deg) scaleY(.1);opacity:0;animation:none}
+.camp-recruit.squad-left .camp-book.book-is-folded .camp-ally .camp-tab{opacity:0;transform:rotateX(72deg) scaleX(.5)}
+.camp-recruit.squad-left .camp-book.book-is-folded .camp-ally .camp-tag{opacity:0;transform:translate(-50%,6px)}
+.camp-recruit.squad-left .camp-ally .camp-tag{transition:opacity .38s ease .28s,transform .38s ease .28s}
+.camp-recruit.squad-left .camp-ally .camp-tag strong{font-size:clamp(10px,1.12cqw,15px);padding:1px 7px;border-radius:999px;background:#161113c8;border:1px solid #c59b5c78;color:#ffebb8;opacity:1;box-shadow:0 2px 5px #050308a8}
 .camp-recruit.squad-left .camp-ally:nth-child(2n) .camp-body>img{transform:none}
-.camp-recruit.squad-left .camp-ally .camp-body>img{filter:sepia(.1) drop-shadow(2px 0 5px #ffa65770) drop-shadow(0 4px 3px #120c0ec4)}
+.camp-recruit.squad-left .camp-ally .camp-body>img{filter:sepia(.07) drop-shadow(2px 0 0 #efe0be90) drop-shadow(-1px 0 0 #bfa27380) drop-shadow(3px 0 6px #ffad5c66) drop-shadow(0 7px 6px #0c080ad8);transition:filter .22s ease}
+.camp-recruit.squad-left .camp-ally:hover .camp-body>img{filter:brightness(1.09) drop-shadow(2px 0 0 #fff0c8c0) drop-shadow(0 0 11px #ffd886b8) drop-shadow(0 8px 7px #0a0709e0)}
+.camp-recruit.squad-left .camp-ally.is-hero-reacting .camp-body{animation:diorama-talk .44s cubic-bezier(.22,1.34,.36,1),hero-camp-idle 4.2s ease-in-out .44s infinite}
+.camp-recruit.squad-left .camp-book[data-hover-stance="risk"] .camp-ally .camp-body{transform:rotateX(calc(var(--book-tilt,8.5deg) * -1)) translateX(8px) rotate(2.8deg);transition-delay:0s;transition-duration:.24s}
+.camp-recruit.squad-left .camp-book[data-hover-stance="risk"] .camp-ally .camp-body>img{filter:drop-shadow(2px 0 0 #f6d5a2a8) drop-shadow(3px 0 9px #ff7b4a95) drop-shadow(0 7px 6px #0c080ad8)}
+.camp-recruit.squad-left .camp-book[data-hover-stance="deal"] .camp-ally.is-lead .camp-body{transform:rotateX(calc(var(--book-tilt,8.5deg) * -1)) translateX(13px) scale(1.05);transition-delay:0s;transition-duration:.24s}
+.camp-recruit.squad-left .camp-book[data-hover-stance="safe"] .camp-ally .camp-body{transform:rotateX(calc(var(--book-tilt,8.5deg) * -1)) translateY(-3px);transition-delay:0s;transition-duration:.24s}
+.hero-emote{position:absolute;left:50%;top:-14%;transform:translate(-50%,-100%);z-index:160;white-space:nowrap;padding:4px 9px;border-radius:10px;border:1.5px solid #8f6938;background:linear-gradient(155deg,#f8ecd0,#e5ce9c);color:#2d1507;font:700 clamp(10px,1.02cqw,13px)/1.2 Georgia,"Songti SC",serif;box-shadow:0 5px 12px #060301b8;pointer-events:none;animation:emote-pop 1.9s ease forwards}
+.hero-emote::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:#e5ce9c;border-right:1.5px solid #8f6938;border-bottom:1.5px solid #8f6938;transform:translateX(-50%) rotate(45deg)}
 
-/* Right-page 3D pop-up diorama stage. */
-.event-diorama{position:absolute;inset:0;z-index:42;pointer-events:none;perspective:1800px;transform-style:preserve-3d;overflow:visible}
-.diorama-piece{position:absolute;left:var(--dx,72%);top:var(--dy,73%);height:var(--dh,48%);z-index:var(--dz,40);transform:translate(-50%,-100%);perspective:1400px;transform-style:preserve-3d}
-.diorama-shadow{position:absolute;left:6%;right:6%;bottom:-1.5%;height:11%;border-radius:50%;background:radial-gradient(ellipse,#09070eb8 0%,#0b091252 48%,transparent 75%);transition:opacity .48s ease var(--ddelay,0s),transform .48s ease var(--ddelay,0s)}
-.diorama-fold{display:block;position:relative;height:100%;transform-origin:50% 98%;transition:transform .76s cubic-bezier(.18,1.24,.34,1) var(--ddelay,0s),opacity .36s ease var(--ddelay,0s)}
-.diorama-fold img,.diorama-fold .diorama-cutout-svg{display:block;height:100%;width:auto;max-width:none;object-fit:contain;filter:drop-shadow(-2px 6px 6px #07060cb0)}
-.diorama-npc .diorama-fold img,.diorama-npc .diorama-fold .diorama-cutout-svg{filter:drop-shadow(-3px 0 6px #ffad5c4a) drop-shadow(0 6px 7px #07060cc8)}
+/* Right-page 3D pop-up diorama stage with upright counter-tilted cardstock standees, physical paper slots & discoverable hotspots. */
+.event-diorama{position:absolute;inset:0;z-index:42;pointer-events:none;transform-style:preserve-3d;overflow:visible}
+.diorama-piece{position:absolute;left:var(--dx,72%);top:var(--dy,73%);height:var(--dh,48%);z-index:var(--dz,40);transform-origin:50% 100%;transform:translate(calc(-50% + var(--px,0) * var(--pdepth,1) * -10px),calc(-100% + var(--py,0) * var(--pdepth,1) * -3.5px)) translateZ(calc(var(--pdepth,1) * 18px));transform-style:preserve-3d}
+.diorama-piece.is-interactive{pointer-events:auto;cursor:pointer}
+.diorama-piece.is-interactive:hover .diorama-fold img{filter:brightness(1.08) drop-shadow(-2px 0 0 #fff1ccbb) drop-shadow(0 0 13px #ffd88699) drop-shadow(0 9px 9px #07050cd8)}
+.diorama-piece.is-interactive:hover .diorama-hotspot-ring{opacity:1;transform:translateX(-50%) scale(1.08)}
+.diorama-piece.is-interactive:hover .diorama-inspect-badge{opacity:1;transform:translate(-50%,2px) translateZ(34px) scale(1.06);border-color:#ffe39e;background:linear-gradient(155deg,#fff6df,#ebd29b)}
+.diorama-hotspot-ring{position:absolute;left:50%;bottom:-3.5%;width:72%;min-width:68px;max-width:136px;height:22px;transform:translateX(-50%);border-radius:50%;border:1.5px solid #ffd982cc;box-shadow:0 0 16px #ffb84088,inset 0 0 10px #ffe69c55;opacity:.62;pointer-events:none;transition:opacity .24s ease,transform .28s ease;animation:hotspot-pulse 2.2s ease-in-out infinite}
+.diorama-inspect-badge{position:absolute;left:50%;bottom:-6.5%;transform:translate(-50%,6px) translateZ(32px);z-index:18;white-space:nowrap;padding:2px 10px;border-radius:999px;border:1.2px solid #b58742;background:linear-gradient(155deg,#f8ecd0f5,#e2c58ef2);color:#3a1d09;font:700 clamp(10px,.98cqw,12.5px)/1.3 system-ui,"Noto Sans SC",sans-serif;letter-spacing:.04em;box-shadow:0 4px 10px #060301c4;pointer-events:none;opacity:.94;transition:opacity .25s ease,transform .25s ease,background .2s ease,border-color .2s ease;animation:badge-float 2.8s ease-in-out infinite}
+.diorama-piece.has-interacted .diorama-inspect-badge{opacity:.52;animation:none}
+.diorama-inspect-badge.is-merchant{bottom:4px;transform:translate(-50%,0);opacity:.9;animation:none}
+.shop-merchant-standee:hover .diorama-inspect-badge.is-merchant{opacity:1;transform:translate(-50%,-3px) scale(1.05)}
+.diorama-tab{position:absolute;left:14%;right:14%;bottom:-1.5%;height:9px;border-radius:2px 2px 4px 4px;background:linear-gradient(180deg,#25170dcc 0%,#f2e3bf 30%,#c8ad7c 100%);border:1px solid #593b2199;box-shadow:0 3px 6px #06040ab8,0 1px 0 #fff6dc66 inset;transform:rotateX(70deg) translateY(2px);transform-origin:50% 0%;opacity:.92;transition:opacity .45s ease var(--ddelay,0s),transform .45s ease var(--ddelay,0s)}
+.diorama-shadow{position:absolute;left:2%;right:-4%;bottom:-3%;height:14%;border-radius:50%;transform:skewX(22deg);background:radial-gradient(ellipse,#06040cd8 0%,#0b091268 48%,transparent 76%);filter:blur(2px);transition:opacity .48s ease var(--ddelay,0s),transform .48s ease var(--ddelay,0s)}
+.diorama-fold{display:block;position:relative;height:100%;transform-origin:50% 98%;transform:rotateX(calc(var(--book-tilt,8.5deg) * -1));transition:transform .78s cubic-bezier(.18,1.24,.34,1) var(--ddelay,0s),opacity .36s ease var(--ddelay,0s)}
+.diorama-fold img,.diorama-fold .diorama-cutout-svg{display:block;height:100%;width:auto;max-width:none;object-fit:contain;filter:drop-shadow(-2px 0 0 #efe0be88) drop-shadow(1px 0 0 #b89b6e70) drop-shadow(-2px 7px 7px #07060cc0)}
+.diorama-npc .diorama-fold img,.diorama-npc .diorama-fold .diorama-cutout-svg{filter:drop-shadow(-2px 0 0 #f2e4c298) drop-shadow(1px 0 0 #b89b6e78) drop-shadow(-3px 0 6px #ffad5c52) drop-shadow(0 7px 8px #07060cd0)}
 .diorama-prop-body,.diorama-actor{display:block;position:relative;height:100%;transform-origin:50% 97%;transition:transform .28s cubic-bezier(.22,1.15,.36,1)}
 .diorama-actor{animation:diorama-breathe 4.4s ease-in-out infinite}
 .diorama-prop.has-motion-breathe .diorama-prop-body{animation:diorama-breathe 5s ease-in-out infinite}
@@ -34,8 +76,8 @@
 .bell-body{transform-origin:140px 108px;animation:bell-swing 4.6s ease-in-out infinite}
 .courier-wing-torn{transform-origin:152px 136px;animation:wing-flutter 3.4s ease-in-out infinite}
 .armory-curse{animation:curse-pulse 2.4s ease-in-out infinite alternate}
-.event-diorama.is-folded .diorama-fold{transform:rotateX(82deg) scaleY(.14);opacity:0}
-.event-diorama.is-folded .diorama-shadow{opacity:0;transform:scale(.6)}
+.event-diorama.is-folded .diorama-fold{transform:rotateX(84deg) scaleY(.12);opacity:0}
+.event-diorama.is-folded .diorama-shadow,.event-diorama.is-folded .diorama-tab{opacity:0;transform:scale(.6)}
 .event-diorama.is-folded .diorama-bubble{opacity:0;transform:translateY(10px) rotate(.4deg)}
 
 /* Dynamic lantern glows, interactive item auras & event-specific particles. */
@@ -83,8 +125,9 @@
 .diorama-emblem-rim .economy-icon{font-size:clamp(30px,4.4cqw,56px);filter:drop-shadow(0 3px 6px #0009)}
 .diorama-emblem-rim strong{font-size:clamp(13px,1.5cqw,20px);letter-spacing:.04em;color:#ffe6ad;text-shadow:0 2px 3px #000}
 
-/* Book-integrated parchment dialogue bubble on upper-right page. */
-.diorama-bubble{position:absolute;left:47.5%;top:4.5%;width:38%;max-width:420px;z-index:88;box-sizing:border-box;padding:clamp(7px,1.05cqh,12px) clamp(11px,1.35cqw,18px);border-radius:4px 7px 6px 5px;border:1.5px solid #8f6938;outline:1px solid #7d592b5c;outline-offset:-4px;background:linear-gradient(155deg,#f6e8c8 0%,#e6d09f 58%,#cfa96e 100%);box-shadow:inset 0 0 20px #8c63303d,4px 10px 20px #060301bd;color:#2e1708;font-family:Georgia,"Noto Serif CJK SC","Songti SC",serif;transition:opacity .48s ease .18s,transform .52s cubic-bezier(.18,1.18,.34,1) .18s}
+/* Book-integrated parchment dialogue bubble on upper-right page with gentle foreground parallax. */
+.diorama-bubble{position:absolute;left:47.5%;top:4.5%;width:38%;max-width:420px;z-index:88;box-sizing:border-box;padding:clamp(7px,1.05cqh,12px) clamp(11px,1.35cqw,18px);border-radius:4px 7px 6px 5px;border:1.5px solid #8f6938;outline:1px solid #7d592b5c;outline-offset:-4px;background:linear-gradient(155deg,#f6e8c8 0%,#e6d09f 58%,#cfa96e 100%);box-shadow:inset 0 0 20px #8c63303d,4px 12px 24px #060301c4;color:#2e1708;font-family:Georgia,"Noto Serif CJK SC","Songti SC",serif;transform:translate(calc(var(--px,0) * -12px),calc(var(--py,0) * -4.5px)) translateZ(34px);transition:opacity .48s ease .18s,transform .24s ease-out,border-color .22s ease}
+.diorama-bubble.is-updating{animation:bubble-flash .34s ease-out}
 .diorama-bubble.has-npc::after{content:"";position:absolute;left:28%;bottom:-8px;width:14px;height:14px;background:#d6b47a;border-right:1.5px solid #8f6938;border-bottom:1.5px solid #8f6938;transform:rotate(45deg);box-shadow:3px 3px 6px #08040255}
 .diorama-wax{position:absolute;left:-10px;top:-10px;width:24px;height:24px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 32%,#db4839,#961c17 62%,#520b09);border:1.5px solid #ee957c88;box-shadow:0 3px 7px #070301b8,inset 0 0 0 3px transparent,inset 0 0 0 4px #5e110e85,inset 0 2px 3px #ffa48e55}
 .diorama-wax.is-inline{position:relative;left:auto;top:auto;flex:none;width:26px;height:26px}
@@ -93,14 +136,22 @@
 .diorama-bubble-head h2{margin:0;font-size:clamp(15px,1.75cqw,24px);font-weight:700;color:#2b1306;text-shadow:0 1px 0 #fff4d880}
 .diorama-bubble-copy{margin:0;padding-left:8px;font-size:clamp(11px,1.16cqw,15px);line-height:1.45;color:#3d2210;text-wrap:pretty}
 
-/* Bottom book-integrated parchment bookmark choice strip (never obscures the open diorama!). */
+/* Bottom book-integrated ornate parchment bookmark choice cards with embossed medallions & sheen. */
 .event-panel{position:absolute;z-index:104;box-sizing:border-box;font-family:Georgia,"Noto Serif CJK SC","Songti SC",serif;color:#f7e3b3}
-.event-story-panel{left:9%;right:9%;top:auto;bottom:3.2%;width:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;display:block}
-.event-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:clamp(8px,1.1cqw,16px);align-items:stretch}
-.event-choice{position:relative;width:100%;display:grid;grid-template-rows:auto auto;align-content:center;gap:5px;box-sizing:border-box;text-align:left;padding:clamp(8px,1.1cqh,13px) clamp(11px,1.3cqw,18px) clamp(8px,1.1cqh,13px) clamp(16px,1.8cqw,24px);border:1.5px solid #8f6938;border-radius:4px 7px 6px 5px;color:#2f1708;background:linear-gradient(155deg,#f7ead0 0%,#e6cf9f 58%,#cca86c 100%);box-shadow:inset 0 0 0 2px #7c582928,inset 0 0 18px #8c63302f,0 7px 16px #070301bf;font-family:inherit;line-height:1.25;cursor:pointer;min-height:clamp(54px,9cqh,76px);transform:rotate(var(--card-tilt,0deg));transition:transform .2s cubic-bezier(.2,1.25,.35,1),box-shadow .2s ease,border-color .2s ease,filter .2s ease;touch-action:manipulation}
-.event-choice::before{content:"";position:absolute;left:7px;top:50%;width:6px;height:6px;border-radius:50%;transform:translateY(-50%);background:radial-gradient(circle at 35% 35%,#ffebb0,#a67632);border:1px solid #694518;box-shadow:0 1px 2px #26140870}
-.event-choice strong{font-size:clamp(13px,1.32cqw,18px);font-weight:700;line-height:1.2;color:#2a1306}
-.event-choice:hover:not(:disabled),.event-choice:focus-visible{transform:translateY(-6px) rotate(0deg);border-color:#ffdf95;background:linear-gradient(155deg,#fff5dc 0%,#f0dcaf 62%,#dbb778 100%);box-shadow:inset 0 0 0 2px #a67b3b40,0 0 0 2px #f5cf7b80,0 12px 22px #050201d4;outline:none;z-index:3}
+.event-story-panel{left:8.5%;right:8.5%;top:auto;bottom:2.8%;width:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;display:block}
+.event-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:clamp(8px,1.15cqw,16px);align-items:stretch}
+.event-choice{position:relative;overflow:hidden;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(8px,1cqw,13px);box-sizing:border-box;text-align:left;padding:clamp(8px,1.1cqh,12px) clamp(10px,1.2cqw,16px);border:1.5px solid #8f6938;outline:1px solid #8a643448;outline-offset:-4px;border-radius:5px 8px 7px 5px;color:#2f1708;background:linear-gradient(155deg,#f8ecd1 0%,#e6cf9f 58%,#cba568 100%);box-shadow:inset 0 0 18px #8c633032,0 8px 18px #070301c8;font-family:inherit;line-height:1.25;cursor:pointer;min-height:clamp(58px,9.6cqh,80px);transform:rotate(var(--card-tilt,0deg));transition:transform .22s cubic-bezier(.2,1.28,.35,1),box-shadow .22s ease,border-color .22s ease,filter .22s ease;touch-action:manipulation}
+.event-choice::after{content:"";position:absolute;inset:-40% auto -40% -70%;width:55%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,#fff8e258,transparent);pointer-events:none;transition:left .48s ease}
+.event-choice:hover:not(:disabled)::after{left:125%}
+.choice-emblem{width:clamp(30px,3.2cqw,42px);height:clamp(30px,3.2cqw,42px);border-radius:50%;display:grid;place-items:center;flex:none;font-size:clamp(14px,1.65cqw,21px);color:#fff2cc;border:1.5px solid #e7c278;box-shadow:0 3px 6px #180c057a,inset 0 1px 2px #fff2cc55;background:radial-gradient(circle at 35% 30%,#6e5435,#362619 78%)}
+.choice-emblem.is-risk{background:radial-gradient(circle at 35% 30%,#b83c32,#5d1614 80%);border-color:#eb9b7e}
+.choice-emblem.is-deal{background:radial-gradient(circle at 35% 30%,#c8933c,#694315 80%);border-color:#ffe39a}
+.choice-emblem.is-safe{background:radial-gradient(circle at 35% 30%,#3d6c53,#1f3a2c 80%);border-color:#b2d7a9}
+.choice-main{display:grid;gap:4px;min-width:0}
+.choice-arrow{font:700 clamp(18px,2cqw,26px)/1 Georgia,serif;color:#8a6232;opacity:.65;transition:transform .2s ease,opacity .2s ease,color .2s ease}
+.event-choice:hover:not(:disabled) .choice-arrow{transform:translateX(3px);opacity:1;color:#5e3510}
+.event-choice strong{font-size:clamp(13px,1.35cqw,18px);font-weight:700;line-height:1.2;color:#2a1306}
+.event-choice:hover:not(:disabled),.event-choice:focus-visible{transform:translateY(-7px) rotate(0deg) scale(1.015);border-color:#ffe29b;background:linear-gradient(155deg,#fff6df 0%,#f1ddb2 62%,#dbb778 100%);box-shadow:inset 0 0 0 2px #a67b3b40,0 0 0 2px #f5cf7b88,0 14px 24px #050201dc;outline:none;z-index:3}
 .event-choice:disabled{opacity:.62;filter:saturate(.55);cursor:not-allowed;transform:none}
 .event-choice small{font:700 clamp(10px,.95cqw,12px)/1.2 system-ui,sans-serif;color:#8a231c}
 .event-tags{display:flex;gap:4px;flex-wrap:wrap}
@@ -133,6 +184,35 @@
 @keyframes diorama-dust{0%{opacity:0;transform:translate(14px,-16px) scale(.8)}25%{opacity:.75}100%{opacity:0;transform:translate(-28px,26px) scale(1.15)}}
 @keyframes diorama-feather{0%{opacity:0;transform:translate(8px,-18px) rotate(-12deg)}30%{opacity:.85}70%{transform:translate(-14px,6px) rotate(18deg);opacity:.7}100%{opacity:0;transform:translate(-4px,24px) rotate(-8deg)}}
 @keyframes diorama-burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}30%{opacity:.95}100%{opacity:0;transform:translate(-50%,-50%) scale(1.65)}}
+@keyframes hero-camp-idle{0%,100%{transform:rotateX(calc(var(--book-tilt,8.5deg) * -1)) translateY(0) scaleY(1)}50%{transform:rotateX(calc(var(--book-tilt,8.5deg) * -1)) translateY(-2px) scaleY(1.012)}}
+@keyframes emote-pop{0%{opacity:0;transform:translate(-50%,-70%) scale(.75)}14%{opacity:1;transform:translate(-50%,-105%) scale(1.04)}24%{transform:translate(-50%,-100%) scale(1)}82%{opacity:1;transform:translate(-50%,-106%) scale(1)}100%{opacity:0;transform:translate(-50%,-125%) scale(.92)}}
+@keyframes hotspot-pulse{0%,100%{opacity:.46;box-shadow:0 0 10px #ffc05066,inset 0 0 8px #ffe49c40}50%{opacity:.88;box-shadow:0 0 22px #ffd474cc,inset 0 0 14px #fff0b878}}
+@keyframes badge-float{0%,100%{transform:translate(-50%,7px) translateZ(32px)}50%{transform:translate(-50%,3px) translateZ(32px)}}
+@keyframes bubble-flash{0%{box-shadow:inset 0 0 20px #8c63303d,0 0 0 2px #ffe49ec0,4px 12px 24px #060301c4}100%{box-shadow:inset 0 0 20px #8c63303d,4px 12px 24px #060301c4}}
+@keyframes book-impact{0%,100%{transform:rotateX(var(--book-tilt,8.5deg)) translate3d(0,0,0)}18%{transform:rotateX(var(--book-tilt,8.5deg)) translate3d(-7px,3px,0)}38%{transform:rotateX(var(--book-tilt,8.5deg)) translate3d(6px,-3px,0)}58%{transform:rotateX(var(--book-tilt,8.5deg)) translate3d(-4px,2px,0)}78%{transform:rotateX(var(--book-tilt,8.5deg)) translate3d(3px,-1px,0)}}
+@keyframes vfx-coin-arc{0%{left:var(--sx);top:var(--sy);opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(0deg)}15%{opacity:1;transform:translate(-50%,-140%) scale(1.15) rotate(120deg)}65%{opacity:1;transform:translate(-50%,-210%) scale(1.05) rotate(360deg)}100%{left:var(--ex);top:var(--ey);opacity:0;transform:translate(-50%,-50%) scale(.7) rotate(540deg)}}
+@keyframes vfx-heal-wave{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}35%{opacity:.85}100%{opacity:0;transform:translate(-50%,-50%) scale(1.45)}}
+@keyframes vfx-spark-rise{0%{opacity:0;transform:translate(-50%,8px) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-48px) scale(1.25)}}
+@keyframes vfx-bell-ring{0%{opacity:.95;transform:translate(-50%,-50%) scale(.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.8)}}
+@keyframes vfx-impact{0%{opacity:0}25%{opacity:.7}100%{opacity:0}}
+@keyframes vfx-page-rise{0%{opacity:0;transform:translate(-50%,-30%) scale(.5) rotate(-14deg)}35%{opacity:1;transform:translate(-50%,-80%) scale(1.35) rotate(8deg)}100%{opacity:0;transform:translate(-50%,-160%) scale(1.6) rotate(18deg)}}
+@keyframes stamp-slam{0%{opacity:0;transform:rotate(-16deg) scale(2.1)}65%{opacity:1;transform:rotate(-9deg) scale(.92)}100%{opacity:1;transform:rotate(-9deg) scale(1)}}
+
+/* Theatrical on-book resolution & inspection VFX layer. */
+.book-vfx-layer{position:absolute;inset:0;z-index:118;pointer-events:none;overflow:visible}
+.vfx-coin{position:absolute;font-style:normal;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;font-size:12px;color:#8e541b;background:radial-gradient(circle at 30% 25%,#fff7cd,#f8ca62 45%,#b47824 90%);border:1.5px solid #fff0b4;box-shadow:0 0 12px #ffc858d0;animation:vfx-coin-arc .88s cubic-bezier(.25,.75,.35,1) var(--vd,0s) both}
+.vfx-heal-wave{position:absolute;left:28%;top:64%;width:36%;aspect-ratio:1;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,#d8ffe0d0 0%,#6fe29870 40%,transparent 74%);animation:vfx-heal-wave .95s ease-out both}
+.vfx-spark{position:absolute;left:var(--sx);top:var(--sy);font-style:normal;font-size:17px;animation:vfx-spark-rise .92s ease-out var(--vd,0s) both}
+.vfx-spark.is-heal{color:#c9ffd8;text-shadow:0 0 10px #5ae88a}
+.vfx-spark.is-gold{color:#fff3bd;text-shadow:0 0 10px #ffc954}
+.vfx-spark.is-ember{color:#ffe4a8;text-shadow:0 0 10px #ff7b29}
+.vfx-spark.is-violet{color:#f4d4ff;text-shadow:0 0 10px #b76eff}
+.vfx-spark.is-moon{color:#e6f6ff;text-shadow:0 0 10px #7ec8ff}
+.vfx-spark.is-dust{font-size:11px;color:#cfc2a8;text-shadow:0 2px 4px #1d1610}
+.vfx-bell-ring{position:absolute;left:var(--sx);top:var(--sy);width:110px;height:110px;border-radius:50%;border:2.5px solid #f7d98acc;box-shadow:0 0 16px #ffd47488,inset 0 0 12px #fff2c455;animation:vfx-bell-ring .95s ease-out var(--vd,0s) both}
+.vfx-impact-flash{position:absolute;inset:4% 50% 13% 8%;border-radius:8px;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 60%,#ff695285,transparent 72%);animation:vfx-impact .55s ease-out both}
+.vfx-reward-page{position:absolute;left:66%;top:56%;font-size:36px;color:#fff2bd;text-shadow:0 0 18px #ffd064,0 0 32px #8fd2ff;animation:vfx-page-rise 1s ease-out both}
+.shop-stamp.stamp-slam{animation:stamp-slam .34s cubic-bezier(.2,1.25,.35,1) both}
 
 /* Book-integrated 3D pop-up Caravan Shop diorama & translucent timber counter shelves. */
 .economy-shop .camp-fire,.economy-shop .camp-members,.economy-shop .camp-crew-label,.economy-shop .camp-spotlight{display:none}
@@ -166,7 +246,8 @@
 .shop-item.is-sold,.shop-item.is-empty{filter:saturate(.45);opacity:.53;cursor:not-allowed}
 .shop-stamp{position:absolute;z-index:3;left:5%;right:5%;top:42%;transform:rotate(-9deg);border:2px double #a32f26;color:#9b2721;background:#ead1afa8;font-size:clamp(14px,2cqw,29px);font-weight:700;text-align:center;padding:3px}
 .shop-merchant{align-self:stretch;display:grid;grid-template-columns:minmax(78px,.78fr) minmax(0,1.22fr);align-items:end;gap:clamp(6px,1cqw,12px);padding:0;border:0;background:transparent;overflow:visible;min-height:0}
-.shop-merchant-standee{position:relative;height:100%;min-height:0;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 96%;animation:diorama-breathe 4.4s ease-in-out infinite}
+.shop-merchant-standee{position:relative;height:100%;min-height:0;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 96%;animation:diorama-breathe 4.4s ease-in-out infinite}
+.shop-merchant-standee:hover img{filter:brightness(1.07) drop-shadow(0 0 10px #ffd88688) drop-shadow(0 6px 8px #070403cc)}
 .shop-merchant-standee.is-talking{animation:diorama-talk .46s cubic-bezier(.22,1.3,.36,1),diorama-breathe 4.4s ease-in-out .46s infinite}
 .shop-merchant-standee img{max-height:112%;max-width:100%;width:auto;object-fit:contain;object-position:bottom center;filter:drop-shadow(0 6px 8px #070403cc)}
 .shop-merchant-note{position:relative;align-self:center;padding:clamp(8px,1.1cqh,14px) clamp(10px,1.2cqw,16px);border-radius:4px 7px 6px 5px;border:1.5px solid #8f6938;outline:1px solid #7d592b55;outline-offset:-4px;background:linear-gradient(155deg,#f6e8c8 0%,#e5ce9d 58%,#cda76b 100%);box-shadow:inset 0 0 18px #8c633036,4px 8px 18px #060301b8;color:#2f1708}
@@ -207,15 +288,24 @@ body.has-resource-hud .build-popover[data-mode="economy"]{width:min(330px,calc(1
  #app .economy-story .camp-book{height:620px;min-height:620px}
  #app .economy-shop .camp-book{height:760px;min-height:760px}
  .economy-event .camp-callout{display:none}
- .camp-recruit.squad-left .camp-fire{left:49%;top:51.5%;width:15cqw}
+ .camp-recruit.squad-left .camp-book{--camp-tall:clamp(74px,15.8cqh,104px);--book-tilt:0deg}
+ .economy-event .camp-book{transform:none;overflow:hidden}
+ .camp-recruit.squad-left .camp-ally{transform:translate(-50%,-100%) scale(var(--camp-approach,1))}
+ .diorama-piece{transform:translate(-50%,-100%)}
+ .diorama-bubble{transform:none}
+ .diorama-inspect-badge{font-size:9px;padding:1px 6px;bottom:-5%;transform:translate(-50%,4px);animation:none}
+ .camp-recruit.squad-left .camp-tab,.diorama-tab{height:5px}
+ .camp-recruit.squad-left .camp-fire{left:50%;top:53%;width:15cqw}
  .camp-recruit.squad-left .camp-crew-label{left:29%;top:22%;font-size:9px}
+ .choice-emblem{width:28px;height:28px;font-size:13px}
+ .choice-arrow{font-size:16px}
  .diorama-piece{top:53%;height:31%}
  .diorama-npc{left:67%;top:55.5%;height:31%}
  .diorama-prop{left:82%;top:54%;height:32%}
  .diorama-bubble{left:108px;right:10px;width:auto;top:2.5%;max-width:none;padding:7px 10px}
  .diorama-bubble.has-npc::after{left:62%}
  .diorama-bubble-head h2{font-size:15px}.diorama-bubble-copy{font-size:11px;line-height:1.34}
- .event-story-panel{left:4%;right:4%;top:auto;bottom:3%;width:auto;max-height:42%;padding:0}
+ .event-story-panel{left:108px;right:8px;top:auto;bottom:3%;width:auto;max-height:42%;padding:0}
  .event-options{grid-template-columns:1fr;gap:6px}
  .event-choice{padding:7px 10px 7px 18px;gap:3px;min-height:44px;transform:none}
  .event-choice strong{font-size:13px}.event-tag{font-size:10px}
@@ -252,7 +342,7 @@ body.has-resource-hud .build-popover[data-mode="economy"]{width:min(330px,calc(1
  .shop-footer .economy-next{min-height:27px;padding:3px 8px;font-size:11px}.shop-footer>span{font-size:11px}
  .economy-loot{margin:2px auto;font-size:11px;max-width:60%}
 }
-@media(prefers-reduced-motion:reduce){.shop-denied,.resource-trigger,.resource-delta,.diorama-actor,.diorama-prop-body,.shop-merchant-standee,.diorama-light,.diorama-aura,.diorama-mote,.bell-body,.courier-wing-torn,.armory-curse,.event-diorama.is-resolved .diorama-burst,.diorama-burst{animation:none}.resource-delta,.diorama-particles{display:none}.shop-item,.diorama-fold,.diorama-bubble,.diorama-shadow,.event-choice{transition:none}}
+@media(prefers-reduced-motion:reduce){.economy-event .camp-book,.camp-recruit.squad-left .camp-ally,.diorama-piece,.diorama-bubble{transform:none!important}.shop-denied,.resource-trigger,.resource-delta,.diorama-actor,.diorama-prop-body,.shop-merchant-standee,.diorama-light,.diorama-aura,.diorama-mote,.bell-body,.courier-wing-torn,.armory-curse,.event-diorama.is-resolved .diorama-burst,.diorama-burst,.camp-recruit.squad-left .camp-ally .camp-body,.diorama-hotspot-ring,.diorama-inspect-badge,.diorama-bubble.is-updating,.vfx-coin,.vfx-heal-wave,.vfx-spark,.vfx-bell-ring,.vfx-impact-flash,.vfx-reward-page,.shop-stamp.stamp-slam{animation:none}.resource-delta,.diorama-particles,.book-vfx-layer{display:none}.shop-item,.diorama-fold,.diorama-bubble,.diorama-shadow,.event-choice,.camp-recruit.squad-left .camp-ally .camp-body{transition:none}}
 
 
 .economy-icon{display:inline-grid;place-items:center}

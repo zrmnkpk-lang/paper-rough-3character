@@ -6,12 +6,12 @@ const PaperCampRecruit=(()=>{
   wide:{
    pick:[[26,57],[36.5,63],[47,70]],
    home:[[65,66],[81,64],[85,75],[66,81],[78,82]],
-   homeLeft:[[28,68],[19,63],[36,61],[16,70],[25,57]]
+   homeLeft:[[34.5,74.5,1.05],[19.5,74.5,1.02],[25.5,58.8,.90],[41.8,62.2,.89],[11.8,61.5,.86]]
   },
   narrow:{
    pick:[[23,49],[35,59],[46,69]],
    home:[[63,58],[80,57],[85,70],[63,79],[79,83]],
-   homeLeft:[[37,47],[46,43],[32,51],[43,52],[38,41]]
+   homeLeft:[[42.5,53.5,1],[31.5,53.5,.96],[37.5,43.5,.86],[46.5,45.5,.84],[28.5,44,.82]]
   }
  };
  const layout=()=>matchMedia('(max-width:620px) and (orientation:portrait)').matches?layouts.narrow:layouts.wide;
@@ -35,16 +35,17 @@ const PaperCampRecruit=(()=>{
   node.dataset.walking='yes';
  }
  const geom=(x,y,s=1)=>'--camp-x:'+x+'%;--camp-y:'+y+'%;--camp-scale:'+s+';--camp-depth:'+Math.round(y);
- const factor=id=>id==='blossom'?.67:({paladin:1.07,nightwatch:1.06,axeman:1.08,alchemist:.90,tinkerer:.92})[id]||1;
+ const factor=id=>id==='blossom'?.74:({paladin:1.07,nightwatch:1.06,axeman:1.08,alchemist:.90,tinkerer:.92})[id]||1;
  const tr=(k,p)=>typeof PaperI18n!=='undefined'?PaperI18n.t(k,p):k;
  const locHero=(id,h)=>typeof PaperI18n!=='undefined'?PaperI18n.hero(id,h):h;
- function figure(id,rawH,slot,{candidate=false,lead=false}={}){
+ function figure(id,rawH,slot,{candidate=false,lead=false,index=0}={}){
   const h=locHero(id,rawH);
-  const [x,y]=slot,n=esc(h.title),role=esc(h.role),name=esc(h.name),key=esc(id);
-  const art='<span class="camp-body" aria-hidden="true"><span class="camp-shadow"></span><img draggable="false" decoding="async" alt="" src="assets/heroes/'+key+'-idle.webp?e1"><span class="camp-walk"></span></span>';
+  const [x,y,depthScale=1]=slot,n=esc(h.title),role=esc(h.role),name=esc(h.name),key=esc(id);
+  const s=+(factor(id)*depthScale).toFixed(3);
+  const art='<span class="camp-tab" aria-hidden="true"></span><span class="camp-body" aria-hidden="true"><span class="camp-shadow"></span><img draggable="false" decoding="async" alt="" src="assets/heroes/'+key+'-idle.webp?e1"><span class="camp-walk"></span></span>';
   const label='<span class="camp-tag"><strong>'+(lead?'✦ ':'')+n+'</strong>'+(candidate?'<small>'+role+'</small>':'')+'</span>';
-  if(candidate)return '<button type="button" class="camp-person camp-candidate" data-cmd="join:'+key+'" data-camp-hero="'+key+'" style="'+geom(x,y,factor(id))+'" aria-label="'+esc(tr('campInviteAria',{title:h.title,name:h.name,role:h.role}))+'">'+art+label+'</button>';
-  return '<div class="camp-person camp-ally" data-camp-member="'+key+'" style="'+geom(x,y,factor(id))+'" aria-label="'+n+'">'+art+label+'</div>';
+  if(candidate)return '<button type="button" class="camp-person camp-candidate" data-cmd="join:'+key+'" data-camp-hero="'+key+'" style="'+geom(x,y,s)+'" aria-label="'+esc(tr('campInviteAria',{title:h.title,name:h.name,role:h.role}))+'">'+art+label+'</button>';
+  return '<div class="camp-person camp-ally'+(lead?' is-lead':'')+(index<2?' is-front':' is-back')+'" data-camp-member="'+key+'" style="'+geom(x,y,s)+';--hero-idx:'+index+';--pdepth:'+(index<2?1.25:.72)+'" aria-label="'+n+'">'+art+label+'</div>';
  }
  const rocks='<svg class="camp-logs" viewBox="0 0 126 67" aria-hidden="true"><defs><linearGradient id="campwood" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#a86437"/><stop offset=".48" stop-color="#723b28"/><stop offset="1" stop-color="#2c1b19"/></linearGradient><radialGradient id="campcoal"><stop stop-color="#f7ad55"/><stop offset=".38" stop-color="#933923"/><stop offset="1" stop-color="#3e2524"/></radialGradient></defs><ellipse cx="63" cy="48" rx="57" ry="14" fill="#171419" opacity=".59"/><path d="M14 48 24 41 35 43 36 50 26 56 11 53zM91 48 98 41 115 44 119 51 108 55 93 53zM36 54 48 48 59 51 64 57 53 61 39 60zM69 53 82 49 92 55 89 60 73 63 67 59z" fill="#64584d" stroke="#a38365" stroke-width="1.6"/><ellipse cx="62" cy="48" rx="32" ry="9" fill="url(#campcoal)"/><g fill="url(#campwood)" stroke="#3b2520" stroke-width="2.2"><path d="M32 49 81 27 95 33 91 42 46 57z"/><path d="M34 34 45 26 96 51 85 58 34 41z"/></g><g fill="none" stroke="#dc8d4c" opacity=".72" stroke-width="1.3"><path d="m40 36 39 19m3-23L46 49m40-15L65 43m-24-7 12 5"/><ellipse cx="86" cy="53" rx="6" ry="3.2"/><ellipse cx="43" cy="52" rx="4.7" ry="2.8"/></g></svg>';
  function fire(node,t){
@@ -67,7 +68,7 @@ const PaperCampRecruit=(()=>{
  function show(root,{header,party,offer,hero,late,lead,event,recruit=true,squadSide='right',sceneBackground=null,sceneForeground=null}){
   const names=offer.filter(id=>hero[id]);const lay=layout(),pickSlots=lay.pick,home=squadSide==='left'?lay.homeLeft:lay.home;
   const candidates=names.map((id,i)=>figure(id,hero[id],pickSlots[i]||pickSlots[2],{candidate:true})).join('');
-  const members=party.map((p,i)=>figure(p.id,hero[p.id],home[i]||home[home.length-1],{lead:p.id===lead})).join('');
+  const members=party.map((p,i)=>figure(p.id,hero[p.id],home[i]||home[home.length-1],{lead:p.id===lead,index:i})).join('');
   const theme=event?.theme||'default',props=sceneForeground||event?.foreground||['assets/popup-pine-left.webp','assets/popup-pine-right.webp'];
   const bg=sceneBackground||event?.background;
   // All coordinates are roots on the printed meadow, not a sky-layer baseline.

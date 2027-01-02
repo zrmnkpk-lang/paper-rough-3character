@@ -18,7 +18,12 @@ const PaperEventUI=(()=>{
   eventRewards:['事件赐福 · 第 {n} / {total} 次（{tier}）','Encounter blessing · {n} of {total} ({tier})'],
   hp:['全队生命','Party health'],benefit:['获得','Gained'],cost:['消耗','Spent'],goldFallback:['遗物已收齐，折算金币','Collection complete · compensation'],
   drop:['获得遗物','Relic acquired'],remaining:['剩余','Remaining'],continueHint:['每项抉择只能结算一次。','Each encounter choice can be resolved only once.'],
-  openShop:['购买可用赐福与遗物','Purchase blessings & relics'],choose:['作出抉择','Choose your path']
+  openShop:['购买可用赐福与遗物','Purchase blessings & relics'],choose:['作出抉择','Choose your path'],
+  talkBadge:['✦ 交谈','✦ Talk'],inspectBadge:['✦ 探查','✦ Inspect'],chatBadge:['✦ 攀谈','✦ Chat'],
+  campfireWarm:['「火旺起来了！」','“Nice and warm!”'],
+  shopHoverRelic:['「这件遗物可不常见，能一直陪你走到终章！」','“A rare curio—it’ll stay with you all the way to the finale!”'],
+  shopHoverRare:['「稀有残页！买下它绝对物超所值。」','“A rare blessed page! Worth every single coin.”'],
+  shopHoverPoor:['「手头差了点金币？先看看别的货色吧。」','“Short a few coins? Take a look at the other shelves.”']
  };
  function word(k,p={}){return (W[k]?.[en()?1:0]||k).replace(/\{(\w+)\}/g,(_,x)=>p[x]??'')}
  const goldIcon='<span class="economy-coin" aria-hidden="true">◆</span>';
@@ -127,14 +132,43 @@ const PaperEventUI=(()=>{
   if(item.svgArt&&dioramaSvgs[item.svgArt])return dioramaSvgs[item.svgArt];
   return '<img draggable="false" alt="'+esc(alt)+'" src="'+esc(item.src)+'">';
  }
+ const heroEmotes={
+  risk:[['「交给我来扛！」','“Leave it to me!”'],['「抓紧武器！」','“Grip your weapons!”'],['「赌一把又何妨？」','“Why not risk it?”'],['「小心应对！」','“Stay sharp!”']],
+  deal:[['「这买卖划算。」','“A fair bargain.”'],['「掏钱袋吧。」','“Open the coin purse.”'],['「这残页货真价实！」','“That page is the real deal!”']],
+  safe:[['「先稳妥些好。」','“Better play it safe.”'],['「烤烤火歇会儿。」','“Warm up by the fire.”'],['「保存体力要紧。」','“Save our strength.”']],
+  idle:[['「前面有情况…」','“Something ahead…”'],['「听听怎么说。」','“Let’s hear it out.”'],['「随时听候领队！」','“Ready on your lead!”'],['「书页还在发光呢。」','“The pages are glowing.”']]
+ };
+ const shopBanter=[
+  ['「都是跑遍三章才淘来的稀罕货，错过了可没这村！」','“Curios gathered across all three chapters—don’t miss out!”'],
+  ['「放心，戈多雷的秤从不缺斤少两，童叟无欺。」','“Godore’s scale is always honest—not a copper short.”'],
+  ['「战前多添一张残页，总比倒在首领门前强！」','“One more blessed page beats falling at the boss’s gate!”']
+ ];
+ function optionStance(opt){
+  const tags=opt?.previewTags||[];
+  if(tags.some(t=>t.kind==='chance'))return 'risk';
+  const eff=opt?.effects||[];
+  if(eff.some(e=>e.type==='randomBranch'||(e.type==='applyModifier'&&e.kind==='debuff')||(e.type==='partyHpPercent'&&e.percent<0)))return 'risk';
+  if(eff.some(e=>e.type==='deltaGold'&&Number(e.amount)<0))return 'deal';
+  return 'safe';
+ }
+ function choiceEmblem(opt){
+  const stance=optionStance(opt),eff=opt?.effects||[];
+  const sym=eff.some(e=>e.type==='grantRelic')?'✧':
+   eff.some(e=>e.type==='grantBlessings')?'✦':
+   eff.some(e=>e.type==='partyHpPercent'&&e.percent>0)?'♨':
+   stance==='risk'?'⚔':stance==='deal'?'⚖':'☾';
+  return '<span class="choice-emblem is-'+stance+'" aria-hidden="true">'+sym+'</span>';
+ }
  function renderDiorama(r,definition){
   const a=r.activeEvent,d=definition?.scene?.diorama,done=!!a.resolved;
   const title=loc(definition?.title)||word('story'),desc=loc(definition?.description);
   const bubbleText=done?loc(a.resultSummary?.text)||desc:desc;
   const speaker=d?.speaker?loc(d.speaker):title;
-  const propsHtml=(d?.props||[]).map(p=>
-   '<div class="diorama-piece diorama-prop'+(p.motion?' has-motion-'+esc(p.motion):'')+'" data-prop="'+esc(p.id)+'" style="--dx:'+p.x+'%;--dy:'+p.y+'%;--dh:'+p.h+'%;--dz:'+(p.z||30)+';--ddelay:'+(p.delay||0)+'s">'+
+  const propsHtml=(d?.props||[]).map((p,i)=>{
+   const focal=i===((d?.props?.length||1)-1)&&!d?.npc;
+   return '<div class="diorama-piece diorama-prop'+(p.motion?' has-motion-'+esc(p.motion):'')+(focal?' is-interactive':'')+'" data-prop="'+esc(p.id)+'" style="--dx:'+p.x+'%;--dy:'+p.y+'%;--dh:'+p.h+'%;--dz:'+(p.z||30)+';--ddelay:'+(p.delay||0)+'s;--pdepth:'+(focal?1.45:.72)+'">'+
     '<span class="diorama-shadow" aria-hidden="true"></span>'+
+    '<span class="diorama-tab" aria-hidden="true"></span>'+
     '<span class="diorama-fold">'+
      '<span class="diorama-prop-body">'+
       pieceVisual(p,'')+
@@ -142,21 +176,25 @@ const PaperEventUI=(()=>{
       (p.auras||[]).map(u=>'<span class="diorama-aura is-'+esc(u.color||'gold')+'" data-for-option="'+esc(u.forOption||'')+'" style="--ax:'+u.x+'%;--ay:'+u.y+'%;--as:'+u.size+'%" aria-hidden="true"></span>').join('')+
      '</span>'+
     '</span>'+
-   '</div>'
-  ).join('');
+    (focal?'<span class="diorama-hotspot-ring" aria-hidden="true"></span><span class="diorama-inspect-badge" aria-hidden="true">'+esc(word('inspectBadge'))+'</span>':'')+
+   '</div>';
+  }).join('');
   const npc=d?.npc;
   const npcHtml=npc?
-   '<div class="diorama-piece diorama-npc" data-npc="'+esc(npc.id)+'" style="--dx:'+npc.x+'%;--dy:'+npc.y+'%;--dh:'+npc.h+'%;--dz:'+(npc.z||48)+';--ddelay:'+(npc.delay||.14)+'s">'+
+   '<div class="diorama-piece diorama-npc is-interactive" data-npc="'+esc(npc.id)+'" style="--dx:'+npc.x+'%;--dy:'+npc.y+'%;--dh:'+npc.h+'%;--dz:'+(npc.z||48)+';--ddelay:'+(npc.delay||.16)+'s;--pdepth:1.55">'+
     '<span class="diorama-shadow" aria-hidden="true"></span>'+
+    '<span class="diorama-tab" aria-hidden="true"></span>'+
     '<span class="diorama-fold">'+
      '<span class="diorama-actor">'+
       pieceVisual(npc,speaker)+
       (npc.auras||[]).map(u=>'<span class="diorama-aura is-'+esc(u.color||'gold')+'" data-for-option="'+esc(u.forOption||'')+'" style="--ax:'+u.x+'%;--ay:'+u.y+'%;--as:'+u.size+'%" aria-hidden="true"></span>').join('')+
      '</span>'+
     '</span>'+
+    '<span class="diorama-hotspot-ring" aria-hidden="true"></span>'+
+    '<span class="diorama-inspect-badge" aria-hidden="true">'+esc(word('talkBadge'))+'</span>'+
    '</div>':
    !(d?.props?.length)?
-   '<div class="diorama-piece diorama-fallback-card" style="--dx:72%;--dy:72%;--dh:44%;--dz:42;--ddelay:.1s">'+
+   '<div class="diorama-piece diorama-fallback-card" style="--dx:72%;--dy:72%;--dh:44%;--dz:42;--ddelay:.1s;--pdepth:1">'+
     '<span class="diorama-shadow" aria-hidden="true"></span>'+
     '<span class="diorama-fold">'+
      '<span class="diorama-actor diorama-emblem-standee">'+
@@ -169,9 +207,10 @@ const PaperEventUI=(()=>{
    '<div class="diorama-bubble-head"><small>'+esc(word('story'))+'</small><h2>'+esc(title)+'</h2></div>'+
    '<p class="diorama-bubble-copy">'+esc(bubbleText)+'</p>'+
   '</aside>';
-  return '<div class="event-diorama is-folded'+(d?' has-bespoke':'')+(done?' is-resolved':'')+'" data-mood="'+esc(d?.mood||'default')+'"'+(done&&a.chosenOptionId?' data-resolved-option="'+esc(a.chosenOptionId)+'"':'')+'>'+
+  return '<div class="book-page-arch" aria-hidden="true"></div><div class="book-spine-shadow" aria-hidden="true"></div><div class="book-mood-wash" aria-hidden="true"></div><div class="event-diorama is-folded'+(d?' has-bespoke':'')+(done?' is-resolved':'')+'" data-mood="'+esc(d?.mood||'default')+'"'+(done&&a.chosenOptionId?' data-resolved-option="'+esc(a.chosenOptionId)+'"':'')+'>'+
    renderParticles(d?.particles||'default')+propsHtml+npcHtml+bubble+
    '<span class="diorama-burst" aria-hidden="true"></span>'+
+   '<div class="book-vfx-layer" aria-hidden="true"></div>'+
   '</div>';
  }
  function renderStory(r,definition){
@@ -179,8 +218,8 @@ const PaperEventUI=(()=>{
   const content=done?
    '<div class="event-resolution" role="status"><span class="diorama-wax is-inline" aria-hidden="true"></span><div class="event-res-body"><h3>'+esc(word('result'))+'</h3><p>'+esc(loc(a.resultSummary?.text))+'</p><ul>'+((a.resultSummary?.changes||[]).map(c=>'<li class="is-'+esc(c.kind||(c.amount<0||c.percent<0?'cost':'reward'))+'">'+resultChange(c)+'</li>').join(''))+'</ul></div><button class="gold economy-next" data-cmd="event-continue">'+esc(word(r.pendingRewards?.length?'receive':'continue'))+'</button></div>':
    '<div class="event-options" aria-label="'+esc(word('choose'))+'">'+preview.map((o,idx)=>{
-    const min=Number(o?.condition?.minGold||0),allowed=(Paper.eventCatalog?.eligible?.(o,r.gold)??r.gold>=min);
-    return '<button type="button" class="event-choice" data-cmd="event-option:'+esc(o.id)+'" data-option-id="'+esc(o.id)+'" style="--card-tilt:'+([-1.1,.3,1.1][idx]||0)+'deg"'+(allowed?'':' disabled aria-disabled="true"')+'><strong>'+esc(loc(o.label))+'</strong><span class="event-tags">'+(o.previewTags||[]).map(t=>'<span class="event-tag is-'+esc(t.kind||'neutral')+'">'+esc(loc(t))+'</span>').join('')+'</span>'+(allowed?'':'<small>'+esc(word('need',{n:min}))+'</small>')+'</button>'
+    const min=Number(o?.condition?.minGold||0),allowed=(Paper.eventCatalog?.eligible?.(o,r.gold)??r.gold>=min),stance=optionStance(o);
+    return '<button type="button" class="event-choice is-stance-'+stance+'" data-cmd="event-option:'+esc(o.id)+'" data-option-id="'+esc(o.id)+'" data-stance="'+stance+'" style="--card-tilt:'+([-1.1,.25,1.1][idx]||0)+'deg"'+(allowed?'':' disabled aria-disabled="true"')+'>'+choiceEmblem(o)+'<span class="choice-main"><strong>'+esc(loc(o.label))+'</strong><span class="event-tags">'+(o.previewTags||[]).map(t=>'<span class="event-tag is-'+esc(t.kind||'neutral')+'">'+esc(loc(t))+'</span>').join('')+'</span>'+(allowed?'':'<small>'+esc(word('need',{n:min}))+'</small>')+'</span><span class="choice-arrow" aria-hidden="true">›</span></button>'
    }).join('')+'</div>';
   return '<div class="event-panel event-story-panel '+(done?'is-resolved':'')+'" aria-label="'+esc(loc(definition?.title)||word('story'))+'">'+content+'</div>';
  }
@@ -198,51 +237,216 @@ const PaperEventUI=(()=>{
   return '<button type="button" class="shop-item shop-'+esc(tier)+(sold?' is-sold':'')+(empty?' is-empty':'')+(poor?' is-unaffordable':'')+(d.placeholder?' is-placeholder':'')+'" data-cmd="shop-item:'+esc(item.id)+'" data-build-kind="shop" data-shop-id="'+esc(item.id)+'" '+(sold||empty?'disabled ':'')+'aria-label="'+esc(d.name+' '+(sold?word('sold'):empty?word('empty'):price+' '+word('gold')))+'"><span class="shop-rarity">'+esc(d.subtitle||labelTier(tier))+'</span><span class="shop-illustration">'+d.art+'</span><strong class="shop-name">'+esc(d.name)+'</strong><span class="shop-item-copy">'+esc(d.text)+'</span><span class="shop-price">'+(price<item.basePrice?'<del>'+item.basePrice+'</del>':'')+goldIcon+esc(price??'')+'</span>'+(sold?'<span class="shop-stamp">'+esc(word('sold'))+'</span>':'')+'</button>';
  }
  function renderShopStage(){
-  return '<div class="event-diorama shop-diorama is-folded has-bespoke" data-mood="caravan-warm" aria-hidden="true">'+
+  return '<div class="book-page-arch" aria-hidden="true"></div><div class="book-spine-shadow" aria-hidden="true"></div><div class="event-diorama shop-diorama is-folded has-bespoke" data-mood="caravan-warm" aria-hidden="true">'+
    renderParticles('embers')+
-   '<div class="diorama-piece shop-wagon-prop" style="--dx:24%;--dy:54%;--dh:46%;--dz:24;--ddelay:.04s"><span class="diorama-shadow"></span><span class="diorama-fold"><img draggable="false" alt="" src="assets/event-scenes/shop-caravan-wagon.webp"><span class="diorama-light is-amber" style="--lx:15%;--ly:39%;--ls:28%"></span><span class="diorama-light is-amber" style="--lx:41%;--ly:38%;--ls:28%"></span><span class="diorama-light is-amber" style="--lx:90%;--ly:38%;--ls:24%"></span></span></div>'+
-   '<div class="diorama-piece shop-counter-prop" style="--dx:76%;--dy:54%;--dh:26%;--dz:30;--ddelay:.08s"><span class="diorama-fold"><img draggable="false" alt="" src="assets/popup-tavern-bar.webp"><span class="diorama-light is-amber" style="--lx:16%;--ly:22%;--ls:26%"></span><span class="diorama-light is-amber" style="--lx:85%;--ly:22%;--ls:26%"></span></span></div>'+
+   '<div class="diorama-piece shop-wagon-prop" style="--dx:24%;--dy:54%;--dh:46%;--dz:24;--ddelay:.04s;--pdepth:.6"><span class="diorama-shadow"></span><span class="diorama-tab"></span><span class="diorama-fold"><img draggable="false" alt="" src="assets/event-scenes/shop-caravan-wagon.webp"><span class="diorama-light is-amber" style="--lx:15%;--ly:39%;--ls:28%"></span><span class="diorama-light is-amber" style="--lx:41%;--ly:38%;--ls:28%"></span><span class="diorama-light is-amber" style="--lx:90%;--ly:38%;--ls:24%"></span></span></div>'+
+   '<div class="diorama-piece shop-counter-prop" style="--dx:76%;--dy:54%;--dh:26%;--dz:30;--ddelay:.08s;--pdepth:.9"><span class="diorama-tab"></span><span class="diorama-fold"><img draggable="false" alt="" src="assets/popup-tavern-bar.webp"><span class="diorama-light is-amber" style="--lx:16%;--ly:22%;--ls:26%"></span><span class="diorama-light is-amber" style="--lx:85%;--ly:22%;--ls:26%"></span></span></div>'+
+   '<div class="book-vfx-layer" aria-hidden="true"></div>'+
   '</div>';
  }
  function shop(r,describeOffer){
   const all=r.activeEvent.shopItems||[],relics=all.filter(i=>i.type==='relic'),blessings=all.filter(i=>i.type==='blessing');
-  return '<div class="event-panel event-shop-panel" aria-label="'+esc(word('shop'))+'"><div class="shop-upper"><div class="shop-section shop-relic-section"><h3><span>✦</span>'+esc(word('relics'))+'</h3><div class="shop-items shop-relic-items">'+relics.map(i=>shopItem(r,i,describeOffer)).join('')+'</div></div><aside class="shop-merchant"><div class="shop-merchant-standee"><img alt="" draggable="false" src="assets/tavern-keeper.webp?v=2"></div><div class="shop-merchant-note"><span class="diorama-wax" aria-hidden="true"></span><h3>'+esc(word('merchant'))+'</h3><p id="shop-message" role="status">'+esc(word('greeting'))+'</p></div></aside></div><section class="shop-section shop-bless-section"><h3><span>✦</span>'+esc(word('blessings'))+'</h3><div class="shop-items shop-blessing-items">'+blessings.map(i=>shopItem(r,i,describeOffer)).join('')+'</div></section><footer class="shop-footer"><span>'+goldIcon+'<strong>'+esc(r.gold||0)+'</strong> '+esc(word('gold'))+'</span><button type="button" class="gold economy-next" data-cmd="shop-leave">'+esc(word('leave'))+'</button></footer></div>';
+  return '<div class="event-panel event-shop-panel" aria-label="'+esc(word('shop'))+'"><div class="shop-upper"><div class="shop-section shop-relic-section"><h3><span>✦</span>'+esc(word('relics'))+'</h3><div class="shop-items shop-relic-items">'+relics.map(i=>shopItem(r,i,describeOffer)).join('')+'</div></div><aside class="shop-merchant"><button type="button" class="shop-merchant-standee" aria-label="'+esc(word('merchant'))+'"><img alt="" draggable="false" src="assets/tavern-keeper.webp?v=2"><span class="diorama-inspect-badge is-merchant" aria-hidden="true">'+esc(word('chatBadge'))+'</span></button><div class="shop-merchant-note"><span class="diorama-wax" aria-hidden="true"></span><h3>'+esc(word('merchant'))+'</h3><p id="shop-message" role="status">'+esc(word('greeting'))+'</p></div></aside></div><section class="shop-section shop-bless-section"><h3><span>✦</span>'+esc(word('blessings'))+'</h3><div class="shop-items shop-blessing-items">'+blessings.map(i=>shopItem(r,i,describeOffer)).join('')+'</div></section><footer class="shop-footer"><span>'+goldIcon+'<strong>'+esc(r.gold||0)+'</strong> '+esc(word('gold'))+'</span><button type="button" class="gold economy-next" data-cmd="shop-leave">'+esc(word('leave'))+'</button></footer></div>';
  }
  const shopMessage=(root,key)=>{
   const p=root.querySelector('#shop-message');if(p)p.textContent=word(key);
   const npc=root.querySelector('.shop-merchant-standee');
   if(npc&&!matchMedia('(prefers-reduced-motion: reduce)').matches){npc.classList.remove('is-talking');void npc.offsetWidth;npc.classList.add('is-talking');}
  };
- function bindStoryDiorama(book,definition,resolved){
+ let lastOpenedStageKey=null;
+ function spawnBookVfx(book,changes,isShopBuy=false){
+  const layer=book.querySelector('.book-vfx-layer');
+  if(!layer||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const html=[];
+  if(isShopBuy){
+   for(let i=0;i<5;i++)html.push('<i class="vfx-coin is-spend" style="--sx:24%;--sy:88%;--ex:64%;--ey:30%;--vd:'+(i*.055)+'s">◆</i>');
+   layer.innerHTML=html.join('');
+   return;
+  }
+  let hurt=false,healed=false,rewarded=false;
+  for(const c of changes||[]){
+   if(c.type==='gold'&&c.amount<0){
+    for(let i=0;i<5;i++)html.push('<i class="vfx-coin is-spend" style="--sx:'+(28+i*2)+'%;--sy:66%;--ex:'+(64+i*1.5)+'%;--ey:54%;--vd:'+(i*.06)+'s">◆</i>');
+   }else if(c.type==='gold'&&c.amount>0){
+    for(let i=0;i<6;i++)html.push('<i class="vfx-coin is-gain" style="--sx:'+(68-i*1.5)+'%;--sy:56%;--ex:'+(24+i*3)+'%;--ey:62%;--vd:'+(i*.055)+'s">◆</i>');
+   }else if(c.type==='hp'&&c.percent>0){healed=true;}
+   else if((c.type==='hp'&&c.percent<0)||(c.type==='modifier'&&c.kind==='debuff')){hurt=true;}
+   else if(c.type==='relic'||c.type==='blessing'||(c.type==='modifier'&&c.kind!=='debuff')){rewarded=true;}
+  }
+  if(healed){
+   html.push('<span class="vfx-heal-wave"></span>');
+   for(let i=0;i<6;i++)html.push('<i class="vfx-spark is-heal" style="--sx:'+(16+i*5.5)+'%;--sy:'+(62+(i%2)*8)+'%;--vd:'+(i*.07)+'s">✦</i>');
+  }
+  if(hurt){
+   html.push('<span class="vfx-impact-flash"></span>');
+   book.classList.remove('book-impact-shake');void book.offsetWidth;book.classList.add('book-impact-shake');
+  }
+  if(rewarded){
+   html.push('<span class="vfx-reward-page">✦</span>');
+  }
+  layer.innerHTML=html.join('');
+ }
+ function spawnInspectVfx(book,eventId,originX=70,originY=52){
+  const layer=book.querySelector('.book-vfx-layer');
+  if(!layer||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const host=document.createElement('div');
+  host.className='vfx-inspect-burst';
+  if(eventId==='silent_bell'){
+   host.innerHTML='<span class="vfx-bell-ring" style="--sx:'+originX+'%;--sy:'+originY+'%;--vd:0s"></span><span class="vfx-bell-ring" style="--sx:'+originX+'%;--sy:'+originY+'%;--vd:.18s"></span>';
+  }else if(eventId==='boulder_trap'){
+   host.innerHTML=Array.from({length:5},(_,i)=>'<i class="vfx-spark is-dust" style="--sx:'+(originX-8+i*4)+'%;--sy:'+(originY-6+(i%2)*8)+'%;--vd:'+(i*.05)+'s">●</i>').join('');
+   book.classList.remove('book-impact-shake');void book.offsetWidth;book.classList.add('book-impact-shake');
+  }else if(eventId==='campfire'){
+   host.innerHTML=Array.from({length:7},(_,i)=>'<i class="vfx-spark is-ember" style="--sx:'+(42+(i-3)*2.2)+'%;--sy:'+(70-(i%2)*4)+'%;--vd:'+(i*.045)+'s">✦</i>').join('');
+  }else{
+   const tone=eventId==='forgotten_reliquary'||eventId==='ruined_armory'?'is-violet':eventId==='ember_shrine'?'is-ember':eventId==='moonlit_crossroads'?'is-moon':'is-gold';
+   host.innerHTML=Array.from({length:5},(_,i)=>'<i class="vfx-spark '+tone+'" style="--sx:'+(originX-7+i*3.6)+'%;--sy:'+(originY-5+(i%2)*9)+'%;--vd:'+(i*.05)+'s">✦</i>').join('');
+  }
+  layer.append(host);
+  setTimeout(()=>{if(host.isConnected)host.remove();},1100);
+ }
+ function showHeroEmote(heroEl,stance='idle',customText=null){
+  if(!heroEl)return;
+  const pool=heroEmotes[stance]||heroEmotes.idle;
+  const pair=pool[Math.floor(Math.random()*pool.length)];
+  const text=customText||pair[en()?1:0];
+  heroEl.querySelector('.hero-emote')?.remove();
+  const b=document.createElement('span');
+  b.className='hero-emote';b.textContent=text;
+  heroEl.append(b);
+  heroEl.classList.remove('is-hero-reacting');void heroEl.offsetWidth;heroEl.classList.add('is-hero-reacting');
+  setTimeout(()=>{if(b.isConnected)b.remove();},1900);
+ }
+ function bindBookParallax(book,reduced){
+  if(reduced||matchMedia('(pointer:coarse)').matches)return;
+  let tx=0,ty=0,cx=0,cy=0,raf=0;
+  const tick=()=>{
+   raf=0;if(!book.isConnected)return;
+   cx+=(tx-cx)*.14;cy+=(ty-cy)*.14;
+   book.style.setProperty('--px',cx.toFixed(3));
+   book.style.setProperty('--py',cy.toFixed(3));
+   if(Math.abs(tx-cx)>.004||Math.abs(ty-cy)>.004)raf=requestAnimationFrame(tick);
+  };
+  const aim=(x,y)=>{tx=x;ty=y;if(!raf)raf=requestAnimationFrame(tick);};
+  book.addEventListener('pointermove',e=>{
+   if(e.pointerType==='touch')return;
+   const rect=book.getBoundingClientRect();
+   if(!rect.width||!rect.height)return;
+   const nx=Math.max(-1,Math.min(1,((e.clientX-rect.left)/rect.width-.5)*2));
+   const ny=Math.max(-1,Math.min(1,((e.clientY-rect.top)/rect.height-.5)*2));
+   aim(nx,ny);
+  },{passive:true});
+  book.addEventListener('pointerleave',()=>aim(0,0),{passive:true});
+ }
+ function bindStoryDiorama(book,definition,r,justBought){
   const diorama=book.querySelector('.event-diorama');
   if(!diorama)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const reveal=()=>{if(diorama.isConnected)diorama.classList.remove('is-folded');};
-  if(reduced)reveal();
-  else requestAnimationFrame(()=>requestAnimationFrame(reveal));
-  if(resolved||diorama.classList.contains('shop-diorama'))return;
+  const resolved=!!r.activeEvent?.resolved,isShop=diorama.classList.contains('shop-diorama');
+  const stageKey=r.stage+'|'+(r.activeEvent?.id||'')+'|'+(isShop?'shop':'story');
+  const freshOpen=lastOpenedStageKey!==stageKey&&!resolved&&!justBought;
+  lastOpenedStageKey=stageKey;
+  if(freshOpen&&!reduced){
+   book.classList.add('book-is-folded');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(!book.isConnected)return;
+    book.classList.remove('book-is-folded');
+    diorama.classList.remove('is-folded');
+   }));
+  }else{
+   book.classList.remove('book-is-folded');
+   diorama.classList.remove('is-folded');
+  }
+  bindBookParallax(book,reduced);
+  if(isShop){
+   let banterIdx=0;
+   const keeper=book.querySelector('.shop-merchant-standee'),msg=book.querySelector('#shop-message');
+   const baseShopMsg=justBought?word('bought'):word('greeting');
+   keeper?.addEventListener('click',()=>{
+    const line=shopBanter[banterIdx++%shopBanter.length][en()?1:0];
+    if(msg)msg.textContent=line;
+    spawnInspectVfx(book,'twilight_broker',64,30);
+    if(!reduced){keeper.classList.remove('is-talking');void keeper.offsetWidth;keeper.classList.add('is-talking');}
+   });
+   for(const itemBtn of book.querySelectorAll('.shop-item:not(.is-sold):not(.is-empty)')){
+    itemBtn.addEventListener('pointerenter',e=>{
+     if(e.pointerType==='touch'||!msg)return;
+     if(itemBtn.classList.contains('is-unaffordable'))msg.textContent=word('shopHoverPoor');
+     else if(itemBtn.classList.contains('shop-relic'))msg.textContent=word('shopHoverRelic');
+     else if(itemBtn.classList.contains('shop-rare'))msg.textContent=word('shopHoverRare');
+    });
+    itemBtn.addEventListener('pointerleave',e=>{
+     if(e.pointerType==='touch'||!msg)return;
+     if(!justBought)msg.textContent=baseShopMsg;
+    });
+   }
+   if(justBought){
+    spawnBookVfx(book,[],true);
+    const soldCards=[...book.querySelectorAll('.shop-stamp')];
+    const latest=soldCards[soldCards.length-1];
+    if(latest&&!reduced)latest.classList.add('stamp-slam');
+   }
+   return;
+  }
+  if(resolved){
+   spawnBookVfx(book,r.activeEvent?.resultSummary?.changes||[],false);
+   return;
+  }
   const bubbleCopy=diorama.querySelector('.diorama-bubble-copy');
-  const actor=diorama.querySelector('.diorama-npc')||diorama.querySelector('.diorama-prop:last-of-type');
+  const bubbleEl=diorama.querySelector('.diorama-bubble');
+  const actor=diorama.querySelector('.diorama-piece.is-interactive')||diorama.querySelector('.diorama-npc');
   const quotes=definition?.scene?.diorama?.optionQuotes||{};
+  const quoteList=[loc(definition?.description),...Object.values(quotes).map(loc).filter(Boolean)];
+  let quoteCursor=0;
   const baseText=loc(definition?.description);
   const pulseTalk=()=>{
    if(reduced||!actor)return;
    actor.classList.remove('is-talking');void actor.offsetWidth;actor.classList.add('is-talking');
   };
-  const setFocus=optId=>{
+  const flashBubble=()=>{
+   if(reduced||!bubbleEl)return;
+   bubbleEl.classList.remove('is-updating');void bubbleEl.offsetWidth;bubbleEl.classList.add('is-updating');
+  };
+  if(actor){
+   actor.addEventListener('click',()=>{
+    actor.classList.add('has-interacted');
+    quoteCursor=(quoteCursor+1)%quoteList.length;
+    if(bubbleCopy)bubbleCopy.textContent=quoteList[quoteCursor];
+    flashBubble();
+    pulseTalk();
+    const dx=parseFloat(actor.style.getPropertyValue('--dx'))||70;
+    const dy=(parseFloat(actor.style.getPropertyValue('--dy'))||72)-22;
+    spawnInspectVfx(book,definition?.id,dx,dy);
+   });
+  }
+  const fire=book.querySelector('.camp-fire');
+  if(fire){
+   fire.classList.add('is-interactive');
+   fire.addEventListener('click',()=>{
+    spawnInspectVfx(book,'campfire',45,68);
+    const lead=book.querySelector('.camp-ally.is-lead')||book.querySelector('.camp-ally');
+    showHeroEmote(lead,'safe',word('campfireWarm'));
+   });
+  }
+  for(const ally of book.querySelectorAll('.camp-ally')){
+   ally.addEventListener('click',()=>showHeroEmote(ally,book.dataset.hoverStance||'idle'));
+  }
+  const setFocus=(optId,stance)=>{
    if(!optId){
     delete diorama.dataset.focusOption;
+    delete book.dataset.hoverStance;
     if(bubbleCopy)bubbleCopy.textContent=baseText;
     return;
    }
    diorama.dataset.focusOption=optId;
+   if(stance)book.dataset.hoverStance=stance;
    const q=quotes[optId]?loc(quotes[optId]):baseText;
-   if(bubbleCopy&&bubbleCopy.textContent!==q){bubbleCopy.textContent=q;pulseTalk();}
+   if(bubbleCopy&&bubbleCopy.textContent!==q){bubbleCopy.textContent=q;flashBubble();pulseTalk();}
   };
   for(const btn of book.querySelectorAll('.event-choice')){
-   const optId=btn.dataset.optionId;
-   btn.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')setFocus(optId);});
-   btn.addEventListener('focus',()=>setFocus(optId));
+   const optId=btn.dataset.optionId,stance=btn.dataset.stance||'safe';
+   btn.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')setFocus(optId,stance);});
+   btn.addEventListener('focus',()=>setFocus(optId,stance));
    btn.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&diorama.dataset.focusOption===optId)setFocus(null);});
    btn.addEventListener('blur',()=>{if(diorama.dataset.focusOption===optId)setFocus(null);});
   }
@@ -260,7 +464,7 @@ const PaperEventUI=(()=>{
   if(isShop){book.querySelector('.camp-members')?.setAttribute('aria-hidden','true');}
   book.insertAdjacentHTML('beforeend',isShop?renderShopStage():renderDiorama(r,def));
   book.insertAdjacentHTML('beforeend',isShop?shop(r,describeOffer):renderStory(r,def));
-  bindStoryDiorama(book,def,!!r.activeEvent?.resolved);
+  bindStoryDiorama(book,def,r,!!ctx.justBought);
   if(isShop&&ctx.justBought)shopMessage(root,'bought');
  }
  function shopFailure(root,itemId){
