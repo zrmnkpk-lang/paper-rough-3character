@@ -103,7 +103,7 @@ $('#replay').onclick=play;$('#freeze').onchange=play;$('#contrast').onchange=e=>
 // These examples share the battle icon registry. Sampled seconds illustrate
 // badge grammar only; the links run the real combat simulation.
 const rail=document.createElement('section');rail.className='source-samples';
-rail.innerHTML='<div><p class="eyebrow">战斗通用 / 实装显示规范</p><h2>看图认来源，看角标读状态</h2><p>左下：效果值　右下：剩余秒数　右上：层数。常驻不倒计时，不能叠层不标层数。数字为排版示例。</p></div><div class="sample-badges"></div>';
+rail.innerHTML='<div><p class="eyebrow">战斗通用 / 实装显示规范</p><h2>看图认来源，看角标读状态</h2><p>左下：效果值　右下：剩余秒数　右上：层数。常驻不倒计时，不能叠层不标层数。超过 8 项时战斗栏显示前 7 项及 +N，点击查看全部实时效果。数字为排版示例。</p></div><div class="sample-badges"></div>';
 $('.mode-bar').before(rail);
 function renderSourceSamples(){
  const examples=[

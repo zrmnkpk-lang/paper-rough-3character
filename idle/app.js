@@ -1609,6 +1609,44 @@ const alchemyPotionSpec=Object.freeze({
 });
 // Counters stay at the leading edge; the other statuses keep their existing priority.
 const STATUS_COUNTER_ORDER=new Map(['demonStacks','bishopCorrosionStacks','overheat','heat','chillUntil','rum','poison','burn','stealthUntil'].map((key,i)=>[key,i]));
+// Keep the eight-slot header compact, but never silently discard live effects.
+function closeStatusInspector(restore=true){
+ const panel=A.querySelector('#status-inspector');if(!panel)return;
+ const row=panel.statusRow,trigger=row?.querySelector('.status-more');
+ trigger?.setAttribute('aria-expanded','false');
+ panel.remove();
+ if(restore){if(trigger?.isConnected)trigger.focus({preventScroll:true});else if(row?.isConnected){row.tabIndex=-1;row.focus({preventScroll:true});}}
+}
+function refreshStatusInspector(panel,row,u,active){
+ const en=L.isEn(),name=u.ally?heroName(u.id):enemyTitle(u.id);
+ panel.querySelector('h3').textContent=name+' · '+(en?'Active effects':'当前状态')+' ('+active.length+')';
+ const list=panel.querySelector('.status-inspector-list'),top=list.scrollTop;
+ list.replaceChildren(...active.map(s=>{
+  const item=document.createElement('li'),pic=document.createElement('img'),description=document.createElement('span');
+  item.dataset.status=s.k;if(s.id)item.dataset.skillIcon=s.id+':'+s.slot;
+  pic.src=s.src;pic.alt='';description.textContent=s.name;
+  const text=document.createElement('div');text.append(description);
+  if(s.id&&s.slot){
+   const slot=s.slot==='basic'?'main':s.slot,card=P.enemies.cards[s.id];
+   const skill=P.heroes[s.id]&&Object.hasOwn(previewSlotKeys,slot)?previewSkillName(s.id,slot):card?(slot==='main'?L.t('previewSlotMain'):L.enemyMoveTitle(s.id,slot,card[slot]?.title||'')):'';
+   if(skill){const source=document.createElement('small');source.textContent=(en?'Source skill: ':'来源技能：')+skill;text.append(source);}
+  }
+  item.append(pic,text);return item;
+ }));
+ if(!active.length){const item=document.createElement('li');item.textContent=en?'No active effects':'无生效状态';list.append(item);}
+ list.scrollTop=top;
+}
+function openStatusInspector(row,u){
+ closeStatusInspector(false);
+ const panel=document.createElement('section'),head=document.createElement('header'),h=document.createElement('h3'),close=document.createElement('button'),list=document.createElement('ul');
+ panel.id='status-inspector';panel.className='status-inspector';panel.statusRow=row;
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','status-inspector-title');panel.setAttribute('aria-modal','false');
+ h.id='status-inspector-title';close.type='button';close.className='status-inspector-close';close.textContent='×';close.setAttribute('aria-label',L.isEn()?'Close effects':'关闭状态详情');
+ close.onclick=()=>closeStatusInspector();list.className='status-inspector-list';head.append(h,close);panel.append(head,list);
+ A.append(panel);row.querySelector('.status-more')?.setAttribute('aria-expanded','true');
+ refreshStatusInspector(panel,row,u,row.statusActive||[]);close.focus({preventScroll:true});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!D.open&&A.querySelector('#status-inspector')){e.preventDefault();closeStatusInspector();}});
 function syncUnitStatuses(u,el,t){
  const en=L.isEn(),eps=1e-8,active=[],row=el.querySelector('.unit-statuses'),unit=k=>b?.units?.[k],
   pct=v=>Number.isFinite(v)?Number((v*100).toFixed(2))+'%':null,
@@ -1692,10 +1730,14 @@ function syncUnitStatuses(u,el,t){
  for(const [k,g] of wards)add('shield',en?'Shield':'护盾','shield.svg',g[0],Math.min(...g.map(x=>x.until)),number(g.reduce((n,x)=>n+x.left,0)),g[0].stackable?g.length:null,k);
  const rank=k=>STATUS_COUNTER_ORDER.get(k)??(k==='marked'?STATUS_COUNTER_ORDER.size:Infinity);
  active.sort((a,b)=>rank(a.k)-rank(b.k));
- const signature=JSON.stringify(active);if(row.dataset.statuses===signature)return;
+ const signature=JSON.stringify(active);if(u.hp<=0&&A.querySelector('#status-inspector')?.statusRow===row)closeStatusInspector(false);if(row.dataset.statuses===signature)return;
  row.dataset.statuses=signature;row.setAttribute('role','group');row.setAttribute('aria-label',active.map(x=>x.name).join(L.statusDetails.joinSep()));
- row.dataset.hiddenStatuses=String(Math.max(0,active.length-8));
- row.replaceChildren(...active.slice(0,8).map(s=>{
+ const limit=active.length>8?7:8,hidden=Math.max(0,active.length-limit);
+ row.dataset.hiddenStatuses=String(hidden);row.statusActive=active;
+ let more=row.querySelector('.status-more');
+ // Countdown updates replace only artwork nodes, never the focusable overflow button.
+ for(const child of [...row.children])if(child!==more)child.remove();
+ const badges=active.slice(0,limit).map(s=>{
   const badge=document.createElement('span'),pic=document.createElement('img');
   badge.className='source-status';badge.dataset.status=({stealthUntil:'stealth',chillUntil:'chill'})[s.k]||s.k;
   if(s.sourceKey!=null)badge.dataset.sourceKey=s.sourceKey;
@@ -1708,7 +1750,19 @@ function syncUnitStatuses(u,el,t){
   }
   badge.style.setProperty('--badge-label-chars',(s.value?.length||0)+(s.seconds==null?0:String(s.seconds).length+1));
   return badge;
- }));
+ });
+ if(hidden){
+  if(!more){more=document.createElement('button');more.type='button';more.className='status-more';more.setAttribute('aria-controls','status-inspector');more.setAttribute('aria-expanded',String(A.querySelector('#status-inspector')?.statusRow===row));more.onclick=e=>{e.stopPropagation();openStatusInspector(row,u)};row.append(more);}
+  more.textContent='+'+hidden;
+  more.setAttribute('aria-label',en?hidden+' more effects; inspect all '+active.length:hidden+' 项额外状态，查看全部 '+active.length+' 项');
+  more.title=more.getAttribute('aria-label');
+ }else if(more){
+  if(document.activeElement===more){const panel=A.querySelector('#status-inspector');if(panel?.statusRow===row)panel.querySelector('.status-inspector-close').focus({preventScroll:true});else{row.tabIndex=-1;row.focus({preventScroll:true});}}
+  more.remove();more=null;
+ }
+ for(const badge of badges)row.insertBefore(badge,more);
+ const panel=A.querySelector('#status-inspector');
+ if(panel?.statusRow===row){if(u.hp<=0)closeStatusInspector(false);else refreshStatusInspector(panel,row,u,active);}
 }
 // Map actual battle events to in-world layers. No gameplay checks live here.
 function liveBattleEffect(draw,a,q,e){
