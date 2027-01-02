@@ -1,0 +1,12 @@
+.guest-boot{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100dvh;text-align:center;padding:2rem;color:#f2ddad}
+.guest-boot button,.guest-account-panel>button:not(.settings-back){background:#413227;color:#ffe6b7;border:1px solid #a98455;border-radius:6px;padding:10px 15px;cursor:pointer}
+.guest-account-panel{width:100%;min-height:0;text-align:center}
+.guest-account-panel p{font-size:13px;color:#d5c5a9;line-height:1.6;margin:10px 0}
+.guest-account-panel #guest-save-state{color:#afd3a4;background:#25372890;padding:7px;border-radius:5px;overflow-wrap:anywhere}
+.guest-profile-list{display:grid;gap:7px;margin:12px 0}
+.guest-profile-row{display:flex;justify-content:space-between;align-items:center;min-height:38px;background:#282125;color:#faeacb;border:1px solid #806743;border-radius:6px;padding:8px 12px;cursor:pointer}
+.guest-profile-row.selected{border-color:#c7ac75;background:#4a3b2c;opacity:1}
+.guest-profile-row small{color:#c9b28e;font-size:11px}
+.guest-account-panel>button:not(.settings-back){margin:4px;min-height:38px}
+.guest-account-panel .guest-note{font-size:11px}
+.guest-sync-warning{position:fixed;z-index:400;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 22px);padding:7px 12px;border:1px solid #d5a269;border-radius:5px;color:#fff0c5;background:#563b2cec;font:12px/1.4 system-ui,sans-serif;cursor:pointer}

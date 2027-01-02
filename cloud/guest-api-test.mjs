@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {guestAPI} from './guest-worker.mjs';
+import {testDB} from './test-db.mjs';
+const DB=testDB(),env={GUEST_DB:DB},origin='https://test.example';
+const call=(route,body,cookie='',method='POST',from=origin)=>guestAPI(new Request(origin+'/api/guest/'+route,{method,headers:{Origin:from,'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify(body)}),env);
+const boot=async(cookie='',profileId=null)=>{const r=await call('session',{profileId},cookie);assert.equal(r.status,200);return {data:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]||cookie,header:r.headers.get('set-cookie')}};
+const a=await boot(),b=await boot();
+assert.notEqual(a.cookie,b.cookie);assert.notEqual(a.data.profile.id,b.data.profile.id);assert.match(a.header,/HttpOnly; Secure; SameSite=Strict/);
+assert(!JSON.stringify(a.data).includes(a.cookie.split('=')[1]));
+const id=a.data.profile.id,key='paper-dawn/party-v1',state={[key]:JSON.stringify({stage:1,phase:'deploy',lead:'paladin',party:[{id:'paladin',skills:[0,0,0]}],offer:[]})};
+let reply=await call('save',{profileId:id,revision:0,state},a.cookie,'PUT');assert.equal(reply.status,200);assert.equal((await reply.json()).revision,1);
+assert.deepEqual((await boot(a.cookie,id)).data.profile.state,state);
+assert.deepEqual((await boot(b.cookie,id)).data.profile.state,{}); // cannot read a foreign ID
+reply=await call('save',{profileId:id,revision:1,state:{}},b.cookie,'PUT');assert.equal(reply.status,404);
+reply=await call('save',{profileId:id,revision:0,state:{}},a.cookie,'PUT');assert.equal(reply.status,409);assert.equal((await reply.json()).revision,1);
+reply=await call('save',{profileId:id,revision:1,state:{}},a.cookie,'PUT','https://evil.test');assert.equal(reply.status,403);
+reply=await call('save',{profileId:id,revision:1,state:{arbitrary:'"pii"'}},a.cookie,'PUT');assert.equal(reply.status,400);
+reply=await call('save',{profileId:id,revision:1,state},'','PUT');assert.equal(reply.status,401);
+reply=await call('profiles',{},a.cookie);assert.equal(reply.status,201);const second=(await reply.json()).profile;assert.notEqual(second.id,id);assert.deepEqual(second.state,{});
+assert.deepEqual((await boot(a.cookie,id)).data.profile.state,state);assert.deepEqual((await boot(a.cookie,second.id)).data.profile.state,{});
+for(let i=2;i<8;i++)assert.equal((await call('profiles',{},a.cookie)).status,201);
+assert.equal((await call('profiles',{},a.cookie)).status,409);
+const concurrent=await Promise.all([call('save',{profileId:id,revision:1,state},a.cookie,'PUT'),call('save',{profileId:id,revision:1,state:{}},a.cookie,'PUT')]);
+assert.deepEqual(concurrent.map(r=>r.status).sort(),[200,409]);
+assert.equal((await call('save',{profileId:id,revision:2,state:{[key]:'x'.repeat(600000)}},a.cookie,'PUT')).status,413);
+assert.equal(DB.sql.prepare('SELECT count(*) n FROM guest_devices').get().n,2);
+console.log('Anonymous accounts: hashed private cookie, own-profile only, duplicate/concurrent revision protection, profile switching and limit, origin and payload protection passed.');

@@ -2,9 +2,10 @@
 const P=Paper,L=PaperI18n,A=document.querySelector('#app'),D=document.querySelector('#help');
 const English=typeof PaperEnglishUI==='undefined'?null:PaperEnglishUI,EN=!!English;
 const Sound=typeof PaperGameAudio==='undefined'?null:PaperGameAudio;
-let skillPreview=PaperSkillPreview.parse(location.search);
+const guest=window.PaperGuest?.isProduction?window.PaperGuest:null;
+let skillPreview=guest?null:PaperSkillPreview.parse(location.search);
 let previewHero=null,previewStart=0,previewEnd=0,previewRank=0,previewArmed=false,previewCastDone=false,previewStats=null;
-const balanceOption=EN?'official':new URLSearchParams(location.search).get('balance');
+const balanceOption=guest||EN?'official':new URLSearchParams(location.search).get('balance');
 const manualBalance=balanceOption==='draft';
 const selectedBalance=manualBalance||balanceOption===null&&PaperBalance.getAutoApply()?PaperBalance.inspectDraft(P):null;
 const autoBalance=balanceOption===null&&selectedBalance?.state==='ok'&&
@@ -17,6 +18,7 @@ const balanceStamp=autoBalance?JSON.stringify(PaperBalance.baseline(P,{includePr
 const balanceNamespace=autoBalance?'paper-dawn/balance-story-v1/'+
  [...balanceStamp].reduce((hash,c)=>Math.imul(hash^c.charCodeAt(0),16777619),2166136261).toString(36)+'/':'';
 const storyStorage=(which)=>{
+ if(guest)return guest.storage(which);
  if(skillPreview){const cache=new Map();return {getItem:key=>cache.get(key)??null,setItem:(key,value)=>cache.set(key,value),removeItem:key=>cache.delete(key)};}
  if(!balanceMode)return {
   getItem:key=>window[which].getItem(key),setItem:(key,value)=>window[which].setItem(key,value),removeItem:key=>window[which].removeItem(key)
@@ -46,7 +48,7 @@ if(balanceMode){
  }
  document.body.prepend(banner);
 }
-const key=EN?'paper-dawn/party-en-v1':'paper-dawn/party-v1',drawKey=key+'/lead-offer',squadKey=key+'/squad-draft',stageKey=key+'/book-stage',H=P.heroes;
+const key=EN&&!guest?'paper-dawn/party-en-v1':'paper-dawn/party-v1',drawKey=key+'/lead-offer',squadKey=key+'/squad-draft',stageKey=key+'/book-stage',H=P.heroes;
 const heroInfo=id=>L.hero(id,H[id]);
 const heroName=id=>L.heroTitle(id,H[id]?.title||'');
 const enemyTitle=id=>L.enemyName(id,P.names[id]||'');
@@ -357,7 +359,7 @@ function info(id,skills=[0,0,0],opts={}){
  return '<small>'+h.role+'</small><h1>'+h.title+'</h1><h3>'+h.name+'</h3>'+heroStatsMarkup(st)+stats+memo+rankBar+'<p class="leader">'+heroSkillBadge(id,'leader')+L.t('infoLeader')+escapeSkillText(leaderText).replace(/\n/g,'<br>')+'</p><p>'+heroSkillBadge(id,'main')+basicText+'</p>'+h.moves.map(([title],i)=>{
   const level=skills[i]??0,opened=Array.isArray(opts.openSlots)&&opts.openSlots.includes(i);
   return '<details data-skill-slot="'+i+'"'+(opened?' open':'')+'><summary>'+heroSkillBadge(id,['passive','skill','ult'][i])+(L.isEn()?['Passive','Skill','Ultimate'][i]:['被动','技能','终结技'][i])+'：'+title+(L.isEn()?' · ':'　')+'Lv.'+level+' / ' +HERO_SKILL_CAP+'</summary><p>'+skillUi(id,i,level,st)+'</p></details>';
- }).join('')+(id==='tinkerer'?'<p><a href="workbench.html#mechanical" target="_blank" rel="noopener">'+L.t('infoMechLink')+'</a></p>':'');
+ }).join('')+(id==='tinkerer'&&!guest?'<p><a href="workbench.html#mechanical" target="_blank" rel="noopener">'+L.t('infoMechLink')+'</a></p>':'');
 }
 function tavernSignMarkup(showSub=true){
  return '<span class="tavern-hanging-sign" aria-hidden="true">'+signBracketSvg+
@@ -1466,19 +1468,20 @@ function openSettings(){
   (restartable?'<button type="button" class="settings-action settings-reset" data-cmd="restart-stage">'+settingsIcons.restart+L.t('settingsRestartStage')+'</button>':'')+
   '<button type="button" class="settings-action settings-home" data-cmd="exit-cover">'+settingsIcons.home+L.t('settingsHome')+'</button></div>'
   :'<div class="settings-actions settings-single"><button type="button" class="settings-action settings-reset" data-cmd="reroll-cover">'+settingsIcons.restart+L.t('settingsRerollCover')+'</button></div>';
- const links=!r&&!EN?'<nav class="settings-resources" aria-label="'+L.t('settingsDevAria')+'"><a href="workbench.html#enemies" target="_blank" rel="noopener">'+L.t('settingsLinkEnemy')+'</a><a href="workbench.html#art" target="_blank" rel="noopener">'+L.t('settingsLinkArt')+'</a><a href="workbench.html#balance" target="_blank" rel="noopener">'+L.t('settingsLinkBalance')+'</a></nav>':'';
+ const links=!guest&&!r&&!EN?'<nav class="settings-resources" aria-label="'+L.t('settingsDevAria')+'"><a href="workbench.html#enemies" target="_blank" rel="noopener">'+L.t('settingsLinkEnemy')+'</a><a href="workbench.html#art" target="_blank" rel="noopener">'+L.t('settingsLinkArt')+'</a><a href="workbench.html#balance" target="_blank" rel="noopener">'+L.t('settingsLinkBalance')+'</a></nav>':'';
  const shortcut=(cmd,copy,icon)=>'<button type="button" class="settings-shortcut" data-cmd="'+cmd+'">'+icon+copy+'<span aria-hidden="true">›</span></button>';
  popup('<section class="settings-modal" aria-labelledby="settings-heading">'+
   '<h2 id="settings-heading" tabindex="-1">'+L.t('settingsHeading')+'</h2><div class="settings-ribbon"><span>'+sub+'</span></div>'+
   '<div class="settings-inset"><h3>'+L.t('settingsSection')+'</h3>'+segment+ultGlassSegment+langSegment+(Sound?.settings(L.isEn())??'')+
-  shortcut('guide',L.t('settingsGuideShortcut'),settingsIcons.book)+
+  (guest?guest.settingsMarkup():'')+shortcut('guide',L.t('settingsGuideShortcut'),settingsIcons.book)+
   (reports().length?shortcut('report',L.t('settingsReportShortcut'),settingsIcons.report):'')+'</div>'+
   '<div class="settings-divider" aria-hidden="true"><span>☽</span><i></i><span>☾</span></div>'+
   actions+links+'<button type="button" class="settings-action settings-back" data-cmd="close">'+L.t('settingsBack')+'</button></section>','','settings');
  D.querySelector('#settings-heading')?.focus({preventScroll:true});
 }
 function guide(){
- const intro=L.guideIntro({naturalRage:P.rageBudget.natural,autoBalance,manualBalance,saveNote:window.travelerSaveNote});
+ let intro=L.guideIntro({naturalRage:P.rageBudget.natural,autoBalance,manualBalance,saveNote:guest?.saveNote()||window.travelerSaveNote});
+ if(guest){const template=document.createElement('template');template.innerHTML=intro;template.content.querySelectorAll('a[href^="workbench.html"]').forEach(a=>a.remove());intro=template.innerHTML.replace(/ · (?=<\/p>)/g,'');}
  popup(intro+(r?'<h3>'+L.t('guidePartyBonuses')+'</h3><p>'+P.blessings.map((b,i)=>L.blessing(i,b).label+' +'+blessingPercent(P.boostValue(r,i))).join(L.isEn()?' · ':'　')+'</p>'+r.party.map(p=>'<details><summary>'+heroName(p.id)+(p.id===r.lead?L.t('guideLeaderTag'):'')+'</summary>'+info(p.id,p.skills,{run:r})+'</details>').join(''):''));
 }
 // The basic strike uses its authored launcher. For skills only time clearly
@@ -3131,6 +3134,7 @@ document.addEventListener('click',e=>{
   case 'speed':speed=speed===1?2:speed===2?3:1;e.target.textContent='×'+speed;Stage?.setSpeed(speed);break;
   case 'retry':selected=null;render();break;
   case 'settings':openSettings();break;
+  case 'guest-account':guest?.open(D,popup);break;
   case 'stage-quality':{
    if(!Stage||!['high','low'].includes(id))break;
    if(Stage.quality!==id)Stage.setQuality(id);
