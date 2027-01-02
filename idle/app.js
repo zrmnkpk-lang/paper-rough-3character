@@ -1687,7 +1687,7 @@ function syncUnitStatuses(u,el,t){
  }
  const pctStatus=new Set(['weakness','bardAttack','moveSlow','attackSlow','haste','brace','anthem','marked']);
  for(const [key,cn,asset] of liveStatusSpec){
-  const until=u[key],title=label(key,cn),timed=u.timed?.[key];
+  const until=key==='stun'?displayStunUntil(u):u[key],title=label(key,cn),timed=u.timed?.[key];
   if(Array.isArray(timed)){
    // Independent sources, but repeated rank changes of a single max-rule
    // effect should display its strongest currently applicable value only.
@@ -2688,7 +2688,7 @@ function frame(u,el,pic,sample=visual){
   // Use projected motion on the board, not world X; ignore tiny sideways drift
   // on vertical steps. The same simulation clock drives playback, pause and speed.
   const x=xy(u)[0],track=walkTracks.get(u)||{x:xy(P.pos(u.cell))[0]};
-  if(!seq&&u.walk&&u.hp>0&&!b.result&&!lessMotion.matches){
+  if(!seq&&u.walk&&!visuallyStopped(u)&&!b.result&&!lessMotion.matches){
    track.start??=sample;
    if(Math.abs(x-track.x)>.04)dir=Math.sign(x-track.x);
    drawing=PaperDuo.frame(u.id,'walk',sample-track.start);
@@ -2744,7 +2744,7 @@ function frame(u,el,pic,sample=visual){
   drawing=castReady(PaperDuo.frame(u.id,'ult',times.at(-2)+.001));
   if(drawing){pose=drawing.pose;dir=recovery.dir;settling=true;}
  }
- const toss=captainThrows.get(u.key),heldToss=u.id==='captain'&&u.hp>0&&toss&&sample>=toss.from-1e-8&&sample<toss.until&&(!seq||seq.type!=='skill'||drawing?.cols!==7||drawing.cell===4||drawing?.redraw&&drawing.pose==='skill-cast');
+ const toss=captainThrows.get(u.key),heldToss=u.id==='captain'&&!visuallyStopped(u)&&toss&&sample>=toss.from-1e-8&&sample<toss.until&&(!seq||seq.type!=='skill'||drawing?.cols!==7||drawing.cell===4||drawing?.redraw&&drawing.pose==='skill-cast');
  if(heldToss){pose='cast';if(!drawing?.redraw)drawing={src:captainTossArt,cols:1,rows:1,cell:0};dir=toss.dir;}
  const action=heldToss?'skill':u.iceChannel||spin||heldChord||settling?'ult':seq?.type||(drawing?'walk':'');
  const rainBow=u.id==='hunter'&&action==='ult'&&pose==='cast';const upcast=rainBow&&!drawing;
@@ -2872,6 +2872,46 @@ function enemyBeat(u,el,sample=visual){
   acting.delete(u.key);recovering.delete(u.key);
   return true;
  }
+// Presentation-only: these two states use the same fixed paper figure and sole
+// pivot as the combat art. No whole-frame bounds fitting, redraw or gameplay timer.
+const paperBodyTracks=new WeakMap();
+const displayStunUntil=u=>PaperSkillPreview.stunForDisplay?.(u)??u.stun;
+function syncPaperBody(u,el,live,knocked,animal){
+ const now=visual,sim=b.time,still=lessMotion.matches;
+ const off=!live||u.hp<=0||animal||b.result||el.classList.contains('is-sword-flurrying');
+ const stunUntil=displayStunUntil(u),stunned=!off&&stunUntil>Math.max(now,sim)+1e-7;
+ const mech=u.summon,shot=el.dataset.mechPose;
+ const busy=off||knocked||u.walk||u.frozen>sim||u.sleep>sim||u.iceChannel||u.bardChord||u.swordFlurry||u.axeSpin||
+   u.bishopMoon||u.bastionRush||u.bastionSlamCast||acting.has(u.key)||recovering.has(u.key)||
+   (u.pose&&u.pose!=='idle'&&u.until>sim)||u.id==='captain'&&(captainThrows.get(u.key)?.until||0)>now||
+   (mech&&(u.pending||shot&&shot!=='idle'))||el.dataset.hitFlash;
+ const state=stunned?'stun':busy||still?'':mech?'standby':'idle';
+ let track=paperBodyTracks.get(el);
+ if(!state){if(track){delete el.dataset.bodyMotion;el.style.removeProperty('--paper-roll');el.style.removeProperty('--paper-fold');paperBodyTracks.delete(el);}return;}
+ if(!track||track.mode!==state){
+  let hash=(u.key+1)*43;for(const char of u.id)hash=(Math.imul(hash,31)+char.charCodeAt(0))>>>0;
+  const heavy=el.dataset.size==='boss'||el.dataset.size==='large'||['axeman','paladin','nightwatch'].includes(u.id);
+  track={mode:state,start:now,phase:(hash%101)/101,period:(state==='stun'?.91:state==='standby'?1.05:heavy?2.78:2.16)+(hash%19)/60};
+  paperBodyTracks.set(el,track);el.dataset.bodyMotion=state;
+ }
+ const age=Math.max(0,now-track.start),side=(-Math.sign(u.facingY)||(u.ally?1:-1)),
+  theta=2*Math.PI*(age/track.period+track.phase),a=Math.sin(theta),w=.5-.5*Math.cos(theta);
+ const entry=Math.min(1,age/(stunned?.13:.17));
+ // Inhale/settle: shallow forward pitch plus a weight shift, no whole-body
+ // Y translation or changing the calibrated scale. Mechanical standby is a
+ // tiny regulator pulse, not a biological breath or a competing firing pose.
+ let roll,fold;
+ if(stunned){
+  // Sag, overshoot one side, check the fall, recover part way, repeat. A
+  // reapplication extends the status; it never restarts the body's rhythm.
+  const envelope=still?1:Math.min(entry,Math.max(0,(stunUntil-now)/.12));
+  roll=side*(still?6:2.4+5.7*a+1.4*Math.sin(2*theta+.5))*envelope;
+  fold=(still?11:10+10*w)*envelope;
+ }else if(mech){roll=.38*a*entry;fold=1.4*(.5+.5*Math.sin(2*theta))*entry;}
+ else{roll=side*(1.00*a+.2*Math.sin(2*theta-.4))*entry;fold=(1+6.8*w)*entry;}
+ el.style.setProperty('--paper-roll',roll.toFixed(3)+'deg');
+ el.style.setProperty('--paper-fold',fold.toFixed(3)+'deg');
+}
 function sync(){
  for(const u of b.units){
   const el=ensureMech(u);if(!el)continue;const pic=el.querySelector('img');
@@ -2901,6 +2941,7 @@ function sync(){
   if(u.id==='swordsman')el.classList.toggle('is-sword-flurrying',Boolean(live&&(u.swordFlurry||(!u.walk&&!acting.has(u.key)&&(swordGhostUntil.get(u.key)||0)>visual+1e-8))));
   const animal=syncWitchAnimal(u,el);
   if(!animal){if(u.summon)syncMechArt(u,el,visual);else if(u.ally)frame(u,el,pic);else enemyBeat(u,el);}
+  syncPaperBody(u,el,live,knocked,animal);
   const hp=100*Math.max(0,Math.min(1,visible.hp/u.max))+'%';
   el.querySelector('.life i').style.width=hp;
   const shieldBar=el.querySelector('.shield-meter'),hasShield=visible.shield>.001;

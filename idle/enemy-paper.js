@@ -7,9 +7,9 @@
  defs.style.cssText='position:absolute;pointer-events:none';
  defs.innerHTML='<defs><filter id="enemy-paper-cut" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">'+
   '<feMorphology in="SourceAlpha" operator="dilate" radius="1.25" result="cutMask"/>'+
-  '<feFlood flood-color="#aaa8a2"/><feComposite in2="cutMask" operator="in" result="paper"/>'+
+  '<feFlood flood-color="#d5d2c9"/><feComposite in2="cutMask" operator="in" result="paper"/>'+
   '<feOffset in="cutMask" dx="0" dy="1.1" result="bevelMask"/>'+
-  '<feFlood flood-color="#787873"/><feComposite in2="bevelMask" operator="in" result="bevel"/>'+
+  '<feFlood flood-color="#898782"/><feComposite in2="bevelMask" operator="in" result="bevel"/>'+
   '<feMerge><feMergeNode in="bevel"/><feMergeNode in="paper"/><feMergeNode in="SourceGraphic"/></feMerge>'+
   '</filter></defs>';
  document.body.prepend(defs);

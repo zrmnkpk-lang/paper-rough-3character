@@ -1,6 +1,10 @@
 'use strict';
 // Fixture only: combat decisions, animation and drawing remain in the game.
 const PaperSkillPreview=(()=>{
+ // Freeze test dummies without teaching the renderer that a gameplay stun
+ // lasts 200 s. Real stun applications still carry their own authored expiry.
+ const holdUntil=200,parked=new WeakSet();
+ const stunForDisplay=u=>parked.has(u)&&u.stun===holdUntil?Math.min(u.stun,u.statusOrigins?.stun?.until||0):u.stun;
  const scenes=Object.freeze({
   warden:'live-vfx-duo.js',hunter:'live-vfx-duo.js',ember:'ember-wave.js',
   paladin:'live-vfx-support.js',gunslinger:'live-vfx-ranged-roles.js',axeman:'live-vfx-axeman.js',
@@ -53,7 +57,7 @@ const PaperSkillPreview=(()=>{
   const foes=b.units.filter(q=>!q.ally);
   const close=['warden','axeman','nightwatch','swordsman','paladin'].includes(id);
   for(const q of b.units){
-   Object.assign(q,{max:3200,hp:q.ally?2100:3200,cd:200,skill:200,rage:0,stun:q===hero?0:200,reach:8});
+   Object.assign(q,{max:3200,hp:q.ally?2100:3200,cd:200,skill:200,rage:0,stun:q===hero?0:holdUntil,reach:8});
    if(q.ally&&q.id==='paladin'&&!(q===hero&&slot==='skill'))q.nextGuard=200;
    if(q.ally&&q.id==='druid')q.nextFoliage=200;
   }
@@ -68,10 +72,10 @@ const PaperSkillPreview=(()=>{
   if(id==='cleric'&&slot==='leader'){
    // Build real effective healing, then start just before the real 30s Reckoning.
    hero.cd=0;hero.skill=0;b.step();
-   hero.cd=200;hero.skill=200;hero.stun=200;
+   hero.cd=200;hero.skill=200;hero.stun=holdUntil;
    while(b.time<29.25-1e-6)b.step();
   }else if(slot==='leader'){
-   if(leaderFX.has(id))hero.stun=200;
+   if(leaderFX.has(id))hero.stun=holdUntil;
    else{
     // Always-on leadership effects are observed with an allied action/normal
     // combat sample; they are not fabricated as active casts.
@@ -95,6 +99,7 @@ const PaperSkillPreview=(()=>{
    hero.cd=.53;
    if(slot==='skill')hero.skill=.53;
   }
+  for(const q of b.units)if(q.stun===holdUntil)parked.add(q);
   return hero;
  }
  const pops={frostmage:9,cleric:12,captain:12,tinkerer:32,bard:7,ember:8,witchdoctor:10,paladin:10};
@@ -109,8 +114,8 @@ const PaperSkillPreview=(()=>{
   const ally=units[event.u];
   // End the supporting actor's attack demonstration after its three eligible
   // attacks; leave the enemy and existing poison layers alive to tick out.
-  if(ally?.ally&&ally!==hero&&ally.hits>=borrowedSwings){ally.cd=200;ally.skill=200;ally.stun=200;}
+  if(ally?.ally&&ally!==hero&&ally.hits>=borrowedSwings){ally.cd=200;ally.skill=200;ally.stun=holdUntil;parked.add(ally);}
  }
- return Object.freeze({canPlay,url,parse,create,arrange,duration,afterEvent,scenes,assets,slots,isObservation,leaderFX});
+ return Object.freeze({canPlay,url,parse,create,arrange,duration,afterEvent,stunForDisplay,scenes,assets,slots,isObservation,leaderFX});
 })();
 if(typeof module!=='undefined')module.exports=PaperSkillPreview;

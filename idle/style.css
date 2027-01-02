@@ -459,7 +459,8 @@ section.report{display:block;width:100%;min-height:0;margin:0;padding:0}
 #help a{color:#f2ce9b}
 
 /* Neutral-gray cut stock for enemies; hero paper, scale and targeting stay independent. */
-.unit.foe .actor > img{
+.unit.foe .actor > img,
+.unit.foe .actor > .enemy-motion-frame{
  filter:url(#enemy-paper-cut) drop-shadow(1px 3px 1px #23160f6b);
 }
 
@@ -2459,7 +2460,7 @@ html[data-lang="en"] .settings-modal h2{letter-spacing:.04em}
  position:absolute;left:50%;height:calc(100% * var(--enemy-atlas-factor,1.31));aspect-ratio:512/320;
  bottom:calc(-6.25% * var(--enemy-atlas-factor,1.31));background-repeat:no-repeat;
  transform:translateX(-50%) scaleX(var(--enemy-facing,-1));
- transform-origin:50% 93.75%;filter:drop-shadow(1px 3px 1px #23160f6b);pointer-events:none;
+ transform-origin:50% 93.75%;pointer-events:none;
 }
 .foe .enemy-motion-frame[hidden]{display:none}
 
@@ -2504,3 +2505,19 @@ html[data-lang="en"] .settings-modal h2{letter-spacing:.04em}
 .status-inspector-list li img{flex:0 0 30px;width:30px;height:30px;object-fit:contain}
 
 .status-inspector-list li small{display:block;margin-top:2px;color:#c9b68c;font-size:10px}
+
+/* Combat-clock paper body states. Pin the real sole, never the meter, portrait,
+   weapon or a newly fitted sprite bounding box. The enemy rim stays on the art.
+   The existing one-shot hit displacement and squash remain independent. */
+.scene.battle .unit[data-body-motion] .actor{
+ transform-origin:50% 100%;
+ rotate:calc(var(--hit-lean,0deg) + var(--paper-roll,0deg));
+ transform:rotateX(var(--paper-fold,0deg)) scale(var(--hit-sx,1),var(--hit-sy,1));
+ animation:none;
+}
+/* A flying figure keeps its authored hover offset. Its prior wall-clock wing
+   bob must not run under the battle-clock performance or during hard control. */
+.battle .unit.friend.airborne .actor>img,.battle .unit.friend.airborne .motion-frame{animation:none}
+@media(prefers-reduced-motion:reduce){
+ .battle .unit[data-body-motion="stun"] .actor{rotate:var(--paper-roll,6deg);transform:rotateX(var(--paper-fold,11deg))}
+}
